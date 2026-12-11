@@ -2,25 +2,25 @@
 
 Workstream WS5 (agent authoring, validation and retrieval) · Architecture analysis · 11 December 2026
 
-This analysis specifies the Tavola validator, its diagnostics, rules and fixes, the Agent Skill, the search profile, the anchor and citation format, and the reference indexer with its MCP (Model Context Protocol) server. It confirms and refines the two baseline decisions that WS5 owns, and it answers open question 3 of the requirements. Local tests in `/tmp/claude-0/s/101418833155/scratchpad/ws5/` support the main specifications.
+This analysis specifies the Tavola validator with its diagnostics, rules and fixes. It also specifies the Agent Skill, the search profile, the anchor and citation format, and the reference indexer with its MCP (Model Context Protocol) server. It confirms and refines the two baseline decisions that WS5 owns, and it answers open question 3 of the requirements. Local tests support the main specifications.
 
 ## 2. Summary
 
 | ID | Decision | Confidence | Reversibility |
 |---|---|---|---|
-| AGT-01 | One validator core runs eight ordered stages. The CLI, the LSP server, CI, the MCP tool and the viewer call the same core and rule registry. | High | Easy |
-| AGT-02 | One diagnostic object holds UTF-8 byte offsets, line and column, block id and JSON Pointer. Adapters map it to LSP 3.17 and SARIF 2.1.0. | High | Hard |
-| AGT-03 | Rule ids are readable `category.name` strings that never change meaning. An error means "the file does not conform". | High | Hard |
-| AGT-04 | Fixes have three rustc-style applicability levels. `--fix` applies only meaning-preserving fixes, in up to 10 passes. | High | Easy |
-| AGT-05 | Every message follows one template. Agents get a short format with at most 20 diagnostics for each file. | Medium | Easy |
-| AGT-06 | A six-step deterministic procedure repairs agent fence errors before any model round. | Medium | Easy |
-| AGT-07 | v1 content checks are deterministic: references, types, CSV shape and constraints. Prose-number checks wait for a precision test. | High | Easy |
-| AGT-08 | An Agent Skill has a core of 4,500 tokens or fewer, with schemas, examples and the validator. The repair loop stops after three model rounds, then degrades and reports. | Medium | Easy |
-| AGT-09 | The search profile splits chunks at headings and around rich blocks, adds a context line from metadata, and gives each chunk one anchor. | Medium | Easy |
-| AGT-10 | `#id` addresses sections, blocks and paragraphs. The WICG text directive `:~:text=` addresses quotes. | Medium | Hard |
-| AGT-11 | Citations are W3C Web Annotation selectors with a target hash. A re-anchor procedure gives one of five outcomes. | Medium | Hard |
-| AGT-12 | Each rich block needs an id when it is written. Section and paragraph ids persist when a tool first links to them. No tool regenerates an id. | Medium | Hard |
-| AGT-13 | Tavola ships a thin TypeScript reference indexer on SQLite FTS5 and sqlite-vec, with an MCP server that returns anchors and quotes. | High | Easy |
+| AGT-01 | One validator core with eight ordered stages serves the CLI, LSP, CI, MCP and the viewer | High | Easy |
+| AGT-02 | One diagnostic object with byte offsets, lines, columns, block id and JSON Pointer; mapped to LSP 3.17 and SARIF 2.1.0 | High | Hard |
+| AGT-03 | Stable readable rule ids `category.name`; "error" means non-conformance | High | Hard |
+| AGT-04 | Three fix levels; `--fix` applies only meaning-preserving fixes | High | Easy |
+| AGT-05 | One message template; agent format with at most 20 diagnostics | Medium | Easy |
+| AGT-06 | Six deterministic steps repair agent fence errors | Medium | Easy |
+| AGT-07 | Deterministic content checks in v1; prose-number checks later | High | Easy |
+| AGT-08 | Agent Skill with a core of 4,500 tokens or fewer; three model rounds, then degrade | Medium | Easy |
+| AGT-09 | Chunks at headings and rich blocks, a metadata context line, one anchor per chunk | Medium | Easy |
+| AGT-10 | `#id` for targets; the WICG `:~:text=` directive for quotes | Medium | Hard |
+| AGT-11 | W3C Web Annotation citations with a target hash; five re-anchor outcomes | Medium | Hard |
+| AGT-12 | Rich block ids required; section and paragraph ids written at first link; never regenerated | Medium | Hard |
+| AGT-13 | Thin TypeScript indexer on SQLite FTS5 and sqlite-vec with an MCP server | High | Easy |
 
 ## 3. Requirements covered
 
@@ -65,7 +65,7 @@ flowchart LR
   FX --> IN
 ```
 
-The same parser also feeds the search chunker. Thus a writing agent and a retrieval agent see one structure, one set of ids and one set of anchors.
+The same parser feeds the search chunker, so writers and readers see one set of ids and anchors.
 
 ```mermaid
 sequenceDiagram
@@ -94,14 +94,14 @@ sequenceDiagram
 | B. A separate tool for each surface | ⚠️ checks drift | ✅ | ❌ tools disagree | ⚠️ | ❌ three rule sets | ❌ |
 | C. JSON Schema validation only | ❌ no Unicode or link checks | ✅ | ⚠️ valid is not correct | ⚠️ poor messages | ✅ cheap | ⚠️ |
 
-**Decision.** Use option A. The stages run in this order: parse, structure, schema, references, content, safety, accessibility and deck fit. Each rule belongs to one stage. A node that fails a stage skips the later stages that depend on it, so that one error does not cause a cascade of errors. The safety stage reads the raw text as well as the tree, so a parse error cannot hide a control character. Section 6.1 gives the inputs, outputs, exit codes and speed targets.
+**Decision.** Use option A. The stages run in this order: parse, structure, schema, references, content, safety, accessibility and deck fit. Each rule belongs to one stage.
+
+A node that fails a stage skips the later stages that depend on it, so that one error does not cause a cascade of errors. The safety stage reads the raw text as well as the tree, so a parse error cannot hide a control character. Section 6.1 gives the inputs, outputs, exit codes and speed targets.
 
 **Consequences.**
 
-- Positive: the editor, the CLI, CI, the MCP tool and the Agent Skill script report the same diagnostics.
-- Positive: the rule registry generates the SARIF rule list, the documentation pages and the rule card in the Agent Skill.
-- Negative: the core must be fast. In a local test, micromark 4.0.3 took 127 ms to parse a 100 KB file, and markdown-it 14.3.3 took 5.9 ms without inline byte positions. Thus the LSP server must check changed blocks only.
-- Negative: Go and Python need ports or a shared build, which WS6 decides.
+- Positive: each tool reports the same diagnostics, and one registry generates the SARIF rules, the documentation and the skill rule card.
+- Negative: micromark 4.0.3 took 127 ms to parse a 100 KB file in a local test, so the LSP server must check changed blocks only.
 
 **Confidence:** High. **Reversibility:** Easy, because the stage order is internal. **Change it if:** conformance tests show that ports cannot reproduce the core results. Then compile one core to WebAssembly for all languages.
 
@@ -118,20 +118,18 @@ sequenceDiagram
 
 **Decision.** Use option A. The object has these fields: `rule`, `severity`, `message`, `location`, `related`, `help`, `url`, `fixes` and `fingerprint`. UTF-8 byte offsets are the canonical position. Lines and columns start at 1, and columns count Unicode code points, as SARIF `columnKind: unicodeCodePoints` defines. Section 6.2 gives the JSON Schema, two examples and both mappings.
 
-In a local test, both examples passed the JSON Schema, and a deliberately wrong copy failed it with two errors. Their SARIF form passed the official SARIF 2.1.0 schema. Their fixes applied cleanly to the example files.
+In a local test, both examples passed the JSON Schema, their SARIF form passed the official SARIF 2.1.0 schema, and their fixes applied cleanly.
 
 **Consequences.**
 
-- Positive: one object serves people, editors, CI and agents.
-- Positive: byte offsets give exact edits and exact citation ranges.
-- Negative: the LSP adapter must convert positions for clients that do not accept UTF-8 positions.
+- Positive: one object with exact byte ranges serves people, editors, CI and agents.
 - Negative: the schema becomes a public contract, so it needs a version number.
 
-**Confidence:** High. **Reversibility:** Hard, because CI baselines and agent tools will depend on the fields. **Change it if:** a major LSP or SARIF consumer cannot use the mapping. Then add fields, and keep the current ones.
+**Confidence:** High. **Reversibility:** Hard, because CI baselines and agent tools will depend on the fields. **Change it if:** a major LSP or SARIF consumer cannot use the field map. Then add fields, and keep the current ones.
 
 ### AGT-03: Name rules `category.name`, never reuse a name, and let "error" mean non-conformance
 
-**Context.** Rule ids appear in CI baselines, configuration files, documentation and agent prompts, so they must stay stable. Anthropic's tool guidance says that semantic names work better for agents than opaque ids (Note 05 §5). A severity must mean the same thing in each tool. A document must not change the rules that check it, because a hostile file could then turn off its own safety checks.
+**Context.** Rule ids appear in CI baselines, configuration files, documentation and agent prompts, so they must stay stable. Anthropic's tool guidance says that semantic names work better for agents than opaque ids (Note 05 §5). A severity must mean the same thing in each tool. A hostile file must not turn off its own safety checks.
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
@@ -141,7 +139,7 @@ In a local test, both examples passed the JSON Schema, and a deliberately wrong 
 
 **Decision.** Use option A, with 11 categories: `syntax`, `fence`, `meta`, `id`, `schema`, `ref`, `content`, `safety`, `limit`, `a11y` and `deck`. The severities have fixed meanings:
 
-- `error`: the file does not conform. A conforming viewer shows a fallback for the affected part.
+- `error`: the file does not conform. A viewer that conforms shows a fallback for the affected part.
 - `warning`: the file conforms, but it is probably wrong, unsafe or inaccessible.
 - `note`: advice.
 
@@ -149,9 +147,7 @@ Error rules in the categories `syntax`, `fence`, `meta`, `id`, `schema`, `ref`, 
 
 **Consequences.**
 
-- Positive: CI logs and agent output are readable without a lookup.
-- Positive: the core set gives WS6 a precise conformance target.
-- Negative: dotted names cost a few more tokens than codes.
+- Positive: output is readable without a lookup, and the core set gives WS6 a precise conformance target.
 - Negative: a rename needs a permanent alias.
 
 **Confidence:** High. **Reversibility:** Hard, because tools will store rule ids. **Change it if:** an experiment shows that agents repair better with codes. No evidence suggests this today.
@@ -183,7 +179,7 @@ Error rules in the categories `syntax`, `fence`, `meta`, `id`, `schema`, `ref`, 
 
 ### AGT-05: Write every message to one template, and give agents a short capped format
 
-**Context.** No controlled study compares diagnostic message styles for model repair (Note 05 §2). Elm and rustc show that plain messages with separate help text work for people. Agents must act without a documentation lookup. A long list of cascading errors wastes tokens and hides the first cause.
+**Context.** No controlled study compares diagnostic message styles for model repair (Note 05 §2). Agents must act without a documentation lookup. A long list of errors that follow from one cause wastes tokens and hides the first cause.
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
@@ -191,7 +187,9 @@ Error rules in the categories `syntax`, `fence`, `meta`, `id`, `schema`, `ref`, 
 | B. Terse codes with a documentation link | ✅ | ✅ | ❌ needs a lookup | ⚠️ | ✅ | ✅ |
 | C. Long prose with an example in every message | ✅ | ✅ | ⚠️ token cost | ⚠️ noisy in editors | ✅ | ✅ |
 
-**Decision.** Use option A. The message names the subject first, quotes file text in backticks and uses one problem phrase from a fixed list. The help line is one instruction that lists up to five valid values. The agent format shows errors first, then the rest by position, with at most 20 diagnostics for each file. It groups repeats of one rule in one block into one line with a count. Section 6.4 gives the template.
+**Decision.** Use option A. The message names the subject first, quotes file text in backticks and uses one problem phrase from a fixed list. The help line is one instruction that lists up to five valid values.
+
+The agent format shows errors first, then the rest by position, with at most 20 diagnostics for each file. It groups repeats of one rule in one block into one line with a count. Section 6.4 gives the template.
 
 **Consequences.** Positive: an agent can fix most errors from the message alone. Negative: rule authors must follow the template, so the registry tests check message length and vocabulary.
 
@@ -199,7 +197,7 @@ Error rules in the categories `syntax`, `fence`, `meta`, `id`, `schema`, `ref`, 
 
 ### AGT-06: Repair agent fence errors in six deterministic steps before any model round
 
-**Context.** In LatentMD, 38.0% of valid outputs had correct content but a wrong fence boundary, and models wrapped about 37% of whole answers in a fence (Report: Agents break same-type nested fences). One example in the prompt changed results by only 8 points. WS1 owns the fence rules, and WS5 owns the procedure that applies them. The repair must never change a correct file.
+**Context.** In LatentMD, 38.0% of valid outputs had correct content but a wrong fence boundary (Report: Agents break same-type nested fences). Models also wrapped about 37% of whole answers in a fence. One example in the prompt changed results by only 8 points. WS1 owns the fence rules, and WS5 owns the procedure that applies them. The repair must never change a correct file.
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
@@ -208,9 +206,9 @@ Error rules in the categories `syntax`, `fence`, `meta`, `id`, `schema`, `ref`, 
 | C. Repair only at display time, as remend and Streamdown do | ✅ | ⚠️ file stays broken | ❌ other tools see the error | ⚠️ | ✅ | ⚠️ |
 | D. Asymmetric delimiters (WS1 scope) | ✅ | ❌ plain tools show markup | ✅ | ⚠️ | ⚠️ | ⚠️ |
 
-**Decision.** Use option A. The procedure follows the LatentMD classes: E1 premature closure, E2 unclosed fence and E3 latent collision. It pairs fences by intent, as the LatentMD fence balance check does: an opening fence with an info string always opens a level. Section 6.5 gives the six steps.
+**Decision.** Use option A. The procedure follows the LatentMD classes: E1 premature closure, E2 unclosed fence and E3 latent collision. It pairs fences by intent, as the LatentMD fence balance check does: a fence with an info string always opens a level. Section 6.5 gives the six steps.
 
-A JavaScript prototype ran 11 cases through the procedure and checked each result with commonmark.js 0.31.2. All 11 cases gave the intended structure, and a second run changed nothing. The first draft of the wrapper test fired on a Markdown example in the middle of a document, so the specification now requires front matter for the weak wrapper cases.
+A JavaScript prototype ran 11 cases through the procedure and checked each result with commonmark.js 0.31.2. All 11 cases gave the intended structure, and a second run changed nothing. The first draft of the wrapper test fired on a Markdown example in the middle of a document. Thus the specification now requires front matter for the weak wrapper cases.
 
 **Consequences.**
 
@@ -229,7 +227,7 @@ A JavaScript prototype ran 11 cases through the procedure and checked each resul
 | B. JSON Schema only | ✅ | ✅ | ❌ misses wrong columns | ⚠️ | ✅ | ✅ |
 | C. Model-based checks in the validator | ⚠️ sends data to a model | ✅ | ⚠️ results vary | ⚠️ | ❌ cost | ❌ not testable |
 
-**Decision.** Use option A. v1 checks that each named dataset, column and anchor exists, that column types fit each chart, and that CSV rows match the typed header. It also checks Frictionless constraints, unique ids, diagram node names and placeholder markers. A check of numbers in prose against the data waits for experiment X6. Section 6.6 lists each check.
+**Decision.** Use option A. v1 checks that each named dataset, column and anchor exists. It checks that column types fit each chart, and that CSV rows match the typed header. It also checks Frictionless constraints, unique ids, diagram node names and placeholder markers. A check of numbers in prose against the data waits for experiment X6. Section 6.6 lists each check.
 
 **Consequences.** Positive: every v1 check gives the same result in each implementation. Negative: v1 does not find a wrong number in prose.
 
@@ -245,9 +243,11 @@ A JavaScript prototype ran 11 cases through the procedure and checked each resul
 | B. An AGENTS.md snippet only | ✅ | ✅ | ⚠️ no validator | ⚠️ | ✅ | ✅ |
 | C. The whole specification in the prompt | ✅ | ✅ | ❌ over budget | ⚠️ | ✅ | ⚠️ |
 
-**Decision.** Use option A. `SKILL.md` and the vocabulary card together stay at 4,500 tokens or fewer, which leaves 500 tokens of headroom under the recommendation. The repair loop applies automatic fixes, then gives the model at most three rounds. It stops early when a round does not reduce the error count. Then it degrades each failed block to its plain Markdown fallback and tells the user. Section 6.7 gives the package, the budget and the loop.
+**Decision.** Use option A. `SKILL.md` and the vocabulary card together stay at 4,500 tokens or fewer, which leaves 500 tokens of headroom under the recommendation.
 
-A draft of the vocabulary card holds all v1 blocks in 2,154 characters, about 620 tokens at 3.5 characters for each token. Thus the budget is realistic.
+The repair loop applies automatic fixes, then gives the model at most three rounds. It stops early when a round does not reduce the error count. Then it degrades each failed block to its plain Markdown fallback and tells the user. Section 6.7 gives the package, the budget and the loop.
+
+A draft vocabulary card with all v1 blocks measures about 620 tokens.
 
 **Consequences.** Positive: agents get the vocabulary, the schemas and the feedback in one package. Negative: the bundled validator needs Node.js 20 or later in the agent sandbox.
 
@@ -265,7 +265,7 @@ A draft of the vocabulary card holds all v1 blocks in 2,154 characters, about 62
 
 **Decision.** Use option A, and make the profile normative with conformance tests: an input file and its expected chunk records. A chunk never crosses a heading or a rich block boundary. A section chunk over 400 words splits at paragraph boundaries. A dataset over 50 rows splits into row groups with the header in each group. Section 6.8 gives the rules, the index text, the context line and the metadata fields.
 
-The prototype chunker made four chunks from the example file. One chunk held only the top heading, so the profile now drops heading-only chunks.
+A prototype chunker showed that a heading-only chunk can occur, so the profile drops such chunks.
 
 **Consequences.** Positive: each hit maps to one anchor, and the context line repeats document facts in each chunk. Negative: tools that use the profile must parse Tavola structure, not only split text.
 
@@ -281,7 +281,9 @@ The prototype chunker made four chunks from the example file. One chunk held onl
 | B. A new Tavola syntax, such as `#id/q=…` | ✅ | ❌ | ✅ | ❌ browsers fail | ✅ | ⚠️ |
 | C. RFC 5147 character or line positions | ✅ | ✅ | ❌ break on edits | ❌ | ✅ | ⚠️ |
 
-**Decision.** Use option A. A target is an explicit id first, then a heading slug. A quote uses the text directive syntax after `:~:`. A dataset row range uses the directive `tavola-row`, which browsers ignore. In an HTML export, a browser highlights the quote, or it scrolls to the id. Section 6.9 gives the grammar.
+**Decision.** Use option A. A target is an explicit id first, then a heading slug. A quote uses the text directive syntax after `:~:`.
+
+A dataset row range uses the directive `tavola-row`, which browsers ignore. In an HTML export, a browser highlights the quote, or it scrolls to the id. Section 6.9 gives the grammar.
 
 **Consequences.** Positive: one link form works in each surface. Negative: a link to a slug breaks when a heading changes, so tools write explicit ids (AGT-12) and store quotes (AGT-11).
 
@@ -305,7 +307,7 @@ The prototype chunker made four chunks from the example file. One chunk held onl
 
 ### AGT-12: Require rich block ids at write time, and persist section and paragraph ids when a tool first links to them
 
-**Context.** Author ids survive edits, slugs do not, and UUIDs are hard for agents to read (Note 05 §5). Each visible id marker adds text in a plain Markdown viewer (Note 01 §7). Charts must already name datasets by id. WS1 owns the id syntax, and WS5 decides who writes ids and when.
+**Context.** Author ids survive edits, slugs do not, and UUIDs are hard for agents to read (Note 05 §5). Each visible id marker adds text in a plain Markdown viewer (Note 01 §7). WS1 owns the id syntax, and WS5 decides who writes ids and when.
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
@@ -314,7 +316,9 @@ The prototype chunker made four chunks from the example file. One chunk held onl
 | C. No stored ids: slugs and quotes only | ✅ | ✅ | ❌ breaks on edits | ✅ | ✅ | ❌ |
 | D. UUIDs | ✅ | ❌ unreadable | ⚠️ hard for agents | ❌ | ✅ | ✅ |
 
-**Decision.** Use option A. The author or the agent writes the `id` of each rich block. When an id is absent, the fix of `id.missing` derives one from the title. An editor or agent that creates a link to a section or paragraph writes its id into the file, if it may edit the file. A read-only tool cites by slug, quote and hash instead. No tool regenerates an id after a heading changes. In CI, `tavola check --base <ref>` reports ids that a change removed. Section 6.11 gives the id algorithm.
+**Decision.** Use option A. The author or the agent writes the `id` of each rich block. When an id is absent, the fix of `id.missing` derives one from the title.
+
+An editor or agent that creates a link to a section or paragraph writes its id into the file, if it may edit the file. A read-only tool cites by slug, quote and hash instead. No tool regenerates an id after a heading changes. In CI, `tavola check --base <ref>` reports ids that a change removed. Section 6.11 gives the id algorithm.
 
 **Consequences.** Positive: blocks always have stable anchors. Negative: section links stay fragile until a tool writes an id.
 
@@ -322,7 +326,7 @@ The prototype chunker made four chunks from the example file. One chunk held onl
 
 ### AGT-13: Ship a thin TypeScript reference indexer on SQLite FTS5 and sqlite-vec, with an MCP server
 
-**Context.** Open question 3 asks whether semantic search ships with a reference tool. qmd, ck and semtools already index Markdown folders, keep the index outside the files and serve MCP, but they return files or chunks, not block anchors (Report: Ship a search profile). Anthropic advises no retrieval for collections under about 200,000 tokens. A full product would need about 2 GB of models in the qmd design.
+**Context.** Open question 3 asks whether semantic search ships with a reference tool. The tools qmd, ck and semtools already index Markdown folders, keep the index outside the files and serve MCP. But they return files or chunks, not block anchors (Report: Ship a search profile). A full product would need about 2 GB of models in the qmd design.
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
@@ -331,9 +335,11 @@ The prototype chunker made four chunks from the example file. One chunk held onl
 | C. A full search product with bundled models | ⚠️ | ✅ | ✅ | ✅ | ❌ about 2 GB of models | ❌ competes with qmd |
 | D. A Python indexer | ✅ | ✅ | ✅ | ✅ | ⚠️ a second parser | ✅ |
 
-**Decision.** Use option A. The indexer keeps one SQLite file in the user cache folder. It updates by file hash and chunk hash, and the embedding model is replaceable. With no model, it serves keyword search only. The MCP server has six tools: `search`, `get`, `outline`, `resolve_citation`, `validate` and `status`. Section 6.12 gives the schema, the tools and the result format.
+**Decision.** Use option A. The indexer keeps one SQLite file in the user cache folder. It updates by file hash and chunk hash, and the embedding model is replaceable. With no model, it serves keyword search only.
 
-In a local test with 100,000 chunks and 384-dimension vectors, sqlite-vec 0.1.9 found the 50 nearest vectors in 55 ms on one 2.3 GHz Xeon core. FTS5 returned the top 50 keyword hits in 1 ms, and the fused hybrid query took 56 ms.
+The MCP server has six tools: `search`, `get`, `outline`, `resolve_citation`, `validate` and `status`. Section 6.12 gives the schema, the tools and the result format.
+
+In a local test with 100,000 chunks of 384 dimensions on one 2.3 GHz core, the hybrid query took 56 ms.
 
 **Answer to open question 3:** ship both a normative search profile with conformance tests and a thin reference indexer with an MCP server. Treat the indexer as proof that the profile works, not as a product.
 
@@ -554,7 +560,7 @@ description: "Revenue rose in each quarter of 2026."
 }
 ```
 
-**Example 2** checks `wrapped.tav.md`, an agent answer that wraps the whole file in a fence. The file has 11 lines: the line ```` ```markdown ````, then front matter, a heading and one paragraph, then a closing fence of three backticks.
+**Example 2** checks `wrapped.tav.md`, an agent answer that wraps the whole file in a fence. The file has 11 lines: the line ```` ```markdown ````, then front matter, a heading and one paragraph, then a bare fence of three backticks.
 
 ```json
 {
@@ -609,11 +615,11 @@ description: "Revenue rose in each quarter of 2026."
 | `fingerprint` | Kept in `data` | `partialFingerprints["tavolaFingerprint/v1"]` |
 | Source | `source` is `tavola` | `tool.driver.name` is `tavola-check` |
 
-Safety rules also set `properties["security-severity"]` on their SARIF rule entry, so that GitHub code scanning shows them as security alerts. The LSP server prefers pull diagnostics (`textDocument/diagnostic`) and falls back to `textDocument/publishDiagnostics`.
+Safety rules also set `properties["security-severity"]` on their SARIF rule entry, so that GitHub shows them as security alerts. The LSP server prefers pull diagnostics (`textDocument/diagnostic`) and falls back to `textDocument/publishDiagnostics`.
 
 ### 6.3 Rule catalogue: 40 example rules
 
-✅ marks a rule whose fix is `machineApplicable`, which `--fix` applies with no review. The owner column names the workstream that owns the underlying rule content.
+✅ marks a rule whose fix is `machineApplicable`, which `--fix` applies with no review. The owner column names the workstream that owns the content of the rule.
 
 | Rule id | Stage | Severity | Problem | Fix | Owner |
 |---|---|---|---|---|---|
@@ -658,7 +664,7 @@ Safety rules also set `properties["security-severity"]` on their SARIF rule entr
 | `deck.blocks-per-slide` | Deck fit | warning | A slide holds more rich blocks than its layout allows | None | WS3 |
 | `deck.title-duplicate` | Deck fit | warning | Two slides have the same title | None | WS3 |
 
-Six rules have safe automatic fixes. Rules that come from an extension schema use the category of the base rule and add the extension name to the message, for example `schema.required` for `acme.waterfall`.
+Six rules have safe automatic fixes. A rule from an extension schema uses the category of the base rule. Its message adds the extension name, for example `schema.required` for `acme.waterfall`.
 
 ### 6.4 Message template and agent format
 
@@ -729,7 +735,7 @@ The prototype results:
 | T10 stray close after a Markdown example | E1 | 4 | One example block |
 | T11 Markdown example with leaked text after an inner block | E1 | 5 | One example block |
 
-Each step reports a diagnostic. Thus the agent learns which pattern it broke, and the skill can teach that pattern. The procedure is idempotent: a second run on the output finds nothing in all 11 cases.
+Each step reports a diagnostic, so the agent learns which pattern it broke. The procedure is idempotent: a second run on the output finds nothing in all 11 cases.
 
 ### 6.6 Content checks: v1 and later
 
@@ -921,7 +927,7 @@ mermaid: |
 2. A chunker MUST make each rich block one chunk, and MUST NOT split it, except as rule 3 allows.
 3. A chunker MUST split a dataset of more than 50 rows into groups of 50 rows, and MUST repeat the header in each group.
 4. A chunker MUST put the prose between two boundaries into one section chunk. Prose includes paragraphs, lists, block quotes, GFM tables and code blocks.
-5. A chunker MUST split a section chunk of more than 400 words at paragraph boundaries, and a paragraph of more than 400 words at sentence boundaries.
+5. A chunker MUST split a section chunk of more than 400 words at paragraph boundaries. It MUST split a paragraph of more than 400 words at sentence boundaries.
 6. A chunker MUST NOT emit a chunk that holds only a heading. The heading still appears in the heading path of the next chunks.
 7. A chunker MUST emit one `meta` chunk for each document, from its front matter.
 8. Chunks MUST NOT overlap.
@@ -1236,20 +1242,20 @@ The quote is the sentence of the chunk text with the most query terms. It is alw
 |---|---|---|
 | WS1 | The canonical style forbids fence lines inside rich block bodies, and an outer fence is one longer than its longest inner run | Steps 3 and 5 of the fence repair change |
 | WS1 | Ids match `[a-z][a-z0-9]*(-[a-z0-9]+)*` with 64 characters or fewer. Rich block ids are the `id` key. Paragraph ids use a `^id` marker at the line end. | The diagnostic schema, the grammar and `generateId` change |
-| WS1 | Front matter has `tavola`, `title`, `description`, `date`, `modified`, `language`, `topic` and `readers`, with title and description required when front matter exists | The metadata table and `meta.field-required` change |
-| WS1 | A YAML 1.2 subset with no anchors, aliases, tags or second documents, where the schema decides types | `syntax.yaml-feature` changes |
+| WS1 | Front matter fields as in Section 6.8; `title` and `description` required | `meta.field-required` changes |
+| WS1 | A YAML 1.2 subset with no anchors, aliases or tags | `syntax.yaml-feature` changes |
 | WS1 | The typed tree gives exact byte ranges for every node | Locations and citations lose precision |
 | WS1 | Request: an optional document `id` in front matter, so that citations survive a file rename | Citations fall back to the path |
-| WS2 | Each block type has a JSON Schema inside the vendor subset, required `title` and `description` for charts and diagrams, and a stable index text function | Section 6.8 and the `a11y` rules change |
+| WS2 | A JSON Schema for each block type inside the vendor subset; required `title` and `description`; stable index text | Section 6.8 changes |
 | WS2 | The diagram block has a YAML body with a `mermaid` text key, as in the vocabulary card | The diagram index text and the fence repair step 3 change |
 | WS3 | A layout table gives count budgets: words, list items and rich blocks for each layout | The `deck` rules need other inputs |
 | WS3 | A front matter field marks a file for the deck view | Deck rules run only with `--profile deck` |
-| WS4 | Lists of characters for the safety rules, the allowed link schemes and resource limits. WS5 assumes 10 MiB for each file, 1 MiB for each block, 10,000 dataset rows and Mermaid's 500 edges and 50,000 characters. | `safety` and `limit` rules change |
+| WS4 | Character lists, link schemes and limits; WS5 assumes 10 MiB a file, 1 MiB a block, 10,000 rows, 500 edges | `safety` and `limit` rules change |
 | WS4 | A form that marks retrieved text as untrusted in MCP results | The MCP result format changes |
 | WS6 | One reference validator core in TypeScript; Go and Python ports pass the conformance suite of the core rules | AGT-01 changes to a WebAssembly core |
 | WS6 | A parser with exact byte positions at 1 MB/s or more. micromark 4.0.3 reached about 0.8 MB/s in a local test. | The LSP target needs a Rust parser compiled to WebAssembly |
 | WS6 | The media type registration includes the fragment grammar of Section 6.9 | Tavola links have no formal basis |
-| WS6 | A real domain for rule pages and `conformsTo` URIs; this analysis uses the placeholder `docs.tavola.example` | URIs change before release |
+| WS6 | A real domain; `docs.tavola.example` is a placeholder | URIs change |
 
 Two issues need a decision by other workstreams:
 
@@ -1272,14 +1278,7 @@ Two issues need a decision by other workstreams:
 
 ## 9. Risks and validation experiments
 
-| Risk | Effect | Control |
-|---|---|---|
-| A fence repair guesses wrong | A silent change of meaning | Only meaning-preserving steps are `machineApplicable`; a growing test corpus |
-| Ports of the validator disagree | Two viewers disagree about one file | One core; conformance tests with expected diagnostics |
-| Agents rewrite whole files in each round | New errors, and no convergence | The skill says "edit only the named lines"; three rounds at most |
-| Index text differs between tools | Quotes do not re-anchor | A normative index text with conformance tests |
-| Hidden instructions reach an agent through search results | Prompt injection | Safety rules at index time; escaped invisible characters; untrusted marking |
-| Slug links break after a heading edit | Broken citations | Ids written at the first link; quote selectors; target hash |
+Six risks are main: wrong fence repairs, ports that disagree, whole-file rewrites, index text drift, hidden instructions in results and broken slug links. AGT-04, AGT-01, AGT-08, AGT-09, AGT-03 and AGT-12 control them, and these experiments test the controls.
 
 | Experiment | Method | Success criterion | Effort |
 |---|---|---|---|
