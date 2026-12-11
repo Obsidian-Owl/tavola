@@ -69,7 +69,7 @@ The key requirement: the format must render in browsers easily and securely. HTM
 
 - The browser renderer is the primary display surface and the first-class reference implementation. It makes the doc view and the deck view directly from the `.tav.md` file.
 - "Easily" means a small, well-defined way to show a file in a page, such as an ES module or a web component, and a standalone viewer page that opens local files with no server and no network.
-- An HTML converter (pre-rendered static HTML for hosting) is welcome, as a deployment mode of the same renderer, not as an export pipeline.
+- **Open decision:** a converter (`.tav.md` to HTML ahead of time) versus native rendering in the browser (the browser receives the `.tav.md` file and renders it). Do not presume either one. WS8 analyses the options and recommends one.
 - WS8 (`08-browser-rendering-architecture.md`, ID prefix BRW) gives the deep options analysis of browser rendering.
 - Security in the browser is the centre of the security model: embedded in a third-party page, as a standalone viewer page, and as pre-rendered HTML.
 - Native viewers are secondary.

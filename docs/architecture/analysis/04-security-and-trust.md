@@ -93,6 +93,23 @@ flowchart LR
 
 The diagram shows the three trust zones. Only the core touches the page and the network. The renderers and the extensions get the data for one block, and return output that the core checks. Exports and agents get the static content.
 
+The same zones apply in each browser mode. The next diagram shows where each zone runs.
+
+```mermaid
+flowchart TB
+  S["Tavola file"] --> M1["M1: renderer library in a third-party page"]
+  S --> M2["M2: standalone viewer page"]
+  S --> BT["M3: build tool with sandboxes, network blocked"]
+  BT --> ST["Static HTML page, optional first-party script"]
+  M1 -->|"diagram text, specs, block requests"| RO["Renderer origin frames: opaque origin, no network, no cookies"]
+  M2 -->|"diagram text, specs, block requests"| RO
+  RO -->|"SVG image or inert scene"| M1
+  RO -->|"SVG image or inert scene"| M2
+  M1 -.->|"approved fetch only"| DS["Declared data source"]
+  M2 -.->|"approved fetch only"| DS
+  ST -.->|"approved fetch, script only"| DS
+```
+
 | Zone | Code | Has access to | Has no access to |
 |---|---|---|---|
 | 1. Viewer core | Parser, validator, DOM builder, scene drawer, link handler, consent, policy, signature check, data fetcher | The page, the reader's consent and trust stores, approved URLs | Third-party code, author CSS |
@@ -215,8 +232,8 @@ Ratings: ✅ good, ⚠️ partial, ❌ poor. C1 safety, C2 Markdown compatibilit
 - Create elements with `createElement` and `createElementNS`. Set text only with `textContent`.
 - Copy no attribute from the file, except validated `href` values and `alt` and `title` text.
 - Prefix each DOM id with `tav-`. Never use a raw author id. This stops DOM clobbering (Report: Build pages from a typed tree, not from sanitised HTML).
-- Enforce `require-trusted-types-for 'script'` with one policy, `tavola-frame`, for the bundled frame documents only.
-- Send the strict CSP in section 6.1. Do not set COEP. Then `SharedArrayBuffer` and precise timers stay off.
+- Enforce `require-trusted-types-for 'script'` with `trusted-types 'none'` in M2 and M3. The renderer needs no policy, so it also works in an M1 page that enforces Trusted Types.
+- Send the strict CSP in section 6.1 for each browser mode. Do not set COEP. Then `SharedArrayBuffer` and precise timers stay off.
 - Apply themes only through CSS custom properties that trusted code sets. Load fonts only from the viewer origin.
 - Reject a theme if a text colour pair has a contrast below 4.5:1. Then use the default theme.
 
@@ -591,12 +608,46 @@ stateDiagram-v2
 
 ## 6. Specification sketch
 
-### 6.1 Headers and frame policies
+### 6.1 Browser modes: duties, host policies and frame policies
 
-Doc view page of a hosted browser viewer:
+**Duties.** The renderer must stay safe in a host page that it does not control. Thus the renderer enforces each file rule itself. The host page adds walls around it.
+
+| Duty | Who | Mode |
+|---|---|---|
+| Build DOM only with `createElement`, `createElementNS` and `textContent`; no HTML sinks | Renderer | All |
+| Work under `trusted-types 'none'`: the renderer creates no Trusted Types policy, because it uses no HTML sink and no `srcdoc` | Renderer | All |
+| Refuse rich blocks (show source) if `frame-src` blocks the renderer origin, or if the page is cross-origin isolated (`crossOriginIsolated` is true) | Renderer | M1 |
+| Load no URL from the file: images only as `blob:` URLs made from embedded bytes | Renderer | All |
+| Fetch only approved, declared sources, with `credentials: "omit"` | Renderer | M1, M2 |
+| Open links only on a click, after the SEC-05 checks | Renderer | All |
+| Run Mermaid, Vega and extensions only in frames from the renderer origin; never with `srcdoc` | Renderer | M1, M2 |
+| Check every frame output (SVG as image only; scene check) | Renderer | All |
+| Apply the limits in section 6.9 | Renderer | All |
+| Allow the renderer origin in `frame-src` and `blob:` in `img-src` | Host page | M1 |
+| Enforce Trusted Types and a CSP without `'unsafe-inline'` scripts (recommended, not required) | Host page | M1 |
+| Send the full policy below | Viewer origin | M2 |
+| Serve the renderer origin with the frame policies below, without cookies | Renderer origin operator | M1, M2 |
+| Send the static-page policy below | Hosting server | M3 |
+
+**M1: minimum policy that an embedding page must allow** (in addition to its own rules):
 
 ```http
-Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; font-src 'self'; connect-src 'self' https:; frame-src https://render.viewer.example; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; require-trusted-types-for 'script'; trusted-types tavola-frame
+Content-Security-Policy: img-src 'self' blob:; frame-src https://render.tavola-viewer.example
+```
+
+Embedding with the library:
+
+```html
+<script type="module" src="/vendor/tavola-render-1.0.0.js" integrity="sha384-…"></script>
+<tavola-doc src="/docs/q3-review.tav.md" renderer-origin="https://render.tavola-viewer.example"></tavola-doc>
+```
+
+The `<tavola-doc>` element renders into a shadow root for style separation only, not for security. The isolated embed puts the whole document in a frame from the renderer origin: `<tavola-doc isolated …>`. It costs page search and automatic height, which the element fixes through `postMessage` size messages.
+
+**M2: standalone viewer page** (the reference policy):
+
+```http
+Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; font-src 'self'; connect-src 'self' https:; frame-src https://render.tavola-viewer.example; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'
 Cross-Origin-Opener-Policy: same-origin
 Referrer-Policy: no-referrer
 X-Content-Type-Options: nosniff
@@ -604,12 +655,29 @@ X-DNS-Prefetch-Control: off
 Permissions-Policy: camera=(), microphone=(), geolocation=(), usb=(), serial=(), hid=(), bluetooth=(), payment=(), clipboard-read=(), display-capture=()
 ```
 
-The viewer sets `connect-src 'self'` when policy denies all external data. A native app gives the web view `connect-src 'none'` and fetches in native code.
+The viewer sets `connect-src 'self'` when policy denies all external data. It does not set COEP, so that `SharedArrayBuffer` and precise timers stay off. `worker-src 'self'` serves the parser Worker.
 
-Mermaid frame (`https://render.viewer.example/mermaid/12.4.1/frame.html`):
+**M3: pre-rendered static page.** The build tool runs the core and all sandboxes at build time, and writes static HTML:
+
+- Text and tables come from the trusted DOM serialiser, which escapes all file text.
+- Charts and extension scenes become inline SVG from the scene drawer. Mermaid diagrams become `<img src="data:image/svg+xml;base64,…">`.
+- The build tool never fetches declared sources or remote images. Its sandboxes run with the network blocked, so a file cannot make the build server reach internal hosts.
+- The page has no script, or one first-party script (`tavola-enhance.js`) for hover, sort, link checks and live data with consent.
+- The page shows no "signed" badge, because any HTML page can copy a badge. It links to the source `.tav.md`, and the optional script verifies the signature in the reader's browser.
 
 ```http
-Content-Security-Policy: sandbox allow-scripts; default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; frame-ancestors https://viewer.example
+Content-Security-Policy: default-src 'none'; script-src 'sha384-…'; style-src 'sha384-…'; img-src data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'
+Referrer-Policy: no-referrer
+X-Content-Type-Options: nosniff
+X-DNS-Prefetch-Control: off
+```
+
+The build tool also writes the same policy as a `<meta http-equiv="Content-Security-Policy">` element, for hosts that cannot set headers. `connect-src 'self'` lets the script fetch the source file; live data needs `https:` added.
+
+**Frame policies.** Mermaid frame (`https://render.tavola-viewer.example/mermaid/12.4.1/frame.html`):
+
+```http
+Content-Security-Policy: sandbox allow-scripts; default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'
 Referrer-Policy: no-referrer
 X-DNS-Prefetch-Control: off
 ```
@@ -617,13 +685,22 @@ X-DNS-Prefetch-Control: off
 Scene frame for Vega and extensions:
 
 ```http
-Content-Security-Policy: sandbox allow-scripts; default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src blob:; base-uri 'none'; form-action 'none'; frame-ancestors https://viewer.example
+Content-Security-Policy: sandbox allow-scripts; default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src blob:; base-uri 'none'; form-action 'none'
 ```
 
 ```html
-<iframe sandbox="allow-scripts" src="https://render.viewer.example/scene/1/frame.html"
+<iframe sandbox="allow-scripts" src="https://render.tavola-viewer.example/scene/1/frame.html"
         referrerpolicy="no-referrer" allow="" title="Tavola scene renderer"></iframe>
 ```
+
+The frame policies have no `frame-ancestors` limit, so that any M1 host can embed them. They hold no data and no cookies, so a hostile embedder gains nothing.
+
+**How each mode keeps the two promises.**
+
+| Promise | M1 Embedded | M2 Standalone | M3 Pre-rendered |
+|---|---|---|---|
+| No network without approval | The renderer makes no request from file content; third-party code sits in frames with `default-src 'none'`; the host CSP is an extra wall only | As M1, plus the strict page CSP | The page holds no third-party code; `img-src data: blob:`; the build tool blocks the network |
+| No access to reader data | File content cannot run code in the host page; frames have an opaque origin and no cookies; the document never sees host storage | Frames as M1; consent and trust stores stay in the viewer origin | No script from the file; the optional script is first-party and hashed |
 
 ### 6.2 Message protocol between the core and a frame
 
