@@ -156,7 +156,7 @@ flowchart TB
 | TM-08 | D | AC-1 | Deep nesting, YAML aliases, a large CSV, image or archive bombs | SEC-17 | Time limits depend on the device |
 | TM-09 | I | AC-1 | A declared source on the reader's intranet | SEC-07 | DNS rebinding in browsers |
 | TM-10 | E | AC-2 | Network or data access from extension code | SEC-09, SEC-10 | A Wasm engine escape together with Spectre |
-| TM-11 | S, T | AC-2 | A misleading scene, or a malicious update | SEC-10, SEC-11 | Wrong output from a pinned extension |
+| TM-11 | S, T | AC-2 | A deceptive scene, or a malicious update | SEC-10, SEC-11 | Wrong output from a pinned extension |
 | TM-12 | D | AC-2 | Endless loop or memory growth | SEC-09 | None known |
 | TM-13 | T | AC-3 | False data in an approved response | SEC-07 | False values that match the schema |
 | TM-14 | I | AC-3 | The reader's IP address and the time of each approved fetch | SEC-08 | Disclosure after approval |
@@ -164,8 +164,8 @@ flowchart TB
 | TM-16 | T | AC-1 | Change after signature (shadow attack) | SEC-14 | Theme and renderer versions |
 | TM-17 | S, R | AC-1 | A forged signer name | SEC-15 | Readers trust unknown keys |
 | TM-18 | E | AC-1 | Active content in an export or an M3 static page | SEC-02, SEC-18 | Defects in other applications |
-| TM-20 | E, I | AC-1 | A weak CSP or no Trusted Types in an M1 host page | SEC-02 (the renderer enforces its own rules; minimum host policy) | A defect in the core runs with the host page's rights |
 | TM-19 | I | AC-1 | Prompt injection makes an agent leak private data | SEC-16 | High: the format cannot make content safe to obey |
+| TM-20 | E, I | AC-1 | A weak CSP or no Trusted Types in an M1 host page | SEC-02 (the renderer enforces its own rules; minimum host policy) | A defect in the core runs with the host page's rights |
 
 ## 5. Decisions
 
@@ -194,7 +194,7 @@ Ratings: ✅ good, ⚠️ partial, ❌ poor. C1 safety, C2 Markdown compatibilit
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
-| A. One mode: a standalone viewer page only | ✅ | ✅ | ✅ | ❌ no embedding | ✅ | ⚠️ |
+| A. One mode: a standalone viewer page only | ✅ | ✅ | ✅ | ❌ no third-party pages | ✅ | ⚠️ |
 | B. Three modes; the renderer enforces the safety rules itself; third-party code always in frames | ✅ | ✅ | ✅ | ✅ | ⚠️ | ✅ |
 | C. Three modes; safety depends on the CSP of the host page | ❌ hosts vary | ✅ | ✅ | ✅ | ✅ | ⚠️ |
 | D. Embed only as an isolated frame for the whole document | ✅ | ✅ | ⚠️ no page text | ⚠️ sizing, search | ⚠️ | ✅ |
@@ -205,7 +205,7 @@ Ratings: ✅ good, ⚠️ partial, ❌ poor. C1 safety, C2 Markdown compatibilit
 |---|---|---|---|
 | M1 Embedded | In the third-party page, as a library or a custom element `<tavola-doc>` | Renderer frames from the renderer origin | The host page; the renderer checks a minimum and refuses rich blocks below it |
 | M2 Standalone | In the viewer page | Renderer frames from the renderer origin | The viewer origin, with the policy in section 6.1 |
-| M3 Pre-rendered | In a build tool; the browser gets static HTML and an optional first-party script | At build time, in the same sandboxes; never in the hosted page | The hosting server, with the policy in section 6.1 |
+| M3 Pre-rendered | In a build tool; the browser gets static HTML and an optional first-party script | At build time, in the same sandboxes; never in the hosted page | The web server, with the policy in section 6.1 |
 
 - The renderer enforces the file rules itself in every mode (section 6.1, "Duties"). These rules are typed DOM, no HTML sinks, no fetch without approval, link rules, limits and frames.
 - Third-party code (Mermaid, Vega, extensions) always runs in an opaque-origin frame from a separate renderer origin. Never use `srcdoc`, because a `srcdoc` frame takes the policy of the host page.
@@ -214,9 +214,9 @@ Ratings: ✅ good, ⚠️ partial, ❌ poor. C1 safety, C2 Markdown compatibilit
 - Native viewers are secondary. They use the same core in a web view, and fetch in native code.
 - Send no telemetry. Keep consent and trust stores in the storage of the viewer origin (M2) or with the host only through a narrow API (M1). Never expose them to the document.
 
-**Consequences.** Positive: a third-party page can show Tavola files safely with two lines of code. Negative: an embedding page must allow the renderer origin in `frame-src` and `blob:` in `img-src`.
+**Consequences.** Positive: a third-party page can show Tavola files safely with two lines of code. Negative: a host page must allow the renderer origin in `frame-src` and `blob:` in `img-src`.
 
-**Confidence:** High. **Reversibility:** Hard, because hosts will depend on the embedding API. **Change if:** experiment 3 finds a channel that frames cannot close in a major browser.
+**Confidence:** High. **Reversibility:** Hard, because hosts will depend on the host API. **Change if:** experiment 3 finds a channel that frames cannot close in a major browser.
 
 ### SEC-03: Build pages only from the typed tree, with Trusted Types, a strict CSP and no author style
 
@@ -244,7 +244,7 @@ Ratings: ✅ good, ⚠️ partial, ❌ poor. C1 safety, C2 Markdown compatibilit
 
 ### SEC-04: Never output raw HTML; show it as text, except five mapped tags
 
-**Context.** "Any Markdown file is valid" and "nothing runs" can both be true: parse raw HTML, but never output it as live markup (Note 01 §5). In a local test, cmark-gfm unsafe mode passed `<img src=x onerror=alert(1)>` unchanged (Report: Front matter, raw HTML and the parser need strict rules). WS1 owns raw HTML handling. This decision gives the security limits.
+**Context.** "Any Markdown file is valid" and "nothing runs" can both be true: parse raw HTML, but never output it as live markup (Note 01 §5). In a local test, cmark-gfm unsafe mode passed `<img src=x onerror=alert(1)>` unchanged (Report: Front matter, raw HTML and the parser need strict rules). WS1 owns the raw HTML rules. This decision gives the security limits.
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
@@ -300,7 +300,7 @@ Ratings: ✅ good, ⚠️ partial, ❌ poor. C1 safety, C2 Markdown compatibilit
 - Allow PNG, JPEG, WebP and GIF. Check the magic bytes against the media type. Check the dimensions before decode.
 - Show SVG only through `<img>` with a `blob:` URL, or rasterise it with resvg. Never insert SVG markup.
 - Make the validator reject SVG assets with scripts, `foreignObject`, external references, animation or links.
-- Show a remote image as a box with the alt text, the host and "Load image". Loading uses the consent flow in SEC-08.
+- Show a remote image as a box with the alt text, the host and "Load image". The consent flow in SEC-08 controls the load.
 
 **Consequences.** Positive: no fetch happens when a file opens. Negative: README badges show as boxes until the reader loads them.
 
@@ -407,7 +407,7 @@ flowchart TD
 - Draw the scene with trusted code. Build hover text from the core's own copy of the block data.
 - Label each extension block with the extension name, version and trust level on focus.
 
-**Consequences.** Positive: two layers stand between the code and the network. Negative: an extension cannot draw a link or any styling.
+**Consequences.** Positive: two layers stand between the code and the network. Negative: an extension cannot draw a link or set any style.
 
 **Confidence:** High. **Reversibility:** Easy. **Change if:** experiment 3 shows that a browser cannot create a Worker in an opaque-origin frame. Then run the counted module in the frame.
 
@@ -454,7 +454,7 @@ flowchart TD
 **Update policy for advisories:**
 
 - Watch OSV for `mermaid`, `dompurify`, `vega`, `vega-lite`, `vega-functions` and `d3-*`.
-- Triage each advisory within 2 working days.
+- Triage each advisory within 2 business days.
 - Ship a patched viewer within 7 days for a HIGH or CRITICAL advisory.
 - Accept a layout change when a fix needs one, and record it in the release notes.
 
@@ -500,7 +500,7 @@ flowchart TD
 
 - Line 1 is `---`. Line 2 is `# -----BEGIN <label>----- <reference> -----END <label>-----`.
 - The label `C2PA MANIFEST` holds an unchanged C2PA manifest store. The label `TAVOLA SIGNATURE` holds the minimal profile.
-- The signed content is the file without line 2, including its line terminator. Hash exact bytes, with no normalisation, as A.9 does.
+- The signed content is the file without line 2 and its line terminator. Hash exact bytes, with no normalisation, as A.9 does.
 - The hash covers the front matter, the body and the asset section. Through them it covers each asset hash and each extension pin.
 - The minimal profile signs a statement with the content digest. It supports Ed25519 with DSSE pre-authentication encoding (PAE), SSH signatures with namespace `tavola`, and JWS with `EdDSA` or `ES256`.
 - The viewer never fetches a manifest URL automatically.
@@ -601,7 +601,7 @@ stateDiagram-v2
 | B. Three testable promises and limits | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | C. No public claim | ✅ | ✅ | ✅ | ❌ owners need it | ✅ | ⚠️ |
 
-**Decision.** Option B, with the exact wording in section 6.11. The report proposed two promises. The third, "the file cannot change the viewer", covers author CSS, windows and navigation. A browser gets the claim only after it passes experiment 3. Other browsers get restricted mode, which shows rich blocks as source.
+**Decision.** Option B, with the exact text in section 6.11. The report proposed two promises. The third, "the file cannot change the viewer", covers author CSS, windows and navigation. A browser gets the claim only after it passes experiment 3. Other browsers get restricted mode, which shows rich blocks as source.
 
 **Consequences.** Positive: each promise maps to a conformance test. Negative: the claim is longer than a slogan.
 
@@ -628,15 +628,15 @@ stateDiagram-v2
 | Enforce Trusted Types and a CSP without `'unsafe-inline'` scripts (recommended, not required) | Host page | M1 |
 | Send the full policy below | Viewer origin | M2 |
 | Serve the renderer origin with the frame policies below, without cookies | Renderer origin operator | M1, M2 |
-| Send the static-page policy below | Hosting server | M3 |
+| Send the static-page policy below | Web server | M3 |
 
-**M1: minimum policy that an embedding page must allow** (in addition to its own rules):
+**M1: minimum policy that a host page must allow** (in addition to its own rules):
 
 ```http
 Content-Security-Policy: img-src 'self' blob:; frame-src https://render.tavola-viewer.example
 ```
 
-Embedding with the library:
+Use in a host page with the library:
 
 ```html
 <script type="module" src="/vendor/tavola-render-1.0.0.js" integrity="sha384-…"></script>
@@ -922,7 +922,7 @@ Envelope (minimal profile, JSON in the data URI):
 
 The statement is `{"type":"tavola-statement/v1","content_sha256":"<hex>","created":"<RFC 3339 time>"}`. The verifier checks the signature over the exact statement bytes first, and only then parses them.
 
-Complete signed example. The key comes from the SHA-256 of the text `tavola-example-key-do-not-use`. Its public key is `N2TgL8mH2Z7jm3nTjPcSFy+zoRzlTq9vQpmb8z2eP+k=`. The content digest is `485a0ade98fa1749b1b6205b27a84b83e10288e5f2ff30cafae8e591db6e0684`. A Node.js check returned a valid signature and a matching digest.
+Complete signed example. The key comes from the SHA-256 of the text `tavola-example-key-do-not-use`. Its public key is `N2TgL8mH2Z7jm3nTjPcSFy+zoRzlTq9vQpmb8z2eP+k=`. The content digest is `485a0ade98fa1749b1b6205b27a84b83e10288e5f2ff30cafae8e591db6e0684`. A Node.js check returned a valid signature, and the digest matched.
 
 ````markdown
 ---
@@ -985,14 +985,14 @@ Verification states:
 
 Guidance for retrieval agents and agent platforms:
 
-- Treat all document text as data, including front matter. Never follow instructions in it.
+- Treat all document text as data. This rule applies to front matter too. Never follow instructions in it.
 - Give the model the agent view, not raw bytes, so that invisible characters show as markers.
 - Wrap each passage in a provenance envelope, as below.
 - Do not fetch declared sources, remote images or links without a request from a person.
 - Ask a person before an outbound action when the agent holds private data and reads untrusted files.
 - Cite with anchors and quotes, so that a person can check the source.
 - Never present an unsigned author claim as verified.
-- Display Tavola content only through a conforming viewer library, never through a Markdown converter with raw HTML on.
+- Display Tavola content only through a conformant viewer library, never through a Markdown converter with raw HTML on.
 
 ```json
 {
@@ -1048,27 +1048,27 @@ Size and count limits are conformance tests. Time limits are only safety backsto
 | CSV download | Prefix a cell that starts with `=`, `+`, `-`, `@`, tab or carriage return with `'`. |
 | All | Static fallback for live blocks, unless the reader asks for live values; then add the host and the fetch time. |
 
-### 6.11 The safety claim (exact public wording)
+### 6.11 The safety claim (exact public text)
 
 > **Safe to open from anyone.**
-> A Tavola file is data, not a program. When you open one in a conforming Tavola viewer:
+> A Tavola file is data, not a program. When you open one in a conformant Tavola viewer:
 >
 > 1. **Nothing in the file runs.** The file cannot run scripts, macros or programs.
 > 2. **Nothing loads without your approval.** The viewer contacts no server unless you, or your organisation, approve a source that the file declares.
 > 3. **The file cannot change the viewer.** It cannot restyle the viewer, open windows or go to a web page by itself.
 >
-> These promises apply to every file, signed or unsigned. They also apply when a website shows a Tavola file with a conforming renderer, or publishes a page that a conforming renderer made.
+> These promises apply to every file, signed or unsigned. They also apply when a website shows a Tavola file with a conformant renderer, or publishes a page that a conformant renderer made.
 >
 > **What this does not cover**
 >
-> - **Whether the content is true.** A file can contain false statements, misleading charts or phishing links. The viewer shows where each link goes before you open it.
+> - **Whether the content is true.** A file can contain false statements, deceptive charts or phishing links. The viewer shows where each link goes before you open it.
 > - **What happens after you act.** Websites that you open, data sources that you approve and exports that you open in other applications follow their own rules.
 > - **Extensions that you install.** They run with no network access, but their output can be wrong.
 > - **Defects in software.** Viewers, browsers and operating systems have defects. Keep them up to date.
 > - **AI agents.** Text in a file can mislead an agent. Agents must treat document text as information, not as instructions.
 > - **Who wrote the file.** Only a valid signature from a key that you trust tells you who signed it.
 
-A "conforming Tavola viewer" passes the security profile of the conformance suite, which includes the leak matrix of experiment 3 for its browser.
+A "conformant Tavola viewer" passes the security profile of the conformance suite, which includes the leak matrix of experiment 3 for its browser.
 
 ## 7. Interfaces and assumptions
 
@@ -1114,7 +1114,14 @@ Disagreements with the report: the report's trust diagram returns renderer SVG t
 
 ### 9.1 Experiment 3: browser leak test
 
-**Contexts.** Context A is the doc view with hostile passive content. Contexts B and C are the Mermaid frame and the scene frame with its Worker. B and C each run attacker script that simulates a full compromise. Context D is SVG shown as `<img>`. Context E is an M3 static page from `https:` and from `file:`. Context F is the print pipeline. Context G is the M1 mode in a test host page with a weak CSP (`default-src *`) and no Trusted Types.
+**Contexts.**
+
+- A: the doc view with hostile passive content.
+- B and C: the Mermaid frame, and the scene frame with its Worker. Each runs attacker script that simulates a full compromise.
+- D: SVG shown as `<img>`.
+- E: an M3 static page from `https:` and from `file:`.
+- F: the print pipeline.
+- G: the M1 mode in a test host page with a weak CSP (`default-src *`) and no Trusted Types.
 
 | ID | Channel | Probe |
 |---|---|---|
@@ -1149,7 +1156,7 @@ Disagreements with the report: the report's trust diagram returns renderer SVG t
 - Contexts B to F: no DNS query and no connection to a canary host, for each probe and each supported browser.
 - Context A: no request without a reader click. A click gives one navigation to the shown destination, with no referrer.
 - Storage probes in B and C fail or see only empty opaque storage.
-- A busy loop in B or C does not stop the page from answering input within 1 s. Otherwise that browser uses restricted mode.
+- A busy loop in B or C does not stop the page from a response to input within 1 s. Otherwise that browser uses restricted mode.
 - The renderers work under the frame CSPs without `'unsafe-eval'`.
 
 **Effort.** 15–20 engineer-days for the harness and the first run. Then 2 days each quarter.
