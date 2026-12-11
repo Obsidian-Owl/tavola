@@ -1,4 +1,4 @@
-# Render doc and deck in the browser from headings and blockquote markers, theme them with one token file, and print to tagged PDF
+# Make doc and deck views from headings and blockquote markers, theme them with one token file, and print to tagged PDF
 
 Workstream WS3: views, theming and export. ID prefix: `VIE`.
 
@@ -12,7 +12,7 @@ Workstream WS3: views, theming and export. ID prefix: `VIE`.
 | VIE-04 | Mark view exceptions with blockquote markers in GitHub alert form: `[!slide]`, `[!slide-only]`, `[!notes-only]`, `[!doc-only]` | Medium | Hard |
 | VIE-05 | Choose one of eight Tavola layouts from the slide cells; override with `[!layout NAME]` | Medium | Easy |
 | VIE-06 | Use a 1280×720 px canvas, count budgets, a 24 px text minimum, and splits only at item, row or cell boundaries | Medium | Easy |
-| VIE-07 | Make the browser renderer the primary display; treat pre-rendered HTML as a deployment mode | High | Hard |
+| VIE-07 | Specify both views as a view model and a fixed page contract that native browser rendering and a converter can each meet | High | Hard |
 | VIE-08 | Show the doc view as one responsive column with a contents list and browser print rules | High | Easy |
 | VIE-09 | Present the deck in the browser: keyboard control, fullscreen, presenter window with rich notes, print | High | Easy |
 | VIE-10 | Store a theme as one DTCG 2025.10 resolver file with colour roles that the views need | High | Hard |
@@ -20,15 +20,15 @@ Workstream WS3: views, theming and export. ID prefix: `VIE`.
 | VIE-12 | Express dark mode as a `mode` modifier, and emit CSS `light-dark()` pairs | High | Easy |
 | VIE-13 | Name the theme in front matter; resolve it from embedded, installed or built-in themes, never by fetch | High | Hard |
 | VIE-14 | Allow no author CSS; generate all styles from typed tokens; reject themes that fail contrast | High | Hard |
-| VIE-15 | Export only PDF, from the browser renderer through headless Chromium, tagged, for the deck and the doc | Medium | Easy |
+| VIE-15 | Export only PDF: print the browser views in headless Chromium, tagged, for the deck and the doc | Medium | Easy |
 
 Changes to the baseline:
 
 - Confirm "slides from headings, prose as speaker notes", and refine it into exact rules (VIE-01 to VIE-03).
 - Refine "two view names" into two views (`doc`, `deck`), two deck regions (slide, notes) and four markers (VIE-04).
 - Overturn "themes mapped to the 12 Office colour slots", by user decision. The theme roles come from the needs of the doc and deck views (VIE-10).
-- Overturn "exports: static HTML, tagged PDF and native editable PowerPoint", by user decision. The browser renderer is the display surface, PDF is the only export, and Tavola has no PowerPoint export (VIE-07, VIE-15).
-- Refine the document PDF pipeline: print the doc view through headless Chromium, not Typst, so that one renderer makes all output (VIE-15).
+- Overturn "exports: static HTML, tagged PDF and native editable PowerPoint", by user decision. The browser is the display surface, PDF is the only export, and Tavola has no PowerPoint export (VIE-07, VIE-15).
+- Refine the document PDF pipeline: print the doc view through headless Chromium, not Typst, so that screen and paper share one page contract (VIE-15).
 
 The format must take no shape from an office suite. No decision in this analysis derives from PowerPoint, Word or Google Slides.
 
@@ -37,7 +37,7 @@ The format must take no shape from an office suite. No decision in this analysis
 | Requirement (source: requirements and user decisions) | How WS3 covers it | Decision IDs |
 |---|---|---|
 | Feature: Doc and deck from one file | Slides from headings, default placement, markers, layouts | VIE-01 to VIE-06 |
-| User decision: render in browsers easily and securely | One browser renderer for both views, no author CSS, no fetch | VIE-07, VIE-13, VIE-14 |
+| User decision: render in browsers easily and securely | One view model and page contract for both views, no author CSS, no fetch | VIE-07, VIE-13, VIE-14 |
 | Feature: Consistent look | One token theme compiled for every renderer | VIE-10 to VIE-13 |
 | Feature: Check before sharing | Budget, split, marker and contrast diagnostics | VIE-02, VIE-04, VIE-06, VIE-14 |
 | Feature: Markdown at heart | Markers and breaks stay valid CommonMark | VIE-02, VIE-04 |
@@ -59,7 +59,7 @@ The format must take no shape from an office suite. No decision in this analysis
 
 ## 3. Architecture view
 
-The browser renderer reads the `.tav.md` file directly. A view resolver applies the placement rules and the markers to the WS1 typed tree, then builds a doc model and a deck model. The theme compiler turns one token file into CSS custom properties, a Vega-Lite config and Mermaid theme variables. The PDF export prints the same views in headless Chromium.
+WS8 decides how the browser gets the page: native rendering in the browser or a converter. Both models use the same view resolver and page contract (VIE-07). The view resolver applies the placement rules and the markers to the WS1 typed tree, then builds a doc model and a deck model. The theme compiler turns one token file into CSS custom properties, a Vega-Lite config and Mermaid theme variables. The PDF export prints the same views in headless Chromium.
 
 ```mermaid
 flowchart LR
@@ -68,17 +68,17 @@ flowchart LR
   R --> DM["Doc model"]
   R --> KM["Deck model: slides, cells, layouts"]
   T["Theme file (.resolver.json)"] --> C["Theme compiler"]
-  DM --> B["Browser renderer"]
+  DM --> B["Page contract: DOM, style sheet, view script"]
   KM --> B
   C --> B
-  B --> DV["Doc view"]
-  B --> KV["Deck view and presenter view"]
-  B --> PR["Pre-rendered HTML (deployment mode)"]
-  B --> HC["Headless Chromium print"]
+  B --> W{"WS8: native or converter"}
+  W --> DV["Doc view"]
+  W --> KV["Deck view and presenter view"]
+  W --> HC["Headless Chromium print"]
   HC --> PDF["Tagged PDF: deck and doc"]
 ```
 
-Steps 1 to 5 of the deck model are normative, so all conformant implementations make the same slide list. Step 6 belongs to the renderer and has fixed limits.
+Steps 1 to 5 of the deck model are normative, so all conformant implementations make the same slide list. Step 6 happens at display and has fixed limits.
 
 ```mermaid
 flowchart TD
@@ -112,7 +112,7 @@ flowchart LR
 
 ### VIE-01: Start a slide at each heading at the slide level, which is 2 by default
 
-**Context.** Pandoc, Quarto, Marp `headingDivider` and Deckset `slide-dividers` start slides at headings (Note 03 §1). Pandoc picks "the highest heading level in the hierarchy that is followed immediately by content", so one new heading can move every slide break (Note 03 §1). Agents need one deterministic rule with examples (Note 03, Implications). Slides from headings also give each slide a title, and W3C WAI asks presenters to mark up headings (Note 03 §7).
+**Context.** Pandoc, Quarto, Marp `headingDivider` and Deckset `slide-dividers` start slides at headings (Note 03 §1). Pandoc picks "the highest heading level in the hierarchy that is followed immediately by content" (Note 03 §1). Thus one new heading can move every slide break. Agents need one deterministic rule with examples (Note 03, Implications). Slides from headings also give each slide a title, and W3C WAI asks presenters to mark up headings (Note 03 §7).
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
@@ -136,17 +136,17 @@ flowchart LR
 - ❌ Documents that use `###` for main topics need `slide-level: 3`.
 - ❌ A section with many `###` parts can split into continuation slides.
 
-**Confidence:** High. **Reversibility:** Hard, because the rule fixes the deck meaning of each file. **Evidence to change it:** experiment X2 shows that more than 20% of sample documents need another level.
+**Confidence:** High. **Reversibility:** Hard, because the rule fixes the deck sense of each file. **Evidence to change it:** experiment X2 shows that more than 20% of sample documents need another level.
 
 ### VIE-02: Make a thematic break start a continuation slide, and flag setext headings
 
-**Context.** Most Markdown slide tools split slides at `---` (Note 03 §1). In CommonMark, `---` directly under a paragraph line makes a setext level 2 heading. A local test with commonmark.js 0.31.2 and markdown-it 14.3.3 turned "The pilot limits risk." into `<h2>` in this way. Thus a missing blank line makes a new slide with a paragraph as its title. Quarto makes untitled slides at `---` (Note 03 §1), but untitled slides give screen reader users nothing to navigate by (Note 03 §7).
+**Context.** Most Markdown slide tools split slides at `---` (Note 03 §1). In CommonMark, `---` directly under a paragraph line makes a setext level 2 heading. A local test with commonmark.js 0.31.2 and markdown-it 14.3.3 turned "The pilot limits risk." into `<h2>` in this way. Thus an absent blank line makes a new slide with a paragraph as its title. Quarto makes untitled slides at `---` (Note 03 §1), but untitled slides give screen reader users nothing to navigate by (Note 03 §7).
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
-| A. A break starts a continuation slide with the same title and a "(k/n)" suffix | ✅ No new risk | ✅ CommonMark meaning kept | ✅ One rule | ✅ Each slide keeps a title | ✅ Simple | ✅ Easy to test |
-| B. A break starts an untitled slide, as in Quarto | ✅ No new risk | ✅ CommonMark meaning kept | ✅ One rule | ❌ Untitled slides | ✅ Simple | ✅ Easy to test |
-| C. A break has no deck meaning | ✅ No new risk | ✅ CommonMark meaning kept | ⚠️ Marp authors lose their breaks | ⚠️ No manual split | ✅ Simple | ✅ Easy to test |
+| A. A break starts a continuation slide with the same title and a "(k/n)" suffix | ✅ No new risk | ✅ CommonMark sense kept | ✅ One rule | ✅ Each slide keeps a title | ✅ Simple | ✅ Easy to test |
+| B. A break starts an untitled slide, as in Quarto | ✅ No new risk | ✅ CommonMark sense kept | ✅ One rule | ❌ Untitled slides | ✅ Simple | ✅ Easy to test |
+| C. A break has no deck sense | ✅ No new risk | ✅ CommonMark sense kept | ⚠️ Marp authors lose their breaks | ⚠️ No manual split | ✅ Simple | ✅ Easy to test |
 
 **Decision.** Choose option A.
 
@@ -200,7 +200,7 @@ flowchart LR
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
 | A. Block quote marker `> [!slide]` | ✅ All text stays visible | ⚠️ Shows as a quote with "[!slide]" text | ✅ Familiar alert form; clear scope | ✅ Readable in raw text | ✅ Reads one paragraph | ✅ Valid CommonMark |
-| B. HTML comment `<!-- slide -->` | ⚠️ Gives hidden comments a meaning | ✅ Invisible when rendered | ⚠️ Text after the comment on one line vanishes (local test) | ✅ Clean output | ⚠️ Needs raw HTML nodes | ⚠️ Conflicts with inert raw HTML |
+| B. HTML comment `<!-- slide -->` | ⚠️ Gives hidden comments a function | ✅ Invisible when rendered | ⚠️ Text after the comment on one line vanishes (local test) | ✅ Clean output | ⚠️ Needs raw HTML nodes | ⚠️ Conflicts with inert raw HTML |
 | C. Attribute `{.slide}` | ✅ No new risk | ❌ Shows as text (local test) | ⚠️ New inline grammar | ⚠️ Noise in text | ⚠️ New parser | ⚠️ No standard |
 | D. A list item in place of prose | ✅ No new risk | ✅ Plain list | ✅ No new syntax | ⚠️ Bullets where prose was meant; no doc-only or deck-only | ✅ Nothing to build | ✅ Stable |
 | E. Fenced `slide` block | ✅ No new risk | ❌ Prose shows as code with raw `**` (local test) | ⚠️ Nested fences for charts | ⚠️ Prose loses format in plain tools | ⚠️ Markdown body in a data grammar | ✅ Stable |
@@ -273,12 +273,12 @@ flowchart LR
 
 **Decision.** Choose option A.
 
-- Fix the deck canvas at 1280×720 CSS px (16:9). The renderer scales it uniformly to the screen.
+- Fix the deck canvas at 1280×720 CSS px (16:9). The page style sheet scales it uniformly to the screen.
 - Set the text minimum at 24 px, which is 1/30 of the canvas height. Set the default body size at 32 px and the title size at 48 px.
 - Check each region against the count budgets in Specification §5.6.
 - Split a slide part only between list items, table rows or cells, with the algorithm in Specification §5.7.
 - Never split a paragraph, a code block or a visual. Report an over-budget item as a `warning`, and keep it on its slide.
-- Let the renderer shrink body text from 32 px to 24 px and titles from 48 px to 36 px.
+- Let the view script shrink body text from 32 px to 24 px and titles from 48 px to 36 px.
 - For a table with more than 24 body rows, show the first 8 rows and a localised line with the count of the other rows.
 
 **Consequences.**
@@ -290,31 +290,45 @@ flowchart LR
 
 **Confidence:** Medium for the numbers; High for the method. **Reversibility:** Easy for the numbers, which the conformance suite versions; Hard for the method.
 
-### VIE-07: Make the browser renderer the primary display, and treat pre-rendered HTML as a deployment mode
+### VIE-07: Specify both views as a view model and a fixed page contract
 
-**Context.** The user requires that "the format must render in browsers easily and securely", and ruled that HTML is not an export. Marp CLI's HTML output and iA Presenter's HTML package show that HTML is the native home of Markdown decks (Note 03 §5). Display safety comes from pages built from a typed tree, with no live HTML, author CSS or scripts (baseline, WS4). An HTML export with its own pipeline would duplicate the renderer.
+**Context.** The user requires that "the format must render in browsers easily and securely", and ruled that HTML is not an export. WS8 decides whether the browser parses the `.tav.md` file itself (native) or shows HTML that a converter made. WS3 must not assume either model. Display safety comes from pages built from a typed tree, with no live HTML, author CSS or author scripts (baseline, WS4). Marp CLI and reveal.js show that one HTML page with a fixed viewer script can present a deck (Note 03 §5).
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
-| A. One browser renderer reads `.tav.md` and makes both views; pre-render runs the same code | ✅ One audited path | ✅ Source stays Markdown | ✅ One behaviour to learn | ✅ Instant view switch | ✅ One code base | ✅ Web platform lasts |
-| B. Server-side conversion to HTML, then display | ⚠️ A second path to audit | ✅ Source stays Markdown | ✅ Same rules | ⚠️ No offline view of local files | ⚠️ Two renderers | ✅ Stable |
-| C. HTML as an export beside other exports | ⚠️ Export and viewer can differ | ✅ Source stays Markdown | ⚠️ Two outputs to check | ⚠️ Stale copies | ⚠️ Two pipelines | ⚠️ |
+| A. A normative view model plus a page contract (DOM shape, one style sheet, one view script) that either model can produce | ✅ One contract to audit | ✅ Source stays Markdown | ✅ One behaviour to learn | ✅ Same views in each model | ✅ Shared tests | ✅ Survives the WS8 decision |
+| B. Assume native rendering in the browser | ✅ One code path | ✅ Source stays Markdown | ✅ One behaviour | ✅ Instant view switch | ✅ One code base | ❌ Prejudges WS8 |
+| C. Assume a converter | ⚠️ Output and source can differ | ✅ Source stays Markdown | ✅ One behaviour | ⚠️ Stale copies | ✅ Simple viewer | ❌ Prejudges WS8 |
 
 **Decision.** Choose option A.
 
-- Ship one TypeScript renderer that parses the file in the browser and builds the doc view and the deck view from one typed tree.
-- Build all DOM nodes from the tree with element and text APIs. WS4 owns the exact display rules.
-- Set the theme values through the CSSOM on the root element. The renderer's own style sheet is a fixed file, so pages need no inline style.
+- Define the doc model and the deck model (§5.8) as normative data. Both WS8 models MUST produce them with the same rules.
+- Define one page contract for each view: the DOM structure and ARIA roles, one versioned style sheet, and the theme custom properties of §5.12.
+- Put all interactive behaviour in one fixed view script that Tavola ships: deck control, presenter window, the current contents entry and the mode switch. Documents never carry scripts.
+- Set the theme values only as typed custom properties. The native model sets them through the CSSOM. A converter writes them into a generated style sheet from the same token table. WS4 decides which form each CSP allows.
 - Keep the view and the position in the URL fragment, for example `#deck=revenue-grew-12-in-q3`, with WS5 anchors.
-- Pre-rendered HTML for hosting is a deployment mode of this renderer. WS6 and WS8 own it. It holds the same DOM and CSS. Without the renderer script, it shows the doc view only.
+- Without the view script, a page MUST still show the full doc view with all content. The deck view then shows as a vertical list of slides with notes.
+
+View rules that depend on the WS8 outcome:
+
+| View rule | Native model | Converter model |
+|---|---|---|
+| Switch between doc and deck | Both views from one parse, no reload | Both views in one page, or two linked pages |
+| Redraw charts and diagrams after a mode change (VIE-12) | Draw again with the new config | Emit light and dark SVG, or light only |
+| Presenter window and keyboard control (VIE-09) | View script | Same view script if the host allows it; else the slide list |
+| Current entry in the contents list (VIE-08) | View script | Same view script if allowed; else a static list |
+| Theme values (VIE-14) | CSSOM `setProperty` | Generated style sheet |
+| Text shrink within limits (VIE-06) | Measured at display | Measured at display by the view script; else default sizes |
+| Theme resolution (VIE-13) | At display | At conversion; a forced reader theme needs the view script |
 
 **Consequences.**
 
-- ✅ Every display of a file comes from one audited code path.
-- ✅ A reader can switch between doc and deck with no reload.
-- ❌ Go and Python tools cannot display a file. They validate it and call the TypeScript renderer for PDF.
+- ✅ The views, the slide list and the PDF stay the same whatever WS8 decides.
+- ✅ The conformance suite can test the view models in TypeScript, Go and Python.
+- ❌ Each converter must also ship the view script for presenter mode.
+- ❌ The rules in the table above stay open until WS8 decides.
 
-**Confidence:** High. **Reversibility:** Hard, because hosts will embed the renderer.
+**Confidence:** High. **Reversibility:** Hard, because hosts will depend on the page contract.
 
 ### VIE-08: Show the doc view as one responsive column with a contents list and print rules
 
@@ -333,13 +347,17 @@ flowchart LR
 - Make the contents list from level 1 to 3 headings in the doc view. Mark the current section as the reader scrolls. Do not list `slide-only` sections.
 - Let charts, diagrams and tables use a wide column of up to 960 px when the screen has space. Put wide tables in a scroll container that takes keyboard focus.
 - Give each chart a closed disclosure with its data table.
-- Print rules: hide the contents panel and controls; use light mode; keep headings with the next block; do not break inside figures or table rows; print the address after each external link; put the page number in `@bottom-center` with `counter(page)`.
+- Print rules:
+  - Hide the contents panel and controls, and use light mode.
+  - Keep headings with the next block. Do not break inside figures or table rows.
+  - Print the address after each external link.
+  - Put the page number in `@bottom-center` with `counter(page)`.
 
 **Consequences.**
 
 - ✅ Phones get a readable view of each file.
 - ✅ Browser print gives a usable paper copy with no export step.
-- ❌ Browser print cannot put the section title in the page header, because no source confirms named strings in Chromium (Chrome developer blog, checked for this analysis).
+- ❌ Browser print cannot put the section title in the page header. No source confirms named strings in Chromium (Chrome developer blog, checked for this analysis).
 
 **Confidence:** High. **Reversibility:** Easy.
 
@@ -355,13 +373,17 @@ flowchart LR
 
 **Decision.** Choose option A.
 
-- Keys: Right, Space and Page Down for the next slide; Left and Page Up for the previous slide; Home and End; a number and Enter for a slide; `F` for fullscreen (Fullscreen API); `P` for the presenter window; `O` for an overview grid; `Esc` to leave a mode; `?` for help.
+- Give the deck these keys:
+  - Right, Space and Page Down: next slide. Left and Page Up: previous slide.
+  - Home and End: first and last slide. A number and Enter: that slide.
+  - `F`: fullscreen (Fullscreen API). `P`: presenter window. `O`: overview grid.
+  - `Esc`: leave a mode. `?`: help.
 - Give each slide `role="group"`, `aria-roledescription="slide"` and the label "Slide k of n: TITLE". Announce slide changes in a polite live region, and move focus to the slide title.
-- The presenter window shows the current slide, the next slide, the notes with full format and a size control, the elapsed time and the slide number.
+- The presenter window shows the current slide and the next slide. It also shows the notes with full format and a size control, the elapsed time and the slide number.
 - Without a second window, show the presenter layout in the same window.
 - Below 600 px of viewport width, show slides as a vertical list with notes under each slide, plus a control to open the doc view.
 - Use no slide transitions in v1. This also meets `prefers-reduced-motion`.
-- Print the deck from the browser with one slide on each 1280×720 px page, or with a notes option: one slide and its notes on each A4 or Letter page.
+- Print the deck from the browser with one slide on each 1280×720 px page. A notes option prints one slide and its notes on each A4 or Letter page.
 
 **Consequences.**
 
@@ -439,8 +461,8 @@ flowchart LR
 
 - Give each theme one modifier, `mode`, with the contexts `light` (default) and `dark`.
 - If a theme has no `dark` context, use light mode only, with `color-scheme: light`.
-- Emit each colour role as a `light-dark()` pair. The renderer follows `prefers-color-scheme`, and the reader can choose light or dark.
-- Draw charts and diagrams again after a mode change, with the matching Vega-Lite config and Mermaid variables.
+- Emit each colour role as a `light-dark()` pair. The page follows `prefers-color-scheme`, and the reader can choose light or dark.
+- Draw charts and diagrams again after a mode change, with the Vega-Lite config and Mermaid variables. In the converter model, this rule depends on WS8 (VIE-07).
 - Print and PDF use light mode in v1.
 - Check contrast in each context.
 
@@ -477,7 +499,7 @@ flowchart LR
 - ✅ Brand documents stay self-contained.
 - ✅ Hosts keep control of style.
 - ❌ An embedded theme adds about 6 KB to a file.
-- ❌ Two files can carry two versions of one theme name. The renderer shows the version in each file.
+- ❌ Two files can carry two versions of one theme name. The viewer shows the version in each file.
 
 **Confidence:** High. **Reversibility:** Hard, because the key goes into files.
 
@@ -494,7 +516,7 @@ flowchart LR
 **Decision.** Choose option A.
 
 - Accept no CSS in documents or themes: no `<style>` elements, no `style` attributes and no CSS files.
-- Style all pages with one versioned style sheet in the renderer. Insert token values only after type checks, as CSS custom properties.
+- Style all pages with one versioned style sheet from the page contract (VIE-07). Insert token values only after type checks, as CSS custom properties.
 - Restrict font family names to letters, digits, spaces and hyphens, up to 64 characters. Restrict each dimension to the px range in Specification §5.11.
 - Reject a theme that fails a contrast rule in any context (Specification §5.11).
 
@@ -506,19 +528,19 @@ flowchart LR
 
 **Confidence:** High. **Reversibility:** Hard, because each later relaxation weakens the safety claim.
 
-### VIE-15: Export only PDF, from the browser renderer through headless Chromium
+### VIE-15: Export only PDF, printed from the browser views in headless Chromium
 
-**Context.** The user ruled that exports are PDF only, made from the browser renderer. Puppeteer tags PDF by default, and Playwright does not (Note 03 §5). Chrome 131 added CSS page margin boxes with page counters (Chrome developer blog, checked for this analysis). Typst 0.14 tags PDF by default and checks PDF/UA-1 (Note 03 §5), but it needs a second layout of each document. Quarto's checks found that almost all PDF accessibility errors came from absent titles or absent alt text (Note 03 §5).
+**Context.** The user ruled that exports are PDF only, made from the browser views. Puppeteer tags PDF by default, and Playwright does not (Note 03 §5). Chrome 131 added CSS page margin boxes with page counters (Chrome developer blog, checked for this analysis). Typst 0.14 tags PDF by default and checks PDF/UA-1 (Note 03 §5), but it needs a second layout of each document. Quarto's checks found that almost all PDF accessibility errors came from absent titles or absent alt text (Note 03 §5).
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
-| A. Headless Chromium prints the browser views, with tags | ✅ Scripts off in the print page, network off | ✅ Not relevant | ✅ One output to check | ⚠️ Page numbers; no section titles in headers | ✅ One renderer for screen and paper | ✅ Stable engine |
+| A. Headless Chromium prints the browser views, with tags | ✅ Scripts off in the print page, network off | ✅ Not relevant | ✅ One output to check | ⚠️ Page numbers; no section titles in headers | ✅ One page contract for screen and paper | ✅ Stable engine |
 | B. Typst with a template that reads the tree as JSON | ✅ Content stays data | ✅ Not relevant | ✅ One output | ✅ Running heads, contents page numbers, PDF/UA-1 check | ⚠️ A second layout to keep in step | ⚠️ Typst is at 0.x |
 | C. WeasyPrint | ✅ No script engine | ✅ Not relevant | ✅ One output | ⚠️ Experimental PDF/UA; own SVG engine | ⚠️ Python only; second layout | ✅ BSD licence |
 
 **Decision.** Choose option A.
 
-- Render the deck view or the doc view with the browser renderer, then print it in headless Chromium through Puppeteer with `tagged: true`, `outline: true`, `printBackground: true` and `preferCSSPageSize: true`.
+- Make the page of the deck view or the doc view with the page contract of VIE-07, in either WS8 model. Then print it in headless Chromium through Puppeteer with `tagged: true`, `outline: true`, `printBackground: true` and `preferCSSPageSize: true`.
 - Before print, replace each chart and diagram with its static SVG as an `<img>` with alt text. Then turn off JavaScript and block each request except `data:` and `blob:` URLs.
 - Deck PDF: one 1280×720 px page for each slide, or the notes option of VIE-09.
 - Doc PDF: A4 or Letter pages with the print rules of VIE-08, and PDF bookmarks from the headings.
@@ -539,7 +561,7 @@ flowchart LR
 
 ### 5.1 Terms
 
-| Term | Meaning |
+| Term | Definition |
 |---|---|
 | Slide level | The heading level that starts content slides; front matter `deck.slide-level`, default 2 |
 | Slide group | All parts that one heading makes |
@@ -562,7 +584,7 @@ flowchart LR
 5. A heading of level less than L makes a section slide if no item follows before the next heading. Otherwise it makes a content slide.
 6. Each top-level thematic break ends the current part and starts a new part of the same group.
 7. A part with no items MUST NOT become a slide. Its notes join the previous part of the group, or the next part if it is the first part.
-8. Parts from thematic breaks and from splits (§5.7) share one numbering. Part k of n, with k ≥ 2, has the title "TITLE (k/n)".
+8. Parts from thematic breaks and from splits (§5.7) share one sequence of numbers. Part k of n, with k ≥ 2, has the title "TITLE (k/n)".
 
 ### 5.3 Default placement (normative)
 
@@ -641,11 +663,11 @@ Cells:
 | `grid` | Four cells in two rows | title, cell-1 to cell-4 |
 | `full` | One visual on almost the whole canvas; override only | title band, body |
 
-The reading order follows the source order, not the region order.
+The order for screen readers follows the source order, not the region order.
 
 ### 5.6 Canvas, regions and budgets
 
-The canvas is 1280×720 CSS px. The renderer scales it uniformly with CSS `transform: scale()`.
+The canvas is 1280×720 CSS px. The page style sheet scales it uniformly with CSS `transform: scale()`.
 
 | Layout | Region | x | y | w | h |
 |---|---|---|---|---|---|
@@ -673,7 +695,7 @@ The canvas is 1280×720 CSS px. The renderer scales it uniformly with CSS `trans
 
 Slide limits: 4 cells, a title of 12 words (`warning` above), and 20 title words (`error` above). Notes above 450 words give `info`.
 
-| Text | Default | Shrink steps (renderer) | Minimum |
+| Text | Default | Shrink steps (at display) | Minimum |
 |---|---|---|---|
 | Title | 48 px | 48, 42, 36 | 36 px |
 | Body | 32 px | 32, 28, 24 | 24 px |
@@ -811,7 +833,7 @@ Rules:
 1. A theme MUST be one DTCG 2025.10 resolver document, named `<theme name>.resolver.json`.
 2. It MUST have one set, `base`, and one modifier, `mode`, with the context `light` and optionally `dark`. `resolutionOrder` MUST be the base set, then the modifier.
 3. Tavola resolves aliases after it applies the mode context.
-4. Each colour MUST use `colorSpace: "srgb"`, MUST have `hex`, and MUST have no `alpha` or an `alpha` of 1. Each component times 255, rounded, MUST equal the matching `hex` byte.
+4. Each colour MUST use `colorSpace: "srgb"`, MUST have `hex`, and MUST have no `alpha` or an `alpha` of 1. Each component times 255, rounded, MUST equal the related `hex` byte.
 5. Dimensions MUST use `px`. Ranges: `size.doc-base` 14–24, `size.deck-*` 16–72, `size.space-unit` 4–16.
 6. Font names MUST match `^[A-Za-z0-9 -]{1,64}$`, except the generic names `serif`, `sans-serif` and `monospace`.
 7. Tavola ignores other `$extensions` keys and reads only `org.tavola.theme`.
@@ -989,7 +1011,7 @@ Example theme file `com.example.brand.resolver.json`. All pairs pass the contras
 | `font.mono` | `--tav-font-mono` | — | — |
 | Mode | `color-scheme` | Separate config | `darkMode` |
 
-Custom properties for the example theme, which the renderer sets on the root element through the CSSOM:
+Custom properties for the example theme. The native model sets them through the CSSOM; a converter writes them into a generated style sheet:
 
 ```css
 :root {
@@ -1099,7 +1121,7 @@ Mermaid `initialize` options (light context):
 
 Steps:
 
-1. Parse the file and render the chosen view with the browser renderer in headless Chromium.
+1. Make the page of the chosen view (VIE-07) and load it in headless Chromium.
 2. Replace each chart and diagram with its static SVG (WS2) as `<img src="data:image/svg+xml;base64,…" alt="…">`.
 3. Turn off JavaScript, and abort every request that is not `data:` or `blob:`.
 4. Apply the print style sheet of the view. Deck: `@page { size: 1280px 720px; margin: 0 }`, one slide on each page. Doc: `@page { size: A4; margin: 20mm }` or Letter, with `counter(page)` in `@bottom-center`.
@@ -1269,10 +1291,10 @@ Deck view slide list:
 | Workstream | What WS3 assumes or needs |
 |---|---|
 | WS1 | The base syntax is CommonMark 0.31.2 plus GFM, so marker blocks need no grammar change. The typed tree exposes the first paragraph text of each block quote after escape processing, with source positions. WS1 keeps one registry for `[!…]` names: GitHub alert types and the five WS3 markers. The front matter schema adds `theme` and `deck.slide-level` (§5.10). The canonical writer emits ATX headings only, blank lines around each block, `---` with blank lines, and marker tokens on their own lines. |
-| WS2 | Each component renders into a region of a given width and height in px, with a text minimum of 24 px in the deck. Each component gives a static SVG with no `foreignObject` for print and pre-render, alt text (title and description) and the layout kind `visual`. Charts give a data table for the doc view. Components take colours only from the compiled theme. The chart vocabulary owes nothing to any office suite. Diagrams use `mermaid` blocks with `accTitle` and `accDescr`. |
-| WS4 | No author CSS, as VIE-14 states. WS4 owns the DOM rules, the CSP, the SVG allow-list, link and image rules and the Mermaid sandbox. The renderer sets theme values only through the CSSOM. `slide-only` and `notes-only` content is not hidden content: the doc view shows it in a disclosure. The PDF export runs with scripts off in the print page and the network off. |
+| WS2 | Each component renders into a region of a given width and height in px, with a text minimum of 24 px in the deck. Each component gives a static SVG with no `foreignObject` for print and for the converter model, alt text (title and description) and the layout kind `visual`. Charts give a data table for the doc view. Components take colours only from the compiled theme. The chart vocabulary owes nothing to any office suite. Diagrams use `mermaid` blocks with `accTitle` and `accDescr`. |
+| WS4 | No author CSS, as VIE-14 states. WS4 owns the DOM rules, the CSP, the SVG allow-list, link and image rules and the Mermaid sandbox. Theme values arrive only as typed custom properties, through the CSSOM or a generated style sheet; WS4 picks the form that its CSP allows. Documents carry no scripts; only the fixed Tavola view script runs. `slide-only` and `notes-only` content is not hidden content: the doc view shows it in a disclosure. The PDF export runs with scripts off in the print page and the network off. |
 | WS5 | WS5 assigns codes to the rules in §5.9 and puts them in SARIF. The search profile indexes all placements and labels each chunk with `doc`, `slide` or `notes`. Slide links use the WS5 anchor of the slide heading. A citation link opens the passage with the `highlight` colour. The Agent Skill shows the marker table and the example in §5.14. X1 shares the LatentMD-style harness with WS1. |
-| WS6 and WS8 | A theme travels as one `.resolver.json` asset with a hash. Theme names follow the WS6 naming rule for extensions. The deck model (§5.8) is part of the core conformance tests in TypeScript, Go and Python. WS6 and WS8 own pre-rendered HTML as a deployment mode. The presenter window needs the same origin as the deck window. Viewers ship the built-in themes `tavola` and `tavola-contrast`. |
+| WS6 and WS8 | A theme travels as one `.resolver.json` asset with a hash. Theme names follow the WS6 naming rule for extensions. The deck model (§5.8) is part of the core conformance tests in TypeScript, Go and Python. WS8 decides between native rendering and a converter; the view rules that depend on it are in VIE-07. WS6 owns distribution. The presenter window needs the same origin as the deck window. Viewers ship the built-in themes `tavola` and `tavola-contrast`. |
 
 ## 7. v1 and later
 
@@ -1308,3 +1330,4 @@ Other risks:
 
 1. Must the v1 doc PDF have page numbers in its contents list? If yes, the PDF engine decision of VIE-15 reopens.
 2. Should GitHub alerts be v1 callouts (WS1)? The answer changes the default placement of alerts in §5.3.
+3. Native rendering or a converter (WS8)? The answer settles the seven view rules in the VIE-07 table. It does not change the view models, the slide list or the PDF.
