@@ -140,7 +140,7 @@ flowchart TB
 | AC-3 | Compromised data source | Controls the responses of a declared source | Show false data, track readers, attack the parser |
 | AC-4 | Curious viewer host | Operates a hosted viewer or embeds the viewer in an application | Read documents and reading activity |
 
-**Entry points:** the file bytes (front matter, body, rich blocks, asset section, signature line); embedded images and SVG; Mermaid text and chart specs; extension modules and their install path; external data responses; link clicks; export files in other applications; text that agents read; the embedding API of the viewer.
+**Entry points:** the file bytes (front matter, body, rich blocks, asset section, signature line); embedded images and SVG; Mermaid text and chart specs. Other entry points are extension modules and their install path, external data responses and link clicks. The last entry points are export files in other applications, text that agents read, and the host API of the viewer.
 
 **STRIDE table** (Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege)
 
@@ -173,7 +173,7 @@ Ratings: ✅ good, ⚠️ partial, ❌ poor. C1 safety, C2 Markdown compatibilit
 
 ### SEC-01: Treat all file content and all third-party code as hostile, and trust only the viewer core
 
-**Context.** Each rich format that could run code, fetch data or restyle content became an attack path (Report: File format features that fetch data, run code or restyle content became attack paths). Mermaid had nine advisories in 2026, and the Vega interpreter had three HIGH bypasses (Note 02, Renderer vulnerabilities). Joplin and Obsidian turned Markdown XSS into code execution (Note 04 §1).
+**Context.** Each rich format that could run code, fetch data or restyle content became an attack path. The report gives examples (Report: File format features that fetch data, run code or restyle content became attack paths). Mermaid had nine advisories in 2026, and the Vega interpreter had three HIGH bypasses (Note 02, Renderer vulnerabilities). Joplin and Obsidian turned Markdown XSS into code execution (Note 04 §1).
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
@@ -190,7 +190,7 @@ Ratings: ✅ good, ⚠️ partial, ❌ poor. C1 safety, C2 Markdown compatibilit
 
 ### SEC-02: Make the browser renderer the primary surface, in three modes with the same trust zones
 
-**Context.** The user requires that the format renders in browsers easily and securely, and the browser renderer is the primary display surface. A browser renderer runs in three ways: in a third-party page, as a standalone viewer page, or as a build tool that makes static HTML for hosting. A CSP alone cannot stop WebRTC, navigation or DNS leaks, and no major browser ships the CSP `webrtc` directive (Note 04 §4; web lookup). In the embedded mode, the host page sets the CSP, so the renderer cannot depend on it.
+**Context.** The user requires that the format renders in browsers easily and securely, and the browser renderer is the primary display surface. A browser renderer runs in three ways. It runs in a third-party page, as a standalone viewer page, or as a build tool that makes static HTML. A CSP alone cannot stop WebRTC, navigation or DNS leaks, and no major browser ships the CSP `webrtc` directive (Note 04 §4; web lookup). In the embedded mode, the host page sets the CSP, so the renderer cannot depend on it.
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
@@ -207,7 +207,7 @@ Ratings: ✅ good, ⚠️ partial, ❌ poor. C1 safety, C2 Markdown compatibilit
 | M2 Standalone | In the viewer page | Renderer frames from the renderer origin | The viewer origin, with the policy in section 6.1 |
 | M3 Pre-rendered | In a build tool; the browser gets static HTML and an optional first-party script | At build time, in the same sandboxes; never in the hosted page | The hosting server, with the policy in section 6.1 |
 
-- The renderer enforces the file rules itself in every mode: typed DOM, no HTML sinks, no fetch without approval, link rules, limits and frames (section 6.1, "Duties").
+- The renderer enforces the file rules itself in every mode (section 6.1, "Duties"). These rules are typed DOM, no HTML sinks, no fetch without approval, link rules, limits and frames.
 - Third-party code (Mermaid, Vega, extensions) always runs in an opaque-origin frame from a separate renderer origin. Never use `srcdoc`, because a `srcdoc` frame takes the policy of the host page.
 - The renderer origin is cookieless and holds no reader data. Organisations can host it themselves.
 - Only the core fetches declared sources. The browser sends the origin of the page with the request, but no cookies.
@@ -220,7 +220,7 @@ Ratings: ✅ good, ⚠️ partial, ❌ poor. C1 safety, C2 Markdown compatibilit
 
 ### SEC-03: Build pages only from the typed tree, with Trusted Types, a strict CSP and no author style
 
-**Context.** DOMPurify had 27 advisories in 2026, and Safari has no HTML Sanitizer API (Note 04 §2). Trusted Types work in all major browsers since early 2026 (Note 04 §2). CSS alone can steal data, and white or tiny text hid prompts in 17 papers (Report: Agents that read Tavola files face deception that no sandbox removes).
+**Context.** DOMPurify had 27 advisories in 2026, and Safari has no HTML Sanitizer API (Note 04 §2). Trusted Types work in all major browsers since early 2026 (Note 04 §2). CSS alone can steal data. White or tiny text hid prompts in 17 papers (Report: Agents that read Tavola files face deception that no sandbox removes).
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
@@ -278,7 +278,7 @@ Ratings: ✅ good, ⚠️ partial, ❌ poor. C1 safety, C2 Markdown compatibilit
 
 - Render any other target as text, with the target visible as code.
 - Show the destination on hover and focus. Emphasise the registrable domain. Show punycode when a label fails the UTS #39 check.
-- Ask for confirmation when the link text names another registrable domain, the host is an IP address or punycode, or the URL has a user name.
+- Ask for confirmation when the link text names another registrable domain. Also ask when the host is an IP address or punycode, or the URL has a user name.
 - Open links only on a click, in a new context, with `noopener` and `noreferrer`. Add no `ping`, prefetch or preconnect.
 
 **Consequences.** Positive: phishing links show their real target. Negative: some confirmations will be false alarms.
@@ -308,7 +308,7 @@ Ratings: ✅ good, ⚠️ partial, ❌ poor. C1 safety, C2 Markdown compatibilit
 
 ### SEC-07: Declare exact HTTPS GET sources, and fetch them only in the core
 
-**Context.** EchoLeak used allowlisted domains to leak data, so the CSP host list was not enough (Report: Ask for reader consent for each block that needs external data). Figma and Extism declare exact hosts in a manifest (Note 04 §5). A fetch from the reader's device can reach the reader's intranet.
+**Context.** EchoLeak used allowlisted domains to leak data. Thus the CSP host list was not enough (Report: Ask for reader consent for each block that needs external data). Figma and Extism declare exact hosts in a manifest (Note 04 §5). A fetch from the reader's device can reach the reader's intranet.
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
@@ -358,7 +358,7 @@ flowchart TD
   V -->|Yes| L["Live data, labelled with host and time"]
 ```
 
-- Key the remembered approval to the document key and the exact URL. The document key is the signer key and the front matter id for a signed file, or the SHA-256 of the file for an unsigned file.
+- Key the remembered approval to the document key and the exact URL. For a signed file, the document key is the signer key and the front matter id. For an unsigned file, it is the SHA-256 of the file.
 - Offer no "always for this host" choice to readers, because it lets a host follow the reader across documents. Policy can allow a host.
 - Show the purpose as "The author says", because the author wrote it.
 
@@ -379,7 +379,7 @@ flowchart TD
 **Decision.** Option C, with the interface in section 6.5.
 
 - Define the contract as a WIT world with one export, `render`, and no imports. Distribute a core module that uses the canonical ABI of that world.
-- Reject at install a module that has any import, a shared memory, no memory maximum, a maximum above 1,024 pages (64 MiB), or a feature outside WebAssembly 2.0.
+- Reject at install a module that has any import, a shared memory or no memory maximum. Also reject a maximum above 1,024 pages (64 MiB) or a feature outside WebAssembly 2.0.
 - Insert the canonical fuel count at install: one unit for each instruction, charged at the start of each basic block, with a trap at zero. Every host runs the same counted module.
 - Give 100,000,000 units for each call, and a 2-second wall-clock limit as a backstop.
 - Create a new instance for each call. Cache the scene by the SHA-256 of the module and the request.
@@ -403,7 +403,7 @@ flowchart TD
 
 - The frame has the CSP in section 6.1, with `'wasm-unsafe-eval'` and `worker-src blob:`.
 - Native hosts use Wasmtime (Rust, C, Python) or wazero (Go) with `WithMemoryLimitPages(1024)` and a context deadline. The TypeScript CLI uses a Node `worker_threads` Worker.
-- Check each scene before display: closed schema, at most 10,000 nodes, finite coordinates, theme colour tokens only, text at or above the theme minimum size, and no URL fields.
+- Check each scene before display against a closed schema, with at most 10,000 nodes and finite coordinates. Also require theme colour tokens only, text at or above the theme minimum size, and no URL fields.
 - Draw the scene with trusted code. Build hover text from the core's own copy of the block data.
 - Label each extension block with the extension name, version and trust level on focus.
 
@@ -413,7 +413,7 @@ flowchart TD
 
 ### SEC-11: Run only pinned extensions, and let trust decide whether code runs, not what it can do
 
-**Context.** VS Code extensions have the same permissions as VS Code, so signatures did not give safety (Note 06 §5). A hash pin stops a malicious update such as Mini Shai-Hulud (Report: Name extensions with a prefix, pin them with a hash, and never fetch them at display time). Zed's escape came through archive extraction (Note 04 §3).
+**Context.** VS Code extensions have the same permissions as VS Code, so signatures did not give safety (Note 06 §5). A hash pin stops a malicious update such as Mini Shai-Hulud. The report gives the details (Report: Name extensions with a prefix, pin them with a hash, and never fetch them at display time). Zed's escape came through archive extraction (Note 04 §3).
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
@@ -464,7 +464,7 @@ flowchart TD
 
 ### SEC-13: Compile charts to a locked Vega-Lite profile, run Vega headless in a Worker, and accept a scene
 
-**Context.** Three HIGH bypasses defeated the Vega interpreter, one through a View in a global variable (Note 02 §1). vega-embed reads options from `usermeta` (Report: Each mainstream chart library accepts code in its configuration). Vega can draw without a DOM.
+**Context.** Three HIGH bypasses defeated the Vega interpreter (Note 02 §1). One bypass used a View in a global variable. vega-embed reads options from `usermeta` (Report: Each mainstream chart library accepts code in its configuration). Vega can draw without a DOM.
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
@@ -542,7 +542,7 @@ stateDiagram-v2
 
 ### SEC-16: Make hidden text visible on request, and label it for agents
 
-**Context.** Tag characters, bidi controls and zero-width characters hide text from readers but not from models (Note 04 §7, §8). A blanket ban breaks Persian, Indic and emoji text (Note 04 §8). The format can remove places to hide text, but it cannot make text safe to obey (Report: Agents that read Tavola files face deception that no sandbox removes).
+**Context.** Tag characters, bidi controls and zero-width characters hide text from readers but not from models (Note 04 §7, §8). A blanket ban breaks Persian, Indic and emoji text (Note 04 §8). The format can remove places to hide text. It cannot make text safe to obey (Report: Agents that read Tavola files face deception that no sandbox removes).
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
@@ -562,7 +562,7 @@ stateDiagram-v2
 
 ### SEC-17: Enforce fixed limits, with a fallback for each block
 
-**Context.** A regular expression froze the marked parser, and ZIP bombs reach ratios above 28 million (Report: File format features that fetch data, run code or restyle content became attack paths). Mermaid caps input at 50,000 characters and 500 edges by default (Note 02 §4).
+**Context.** A regular expression froze the marked parser. ZIP bombs reach ratios above 28 million (Report: File format features that fetch data, run code or restyle content became attack paths). Mermaid caps input at 50,000 characters and 500 edges by default (Note 02 §4).
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
@@ -593,7 +593,7 @@ stateDiagram-v2
 
 ### SEC-19: Publish three promises and a "does not cover" list
 
-**Context.** The requirements say "no more risk than opening a text file". Parsers and decoders still have defects, so that sentence promises too much (Report: File format features that fetch data, run code or restyle content became attack paths). Anthropic labels shared artifacts as "user-generated and unverified" (Report: Agents that read Tavola files face deception that no sandbox removes).
+**Context.** The requirements say "no more risk than opening a text file". Parsers and decoders still have defects, so that sentence promises too much. The report lists such defects (Report: File format features that fetch data, run code or restyle content became attack paths). Anthropic labels shared artifacts as "user-generated and unverified" (Report: Agents that read Tavola files face deception that no sandbox removes).
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
@@ -1114,7 +1114,7 @@ Disagreements with the report: the report's trust diagram returns renderer SVG t
 
 ### 9.1 Experiment 3: browser leak test
 
-**Contexts.** (A) the doc view with hostile passive content; (B) the Mermaid frame and (C) the scene frame and its Worker, each with attacker script that simulates a full compromise; (D) SVG shown as `<img>`; (E) an M3 static page from `https:` and from `file:`; (F) the print pipeline; (G) the M1 embedded mode in a test host page with a weak CSP (`default-src *`) and no Trusted Types.
+**Contexts.** Context A is the doc view with hostile passive content. Contexts B and C are the Mermaid frame and the scene frame with its Worker. B and C each run attacker script that simulates a full compromise. Context D is SVG shown as `<img>`. Context E is an M3 static page from `https:` and from `file:`. Context F is the print pipeline. Context G is the M1 mode in a test host page with a weak CSP (`default-src *`) and no Trusted Types.
 
 | ID | Channel | Probe |
 |---|---|---|

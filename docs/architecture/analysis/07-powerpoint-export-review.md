@@ -50,7 +50,7 @@ flowchart LR
   R --> PR["Browser print"]
   PR --> P1["Tagged PDF: document"]
   PR --> P2["Tagged PDF: deck, optional notes pages"]
-  R --> H["HTML converter: pre-rendered pages for hosts"]
+  R --> H["Hosting: converter or native rendering (WS8 decides)"]
   F --> SH["Share: send the file or a link"]
   F --> AG["Agent on request, outside the specification"]
   AG --> X["PPTX, Word or other formats"]
@@ -80,7 +80,7 @@ The table lists each decision, proposal or claim in the inputs that PowerPoint s
 | PPT-A16 | Open question "Which exports matter at launch: PDF, PowerPoint, HTML?" and WS3's rating "misses the main corporate format" (Requirements; VIE-16 option B) | Requirement | Keeps PowerPoint as a candidate goal | Close the question: PDF only; the browser renderer presents and shares | Requirements owner |
 | PPT-A17 | Slide titles from headings, justified in part by Microsoft's PowerPoint accessibility guidance (Report: Headings define slides; VIE-01) | Citation only | None | Keep the rule. Cite WCAG 2.2 SC 2.4.6 and W3C WAI guidance instead. | WS3 |
 
-Two items were checked and are not PowerPoint-shaped:
+This review checked two more items. PowerPoint did not shape them:
 
 - The speaker notes model (prose goes to notes) comes from iA Presenter and Pandoc. It stays.
 - The PDF pipeline choice (Chromium for decks, Typst for documents) comes from tagged PDF needs. Section 6 still proposes a change, because of the browser-first decision, not because of PowerPoint.
@@ -141,7 +141,7 @@ Thus a one-way converter needs nothing from the format. The baseline did not tak
 |---|---|---|---|---|---|---|---|
 | A. Remove PowerPoint export from v1 and from the requirements | ✅ No OOXML rules or attack surface | ✅ No Office names in files | ✅ Smaller vocabulary; agents convert on request | ⚠️ No one-click editable file; richer charts, themes and layouts | ✅ No third pipeline, patches or fork | ✅ No Office names or slot themes in circulation | ✅ Yes |
 | B. Optional, non-normative converter outside the core | ⚠️ The converter writes OOXML | ✅ No effect | ✅ No effect | ✅ A lossy file for those who ask | ⚠️ Someone maintains it | ⚠️ Pressure to add format hooks | ✅ Only with a governance guard |
-| C. Launch export with native editable objects (old baseline) | ⚠️ Needs SEC-18 OOXML rules | ⚠️ Office layout names in files | ⚠️ Rules shaped by the mapping | ⚠️ Editable file, but 6 chart types and 6 colour groups | ❌ Third pipeline at launch on stale libraries | ❌ VIE-05 and VIE-08 rate the names Hard to reverse | ❌ No: at least 10 constraints |
+| C. Launch export with native editable objects (old baseline) | ⚠️ Needs SEC-18 OOXML rules | ⚠️ Office layout names in files | ⚠️ Rules shaped by the PPTX map | ⚠️ Editable file, but 6 chart types and 6 colour groups | ❌ Third pipeline at launch on stale libraries | ❌ VIE-05 and VIE-08 rate the names Hard to reverse | ❌ No: at least 10 constraints |
 
 ## 6. Decision
 
@@ -161,7 +161,7 @@ Option B stays possible after v1, under these conditions:
 | Present | Full-screen deck view, keyboard and clicker control, and a presenter view with speaker notes, next slide and timer. It works offline, because the file is self-contained. | WS3, WS8 |
 | Present in a video call | Share the browser tab or window | WS8 |
 | Share | Send the file, or a link to a hosted page. The standalone viewer page opens local files with no server and no network. | WS6, WS8 |
-| Host on a site | The HTML converter writes pre-rendered static pages. It is a deployment mode of the renderer, not an export. | WS8 |
+| Host on a site | Open decision: an HTML converter or native rendering in the browser. WS8 (`08-browser-rendering-architecture.md`) decides. | WS8 |
 | Print, attach, archive | Tagged PDF from the browser renderer's print output: one page for each slide, an optional notes variant, and the document with a contents list | WS3 |
 | Edit in PowerPoint or Word | Ask an agent to convert the file. The result is outside the specification and is not a Tavola feature. | None |
 
@@ -174,7 +174,7 @@ PDF from the browser lets one renderer draw every chart and diagram in each outp
 | Place | Change |
 |---|---|
 | Open questions | Replace "Which exports matter at launch: PDF, PowerPoint, HTML?" with a closed item: "[x] Exports at launch: tagged PDF only. The browser renderer reads, presents and shares Tavola files. PowerPoint and Word export are not requirements." |
-| v1 scope, "In v1" | Add: "presenting from the browser renderer, with speaker notes; tagged PDF of the doc and the deck". |
+| v1 scope, "In v1" | Add: "present from the browser renderer, with speaker notes; tagged PDF of the doc and the deck". |
 | v1 scope | Add: "Out of scope: PowerPoint and Word export. Agents can convert a file on request, outside the format." |
 | Principles | Add principle 5: "Browser first: the browser renders Tavola directly. No format feature exists only to serve an export target." |
 | Feature "Doc and deck from one file" | Add: "Present the deck from the viewer, with speaker notes, on any screen." |
@@ -208,7 +208,7 @@ Keep the research as a record. Add a note "Superseded by 07-powerpoint-export-re
 - VIE-08: replace the 12 roles with semantic roles and chart palettes (PPT-A01). Allow wide-gamut tokens (PPT-A02).
 - VIE-09: compile to CSS, Vega-Lite and Mermaid only. Delete OOXML, `theme1.xml`, `tx1` references and Google Slides.
 - VIE-10: "light mode for PDF" only.
-- VIE-13: re-scope to the HTML converter as a deployment mode (brief §3.2).
+- VIE-13: re-scope to hosting in the browser, under the WS8 decision on converter versus native rendering.
 - VIE-14: test PDF from browser print for both outputs (section 6).
 - VIE-15: delete. VIE-16: PDF only, with "Later: none planned for PowerPoint".
 - Add a decision for the presenter view.
@@ -222,8 +222,8 @@ Keep the research as a record. Add a note "Superseded by 07-powerpoint-export-re
 - §5.1 contract: delete `export.pptx` and `export.html`; keep `pdf`. Delete the "Export hints for WS3" paragraph.
 - CMP-17: take colour groups from the theme's categorical palette, not `accent1`–`accent6`.
 - Mermaid theme map: delete the Office slot names in brackets.
-- Interfaces (lines 1085–1086): delete the Office slot mapping and the PowerPoint export row.
-- Open question 3: decide the palette length without the PowerPoint mapping.
+- Interfaces (lines 1085–1086): delete the Office slot map and the PowerPoint export row.
+- Open question 3: decide the palette length with no reference to PowerPoint.
 
 ### 7.6 WS4, WS5, WS6 and WS1
 
@@ -241,6 +241,6 @@ Keep the research as a record. Add a note "Superseded by 07-powerpoint-export-re
 | Corporate readers must edit in PowerPoint | No one-click editable file | PDF; agent conversion on request; a post-v1 converter under the section 6 conditions | Count PowerPoint requests in the first 6 months of feedback |
 | Converter authors ask for format hooks | Constraints return through governance | Principle 5; reject a specification change whose only reason is an export target | Governance review of each change request |
 | Brand teams keep themes in `.potx` or `.thmx` files | Manual brand set-up | An import tool reads an Office theme into Tavola roles. Import from 12 slots into richer roles loses nothing, so it adds no format constraint. | Import 10 real brand themes; pass if contrast checks pass with no manual edit |
-| Presenting from the browser fails in real meetings | Authors return to PowerPoint | Presenter view, offline operation, clicker keys | Present 10 real decks on a projector and in Teams, Zoom and Meet; pass if no talk needs a fallback; effort 3 person-days |
+| The browser presenter view fails in real meetings | Authors return to PowerPoint | Presenter view, offline operation, clicker keys | Present 10 real decks on a projector and in Teams, Zoom and Meet; pass if no talk needs a fallback; effort 3 person-days |
 | PDF is not an adaptable format (W3C WAI) | Accessibility gap in handouts | The file and the doc view are the adaptable form; PDF stays tagged | veraPDF check on 20 exports |
 | Evidence on Tome and Pitch comes from secondary sources | Weak market inference | The decision rests on the audit and the decision rule, not on market data | None needed |
