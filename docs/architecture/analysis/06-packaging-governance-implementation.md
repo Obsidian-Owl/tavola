@@ -1,65 +1,56 @@
 # Package Tavola as one `.tavola.md` file with a hashed asset comment, and build one TypeScript core that a shared test suite governs
 
-Workstream WS6: package format, versions, governance and implementation. ID prefix `PKG`.
+Workstream WS6: package format, versions, governance and implementation. ID prefix `PKG`. WS8 decides between an HTML converter and native browser render. Parts that depend on that choice have the mark **[WS8]**.
 
 ## Summary
 
 | ID | Decision | Confidence | Reversibility |
 |---|---|---|---|
-| PKG-01 | Put assets in one final HTML comment, with one header line per asset (path, media type, size, SHA-256) and base64 lines. The body links to `assets/…` paths. | High | Hard |
-| PKG-02 | Define a Zipdown-compatible profile: same asset model, different container. Ship a lossless converter in both directions. | Medium | Easy |
-| PKG-03 | Support two forms: the single file (canonical) and the folder form (file plus sibling `assets/`). Define no ZIP form in v1. | High | Easy |
+| PKG-01 | Put assets in one final HTML comment: one header line per asset (path, media type, size, SHA-256), then base64 lines. | High | Hard |
+| PKG-02 | Define a Zipdown-compatible profile with a two-way converter, not the Zipdown container. | Medium | Easy |
+| PKG-03 | Support the single file and the folder form. Define no ZIP form in v1. | High | Easy |
 | PKG-04 | Use the suffix `.tavola.md`, not `.tav.md`. | Medium | Hard |
-| PKG-05 | Use `text/markdown; charset=UTF-8; variant=tavola`. Register the variant with IANA. Declare OS types that conform to Markdown. | High | Hard |
-| PKG-06 | Mark a Tavola file with the front matter line `tavola: 1.0`. Read it with a fixed line grammar, not with a YAML library. | High | Hard |
-| PKG-07 | Use glTF-style `MAJOR.MINOR` format versions with no `minVersion`. Use `0.N` for drafts. | High | Hard |
-| PKG-08 | Ignore unknown content when you read. Keep unknown content when you save. Make validator warnings depend on the declared version. | High | Hard |
-| PKG-09 | Use three fallback levels (document, block, property), plus a document banner for absent required extensions. | High | Hard |
-| PKG-10 | Name extensions `prefix.name`, with a registered prefix. Reserve `tavola`, `ext`, `x`, `test` and `example`. | High | Hard |
-| PKG-11 | Pin each extension in front matter as `name: VERSION sha256:HEX`. List hard dependencies in `requires`. | Medium | Hard |
-| PKG-12 | Ship an extension as one Wasm component file with Tavola custom sections. Distribute it through OCI registries. Install it ahead of time into a local store. | Medium | Easy |
-| PKG-13 | Sign extension releases with Sigstore. Apply four trust levels and an organisation policy file (with WS4). | Medium | Easy |
-| PKG-14 | Write spec examples with input, expected typed tree and expected diagnostics. Extract them into a JSON suite. Publish the results. | High | Easy |
-| PKG-15 | Define seven conformance classes: Parser, Producer, Validator, Viewer, Browser Viewer, Exporter and Indexer. Use BCP 14 keywords with requirement IDs. | High | Easy |
-| PKG-16 | Licence the spec under CC BY 4.0, the code under Apache-2.0 and the tests and schemas under CC0 1.0. Use OWFa 1.0 for patents. Publish a trademark policy. | High | Hard |
-| PKG-17 | Decide changes through staged RFCs. Move to a Joint Development Foundation project after v1. Keep DocLang as a liaison, not a home. | Medium | Easy |
-| PKG-18 | Build one TypeScript core. Run it natively in JavaScript hosts and as one Wasm module in Go and Python. | Medium | Easy |
-| PKG-19 | Make the browser renderer the reference implementation: one ES module, a web component, a standalone local-file viewer and static pre-render. Keep `view.js` at 120 KB gzip and load Vega and Mermaid lazily. | Medium | Easy |
-| PKG-20 | Use one monorepo with `spec`, `schemas`, `conformance`, `packages`, `core-wasm`, `tools` and `docs`. | High | Easy |
-| PKG-21 | Release v1 after five milestones, M0 to M4, with measurable exit criteria. Put the ten experiments into M0 to M3. | Medium | Easy |
+| PKG-05 | Use `text/markdown; charset=UTF-8; variant=tavola`. Register it with IANA and declare OS types that conform to Markdown. | High | Hard |
+| PKG-06 | Mark a file with the front matter line `tavola: 1.0`, read by a fixed line grammar. | High | Hard |
+| PKG-07 | Use `MAJOR.MINOR` format versions with no `minVersion`, and `0.N` for drafts. | High | Hard |
+| PKG-08 | Ignore unknown content on read, keep it on save, and warn by declared version. | High | Hard |
+| PKG-09 | Use three fallback levels and a banner for absent required extensions. | High | Hard |
+| PKG-10 | Name extensions `prefix.name` with a registered prefix. | High | Hard |
+| PKG-11 | Pin extensions as `name: VERSION sha256:HEX`, with a `requires` list. | Medium | Hard |
+| PKG-12 | Ship one Wasm component per extension through OCI registries. Install ahead of time, never at display time. | Medium | Easy |
+| PKG-13 | Sign releases with Sigstore. Apply trust levels and an organisation policy file (with WS4). | Medium | Easy |
+| PKG-14 | Write executable spec examples and extract them into a JSON suite. | High | Easy |
+| PKG-15 | Define seven conformance classes, which include Browser Viewer, and BCP 14 requirement IDs. | High | Easy |
+| PKG-16 | Use CC BY 4.0 (spec), Apache-2.0 (code), CC0 (tests), OWFa 1.0 (patents) and a trademark policy. | High | Hard |
+| PKG-17 | Decide by staged RFCs. Move to a JDF project after v1, with a DocLang liaison. | Medium | Easy |
+| PKG-18 | Build one TypeScript core. Run it natively in JavaScript hosts and as Wasm in Go and Python. | Medium | Easy |
+| PKG-19 | Deliver to browsers through one package with four entry points, size budgets and lazy chunks. Keep it valid for both WS8 models. | Medium | Easy |
+| PKG-20 | Use one monorepo with a read-only suite mirror. | High | Easy |
+| PKG-21 | Release v1 after milestones M0 to M4, with measurable exit criteria and all experiments. | Medium | Easy |
 
 ## Requirements covered
 
 | Requirement item | Decision IDs |
 |---|---|
-| Feature: Markdown at heart | PKG-01, PKG-04, PKG-06 |
-| Feature: Rich blocks by name | PKG-10, PKG-11 |
-| Feature: Check before sharing | PKG-14, PKG-15, PKG-18 |
-| Feature: Predictable for agents | PKG-06, PKG-08, PKG-18 |
-| Feature: Searchable by meaning | PKG-04, PKG-18 |
-| New requirement: renders in browsers easily and securely | PKG-15, PKG-18, PKG-19 |
-| Feature: Precise citations | PKG-05 (fragment syntax from WS5) |
-| Feature: Self-describing | PKG-06 |
-| Feature: Safe to open from anyone | PKG-01, PKG-12, PKG-13 |
-| Feature: Self-contained by default | PKG-01, PKG-03 |
-| Feature: New components, same safety | PKG-10 to PKG-13 |
-| Feature: Graceful fallback | PKG-08, PKG-09 |
-| User: Authors | PKG-03, PKG-04, PKG-20 |
-| User: Writing agents | PKG-06, PKG-08, PKG-18 |
-| User: Retrieval agents | PKG-01, PKG-18 |
-| User: Readers | PKG-01, PKG-09 |
-| User: Security and platform owners | PKG-12, PKG-13, PKG-16 |
-| User: Extension builders | PKG-10 to PKG-13 |
-| Principle 1: Safe by construction | PKG-01, PKG-12, PKG-13 |
-| Principle 2: Plain text first | PKG-01, PKG-02, PKG-04 |
-| Principle 3: Agents are first-class users | PKG-06, PKG-18 |
-| Principle 4: One source, many views | PKG-03, PKG-18 |
+| Markdown at heart; Plain text first | PKG-01, PKG-02, PKG-04, PKG-06 |
+| Rich blocks by name; New components, same safety; Extension builders | PKG-10 to PKG-13 |
+| Check before sharing; Predictable for agents; Writing agents | PKG-06, PKG-08, PKG-14, PKG-15, PKG-18 |
+| Searchable by meaning; Retrieval agents | PKG-01, PKG-18 |
+| Precise citations | PKG-05 (fragment syntax from WS5) |
+| Self-describing | PKG-06, PKG-07 |
+| Safe to open from anyone; Safe by construction; Security and platform owners | PKG-01, PKG-12, PKG-13, PKG-19 |
+| Self-contained by default | PKG-01, PKG-03 |
+| Graceful fallback; Readers | PKG-08, PKG-09 |
+| Authors | PKG-03, PKG-04, PKG-20 |
+| Agents are first-class users | PKG-06, PKG-18 |
+| One source, many views | PKG-03, PKG-18, PKG-19 |
+| New: renders in browsers easily and securely | PKG-15, PKG-18, PKG-19 |
 
 ## Architecture view
 
 ### File anatomy and the read path
 
-A Tavola parser splits the bytes into four regions before it parses any Markdown. Thus the asset section never reaches the Markdown parser, and an edit to the body never breaks the asset section.
+A parser splits the bytes into four regions before it parses Markdown. Thus the asset section never reaches the Markdown parser, and a body edit never breaks the asset section.
 
 ```mermaid
 flowchart LR
@@ -119,7 +110,7 @@ sequenceDiagram
 flowchart TB
   SUITE["Conformance suite (JSON cases)"]
   CORE["@tavola/core (TypeScript)"]
-  CORE --> BV["@tavola/view: reference browser renderer"]
+  CORE --> BV["@tavola/view: browser delivery (model from WS8)"]
   CORE --> JS["Node hosts: CLI, LSP, exporters"]
   CORE --> WASM["tavola-core.wasm (QuickJS through Javy)"]
   WASM --> GO["Go host: tavola binary, extension store"]
@@ -134,177 +125,151 @@ flowchart TB
 
 ### PKG-01: Put assets in one final HTML comment with a header line per asset
 
-**Context.** The baseline puts hashed base64 assets after the body in one UTF-8 file (Report: Store one UTF-8 file with hashed assets after the body). The open item was the container. I tested five containers with three JavaScript libraries and five Python-bound libraries, in 12 set-ups. I also passed each test file through Prettier 3.10.2 and mdformat 1.0.0, the two common Markdown formatters. The test files had a 21,694-byte PNG and a 156-byte SVG.
+**Context.** The baseline puts hashed base64 assets after the body of one UTF-8 file (Report: Store one UTF-8 file with hashed assets after the body). The container was open. I tested six layouts with a 21,694-byte PNG and a 156-byte SVG in 12 library set-ups and two formatters. The set-ups covered commonmark.js, marked, markdown-it, micromark, cmark-gfm, comrak, Python-Markdown and mistune.
 
-| Container (test file) | Payload shows as text in | Prettier 3.10.2 | mdformat 1.0.0 | Body edit safe |
+| Layout | Payload visible in | Prettier 3.10.2 | mdformat 1.0.0 | Body edit safe |
 |---|---|---|---|---|
-| Inline data URIs in the body | Raw text always; markdown-it shows the SVG markup as text | No change | Not tested | Yes |
-| Zipdown 0.5 container | 2 of 12; framing text in 12 of 12 | Broke it: added a blank line after front matter and changed `***` | Not tested | No: body hash, offsets and line ranges |
-| Fenced blocks after the body | 12 of 12 | No change | Not tested | Yes |
-| Final HTML comment | 2 of 12 (markdown-it and micromark with raw HTML off) | No change | No change | Yes |
-| Link reference definitions with a multi-line title | 1 of 12 (Python-Markdown) | Changed the title quotes | **Deleted all asset definitions** | Yes |
+| Inline data URIs | Source, as one long line | No change | Not tested | Yes |
+| Zipdown 0.5 container | 2 of 12; framing in 12 | Broke it | Not tested | No |
+| Fenced blocks | 12 of 12 | No change | Not tested | Yes |
+| Final HTML comment | 2 of 12 (raw HTML off) | No change | No change | Yes |
+| Link reference definitions | 1 of 12 | Changed quotes | **Deleted the assets** | Yes |
 | Sibling folder | None | No change | No change | Yes |
-
-The 12 set-ups were these:
-
-- commonmark.js 0.31.2 (default and safe), marked 18.4.1;
-- markdown-it 15.0.3 (default and `html: true`), micromark 4.0.3 (default and with HTML);
-- cmark-gfm 2025.10.22 (safe and unsafe), comrak 0.0.16, Python-Markdown 3.11.4, mistune 3.4.0.
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
-| Inline data URIs | ⚠️ no hash | ❌ 29 KB line in prose | ❌ blobs in agent context | ❌ unreadable source | ✅ trivial | ⚠️ CSP needs `data:` |
-| Fenced blocks | ✅ hashes | ❌ payload shows everywhere | ⚠️ visible blobs | ❌ long code wall | ✅ simple | ✅ |
-| Final HTML comment | ✅ hashes, strict grammar | ⚠️ shows when raw HTML is off | ✅ stop at one line | ✅ invisible in most tools | ✅ simple | ✅ formatters keep it |
-| Link reference definitions | ✅ hashes | ✅ hidden in 11 of 12 | ✅ | ✅ | ✅ | ❌ mdformat deletes data |
+| Inline data URIs | ⚠️ no hash | ❌ 29 KB line in prose | ❌ blobs in context | ❌ | ✅ | ⚠️ CSP needs `data:` |
+| Fenced blocks | ✅ hashes | ❌ payload shows | ⚠️ | ❌ code wall | ✅ | ✅ |
+| Final HTML comment | ✅ strict grammar | ⚠️ shows if raw HTML is off | ✅ stop at one line | ✅ hidden in most tools | ✅ | ✅ formatters keep it |
+| Link reference definitions | ✅ | ✅ hidden in 11 of 12 | ✅ | ✅ | ✅ | ❌ mdformat deletes data |
 
 **Decision.** Store assets in one HTML comment at the end of the file.
 
 - Start it with the exact line `<!-- tavola-assets` and end it with the exact line `-->`.
-- For each asset, write a header line `asset PATH MEDIA-TYPE SIZE sha256:HEX`, then the base64 text in lines of 64 characters.
-- Separate entries with one empty line.
-- Do not put a body hash, byte offsets or absolute line numbers in the file.
-- In the body, refer to an asset by its relative path, for example `![Revenue trend](assets/revenue.png)`.
+- For each asset, write `asset PATH MEDIA-TYPE SIZE sha256:HEX`, then base64 in lines of 64 characters. Separate entries with one empty line.
+- Put no body hash, byte offsets or line numbers in the file.
+- Link assets by relative path, for example `![Revenue trend](assets/revenue.png)`.
 
-**Consequences.**
+**Consequences.** Any editor can change the body, and the file stays valid. Most libraries hide the payload, and both formatters kept it. Tools that escape raw HTML show the base64 after the body. Base64 adds 33%, and `tavola git-textconv` shortens Git diffs.
 
-- Positive: people and agents can edit the body in any editor, and the file stays valid.
-- Positive: GitHub-class libraries (cmark-gfm, comrak), VS Code (markdown-it with HTML on), marked and commonmark.js hide the payload.
-- Positive: both formatters kept the payload byte for byte.
-- Negative: tools that escape raw HTML show the base64 text after the body.
-- Negative: base64 adds 33% to binary size, and an asset change makes a large Git diff. A Git text conversion driver (`tavola git-textconv`) shows only header lines in diffs.
-
-**Confidence:** High. **Reversibility:** Hard. **Evidence that would change it:** a hosted tool in the E-PKG-1 test (GitHub, GitLab, Obsidian, VS Code) that shows the payload.
+**Confidence:** High. **Reversibility:** Hard. **Evidence that would change it:** a hosted tool in E-PKG-1 that shows the payload.
 
 ### PKG-02: Define a Zipdown-compatible profile, not the Zipdown container
 
-**Context.** Zipdown 0.5 (11 November 2026) is the closest precedent and has the IANA variant `zipdown`. Its header must carry `zd-markdown-sha256`, and a viewer "MUST check the body's hash before showing the body" (Zipdown §20). Its index gives line ranges from the first line of the file, and its pointer gives a byte offset (Zipdown §12, §14). Its mandatory epilogue tells the reader to "Grab a Zipdown reader at zd.treeflow.ai" (Zipdown §13). The authors call the specification "not yet stable" (Zipdown status memo).
+**Context.** Zipdown 0.5 is the closest precedent and has the IANA variant `zipdown`. A Zipdown viewer "MUST check the body's hash before showing the body" (Zipdown §20). Its index uses absolute line ranges, and its pointer uses a byte offset (Zipdown §12, §14). Its mandatory epilogue says "Grab a Zipdown reader at zd.treeflow.ai" (Zipdown §13). The authors call it "not yet stable".
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
-| Align: Tavola files are Zipdown files with `zd-markdown-flavor: tavola` | ✅ same checks | ⚠️ visible framing | ❌ each body edit breaks the file | ❌ third-party link in each file | ✅ reuse code | ❌ unstable, one company |
-| Compatible profile: same asset model, Tavola container | ✅ | ✅ | ✅ edits stay valid | ✅ | ✅ converter is small | ✅ independent |
-| Diverge fully | ✅ | ✅ | ✅ | ✅ | ✅ | ⚠️ no bridge to Zipdown tools |
+| Align: Tavola files are Zipdown files | ✅ | ⚠️ visible framing | ❌ each body edit breaks the file | ❌ third-party link in each file | ✅ | ❌ unstable, one company |
+| Compatible profile and converter | ✅ | ✅ | ✅ edits stay valid | ✅ | ✅ small converter | ✅ independent |
+| Diverge fully | ✅ | ✅ | ✅ | ✅ | ✅ | ⚠️ no bridge |
 
-**Decision.** Use a compatible profile. Keep these Zipdown rules:
+**Decision.** Keep the Zipdown asset model: relative `assets/` paths, padded base64 in 64-character lines, SHA-256 of decoded bytes, verify before show and no remote loads. Use the PKG-01 container. Ship `tavola convert --to zipdown` and `--from zipdown`, which keep body bytes and asset hashes. A converted file declares `zd-markdown-flavor: tavola`, as Zipdown §6.2 allows.
 
-- relative `assets/` links and the path rules, as a strict subset;
-- standard base64 with `=` pad characters, in 64-character lines;
-- the SHA-256 of decoded bytes, and one asset for each figure;
-- verify before show, and no remote loads.
-
-Use a different container (PKG-01). Ship `tavola convert --to zipdown` and `tavola convert --from zipdown`. The body bytes and the decoded hashes stay the same in both directions. Zipdown §6.2 lets a file name an IANA variant as its flavour, so a converted file can declare `zd-markdown-flavor: tavola`.
-
-**Consequences.** Zipdown tools can carry Tavola documents after conversion. Tavola does not depend on a draft that it cannot control. The cost is one converter and one extra container grammar in the ecosystem.
+**Consequences.** Zipdown tools can carry Tavola documents after conversion. Tavola does not depend on a draft that it cannot control.
 
 **Confidence:** Medium. **Reversibility:** Easy. **Evidence that would change it:** a stable Zipdown format 2 with no body-bound hashes or offsets and a neutral epilogue.
 
 ### PKG-03: Support the single file and the folder form, with no ZIP form in v1
 
-**Context.** The baseline makes the single file canonical, allows a folder bundle and allows ZIP only for transport (Report: Store one UTF-8 file). A ZIP reader brings Zip Slip paths and bombs with a ratio over 28 million (Note 06 §1). Zed's 2026 sandbox escape came through archive extraction, not through Wasm (Report: Run extensions as WebAssembly). The single file is already a one-attachment transport.
+**Context.** The baseline allows ZIP for transport (Report: Store one UTF-8 file). A ZIP reader brings Zip Slip paths and bombs with ratios over 28 million (Note 06 §1). Zed's 2026 sandbox escape came through archive extraction, not through Wasm (Report: Run extensions as WebAssembly). The single file is already one attachment.
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
 | Single file only | ✅ | ✅ | ✅ | ⚠️ no images on GitHub | ✅ | ✅ |
 | Single file plus folder form | ✅ with path rules | ✅ GitHub shows images | ✅ | ✅ | ✅ | ✅ |
-| Plus a ZIP transport form | ❌ archive attacks | ❌ binary | ❌ | ⚠️ | ❌ three readers | ⚠️ |
+| Plus a ZIP form | ❌ archive attacks | ❌ binary | ❌ | ⚠️ | ❌ three readers | ⚠️ |
 
-**Decision.** Define two forms with identical body links:
+**Decision.** The single file holds its assets in the asset section and is the form to send, sign and archive. The folder form is a `.tavola.md` file with an `assets/` folder beside it, for Git and image editors. `tavola pack` embeds linked assets. `tavola unpack` writes only into a new, empty folder and follows no links (Zipdown §11.2).
 
-- The single file holds its assets in the asset section. It is the form to send, sign and archive.
-- The folder form is a `.tavola.md` file with an `assets/` folder beside it. It is the form for Git repositories and image editors.
+**This overturns the baseline item "Allow ZIP only as a transport."**
 
-`tavola pack` embeds the linked assets. `tavola unpack` extracts them into a new, empty folder, follows no links and overwrites no file (Zipdown §11.2). When both forms supply a path, the embedded asset wins. **This overturns the baseline item "Allow ZIP only as a transport."**
+**Consequences.** One reader handles both forms. A later minor version can add ZIP if a measured need appears.
 
-**Consequences.** One reader handles both forms. Large decks with many images cost 33% more bytes. A later minor version can add a ZIP form if a measured need appears.
-
-**Confidence:** High. **Reversibility:** Easy. **Evidence that would change it:** files above the WS4 size limit in more than 5% of the M3 sample corpus.
+**Confidence:** High. **Reversibility:** Easy. **Evidence that would change it:** more than 5% of the M3 corpus above the WS4 size limit.
 
 ### PKG-04: Use the suffix `.tavola.md`
 
-**Context.** All Markdown-aware tools in the research treat any `*.md` name as Markdown: Linguist, VS Code and Obsidian (Note 06 §3). RFC 7764 §2.1 recommends "the variant identifier as the prefix to the file extension", for example `example.pandoc.markdown`. A tool that follows this rule reads `.tav.md` as the unregistered variant `tav`. On macOS and Windows the system type comes from the last suffix only (Note 06 §3 gap; test E-PKG-3).
+**Context.** Linguist, VS Code and Obsidian treat any `*.md` name as Markdown (Note 06 §3). RFC 7764 §2.1 recommends "the variant identifier as the prefix to the file extension". Thus a tool that follows it reads `.tav.md` as the unregistered variant `tav`. Apple and Microsoft systems use the last suffix only (test E-PKG-3).
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
-| `.tavola.md` | ✅ | ✅ Markdown everywhere | ✅ | ✅ name explains itself | ✅ | ✅ RFC 7764 §2.1 form |
-| `.tav.md` (baseline) | ✅ | ✅ | ✅ | ⚠️ readers must learn "tav" | ✅ | ⚠️ maps to variant `tav` |
+| `.tavola.md` | ✅ | ✅ Markdown everywhere | ✅ | ✅ name explains itself | ✅ | ✅ RFC 7764 form |
+| `.tav.md` (baseline) | ✅ | ✅ | ✅ | ⚠️ "tav" is opaque | ✅ | ⚠️ variant `tav` |
 | `.tav` | ✅ | ❌ no Markdown display | ⚠️ | ⚠️ | ⚠️ | ⚠️ |
-| `.md` only | ✅ | ✅ | ⚠️ content check only | ❌ no visible signal | ✅ | ✅ |
 
-**Decision.** Producers MUST save new Tavola documents as `NAME.tavola.md`. A `.md` file with the version line (PKG-06) is also a Tavola document, so a `README.md` can stay a README. **This overturns the baseline suffix `.tav.md`.**
+**Decision.** Producers MUST save new documents as `NAME.tavola.md`. A `.md` file with the version line (PKG-06) is also a Tavola document. **This overturns the baseline suffix `.tav.md`.**
 
-**Consequences.** A recipient can search the word in the suffix and find the viewer. The name is three characters longer. Other workstreams must change `.tav.md` in their examples.
+**Consequences.** A recipient can search the suffix word and find a viewer. Other workstreams must change `.tav.md` in their examples.
 
-**Confidence:** Medium. **Reversibility:** Hard. **Evidence that would change it:** a failed trademark clearance for "Tavola" (PKG-16).
+**Confidence:** Medium. **Reversibility:** Hard. **Evidence that would change it:** a failed trademark clearance (E-PKG-6).
 
 ### PKG-05: Register `variant=tavola` and declare OS types that conform to Markdown
 
-**Context.** The Markdown Variants registry is "First Come First Served", and it had 14 entries on 13 November 2026 (Note 06 §3). RFC 7763 says "Magic number(s): None". No `+markdown` suffix exists. Apple added `net.daringfireball.markdown` in its version 27 systems.
+**Context.** The Markdown Variants registry is "First Come First Served" and had 14 entries in November 2026 (Note 06 §3). RFC 7763 gives no magic number, and no `+markdown` suffix exists. Apple systems have the type `net.daringfireball.markdown` from version 27.
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
-| `text/markdown; variant=tavola` | ✅ | ✅ recipients fall back to Markdown | ✅ | ✅ | ✅ one template | ✅ |
-| `text/vnd.tavola` | ✅ | ❌ shown as unknown text | ✅ | ⚠️ | ⚠️ expert review | ✅ |
+| `text/markdown; variant=tavola` | ✅ | ✅ falls back to Markdown | ✅ | ✅ | ✅ one template | ✅ |
+| `text/vnd.tavola` | ✅ | ❌ unknown text | ✅ | ⚠️ | ⚠️ expert review | ✅ |
 
 **Decision.**
 
-- Use `text/markdown; charset=UTF-8; variant=tavola`. Submit the RFC 7764 template (specification sketch) at M1, after trademark clearance.
-- Apple: export the type `dev.tavola.document` (placeholder domain), which conforms to `net.daringfireball.markdown`. Claim `net.daringfireball.markdown` with the handler rank `Alternate`, so that the viewer appears in "Open With" and does not take over Markdown.
-- Windows: register the ProgID `Tavola.Document.1` under `.md\OpenWithProgids`, with `Content Type` `text/markdown` and `PerceivedType` `text`.
-- Linux: add a shared-mime-info type `text/x-tavola`, a subclass of `text/markdown`, with the glob `*.tavola.md`.
-- VS Code: keep the language id `markdown`, and activate the Tavola extension for `*.tavola.md` or the version line. Other Markdown extensions then keep their function.
-- GitHub Linguist: add no entry in v1, because a new language would stop the Markdown display (Note 06 §3).
+- Media type `text/markdown; charset=UTF-8; variant=tavola`. Submit the template at M1, after trademark clearance.
+- Apple: export `dev.tavola.document` (placeholder), which conforms to `net.daringfireball.markdown`. Claim Markdown with rank `Alternate`.
+- Windows: register `Tavola.Document.1` under `.md\OpenWithProgids`.
+- Linux: add `text/x-tavola`, a subclass of `text/markdown`, with the glob `*.tavola.md`.
+- VS Code: keep the language id `markdown`, and activate the Tavola extension by suffix or version line.
+- Linguist: no entry in v1, because a new language stops the Markdown display.
 
-**Consequences.** Double-click opens the default Markdown app on macOS and Windows, because both systems use the last suffix. The viewer detects Tavola by content.
+**Consequences.** Double-click opens the default Markdown app. The Tavola viewer appears in "Open With".
 
-**Confidence:** High. **Reversibility:** Hard for the registration, easy for OS declarations. **Evidence that would change it:** proof in E-PKG-3 that Launch Services matches multi-dot tags.
+**Confidence:** High. **Reversibility:** Hard for IANA, easy for OS declarations. **Evidence that would change it:** proof in E-PKG-3 that Launch Services matches multi-dot tags.
 
 ### PKG-06: Mark a Tavola file with a version line that a fixed grammar reads
 
-**Context.** Text has no magic number, so a front matter key must mark the file (Report: Use the `.tav.md` suffix). Each tested YAML parser turned `version: 1.10` into the number 1.1 (Report: Front matter, raw HTML and the parser need strict rules). JavaScript writes the float `1.0` as `"1"`. Zipdown solves the same problem: "readers find zd- entries by that spelling, never through a library" (Zipdown §4.5).
+**Context.** Text has no magic number, so a front matter key must mark the file. Each tested YAML parser turned `version: 1.10` into 1.1 (Report: Front matter, raw HTML and the parser need strict rules). JavaScript writes the float `1.0` as `"1"`. Zipdown solves the same problem: "readers find zd- entries by that spelling, never through a library" (Zipdown §4.5).
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
-| `tavola: 1.0`, read by line grammar | ✅ no parser differential | ✅ GitHub shows it in the table | ✅ agents write it unquoted | ✅ | ✅ one regex | ✅ |
-| `tavola: "1.0"`, read by YAML | ⚠️ quotes forgotten give 1.1 | ✅ | ⚠️ | ✅ | ✅ | ⚠️ |
+| `tavola: 1.0`, read by line grammar | ✅ no parser differential | ✅ | ✅ unquoted is safe | ✅ | ✅ one regex | ✅ |
+| `tavola: "1.0"`, read by YAML | ⚠️ no quotes gives 1.1 | ✅ | ⚠️ | ✅ | ✅ | ⚠️ |
 | `tavola: 1.0.0` | ✅ | ✅ | ✅ | ⚠️ patch has no use | ✅ | ⚠️ |
 
-**Decision.** The front matter of a Tavola file contains exactly one top-level line `tavola: MAJOR.MINOR`. Parsers read the value from the raw line with the regex in the specification sketch, never from the YAML value. Parsers also accept the forms in double or single quotes and the short form `tavola: 1` (read as 1.0). The canonical Producer writes the unquoted form as the first key. Detection follows this order:
+**Decision.** The front matter contains exactly one top-level line `tavola: MAJOR.MINOR`. Parsers read it from the raw line with the regex in the specification sketch, never from the YAML value. Quoted forms and `tavola: 1` are also valid. Detection order:
 
 1. A version line gives the declared version.
-2. Else, the suffix `.tavola.md`, the media type variant `tavola`, or a user choice in a Tavola tool gives version 1.0. The validator then reports that the declaration is absent.
-3. Else, the file is plain Markdown. A Tavola tool MAY read it as version 1.0, because each Markdown file is a valid Tavola document.
+2. Else, the suffix, the media type variant or a user choice gives 1.0, and the validator reports the absent line.
+3. Else, the file is plain Markdown. A Tavola tool MAY read it as 1.0.
 
-**Consequences.** One rule works in all languages. A second `tavola:` line makes the file invalid, as duplicate `zd-` keys do in Zipdown.
+**Consequences.** One rule works in all languages. A second `tavola:` line makes the file invalid.
 
-**Confidence:** High. **Reversibility:** Hard. **Evidence that would change it:** a WS1 choice of a front matter syntax other than YAML.
+**Confidence:** High. **Reversibility:** Hard. **Evidence that would change it:** a WS1 front matter syntax other than YAML.
 
 ### PKG-07: Use glTF-style `MAJOR.MINOR` versions with no `minVersion`
 
-**Context.** glTF requires minor versions to be "backward and forward compatible" and lets an asset set `minVersion` (Note 06 §4). OpenAPI ignores the patch number in tools. Zipdown separates the format number from the specification number. Tavola shows each unknown block as a visible placeholder (PKG-09), so an old viewer never hides a new block without a sign.
+**Context.** glTF minor versions are "backward and forward compatible", and an asset can set `minVersion` (Note 06 §4). Tavola shows each unknown block as a visible placeholder (PKG-09). Thus an old viewer never hides a new block without a sign.
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
 | `MAJOR.MINOR`, no `minVersion` | ✅ | ✅ | ✅ one key | ✅ | ✅ | ✅ |
 | glTF with `minVersion` | ✅ | ✅ | ⚠️ agents must compute it | ✅ | ⚠️ | ✅ |
-| Living standard, no number | ✅ | ✅ | ⚠️ | ✅ | ✅ | ❌ old files can change sense |
+| Living standard | ✅ | ✅ | ⚠️ | ✅ | ✅ | ❌ old files can change sense |
 
 **Decision.**
 
-- The format version is `MAJOR.MINOR`. The specification document has its own version, such as `1.0.2` for errata.
-- A minor version only adds. It MUST NOT remove a feature or change the sense of current syntax. Each new property needs a default that keeps the old sense when a viewer ignores it.
-- A minor version MAY deprecate a feature. Only a major version removes it.
-- A viewer MUST keep display support for the previous major version for five years after a new major version.
-- Drafts use `tavola: 0.N`, and each 0.N may break. Version 1.0 freezes the format.
-- When the file minor is newer than the viewer, the viewer shows the document and a short notice.
+- A minor version only adds. It MUST NOT remove a feature or change the sense of current syntax. Each new property has a default that keeps the old sense.
+- Only a major version removes a feature. Viewers MUST show the previous major version for five years.
+- Drafts use `0.N`, and each may break. The specification text has its own errata number.
+- A viewer shows a file with a newer minor version, with a short notice.
 
-**Consequences.** Authors and agents write one value. **This refines the baseline: it removes `minVersion`.**
+**Consequences.** Authors and agents write one value. **This removes `minVersion` from the baseline.**
 
-**Confidence:** High. **Reversibility:** Hard. **Evidence that would change it:** a proposed minor feature that a viewer cannot ignore without a silent change of sense.
+**Confidence:** High. **Reversibility:** Hard. **Evidence that would change it:** a minor feature that a viewer cannot ignore without a silent change of sense.
 
 ### PKG-08: Ignore unknown content on read, keep it on save, and warn by declared version
 
-**Context.** Protocol Buffers and nbformat keep unknown fields. Tiptap discards content outside its schema unless a developer enables a check (Report: Use glTF-style versions). An unknown key can be a new feature or an agent typo.
+**Context.** Protocol Buffers and nbformat keep unknown fields. Tiptap discards content outside its schema by default (Report: Use glTF-style versions). An unknown key can be a new feature or an agent typo.
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
@@ -314,22 +279,18 @@ Use a different container (PKG-01). Ship `tavola convert --to zipdown` and `tavo
 
 **Decision.**
 
-| Unknown item | Parser and Viewer | Validator, file version not newer | Validator, file version newer | Producer |
+| Unknown item | Viewer | Validator, file not newer | Validator, file newer | Producer |
 |---|---|---|---|---|
-| Front matter key | Ignore | Warning, with "did you mean" | Information | Keep |
-| Key that starts with `x-` | Ignore | None | None | Keep |
-| Rich block type | Level 2 placeholder | Error if no extension pin | Information | Keep the bytes |
-| Block property | Ignore (level 3) | Warning, with suggestion | Information | Keep |
-| Enum value of a known property | Level 2 placeholder | Error | Information | Keep |
-| Media type outside the allowlist | No display | Error | Error | Keep |
+| Front matter key | Ignore | Warning, "did you mean" | Information | Keep |
+| Key with prefix `x-` | Ignore | None | None | Keep |
+| Rich block type | Level 2 | Error if no pin | Information | Keep bytes |
+| Block property | Level 3 | Warning | Information | Keep |
+| Enum value | Level 2 | Error | Information | Keep |
+| Media type outside allowlist | No display | Error | Error | Keep |
 
-Reserve these front matter keys:
+Reserve keys that start with `tavola` (specification) or `x-` (private use), and dotted keys (owner of that prefix). Producers SHOULD edit source ranges, so that order and comments stay.
 
-- keys that start with `tavola`, for the specification;
-- keys that start with `x-`, for private use;
-- keys that contain a dot, for the owner of that extension prefix. Producers SHOULD edit source ranges, so that order and comments stay.
-
-**Confidence:** High. **Reversibility:** Hard. **Evidence that would change it:** WS1 parse results that cannot keep source ranges for front matter.
+**Confidence:** High. **Reversibility:** Hard. **Evidence that would change it:** a WS1 parser that cannot keep front matter source ranges.
 
 ### PKG-09: Use three fallback levels and a banner for absent required extensions
 
@@ -337,125 +298,115 @@ Reserve these front matter keys:
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
-| Three levels plus required banner | ✅ | ✅ | ✅ index text from fallback | ✅ | ✅ | ✅ |
-| Block placeholder only | ✅ | ✅ | ⚠️ | ⚠️ newer majors render wrongly | ✅ | ⚠️ |
+| Three levels plus banner | ✅ | ✅ | ✅ index uses fallback text | ✅ | ✅ | ✅ |
+| Block placeholder only | ✅ | ✅ | ⚠️ | ⚠️ new majors look wrong | ✅ | ⚠️ |
 | Refuse to open | ✅ | ❌ | ❌ | ❌ | ✅ | ⚠️ |
 
 **Decision.**
 
-- Level 1 (document): when the major version is not supported, show the body as plain Markdown under the Tavola safety rules. Show fenced blocks as code and images as alt text, with a banner that names the version.
-- Level 2 (block): show the WS2 placeholder with the type name, the fallback content and the source. Use it for an unknown type, an absent optional extension, a pin mismatch or a schema failure.
+- Level 1 (document): for an unsupported major version, show plain Markdown under Tavola safety rules, with a banner.
+- Level 2 (block): show the WS2 placeholder for an unknown type, an absent optional extension, a pin mismatch or a schema failure.
 - Level 3 (property): ignore unknown properties and keep them.
-- Required extension absent: use level 2 for its blocks, show a document banner, and ask for confirmation before an export.
+- Absent required extension: level 2 for its blocks, a document banner, and confirmation before export.
 
-**Confidence:** High. **Reversibility:** Hard. **Evidence that would change it:** reader tests in M2 that find the banner unclear.
+**Confidence:** High. **Reversibility:** Hard. **Evidence that would change it:** M2 reader tests that find the banner unclear.
 
 ### PKG-10: Name extensions `prefix.name` with a registered prefix
 
-**Context.** glTF lets "Any vendor" request a prefix by GitHub issue and has 81 prefixes (Note 06 §5). Typst pins full versions. The fence info string must hold the name, and a dot is valid there.
+**Context.** glTF lets "Any vendor" request a prefix by GitHub issue and has 81 prefixes (Note 06 §5). The fence info string must hold the name, and a dot is valid there.
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
 | `prefix.name`, prefix registry | ✅ | ✅ | ✅ short, greppable | ✅ | ✅ | ✅ |
-| Reverse-DNS (`com.acme.waterfall`) | ✅ | ✅ | ⚠️ long | ⚠️ | ✅ | ✅ |
-| URL namespaces | ✅ | ⚠️ | ❌ long, typo-prone | ❌ | ⚠️ | ✅ |
+| Reverse-DNS | ✅ | ✅ | ⚠️ long | ⚠️ | ✅ | ✅ |
+| URL namespaces | ✅ | ⚠️ | ❌ typo-prone | ❌ | ⚠️ | ✅ |
 
 **Decision.**
 
-- Grammar: prefix `[a-z][a-z0-9]{1,15}`, then a dot, then name `[a-z][a-z0-9]*(-[a-z0-9]+)*`, with a total of 64 characters or fewer.
-- Registry: `spec/registry/prefixes.json`, first come first served, by pull request. A request must show control of a domain or GitHub organisation.
-- Reserved prefixes: `tavola` (project-ratified), `ext` (multi-vendor), `x` (private, never in the public catalogue), `test` and `example`.
-- Core block names have no prefix (WS2 owns them).
-- Lifecycle: Proposal, Draft, Candidate (tests, validator rules and two independent viewers), Ratified, Deprecated. A ratified block keeps its old name valid for the whole major version.
+- Grammar: prefix `[a-z][a-z0-9]{1,15}`, a dot, then name `[a-z][a-z0-9]*(-[a-z0-9]+)*`, 64 characters or fewer.
+- Registry: `spec/registry/prefixes.json`, first come first served. The requester shows control of a domain or GitHub organisation.
+- Reserved: `tavola` (ratified), `ext` (multi-vendor), `x` (private), `test` and `example`. Core blocks have no prefix (WS2).
+- Lifecycle: Proposal, Draft, Candidate (tests and two independent viewers), Ratified, Deprecated.
 
 **Confidence:** High. **Reversibility:** Hard. **Evidence that would change it:** a WS1 fence grammar that rejects dots.
 
 ### PKG-11: Pin each extension with an exact version and the SHA-256 of its file
 
-**Context.** The Go checksum database keeps the content of each module version the same for everyone (Report: Name extensions with a prefix). OCI tags can move, so only a digest fixes content. OCI descriptors write digests as `sha256:` and 64 hexadecimal characters.
+**Context.** The Go checksum database keeps each module version the same for everyone (Report: Name extensions with a prefix). OCI tags can move, so only a digest fixes content.
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
-| Map `name: VERSION sha256:HEX` plus `requires` | ✅ content fixed | ✅ | ✅ flat, a tool adds the hash | ✅ | ✅ | ✅ |
+| `name: VERSION sha256:HEX` plus `requires` | ✅ content fixed | ✅ | ✅ a tool adds the hash | ✅ | ✅ | ✅ |
 | Version only | ❌ tag can move | ✅ | ✅ | ✅ | ✅ | ⚠️ |
-| glTF two lists of names | ⚠️ no content pin | ✅ | ⚠️ two lists | ✅ | ✅ | ✅ |
+| glTF lists of names | ⚠️ no content pin | ✅ | ⚠️ two lists | ✅ | ✅ | ✅ |
 
-**Decision.** The front matter key `extensions` maps each extension name to one string: an exact SemVer version, a space and `sha256:` with 64 lowercase hexadecimal characters. The key `requires` lists the names that the document cannot do without. It MUST be a subset of `extensions`. The hash is the SHA-256 of the extension `.wasm` file, which equals its OCI layer digest.
+**Decision.** The key `extensions` maps each name to an exact SemVer version, a space and `sha256:` with 64 lowercase hex characters. The hash is the SHA-256 of the `.wasm` file, which equals its OCI layer digest. The key `requires` MUST be a subset of `extensions`. Agents write the name and version, and `tavola fix` adds the hash. An organisation policy MAY allow a newer patch, with a notice.
 
-Agents write only the name and version, and `tavola fix` adds the hash from the local store. A viewer loads only the component with the pinned hash. An organisation policy MAY allow a newer patch of the same `MAJOR.MINOR`, with a visible notice.
+**Consequences.** A malicious new release cannot replace a pinned extension.
 
-**Consequences.** A malicious new release cannot replace a pinned extension. A pin without a hash is a validator error with an automatic fix.
-
-**Confidence:** Medium. **Reversibility:** Hard. **Evidence that would change it:** WS2 extension contracts that need more than one file.
+**Confidence:** Medium. **Reversibility:** Hard. **Evidence that would change it:** a WS2 contract that needs more than one file.
 
 ### PKG-12: Ship one Wasm file per extension through OCI registries, and install ahead of time
 
-**Context.** Chrome bans remotely hosted code, and Typst imports cached packages with no network access (Note 06 §5). Bytecode Alliance members stopped work on warg, and `wkg` publishes components to OCI registries. Zed's escape shows that unpack and install code is part of the trusted base (Note 04 §3).
+**Context.** Chrome bans remotely hosted code, and Typst imports cached packages with no network (Note 06 §5). `wkg` publishes components to OCI registries. Zed's escape shows that install code is part of the trusted base (Note 04 §3).
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
 | One `.wasm` with custom sections, OCI, local store | ✅ no archive, no fetch | ✅ | ✅ | ✅ | ✅ standard tools | ✅ any registry |
-| ZIP package with manifest | ❌ archive attacks | ✅ | ✅ | ✅ | ⚠️ | ✅ |
+| ZIP package | ❌ archive attacks | ✅ | ✅ | ✅ | ⚠️ | ✅ |
 | Fetch on first display | ❌ network at display | ✅ | ✅ | ✅ | ✅ | ❌ |
 
 **Decision.**
 
-- One extension is one Wasm component file with three custom sections:
-  - `tavola-manifest`, in JSON;
-  - `tavola-schema`, a JSON Schema 2020-12 for the block body;
-  - `tavola-docs`, optional examples for agents.
-- Validators read the schema section and do not run the component.
-- Publishers push the file to any OCI registry with the layer media type `application/wasm`, as `wkg` does.
-- The Tavola catalogue is an append-only JSON file in a public Git repository. It maps names to OCI repositories, publisher identities, trust levels and digests.
-- `tavola ext install NAME@VERSION` resolves, pulls by digest, verifies and stores `sha256/HEX.wasm` in the user store or the managed store.
-- Viewers never fetch at display time. A user or administrator installs extensions in a separate step.
-- Web viewers serve approved extensions from their own origin.
+- One extension is one Wasm component with custom sections `tavola-manifest` (JSON), `tavola-schema` (JSON Schema 2020-12) and optional `tavola-docs`. Validators read the schema and do not run the component.
+- Publishers push to any OCI registry with layer type `application/wasm`.
+- The catalogue is an append-only JSON file in Git. It maps names to repositories, publisher identities and digests.
+- `tavola ext install NAME@VERSION` pulls by digest, verifies and stores `sha256/HEX.wasm`.
+- Viewers never fetch at display time. Web viewers serve approved extensions from their own origin.
 
 **Confidence:** Medium. **Reversibility:** Easy. **Evidence that would change it:** WS4 runtime limits that custom sections cannot meet.
 
 ### PKG-13: Sign extension releases with Sigstore and apply organisation policy (with WS4)
 
-**Context.** npm and PyPI link packages to builds with Sigstore records (Note 06 §5). VS Code signs extensions but does not sandbox them, so a signature shows the publisher, not safety (Note 04 §3). Grafana shows signature levels.
+**Context.** npm and PyPI link packages to builds with Sigstore records (Note 06 §5). VS Code signs extensions but does not sandbox them, so a signature shows the publisher, not safety (Note 04 §3).
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
-| Sigstore plus SLSA provenance plus policy file | ✅ | ✅ | ✅ | ✅ | ✅ mature Go libraries | ✅ |
-| Catalogue key only | ⚠️ one key for all | ✅ | ✅ | ✅ | ✅ | ⚠️ |
+| Sigstore, provenance and policy file | ✅ | ✅ | ✅ | ✅ | ✅ Go libraries | ✅ |
+| Catalogue key only | ⚠️ one key | ✅ | ✅ | ✅ | ✅ | ⚠️ |
 | No signatures | ❌ | ✅ | ✅ | ✅ | ✅ | ❌ |
 
 **Decision.**
 
-- Publishers sign each release with cosign keyless mode from CI and attach SLSA provenance as OCI referrers. Private publishers MAY sign with a key and no public log.
-- Trust levels: `bundled`, `verified` (catalogue review and signer match), `community` (signed, not reviewed) and `private` (signer listed in the organisation policy). Developer mode accepts unsigned local builds and labels them.
-- The installer rejects a component that imports any function, as WS4 requires.
-- The organisation policy file `tavola-policy.json` lists allow rules, denied digests, user install rights and patch substitution.
+- Publishers sign with cosign keyless mode from CI and attach SLSA provenance. Private publishers MAY use a key and no public log.
+- Trust levels: `bundled`, `verified`, `community` and `private`. Developer mode labels unsigned local builds.
+- The installer rejects a component that imports any function (WS4).
+- `tavola-policy.json` lists allow rules, denied digests, user install rights and patch substitution.
 
-**Confidence:** Medium. **Reversibility:** Easy. **Evidence that would change it:** a WS4 trust model that needs document signer identity in the same policy.
+**Confidence:** Medium. **Reversibility:** Easy. **Evidence that would change it:** a WS4 trust model that needs document signers in the same policy.
 
 ### PKG-14: Write executable spec examples and extract them into a JSON suite
 
-**Context.** CommonMark keeps 652 runnable examples in its specification. The JSON Schema suite needs "only a JSON parser", and Bowtie reports results across implementations (Note 06 §6). A 2026 audit still produced 130 merged pull requests, so a suite reduces drift but does not remove it.
+**Context.** CommonMark keeps 652 runnable examples in its specification. The JSON Schema suite needs "only a JSON parser", and Bowtie publishes results (Note 06 §6). Implementations still drift, so a suite reduces drift but does not remove it.
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
-| Spec examples plus JSON cases plus results page | ✅ safety cases | ✅ | ✅ diagnostics tested | ✅ | ✅ | ✅ |
-| Prose spec plus reference code | ⚠️ | ✅ | ⚠️ | ✅ | ✅ | ❌ code becomes the spec |
-| HTML output comparison | ⚠️ | ✅ | ❌ no diagnostics | ✅ | ✅ | ⚠️ |
+| Spec examples, JSON cases, results page | ✅ attack cases | ✅ | ✅ diagnostics tested | ✅ | ✅ | ✅ |
+| Prose spec and reference code | ⚠️ | ✅ | ⚠️ | ✅ | ✅ | ❌ code becomes the spec |
+| HTML output comparison | ⚠️ | ✅ | ❌ no diagnostics | ✅ | ✅ | ⚠️ ties tests to one WS8 model |
 
 **Decision.**
 
-- Each spec example has three parts: input, expected typed tree and expected diagnostics. A line with one `.` separates the parts.
-- `tools/spec-extract` writes each example to `conformance/cases/AREA/ID.json` and adds hand-written cases for bytes, assets and attacks.
-- Tree checks use subset match. Diagnostics match on code, severity and start position, never on message text.
-- Each implementation supplies an adapter that reads one case and writes one result.
-- `tools/conformance-harness` runs all adapters and publishes `conformance/results/` as a static page.
-- A corpus of at least 50 real documents supports viewer, export and speed tests.
+- Each example has input, expected typed tree and expected diagnostics, separated by a line with one `.`.
+- `tools/spec-extract` writes `conformance/cases/AREA/ID.json`. Hand-written cases add bytes, assets and attacks.
+- Trees match as subsets. Diagnostics match on code, severity and start position.
+- Each implementation supplies an adapter. The harness publishes results as a static page.
 
-**Confidence:** High. **Reversibility:** Easy. **Evidence that would change it:** a WS1 typed tree that has no stable JSON form.
+**Confidence:** High. **Reversibility:** Easy. **Evidence that would change it:** a WS1 typed tree with no stable JSON form.
 
 ### PKG-15: Define seven conformance classes and a normative language policy
 
-**Context.** ODF and EPUB separate requirements for producers and consumers (Note 06 §6). The report defines "reader" as a person, so the class names avoid that word. RFC 8174 gives keywords normative force "only when they are in all capitals".
+**Context.** ODF and EPUB separate producer and consumer requirements (Note 06 §6). The report uses "reader" for a person, so class names avoid it. RFC 8174 gives keywords normative force "only when they are in all capitals".
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
@@ -464,186 +415,165 @@ Agents write only the name and version, and `tavola fix` adds the hash from the 
 
 **Decision.**
 
-| Class | What it does | Tests it must pass |
+| Class | What it does | Tests |
 |---|---|---|
-| Parser | Turns bytes into version, typed tree and verified asset list | Parser |
-| Producer | Saves files: canonical form, pins, preservation | Parser and Producer |
-| Validator | Reports diagnostics and fixes (WS5 catalogue) | Parser and Validator |
-| Viewer | Shows doc and deck views with fallback and safety rules | Parser and Viewer |
-| Browser Viewer | A Viewer that runs in current Chromium, Firefox and Safari, and in their previous major versions | Parser, Viewer and Browser |
-| Exporter | Writes PDF or PowerPoint | Parser and Exporter (per format) |
-| Indexer | Writes search chunks and anchors (WS5 profile) | Parser and Indexer |
+| Parser | Bytes to version, typed tree and verified assets | Parser |
+| Producer | Canonical save, pins, preservation | Parser, Producer |
+| Validator | Diagnostics and fixes (WS5) | Parser, Validator |
+| Viewer | Doc and deck views with fallback and safety rules | Parser, Viewer |
+| Browser Viewer | A Viewer in current Chromium, Firefox and Safari and their previous majors | Parser, Viewer, Browser |
+| Exporter | PDF or PowerPoint | Parser, Exporter |
+| Indexer | Search chunks and anchors (WS5) | Parser, Indexer |
 
-- Viewer and Exporter have a Core profile and an Extended profile, which adds the WS4 extension host.
-- A claim such as "Tavola 1.0 Viewer (Core)" needs 100% of the required tests on the public results page.
-- A Viewer passes tests through a display plan JSON hook and through adversarial files under network capture.
-- Browser tests run in Playwright in three engines. They fail on any request outside the base URL, any CSP or Trusted Types violation, any `innerHTML` sink and any chunk above its PKG-19 budget. Static pre-render output MUST contain no script.
-- `@tavola/view` is the reference Browser Viewer, and it passes these tests before any other host ships.
-- Normative text uses BCP 14 keywords in capitals only, and each requirement has an ID such as `R-PKG-012`.
-- CI fails when a requirement has no test.
-- Write the specification in ASD-STE100 Simplified Technical English.
+- Viewer and Exporter have a Core profile and an Extended profile with the WS4 extension host.
+- A claim needs 100% of the required tests on the public results page.
+- Browser tests run in Playwright in three engines. They check observable output only: display plan JSON, accessibility tree, network log and CSP reports. Thus they hold for both WS8 models.
+- A Browser test fails on any request outside the base URL, any CSP or Trusted Types violation, or a chunk above its budget. Static output MUST contain no script.
+- Normative text uses BCP 14 capitals with IDs such as `R-PKG-012`. CI fails when a requirement has no test. Write the specification in ASD-STE100.
 
 **Confidence:** High. **Reversibility:** Easy. **Evidence that would change it:** WS3 view rules that a display plan cannot express.
 
 ### PKG-16: Use CC BY 4.0, Apache-2.0, CC0, OWFa 1.0 and a published trademark policy
 
-**Context.** C2PA and WHATWG use CC BY 4.0 for specification text. OWFa 1.0 grants royalty-free copyright and patent rights with defensive termination (Note 06 §8). A 2024 slide deck lists OWFa 1.0, W3C, RAND-RF and International as JDF patent modes (Trust Over IP, 2024; secondary). "Standard Markdown" had to change its name, so the name is the main control over forks.
+**Context.** C2PA and WHATWG use CC BY 4.0 for specification text. OWFa 1.0 grants royalty-free copyright and patent rights with defensive termination (Note 06 §8). A 2024 deck lists OWFa 1.0 as a JDF patent mode (Trust Over IP; secondary). "Standard Markdown" had to change its name, so the name is the main control over forks.
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
-| CC BY 4.0, Apache-2.0, CC0 tests, OWFa 1.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ fits JDF modes |
+| CC BY 4.0, Apache-2.0, CC0, OWFa 1.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ fits JDF |
 | CC BY-SA spec, MIT code | ✅ | ✅ | ✅ | ✅ | ✅ | ⚠️ no patent grant |
 | Proprietary spec | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
 
 **Decision.**
 
-- Specification text: CC BY 4.0.
-- Code: Apache-2.0, with DCO 1.1 sign-off on each commit.
-- Schemas, conformance cases and corpus: CC0 1.0, so that any project can copy them.
-- Patents: the steward makes an OWFa 1.0 commitment for each final format version. Specification contributors sign the OWF CLA 1.0.
-- Trademark: register "Tavola" in classes 9 and 42. Publish the policy at the first public draft. Allow "Tavola-compatible" only for implementations with 100% results in the claimed class. Use the variant `tavola` only for valid files.
-- Run a clearance search for the name in M0, before the IANA registration and the suffix freeze.
+- Spec text: CC BY 4.0. Code: Apache-2.0 with DCO sign-off. Schemas, cases and corpus: CC0 1.0.
+- Patents: an OWFa 1.0 commitment for each final version. Spec contributors sign the OWF CLA 1.0.
+- Trademark: register "Tavola" in classes 9 and 42, after a clearance search in M0. Allow "Tavola-compatible" only with 100% results in the claimed class.
 
-**Confidence:** High. **Reversibility:** Hard. **Evidence that would change it:** a failed clearance search, or JDF terms that exclude OWFa 1.0.
+**Confidence:** High. **Reversibility:** Hard. **Evidence that would change it:** a failed clearance, or JDF terms that exclude OWFa 1.0.
 
 ### PKG-17: Decide by staged RFCs, and move to a JDF project after v1
 
-**Context.** DocLang is "a sub-language of XML" whose "only job is machine understanding" (IBM Research, 12 August 2026; Note 06 §8). LF AI & Data founded it on 9 June 2026 with IBM, NVIDIA and Red Hat, under the JDF governance model (Linux Foundation press release). DocLang encodes layout, page boxes, text order and governance controls. It does not address how people write, show or secure documents. Thus DocLang overlaps with Tavola on retrieval metadata only, not on the format.
+**Context.** DocLang is "a sub-language of XML" whose "only job is machine understanding" (IBM Research, 12 August 2026; Note 06 §8). LF AI & Data founded it in June 2026 under the JDF governance model. DocLang encodes layout, page boxes and text order. It does not address how people write, show or secure documents. Thus it overlaps with Tavola on retrieval metadata only.
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
-| Steward-led to v1, then JDF project | ✅ | ✅ | ✅ | ✅ | ✅ fast start | ✅ legal entity holds the mark |
+| Steward-led to v1, then JDF project | ✅ | ✅ | ✅ | ✅ | ✅ fast start | ✅ entity holds the mark |
 | W3C Community Group | ✅ | ✅ | ✅ | ✅ | ✅ no fee | ⚠️ cannot hold the mark |
 | Join the DocLang group | ✅ | ⚠️ XML focus | ⚠️ | ⚠️ | ⚠️ | ❌ different scope |
-| Stay vendor-led | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ adoption risk |
 
 **Decision.**
 
-- RFC stages:
-  - 0 Idea: an issue;
-  - 1 Proposal: the problem and examples;
-  - 2 Draft: spec text and tests in a branch;
-  - 3 Candidate: reference implementation, validator rules and a review from outside the champion's team;
-  - 4 Accepted: in the next minor version.
+- RFC stages: 0 Idea, 1 Proposal, 2 Draft (spec text and tests), 3 Candidate (implementation and outside review), 4 Accepted.
 - Editors decide by lazy consensus after a 14-day last call. A technical committee settles disputes by a two-thirds vote.
 - Release at most two minor versions each year.
-- Move to a JDF project, affiliated with LF AI & Data as DocLang is. Move when v1 has shipped, two organisations have independent Parsers, and three organisations write RFCs.
-- Transfer the trademark at that time. Choose the OWFa 1.0 patent mode.
-- Open a liaison with the DocLang group, and align retrieval permission fields with DocLang terms (WS5).
+- Move to a JDF project affiliated with LF AI & Data when v1 ships, two organisations have independent Parsers and three organisations write RFCs. Transfer the trademark then.
+- Open a DocLang liaison, and align retrieval permission fields with DocLang terms (WS5).
 
-**Confidence:** Medium. **Reversibility:** Easy. **Evidence that would change it:** JDF formation costs that exceed the project budget; then use a W3C Community Group.
+**Confidence:** Medium. **Reversibility:** Easy. **Evidence that would change it:** JDF costs above the budget; then use a W3C Community Group.
 
 ### PKG-18: Build one TypeScript core, and run it as Wasm in Go and Python
 
-**Context.** The team codes in Go, TypeScript and Python, and the browser renderer is the primary display surface (PKG-19). Thus browser size, speed and security weigh most, and the viewer, Vega and Mermaid already run in JavaScript. Zipdown names "parser differentials" as a security risk (Zipdown §20). If a Go validator and a TypeScript viewer parse one file differently, an attacker can pass the check and still deceive the reader. The micromark parser gives exact node positions, and vl-convert shows that other languages can embed JavaScript libraries (Note 01 §3; Note 06 §7).
+**Context.** The team codes in Go, TypeScript and Python, and the browser is the primary display surface. Thus browser size, speed and security weigh most. Zipdown names "parser differentials" as a security risk (Zipdown §20). If a Go validator and a browser viewer parse one file differently, an attacker can pass the check and still deceive the reader. Both WS8 models parse in JavaScript, in the browser or at build time.
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
-| One TypeScript core; Go and Python run it as Wasm | ✅ one parser, Wasm-isolated | ✅ | ✅ same diagnostics everywhere | ✅ native in browsers; ⚠️ slower in Go and Python | ✅ team languages | ⚠️ one implementation |
-| Go core; Wasm for browsers and Python | ✅ | ✅ | ✅ | ❌ 2 to 4 MB Wasm before first render | ⚠️ semantics in Go, display in TypeScript | ⚠️ |
-| Rust core (comrak) with bindings | ✅ | ✅ | ✅ | ⚠️ fast, but a Wasm download in browsers | ❌ new language | ✅ |
-| Independent Go, Python and TypeScript cores | ❌ parser differentials | ✅ | ⚠️ drift | ✅ | ❌ three times the work | ✅ proves the spec |
+| One TypeScript core; Wasm in Go and Python | ✅ one parser | ✅ | ✅ same diagnostics | ✅ native in browsers | ✅ team languages | ⚠️ one implementation |
+| Go core; Wasm for browsers | ✅ | ✅ | ✅ | ❌ 2 to 4 MB before first render | ⚠️ | ⚠️ |
+| Rust core with bindings | ✅ | ✅ | ✅ | ⚠️ Wasm download | ❌ new language | ✅ |
+| Three independent cores | ❌ parser differentials | ✅ | ⚠️ drift | ✅ | ❌ triple work | ✅ |
 
-**Decision.** Write all text semantics once in `@tavola/core`: split, detection, parse, typed tree, validation rules, fixes and canonical output. Write the core in pure ES2022 with no I/O, no `Intl` and no runtime code generation. Bundle it with esbuild and compile it with Javy (QuickJS) into `tavola-core.wasm`.
-
-Go runs the module on wazero, with no cgo. Python runs it on wasmtime. Each host implements only bytes, files, OS integration and user interface. The asset section reader is native in each host, because it handles large byte arrays.
+**Decision.** Write all text semantics once in `@tavola/core`: split, detection, parse, typed tree, validation, fixes and canonical output. Use pure ES2022 with no I/O and no runtime code generation. Compile it with Javy into `tavola-core.wasm`. Go runs it on wazero and Python on wasmtime. Each host adds only files, OS integration and a native asset reader.
 
 | Language | Package | Purpose |
 |---|---|---|
-| TypeScript | `@tavola/core` | Parser, typed tree, version and fallback rules, validator rules, fixes, Producer |
-| TypeScript | `@tavola/assets` | Asset section split, read, verify, write, pack and unpack |
-| TypeScript | `@tavola/schemas` | JSON Schemas and generated types |
-| TypeScript | `@tavola/view` | Reference Browser Viewer: ES module, `<tavola-view>`, standalone viewer page, static pre-render (PKG-19) |
-| TypeScript | `@tavola/chart`, `@tavola/diagram` | Chart profile and Mermaid host (WS2, WS4) |
-| TypeScript | `@tavola/exthost` | Extension sandbox host for browsers and Node (WS4) |
-| TypeScript | `@tavola/export-pdf`, `@tavola/export-pptx` | Export pipelines (WS3) |
-| TypeScript | `@tavola/cli`, `@tavola/lsp`, `tavola-vscode` | Full command set, language server and VS Code extension |
-| Go | `tavola` (root package) | `Parse`, `Validate`, `Fix` through the embedded core |
-| Go | `assets` | Native asset section reader and writer |
-| Go | `extstore` | OCI pull (oras-go), Sigstore checks (sigstore-go), policy and local store |
-| Go | `cmd/tavola` | Static CLI: validate, fix, pack, unpack, convert, ext, git-textconv |
-| Python | `tavola` | `parse`, `validate`, `fix` through the embedded core; native `tavola.assets`; CLI |
-| Python | `tavola-index` | Reference indexer (SQLite FTS5 and sqlite-vec) and MCP server (WS5) |
+| TypeScript | `@tavola/core`, `@tavola/assets`, `@tavola/schemas` | Parser, validator, fixes, Producer, asset section, schemas |
+| TypeScript | `@tavola/view` | Browser delivery (PKG-19) |
+| TypeScript | `@tavola/chart`, `@tavola/diagram`, `@tavola/exthost` | Chart profile, Mermaid host, extension host |
+| TypeScript | `@tavola/export-pdf`, `@tavola/export-pptx`, `@tavola/cli`, `@tavola/lsp` | Exports, CLI, language server |
+| Go | `tavola`, `assets`, `extstore`, `cmd/tavola` | Embedded core, asset reader, OCI and Sigstore store, static CLI |
+| Python | `tavola`, `tavola-index` | Embedded core, CLI, reference indexer and MCP server (WS5) |
 
-**Consequences.** Agents get the same diagnostics from npm, PyPI and Go. Exports need Node, so the Go binary refers export commands to `@tavola/cli`. The desktop viewer bundles the Go binary for extension installs. A single implementation can hide spec gaps, so experiment E-PKG-5 builds an independent Parser from the spec text alone.
+**Consequences.** Agents get the same diagnostics from npm, PyPI and Go. Exports need Node. E-PKG-5 tests the spec with an independent Parser.
 
-**Confidence:** Medium. **Reversibility:** Easy, because the suite lets a native core replace the Wasm core in one host. **Evidence that would change it:** E-PKG-2 fails; then run the same core in a V8 engine (a Node subprocess) before a change of strategy.
+**Confidence:** Medium. **Reversibility:** Easy, because the suite lets a native core replace Wasm in one host. **Evidence that would change it:** E-PKG-2 fails; then try a Node subprocess first.
 
-### PKG-19: Make the browser renderer the reference implementation, with four entry points from one ES module
+### PKG-19: Deliver Tavola to browsers through one package with four entry points, valid for both WS8 models
 
-**Context.** A new user requirement overrides the baseline: "the format must render in browsers easily and securely". The browser renderer is the primary display surface, and HTML is not an export. Browsers already run the chart and diagram renderers in JavaScript. A strict CSP alone does not stop every leak channel (Report: Build pages from a typed tree). Thus the renderer must build pages from the typed tree and fetch nothing that the document names.
+**Context.** A new user requirement says "the format must render in browsers easily and securely". WS8 decides between an HTML converter and native render from the typed tree. Both models need the same entry points, budgets and tests. A strict CSP alone does not stop every leak channel (Report: Build pages from a typed tree).
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
-| ES module with no build step | ✅ no eval, Trusted Types | ✅ | ✅ | ⚠️ page author writes a few lines | ✅ | ✅ web standard |
-| Web component `<tavola-view src="report.tavola.md">` | ✅ shadow DOM, same-origin `src` | ✅ | ✅ | ✅ one tag | ✅ thin layer on the module | ✅ |
-| Standalone viewer page for local files | ✅ no server, CSP `default-src 'none'` | ✅ | ✅ | ✅ drag and drop | ✅ same module | ✅ one file to archive |
-| Pre-rendered static HTML for hosts such as GitHub Pages | ✅ no script at all | ✅ | ✅ | ⚠️ no sort or hover without the module | ✅ same DOM, serialised | ✅ |
+| One package, four entry points, behaviour tests | ✅ shared invariants | ✅ | ✅ | ✅ one tag or one file | ✅ thin layers | ✅ fits both WS8 models |
+| Web component only | ✅ | ✅ | ✅ | ⚠️ no offline local files | ✅ | ⚠️ |
+| Static HTML only | ✅ no script | ✅ | ✅ | ❌ no deck or local view | ✅ | ⚠️ needs a build host |
+| Fix the model in WS6 | ⚠️ | ✅ | ✅ | ✅ | ⚠️ | ❌ pre-empts WS8 |
 
-**Decision.** Ship all four as layers of one package, `@tavola/view`. The ES module is the base, and the other three use it.
+**Decision.** Ship `@tavola/view` with four entry points on one ES module:
 
-1. ES module: `import { render } from "./tavola/view.js"` renders a string or a `File` into an element. It needs no bundler and no framework. It loads its chunks only from its own base URL.
-2. Web component: `<tavola-view src="report.tavola.md" view="doc">` fetches `src` only from the page origin. It renders into a closed shadow root. The attribute `view="deck"` selects the deck view.
-3. Standalone viewer: `tavola-viewer.html` is one self-contained file with all chunks inlined. It opens local files through a file picker or drag and drop. Its CSP is `default-src 'none'`, with `blob:` images and hashed scripts and styles. It makes no network request.
-4. Static pre-render: `tavola build` writes the same DOM as HTML with no script, for any static host. The page MAY load the web component later to add sort, hover and the deck view.
+1. ES module: `render(source, element)`, with no bundler. It loads chunks only from its own base URL.
+2. Web component: `<tavola-view src="report.tavola.md" view="doc">` fetches `src` from the page origin only, into a closed shadow root.
+3. Standalone viewer: `tavola-viewer.html` is one file with inlined chunks. It opens local files by picker or drag and drop, under CSP `default-src 'none'`, and makes no request.
+4. Static output: `tavola build` writes HTML with no script for any static host. The page MAY add the web component later.
 
-Security rules for all four:
+These invariants hold in both models. Each browser entry point MUST:
 
-- Build DOM nodes from the typed tree only. Never assign document text to `innerHTML`.
-- Work under `require-trusted-types-for 'script'` and a CSP with no `unsafe-eval` and no `unsafe-inline` scripts.
-- Decode assets into `blob:` URLs after verification (R-PKG-006).
-- Run Mermaid and extensions in the WS4 sandboxes.
-- Fetch nothing that the document names, except external data after reader consent (WS4).
+- fetch nothing that the document names, except external data after reader consent (WS4);
+- verify assets before display and show them as `blob:` URLs (R-PKG-006);
+- work under Trusted Types and a CSP with no `unsafe-eval` and no inline script;
+- run Mermaid and extensions in the WS4 sandboxes.
 
-Size and speed budgets (to confirm in E-PKG-8):
+| **[WS8]** part | Converter model | Native model |
+|---|---|---|
+| Path from typed tree to page | HTML string, then a sanitiser and a Trusted Types policy | DOM nodes from the tree; no `innerHTML` |
+| `tavola build` output | Converter output, written to files | Serialised DOM |
+| Contents of `view.js` | Converter and sanitiser | Tree-to-DOM code |
+| HTML status for WS3 | An output format | A display mode |
 
 | Chunk | Contents | Budget (gzip) | Load rule |
 |---|---|---|---|
-| `view.js` | Core parser, typed tree, doc and deck views, tables, themes, asset reader | 120 KB | First render |
-| `chart.js` | Chart block profile and Vega-Lite with Vega | 350 KB | When a chart block nears the viewport |
-| `diagram.js` | Mermaid in a sandboxed frame | 900 KB | When a diagram block nears the viewport |
-| `exthost.js` | Extension host (WS4) | 40 KB | When a pinned extension block nears the viewport |
+| `view.js` | Core, views, tables, themes, asset reader | 120 KB | First render |
+| `chart.js` | Chart profile, Vega-Lite and Vega | 350 KB | Chart block near the viewport |
+| `diagram.js` | Mermaid in a sandboxed frame | 900 KB | Diagram block near the viewport |
+| `exthost.js` | Extension host (WS4) | 40 KB | Extension block near the viewport |
 
-- Show each lazy block first as its placeholder with the fallback content, then swap in the chart or diagram.
-- Load all lazy chunks before print, so printed pages are complete.
-- First render of a 50 KB document with no charts: 150 ms or less on a mid-range 2024 laptop. On a mid-range 2024 phone: 400 ms or less.
+Show each lazy block as its placeholder first. Load all chunks before print. First render of a 50 KB file with no charts takes 150 ms or less on a mid-range 2024 laptop. On a mid-range 2024 phone, it takes 400 ms or less.
 
-**Consequences.** One page author can show a Tavola file with one script tag and one element. The TypeScript core runs natively in the browser with no Wasm download, which supports PKG-18. HTML is a display mode, so WS3 keeps PDF and PowerPoint as exports.
+**Consequences.** A page author shows a file with one script tag and one element. WS8 picks one **[WS8]** column; the rest stays.
 
-**Confidence:** Medium. **Reversibility:** Easy. **Evidence that would change it:** E-PKG-8 results above the budgets, or a browser that cannot run the renderer under Trusted Types.
+**Confidence:** Medium. **Reversibility:** Easy. **Evidence that would change it:** E-PKG-8 misses the budgets, or WS8 needs a different entry point.
 
 ### PKG-20: Use one monorepo with a published suite mirror
 
-**Context.** Spec, schemas, tests and three hosts change together in each RFC. Outside implementers want to vendor the suite alone, as JSON Schema users do with a Git submodule (Note 06 §6).
+**Context.** Spec, schemas, tests and three hosts change together in each RFC. Outside implementers want the suite alone, as JSON Schema users do (Note 06 §6).
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
-| Monorepo plus read-only suite mirror | ✅ | ✅ | ✅ | ✅ | ✅ one change, one pull request | ✅ |
+| Monorepo plus suite mirror | ✅ | ✅ | ✅ | ✅ | ✅ one change, one pull request | ✅ |
 | One repository per package | ✅ | ✅ | ⚠️ version skew | ✅ | ❌ | ✅ |
 
-**Decision.** Use the layout in the specification sketch. CI publishes `conformance/` to a read-only mirror repository and to a versioned archive for each spec release.
+**Decision.** Use the layout in the specification sketch. CI publishes `conformance/` to a read-only mirror and a versioned archive.
 
-**Confidence:** High. **Reversibility:** Easy. **Evidence that would change it:** CI times above 30 minutes for each pull request.
+**Confidence:** High. **Reversibility:** Easy. **Evidence that would change it:** CI above 30 minutes for each pull request.
 
 ### PKG-21: Release v1 after five milestones with measurable exit criteria
 
-**Context.** The report lists five experiments and five desk checks before the freeze (Report: Fifteen decisions define v1). The text format is hard to reverse and the display stack is not, so the plan tests the format first. The plan assumes a team of five to six engineers.
+**Context.** The report lists five experiments and five desk checks before the freeze (Report: Fifteen decisions define v1). The text format is hard to reverse and the display stack is not, so the plan tests the format first. The plan assumes five to six engineers.
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
 | Format and suite first, then views, then extensions | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Viewer first | ⚠️ safety late | ✅ | ⚠️ | ✅ early demo | ⚠️ rework | ❌ format set by code |
+| Viewer first | ⚠️ safety late | ✅ | ⚠️ | ✅ early demo | ⚠️ rework | ❌ code sets the format |
 
 **Decision.**
 
 | Milestone | Weeks | Content | Exit criteria |
 |---|---|---|---|
-| M0 Experiments and draft 0.1 | 8 | Research experiments 1 (syntax) and 2 (chart vocabulary); E-PKG-1 to E-PKG-4 and E-PKG-6; spec draft 0.1 | Trademark clearance passes; draft 0.1 fixes fence grammar, ids, suffix, version line, asset section and fallback; 150 or more examples; E-PKG-2 passes or the fallback engine is chosen |
-| M1 Core and suite | 8 | `@tavola/core` Parser, harness, Go and Python hosts; research experiment 3 (browser leak) | 100% of 400 or more Parser cases on Node, Chromium, Go and Python with identical JSON; IANA template submitted; leak report published |
-| M2 Browser viewer and validator | 10 | `@tavola/view` doc view with all four entry points; WS5 rules, fixes, LSP, Agent Skill; pack and unpack; research experiment 4 (consent study); E-PKG-8 | Browser Viewer tests 100% in three engines; `view.js` within budget; validator cases 100%; consent study with 12 or more readers done; spec 0.5 |
-| M3 Deck, exports, extensions, search | 12 | Deck view, PDF and PowerPoint exports, extension host, store and catalogue, indexer and MCP; research experiment 5 (retrieval); E-PKG-5, E-PKG-7 | All six classes run in CI; two sample extensions signed and pinned; spec 0.9 Candidate frozen |
-| M4 Release candidate | 6 | External security review, results page, governance texts, packages `1.0.0-rc` | No open high-severity security finding; 100% for the reference implementations in all classes; one external implementer runs the suite; OWFa commitment and trademark policy published |
-| v1.0 | 4 | Public review of the candidate | No open high-severity spec issue for four weeks; tag the format `tavola: 1.0` |
+| M0 Experiments, draft 0.1 | 8 | Research experiments 1 and 2; E-PKG-1 to E-PKG-4, E-PKG-6 | Name clear; WS8 model chosen; draft 0.1 fixes fences, ids, suffix, version line, assets and fallback; 150 examples |
+| M1 Core and suite | 8 | Core Parser, harness, Go and Python hosts; research experiment 3 | 100% of 400 Parser cases on Node, Chromium, Go and Python; IANA template sent |
+| M2 Browser viewer, validator | 10 | `@tavola/view` doc view; WS5 rules, LSP, Agent Skill; research experiment 4; E-PKG-8 | Browser tests 100% in three engines; budgets met; consent study done; spec 0.5 |
+| M3 Deck, exports, extensions, search | 12 | Deck, PDF, PowerPoint, extension store, indexer; research experiment 5; E-PKG-5, E-PKG-7 | All seven classes in CI; two signed sample extensions; spec 0.9 frozen |
+| M4 Release candidate | 6 | Security review, governance texts, `1.0.0-rc` | No open high-severity finding; one external implementer runs the suite |
+| v1.0 | 4 | Public review | Four weeks with no high-severity spec issue |
 
 **Confidence:** Medium. **Reversibility:** Easy. **Evidence that would change it:** an M0 experiment that reopens the fence grammar.
 
@@ -674,19 +604,19 @@ media-type     = "image/png" / "image/jpeg" / "image/webp" / "image/avif" / "ima
 
 Normative rules for the asset section:
 
-- `R-PKG-001` The asset region starts at the last line that is exactly `<!-- tavola-assets` and ends at the next line that is exactly `-->`. After it, a file MUST contain only empty lines and at most one signature block (WS4).
-- `R-PKG-002` The body ends before the asset region. Parsers MUST NOT pass the asset region to the Markdown parser.
-- `R-PKG-003` The base64 text MUST be canonical RFC 4648 base64 with `=` pad characters. Its decoded length MUST equal `size`.
-- `R-PKG-004` A segment MUST NOT be `.`, `..` or `.git`. It MUST NOT end with `.` or contain `--`. Its part before the first dot MUST NOT be a Windows device name (`con`, `prn`, `aux`, `nul`, `com1` to `com9`, `lpt1` to `lpt9`). A path MUST be 255 octets or fewer and MUST NOT be both a file and a folder.
-- `R-PKG-005` Producers MUST sort entries by path and MUST write LF line ends. Parsers MUST accept CRLF in the asset region.
-- `R-PKG-006` Duplicate paths, any other line in the region, or a hash mismatch make the asset section invalid. A Viewer MUST verify size and hash before it shows an asset.
-- `R-PKG-007` A Viewer MUST show an asset that fails verification as a placeholder with its alt text, and MUST show the rest of the document.
-- `R-PKG-008` A body link `assets/P` or `./assets/P` resolves first to the embedded asset P. In the folder form, it then resolves to the file `assets/P` beside the document, only under the WS4 rules for local files.
-- Proposed limits for WS4: 256 assets, 16 MiB for each decoded asset and 64 MiB for each file.
+- `R-PKG-001` The region starts at the last line that is exactly `<!-- tavola-assets` and ends at the next line `-->`. After it, only empty lines and one optional signature block (WS4) MAY follow.
+- `R-PKG-002` Parsers MUST NOT pass the asset region to the Markdown parser.
+- `R-PKG-003` Base64 MUST be canonical RFC 4648 with `=` pad characters. Its decoded length MUST equal `size`.
+- `R-PKG-004` A segment MUST NOT be `.`, `..` or `.git`, end with `.`, contain `--` or start with a Windows device name. A path MUST be 255 octets or fewer.
+- `R-PKG-005` Producers MUST sort entries by path and write LF. Parsers MUST accept CRLF.
+- `R-PKG-006` A duplicate path, a stray line or a hash mismatch makes the section invalid. A Viewer MUST verify size and hash before it shows an asset.
+- `R-PKG-007` A Viewer MUST show a failed asset as a placeholder with its alt text, and show the rest of the document.
+- `R-PKG-008` A link `assets/P` resolves first to the embedded asset. In the folder form, it then resolves to the sibling file, under the WS4 local file rules.
+- Proposed limits for WS4: 256 assets, 16 MiB for each asset and 64 MiB for each file.
 
 ### Complete example with assets
 
-The front matter keys `title`, the rich block syntax and the alt text rules belong to WS1, WS2 and WS4. The example assumes their baselines. The asset section below is valid: the hashes and sizes match the base64 text.
+The example assumes the WS1, WS2 and WS4 baselines for `title`, rich blocks and alt text. Its hashes and sizes match the base64 text.
 
 ````markdown
 ---
@@ -726,7 +656,7 @@ DwAChwGA60e6kgAAAABJRU5ErkJggg==
 -->
 ````
 
-Show assets as hash lines in Git diffs:
+Show assets as header lines in Git diffs:
 
 ```gitattributes
 *.tavola.md diff=tavola
@@ -834,9 +764,16 @@ export interface TavolaCore {
   validate(input: ParseInput): Diagnostic[];
   fix(input: ParseInput, codes?: string[]): { text: string; applied: string[] };
 }
+
+// @tavola/view entry point. The render path inside it is [WS8].
+export function render(
+  source: string | File,
+  target: Element,
+  options?: { view?: 'doc' | 'deck'; baseUrl?: string; extensions?: 'none' | 'installed' }
+): Promise<{ diagnostics: Diagnostic[]; displayPlan: unknown }>;
 ```
 
-The Go and Python hosts write one JSON request per line to standard input. They read one JSON response per line from standard output:
+The Go and Python hosts write one JSON request per line to standard input and read one JSON response per line:
 
 ```json
 {"id": 7, "op": "parse", "input": {"text": "---\ntavola: 1.0\n---\n\n# Title\n", "fileName": "a.tavola.md"}}
@@ -993,6 +930,7 @@ tavola/
 │   ├── core.tavola.md       Syntax, typed tree, versions, fallback
 │   ├── assets.tavola.md     Asset section and folder form
 │   ├── extensions.tavola.md Names, pins, package, distribution
+│   ├── browser.tavola.md    Browser entry points and invariants (render path from WS8)
 │   ├── conformance.tavola.md
 │   ├── registry/            prefixes.json, catalogue.json
 │   └── iana/                Variant registration text
@@ -1000,6 +938,7 @@ tavola/
 ├── conformance/
 │   ├── cases/AREA/ID.json   Extracted and hand-written cases
 │   ├── files/               Byte-exact inputs and assets
+│   ├── browser/             Playwright tests: display plan, network log, CSP reports, budgets
 │   ├── corpus/              Fifty or more real documents
 │   └── results/             Published results for each implementation
 ├── packages/
@@ -1020,53 +959,46 @@ tavola/
 
 | Workstream | What WS6 assumes or asks |
 |---|---|
-| All | The new user requirement makes the browser renderer primary. PKG-19 treats static HTML as a display mode, not an export. |
-| WS1 | Front matter is YAML between `---` lines at the start of the file. Please reserve keys that start with `tavola` or `x-`, and dotted keys. The fence name grammar accepts `prefix.name`. The typed tree has a stable JSON schema with positions. The canonical writer edits source ranges. Note: mdformat 1.0.0 without its front matter plugin turned front matter into a thematic break and a heading in my test. |
-| WS2 | Core block names have no prefix. The extension contract has a versioned WIT world, which the manifest names. The block schema travels in the `tavola-schema` section. WS2 MAY let a dataset block link a `text/csv` asset. WS2 defines the level 2 placeholder content. |
-| WS3 | HTML leaves the export list; PKG-19 covers it. PDF and PowerPoint exports embed verified assets. The views show the level 1 banner, the required-extension banner and the export confirmation. |
-| WS4 | Please confirm the asset media allowlist, the SVG-as-image rule, verify-before-show, the proposed size limits and the local file rules for the folder form. The signature block comes after the asset section and covers the whole file. The installer rejects components with imports. The policy file is a joint schema. |
-| WS5 | Validator rule codes for PKG rules use the WS5 code scheme. Conformance cases compare WS5 diagnostics on code, severity and start position. Indexers skip the asset section and use fallback text for unknown blocks. The Agent Skill tells agents to stop at `<!-- tavola-assets` and to use `tavola pack`. The anchor syntax fills the IANA fragment field. I propose Python for the reference indexer and MCP server. |
-| Baseline | Confirmed: one file with hashed assets, `variant=tavola`, glTF-style versions. Changed: suffix `.tavola.md`; no `minVersion`; no ZIP form in v1; Zipdown container replaced by a compatible profile. |
+| WS1 | Front matter is YAML. Reserve keys with prefix `tavola` or `x-`, and dotted keys. Fence names accept `prefix.name`. The typed tree has a JSON schema with positions. mdformat without its plugin broke front matter in my test. |
+| WS2 | Core blocks have no prefix. The contract WIT world is versioned, and the block schema travels in `tavola-schema`. WS2 MAY link `text/csv` assets. WS2 defines the level 2 placeholder. |
+| WS3 | PDF and PowerPoint exports embed verified assets. Views show the level 1 banner, the required-extension banner and the export confirmation. HTML status follows WS8. |
+| WS4 | Confirm the media allowlist, verify-before-show, the size limits and the folder-form file rules. The signature block follows the asset section. The installer rejects components with imports. The policy file is a joint schema. |
+| WS5 | PKG rule codes use the WS5 scheme. Indexers skip the asset section. The Agent Skill tells agents to stop at `<!-- tavola-assets`. The anchor syntax fills the IANA fragment field. The reference indexer is Python. |
+| WS8 | Choose the model by the end of M0. WS6 gives the entry points, invariants, budgets, Browser Viewer tests and the `render` signature. WS8 fills the **[WS8]** rows of PKG-19. |
+| Baseline | Kept: one file with hashed assets, `variant=tavola`, glTF-style versions. Changed: `.tavola.md`; no `minVersion`; no ZIP form; a Zipdown-compatible profile, not its container. |
 
 ## v1 and later
 
 | In v1 | Later |
 |---|---|
-| Single file and folder form | ZIP form, only if E-PKG data shows need |
-| Asset section with nine media types | PDF and font assets, after a WS4 review |
-| `tavola: MAJOR.MINOR`, three fallback levels | Per-block must-understand markers, if a minor feature needs them |
-| `.tavola.md`, `variant=tavola`, OS declarations | Linguist entry, Quick Look preview extension |
-| Extension names, pins, OCI distribution, Sigstore, policy | Ratified `tavola.*` extensions; private catalogue mirrors |
-| Seven conformance classes, results page | Interop dashboard across external implementations |
-| TypeScript core with Go and Python Wasm hosts | Native Parsers that pass 100% of Parser cases may replace the Wasm core in a host |
-| Steward-led governance with OWFa 1.0 | JDF project, then an international standard route |
-| Zipdown converter | Full Zipdown alignment if Zipdown format 2 meets PKG-02 conditions |
+| Single file and folder form | ZIP form, only on measured need |
+| Asset section with nine media types | PDF and font assets, after WS4 review |
+| `tavola: MAJOR.MINOR`, three fallback levels | Per-block must-understand markers |
+| `.tavola.md`, `variant=tavola`, OS declarations | Linguist entry, Quick Look preview |
+| Extension names, pins, OCI, Sigstore, policy | Ratified `tavola.*` extensions, private catalogue mirrors |
+| Seven conformance classes, results page | Interop dashboard for external implementations |
+| TypeScript core with Wasm in Go and Python | Native Parsers that pass 100% may replace Wasm in a host |
 
 ## Risks and validation experiments
 
-The roadmap (PKG-21) also schedules the five research experiments:
-
-1. Syntax test, in M0.
-2. Chart vocabulary test, in M0.
-3. Browser leak test, in M1.
-4. Consent study, in M2.
-5. Retrieval test, in M3.
+PKG-21 schedules the five research experiments: syntax and charts in M0, browser leak in M1, consent in M2 and retrieval in M3.
 
 | ID | Risk | Method | Success criterion | Effort |
 |---|---|---|---|---|
-| E-PKG-1 | Hosted tools show the payload | Upload the six test files to GitHub, GitLab, Obsidian and the VS Code preview; capture each view | The asset comment is invisible in all four | 1 day |
-| E-PKG-2 | The core is too slow in QuickJS | Run parse and validate on 50 corpus files (median 20 KB, maximum 200 KB) in Go on wazero and in Python on wasmtime | 95th percentile 250 ms or less; output identical to Node | 3 days |
-| E-PKG-3 | OS type behaviour of multi-dot names | On macOS 27 read `mdls` and the `UTType` of `a.tavola.md`; on Windows 11 check the association | Behaviour recorded; PKG-05 text updated | 1 day |
-| E-PKG-4 | Editors and formatters damage files | Edit and save the example in VS Code, Obsidian, the GitHub web editor, Prettier and mdformat with its front matter plugin; then validate | Asset section and version line unchanged in all | 2 days |
-| E-PKG-5 | The spec is unclear because one implementation exists | An engineer who did not write the core writes a Python Parser from the spec text in four weeks | 95% or more of Parser cases pass; each failure gives a spec or test fix | 4 weeks |
-| E-PKG-6 | The name "Tavola" is not free | Trademark clearance search in classes 9 and 42 in Australia, the United States and the European Union | No blocking mark; else choose a new name before M1 | 2 weeks, external |
-| E-PKG-8 | Browser budgets miss | Build `view.js`, `chart.js` and `diagram.js`; measure gzip size and first render on the corpus in three engines on a 2024 laptop and phone | All PKG-19 budgets met | 1 week |
-| E-PKG-7 | Install path attacks (Zed lesson) | Fuzz the installer with malformed components, custom sections and OCI manifests | No crash, no write outside the store, no accepted import | 1 week |
+| E-PKG-1 | Hosted tools show the payload | Upload the test files to GitHub, GitLab, Obsidian and VS Code | Asset comment invisible in all four | 1 day |
+| E-PKG-2 | Core too slow in QuickJS | Parse and validate 50 corpus files in Go on wazero and Python on wasmtime | 95th percentile 250 ms or less; output equals Node | 3 days |
+| E-PKG-3 | OS types of multi-dot names | Read the `UTType` of `a.tavola.md` on macOS 27; check Windows 11 | PKG-05 updated | 1 day |
+| E-PKG-4 | Editors damage files | Save the example in VS Code, Obsidian, GitHub, Prettier and mdformat | Asset section and version line unchanged | 2 days |
+| E-PKG-5 | Spec unclear with one implementation | A new engineer writes a Python Parser from the spec text | 95% of Parser cases pass | 4 weeks |
+| E-PKG-6 | Name "Tavola" not free | Clearance search in Australia, the US and the EU | No blocking mark | 2 weeks |
+| E-PKG-7 | Install path attacks | Fuzz the installer with bad components and OCI manifests | No write outside the store, no accepted import | 1 week |
+| E-PKG-8 | Browser budgets miss | Build the chunks for the WS8 model; measure size and first render in three engines | All PKG-19 budgets met | 1 week |
 
-Local experiment already done for PKG-01: six asset layouts in 12 Markdown library set-ups and two formatters. The scripts and outputs are in the WS6 scratch folder, `/tmp/claude-0/s/101418833155/scratchpad/ws6/`.
+I ran the PKG-01 layout test. Its scripts and outputs are in `/tmp/claude-0/s/101418833155/scratchpad/ws6/`.
 
 ## Open questions
 
-1. Which domain and GitHub organisation will the steward use? The UTI, the schema `$id` values, the Go module path and the npm scope depend on the answer. This analysis uses `dev.tavola` and `tavola.dev` as placeholders.
-2. Does the JDF series agreement offer the OWFa 1.0 patent mode today? The only source is a 2024 secondary slide deck.
-3. Will WS4 allow the folder form to read sibling files outside a workspace that the user opened?
+1. Which domain and GitHub organisation will the steward use? The UTI, `$id` values and package names depend on it.
+2. Does the JDF series agreement offer OWFa 1.0 today? The only source is a 2024 secondary deck.
+3. Will WS4 let the folder form read sibling files outside a workspace that the user opened?
+4. Which WS8 model wins? The answer fills the **[WS8]** rows of PKG-19 and sets the HTML status for WS3.
