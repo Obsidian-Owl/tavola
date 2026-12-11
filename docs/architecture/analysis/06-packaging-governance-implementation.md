@@ -272,7 +272,7 @@ Use a different container (PKG-01). Ship `tavola convert --to zipdown` and `tavo
 **Decision.** The front matter of a Tavola file contains exactly one top-level line `tavola: MAJOR.MINOR`. Parsers read the value from the raw line with the regex in the specification sketch, never from the YAML value. Parsers also accept the forms in double or single quotes and the short form `tavola: 1` (read as 1.0). The canonical Producer writes the unquoted form as the first key. Detection follows this order:
 
 1. A version line gives the declared version.
-2. Else, the suffix `.tavola.md`, the media type variant `tavola`, or a user choice in a Tavola tool gives version 1.0, with a validator warning.
+2. Else, the suffix `.tavola.md`, the media type variant `tavola`, or a user choice in a Tavola tool gives version 1.0. The validator then reports that the declaration is absent.
 3. Else, the file is plain Markdown. A Tavola tool MAY read it as version 1.0, because each Markdown file is a valid Tavola document.
 
 **Consequences.** One rule works in all languages. A second `tavola:` line makes the file invalid, as duplicate `zd-` keys do in Zipdown.
@@ -455,7 +455,7 @@ Agents write only the name and version, and `tavola fix` adds the hash from the 
 
 ### PKG-15: Define seven conformance classes and a normative language policy
 
-**Context.** ODF and EPUB separate requirements for producers and consumers (Note 06 §6). The report defines "reader" as a person, so the class names avoid that word. RFC 8174 gives keywords their meaning "only when they are in all capitals".
+**Context.** ODF and EPUB separate requirements for producers and consumers (Note 06 §6). The report defines "reader" as a person, so the class names avoid that word. RFC 8174 gives keywords normative force "only when they are in all capitals".
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
@@ -501,14 +501,14 @@ Agents write only the name and version, and `tavola fix` adds the hash from the 
 - Code: Apache-2.0, with DCO 1.1 sign-off on each commit.
 - Schemas, conformance cases and corpus: CC0 1.0, so that any project can copy them.
 - Patents: the steward makes an OWFa 1.0 commitment for each final format version. Specification contributors sign the OWF CLA 1.0.
-- Trademark: register "Tavola" in classes 9 and 42. Publish the policy at the first public draft. Allow "Tavola-compatible" only for implementations with 100% results in the claimed class. Use the variant `tavola` only for conforming files.
+- Trademark: register "Tavola" in classes 9 and 42. Publish the policy at the first public draft. Allow "Tavola-compatible" only for implementations with 100% results in the claimed class. Use the variant `tavola` only for valid files.
 - Run a clearance search for the name in M0, before the IANA registration and the suffix freeze.
 
 **Confidence:** High. **Reversibility:** Hard. **Evidence that would change it:** a failed clearance search, or JDF terms that exclude OWFa 1.0.
 
 ### PKG-17: Decide by staged RFCs, and move to a JDF project after v1
 
-**Context.** JDF "Defines a structured, machine-readable format for documents of any type" in its DocLang entry (Note 06 §8). DocLang is "a sub-language of XML" whose "only job is machine understanding" (IBM Research, 12 August 2026). LF AI & Data founded it on 9 June 2026 with IBM, NVIDIA and Red Hat (Linux Foundation press release). It works under "Joint Development Foundation's vendor-neutral, open governance model". DocLang encodes layout, page boxes, the order of text and governance controls. It does not address how people write, show or secure documents. Thus DocLang overlaps with Tavola on retrieval metadata only, not on the format.
+**Context.** DocLang is "a sub-language of XML" whose "only job is machine understanding" (IBM Research, 12 August 2026; Note 06 §8). LF AI & Data founded it on 9 June 2026 with IBM, NVIDIA and Red Hat, under the JDF governance model (Linux Foundation press release). DocLang encodes layout, page boxes, text order and governance controls. It does not address how people write, show or secure documents. Thus DocLang overlaps with Tavola on retrieval metadata only, not on the format.
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
@@ -535,7 +535,7 @@ Agents write only the name and version, and `tavola fix` adds the hash from the 
 
 ### PKG-18: Build one TypeScript core, and run it as Wasm in Go and Python
 
-**Context.** The team codes in Go, TypeScript and Python. The browser renderer is the primary display surface (PKG-19), so browser size, speed and security weigh most. The viewer, Vega and Mermaid run in JavaScript. JSON Schema validators drift despite a shared suite, and Zipdown names "parser differentials" as a security risk (Note 06 §7; Zipdown §20). Suppose a Go validator and a TypeScript viewer parse one file in different ways. Then an attacker can pass the check and still deceive the reader. The micromark parser gives exact positions for each node (Note 01 §3). The vl-convert tool shows that other languages can embed JavaScript libraries (Note 06 §7).
+**Context.** The team codes in Go, TypeScript and Python, and the browser renderer is the primary display surface (PKG-19). Thus browser size, speed and security weigh most, and the viewer, Vega and Mermaid already run in JavaScript. Zipdown names "parser differentials" as a security risk (Zipdown §20). If a Go validator and a TypeScript viewer parse one file differently, an attacker can pass the check and still deceive the reader. The micromark parser gives exact node positions, and vl-convert shows that other languages can embed JavaScript libraries (Note 01 §3; Note 06 §7).
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
@@ -571,7 +571,7 @@ Go runs the module on wazero, with no cgo. Python runs it on wasmtime. Each host
 
 ### PKG-19: Make the browser renderer the reference implementation, with four entry points from one ES module
 
-**Context.** A new user requirement overrides the baseline: "the format must render in browsers easily and securely". The browser renderer is the primary display surface, and HTML is not an export. Browsers already run the chart and diagram renderers in JavaScript. A strict CSP alone does not stop every leak channel, so the renderer must build pages from the typed tree and fetch nothing that the document names (Report: Build pages from a typed tree).
+**Context.** A new user requirement overrides the baseline: "the format must render in browsers easily and securely". The browser renderer is the primary display surface, and HTML is not an export. Browsers already run the chart and diagram renderers in JavaScript. A strict CSP alone does not stop every leak channel (Report: Build pages from a typed tree). Thus the renderer must build pages from the typed tree and fetch nothing that the document names.
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
@@ -604,9 +604,9 @@ Size and speed budgets (to confirm in E-PKG-8):
 | `diagram.js` | Mermaid in a sandboxed frame | 900 KB | When a diagram block nears the viewport |
 | `exthost.js` | Extension host (WS4) | 40 KB | When a pinned extension block nears the viewport |
 
-- Show each lazy block first as its placeholder with the fallback content, then swap in the drawing.
+- Show each lazy block first as its placeholder with the fallback content, then swap in the chart or diagram.
 - Load all lazy chunks before print, so printed pages are complete.
-- First render of a 50 KB document with no charts: 150 ms or less on a mid-range 2024 laptop, 400 ms or less on a mid-range 2024 phone.
+- First render of a 50 KB document with no charts: 150 ms or less on a mid-range 2024 laptop. On a mid-range 2024 phone: 400 ms or less.
 
 **Consequences.** One page author can show a Tavola file with one script tag and one element. The TypeScript core runs natively in the browser with no Wasm download, which supports PKG-18. HTML is a display mode, so WS3 keeps PDF and PowerPoint as exports.
 
