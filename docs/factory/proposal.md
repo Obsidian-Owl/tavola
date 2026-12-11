@@ -9,6 +9,7 @@ Dec 11, 2026 · Status: **for review, nothing built yet**
 - **Proof comes from the top of the test pyramid.** Each acceptance scenario in a spec must map to a Playwright end-to-end test or an integration test. Tests are written and seen to fail *before* the code exists, by a different agent from the one that writes the code.
 - **Architecture as code:** a FINOS CALM model in `architecture/`, validated in CI, updated in the plan step, and drawn as a diagram in every PR that changes it.
 - **People read quickly:** specs and PRs open with a summary box, a diagram and an evidence table. Prose follows the ISO 24495-1 plain language principles and is linted.
+- **Guardrails against over-engineering and the wider guardrail strategy** are in [guardrails.md](guardrails.md).
 - **Start small:** phase 1 gives us the spine (spec → tests → code → review → merge). Stewards, release checks and audits come in phases 2 and 3.
 
 ## 1. The flow at a glance
@@ -181,6 +182,7 @@ Agents live in `.claude/agents/` and skills in `.claude/skills/`. Each agent has
 | `review-security` | Safety model, sanitiser, supply chain, secrets, OWASP | No |
 | `review-architecture` | CALM conformance, coupling, tech debt added | No |
 | `review-docs` | Plain English, PR and spec layout | No |
+| `review-simplicity` | What can be deleted? Over-engineering and scope creep (see [guardrails.md](guardrails.md)) | No |
 | `merge-steward` | Checks gates and approvals, queues the merge | No |
 | `release-captain` | Runs release checks, writes plain-English release notes | Release files only |
 | `auditor` | Scheduled audits (section 8) | No, opens issues |
@@ -188,7 +190,7 @@ Agents live in `.claude/agents/` and skills in `.claude/skills/`. Each agent has
 **High-quality review** comes from three things:
 
 1. **Several narrow reviewers instead of one broad one.** Each gets a focused checklist.
-2. **Every finding is verified.** A second pass tries to disprove each finding, and only confirmed ones are posted. This cuts noise.
+2. **Every finding is checked.** A second pass tries to disprove each finding, and only confirmed ones are posted. This cuts noise.
 3. **Findings are ranked** (blocking, should fix, nit) and posted as inline comments with a suggested fix.
 
 ## 7. Gates in CI (GitHub Actions)
