@@ -1,23 +1,23 @@
 # WS1: Use name-only fenced blocks with typed YAML bodies on CommonMark 0.31.2 and GitHub syntax
 
-This analysis specifies the Tavola v1 text syntax and the typed document tree. It confirms and refines the three baseline decisions that WS1 owns: the base syntax, the rich block syntax and the reserved container grammar. Local experiments used commonmark.js 0.31.2, markdown-it 15.0.3, micromark 4 with micromark-extension-gfm 3.0.0, cmark-gfm (cmarkgfm 2025.10.22), micromark-extension-directive 4.0.0, yaml 2.9.1, github-slugger 2.0.0 and Mermaid 11.17.2. The experiment files are in the WS1 scratchpad folder.
+This analysis specifies the Tavola v1 syntax and document tree. It confirms and refines the three WS1 baseline decisions. Local experiments used commonmark.js 0.31.2, markdown-it 15.0.3, micromark 4, cmark-gfm, micromark-extension-directive 4.0.0, yaml 2.9.1, github-slugger 2.0.0 and Mermaid 11.17.2.
 
 ## Summary
 
 | ID | Decision | Confidence | Reversibility |
 |---|---|---|---|
-| SYN-01 | Use CommonMark 0.31.2 plus GFM tables, task lists, strikethrough and extended autolinks, GitHub footnotes and the five GitHub alerts. Pin each with tests. | High | Hard |
-| SYN-02 | Write a rich block as a fenced code block (3 or more backticks or tildes). The info string holds the block name only. The id and all parameters go in the body. | High | Hard |
-| SYN-03 | Give core blocks undotted names and extension blocks dotted names (`acme.waterfall`). Interpret them only in a declared Tavola document. | Medium | Hard |
+| SYN-01 | Use CommonMark 0.31.2, four GFM extensions, GitHub footnotes and the five GitHub alerts, pinned by tests. | High | Hard |
+| SYN-02 | Write a rich block as a fenced block whose info string is the name only. Put the id and parameters in the body. | High | Hard |
+| SYN-03 | Use undotted core names and dotted extension names, active only in declared Tavola documents. | Medium | Hard |
 | SYN-04 | Use two body kinds: a mapping (Tavola YAML or JSON), or a payload with an optional `---` YAML header. | High | Hard |
-| SYN-05 | Define Tavola YAML: YAML 1.2.2 with no anchors, aliases, tags, directives or extra documents. The schema sets types, and dates stay strings. | High | Hard |
-| SYN-06 | Write an explicit heading id as a final `<!-- id: x -->` comment. Keep GitHub slugs as aliases. Give paragraphs no ids, and address them with quote selectors. | Medium | Hard |
+| SYN-05 | Use Tavola YAML: YAML 1.2.2 with no anchors, aliases or tags; the schema sets types; dates stay strings. | High | Hard |
+| SYN-06 | Write heading ids as a final `<!-- id: x -->` comment, keep GitHub slugs as aliases, and give paragraphs no ids. | Medium | Hard |
 | SYN-07 | Start front matter with `---` at byte 0. Use a flat schema of 14 fields (JSON Schema 2020-12). | High | Hard |
-| SYN-08 | Never make raw HTML live. Show HTML as text, map `<br>`, `<sub>`, `<sup>` and `<kbd>` to typed nodes, and hide comments. | High | Easy |
-| SYN-09 | Reserve the container form `:::name[label]{attrs}`. v1 parsers build a container node and show its content in place. | Medium | Hard |
+| SYN-08 | Show raw HTML as text, map `<br>`, `<sub>`, `<sup>` and `<kbd>` to typed nodes, and hide comments. | High | Easy |
+| SYN-09 | Reserve `:::name[label]{attrs}` containers; v1 shows their content in place. | Medium | Hard |
 | SYN-10 | Define the Tavola tree as an mdast profile with UTF-8 byte positions and one JSON form for tools and tests. | High | Hard |
 | SYN-11 | Publish 20 canonical writer rules (W01–W20) that remove the CommonMark hazards. | High | Easy |
-| SYN-12 | Repair fences with five ordered rules (R1–R5): close, unwrap, re-pair, lengthen outer fences, check. | High | Easy |
+| SYN-12 | Repair fences with rules R1–R5: close, unwrap, re-pair, lengthen, check. | High | Easy |
 
 ## Requirements covered
 
@@ -35,11 +35,8 @@ This analysis specifies the Tavola v1 text syntax and the typed document tree. I
 | Safe to open from anyone | Feature | SYN-05, SYN-08 |
 | Self-contained by default | Feature | SYN-07 (`sources`) |
 | New components, same safety; graceful fallback | Feature | SYN-03, SYN-04, SYN-09 |
-| Authors and readers | Users | SYN-01, SYN-07, SYN-08, SYN-11 |
-| Writing agents | Users | SYN-02, SYN-05, SYN-11, SYN-12 |
-| Retrieval agents | Users | SYN-06, SYN-07, SYN-10 |
-| Security and platform owners | Users | SYN-05, SYN-08 |
-| Extension builders | Users | SYN-03, SYN-04 |
+| Authors, readers, writing agents and retrieval agents | Users | SYN-02, SYN-06, SYN-07, SYN-11, SYN-12 |
+| Security owners and extension builders | Users | SYN-03, SYN-05, SYN-08 |
 | Safe by construction | Principle | SYN-05, SYN-08 |
 | Plain text first | Principle | SYN-01, SYN-02, SYN-06 |
 | Agents are first-class users | Principle | SYN-06, SYN-11, SYN-12 |
@@ -47,7 +44,7 @@ This analysis specifies the Tavola v1 text syntax and the typed document tree. I
 
 ## Architecture view
 
-The parser turns file bytes into one typed tree. The validator, the viewer, the exports and the search indexer all read that tree.
+All consumers read one typed tree.
 
 ```mermaid
 flowchart LR
@@ -66,7 +63,7 @@ flowchart LR
   T --> X["Search indexer"]
 ```
 
-The next diagram shows how a parser classifies one fenced block. A failure never removes content: the block falls back to a code block or a placeholder.
+A failure never removes content: the block falls back to a code block or a placeholder.
 
 ```mermaid
 flowchart TD
@@ -94,7 +91,6 @@ Ratings: ✅ good, ⚠️ partial or with a cost, ❌ poor. C1–C6 are the brie
 | A. CommonMark only | ✅ least syntax | ⚠️ GitHub tables show as text | ❌ agents write tables | ❌ no tables | ✅ smallest | ✅ stable |
 | B. CommonMark plus four GFM extensions | ✅ no code | ✅ GitHub parity for core features | ✅ familiar | ✅ tables, tasks | ✅ every GFM parser | ✅ frozen spec |
 | C. B plus GitHub footnotes and alerts | ✅ no code | ✅ readable fallback | ✅ agents already write both | ✅ citations, notes | ⚠️ Tavola must write the tests | ⚠️ GitHub can change them |
-| D. C plus math, wikilinks and emoji codes | ⚠️ math engine | ❌ `$` changes old text | ⚠️ | ✅ | ❌ three more engines | ❌ |
 
 **Decision.** Use option C, with this feature list.
 
@@ -124,7 +120,6 @@ This decision moves the five fixed GitHub alerts into v1. Callouts with custom t
 | A. Name only; id and parameters in the body | ✅ data only | ✅ readable YAML code block | ✅ one place; YAML is familiar | ✅ | ✅ YAML parser only | ✅ |
 | B. Name plus `#id` on the fence line | ✅ | ✅ id hidden | ⚠️ two places | ✅ | ⚠️ small tokeniser | ✅ |
 | C. Pandoc attributes `{#id key=val}` on the fence line | ✅ | ✅ hidden | ⚠️ quote rules; no backticks | ⚠️ long lines | ❌ attribute parser in 3 languages | ⚠️ several dialects |
-| D. MyST form `{chart}` | ✅ | ⚠️ class `language-{chart}` | ⚠️ rare outside MyST | ⚠️ | ⚠️ | ⚠️ |
 
 **Decision.** Use option A.
 
@@ -151,7 +146,7 @@ This decision moves the five fixed GitHub alerts into v1. Callouts with custom t
 | `diagram` | — | — | — | — | Not searched |
 | `mermaid` | Mermaid | mermaid | mermaid | — | GitHub and GitLab draw it |
 
-The registry data came from linguist-languages 9.6.0, a mirror of Linguist's `languages.yml`. Near misses: `csv` is a language in Linguist, Shiki and Prism; `graph` is a highlight.js alias; `flow` and `dot` are Prism languages. Dotted keys exist only in a few registry entries, such as `go.mod`, `asp.net`, `vb.net` and `html.hbs`.
+The registry data came from linguist-languages 9.6.0, a mirror of Linguist's `languages.yml`. Near misses: `csv`, `graph`, `flow` and `dot` are registry names. Few registry keys have a dot, for example `go.mod` and `asp.net`.
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
@@ -194,7 +189,7 @@ WS2 chooses the v1 core names. The desk check gives no registry reason to reject
 - A mapping body MUST NOT start with `---`. Thus a parser that does not know a block's kind can still find its id.
 - The keys `id`, `title` and `description` mean the same in every rich block. Each block MUST have an `id` (SYN-06). WS2 defines all other keys.
 
-**Consequences.** Positive: Mermaid blocks stay valid Mermaid on GitHub. A viewer without an extension can show a placeholder with the id and the title. Negative: authors learn two body shapes. YAML and JSON give the same data, so the tests must cover both.
+**Consequences.** Positive: Mermaid blocks stay valid on GitHub, and placeholders can show the id and title. Negative: authors learn two body shapes.
 
 **Confidence:** High. **Reversibility:** Hard. **Change if:** E1 shows that agents put the payload header in the wrong place in more than 5% of outputs.
 
@@ -209,7 +204,6 @@ PyYAML and ruamel.yaml return date objects for `2026-12-10`, but yaml 2.9.1 and 
 | A. Full YAML 1.2 core schema | ⚠️ tags; alias bombs | ✅ | ⚠️ type surprises | ✅ | ✅ library default | ⚠️ |
 | B. Tavola YAML: 1.2.2 subset, types from the schema | ✅ | ✅ still YAML | ✅ hazards reported with fixes | ✅ unquoted words stay strings | ⚠️ small checker per language | ✅ |
 | C. JSON only | ✅ | ⚠️ less readable | ✅ JSON parsed in 100% of LatentMD outputs | ❌ hard to write by hand | ✅ | ✅ |
-| D. StrictYAML (all strings) | ✅ | ✅ | ⚠️ | ✅ | ❌ Python only | ⚠️ |
 
 **Decision.** Use option B. JSON stays accepted as a mapping body (SYN-04).
 
@@ -227,7 +221,7 @@ PyYAML and ruamel.yaml return date objects for `2026-12-10`, but yaml 2.9.1 and 
 
 Each implementation parses with the node API of its library and the failsafe schema, and then applies these rules. The libraries are yaml 2.9.1 (TypeScript), `gopkg.in/yaml.v3` (Go) and the ruamel.yaml compose API (Python). Thus the three implementations give the same values.
 
-**Consequences.** Positive: one file gives the same data in every implementation. Authors still write `title: Q4 review` with no quotes. Negative: each implementation needs a checker of about 150 lines. Valid YAML with anchors from other tools is an error in Tavola mode; in plain mode the front matter stays raw.
+**Consequences.** Positive: every implementation gives the same data, and authors still write unquoted words. Negative: each implementation needs a checker of about 150 lines.
 
 **Confidence:** High. **Reversibility:** Hard. **Change if:** E4 finds a case where the three libraries cannot give the same result.
 
@@ -256,18 +250,11 @@ Each implementation parses with the node API of its library and the failsafe sch
 - **Heading id.** An HTML comment `<!-- id: x -->` is the last element of an ATX heading line, after at least one space. The Tavola layer removes it from the heading text and sets `id`. Setext headings get no explicit id.
 - **Legacy input.** A final ` {#x}` on an ATX heading is also an explicit id. The validator reports `syn.heading-id-legacy` with a fix to the comment form.
 - **Block and container ids.** A rich block's id is the `id` key in its body or header. A reserved container's id is `#x` in its attributes (SYN-09).
-- **Slug.** Every heading has a slug: the GitHub algorithm (github-slugger 2.0.0) over the heading text with no HTML and no comments, trimmed. The trim matters: github-slugger gives `revenue-` for "Revenue ".
+- **Slug.** Every heading has a slug: the GitHub algorithm (github-slugger 2.0.0) over the heading text with no HTML and no comments, trimmed. The trim matters: github-slugger gives `revenue-` for "Revenue ". "Q4 2026: revenue & margin" gives `q4-2026-revenue--margin`.
 - **Id grammar.** A lowercase ASCII letter, then letters, digits and single hyphens; 1–64 characters. The words `y`, `n`, `yes`, `no`, `on`, `off`, `true`, `false` and `null` are not ids.
 - **Namespace.** Explicit ids of headings, rich blocks and containers share one namespace per document. A duplicate is an error, and the first one wins. Slugs come next, in document order. A slug that equals another node's explicit id or an earlier slug takes the next free `-n` suffix.
 - **Resolution.** The fragment `#x` resolves to the node whose id or slug is `x`. A heading with an explicit id keeps its slug as an alias, so GitHub links still work.
 - **Smaller passages.** Paragraphs, list items, table rows and footnotes get no ids in v1. WS5's citation format addresses them with the nearest id plus a W3C quote selector. Tavola reserves a `<!-- id: x -->` comment at the end of a paragraph. v1 keeps it as a comment and reports `syn.paragraph-id`.
-
-| Slug examples (github-slugger 2.0.0) | Slug |
-|---|---|
-| Revenue by quarter | `revenue-by-quarter` |
-| Q4 2026: revenue & margin | `q4-2026-revenue--margin` |
-| Über uns | `über-uns` |
-| Risks (second heading with this text) | `risks-1` |
 
 Stability rules:
 
@@ -366,7 +353,6 @@ This overturns one illustration in the report: `^id` markers at the end of parag
 |---|---|---|---|---|---|---|
 | A. remark-directive container form | ✅ | ⚠️ fence lines show as text | ✅ label and attributes | ✅ | ✅ maintained parser | ✅ written grammar |
 | B. Pandoc fenced div `::: {.name #id}` | ✅ | ⚠️ | ⚠️ class-based | ⚠️ | ⚠️ | ✅ |
-| C. MyST `:::{name}` with `:key:` lines | ✅ | ⚠️ option lines show | ⚠️ | ⚠️ | ⚠️ | ✅ |
 | D. Reserve nothing now | ✅ | ✅ | ⚠️ | ⚠️ | ✅ | ❌ a later grammar changes old files |
 
 **Decision.** Use option A, with these v1 rules.
@@ -378,7 +364,7 @@ This overturns one illustration in the report: `^id` markers at the end of parag
 - A v1 parser MUST build a `container` node. A v1 viewer MUST show the label as a paragraph and then the children in place, with no fence lines.
 - A v1 validator reports `syn.container-reserved` as a warning. A v1 canonical writer MUST NOT write containers.
 
-**Consequences.** Positive: a v1 file that holds a container keeps the same tree in later versions. Pandoc and remark-directive files show their content cleanly. Negative: plain viewers still show the fence lines. The rare old file with a literal `:::name` paragraph line changes its display.
+**Consequences.** Positive: a v1 container keeps the same tree in later versions. Negative: plain viewers still show the fence lines.
 
 **Confidence:** Medium. **Reversibility:** Hard. **Change if:** WS3's later layout work needs a feature that this grammar cannot express.
 
@@ -400,7 +386,7 @@ This overturns one illustration in the report: `^id` markers at the end of parag
 - The JSON form is UTF-8 JSON. Writers omit absent optional fields, and tests compare values, not key order.
 - Each conformance case holds `input.tav.md`, `tree.json`, `anchors.json` and `diagnostics.json`.
 
-**Consequences.** Positive: remark tools can read most of the tree. Citations, fixes and C2PA hash ranges point to exact bytes. Negative: the TypeScript implementation must convert micromark's UTF-16 offsets. Each language needs a small package of Tavola node types.
+**Consequences.** Positive: remark tools read most of the tree, and citations and fixes point to exact bytes. Negative: TypeScript must convert micromark's UTF-16 offsets.
 
 **Confidence:** High. **Reversibility:** Hard. **Change if:** WS6's Go or Python parser cannot give byte positions for inline nodes.
 
@@ -439,7 +425,7 @@ This overturns one illustration in the report: `^id` markers at the end of parag
 | W19 | Footnote labels with lowercase letters, digits and hyphens; definitions at the end of the document, in reference order | Lost definitions |
 | W20 | No `:::` containers in v1 | Reserved syntax |
 
-**Consequences.** Positive: an agent that follows W01–W20 avoids each tested hazard. The formatter output is deterministic, so diffs show only real changes. Negative: one-line paragraphs give coarse git diffs. The formatter rewrites `---` breaks to `***`.
+**Consequences.** Positive: W01–W20 avoid each tested hazard, and formatter output is deterministic. Negative: one-line paragraphs give coarse git diffs.
 
 **Confidence:** High. **Reversibility:** Easy, because these are style rules, not syntax. **Change if:** E6 shows that a rule changes the tree of a document.
 
@@ -468,14 +454,6 @@ Tilde outer fences raised boundary correctness from 7.2% to 37.0%, and four-char
 5. **R5 Check.** Parse the result again. Offer the fix only if the result has no unclosed fence and no new diagnostic. Else report the problem with no fix.
 
 The diagnostics are `syn.fence-unclosed` (R1), `syn.file-wrapper` (R2) and `syn.fence-nested` (R4). All are errors with fixes.
-
-| Prototype case | CommonMark blocks before | Fix | Blocks after |
-|---|---|---|---|
-| Markdown example with a nested Python fence, prose around it | 2; the stray block swallowed the closing prose | Outer fence 3 to 4 | 1 |
-| Three levels of nested fences | 2 | Inner 3 to 4, outer 3 to 5 | 1 |
-| Whole Tavola file wrapped in a markdown fence | 2 | Remove the wrapper | 1 chart block |
-| Chart block cut off at the end | 1, unclosed | Append the closer | 1 |
-| Correct four-backtick nesting; tilde outer fence; sibling blocks; wrapped Markdown with no front matter | Correct | None | Unchanged |
 
 **Consequences.** Positive: agents get one fix for each error, and R5 never makes a file worse. Viewers can show streamed output early. Negative: R3 guesses intent, so a code block that shows an unbalanced fence on purpose gets no fix. R2 removes a wrapper only when front matter follows it.
 
@@ -701,31 +679,27 @@ The positions come from mdast-util-from-markdown. For ASCII input, they equal UT
 
 ### Diagnostics of the syntax layer
 
-WS5 owns the diagnostic format and the final catalogue. These rule names are proposals.
+WS5 owns the diagnostic format and the catalogue. These rule names are proposals. SYN-08 lists the `syn.html-*` rules, and SYN-12 lists the `syn.fence-*` and `syn.file-wrapper` rules.
 
-| Rule | Level | Trigger | Fix |
-|---|---|---|---|
-| `syn.mode-undeclared` | warning | A plain-mode file has a fence with a core name | Add front matter with `tavola` |
-| `syn.extension-undeclared` | info | A dotted fence name that `extensions` does not list | Declare the extension |
-| `syn.info-extra` | warning | Extra words after a rich block name | Move them into the body |
-| `syn.body-parse` | error | The body is not valid Tavola YAML or JSON | Show the parser message and position |
-| `syn.yaml-subset` | error | Anchor, alias, tag, directive, extra document, `<<` or duplicate key | Remove the construct |
-| `syn.yaml-hazard` | warning | A SYN-05 hazard in a string field | Quote the value |
-| `syn.id-missing` | error | A rich block with no `id` | Add an id from the title slug |
-| `syn.id-invalid` | error | An id that breaks the id grammar | Suggest a valid id |
-| `syn.id-duplicate` | error | Two explicit ids are equal | Rename the second one |
-| `syn.heading-id-legacy` | warning | A final `{#id}` on a heading | Rewrite as `<!-- id: x -->` |
-| `syn.paragraph-id` | info | An id comment at the end of a paragraph | None in v1 |
-| `syn.frontmatter-required` | error | A Tavola-mode file with no `title` or `description` | Add the field |
-| `syn.bom` | info | A byte order mark at byte 0 | Remove it |
-| `syn.html-block`, `syn.html-inline`, `syn.html-unpaired`, `syn.html-comment` | see SYN-08 | see SYN-08 | see SYN-08 |
-| `syn.container-reserved` | warning | A `:::` container | Use headings or rich blocks |
-| `syn.setext-heading`, `syn.indented-code` | info | A non-canonical form | Rewrite as W04 or W10 |
-| `syn.fence-unclosed`, `syn.file-wrapper`, `syn.fence-nested` | error | SYN-12 R1, R2 and R4 | The SYN-12 fix |
+| Rule | Level | Trigger |
+|---|---|---|
+| `syn.mode-undeclared` | warning | A core block name in a plain-mode file |
+| `syn.extension-undeclared` | info | A dotted fence name that `extensions` does not list |
+| `syn.info-extra` | warning | Words after a rich block name |
+| `syn.body-parse` | error | A body that is not valid Tavola YAML or JSON |
+| `syn.yaml-subset` | error | An anchor, alias, tag, directive, extra document, `<<` or duplicate key |
+| `syn.yaml-hazard` | warning | A SYN-05 hazard in a string field |
+| `syn.id-missing`, `syn.id-invalid`, `syn.id-duplicate` | error | A rich block with no id; a bad id; two equal explicit ids |
+| `syn.heading-id-legacy` | warning | A final `{#id}` on a heading |
+| `syn.paragraph-id` | info | An id comment at the end of a paragraph |
+| `syn.frontmatter-required` | error | Tavola mode with no `title` or `description` |
+| `syn.bom` | info | A byte order mark at byte 0 |
+| `syn.container-reserved` | warning | A `:::` container |
+| `syn.setext-heading`, `syn.indented-code` | info | A form that W04 or W10 forbids |
 
 ### Complete example document
 
-This document uses each syntax feature of SYN-01 to SYN-09. It follows W01–W19. The last section breaks W20 on purpose, to show the reserved container: a v1 validator reports `syn.container-reserved` there and no other diagnostic. The keys inside the rich blocks other than `id`, `title` and `description` are illustrations; WS2 defines them. The example omits `signature`, which WS4 defines.
+This document uses each feature of SYN-01 to SYN-09 and follows W01–W19. The last section breaks W20 to show the reserved container, so a v1 validator reports only `syn.container-reserved`. WS2 defines the block keys other than `id`, `title` and `description`. WS4 defines `signature`, so the example omits it.
 
 ````markdown
 ---
@@ -864,11 +838,11 @@ AUD 5.6 million, up 12% on Q3.
 
 | Workstream | Assumption or issue |
 |---|---|
-| WS2 | WS2 chooses the v1 core names and gives each a body kind (SYN-04). Recommendation: `chart` (mapping), `table` (payload, CSV), `mermaid` (payload). Avoid `csv`, `graph`, `flow` and `dot`, which are registry names. Every block has `id`; `title` and `description` mean the same in every block; the placeholder reads them. |
-| WS3 | Slide breaks should use the thematic break node, not the `---` spelling, because W06 writes `***`. W05 makes the H1 equal `title`. WS3 styles alerts and the v1 container fallback. In v1, the only invisible marker is a fixed-form comment; if WS3 needs a view marker, it should use a SYN-08 comment form such as `<!-- view: deck -->`. |
-| WS4 | WS4 owns the security rule for comments. SYN-06 needs id comments to stay allowed. WS4 confirms the YAML limits, the autolink and link scheme rules, and the `sources` and `signature` shapes. Front matter must start at byte 0, so a C2PA A.9 block goes inside front matter or at the end of the file. Ids are ASCII, which removes confusable characters from anchors. |
-| WS5 | Citations use `#id` from SYN-06 and quote selectors below block level. Diagnostics carry UTF-8 byte offsets; LSP needs UTF-16 conversion or the `utf-8` position encoding. The Agent Skill includes W01–W20 and the SYN-12 rules. WS5 decides how search reads `topics` and `audience`, and whether Obsidian `tags` map to `topics`. |
-| WS6 | The `tavola` key, the `.tav.md` suffix and `variant=tavola` turn on Tavola mode. WS6 owns the version semantics, the extension prefix registry and the pins in `extensions`. Each extension manifest declares a body kind. WS6 owns the image and asset reference syntax, and the encoding and line-end rules. Each language's parser must give byte positions for inline nodes. |
+| WS2 | WS2 chooses the core names and the body kind of each (SYN-04). Recommendation: `chart` (mapping), `table` (payload, CSV), `mermaid` (payload). Avoid the registry names `csv`, `graph`, `flow` and `dot`. |
+| WS3 | Slide breaks should key on the thematic break node, because W06 writes `***`. W05 makes the H1 equal `title`. If WS3 needs a v1 view marker, it must be a fixed comment form, such as `<!-- view: deck -->`. |
+| WS4 | WS4 owns the comment rule, and it must allow id comments. WS4 confirms the YAML limits, link schemes, `sources` and `signature`. Front matter starts at byte 0, so a C2PA A.9 block goes inside it or at the file end. |
+| WS5 | Citations use SYN-06 ids and quote selectors. Positions are UTF-8 bytes. The Agent Skill includes W01–W20 and R1–R5. WS5 decides how search reads `topics` and `audience`. |
+| WS6 | The `tavola` key, `.tav.md` and `variant=tavola` turn on Tavola mode. WS6 owns version semantics, extension prefixes and pins, manifest body kinds, asset references and encoding. Parsers must give inline byte positions. |
 
 This analysis disagrees with three report illustrations, all outside the baseline table:
 
@@ -892,12 +866,12 @@ This analysis disagrees with three report illustrations, all outside the baselin
 
 | ID | Risk | Method | Success criterion | Effort |
 |---|---|---|---|---|
-| E1 | Agents write ids, headers or fences wrongly | LatentMD-style test: 5 current models, 200 prompts, with SYN-02 and SYN-06 and options B and C of each | 95% or more valid before repair; 99% or more after SYN-12 repair | 4 days |
-| E2 | Viewers show id comments or containers | Open the example in 10 viewers: GitHub, GitLab, VS Code, Obsidian, Typora, Joplin, HackMD, Bitbucket, Forgejo and one chat interface | No viewer in the top 5 shows the id comment | 1 day |
-| E3 | Core names collide in public files | Sample 100,000 public `.md` files; count fences per name and classify the bodies | 0.1% or less of fences use a core name | 2 days |
+| E1 | Agents write ids, headers or fences wrongly | LatentMD-style test: 5 models, 200 prompts, chosen and runner-up forms | 95% or more valid before repair; 99% or more after SYN-12 repair | 4 days |
+| E2 | Viewers show id comments | Open the example in 10 viewers, such as GitHub, GitLab, VS Code, Obsidian and Joplin | No viewer in the top 5 shows the id comment | 1 day |
+| E3 | Core names collide in public files | Count fence names in 100,000 public `.md` files | 0.1% or less of fences use a core name | 2 days |
 | E4 | YAML results differ by language | Run 200 hazard and subset cases in yaml 2.9.1, Go yaml.v3 and ruamel.yaml | Identical JSON output in all three | 2 days |
 | E5 | GitHub's Mermaid rejects the header | Commit the example to a test repository and view it on github.com | GitHub draws the diagram | 1 hour |
-| E6 | The formatter changes the tree | Parse, format and parse the 652 CommonMark examples and the Tavola cases | Same tree except W-rule changes; the second format run changes no byte | 3 days |
+| E6 | The formatter changes the tree | Parse, format and parse the 652 CommonMark examples | Same tree; a second run changes no byte | 3 days |
 
 ## Open questions
 

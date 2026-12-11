@@ -24,6 +24,7 @@ Workstream WS2 (Components). ID prefix `CMP`. Date: 11 December 2026.
 | CMP-16 | Show a placeholder with title, description, data table and source for each block that cannot display | High | Hard |
 | CMP-17 | Require a short and a long text alternative for each visual, at most six colour groups, and no colour-only meaning | High | Easy |
 | CMP-18 | Make index text a fixed function of the block source. Search sees nothing that the reader cannot see. | Medium | Easy |
+| CMP-19 | Make the browser the primary display. Draw tables and scenes as DOM and SVG in the page, run Vega in a worker, run Mermaid in a sandboxed iframe, and load each engine only when a block needs it. | High | Easy |
 
 Changes to the baseline:
 
@@ -32,6 +33,7 @@ Changes to the baseline:
 - Diagrams (refined): "grouped architecture diagrams" means `flowchart` with `subgraph` groups. `architecture-beta` is out of v1. Tavola defines the subset grammar itself.
 - Extensions (refined): the inert scene is also the output of the core chart compiler.
 - Fallback (refinement for WS6): unknown properties are ignorable only under a reserved `hints` key.
+- New user requirement (11 December 2026): "the format must render in browsers easily and securely". The browser renderer is the primary display, not an export. CMP-19 and §5.6 give the browser render contract for each component.
 
 ## 2. Requirements covered
 
@@ -58,6 +60,7 @@ Changes to the baseline:
 | Principle 2: plain text first | CMP-06, CMP-11, CMP-13 |
 | Principle 3: agents are first-class users | CMP-02, CMP-18 |
 | Principle 4: one source, many views | CMP-10, CMP-15, CMP-18 |
+| New requirement: render in browsers easily and securely | CMP-19, CMP-04, CMP-05, CMP-08, CMP-12, CMP-15 |
 
 ## 3. Architecture view
 
@@ -608,6 +611,52 @@ Each block gives at most 64 KiB of index text. The viewer shows extension `index
 
 **Confidence** Medium. **Reversibility** Easy. **Change it if** the WS5 retrieval test finds that summaries retrieve better than rows.
 
+### CMP-19: Make the browser the primary display, with one render path for each component
+
+**Context.** The user now requires that the format "must render in browsers easily and securely". The browser viewer is the main display surface, not an export. The renderer costs differ by a factor of 20 (Note 02, gzip bytes on 10 December 2026): Vega-Lite 6.5.0 is 81,781 B, `vega-core` is 125,884 B, vega-interpreter 2.3.2 is 2,960 B, and the full Mermaid 12.4.1 file is 1,659,473 B. GitHub and GitLab keep Mermaid in a sandboxed iframe, and GitLab uses `sandbox="allow-scripts"` only (Note 02). Code with DOM access can leak through WebRTC and navigation, which CSP does not block (Note 04 §4).
+
+| Option | C1 | C2 | C3 | C4 | C5 | C6 |
+|---|---|---|---|---|---|---|
+| A. Each component has its own path: DOM tables, Vega in a worker to an inert scene, Mermaid in a sandboxed frame, lazy loads | ✅ no third-party code in the page | ✅ | ✅ | ✅ fast first view | ✅ | ✅ |
+| B. All visuals in sandboxed iframes, one for each block | ✅ | ✅ | ✅ | ⚠️ frame cost, no shared interactions, weak keyboard flow | ⚠️ size messages for each frame | ✅ |
+| C. All renderers in the page, with `securityLevel: 'strict'` and CSP | ❌ Mermaid and Vega CVEs reach the page | ✅ | ✅ | ✅ | ✅ | ⚠️ |
+
+**Decision.** Option A. The render contract for the browser:
+
+| Component | Where the code runs | What the page gets | Interaction in the page | Load cost (gzip) |
+|---|---|---|---|---|
+| `dataset` | Viewer code in the page | A `<table>` that the host builds with `createElement` and `textContent` | Sort buttons with `aria-sort`; hover and focus detail | Part of the viewer core; target 15 KB for the CSV parser, table and sort |
+| `chart` | Chart compiler and Vega in a dedicated worker with no DOM | A scene (CMP-15) as structured data | Host SVG built with `createElementNS`; detail, focus and "Show data" | `vega-core` + Vega-Lite + interpreter ≈ 210.6 KB, loaded once, on the first chart |
+| `mermaid` | Mermaid in one sandboxed render frame for each document | An SVG string, shown in a display frame with no scripts | None in v1; "Show text" opens the outline in the page | Mermaid flowchart and sequence chunks from the ESM build; measure the target in E7 |
+| Extension | Wasm in a dedicated worker (WS4) | A scene | As charts | The extension size, under 200 KB in E6 |
+| Placeholder | Viewer code in the page | DOM text, a table and a `<pre>` | Sort, disclosure | Part of the viewer core |
+
+Rules for the page:
+
+- The host never uses `innerHTML`, `outerHTML` or `insertAdjacentHTML` for block content. WS4 can enforce this with Trusted Types.
+- The host writes SVG elements only from the scene, with a fixed attribute allow-list. No `href`, `style`, `on*` or URL values reach the DOM.
+- The page holds no Vega or Mermaid code. A renderer bug can corrupt only the data that the host validates.
+
+Rules for Mermaid isolation:
+
+1. One render frame for each document: `sandbox="allow-scripts"`, opaque origin, CSP `default-src 'none'; script-src` with the hash of the pinned Mermaid bundle, `style-src 'unsafe-inline'`.
+2. The host sends each diagram text through `postMessage`, only after the subset check (CMP-11).
+3. The frame returns an SVG string and its size. The host caps the string at 2 MB.
+4. Each diagram shows in its own display frame: `sandbox=""` (no scripts), `srcdoc` with the SVG and the Mermaid `<style>`, CSP `default-src 'none'; style-src 'unsafe-inline'`.
+5. The host sets the display frame size from the returned size. Nothing in a display frame runs.
+
+Lazy loads:
+
+- Before an engine loads, each block shows a frame of fixed size with its title, description and a "Show data" or "Show text" control. Thus the reader always has the content, and the page does not shift.
+- The viewer loads the chart engine when the first chart comes within one viewport height of the visible area (`IntersectionObserver`, `rootMargin: 100%`). It loads Mermaid in the same way for the first diagram.
+- The viewer draws at most 4 blocks at the same time. Print, PDF and deck preparation draw all blocks first.
+- A document with no charts and no diagrams loads neither engine.
+- A build step or a server can store the scene of each chart, because the scene is data. A browser that has the stored scene draws it with no Vega.
+
+**Consequences.** Positive: the page runs only viewer code, so a Vega or Mermaid bug reaches a worker or a sandboxed frame, not the reader's page. A text-only document loads no engine. Negative: Mermaid diagrams have no in-page interaction in v1, and each diagram costs one display frame.
+
+**Confidence** High. **Reversibility** Easy. **Change it if** E7 shows that 50 display frames make a page slower than 2 seconds to show its first screen on a mid-range phone.
+
 ## 5. Specification sketch
 
 ### 5.1 Catalogue entry
@@ -1025,6 +1074,39 @@ A minimal scene with one keyed bar:
 }
 ```
 
+### 5.6 Browser render contract
+
+The browser sequence for one chart, after the block comes near the visible area:
+
+```mermaid
+sequenceDiagram
+  participant P as Page (viewer code)
+  participant W as Chart worker (Vega, no DOM)
+  P->>P: Show title, description and Show data at fixed size
+  P->>W: Load engine once, then send resolved table and theme
+  W->>W: Compile locked Vega-Lite, run interpreter, convert scene graph
+  W-->>P: Scene (data only)
+  P->>P: Validate scene, build SVG with createElementNS
+  P->>P: Attach detail, focus and keyboard handlers
+```
+
+The browser sequence for one diagram:
+
+```mermaid
+sequenceDiagram
+  participant P as Page (viewer code)
+  participant R as Render frame (allow-scripts, opaque origin)
+  participant D as Display frame (no scripts)
+  P->>P: Check Mermaid subset, build outline
+  P->>R: postMessage with diagram text and theme variables
+  R-->>P: SVG string and size
+  P->>D: srcdoc with SVG, fixed size
+```
+
+The SVG attribute allow-list for scenes: `x`, `y`, `width`, `height`, `rx`, `cx`, `cy`, `r`, `x1`, `y1`, `x2`, `y2`, `d`, `transform` (translate only), `fill`, `fill-opacity`, `stroke`, `stroke-width`, `stroke-dasharray`, `opacity`, `font-family` (theme fonts only), `font-size`, `font-weight`, `text-anchor`, `dominant-baseline`, `role`, `aria-label`, `aria-roledescription`, `tabindex`, `clip-path` (local id only). The host makes the `d` value from structured path commands, never from a string in the scene.
+
+Page budget for Tavola 1.0, measured by E7: the viewer core (parser, validator subset, table, scene drawing) at most 60 KB gzip; the chart engine about 211 KB gzip on first use; Mermaid on first use only.
+
 ## 6. Interfaces and assumptions
 
 | Workstream | Assumption or issue |
@@ -1035,7 +1117,8 @@ A minimal scene with one keyed bar:
 | WS1 | Fence repair: a CSV line that starts with three backticks would close the block. The writer must use a longer outer fence. |
 | WS3 | Theme roles `text`, `background`, `surface`, `line` and `accent1`–`accent6` map to the Office slots dk1, lt1, lt2, dk2 and accent1–6. WS3 supplies light and dark values and font metrics. |
 | WS3 | Exports use the CMP-01 export hints. Diagrams are pictures in PowerPoint, with the outline as alt text. |
-| WS4 | WS4 decides where Vega and Mermaid run. The scene contract lets Vega run in a worker with no DOM. |
+| WS4 | CMP-19 proposes the isolation: Vega and extensions in workers, Mermaid in one render frame and one display frame for each diagram. WS4 owns the final CSP, Trusted Types and leak tests. |
+| WS3 | Because the browser is the primary display, the doc view and the deck view use the CMP-19 paths. PDF and PowerPoint start from the same scenes and tables. |
 | WS4 | **Issue:** proposed document caps: 100 charts, 50 diagrams (GitLab precedent), 50 datasets, 2 MiB of dataset text. |
 | WS4 | **Issue:** the rule "search sees nothing that the reader cannot see" covers `display: none` datasets and extension `index-text`. WS4 should add it to the hidden content rules. |
 | WS5 | WS5 assigns rule ids to the checks in §5.2, owns the search profile, and adds the schemas to the Agent Skill. |
@@ -1061,6 +1144,7 @@ A minimal scene with one keyed bar:
 | E3 | Mermaid subset corpus | Run the TypeScript subset parser on 1,000 public and agent diagrams; parse each accepted one with Mermaid 12.4.1; compare ELK and dagre on 50 grouped diagrams | No accepted diagram fails in Mermaid; ≥ 70% of public flowcharts and sequences pass unchanged | 4 person-days |
 | E4 | Scene converter parity | Convert 50 chart specs from the Vega scene graph to scenes; compare keyed marks with the resolved tables | 100% of data marks keyed and matched | 3 person-days |
 | E5 | Reader and screen reader study | 5 readers with NVDA, VoiceOver and JAWS; charts, tables and placeholders | 8 of 10 data questions correct; placeholder understood by 5 of 5 | 4 person-days |
+| E7 | Browser cost test | A 40-page report with 20 charts, 10 diagrams and 5 datasets in Chrome, Firefox and Safari on a mid-range phone; measure bytes, first screen time and memory, with lazy loads on and off | First screen under 2 s; no engine loaded for a text-only document; Mermaid chunks for the subset under 700 KB gzip | 3 person-days |
 | E6 | Extension spike | A Rust waterfall component with zero imports in Wasmtime and in a browser worker | Under 200 KB; under 20 ms for 50 bars; label overflow under 5% | 3 person-days |
 
 Main risks: no agent data exists for the custom chart vocabulary (E1); Mermaid advisories continue (CMP-12 isolation and patch rule); the three subset parsers can drift (E3 corpus in CI).

@@ -7,7 +7,7 @@ Workstream WS4, "Security and trust". ID prefix `SEC`. Date: 11 December 2026. I
 | ID | Decision | Confidence | Reversibility |
 |---|---|---|---|
 | SEC-01 | Treat the file, the renderers, the extensions and the data sources as hostile. Trust only the viewer core. | High | Hard |
-| SEC-02 | Split each viewer into three trust zones: the core, the renderer frames and the Wasm sandbox. Only the core has network access. | High | Easy |
+| SEC-02 | Make the browser renderer the primary surface, in three modes: embedded, standalone and pre-rendered static HTML. Use three trust zones in each mode. | High | Hard |
 | SEC-03 | Build pages only from the typed tree. Enforce Trusted Types and a strict CSP. Allow no author CSS, fonts or colours. | High | Hard |
 | SEC-04 | Never output raw HTML. Show it as text, map five harmless tags, and show comments as hidden-text markers. | Medium | Hard |
 | SEC-05 | Allow only `https:`, `http:`, `mailto:`, in-document and library links. Show the real destination. Warn on a mismatch. Never navigate without a click. | High | Easy |
@@ -23,7 +23,7 @@ Workstream WS4, "Security and trust". ID prefix `SEC`. Date: 11 December 2026. I
 | SEC-15 | Show five verification states in the viewer frame only. Take signer names from the trust store. A signature never changes safety. | High | Easy |
 | SEC-16 | Make each hidden-text carrier visible on request. Reject tag characters and bidi overrides. Give agents a labelled view and provenance. | Medium | Easy |
 | SEC-17 | Enforce fixed limits on size, depth, counts and time, with a fallback for each block. | High | Easy |
-| SEC-18 | Make exports static: no scripts, no network, SVG only as images, and no spreadsheet formulas. | High | Easy |
+| SEC-18 | Make PDF and PowerPoint exports static: no scripts, no network, and no spreadsheet formulas. HTML is a display mode, not an export. | High | Easy |
 | SEC-19 | Publish three promises and a "does not cover" list. Claim "no network" for a browser only after experiment 3 passes. | High | Hard |
 
 Changes to the baseline:
@@ -31,6 +31,7 @@ Changes to the baseline:
 - The C2PA A.9 multi-line front matter block is not valid YAML. Tavola uses the A.9 single-line form as a YAML comment on line 2 (SEC-14).
 - Mermaid output goes to the page only as an image. Vega and extensions return an inert scene, never SVG markup (SEC-10, SEC-12, SEC-13).
 - Extensions run in a Worker inside a sandboxed frame, not in one or the other (SEC-10).
+- The user made the browser renderer the primary display surface. Static HTML is a display mode with its own rules, not an export (SEC-02, SEC-18).
 - A canonical fuel count replaces engine fuel, because wazero and browsers have no fuel (SEC-09).
 
 ## 3. Requirements covered
