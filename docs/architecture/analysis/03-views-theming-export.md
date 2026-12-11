@@ -1,3 +1,5 @@
+Status: integrated into ../README.md. Where this analysis and the README differ, the README wins.
+
 # Make doc and deck views from headings and blockquote markers, theme them with one token file, and print to tagged PDF
 
 Workstream WS3: views, theming and export. ID prefix: `VIE`.

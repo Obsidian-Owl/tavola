@@ -1,3 +1,5 @@
+Status: integrated into ../README.md. Where this analysis and the README differ, the README wins.
+
 # WS1: Use name-only fenced blocks with typed YAML bodies on CommonMark 0.31.2 and GitHub syntax
 
 This analysis specifies the Tavola v1 syntax and document tree. It confirms and refines the three WS1 baseline decisions. Local experiments used commonmark.js 0.31.2, markdown-it 15.0.3, micromark 4, cmark-gfm, micromark-extension-directive 4.0.0, yaml 2.9.1, github-slugger 2.0.0 and Mermaid 11.17.2.

@@ -1,3 +1,5 @@
+Status: integrated into ../README.md. Where this analysis and the README differ, the README wins.
+
 # Package Tavola as one `.tavola.md` file with a hashed asset comment, and build one TypeScript core that a shared test suite governs
 
 Workstream WS6: package format, versions, governance and implementation. ID prefix `PKG`. WS8 decides between an HTML converter and native browser render. Parts that depend on that choice have the mark **[WS8]**.

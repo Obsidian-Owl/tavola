@@ -1,3 +1,5 @@
+Status: integrated into ../README.md. Where this analysis and the README differ, the README wins.
+
 # Use three typed core blocks and one inert scene contract for all visual components
 
 Workstream WS2 (Components). ID prefix `CMP`. Date: 11 December 2026.

@@ -1,3 +1,5 @@
+Status: integrated into ../README.md. Where this analysis and the README differ, the README wins.
+
 # Check every file with one validator core, and cite every search result by anchor and quote
 
 Workstream WS5 (agent authoring, validation and retrieval) · Architecture analysis · 11 December 2026

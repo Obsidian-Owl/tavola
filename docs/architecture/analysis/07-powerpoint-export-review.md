@@ -1,3 +1,5 @@
+Status: integrated into ../README.md. Where this analysis and the README differ, the README wins.
+
 # Remove PowerPoint export from v1 and from the requirements
 
 This record reviews one question: does PowerPoint export constrain the Tavola format? The audit found that PowerPoint shaped at least ten decisions in the research baseline and in the workstream analyses. Under the decision rule, one such decision is enough to remove PowerPoint export. The user then decided: "PowerPoint is irrelevant." This record gives the audit, the evidence, the options, the decision and the exact changes.

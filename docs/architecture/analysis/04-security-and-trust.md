@@ -1,3 +1,5 @@
+Status: integrated into ../README.md. Where this analysis and the README differ, the README wins.
+
 # Give the file no capabilities, and give third-party code no network
 
 Workstream WS4, "Security and trust". ID prefix `SEC`. Date: 11 December 2026. Inputs: the requirements, the research report and research notes 01, 02, 04, 05, 06 and 07, three web lookups and two local tests.

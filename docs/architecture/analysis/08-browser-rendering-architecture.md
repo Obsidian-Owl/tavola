@@ -1,3 +1,5 @@
+Status: integrated into ../README.md. Where this analysis and the README differ, the README wins.
+
 # WS8: Send the source file to the browser, render it on the client, and use the same renderer for a static pre-render
 
 Workstream WS8, "Browser rendering architecture". ID prefix `BRW`. Date: 11 December 2026. Inputs: the requirements, the research report and the WS1 to WS6 analyses. Other inputs: the PowerPoint review draft, two web lookups and local experiments (section 9.1).
