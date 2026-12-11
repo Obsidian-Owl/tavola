@@ -40,8 +40,8 @@ Do not reopen a baseline decision outside your scope. Record a disagreement in y
 | Data tables | A CSV block with a typed header from Frictionless | WS2 |
 | Diagrams | Mermaid, pinned and in a sandbox, for flow, sequence and grouped architecture diagrams | WS2 (vocabulary), WS4 (sandbox) |
 | Doc and deck | Slides from headings, and prose as speaker notes in the deck view | WS3 |
-| Themes | Design tokens mapped to the 12 Office colour slots, CSS and chart configuration | WS3 |
-| Exports | Static HTML, tagged PDF and native editable PowerPoint | WS3 |
+| Themes | Design tokens mapped to CSS and chart configuration. **Changed:** no limit to the 12 Office colour slots (see §3.1) | WS3 |
+| Exports | Static HTML and tagged PDF. **Under review:** PowerPoint (see §3.1) | WS3 |
 | Display safety | Pages from a typed tree, with no live HTML, author CSS or scripts | WS4 |
 | External data | Declared sources, consent for each block, and policy defaults | WS4 |
 | Extensions | Wasm pure functions with zero imports that return inert scenes | WS4 (runtime), WS2 (contract) |
@@ -52,8 +52,16 @@ Do not reopen a baseline decision outside your scope. Record a disagreement in y
 The report also answers the three open questions in the requirements:
 
 - Signing: make signatures optional, separate from safety, and compatible with the C2PA 2.4 Annex A.9 text block. (WS4)
-- Exports at launch: static HTML, tagged PDF and native editable PowerPoint. Word comes later. (WS3)
+- Exports at launch: static HTML and tagged PDF. PowerPoint is under review (see §3.1). Word comes later. (WS3)
 - Search: ship a search profile, conformance tests and a thin reference indexer with an MCP server. (WS5)
+
+### 3.1 User decision: PowerPoint must not shape the format
+
+The user wants Tavola to make PowerPoint irrelevant. The format must not lose capabilities to fit PowerPoint's legacy model.
+
+- Do not derive any format decision from PowerPoint: tokens, layouts, chart types, overflow limits or speaker notes.
+- Keep PowerPoint export only if it imposes zero constraints on the format. Otherwise, remove it from v1 and from the requirements.
+- A separate review decides the outcome: `07-powerpoint-export-review.md`.
 
 ## 4. Workstreams and ownership
 
