@@ -70,7 +70,7 @@ Version 1 focuses on the three visuals that most often push people from Markdown
 
 - **In v1:** Markdown-compatible writing; charts and data tables; diagrams; doc and deck views of one file; no network access by default; sandboxed extensions. Documents render in browsers easily and securely; PDF is the only export at launch.
 - **Out of scope:** PowerPoint and Word export. The format must not be shaped by any office suite.
-- **Later:** richer layout blocks such as grids, cards, callouts, tabs and KPI tiles.
+- **Later:** richer layout blocks such as grids, cards, titled callouts, tabs and KPI tiles. (The five GitHub alert types, such as `> [!NOTE]`, are in v1.)
 
 **Principles**
 
@@ -82,6 +82,6 @@ Version 1 focuses on the three visuals that most often push people from Markdown
 
 **Open questions**
 
-- [ ] Should readers be able to verify who produced a document and that it is unchanged (signing)?
+- [x] Should readers be able to verify who produced a document and that it is unchanged (signing)? **Decided (12 Dec 2026):** yes, as optional signing in v1. Signing is separate from safety: an unsigned file is equally safe to open.
 - [x] Which exports matter at launch: PDF, PowerPoint, HTML? **Decided (11 Dec 2026):** PDF only. Browsers render documents directly, so HTML is not an export. PowerPoint is out of scope.
-- [ ] Does semantic search ship with a reference search tool, or only with guidance for existing ones?
+- [x] Does semantic search ship with a reference search tool, or only with guidance for existing ones? **Decided (12 Dec 2026):** both. A search profile for existing tools, and a thin reference indexer with an MCP server that returns anchors to exact sections and blocks.
