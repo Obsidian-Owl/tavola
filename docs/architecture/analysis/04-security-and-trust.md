@@ -145,7 +145,8 @@ The diagram shows the three trust zones. Only the core touches the page and the 
 | TM-15 | I | AC-4 | The host reads documents and activity | SEC-02 (local core, no telemetry) | A hosted viewer sees what it shows |
 | TM-16 | T | AC-1 | Change after signature (shadow attack) | SEC-14 | Theme and renderer versions |
 | TM-17 | S, R | AC-1 | A forged signer name | SEC-15 | Readers trust unknown keys |
-| TM-18 | E | AC-1 | Active content in an export | SEC-18 | Defects in other applications |
+| TM-18 | E | AC-1 | Active content in an export or an M3 static page | SEC-02, SEC-18 | Defects in other applications |
+| TM-20 | E, I | AC-1 | A weak CSP or no Trusted Types in an M1 host page | SEC-02 (the renderer enforces its own rules; minimum host policy) | A defect in the core runs with the host page's rights |
 | TM-19 | I | AC-1 | Prompt injection makes an agent leak private data | SEC-16 | High: the format cannot make content safe to obey |
 
 ## 5. Decisions
@@ -169,26 +170,35 @@ Ratings: ✅ good, ⚠️ partial, ❌ poor. C1 safety, C2 Markdown compatibilit
 
 **Confidence:** High. **Reversibility:** Hard. **Change if:** a renderer proves safe for hostile input, as Pikchr claims (Report: Use Mermaid for diagrams only in a sandbox with a pinned version).
 
-### SEC-02: Use three trust zones, and give network access only to the core
+### SEC-02: Make the browser renderer the primary surface, in three modes with the same trust zones
 
-**Context.** A CSP alone cannot stop WebRTC, navigation or DNS leaks (Note 04 §4). The CSP `webrtc` directive is in the CSP Level 3 draft, but Chrome, Firefox and Safari do not ship it (web lookup, Mozilla bug 1783489, WebKit bug 255651). Shadow DOM is not a security boundary (Note 04 §2).
+**Context.** The user requires that the format renders in browsers easily and securely, and the browser renderer is the primary display surface. A browser renderer runs in three ways: in a third-party page, as a standalone viewer page, or as a build tool that makes static HTML for hosting. A CSP alone cannot stop WebRTC, navigation or DNS leaks, and no major browser ships the CSP `webrtc` directive (Note 04 §4; web lookup). In the embedded mode, the host page sets the CSP, so the renderer cannot depend on it.
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
-| A. One page, sanitised output | ❌ | ✅ | ✅ | ✅ | ✅ | ⚠️ |
-| B. Core, renderer frames and Wasm sandbox | ✅ | ✅ | ✅ | ✅ | ⚠️ | ✅ |
-| C. A separate fetch broker frame as well | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ |
+| A. One mode: a standalone viewer page only | ✅ | ✅ | ✅ | ❌ no embedding | ✅ | ⚠️ |
+| B. Three modes; the renderer enforces the safety rules itself; third-party code always in frames | ✅ | ✅ | ✅ | ✅ | ⚠️ | ✅ |
+| C. Three modes; safety depends on the CSP of the host page | ❌ hosts vary | ✅ | ✅ | ✅ | ✅ | ⚠️ |
+| D. Embed only as an isolated frame for the whole document | ✅ | ✅ | ⚠️ no page text | ⚠️ sizing, search | ⚠️ | ✅ |
 
-**Decision.** Option B.
+**Decision.** Option B. Option D stays available as the "isolated embed" for hosts that want a second wall.
 
-- Put the data fetcher in the core. In native apps, run it in native code outside the web view.
-- Serve renderer frames from a separate, cookieless origin with the header `Content-Security-Policy: sandbox allow-scripts`. Local viewers use `srcdoc` frames with the `sandbox` attribute.
-- Give each document its own renderer frames, so that one document cannot change the output of another.
-- Send no telemetry from the reference viewer. Keep consent and trust stores local or under organisation policy. Do not expose them to an embedding page.
+| Mode | Where the core runs | Where third-party code runs | Who sets the CSP |
+|---|---|---|---|
+| M1 Embedded | In the third-party page, as a library or a custom element `<tavola-doc>` | Renderer frames from the renderer origin | The host page; the renderer checks a minimum and refuses rich blocks below it |
+| M2 Standalone | In the viewer page | Renderer frames from the renderer origin | The viewer origin, with the policy in section 6.1 |
+| M3 Pre-rendered | In a build tool; the browser gets static HTML and an optional first-party script | At build time, in the same sandboxes; never in the hosted page | The hosting server, with the policy in section 6.1 |
 
-**Consequences.** Positive: a short list of components to audit. Negative: option C gives no extra protection, because script in the core can command any broker.
+- The renderer enforces the file rules itself in every mode: typed DOM, no HTML sinks, no fetch without approval, link rules, limits and frames (section 6.1, "Duties").
+- Third-party code (Mermaid, Vega, extensions) always runs in an opaque-origin frame from a separate renderer origin. Never use `srcdoc`, because a `srcdoc` frame takes the policy of the host page.
+- The renderer origin is cookieless and holds no reader data. Organisations can host it themselves.
+- Only the core fetches declared sources. The browser sends the origin of the page with the request, but no cookies.
+- Native viewers are secondary. They use the same core in a web view, and fetch in native code.
+- Send no telemetry. Keep consent and trust stores in the storage of the viewer origin (M2) or with the host only through a narrow API (M1). Never expose them to the document.
 
-**Confidence:** High. **Reversibility:** Easy. **Change if:** experiment 3 finds a channel that frames cannot close.
+**Consequences.** Positive: a third-party page can show Tavola files safely with two lines of code. Negative: an embedding page must allow the renderer origin in `frame-src` and `blob:` in `img-src`.
+
+**Confidence:** High. **Reversibility:** Hard, because hosts will depend on the embedding API. **Change if:** experiment 3 finds a channel that frames cannot close in a major browser.
 
 ### SEC-03: Build pages only from the typed tree, with Trusted Types, a strict CSP and no author style
 
@@ -548,20 +558,20 @@ stateDiagram-v2
 
 **Confidence:** High. **Reversibility:** Easy. Raise limits in minor versions only. **Change if:** a corpus shows that real files exceed the limits.
 
-### SEC-18: Make exports static, with no scripts, no network and no formulas
+### SEC-18: Make PDF and PowerPoint exports static, with no scripts, no network and no formulas
 
-**Context.** An export opens in another application with that application's rules. Office remote templates started Follina (Report: File format features that fetch data, run code or restyle content became attack paths). WS3 owns the export pipelines.
+**Context.** An export opens in another application with that application's rules. Office remote templates started Follina (Report: File format features that fetch data, run code or restyle content became attack paths). The user decided that HTML is not an export: static HTML is display mode M3 (SEC-02). WS3 owns the export pipelines.
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
-| A. Export the live viewer as HTML with scripts | ❌ | ✅ | ✅ | ✅ | ✅ | ⚠️ |
-| B. Static exports under the rules in section 6.10 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A. Exports with active content (PDF JavaScript, macros) | ❌ | ✅ | ✅ | ⚠️ | ✅ | ⚠️ |
+| B. Static PDF and PowerPoint under the rules in section 6.10 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
-**Decision.** Option B. Export pipelines run with JavaScript off for print pages and all network requests blocked.
+**Decision.** Option B. The PDF print pipeline loads the M3 static page in headless Chromium, with JavaScript off and all network requests blocked.
 
-**Consequences.** Positive: an export is no more active than the viewer. Negative: no interaction in exported HTML in v1.
+**Consequences.** Positive: an export is no more active than the browser renderer. Negative: none in the v1 scope.
 
-**Confidence:** High. **Reversibility:** Easy. **Change if:** a later security review approves an interactive HTML export.
+**Confidence:** High. **Reversibility:** Easy. **Change if:** WS3 adds an export format with its own active features.
 
 ### SEC-19: Publish three promises and a "does not cover" list
 
@@ -955,7 +965,6 @@ Size and count limits are conformance tests. Time limits are only safety backsto
 
 | Export | Rules |
 |---|---|
-| HTML | No `<script>`, event attributes, `<iframe>`, `<object>`, `<embed>` or `<form>`. A `<meta>` CSP: `default-src 'none'; img-src data:; style-src 'sha256-…'; font-src data:`. Charts as SVG from the scene drawer. Diagrams only as `<img src="data:image/svg+xml;base64,…">`. |
 | PDF | No JavaScript, `OpenAction`, `Launch`, `GoToR`, `SubmitForm`, embedded files, XFA or forms. URI actions only for allowed schemes. Theme fonts only. |
 | PowerPoint | `.pptx` only. No macros, OLE objects, ActiveX or remote templates. External relationships only for allowed hyperlinks. Chart workbooks hold values: a text cell that starts with `=`, `+`, `-` or `@` stays text. |
 | CSV download | Prefix a cell that starts with `=`, `+`, `-`, `@`, tab or carriage return with `'`. |
@@ -1019,14 +1028,14 @@ Disagreements with the report: the report's trust diagram returns renderer SVG t
 | Wasm 2.0 core modules with zero imports and canonical fuel | QuickJS in Wasm for JavaScript authors |
 | Mermaid in frames; Vega headless in a Worker | Vega in Wasm on all hosts (if SEC-E3 passes); a safer diagram engine |
 | Minimal signature profile and C2PA verification through a C2PA library | Trusted timestamps, more than one signature, agent delegation claims |
-| Static exports | Interactive HTML export after a security review |
+| Static PDF and PowerPoint exports; M3 static pages with an optional first-party script | More interaction in M3 pages after a security review |
 | Leak matrix for Chromium, Firefox and WebKit | The CSP `webrtc` directive, when browsers ship it |
 
 ## 9. Risks and validation experiments
 
 ### 9.1 Experiment 3: browser leak test
 
-**Contexts.** (A) the doc view with hostile passive content; (B) the Mermaid frame and (C) the scene frame and its Worker, each with attacker script that simulates a full compromise; (D) SVG shown as `<img>`; (E) exported HTML from `file:` and `https:`; (F) the print pipeline.
+**Contexts.** (A) the doc view with hostile passive content; (B) the Mermaid frame and (C) the scene frame and its Worker, each with attacker script that simulates a full compromise; (D) SVG shown as `<img>`; (E) an M3 static page from `https:` and from `file:`; (F) the print pipeline; (G) the M1 embedded mode in a test host page with a weak CSP (`default-src *`) and no Trusted Types.
 
 | ID | Channel | Probe |
 |---|---|---|

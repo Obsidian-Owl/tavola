@@ -41,7 +41,7 @@ Do not reopen a baseline decision outside your scope. Record a disagreement in y
 | Diagrams | Mermaid, pinned and in a sandbox, for flow, sequence and grouped architecture diagrams | WS2 (vocabulary), WS4 (sandbox) |
 | Doc and deck | Slides from headings, and prose as speaker notes in the deck view | WS3 |
 | Themes | Design tokens mapped to CSS and chart configuration. **Changed:** no limit to the 12 Office colour slots (see §3.1) | WS3 |
-| Exports | Tagged PDF. **Changed:** HTML is not an export (see §3.2). **Under review:** PowerPoint (see §3.1) | WS3 |
+| Exports | Tagged PDF. **Changed:** HTML is not an export (see §3.2), and PowerPoint is removed (see §3.1) | WS3 |
 | Display safety | Pages from a typed tree, with no live HTML, author CSS or scripts | WS4 |
 | External data | Declared sources, consent for each block, and policy defaults | WS4 |
 | Extensions | Wasm pure functions with zero imports that return inert scenes | WS4 (runtime), WS2 (contract) |
@@ -52,16 +52,16 @@ Do not reopen a baseline decision outside your scope. Record a disagreement in y
 The report also answers the three open questions in the requirements:
 
 - Signing: make signatures optional, separate from safety, and compatible with the C2PA 2.4 Annex A.9 text block. (WS4)
-- Exports at launch: tagged PDF. HTML is not an export (see §3.2). PowerPoint is under review (see §3.1). Word comes later. (WS3)
+- Exports at launch: tagged PDF. HTML is not an export (see §3.2). PowerPoint is removed (see §3.1). (WS3)
 - Search: ship a search profile, conformance tests and a thin reference indexer with an MCP server. (WS5)
 
 ### 3.1 User decision: PowerPoint must not shape the format
 
 The user wants Tavola to make PowerPoint irrelevant. The format must not lose capabilities to fit PowerPoint's legacy model.
 
-- Do not derive any format decision from PowerPoint: tokens, layouts, chart types, overflow limits or speaker notes.
-- Keep PowerPoint export only if it imposes zero constraints on the format. Otherwise, remove it from v1 and from the requirements.
-- A separate review decides the outcome: `07-powerpoint-export-review.md`.
+- Do not derive any format decision from PowerPoint or any other office suite: tokens, layouts, chart types, overflow limits or speaker notes.
+- **Decision:** the user decided that PowerPoint is irrelevant. Remove PowerPoint export from v1 and from the requirements.
+- The decision record is `07-powerpoint-export-review.md`.
 
 ### 3.2 User decision: browsers render Tavola directly
 
@@ -69,7 +69,8 @@ The key requirement: the format must render in browsers easily and securely. HTM
 
 - The browser renderer is the primary display surface and the first-class reference implementation. It makes the doc view and the deck view directly from the `.tav.md` file.
 - "Easily" means a small, well-defined way to show a file in a page, such as an ES module or a web component, and a standalone viewer page that opens local files with no server and no network.
-- Pre-rendered static HTML for hosting is a deployment mode of the same renderer, not an export pipeline.
+- An HTML converter (pre-rendered static HTML for hosting) is welcome, as a deployment mode of the same renderer, not as an export pipeline.
+- WS8 (`08-browser-rendering-architecture.md`, ID prefix BRW) gives the deep options analysis of browser rendering.
 - Security in the browser is the centre of the security model: embedded in a third-party page, as a standalone viewer page, and as pre-rendered HTML.
 - Native viewers are secondary.
 
