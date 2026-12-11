@@ -68,7 +68,8 @@ Each feature is written as what a user gets, not how it is built.
 
 Version 1 focuses on the three visuals that most often push people from Markdown to slides or HTML, inside a safety model that is on from day one.
 
-- **In v1:** Markdown-compatible writing; charts and data tables; diagrams; doc and deck views of one file; no network access by default; sandboxed extensions.
+- **In v1:** Markdown-compatible writing; charts and data tables; diagrams; doc and deck views of one file; no network access by default; sandboxed extensions. Documents render in browsers easily and securely; PDF is the only export at launch.
+- **Out of scope:** PowerPoint and Word export. The format must not be shaped by any office suite.
 - **Later:** richer layout blocks such as grids, cards, callouts, tabs and KPI tiles.
 
 **Principles**
@@ -77,9 +78,10 @@ Version 1 focuses on the three visuals that most often push people from Markdown
 2. Plain text first: readable in any editor, diffable in git, useful even without a viewer.
 3. Agents are first-class users, as writers and as readers.
 4. One source, many views: doc, deck and search index all come from the same file.
+5. Browser first: the format renders in browsers easily and securely. The browser is the primary display surface, and HTML is never an export.
 
 **Open questions**
 
 - [ ] Should readers be able to verify who produced a document and that it is unchanged (signing)?
-- [ ] Which exports matter at launch: PDF, PowerPoint, HTML?
+- [x] Which exports matter at launch: PDF, PowerPoint, HTML? **Decided (11 Dec 2026):** PDF only. Browsers render documents directly, so HTML is not an export. PowerPoint is out of scope.
 - [ ] Does semantic search ship with a reference search tool, or only with guidance for existing ones?
