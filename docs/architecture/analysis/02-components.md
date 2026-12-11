@@ -118,7 +118,7 @@ sequenceDiagram
 
 ### CMP-01: Define each component by a catalogue entry, and change it only by additions
 
-**Context.** The baseline names three v1 visuals and a sandboxed extension path. A2UI 1.0 defines catalogues as JSON Schema documents that renderers never fetch (Report: "Agent-era interface protocols use Tavola's model, but none is a durable file"). glTF and A2UI let readers ignore unknown properties (Report: "Use glTF-style versions and a three-level fallback"). But agents often invent fields such as `filter: region == APAC`. A viewer that ignores such a field draws the wrong data with no warning.
+**Context.** The baseline names three v1 visuals and a sandboxed extension path. A2UI 1.0 defines catalogues as JSON Schema documents. Renderers never fetch them (Report: "Agent-era interface protocols use Tavola's model, but none is a durable file"). glTF and A2UI let readers ignore unknown properties (Report: "Use glTF-style versions and a three-level fallback"). But agents often invent fields such as `filter: region == APAC`. A viewer that ignores such a field draws the wrong data with no warning.
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
@@ -126,7 +126,7 @@ sequenceDiagram
 | B. Catalogue entries; unknown top-level field gives a placeholder; unknown keys under `hints` are ignored | ✅ | ✅ | ✅ clear error | ⚠️ typo gives a placeholder | ✅ | ✅ |
 | C. Prose specification only, no machine catalogue | ⚠️ | ✅ | ❌ no schema for agents | ✅ | ⚠️ | ❌ |
 
-**Decision.** Option B. Each component type has one catalogue entry (spec in §5.1). The entry holds the block name, version, body syntax, JSON Schema, dataset reference paths, render contract, accessible output, index text rule, fallback rule, limits and export hints.
+**Decision.** Option B. Each component type has one catalogue entry (spec in §5.1). The entry holds the block name, version, body syntax, JSON Schema and dataset reference paths. It also holds the render contract, accessible output, index text rule, fallback rule, limits and export hints.
 
 - Core components take the version of the Tavola format minor version that last changed them, for example `chart` 1.0.
 - A minor version can add optional fields, enum values and block types. It never removes a field, changes a default or changes a meaning.
@@ -141,7 +141,7 @@ sequenceDiagram
 
 ### CMP-02: Use a small Tavola chart block with Vega-Lite field names
 
-**Context.** Vega-Lite has the best measured agent results: 84.5% first pass and 96.1% after three repair rounds for GPT-4.1 (Note 02 "LLM generation reliability"). Its grammar holds an expression language with three HIGH interpreter bypasses from November 2025 to January 2026 (Report: "Each mainstream chart library accepts code in its configuration"). The main agent risk is wrong data, not broken syntax: the best displayed-data similarity was 0.81 (VisCodeBench, Note 02). Slack ships a chart block with four types and no style fields (Note 07 §1).
+**Context.** Vega-Lite has the best measured agent results: 84.5% first pass and 96.1% after three repair rounds for GPT-4.1 (Note 02 "LLM generation reliability"). Its grammar holds an expression language. That language had three HIGH interpreter bypasses from November 2025 to January 2026 (Report: "Each mainstream chart library accepts code in its configuration"). The main agent risk is wrong data, not broken syntax: the best displayed-data similarity was 0.81 (VisCodeBench, Note 02). Slack ships a chart block with four types and no style fields (Note 07 §1).
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
@@ -178,7 +178,9 @@ sequenceDiagram
 
 ### CMP-03: Support six chart types, and limit pie and donut
 
-**Context.** Readers judge position and length more accurately than angle and area. Cleveland and McGill (1984) found this, and Heer and Bostock (2010) repeated it. Skau and Kosara (EuroVis 2016) found that readers judge donut charts about as accurately as pie charts. These three studies are from the literature, outside the research notes. But part-to-whole charts are a common report need, and Slack, Adaptive Cards, PptxGenJS and Mermaid all have a pie type (Note 02; Note 03 §5). In Tavola, a retrieval agent reads the data rows, not the pixels (Note 05 §3). So the chart form does not change agent read accuracy. The agent risk is misuse: a pie for a time series, too many slices or negative values.
+**Context.** Readers judge position and length more accurately than angle and area. Cleveland and McGill (1984) found this, and Heer and Bostock (2010) repeated it. Skau and Kosara (EuroVis 2016) found that readers judge donut charts about as accurately as pie charts. These three studies are from the literature, outside the research notes.
+
+But part-to-whole charts are a common report need, and Slack, Adaptive Cards, PptxGenJS and Mermaid all have a pie type (Note 02; Note 03 §5). In Tavola, a retrieval agent reads the data rows, not the pixels (Note 05 §3). So the chart form does not change agent read accuracy. The agent risk is misuse: a pie for a time series, too many slices or negative values.
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
@@ -204,7 +206,9 @@ For all types: at most 6 colour groups. Without `aggregate`, two rows with the s
 
 ### CMP-04: Compile charts in the host to a locked Vega-Lite profile
 
-**Context.** Vega-Lite 6.5.0 on Vega 6.4.0 is BSD-3-Clause and has a published JSON Schema (Note 02). Vega still evaluates expressions that Vega-Lite generates. vega-embed reads options from `usermeta` (Report: "Each mainstream chart library accepts code in its configuration"). I ran a local test with Vega 6.4.0, Vega-Lite 6.5.0 and vega-interpreter 2.3.2. Four profile specs (grouped bar, percent stack, UTC line, donut) compiled to Vega specs with 7–12 generated expression strings each. A hostile category value, `"]); globalThis.pwned = 1; //`, appeared in no expression and did not run. Each data mark kept its row key in the Vega scene graph.
+**Context.** Vega-Lite 6.5.0 on Vega 6.4.0 is BSD-3-Clause and has a published JSON Schema (Note 02). Vega still evaluates expressions that Vega-Lite generates. vega-embed reads options from `usermeta` (Report: "Each mainstream chart library accepts code in its configuration"). I ran a local test with Vega 6.4.0, Vega-Lite 6.5.0 and vega-interpreter 2.3.2.
+
+Four profile specs (grouped bar, percent stack, UTC line, donut) compiled to Vega specs with 7–12 generated expression strings each. A hostile category value, `"]); globalThis.pwned = 1; //`, appeared in no expression and did not run. Each data mark kept its row key in the Vega scene graph.
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
@@ -222,7 +226,12 @@ For all types: at most 6 colour groups. Without `aggregate`, two rows with the s
 | Channel keys | `field` (only `f0`–`f63` and `_row`), `type`, `title` (literal), `sort: null`, `stack` (`zero`, `normalize`, `null`), `scale` (`type`: `linear`, `utc`, `band`, `point`; `zero`; literal `domain`), `axis` (`title`, `format`, `labelAngle`, `grid`, `tickCount`, `labelOverlap`), `legend` (`title`, `orient`, `direction` or `null`), `format`, `value` (literal) |
 | `config` | Host-made only: `background`, `font`, `view`, `axis`, `axisX`, `axisY`, `legend`, `range.category`, `mark`, `bar`, `line`, `area`, `point`, `arc`, `text`, `locale`, `aria: true` |
 
-Forbidden in all places: `url`, named `data`, `datasets`, `transform`, `params`, `selection`, `expr`, `signal`, `labelExpr`, `condition`, `tooltip`, `href`, `usermeta`, `$ref`, `bin`, `aggregate`, `timeUnit`, `impute`, `projection`, the `image` and `geoshape` marks, `repeat`, `facet`, `concat`, and `customFormatTypes: true`.
+Forbidden in all places:
+
+- data and code: `url`, named `data`, `datasets`, `transform`, `params`, `selection`, `expr`, `signal`, `labelExpr`, `condition`;
+- output and metadata: `tooltip`, `href`, `usermeta`, `$ref`, `customFormatTypes: true`;
+- derived data: `bin`, `aggregate`, `timeUnit`, `impute`;
+- views and marks: `projection`, `repeat`, `facet`, `concat`, the `image` and `geoshape` marks.
 
 Compiler rules:
 
@@ -276,7 +285,9 @@ No zoom, pan, brush, legend filter or animation in v1.
 | C. Header-row suffixes, `revenue:number` | ✅ | ✅ | ✅ compact | ⚠️ no titles, formats or categories | ✅ | ⚠️ odd column names in CSV tools |
 | D. YAML body: `fields` map plus a `csv` literal block | ✅ | ✅ | ✅ one schema, same object inline in charts | ✅ | ✅ | ✅ |
 
-**Decision.** Option D. The block name is `dataset`. The body has `title` (required), `description`, `source`, `display` (`table` or `none`), `fields` (required) and `csv` (required). Each `fields` entry is a type name, or an object with `type`, `title`, `description`, `numberFormat` and `categories`. The CSV header row sets the column order. The `fields` keys MUST equal the header names. A chart can hold the same `{fields, csv}` object inline.
+**Decision.** Option D. The block name is `dataset`. The body has `title` (required), `description`, `source`, `display` (`table` or `none`), `fields` (required) and `csv` (required). Each `fields` entry is a type name, or an object with `type`, `title`, `description`, `numberFormat` and `categories`.
+
+The CSV header row sets the column order. The `fields` keys MUST equal the header names. A chart can hold the same `{fields, csv}` object inline.
 
 Rules for `display: none`: at least one chart MUST use the dataset, and each column MUST be used by a chart. Each chart that uses it gives "Show source data". Thus the reader can reach each value that an agent reads.
 
@@ -316,7 +327,12 @@ Rules for `display: none`: at least one chart MUST use the dataset, and each col
 
 Not in v1: `object`, `array`, `list`, `duration`, `geopoint`, `geojson` and `any`.
 
-Hard limits for each dataset: 512 KiB of CSV text (524,288 bytes, the GitHub CSV limit), 10,000 records, 64 columns, 2,000 characters for each field, 100 values in `categories`.
+Hard limits for each dataset:
+
+- 512 KiB of CSV text (524,288 bytes, the GitHub CSV limit);
+- 10,000 records and 64 columns;
+- 2,000 characters for each field;
+- 100 values in `categories`.
 
 Display: tables show values as written. `numberFormat` changes only numbers, with group separators in the document language. A `percent` style multiplies by 100. The validator warns when a percent column holds values above 1.5.
 
@@ -364,7 +380,7 @@ Display: tables show values as written. `numberFormat` changes only numbers, wit
 
 ### CMP-10: Let several charts use one dataset by id
 
-**Context.** Vega-Lite named `datasets` let several views share data (Note 02). Agents make arithmetic errors, so totals that a viewer computes are more reliable than totals that an agent copies. One dataset can feed a chart, a table, the search index and a native PowerPoint chart (Report: "Use one typed dataset block for charts, tables, search and exports").
+**Context.** Vega-Lite named `datasets` let several views share data (Note 02). Agents make arithmetic errors, so totals that a viewer computes are more reliable than totals that an agent copies. One dataset can feed a chart, a table, the search index and a PowerPoint chart (Report: "Use one typed dataset block for charts, tables, search and exports").
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
@@ -389,7 +405,11 @@ Display: tables show values as written. `numberFormat` changes only numbers, wit
 | C. Add `architecture-beta` | ❌ `iconText` XSS history | ✅ | ⚠️ unstable | ✅ icons | ✅ | ❌ beta syntax |
 | D. D2 with TALA, dagre or ELK | ⚠️ not assessed; icons and links | ❌ GitHub shows code | ❌ no agent data | ✅ good layouts | ⚠️ 4.9 MB gzip Wasm | ❌ pre-1.0 |
 
-**D2 desk check.** D2 v0.9.0 notes say "TALA is now open source and bundled with D2, including the JavaScript/WASM package" ([D2 releases](https://github.com/terrastruct/d2/releases)). The repository at commit `d4eb674` (10 December 2026) keeps TALA in `d2layouts/d2talalayout/`. Its README says that TALA "does not carry a separate primary license in D2" and that D2's licence covers it. That licence is MPL-2.0. The old TALA repository, which described "a paid layout engine" with a watermark, was archived on 7 September 2026 ([TALA](https://github.com/terrastruct/TALA)). Thus Tavola can embed D2 0.9.0 or later with TALA under MPL-2.0, with file-level copyleft. D2 with dagre or ELK gives no layout gain over Mermaid with the same engines. D2 had four releases from 7 September to 9 December 2026, and 0.11.0 brought "major TALA layout and routing upgrades". It has no agent benchmark (Note 02). So D2 is not a credible v1 choice. Reassess it at 1.0, as a candidate `d2` block with no icons, links, imports or Markdown labels.
+**D2 desk check.** D2 v0.9.0 notes say "TALA is now open source and bundled with D2, including the JavaScript/WASM package" ([D2 releases](https://github.com/terrastruct/d2/releases)). The repository at commit `d4eb674` (10 December 2026) keeps TALA in `d2layouts/d2talalayout/`. Its README says that TALA "does not carry a separate primary license in D2" and that D2's licence covers it. That licence is MPL-2.0.
+
+The old TALA repository, which described "a paid layout engine" with a watermark, was archived on 7 September 2026 ([TALA](https://github.com/terrastruct/TALA)). Thus Tavola can embed D2 0.9.0 or later with TALA under MPL-2.0, with file-level copyleft. D2 with dagre or ELK gives no layout gain over Mermaid with the same engines. D2 had four releases from 7 September to 9 December 2026, and 0.11.0 brought "major TALA layout and routing upgrades". It has no agent benchmark (Note 02).
+
+So D2 is not a credible v1 choice. Reassess it at 1.0, as a candidate `d2` block with no icons, links, imports or Markdown labels.
 
 **Decision.** Option A. The v1 subset:
 
@@ -490,7 +510,7 @@ Exports can hold an SVG or PNG that the export tool draws (WS3). Authors cannot 
 
 **Decision.** Option A. §5.5 gives the WIT world and TypeScript types.
 
-- Input: the Tavola format version, the block name, the exact body text, the body as canonical JSON, the resolved datasets that the body names, the theme and the view.
+- Input: the Tavola format version, the block name, the exact body text and the body as canonical JSON. The input also holds the resolved datasets that the body names, the theme and the view.
 - The host passes only datasets at paths that the catalogue entry lists, for example `/data`.
 - Theme: 10 colour roles, three font roles with font metrics (advance widths for U+0020–U+007E), the base font size and the mode. Extensions estimate text width from the metrics. The host clips text at `max-width`.
 - View: `doc`, `deck`, `print` or `thumbnail`; width and height in CSS pixels; the document locale.
@@ -535,7 +555,9 @@ The host validates the scene, draws it as SVG through trusted code, and adds the
 
 ### CMP-16: Show a placeholder with author content for each block that cannot display
 
-**Context.** Adaptive Cards drop unknown elements, Notion returns an `unsupported` block, and Tiptap drops content (Report: "Use glTF-style versions and a three-level fallback"). **A2UI desk check.** The A2UI 1.0 specification has no rule for an unknown component type. It says only that renderers "should handle missing references gracefully by rendering placeholders" ([A2UI 1.0](https://a2ui.org/specification/v1.0-a2ui/)). In the reference code (`google/A2UI`, commit `0cad6bc`, 10 December 2026), the resolver makes an `unknown-type` placeholder node and sends `UNKNOWN_COMPONENT_TYPE`. Then the web renderer draws nothing and logs a warning (`render-a2ui-node.ts`). The Angular renderer also draws nothing. Conformance feature F-RND-17 asks only for "placeholder node rendering … without crashing". The agent SDKs reject unknown types as validation errors before render.
+**Context.** Adaptive Cards drop unknown elements, Notion returns an `unsupported` block, and Tiptap drops content (Report: "Use glTF-style versions and a three-level fallback"). **A2UI desk check.** The A2UI 1.0 specification has no rule for an unknown component type. It says only that renderers "should handle missing references gracefully by rendering placeholders" ([A2UI 1.0](https://a2ui.org/specification/v1.0-a2ui/)). In the reference code (`google/A2UI`, commit `0cad6bc`, 10 December 2026), the resolver makes an `unknown-type` placeholder node and sends `UNKNOWN_COMPONENT_TYPE`. Then the web renderer draws nothing and logs a warning (`render-a2ui-node.ts`).
+
+The Angular renderer also draws nothing. Conformance feature F-RND-17 asks only for "placeholder node rendering … without crashing". The agent SDKs reject unknown types as validation errors before render.
 
 So A2UI hides unknown content, because a live agent can repair it. A file has no agent present when a reader opens it, so an empty slot hides content.
 
@@ -547,9 +569,9 @@ So A2UI hides unknown content, because a live agent can repair it. A file has no
 
 **Decision.** Option C. The host builds the placeholder from the source only. It never runs the component and never fetches anything.
 
-1. Status line: "Chart could not be shown" plus one reason: "This viewer has no component for `acme.waterfall`", "The block has an error: …", "This viewer cannot draw diagrams", "This block needs Tavola 1.2", or "Your organisation's policy blocks this component".
+1. Status line: "Chart could not be shown" plus one reason. The reasons are "This viewer has no component for `acme.waterfall`", "The block has an error: …" and "This viewer cannot draw diagrams". Two more are "This block needs Tavola 1.2" and "Your organisation's policy blocks this component".
 2. Title and description: top-level `title` and `description` in YAML or JSON bodies; `accTitle` and `accDescr` in Mermaid; else the block name.
-3. Data: a top-level `data` string that names a dataset in the file, or an inline `{fields, csv}` object, as a sortable table of up to 10 rows, then "Show all".
+3. Data: a sortable table of up to 10 rows, then "Show all". The rows come from a top-level `data` string that names a dataset, or from an inline `{fields, csv}` object.
 4. Mermaid: the outline, if the subset parser succeeds.
 5. Source: a closed disclosure "Show source (acme.waterfall 1.2.0)" with the body as preformatted text.
 
@@ -613,7 +635,7 @@ Each block gives at most 64 KiB of index text. The viewer shows extension `index
 
 ### CMP-19: Make the browser the primary display, with one render path for each component
 
-**Context.** The user now requires that the format "must render in browsers easily and securely". The browser viewer is the main display surface, not an export. The renderer costs differ by a factor of 20 (Note 02, gzip bytes on 10 December 2026): Vega-Lite 6.5.0 is 81,781 B, `vega-core` is 125,884 B, vega-interpreter 2.3.2 is 2,960 B, and the full Mermaid 12.4.1 file is 1,659,473 B. GitHub and GitLab keep Mermaid in a sandboxed iframe, and GitLab uses `sandbox="allow-scripts"` only (Note 02). Code with DOM access can leak through WebRTC and navigation, which CSP does not block (Note 04 §4).
+**Context.** The user now requires that the format "must render in browsers easily and securely". The browser viewer is the main display surface, not an export. The renderer costs differ by a factor of 20 (Note 02, gzip bytes on 10 December 2026). Vega-Lite 6.5.0 is 81,781 B, `vega-core` is 125,884 B and vega-interpreter 2.3.2 is 2,960 B. The full Mermaid 12.4.1 file is 1,659,473 B. GitHub and GitLab keep Mermaid in a sandboxed iframe, and GitLab uses `sandbox="allow-scripts"` only (Note 02). Code with DOM access can leak through WebRTC and navigation, which CSP does not block (Note 04 §4).
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
@@ -679,7 +701,7 @@ interface CatalogueEntry {
 }
 ```
 
-Export hints for WS3: `bar` maps to a clustered, stacked or percent-stacked column or bar chart; `line` to line; `area` to stacked area; `scatter` to XY scatter; `pie` to pie; `donut` to doughnut. Colours follow `accent1`–`accent6`. `numberFormat` maps to an OOXML number format, for example `{style: percent, decimals: 1}` to `0.0%`.
+Export hints for WS3: `bar` maps to a clustered, stacked or percent-stacked column or bar chart. `line` maps to line, `area` to stacked area and `scatter` to XY scatter. `pie` maps to pie and `donut` to doughnut. Colours follow `accent1`–`accent6`. `numberFormat` maps to an OOXML number format, for example `{style: percent, decimals: 1}` to `0.0%`.
 
 ### 5.2 JSON Schemas
 
@@ -797,7 +819,13 @@ The validator also applies the cross-field rules in CMP-02, CMP-03 and CMP-07. T
 }
 ```
 
-Validator checks that the schemas cannot express (WS5 assigns rule ids): column exists; column type allowed for the chart type; `fields` keys equal the header; record width; lexical form for each cell; duplicate `x` and `series` without `aggregate`; colour groups ≤ 6; pie values ≥ 0; percent values above 1.5; dataset id exists; hidden dataset used; size limits; Mermaid subset grammar; `accTitle` and `accDescr` present.
+Validator checks that the schemas cannot express (WS5 assigns rule ids):
+
+- column exists; column type allowed for the chart type; `fields` keys equal the header;
+- record width; lexical form for each cell; size limits;
+- duplicate `x` and `series` without `aggregate`; colour groups ≤ 6; pie values ≥ 0; percent values above 1.5;
+- dataset id exists; hidden dataset used;
+- Mermaid subset grammar; `accTitle` and `accDescr` present.
 
 ### 5.3 Examples
 
@@ -1103,9 +1131,16 @@ sequenceDiagram
   P->>D: srcdoc with SVG, fixed size
 ```
 
-The SVG attribute allow-list for scenes: `x`, `y`, `width`, `height`, `rx`, `cx`, `cy`, `r`, `x1`, `y1`, `x2`, `y2`, `d`, `transform` (translate only), `fill`, `fill-opacity`, `stroke`, `stroke-width`, `stroke-dasharray`, `opacity`, `font-family` (theme fonts only), `font-size`, `font-weight`, `text-anchor`, `dominant-baseline`, `role`, `aria-label`, `aria-roledescription`, `tabindex`, `clip-path` (local id only). The host makes the `d` value from structured path commands, never from a string in the scene.
+The SVG attribute allow-list for scenes follows.
 
-Page budget for Tavola 1.0, measured by E7: the viewer core (parser, validator subset, table, scene drawing) at most 60 KB gzip; the chart engine about 211 KB gzip on first use; Mermaid on first use only.
+- Attributes: `x`, `y`, `width`, `height`, `rx`, `cx`, `cy`, `r`, `x1`, `y1`, `x2`, `y2`, `d`, `transform` (translate only), `fill`, `fill-opacity`, `stroke`, `stroke-width`, `stroke-dasharray`, `opacity`, `font-family` (theme fonts only), `font-size`, `font-weight`, `text-anchor`, `dominant-baseline`, `role`, `aria-label`, `aria-roledescription`, `tabindex`, `clip-path` (local id only).
+- The host makes the `d` value from structured path commands, never from a string in the scene.
+
+Page budget for Tavola 1.0, measured by E7:
+
+- viewer core (parser, validator subset, table, scene drawing): at most 60 KB gzip;
+- chart engine: about 211 KB gzip, on first use only;
+- Mermaid: on first use only.
 
 ## 6. Interfaces and assumptions
 
@@ -1144,10 +1179,10 @@ Page budget for Tavola 1.0, measured by E7: the viewer core (parser, validator s
 | E3 | Mermaid subset corpus | Run the TypeScript subset parser on 1,000 public and agent diagrams; parse each accepted one with Mermaid 12.4.1; compare ELK and dagre on 50 grouped diagrams | No accepted diagram fails in Mermaid; ≥ 70% of public flowcharts and sequences pass unchanged | 4 person-days |
 | E4 | Scene converter parity | Convert 50 chart specs from the Vega scene graph to scenes; compare keyed marks with the resolved tables | 100% of data marks keyed and matched | 3 person-days |
 | E5 | Reader and screen reader study | 5 readers with NVDA, VoiceOver and JAWS; charts, tables and placeholders | 8 of 10 data questions correct; placeholder understood by 5 of 5 | 4 person-days |
-| E7 | Browser cost test | A 40-page report with 20 charts, 10 diagrams and 5 datasets in Chrome, Firefox and Safari on a mid-range phone; measure bytes, first screen time and memory, with lazy loads on and off | First screen under 2 s; no engine loaded for a text-only document; Mermaid chunks for the subset under 700 KB gzip | 3 person-days |
 | E6 | Extension spike | A Rust waterfall component with zero imports in Wasmtime and in a browser worker | Under 200 KB; under 20 ms for 50 bars; label overflow under 5% | 3 person-days |
+| E7 | Browser cost test | A 40-page report with 20 charts, 10 diagrams and 5 datasets in Chrome, Firefox and Safari on a mid-range phone; measure bytes, first screen time and memory, with lazy loads on and off | First screen under 2 s; no engine loaded for a text-only document; Mermaid chunks for the subset under 700 KB gzip | 3 person-days |
 
-Main risks: no agent data exists for the custom chart vocabulary (E1); Mermaid advisories continue (CMP-12 isolation and patch rule); the three subset parsers can drift (E3 corpus in CI).
+Main risks: no agent data exists for the custom chart vocabulary (E1). Mermaid advisories continue (CMP-12 isolation and patch rule). The three subset parsers can drift (E3 corpus in CI).
 
 ## 9. Open questions
 

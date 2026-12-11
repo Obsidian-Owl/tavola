@@ -38,13 +38,14 @@ Changes to the baseline:
 
 | Requirement | Decisions |
 |---|---|
+| User decision: the format renders in browsers easily and securely; the browser renderer is the primary surface | SEC-02, SEC-03, SEC-05, SEC-10, SEC-12, SEC-13, SEC-17 |
 | Feature: Safe to open from anyone | SEC-01, SEC-03, SEC-04, SEC-05, SEC-06, SEC-12, SEC-13, SEC-17, SEC-19 |
 | Feature: Self-contained by default; declared sources approved by the reader | SEC-02, SEC-06, SEC-07, SEC-08 |
 | Feature: New components, same safety | SEC-09, SEC-10, SEC-11 |
 | Feature: Graceful fallback | SEC-08 (static fallback), SEC-11 (placeholder), SEC-17 (fallback for each block) |
 | Feature: Check before sharing | SEC-14, SEC-16, SEC-17 (validator rules) |
 | Feature: Charts with sorting and hover detail | SEC-13 (the core draws hover from its own data) |
-| Feature: Doc and deck, exports | SEC-18 |
+| Feature: Doc and deck, exports (PDF, PowerPoint) | SEC-02 (M3 static pages), SEC-18 |
 | Feature: Consistent look | SEC-03 (themes only, contrast check) |
 | Feature: Precise citations | SEC-16 (provenance and anchors in agent results) |
 | User: Readers | SEC-05, SEC-06, SEC-08, SEC-15, SEC-19 |
@@ -1056,7 +1057,7 @@ Size and count limits are conformance tests. Time limits are only safety backsto
 > 2. **Nothing loads without your approval.** The viewer contacts no server unless you, or your organisation, approve a source that the file declares.
 > 3. **The file cannot change the viewer.** It cannot restyle the viewer, open windows or go to a web page by itself.
 >
-> These promises apply to every file, signed or unsigned.
+> These promises apply to every file, signed or unsigned. They also apply when a website shows a Tavola file with a conforming renderer, or publishes a page that a conforming renderer made.
 >
 > **What this does not cover**
 >
@@ -1084,12 +1085,13 @@ A "conforming Tavola viewer" passes the security profile of the conformance suit
 | WS2 | Dataset block | Add a `source` field and require fallback data in each live block. |
 | WS2 | Extension request | The request holds block data, theme tokens, size, locale and font metrics, and nothing else. |
 | WS3 | Themes | Themes are data that trusted code applies. Reject a theme below 4.5:1 text contrast. Load no fonts from files. |
-| WS3 | Exports | Adopt section 6.10. Print with JavaScript off and the network blocked. |
+| WS3 | Exports | Adopt section 6.10. Print the M3 page with JavaScript off and the network blocked. |
+| WS3 | Browser modes | HTML is a display mode, not an export. The doc and deck views run in M1, M2 and M3 with the same core. |
 | WS5 | Validator | Add the SEC rules in sections 6.3, 6.8 and 6.9 with stable rule IDs. A fix must not touch line 2, or must warn that the signature will break. |
 | WS5 | Agent view and MCP results | Label hidden text, show markers, and return the provenance envelope. The indexer never fetches. |
 | WS6 | Pins and assets | Each pin and each asset reference carries a SHA-256. Identify a Tavola file by the parsed `tavola` key, not by its line. |
 | WS6 | Distribution | One `.wasm` file and one JSON manifest in an OCI artifact, with no archive. |
-| WS6 | Implementation | v1 chart and diagram drawing is TypeScript only. Go and Python implement parse, validation, index, signature checks and the extension runtime. |
+| WS6 | Implementation | The TypeScript browser renderer is the primary product, with the M1 custom element and the M3 build tool. v1 chart and diagram drawing is TypeScript only. Go and Python implement parse, validation, index, signature checks and the extension runtime. |
 | WS6 | Conformance | Include the security profile and the leak matrix in the suite. |
 
 Disagreements with the report: the report's trust diagram returns renderer SVG to the DOM builder. SEC-12 and SEC-13 refine this, because SVG markup never enters the page. The report allows extension output as "inert scene or restricted SVG". SEC-10 overturns the SVG option.
