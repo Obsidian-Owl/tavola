@@ -105,7 +105,7 @@ The [decision register](decision-register.md) and the [conflict log](conflict-lo
 | [PKG-21](decision-register.md#06-packaging-governance-and-implementation-pkg) | Release v1 after milestones M0 to M5 |
 | [ENG-20](decision-register.md#09-engineering-platform-eng) | One platform gate for each milestone |
 | [U3](decision-register.md#owner-decisions-u) | Native rendering unless a fault appears |
-| [U10](decision-register.md#owner-decisions-u) | GitHub addresses until the domain is set |
+| [U10](decision-register.md#owner-decisions-u) | GitHub addresses until the editor sets the domain |
 | [U11](decision-register.md#owner-decisions-u) | Policy design in v1, enforcement in v1.1 |
 | [C06](conflict-log.md) | Reference drawing engine versions; exact release pins |
 

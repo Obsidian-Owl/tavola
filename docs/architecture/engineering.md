@@ -266,7 +266,7 @@ The [decision register](decision-register.md) and the [conflict log](conflict-lo
 |---|---|
 | [ENG-01](decision-register.md#09-engineering-platform-eng) | Runtimes and their supported ranges |
 | [ENG-02](decision-register.md#09-engineering-platform-eng) | Core limited to micromark, in-house YAML, precompiled ajv |
-| [ENG-03](decision-register.md#09-engineering-platform-eng) | Small libraries; no native addon |
+| [ENG-03](decision-register.md#09-engineering-platform-eng) | Pinned Node libraries; no native addon |
 | [ENG-04](decision-register.md#09-engineering-platform-eng) | Single executable binary for six targets |
 | [ENG-05](decision-register.md#09-engineering-platform-eng) | Dependency checklist, exact pins, 7-day wait |
 | [ENG-06](decision-register.md#09-engineering-platform-eng) | pnpm, `tsc`, esbuild, oxlint and Biome |

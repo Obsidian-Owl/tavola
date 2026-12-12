@@ -80,7 +80,26 @@ export function render(
 | `printReady` | Loads every bundle chunk and draws every block. The promise resolves when the view is ready for print. |
 | `destroy` | Removes the view from the element. |
 
-## 5. Rules
+## 5. The element
+
+The `<tavola-view>` element wraps `render`. Its attributes map to the options of §3.
+
+```html
+<tavola-view src="reports/q4.tavola.md" view="doc"></tavola-view>
+```
+
+| Attribute | Values | Rule |
+|---|---|---|
+| `src` | A URL | The element fetches it once ([browser §4.2](../architecture/browser.md#42-embedded-mode)). |
+| `view` | `doc`, `deck` | Default `doc`. |
+| `slide` | A heading id | Deck view only. |
+| `theme` | A built-in or installed theme name | Never a URL. |
+| `isolation` | `frames`, `frame`, `origin` | Default `frames` ([browser §4.3](../architecture/browser.md#43-isolation-options)). |
+| `renderer-origin` | An HTTPS origin | Only with `isolation="origin"`. |
+
+The element dispatches four events: `tavola-ready`, `tavola-diagnostics`, `tavola-navigate` and `tavola-error`. A listener MAY cancel `tavola-navigate`.
+
+## 6. Rules
 
 | Rule | Detail |
 |---|---|
