@@ -6,7 +6,7 @@ A Tavola citation is a W3C Web Annotation `SpecificResource` with one extra memb
 
 ## Example
 
-This citation points to a sentence in the `revenue` section of [the example file](../architecture/examples/quarterly-review.tavola.md). That section gives two search chunks: lines 37 to 43, and the notes block after the chart. The quote is in the first one, so it is the target search chunk. Its index text is:
+This citation points to a sentence in the `revenue` section of [the example file](../architecture/examples/quarterly-review.tavola.md). That section gives two search chunks: lines 37 to 43, and the notes block after the chart. The quote is in the first one, so it is the target search chunk. Its index text follows the join rule of [search and citations §2.2](../architecture/search-and-citations.md#22-index-text), with no final LF:
 
 ```text
 Revenue grew 12% in Q4

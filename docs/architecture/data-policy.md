@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** how a file declares external data, when the renderer fetches it, how the reader gives consent, and how an organisation policy decides first.
 > - **Who:** renderer and host page developers, security teams, organisation admins and authors who use live data.
-> - **Decision:** a file only requests a declared data source and never grants itself access. Four policy layers decide. v1 ships the policy schema, the policy gate and the decision report. v1.1 adds enforcement.
+> - **Decision:** a file only requests a declared data source and never grants itself access. Four policy layers decide. v1 ships the policy schema, policy gate and decision report. v1.1 adds policy enforcement.
 
 **Status:** current. **Read next:** [security](security.md), [browser](browser.md), [policy schema](../spec/schemas/policy.schema.json), [decision register](decision-register.md).
 
@@ -14,9 +14,9 @@ The policy gate of the renderer decides each declared data source with the flow 
 ```mermaid
 flowchart TD
   accTitle: How the policy gate decides a declared data source
-  accDescr: Outside embedded mode the block shows static data. In embedded mode, locked admin rules, then reader choice, then organisation rules decide. Live data shows only after approval and every check.
+  accDescr: Outside embedded mode the block shows static data, and an image shows its image box. In embedded mode, locked admin rules, then reader choice, then organisation rules decide. Live data shows only after approval and every check.
   A["Block or image uses a declared data source"] --> M{"Embedded mode?"}
-  M -->|"no"| S["Static data and a note"]
+  M -->|"no"| S["Static data or image box (section 5)"]
   M -->|"yes"| Y1{"Locked admin rule matches?"}
   Y1 -->|"no"| Y2{"Reader choice for this data source?"}
   Y2 -->|"no"| Y3{"Organisation rule or default?"}
@@ -25,17 +25,17 @@ flowchart TD
   Y2 -->|"yes"| ACT
   Y3 -->|"yes"| ACT
   P --> ACT
-  ACT -->|"deny"| B["Static data and a 'Blocked' note"]
-  ACT -->|"prompt"| Q{"Reader approves on the block?"}
+  ACT -->|"deny"| B["Static data or image box, and a 'Blocked' note"]
+  ACT -->|"prompt"| Q{"Reader approves on the block or image?"}
   ACT -->|"allow"| F["Renderer fetches the exact URL"]
   Q -->|"no"| S
   Q -->|"yes"| F
   F --> V{"Response passes every check?"}
   V -->|"no"| S
-  V -->|"yes"| LIVE["Live data, labelled with network host and time"]
+  V -->|"yes"| LIVE["Live data and its note (section 5)"]
 ```
 
-The block always shows its static data first. Live data replaces it only after approval and after every check passes.
+The block always shows its static data first, and an image shows its image box (§3). Live data replaces them only after approval and after every check passes.
 
 ## 2. Who fetches
 
@@ -82,7 +82,7 @@ sources:
 - Each `blocks` entry MUST name a dataset, or a chart with inline `data.fields`, in the same file. The response MUST fit those fields.
 - A `source` key on a `dataset` is provenance text only. It never names a data source.
 - An image uses a data source when its destination equals the `url` of an `image` data source exactly.
-- A remote image never loads unless an `image` data source has its exact URL (C49). It shows as a box with its alt text and its network host.
+- A remote image never loads unless an `image` data source has its exact URL (C49). Until it loads, it shows its image box: a box with its alt text and its network host.
 - The validator reports a broken `blocks` entry with `ref.source-block-unknown` (error), and an undeclared remote image with `ref.remote-image-undeclared` (warning).
 - A data source URL that fails the network host check gives [`safety.source-host`](../spec/rules.md#safety-rules) (error). That rule is the one home of the check. The schema checks only the `https:` form.
 
@@ -116,7 +116,7 @@ If a check fails, the block keeps its static data and shows a note. The renderer
 
 ## 5. Consent
 
-The consent prompt appears on the block, never for the whole file. It shows these four facts:
+The consent prompt appears on the block, or on the image box of an image, never for the whole file. It shows these four facts:
 
 - the full URL, with its path and query, so the reader can see a per-reader token;
 - the network host;
@@ -136,12 +136,13 @@ The prompt does not show the signature state (C59).
 - A locked `prompt` rule offers no "remember" answer.
 - In embedded mode, consent controls accept only events with `isTrusted` true.
 
-| Outcome | What the block shows |
-|---|---|
-| A policy rule allows it with no prompt | Live data, with a note and the full URL |
-| A policy rule denies it | Static data and "Blocked by your organisation's policy" |
-| The reader denies or cancels it | Static data |
-| A check fails | Static data and a note that names the failed check |
+| Outcome | What a block shows | What an image shows |
+|---|---|---|
+| A policy rule or the reader allows it, and every check passes | Live data, with a note that gives the full URL and the time of the fetch | The image, with the same note |
+| A policy rule denies it | Static data and "Blocked by your organisation's policy" | Its image box and the same note |
+| The reader denies or cancels it | Static data | Its image box |
+| A check fails | Static data and a note that names the failed check | Its image box and the same note |
+| No fetch, outside embedded mode ([§2](#2-who-fetches)) | Static data, and the note of §2 for the public standalone viewer | Its image box, and the same note |
 
 ## 6. Organisation policy
 
@@ -170,7 +171,7 @@ Organisation policy is viewer configuration, never file content. A file cannot c
 | Entry | Rule |
 |---|---|
 | `match` | An exact `https://` network host with an optional path prefix. Never a wildcard. |
-| Choice between rules | The longest match wins. On a tie, `deny` beats `prompt`, and `prompt` beats `allow`. |
+| Choice between rules | Within one policy layer (§6.2), the longest match wins. On a tie, `deny` beats `prompt`, and `prompt` beats `allow`. |
 | `allow` | Fetch with no prompt. |
 | `deny` | Block with no prompt. |
 | `prompt` | Ask on the block each time. |
@@ -241,11 +242,11 @@ A rule decides only whether a module runs. It never changes what the module can 
 | One policy gate with the four fixed policy layers | Yes | Same |
 | Decision report and `onPolicyDecision` | Yes | Adds the `enforced` value |
 | A store of reader choices, keyed by rule | Yes | Same |
-| Locked rules that the viewer enforces | No | Yes |
+| Locked rules that a managed viewer build enforces | No | Yes |
 | Managed viewer build, with a build-time `connect-src` | No | Yes |
 | Policy conformance tests of the managed viewer build (EXP-21) | No | Yes |
 
-The v1 design makes enforcement possible. Enforcement adds only the managed viewer build, which holds the locked rules, and the `enforced` value.
+The v1 design makes policy enforcement possible. Policy enforcement adds only the managed viewer build, which holds the locked rules, and the `enforced` value.
 
 ## Decisions
 
@@ -267,7 +268,7 @@ The [decision register](decision-register.md) and the [conflict log](conflict-lo
 
 ## Why this design
 
-A fixed URL lets the author learn only the reader's IP address and the time. The author cannot add reader data to the request. Readers learn to ignore prompts that appear on every open. Thus a prompt appears on the block, after the static data, only when the reader asks for live data. Organisation rules remove prompts for approved data sources, and admin rules stop a reader who would approve a known tracker. The policy is outside the file, so a hostile file cannot grant itself access, and v1.1 adds enforcement with no format change.
+A fixed URL lets the author learn only the reader's IP address and the time. The author cannot add reader data to the request. Readers learn to ignore prompts that appear on every open. Thus a prompt appears on the block, after the static data, only when the reader asks for live data. Organisation rules remove prompts for approved data sources, and admin rules stop a reader who would approve a known tracker. The policy is outside the file, so a hostile file cannot grant itself access, and v1.1 adds policy enforcement with no format change.
 
 ## Read next
 

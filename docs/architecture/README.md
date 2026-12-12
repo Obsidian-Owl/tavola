@@ -7,13 +7,11 @@
 
 **Status:** current. **Read next:** [documentation index](../README.md#route-by-topic), [decision register](decision-register.md), [glossary](../glossary.md).
 
-This file, the topic files and `docs/spec/` are the design.
-
 ## 1. What Tavola is
 
-A Tavola v1 file is Markdown with the Tavola layer: front matter, heading ids, view markers and rich blocks, three of them built in. The browser is the primary display surface. The reader's browser receives the source file and renders it with the Tavola renderer. Nothing in the file can run. Third-party drawing engines run only in sandboxed frames. They return a scene, or a PNG for a diagram, never HTML or SVG that the page runs.
+A Tavola v1 file is Markdown with the Tavola layer: front matter, heading ids, view markers and rich blocks, three of them built in. The browser is the main place where a reader sees a file. The reader's browser receives the source file and renders it with the Tavola renderer. Nothing in the file can run. Third-party drawing engines run only in sandboxed frames. They return a scene, or a PNG for a diagram, never HTML or SVG that the page runs.
 
-One file gives a doc view, a deck view, a tagged PDF and a search index. One TypeScript core, `@tavola/core`, does all text work. Go and Python call it through one native binary. A conformance suite governs every implementation.
+One file gives a doc view, a deck view, a tagged PDF and a search index. One TypeScript core, `@tavola/core`, does all text work. Go and Python call it through one native binary. A conformance suite tests every implementation.
 
 The [requirements](../requirements.md) set the v1 scope:
 
@@ -35,8 +33,8 @@ The [decision register](decision-register.md) holds the full statement and statu
 | K4 | Ship three built-in blocks: `chart` (six types, locked Vega-Lite), `dataset` (typed CSV) and `mermaid` (a subset). | CMP-02, CMP-06, CMP-11 | [components](components.md#1-how-a-block-becomes-a-view) | Medium |
 | K5 | Give headings `<!-- id: x -->` ids, keep GitHub slugs as aliases, and cite with id, slug and a text directive quote. | SYN-06, AGT-10, AGT-11 | [format §7](format.md#7-ids), [search-and-citations §4](search-and-citations.md#4-citations) | Medium |
 | K6 | Start with YAML front matter. Require `tavola`, `title`, `description` and `date`. Mark the format version with the [version line](packaging.md#4-versions). | SYN-07, PKG-06 | [format](format.md#6-front-matter) | High |
-| K7 | Never output raw HTML. Map four inline tags. Handle each hidden carrier as the [hidden-content table](security.md#8-hidden-content-and-agent-input) shows: a marker, an isolate, or view source only. Invisible characters show only when the reader turns on "Show hidden content". The agent view labels each carrier that the table marks. | SYN-08, SEC-04, SEC-16 | [security](security.md#8-hidden-content-and-agent-input) | High |
-| K8 | Make slides from level 2 headings and notes from paragraphs. Mark exceptions with markers. Export only tagged PDF. | VIE-01 to VIE-04, VIE-15 | [views-and-deck §2](views-and-deck.md#2-slide-boundaries), [§3](views-and-deck.md#3-default-placement), [§4](views-and-deck.md#4-view-markers) | Medium |
+| K7 | Never output raw HTML. Map four inline tags. Handle each hidden carrier as the [hidden-content table](security.md#8-hidden-content-and-agent-input) shows: a marker, an isolate, or view source only. The five invisible characters show only when the reader turns on "Show hidden content". The agent view labels each carrier that the table marks. | SYN-08, SEC-04, SEC-16 | [security](security.md#8-hidden-content-and-agent-input) | High |
+| K8 | Make slides from slide-level headings (level 2 by default) and notes from paragraphs. Mark exceptions with markers. Export only tagged PDF. | VIE-01 to VIE-04, VIE-15 | [views-and-deck §2](views-and-deck.md#2-slide-boundaries), [§3](views-and-deck.md#3-default-placement), [§4](views-and-deck.md#4-view-markers) | Medium |
 | K9 | Style every page from one DTCG theme file. Allow no author CSS. | VIE-10, VIE-14 | [themes-and-pdf](themes-and-pdf.md#2-theme-file) | High |
 | K10 | Build the page with DOM calls only. Run each drawing engine in a sandboxed frame. Draw its output only from a checked scene, or a PNG for a diagram ([components §5](components.md#5-the-mermaid-block)). | SEC-03, BRW-02, SEC-12, SEC-13 | [browser](browser.md#3-rules-that-the-renderer-enforces) | Medium |
 | K11 | Fetch only a declared data source that the reader or the organisation approves. Ship lockable policy rules. Publish the safety claim. | SEC-07, SEC-08, SEC-19 | [data-policy](data-policy.md#6-organisation-policy), [security §2](security.md#2-the-safety-claim) | Medium |
@@ -82,11 +80,11 @@ flowchart LR
   SRC["Declared data source"] -.->|"only after approval"| R
 ```
 
-Only the renderer can reach a data source, and only after approval. The core, the pre-render, the indexer and the validator never fetch. The browser runs the renderer in one of three browser modes: embedded mode, standalone mode or pre-rendered mode. [Browser](browser.md) gives the policy of each browser mode.
+Only the renderer can reach a data source, and only after approval. The core, the pre-render, the indexer and the validator never fetch. The renderer runs in the reader's browser in embedded mode and standalone mode. In pre-rendered mode, it runs at build time and the page has no script. [Browser](browser.md) gives the policy of each browser mode.
 
 ### 4.2 Format layers
 
-Each format layer stays useful when the format layers above it are absent. [Packaging §1](packaging.md#1-file-layout) shows what each one looks like without a Tavola viewer, and the order of the file regions.
+Each format layer stays useful when the format layers with a higher number are absent. [Packaging §1](packaging.md#1-file-layout) shows what each one looks like without a Tavola viewer, and the order of the file regions.
 
 | Format layer | Bytes in the file |
 |---|---|

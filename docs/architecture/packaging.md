@@ -221,7 +221,7 @@ For extensions, 1.x adds OCI distribution, Sigstore signatures, SLSA provenance 
 |---|---|
 | Version line | `tavola: "1.0"`, quoted |
 | Pins | The full pin, with the hash |
-| Asset section | One empty line before it. Entries sorted by path, with one empty line between entries. |
+| Asset section | One empty line before it. Entries sorted by path, with one empty line between entries. The [grammar](../spec/assets-section.md#2-grammar) also accepts other counts of empty lines there (R-PKG-005). |
 | Asset lines | LF only, with no space, tab or CR at a line end. Base64 in lines of 64 characters. |
 | Unknown content | Keep it, in place |
 

@@ -15,7 +15,7 @@ A change passes three required checks and a merge queue. A protected tag then st
 flowchart LR
   accTitle: From pull request to release
   accDescr: A pull request runs the ci and security workflows. Three required checks gate the merge, ci-ok from ci.yml and the CodeQL and dependency-review jobs from security.yml. The merge queue then runs three browser engines. A protected tag starts the signed release.
-  PR["Pull request"] --> CI["ci.yml: lint, unit, build, conformance, browser, performance"]
+  PR["Pull request"] --> CI["ci.yml: lint, unit, build, conformance, browser, performance, mutation"]
   PR --> SEC["security.yml: CodeQL, dependency-review"]
   CI --> OK["ci-ok: aggregate check"]
   OK -->|"required check"| MQ["Merge queue: three browser engines"]
@@ -139,7 +139,7 @@ The [pins](pins.md#121-coverage-and-mutation-score) give the coverage and mutati
 
 ### 5.2 Fuzz targets
 
-Each night, some of the 12 fuzz targets run in rotation, in the private repository `Obsidian-Owl/tavola-fuzz`. [Pins §9](pins.md#9-time-budgets) gives the number of targets and the time of each run. A crash opens a private issue and a draft advisory. After the patch, the security lead adds the minimal input to `conformance/cases/`.
+Each night, the 12 fuzz targets take turns to run in the private repository `Obsidian-Owl/tavola-fuzz`. [Pins §9](pins.md#9-time-budgets) gives the number of targets in each night and the time of each run. A crash opens a private issue and a draft advisory. After the patch, the security lead adds the minimal input to `conformance/cases/`.
 
 | # | Target | Oracle |
 |---|---|---|
@@ -158,7 +158,7 @@ Each night, some of the 12 fuzz targets run in rotation, in the private reposito
 
 ## 6. Pull request gates
 
-A ruleset requires three checks: `ci-ok`, the CodeQL jobs and `dependency-review` ([C45](conflict-log.md)). `ci-ok` fails if any job that it needs fails or stops. The [pins](pins.md#8-bundle-chunk-budgets) give the size budgets, and [pins §9](pins.md#9-time-budgets) the speed budgets.
+A ruleset requires three checks: `ci-ok`, the CodeQL jobs and `dependency-review` ([C45](conflict-log.md)). `ci-ok` fails if any job that it needs fails or stops. It does not need the `mutation` job. The [pins](pins.md#8-bundle-chunk-budgets) give the size budgets, and [pins §9](pins.md#9-time-budgets) the speed budgets.
 
 | Gate | Tool | Threshold | Blocks the merge |
 |---|---|---|---|
@@ -170,6 +170,7 @@ A ruleset requires three checks: `ci-ok`, the CodeQL jobs and `dependency-review
 | Accessibility | axe-core on each viewer case | Zero serious or critical issues | Yes |
 | Size | esbuild metafile | Each bundle chunk within its budget | Yes |
 | Speed | A/B test against the merge base on one runner | Within the speed regression budget | Yes |
+| Mutation | Stryker on the changed core files | Within its [time budget](pins.md#9-time-budgets); reports the [mutation score](pins.md#121-coverage-and-mutation-score) | No; it reports |
 | Changeset | Changesets check | A changeset file, or the label `no-changeset` | Yes |
 | Code scan | CodeQL with `security-extended`; dependency review | The required jobs pass | Yes |
 | Full browser matrix | Playwright in Firefox and WebKit; visual baselines | Pass; pixel difference under the [limit in pins](pins.md#121-coverage-and-mutation-score) | Yes, in the merge queue |
@@ -181,7 +182,7 @@ The label `full-matrix` runs the Firefox and WebKit jobs in the pull request. Th
 
 | Workflow | Triggers | Jobs |
 |---|---|---|
-| `ci.yml` | `pull_request`, `merge_group`, `push` to `main` | `lint`, `unit` (six matrix jobs), `build`, then `conformance`, `browser`, `perf`, then `ci-ok` |
+| `ci.yml` | `pull_request`, `merge_group`, `push` to `main` | `lint`, `unit` (six matrix jobs), `build`, then `conformance`, `browser`, `perf`, `mutation`, then `ci-ok` |
 | `security.yml` | `pull_request`, `push` to `main`, weekly | CodeQL for JavaScript and TypeScript, Go, Python and Actions; `dependency-review` on pull requests |
 | `nightly.yml` | Schedule | Six binaries; wrappers on each OS; corpus; full mutation run (Sunday); Safari; rebuild check; OSV-Scanner; absolute budgets |
 | `scorecard.yml` | `push` to `main`, weekly, `branch_protection_rule` | OpenSSF Scorecard, with results to code scan alerts |
@@ -198,7 +199,7 @@ The label `full-matrix` runs the Firefox and WebKit jobs in the pull request. Th
 | Tags `v*` and `go/v*` | Only the team of release managers creates them. No update, no deletion. |
 | Repository | The repository turns on immutable releases, secret scans with push protection, and private vulnerability reports. |
 
-| Workflow control | Control that enforces it |
+| Workflow control | Control that applies it |
 |---|---|
 | Each `uses:` has a full commit SHA; only GitHub-owned actions and a named list | Organisation actions policy; zizmor |
 | `permissions: {}` at the top; `persist-credentials: false`; no `${{ }}` inside `run:`; no `pull_request_target` or fork `workflow_run`; no cache in `release.yml` and `nightly.yml` | zizmor |

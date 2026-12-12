@@ -71,7 +71,7 @@ The chart compiler in the renderer writes a Vega-Lite spec that uses only these 
 | Channel `scale` | `type` (`linear`, `utc`, `band` or `point`), `zero`, a literal `domain` |
 | Channel `axis` | `title`, `format`, `labelAngle`, `grid`, `tickCount`, `labelOverlap` |
 | Channel `legend` | `title`, `orient`, `direction`, or `null` |
-| `config` | The renderer alone writes these keys. `background`, `font`, `title`, `view`, `axis`, `axisX`, `axisY`, `legend`, `range.category`, `range.ramp`, `range.heatmap`, `range.diverging`, `mark`, `bar`, `line`, `area`, `point`, `arc`, `text`, `locale`, `aria: true`. [Themes and PDF](../architecture/themes-and-pdf.md#4-theme-compiler) gives the keys that the theme compiler writes. |
+| `config` | The renderer alone writes these keys. `background`, `font`, `title`, `view`, `axis`, `axisX`, `axisY`, `legend`, `range.category`, `range.ramp`, `range.heatmap`, `range.diverging`, `mark`, `bar`, `line`, `area`, `point`, `arc`, `text`, `locale`, `aria: false` (C65). [Themes and PDF](../architecture/themes-and-pdf.md#4-theme-compiler) gives the keys that the theme compiler writes. |
 
 The locked Vega-Lite profile forbids these keys and marks in every position:
 
@@ -82,16 +82,17 @@ The locked Vega-Lite profile forbids these keys and marks in every position:
 | Derived data | `bin`, `aggregate`, `timeUnit`, `impute` |
 | Views and marks | `projection`, `repeat`, `facet`, `concat`, and the `image` and `geoshape` marks |
 
-A conformance test checks that no string from the file appears in a `signal` or `expr` property of a compiled Vega spec.
+A conformance test checks that no string from the file appears in a `signal` or `expr` property of a compiled Vega spec. With `aria: true`, Vega-Lite would copy each channel title into the ARIA `description` signal of a mark. Thus the profile sets `aria: false` (C65).
 
 ### 2.2 Compiler rules
 
-1. Rename each column to `f0`, `f1` and so on. Add `_row`, the index of the resolved row.
+1. Rename each column to `f0`, `f1` and so on. Add `_row`, the 0-based index of the resolved row.
 2. Set a literal `title` on each channel, so that no axis shows `f0`.
 3. Do the filter, the fold of a `y` list, the aggregate, the sort and the pie shares in renderer code. Use `sort: null`, so that Vega-Lite never writes a sort array into an expression.
 4. Send dates as epoch milliseconds, with `scale.type: utc`.
 5. Take `config.range.category` from `chart.category-1` to `chart.category-8`, and set `config.mark.color` to `chart.category-1`.
 6. Do not use vega-embed or a tooltip handler.
+7. Set `config.aria: false`. `toScene` writes a `details` entry for each data mark, and the renderer writes the `role` and `aria-label` of the mark from it ([scene format §2](scene-format.md#2-scene-types)).
 
 ### 2.3 Vega run in the Worker
 

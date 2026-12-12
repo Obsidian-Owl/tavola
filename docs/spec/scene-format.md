@@ -30,7 +30,7 @@ interface SceneNode {
   translate?: Point;      // group nodes only
   clip?: Rect;            // group nodes only
   role: "none" | "object" | "symbol";
-  key?: string;           // data key of a mark: "r", then the row index, such as "r12"
+  key?: string;           // data key of a mark: "r", then the 0-based row index, such as "r12"
   detail?: number;        // index into Scene.details
   focusOrder?: number;
 }
@@ -87,7 +87,7 @@ interface Detail { title: string; lines: { label: string; value: string }[] }
 | Text | `content` has 500 characters or fewer. `size` is 6–96 px. `angle` is −90° to 90°. The renderer clips text at `maxWidth`. |
 | Counts | [Pins](../architecture/pins.md#10-resource-limits) gives the limits on nodes, path commands, text characters, bytes and depth. |
 | Interaction | `key` names the data row of a mark. `detail` points to the hover text. `focusOrder` sets the keyboard order. |
-| Accessibility | `object` marks a group, and `symbol` marks a data mark. The root is a `graphics-document`. |
+| Accessibility | `object` marks a group, and `symbol` marks a data mark. The root is a `graphics-document`. The renderer writes the ARIA `role` from `role`. It writes the `aria-label` of a mark from its `detail` entry: the title, then each label and value (C65). |
 | Not in a scene | Gradients, patterns, images, fonts, filters, CSS, URLs, links and scripts |
 
 A minimal scene with one keyed bar:

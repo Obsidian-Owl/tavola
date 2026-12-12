@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** the three built-in rich blocks and the contract for extension blocks. This file also gives the fallback, accessibility and index text rules.
 > - **Who:** authors and agents who write blocks. People who build the renderer, the validator or an extension.
-> - **Decision:** v1 has three typed built-in blocks: `dataset`, `chart` and `mermaid`. Each drawing engine and extension returns an inert scene, which the renderer checks and draws.
+> - **Decision:** v1 has three typed built-in blocks: `dataset`, `chart` and `mermaid`. Each drawing engine and extension returns an inert scene, or diagram PNG bytes (§5), which the renderer checks and draws.
 
 **Status:** current. **Read next:** [format](format.md) for the fence and the YAML rules, [browser](browser.md) for the frames, [spec](../spec/README.md) for the schemas and grammars.
 
@@ -58,7 +58,7 @@ A `dataset` block holds typed data. The renderer shows it as a sortable table. S
 | `display` | `table` (default) or `none`. With `none`, at least one chart MUST use the dataset, and the charts together MUST use each column (`ref.dataset-unused`). |
 | `fields` | Required map. Each key equals a CSV header name. Each value is a type name, or a mapping with `type`, `title`, `description`, `numberFormat` and `categories`. |
 | `csv` | Required YAML literal block |
-| `hints` | Holds presentation hints. Version 1.0 defines none. |
+| `hints` | Optional. Version 1.0 defines no hint keys. A viewer ignores unknown keys, and the validator gives the note `safety.hints` ([packaging §5](packaging.md#5-unknown-content-and-fallback)). |
 
 ````markdown
 ```dataset
@@ -93,7 +93,7 @@ csv: |
 - `number` and `integer` columns align right, with tabular figures. `numberFormat` adds group separators in the document language, and `percent` multiplies by 100. Other values show as written.
 - Hover or focus on a table cell shows the first value of its row, the column title and the cell value. An example is "Q1 — Revenue (AUD m): 402.5". A column header shows its title, type and description.
 - The doc view shows the first rows, up to the doc view limit in [pins](pins.md#10-resource-limits), then "Show all 1,234 rows". "Copy as CSV" copies the rows as CSV text.
-- "Copy as CSV" and CSV downloads put `'` before a table cell that starts with `=`, `+`, `-`, `@`, a tab or a carriage return. A spreadsheet then reads the cell as text, not as a formula.
+- "Copy as CSV" puts `'` before a table cell that starts with `=`, `+`, `-`, `@`, a tab or a carriage return. A spreadsheet then reads the cell as text, not as a formula.
 
 **Pipe tables and shared data.** A GFM pipe table is for display only, and a chart cannot use it as data. The note `content.pipe-table` offers a fix that converts it to a `dataset` block, with types that a person or agent confirms. Two or more charts MAY name one dataset in the same file by id. v1 has no references across files.
 
@@ -119,7 +119,7 @@ A `chart` block draws one chart from typed data. Schema: [chart.schema.json](../
 | `numberFormat` | Optional: as in [dataset CSV](../spec/dataset-csv.md#3-field-options) |
 | `labels` | Optional value labels. `bar`, `line`, `pie` and `donut` only. Default `true` for `pie` and `donut`, else `false` |
 | `zero` | Optional, default `true`. Only `line` and `scatter` can set `false`. |
-| `hints` | Holds presentation hints |
+| `hints` | Optional. Version 1.0 defines no hint keys. A viewer ignores unknown keys, and the validator gives the note `safety.hints` ([packaging §5](packaging.md#5-unknown-content-and-fallback)). |
 
 `x` always names the domain column, and `y` always names the values, in all six types. A key that names no column of the dataset gives `ref.column-unknown`. When the validator finds swapped fields, it reports `content.axis-swap` and proposes the fix: swap `x` and `y`, and set `horizontal: true`.
 
@@ -139,7 +139,7 @@ Rules for all types:
 - Without `aggregate`, two rows with the same `x` and `series` are an error for `bar`, `line`, `area`, `pie` and `donut` (`content.duplicate-point`).
 - The validator warns when a pie or donut slice is below the small-slice share (`content.pie-small-slice`). It also warns when a `percent` column holds a value above the percent-scale threshold (`content.percent-scale`). [Pins](pins.md#10-resource-limits) gives both values.
 
-**Compile.** The renderer does all data work, then compiles the block to the locked Vega-Lite profile ([locked configuration](../spec/engine-config.md#21-the-locked-vega-lite-profile)). The spec holds data only as `values`, with columns renamed `f0`, `f1` and so on. It has no expressions, parameters, transforms or URLs. A conformance test checks that no string from the file reaches a `signal` or `expr` property.
+**Compile.** The renderer does all data work, then compiles the block to the locked Vega-Lite profile ([locked configuration](../spec/engine-config.md#21-the-locked-vega-lite-profile)). The spec holds data only as `values`, with columns renamed `f0`, `f1` and so on. It has no expressions, parameters, transforms or URLs. The profile sets `aria: false`, so Vega writes no ARIA text (C65). A conformance test checks that no string from the file reaches a `signal` or `expr` property.
 
 **Interactions.** The renderer draws all chart interaction from the row key on each mark. A file cannot add behaviour.
 
@@ -214,7 +214,7 @@ The validator reports an error for each block that would show a placeholder, exc
 | Boundaries | A 1 px stroke in the background colour between stack segments and between slices |
 | Not colour alone | A text legend for 2 or more groups; end labels on line series; direct labels on pie and donut slices; legend order equals stack order |
 | Scatter shapes | One shape for each group: circle, square, triangle, diamond, cross and triangle-down. Open item O1 adds shapes for groups 7 and 8. |
-| Structure | ARIA graphics roles; an `aria-roledescription` such as "bar chart"; each mark labelled with its detail text |
+| Structure | ARIA graphics roles and an `aria-roledescription` such as "bar chart". The renderer writes the `role` and `aria-label` of each mark from its scene `detail` (C65). |
 | Motion | No animation in v1 |
 | Description quality | A description with fewer words than the description minimum in [pins](pins.md#10-resource-limits), or equal to the title, gives `a11y.description-weak`. |
 

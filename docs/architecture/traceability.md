@@ -2,7 +2,7 @@
 
 **Status:** current. **Purpose:** each requirement (16 features, 6 users, 5 principles, the v1 scope and the open questions) mapped to its design and proof. **Owner:** specification editor.
 
-This file maps each item in the [requirements](../requirements.md) to the topic file that holds the design, the decisions that meet it and the proof. The [decision-register](decision-register.md) defines each decision id, and its U table says where each owner decision applies. The [experiments](experiments.md) file defines each experiment. "Designed (EXP-nn)" means that the design covers the item and that the named proof has not run yet. "Met" means that the proof has passed. The Group and Feature names quote the requirements.
+This file maps each item in the [requirements](../requirements.md) to the topic file that holds the design, the decisions that meet it and the proof. The [decision-register](decision-register.md) defines each decision id, and its U table says where each owner decision applies. The [experiments](experiments.md) file defines each experiment. "Designed (EXP-nn)" means that the design covers the item and that the named proof has not run yet. "Met" means that the proof has passed. The Feature and User names quote the requirements. The Group names quote the requirement headings, without the users in brackets.
 
 ## 1. Features
 
@@ -14,13 +14,13 @@ The requirements list 16 features in five groups.
 | "Writing" | "Rich blocks by name" | [format](format.md), [components](components.md) | SYN-02, SYN-04, CMP-02, CMP-06, CMP-11 | EXP-01 | Designed (EXP-01) |
 | "Writing" | "Check before sharing" | [validator](validator.md) | AGT-01 to AGT-07, SEC-16, SEC-17 | EXP-01 | Designed (EXP-01) |
 | "Writing" | "Predictable for agents" | [validator](validator.md), [format](format.md) | SYN-11, AGT-06, AGT-08, CMP-01 | EXP-01 | Designed (EXP-01) |
-| "Visuals" | "Charts and data tables, with sorting and hover detail" | [components](components.md) | CMP-02 to CMP-10, BRW-05 | EXP-07, EXP-11 | Designed (EXP-07, EXP-11) |
+| "Visuals" | "Charts and data tables" | [components](components.md) | CMP-02 to CMP-10, BRW-05 | EXP-07, EXP-11 | Designed (EXP-07, EXP-11) |
 | "Visuals" | "Diagrams" | [components](components.md), [browser](browser.md) | CMP-11 to CMP-13, CMP-19, SEC-12, BRW-04 | EXP-08 | Designed (EXP-08) |
 | "Visuals" | "Doc and deck from one file" | [views-and-deck](views-and-deck.md) | VIE-01 to VIE-09, BRW-06 | EXP-09 | Designed (EXP-09) |
 | "Visuals" | "Consistent look" | [themes-and-pdf](themes-and-pdf.md) | VIE-10 to VIE-14 | EXP-20 | Designed (EXP-20) |
-| "Knowledge" | "Searchable by meaning" | [search-and-citations](search-and-citations.md) | AGT-09, AGT-13, CMP-18 | EXP-05 | Partly designed (EXP-05). The default embedding model waits for O7. |
-| "Knowledge" | "Precise citations" | [search-and-citations](search-and-citations.md) | SYN-06, AGT-10 to AGT-12 | EXP-15, EXP-17 | Designed (EXP-15, EXP-17) |
-| "Knowledge" | "Self-describing" | [format](format.md), [search-and-citations](search-and-citations.md) | SYN-07, AGT-09 | EXP-05 | Partly designed (EXP-05). Of the three fields that the requirement names (topic, audience and date), Tavola mode requires only `date`. An absent `topics` or `audience` gives a warning (O18). |
+| "Finding and reusing knowledge" | "Searchable by meaning" | [search-and-citations](search-and-citations.md) | AGT-09, AGT-13, CMP-18 | EXP-05 | Partly designed (EXP-05). The default embedding model waits for O7. |
+| "Finding and reusing knowledge" | "Precise citations" | [search-and-citations](search-and-citations.md) | SYN-06, AGT-10 to AGT-12 | EXP-15, EXP-17 | Designed (EXP-15, EXP-17) |
+| "Finding and reusing knowledge" | "Self-describing" | [format](format.md), [search-and-citations](search-and-citations.md) | SYN-07, AGT-09 | EXP-05 | Partly designed (EXP-05). Of the three fields that the requirement names (topic, audience and date), Tavola mode requires only `date`. An absent `topics` or `audience` gives a warning (O18). |
 | "Safety" | "Safe to open from anyone" | [security](security.md), [browser](browser.md) | SEC-01 to SEC-06, SEC-16, SEC-19, BRW-02 | EXP-03 (18 channels) | Designed (EXP-03) |
 | "Safety" | "Self-contained by default" | [security](security.md), [data-policy](data-policy.md), [packaging](packaging.md) | SEC-07, SEC-08, PKG-01, PKG-03, BRW-04; C39, C49, U13 | EXP-03, EXP-04 | Designed (EXP-03, EXP-04). A remote image also needs a `sources` entry (C49). In v1, only embedded mode fetches an approved data source. The public standalone viewer never fetches (C39, U13). |
 | "Safety" | "Organisation control" | [data-policy](data-policy.md) | SEC-08, U11, U13 | v1: the M2 test of the decision report. v1.1: EXP-21. | Designed (EXP-21). v1 ships decision reports, and v1.1 ships enforcement. |
@@ -32,10 +32,10 @@ The requirements list 16 features in five groups.
 | User | Topic files | Decisions | Proof |
 |---|---|---|---|
 | Authors | [format](format.md), [views-and-deck](views-and-deck.md), [validator](validator.md) | SYN-11, VIE-01 to VIE-05, AGT-01, BRW-07 | EXP-09 |
-| Agent authors | [validator](validator.md), [components](components.md) | SYN-02, AGT-02, AGT-05, AGT-06, AGT-08, CMP-02 | EXP-01 |
+| Writing agents | [validator](validator.md), [components](components.md) | SYN-02, AGT-02, AGT-05, AGT-06, AGT-08, CMP-02 | EXP-01 |
 | Retrieval agents | [search-and-citations](search-and-citations.md) | AGT-09 to AGT-13, SEC-16, BRW-01 | EXP-05, EXP-17 |
 | Readers | [browser](browser.md), [views-and-deck](views-and-deck.md) | VIE-08, VIE-09, BRW-05 to BRW-07, CMP-16, CMP-17, SEC-15 | EXP-11, EXP-16 |
-| Security and platform teams | [security](security.md), [data-policy](data-policy.md), [engineering](engineering.md) | SEC-01 to SEC-19, BRW-02, BRW-08, PKG-13, ENG-05, ENG-15, ENG-17, ENG-18 | EXP-03, EXP-04, EXP-14 |
+| Security and platform owners | [security](security.md), [data-policy](data-policy.md), [engineering](engineering.md) | SEC-01 to SEC-19, BRW-02, BRW-08, PKG-13, ENG-05, ENG-15, ENG-17, ENG-18 | EXP-03, EXP-04, EXP-14 |
 | Extension builders | [components](components.md), [packaging](packaging.md) | CMP-14 to CMP-16, SEC-09 to SEC-11, PKG-10 to PKG-13, ENG-13, ENG-19 | EXP-12 |
 
 ## 3. Principles, scope and open questions

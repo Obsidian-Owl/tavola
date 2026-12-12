@@ -36,7 +36,7 @@ All text semantics live once, in `@tavola/core`. Two parsers can read one file i
 | Rule | Detail |
 |---|---|
 | Scope | The core is `@tavola/core` only. It splits and parses the file, builds the Tavola tree, validates, fixes, makes the agent view and writes canonical output. |
-| No I/O | The core is pure [ECMAScript](pins.md#3-standards). It MUST NOT do I/O or generate code at run time. A lint rule enforces this ([engineering §3](engineering.md#3-languages-and-tools)). |
+| No I/O | The core is pure [ECMAScript](pins.md#3-standards). It MUST NOT do I/O or generate code at run time. A lint rule checks this ([engineering §3](engineering.md#3-languages-and-tools)). |
 | Fetches | The renderer fetches declared data, never the core ([data policy §2](data-policy.md#2-who-fetches)). |
 | Trust | The core belongs to trusted viewer code. [Security](security.md) gives the trust zones. |
 | Parser interface | Code calls the parser through `parse(bytes): Tree`. A faster parser MAY replace micromark if it passes 100% of the Parser cases. |

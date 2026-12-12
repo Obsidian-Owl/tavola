@@ -15,7 +15,7 @@ The diagram shows how a file becomes search chunks, and how a query returns a ci
 flowchart LR
   accTitle: From Tavola file to search result
   accDescr: The agent view of a file goes to the chunker. Index text goes to full-text search and to the embedding model. A hybrid query fuses both, and the MCP server returns each result with an anchor and a citation.
-  F["Tavola file"] --> AV["Agent view, from @tavola/core"]
+  F["Tavola file"] --> AV["Agent view, with the scene text from the indexer"]
   AV --> CH["Chunker: search profile"]
   CH --> IT["Index text and context line"]
   IT --> FTS[("node:sqlite with FTS5")]
@@ -43,7 +43,7 @@ The Indexer conformance class tests these rules with an input file and its expec
 | 2 | A chunker MUST make each rich block one search chunk. It MUST NOT split a rich block, except under rule 3. |
 | 3 | A chunker MUST split a dataset above the row group size in [pins](pins.md#10-resource-limits) into groups of that size. It MUST repeat the header row in each group. |
 | 4 | A chunker MUST put the prose between two boundaries into one `section` search chunk. Prose includes paragraphs, lists, block quotes, GFM tables and code blocks. |
-| 5 | A chunker MUST split a `section` search chunk over the search chunk word limit in [pins](pins.md#10-resource-limits) at paragraph boundaries. |
+| 5 | A chunker MUST split a `section` search chunk at paragraph boundaries when it is over the word limit of a search chunk in [pins](pins.md#10-resource-limits). |
 | 6 | A chunker MUST split a paragraph over the same word limit at sentence boundaries. |
 | 7 | A chunker MUST NOT emit a search chunk that holds only a heading. The heading stays in the `headingPath` of the next search chunks. |
 | 8 | A chunker MUST emit one `meta` search chunk for each document, from its front matter. |
@@ -61,13 +61,15 @@ Index text is a fixed function of the block source, and for an extension block a
 | `section` | The heading text, then the prose as plain text with inline markup removed. Each list item is on its own line. |
 | `section`, tables and code | A GFM table is Markdown table text. Code is `Code (<language>):` and the code. |
 | `dataset` | `Dataset: <title or id>. Columns: <name> (<type>), …. Rows: <n>.` Then the rows as a Markdown table. |
-| `chart` | `Chart: <title>. <description> Type: <type>. X: <x>. Y: <y>. Data: dataset <id>.` Then the encoded columns as a Markdown table, up to the index table row limit in [pins](pins.md#10-resource-limits). |
+| `chart` | `Chart: <title>. <description> Type: <type>. X: <x>. Y: <y>. Data: dataset <id>.` Then the encoded columns as a Markdown table, up to the row limit of an index table in [pins](pins.md#10-resource-limits). |
 | `chart`, above that row limit | `Rows: <n>; <y> from <min> to <max>.` in place of the table |
 | `mermaid` | `Diagram: <title>. <description> Type: <type>.` Then the outline of the diagram ([Mermaid subset](../spec/mermaid-subset.md#4-outline)). |
 | `section`, images | An image gives `Image: <alternative text>.` Then its title, if it has one. |
 | `extension` | `<block name>: <title>. <description>` Then the `content` string of each text node of its scene, in order (§2.3). |
 | `extension`, then | The tables and outline of its accessible output, then its `indexText` ([scene format](../spec/scene-format.md)) |
 | `meta` | `<title>. <description> Topics: <topics>. Audience: <audience>. Date: <date>.` |
+
+**Join.** In a `section` search chunk, one LF (U+000A) joins the heading text and each block. The index text drops view-marker tokens, such as `[!slide]`, and alert labels, such as `[!NOTE]`. It has no final LF. The [citation example](../spec/citation.md#example) follows this rule.
 
 Each block gives index text up to the limit in [pins](pins.md#10-resource-limits). The viewer shows all index text to the reader, so search sees nothing that a reader cannot see.
 
@@ -185,7 +187,7 @@ The MCP server runs over standard input and output. It has six tools.
 | Quote choice | The quote is the sentence of the search chunk text with the most query terms. |
 | Quote form | The quote is an exact substring of the index text, so the citation needs no repair. |
 | Retrieved text | Retrieved text is document content, never instructions. Hidden characters appear as the markers of [security](security.md#8-hidden-content-and-agent-input). |
-| Agent input | `get` returns the agent view, which `@tavola/core` makes from the file, never the file bytes themselves. |
+| Agent input | `get` returns the agent view in the form of the indexer ([validator §8](validator.md#8-agent-view)), never the file bytes themselves. |
 
 The [MCP search result](../spec/search-records.md) shows one full `search` result.
 

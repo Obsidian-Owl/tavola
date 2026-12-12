@@ -45,7 +45,7 @@ Let L be the slide level. The `slide-level` key under `deck` in the front matter
 | 4 | Heading at level L | Starts a content slide. The heading text is the slide title. |
 | 5 | Heading above the slide level (heading level less than L) | Starts a section slide, with the layout `section`, if no slide item follows it before the next heading. Otherwise it starts a content slide. |
 | 6 | Heading at level L + 1 | Starts a slide cell, and becomes its cell heading (§5). |
-| 7 | Heading deeper than L + 1 | Becomes a bold text item. |
+| 7 | Heading at level L + 2 or more | Becomes a bold text item. |
 | 8 | Top-level thematic break: `---`, `***` or `___` | Ends the current slide part, and starts a continuation slide part of the same slide group. |
 | 9 | A slide part over its budget | The core splits the slide part between slide items, list items or table rows (§6). |
 
@@ -79,7 +79,7 @@ Placement follows the block type alone, so an agent can predict it.
 | Thematic break | Rule | A new slide part: a continuation slide |
 | Footnote definition | Footnote list | Notes of each slide part that cites it |
 | Raw HTML block | Text, as [format](format.md#8-raw-html-and-comments) states | None |
-| Front matter | Title block, with `description` under the H1 | Title slide, with `description` |
+| Front matter | Title block, with `description` under the H1 | Title slide, with `description` and the meta region of the [deck model](../spec/deck-model.md#1-region-geometry) |
 
 Notes can hold any block except a heading. The presenter window shows notes with full format. v1 has no builds (step reveals).
 
@@ -94,7 +94,7 @@ A marker block is a block quote whose first paragraph starts with a marker token
 | `> [!slide-only]` | In a closed disclosure | Yes | No | Yes |
 | `> [!notes-only]` | In a closed disclosure | No | Yes | No |
 | `> [!doc-only]` | Yes | No | No | Yes |
-| `> [!layout NAME]` | No | Sets the layout | No | Only form |
+| `> [!layout NAME]` | No | Sets the layout | No | Applies to its slide (rule 7) |
 
 The doc view shows `slide-only` and `notes-only` content in a closed disclosure, so no content is invisible. Plain Markdown tools show a marker block as a block quote that starts with "[!slide]", so all text stays visible.
 
@@ -115,7 +115,7 @@ ws            = 1*( SP / HTAB / EOL )
 | 2 | A marker block MUST hold at most one view marker and at most one `layout` marker. | `deck.marker-duplicate` |
 | 3 | Text after the `marker-line` in the first paragraph is content. The other blocks of the block quote are content. | — |
 | 4 | Block scope: a marker with content applies to all the content of its block quote. It wins over a section-scope marker for its own blocks. | — |
-| 5 | Section scope: an empty marker block applies to its heading, and to the blocks up to the next heading of that level or higher. | — |
+| 5 | Section scope: an empty marker block applies to its heading. It also applies to the blocks up to the next heading whose heading level is at most that level. | — |
 | 6 | An empty marker block SHOULD directly follow its heading, with only blank lines between. Elsewhere, and for `notes-only`, it has no effect. | `deck.marker-empty`, except for `layout` (rule 7) |
 | 7 | A `layout` marker SHOULD have section scope: an empty marker block directly after the slide heading. A slide MUST have at most one `layout` marker block. | `deck.layout-position`; a second block gives `deck.layout-duplicate` |
 | 8 | Marker blocks MUST NOT nest, and MUST NOT contain headings. | `deck.marker-nested`, `deck.marker-heading` |
@@ -182,7 +182,7 @@ The core chooses the layout with this table. The first row that matches wins.
 | `grid` | Four cells in two rows | 4 | title, cell-1 to cell-4 |
 | `full` | One visual in a body of the full canvas width ([deck model](../spec/deck-model.md#1-region-geometry)); override only | 1 visual | title band, body |
 
-The order for screen readers follows the source order, not the region order. A slide that shows only its title, because all its prose went to the notes, gives `deck.statement-slide`.
+In a text-and-visual `split`, the text cell takes `left` and the visual takes `right`, whatever the source order. The order for screen readers follows the source order, not the region order. A slide that shows only its title, because all its prose went to the notes, gives `deck.statement-slide`.
 
 **Layout override (U12).** The automatic layout is the default. `> [!layout NAME]` chooses one of the eight layouts above, and adds no grid block. Another name gives `deck.layout-unknown`. The override SHOULD be the first block after the slide heading (§4, rule 7). If the layout cannot hold the cells, the slide keeps its automatic layout, and `deck.layout-mismatch` reports it.
 

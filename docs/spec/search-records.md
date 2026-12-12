@@ -2,7 +2,7 @@
 
 **Status:** current. **Purpose:** the search chunk record and the result type of the MCP `search` tool. **Owner:** [search and citations](../architecture/search-and-citations.md).
 
-These types are the output of the search profile and of the MCP `search` tool. The Indexer conformance class tests the search chunk records ([implementation](../architecture/implementation.md#41-classes)).
+These types are the output of the search profile and of the MCP `search` tool. [Search and citations §2.2](../architecture/search-and-citations.md#22-index-text) gives the index text and its join rule. The Indexer conformance class tests the search chunk records ([implementation](../architecture/implementation.md#41-classes)).
 
 ## Search chunk record
 
@@ -22,7 +22,7 @@ interface SearchChunk {
   lineStart: number;      // from 1
   lineEnd: number;
   context: string;        // the context line
-  text: string;           // the index text; every quote is a substring of it
+  text: string;           // the index text (join rule: search and citations §2.2); every quote is a substring of it
   hash: string;           // "sha256:" + the first 16 hex digits of SHA-256(context + "\n" + text)
 }
 ```

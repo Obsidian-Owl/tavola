@@ -15,11 +15,11 @@ The validator is in `@tavola/core`. It runs the eight stages in order. Each rule
 |---|---|---|---|---|---|
 | 1 | Parse | Bytes | UTF-8, size limits, CommonMark and GFM tree with byte positions, front matter, fences, asset section | None | Yes, for fallback |
 | 2 | Structure | Tree | Front matter fields, block names, id syntax and uniqueness, raw HTML, deck marker and layout syntax | A block with an unknown or undeclared name skips stages 3 to 5 | Yes, for fallback |
-| 3 | Schema | Block bodies, front matter, theme files | Tavola YAML, the JSON Schema of the block type or the theme, the Mermaid subset | A body that does not parse skips stages 4 and 5. So does a body that fails its schema, except where the [one-id table](../spec/rules.md#rule-ids) gives the failure to a `content` rule. | Yes, for fallback |
+| 3 | Schema | Block bodies, front matter, theme files | Tavola YAML, the JSON Schema of the block type or the theme, theme contrast, the Mermaid subset | A body that does not parse skips stages 4 and 5. So does a body that fails its schema, except where the [one-id table](../spec/rules.md#rule-ids) gives the failure to a `content` rule. | Yes, for fallback |
 | 4 | References | Typed blocks | Datasets, columns, anchors, assets, declared data sources, extension pins | A broken reference skips stage 5 for that block | Yes, for fallback |
 | 5 | Content | Typed data | CSV shape, table cell types, chart sense, fill markers | None | Yes, for fallback |
 | 6 | Safety | Raw text and tree | Unicode controls, link schemes, deceptive links, hidden content, limits | None. The validator always runs this stage. | Yes, for fallback |
-| 7 | Accessibility | Tree and theme | Descriptions, alternative text and theme contrast | None | Yes, in the problem panel |
+| 7 | Accessibility | Tree | Descriptions and alternative text | None | Yes, in the problem panel |
 | 8 | Deck fit | Tree and layout table | Count budgets, layout fit, slide titles, notes | Runs only with `--profile deck`, or in the deck view | Yes, in the problem panel of the deck view |
 
 - A node that fails a stage skips the later stages that depend on it. So one error does not give a chain of later errors.
@@ -55,7 +55,7 @@ tavola check [options] <path>...        files, folders, or "-" for standard inpu
   --diff                                print the fixes as a unified diff, and change nothing
   --degrade                             replace each rich block that still has errors with its fallback
   --fail-on error|warning|note          default: error
-  --profile doc|deck                    default: doc
+  --profile doc|deck                    default: doc, until open item O3 closes
   --config <file>                       default: tavola-check.json in the nearest parent folder
   --base <git-ref>                      compare ids with a base revision (rule id.removed)
   --max-diagnostics <n>                 default: the pins limit for agent, no limit for other formats
@@ -237,13 +237,14 @@ tavola/                             skill name: tavola (matches the folder name)
 
 ## 8. Agent view
 
-Agents get the agent view, which `@tavola/core` makes from the file. They never get the file bytes themselves.
+Agents get the agent view of a file. They never get the file bytes themselves.
 
 - The agent view holds the text that the doc view shows.
 - The agent view shows each hidden carrier as the [hidden content table](security.md#8-hidden-content-and-agent-input) says: a marker, a label or the text unchanged.
 - The agent view skips the asset section.
-- For an extension block, the agent view holds its block name, `title`, `description` and the scene text strings. `@tavola/core` never runs a module, so the indexer adds the scene text ([search and citations §2.3](search-and-citations.md#23-index-text-of-an-extension-block)). If the module is absent or fails, the agent view has no scene text.
-- The MCP `get` tool returns the agent view. The search profile chunks only the agent view ([search and citations](search-and-citations.md#21-search-chunk-rules)).
+- For an extension block, the agent view holds its block name, `title`, `description` and the scene text strings. If the module is absent or fails, the agent view has no scene text.
+- `@tavola/core` makes the agent view without scene text, because it never runs a module. The indexer adds the scene text of each extension block ([search and citations §2.3](search-and-citations.md#23-index-text-of-an-extension-block)).
+- The MCP `get` tool and the chunker use the form of the indexer. The search profile chunks only the agent view ([search and citations](search-and-citations.md#21-search-chunk-rules)).
 - The agent view is a conformance output of the Indexer class, with tests.
 
 ## Decisions

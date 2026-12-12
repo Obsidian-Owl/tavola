@@ -16,7 +16,7 @@
     },
     "external_data": {
       "type": "object",
-      "description": "Rules for declared external data sources. The longest match wins; on a tie, deny beats prompt, and prompt beats allow.",
+      "description": "Rules for declared external data sources. Within one policy layer (docs/architecture/data-policy.md section 6.2), the longest match wins; on a tie, deny beats prompt, and prompt beats allow.",
       "properties": {
         "default": { "$ref": "#/$defs/dataAction", "default": "prompt" },
         "rules": {
@@ -56,7 +56,7 @@
         "locked": {
           "type": "boolean",
           "default": false,
-          "description": "An admin rule. The reader cannot override it. Reported unverified in v1. The managed viewer build enforces it in v1.1."
+          "description": "An admin rule. The reader cannot override it. Reported unverified in v1. A managed viewer build enforces it in v1.1."
         }
       }
     },

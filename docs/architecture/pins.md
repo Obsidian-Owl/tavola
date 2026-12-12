@@ -16,7 +16,7 @@
 | 5, 8, 14 | Drawing engines; bundle chunk budgets; deck budgets | Renderer lead |
 | 10, 13 | Resource limits; release rules | Security lead |
 
-Byte budgets use KiB and MiB ([glossary](../glossary.md#5-abbreviations-and-units)). C07 gives the reason.
+Byte budgets and measured sizes use KiB and MiB ([glossary](../glossary.md#5-abbreviations-and-units)). C64 gives the reason.
 
 ## 2. Rules for pin values
 
@@ -44,7 +44,7 @@ Byte budgets use KiB and MiB ([glossary](../glossary.md#5-abbreviations-and-unit
 | Signature scheme | Ed25519 over DSSE PAE | SEC-14 |
 | Reserved signature label | C2PA 2.4, Annex A.9 shape | SEC-14 |
 | CSV | RFC 4180 | CMP-07 |
-| Accessibility | WCAG 2.2, level AA success criteria | VIE-14, CMP-17 |
+| Accessibility | WCAG 2.2, the success criteria of conformance level AA | VIE-14, CMP-17 |
 | Unicode | Unicode 18.0.0: the character data of the hidden-character tables | SEC-16 |
 | Confusable characters | UTS #39 of Unicode 18.0.0, "Moderately Restrictive" profile | SEC-05 |
 | Field types | Frictionless v2, nine types | CMP-07 |
@@ -100,7 +100,7 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | `@tavola/index` | `node:sqlite` with FTS5 (SQLite 3.54.1 in Node.js 26) | In Node.js | Full-text search store | ENG-03, C36 |
 | `@tavola/index` | sqlite-vec, only above 100,000 search chunks | 0.1.9 | SQLite extension for vector search | C36 |
 | `@tavola/export-pdf` | `puppeteer-core` | 26.1.0 | Controls headless Chrome for the PDF export | ENG-03 |
-| `@tavola/index` | `onnxruntime-web`, chosen with the embedding model (O7) | 1.31 | Runs the embedding model | AGT-13, O7 |
+| `@tavola/index` | `onnxruntime-web`, chosen with the embedding model (O7) | 1.31.1 | Runs the embedding model | AGT-13, O7 |
 | Reference only, not a dependency | `github-slugger` | 2.0.0 | Defines the GitHub heading slug algorithm that Tavola follows | SYN-06 |
 
 `@tavola/core` has no other runtime dependency. The Go and Python wrappers have none (ENG-02, ENG-07).
@@ -112,7 +112,7 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | Area | Tool | Version | Purpose | Id |
 |---|---|---|---|---|
 | PDF and pre-render | Chrome for Testing `chrome-headless-shell` | In `tavola-release.json`, with its SHA-256 | Headless browser that prints the PDF and writes the pre-render | ENG-03 |
-| Tool pins and tasks | mise | 2026.12 | Pins tool versions and runs tasks from `mise.toml` | ENG-08 |
+| Tool pins and tasks | mise | 2026.12.6 | Pins tool versions and runs tasks from `mise.toml` | ENG-08 |
 | Tool pins and tasks | `mise-action` | Commit SHA (§13) | Runs the `mise.toml` tasks in CI | ENG-08 |
 | Workspaces | pnpm | 12.29.0 | JavaScript package manager with workspaces | ENG-06 |
 | Types | `tsc` | 7.0.2 | TypeScript type checker and compiler | ENG-06 |
@@ -125,7 +125,7 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | Package checks | `@arethetypeswrong/cli` | 0.18.5 | Checks the TypeScript types of each package export | ENG-06 |
 | Package checks | knip | 6.55.0 | Finds unused files, exports and dependencies | ENG-06 |
 | Package checks | reuse | 6.3.0 | Checks the REUSE 3.3 licence data of each file | ENG-06 |
-| Changelog | Changesets | 3.2 | Records package changes and writes the changelog | ENG-16 |
+| Changelog | Changesets (`@changesets/cli`) | 3.2.0 | Records package changes and writes the changelog | ENG-16 |
 | Unit tests | Vitest | 5.1.2 | TypeScript unit test runner | ENG-10 |
 | Unit tests | `go test` | Go toolchain (§4) | Go unit tests and fuzz tests | ENG-10, ENG-11 |
 | Unit tests | pytest, pytest-cov, coverage | 9.2.0, 7.1.0, 7.18.0 | Python test runner, its coverage plugin and coverage tool | ENG-10 |
@@ -149,9 +149,10 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | Python | pip-audit | 2.10.1 | Checks Python dependencies for known vulnerabilities | ENG-07 |
 | Workflow checks | actionlint | 1.7.12 | Checks GitHub Actions workflow files | ENG-15 |
 | Workflow checks | zizmor | 1.33.1 | Finds security faults in GitHub Actions workflows | ENG-15 |
-| Workflow checks | `step-security/harden-runner` | 2.24.0 | Watches and limits the network of a CI job | ENG-15 |
+| Workflow checks | `step-security/harden-runner` | Commit SHA (§13) | Watches and limits the network of a CI job. Tag v2.24.0. | ENG-15 |
 | Supply chain | Syft | 1.57.2 | Writes SBOMs | ENG-18 |
-| Supply chain | `actions/attest-build-provenance` | 4.2.2 | Signs SLSA provenance attestations | ENG-18 |
+| Supply chain | `actions/attest-build-provenance` | Commit SHA (§13) | Signs SLSA provenance attestations. Tag v4.2.2. | ENG-18 |
+| Supply chain | `actions/dependency-review-action` | Commit SHA (§13) | Blocks a pull request that adds a vulnerable or banned dependency | ENG-14 |
 | Supply chain | `actions/attest-sbom` | Commit SHA (§13) | Signs SBOM attestations | ENG-18 |
 | Supply chain | OSV-Scanner | 2.7.1 | Checks dependencies against the OSV database | ENG-18 |
 | Supply chain | OpenSSF Scorecard | 2.6.0 | Scores the security practice of the repository | ENG-18 |
@@ -167,7 +168,7 @@ The docs name these tools and services. A Tavola release pins none of them. `too
 | Dependabot | None | GitHub alerts for vulnerable dependencies |
 | Sigstore | None | Signs artefacts with short-lived keys |
 | GitHub CLI `gh attestation verify` | None | Checks the attestations of a downloaded release asset |
-| GitHub Pages | None | Static site host for the schemas |
+| GitHub Pages | None | Static site service for the schemas |
 | SignPath Foundation, Azure Artifact Signing | None | Windows code-signing services |
 | notarytool | None | Apple notarisation command |
 | SmartScreen | None | Windows check of downloaded files |
@@ -206,11 +207,11 @@ The docs name these tools and services. A Tavola release pins none of them. `too
 
 | Bundle chunk | Budget (gzip) | Measured | Id |
 |---|---|---|---|
-| `view.js` | 120 KiB; warn above 90 KiB | None | BRW-04, C07 |
-| `chart.js` | 300 KiB | 284 KB | BRW-04, C07 |
-| `diagram.js` | 300 KiB; 750 KiB if EXP-08 chooses ELK | 261 KB, before the scene converter | BRW-04, C07 |
-| `exthost.js` | 40 KiB | None | BRW-04 |
-| `tavola-viewer.html` | 900 KiB, all bundle chunks inline | None | BRW-04 |
+| `view.js` | 120 KiB; warn above 90 KiB | None | BRW-04, C07, C64 |
+| `chart.js` | 300 KiB | 277 KiB | BRW-04, C07, C64 |
+| `diagram.js` | 300 KiB; 750 KiB if EXP-08 chooses ELK | 255 KiB, before the scene converter | BRW-04, C07, C64 |
+| `exthost.js` | 40 KiB | None | BRW-04, C64 |
+| `tavola-viewer.html` | 900 KiB, all bundle chunks inline | None | BRW-04, C64 |
 
 [browser](browser.md) gives the load rule of each bundle chunk. CI reads the gzip size of each bundle chunk from the esbuild metafile in each pull request. One byte over the budget fails the pull request (ENG-12).
 
@@ -220,7 +221,7 @@ The reference laptop and the reference phone are 2024 devices. Open item O20 nam
 
 | Measure | Budget | Device | Proof | Id |
 |---|---|---|---|---|
-| Core parse, one 50 KiB file | 150 ms | Reference laptop | EXP-06; nightly | C08, ENG-12 |
+| Core parse, one 50 KiB file | 150 ms | Reference laptop | EXP-06; nightly | C08, C64, ENG-12 |
 | CLI check, one 20 KiB file | 50 ms | Reference laptop | Nightly | AGT-01, ENG-12 |
 | CLI check, one 100 KiB file | 250 ms | Reference laptop | Nightly | AGT-01 |
 | LSP check after an edit, file up to 1 MiB | 100 ms at the 95th percentile | Reference laptop | EXP-06; nightly | AGT-01, ENG-12 |
@@ -231,12 +232,12 @@ The reference laptop and the reference phone are 2024 devices. Open item O20 nam
 | First screen of a long report | Less than 2 s | Reference phone | EXP-07 | BRW-04 |
 | Indexer query, 100,000 search chunks | 200 ms at the 95th percentile | One CPU core | Nightly | AGT-13, C36 |
 | Parse at the body byte limit | Less than 2 s | Slowest supported device | EXP-06 | SEC-17 |
-| Parse in a Worker | Above 256 KiB of input | All | Unit tests | C08 |
+| Parse in a Worker | Above 256 KiB of input | All | Unit tests | C08, C64 |
 | Speed regression | Median of 30 samples at most 10% slower than the merge base; one automatic rerun | CI runner | Each pull request | ENG-12 |
 | Pull request to `ci-ok` | 12 minutes at the 90th percentile | CI | X-ENG-4 | ENG-14 |
 | Merge queue group | 25 minutes at the 90th percentile | CI | Merge queue | ENG-14 |
 | CI check, 1,000 files of 20 KiB | 15 s | Four CPU cores | Nightly | AGT-01 |
-| Test layer in a pull request | Unit 90 s; property and differential 60 s; conformance 3 minutes; CodeQL 4 minutes; browser 8 minutes for each browser engine; budgets 4 minutes | CI | Each pull request | ENG-14 |
+| Test layer in a pull request | Unit 90 s; property and differential 60 s; conformance 3 minutes; CodeQL 4 minutes; browser 8 minutes for each browser engine; budgets 4 minutes; Stryker mutation run 10 minutes | CI | Each pull request | ENG-14 |
 | Merge queue | Up to 5 pull requests in a group; 5 minutes maximum wait; 45-minute check timeout | CI | Merge queue | ENG-14 |
 | Nightly fuzz rotation | Three of the 12 fuzz targets, 20 minutes each | CI | Nightly | ENG-11 |
 | Nightly workflow | 90 minutes | CI | Nightly | ENG-14 |
@@ -244,7 +245,7 @@ The reference laptop and the reference phone are 2024 devices. Open item O20 nam
 
 ## 10. Resource limits
 
-These are the safety ceilings for every viewer (SEC-17, C23). [Security §7](security.md#7-resource-limits) gives the rules of these limits, and what a viewer shows when content passes one.
+Most rows are the safety ceilings for every viewer (SEC-17, C23). A row named "block schema" gives the stricter limit of one block schema (C23). The [one-id table](../spec/rules.md#rule-ids) gives the rule that each limit reports. [Security §7](security.md#7-resource-limits) gives the rules of these limits, and what a viewer shows when content passes one.
 
 | Entry | Limit | Id |
 |---|---|---|
@@ -260,7 +261,7 @@ These are the safety ceilings for every viewer (SEC-17, C23). [Security §7](sec
 | Raster image | 16,384 px on each side; 40 megapixels | SEC-06, SEC-17 |
 | CSV dataset | 4 MiB; 100,000 rows; 200 columns; 1,000,000 cells; 10,000 characters in a table cell | SEC-17 |
 | CSV cells for each file | 2,000,000 | SEC-17 |
-| Dataset, `dataset` block schema | 512 KiB of CSV text; 10,000 records; 64 columns; 2,000 characters in a field; 100 `categories` values | CMP-06, CMP-07, C23 |
+| Dataset, `dataset` block schema | 512 KiB of CSV text; 10,000 records; 64 columns; 2,000 characters in a field | CMP-06, CMP-07, C23 |
 | Chart | 10,000 marks; 50 series | SEC-17 |
 | Diagram, ceiling | 20,000 characters; 300 nodes; 500 edges | SEC-17, C23 |
 | Diagram, `mermaid` block schema | 20,000 characters; 150 nodes; 300 edges; 30 groups, nested 3 deep; 20 participants; 300 messages; 200 characters in a label | CMP-11, C23 |
@@ -276,11 +277,11 @@ These are the safety ceilings for every viewer (SEC-17, C23). [Security §7](sec
 | External data source cache, `cache_minutes` | Default 60; ceiling 10,080 | SEC-08 |
 | Parse time, second check | 2 s, in a Worker or a thread with a deadline | SEC-17 |
 | Display time, second check | 3 s for each diagram; 2 s for each chart; 10 s for all blocks | SEC-17 |
-| Skill main files | 4,500 tokens: the `SKILL.md` body 2,000 and `references/vocabulary-card.md` 2,500, counted with the tokenisers of two language model families | AGT-08, ENG-19 |
+| Skill main files | 4,500 tokens: the `SKILL.md` body 2,000 and `references/vocabulary-card.md` 2,500, counted with the tokenisers of two language model families | AGT-08 |
 | Agent Skill files | 1,500 tokens for each reference; 2,000 for each example; 100 for metadata; 16 KiB for each schema | AGT-08 |
 | Reference indexer, JavaScript vector scan | 100,000 search chunks | AGT-13, C36 |
 | Private fuzz repository | 2,000 runner minutes each month on a Free plan (O21) | ENG-11 |
-| Chart groups | A `y` list of 1 to 8 value columns (`schema.value`); at most 8 colour groups (`content.group-count`); 2 to 6 `pie` or `donut` slices (`content.pie-data`) | CMP-03, C43 |
+| Chart groups | At most 8 colour groups (`content.group-count`); 2 to 6 `pie` or `donut` slices (`content.pie-data`) | CMP-03, C43 |
 | Small-slice share | A `pie` or `donut` slice below 3% of the total gives `content.pie-small-slice` | CMP-03 |
 | Percent-scale threshold | A `percent` column value above 1.5 gives `content.percent-scale` | CMP-03 |
 | HTML comment limit | 100 characters. `safety.hidden-comment` is a warning above it and a note at or below it. | SEC-16 |
@@ -288,9 +289,9 @@ These are the safety ceilings for every viewer (SEC-17, C23). [Security §7](sec
 | Alt text limit | 250 characters for alt text or a link title (`safety.long-alt-text`) | SEC-16 |
 | Description minimum | 5 words (`a11y.description-weak`) | CMP-17 |
 
-Field lengths are schema limits, not safety ceilings. A value outside one gives the rule in the Rule column, not `limit.exceeded`.
+Field lengths are schema limits, not safety ceilings. A field length counts characters or list items. A value outside one gives the rule in the Rule column, not `limit.exceeded`.
 
-| Field | Length in characters | Rule | Id |
+| Field | Length | Rule | Id |
 |---|---|---|---|
 | Tavola id (heading, block, container) | 1 to 64 | `id.invalid` | SYN-06 |
 | Built-in block name (`name-word`) | 1 to 32 | None: a longer word is not a block name | SYN-03 |
@@ -306,13 +307,14 @@ Field lengths are schema limits, not safety ceilings. A value outside one gives 
 | Chart `title` | 1 to 120 | `schema.value` | CMP-02 |
 | Chart `description` | 1 to 500 | `schema.value` | CMP-02 |
 | Chart `xTitle`, `yTitle` | 1 to 80 | `schema.value` | CMP-02 |
+| Chart `y` list | 1 to 8 value columns | `schema.value` | CMP-03, C43 |
 | Dataset `title` | 1 to 120 | `schema.value` | CMP-06 |
 | Dataset `description` | 1 to 500 | `schema.value` | CMP-06 |
 | Dataset or inline data `source` | 1 to 200 | `schema.value` | CMP-06, C25 |
 | CSV header name (a `fields` key) | 1 to 64 | `content.csv-header` | CMP-07 |
 | Column `title` | 1 to 80 | `schema.value` | CMP-07 |
 | Column `description` | 1 to 300 | `schema.value` | CMP-07 |
-| Each `categories` value | 1 to 200 | `schema.value` | CMP-07 |
+| Column `categories` | At most 100 values, each 1 to 200 | `schema.value` | CMP-07 |
 | Data source `url` | At most 2,048 | `schema.value` | SEC-07 |
 | Data source `purpose` | 10 to 200 | `schema.value` | SEC-07 |
 
@@ -335,9 +337,9 @@ Diagnostic messages and search use these limits.
 | Help word limit | `help`: one sentence of 20 words or fewer | AGT-05 |
 | Value count limit | Up to five valid values in a `help` line, nearest first | AGT-05 |
 | Precision target | A later opt-in note that checks numbers in prose needs a precision of 90% or more in a test | AGT-07 |
-| Search chunk word limit | A `section` search chunk or a paragraph over 400 words splits | AGT-09 |
+| Word limit of a search chunk | A `section` search chunk or a paragraph over 400 words splits | AGT-09 |
 | Row group size | A dataset of more than 50 rows splits into search chunks of 50 rows | AGT-09 |
-| Index table row limit | Chart index text holds the encoded columns up to 20 rows; above that, one summary line | CMP-18 |
+| Row limit of chart index text | Chart index text holds the encoded columns up to 20 rows; above that, one summary line | CMP-18 |
 | Summary length | The `description` in a context line is cut at 160 characters, at a word boundary | AGT-09 |
 | Context line length | The whole context line is cut at 400 characters | AGT-09 |
 | Query counts and RRF constant | BM25 top 50 and vector top 50, fused by RRF with k = 60 | AGT-13 |
@@ -371,9 +373,9 @@ Diagnostic messages and search use these limits.
 | Python wrapper | 90% | 85% | No target |
 
 - A pull request MUST NOT lower the line coverage of a package by more than 0.5 percentage points (ENG-10).
-- Stryker runs on the changed core files in each pull request, with a 10-minute limit. A full run happens each Sunday (ENG-10).
+- Stryker runs on the changed core files in each pull request, within its [§9](#9-time-budgets) time budget. It reports the score and does not block the merge. A full run happens each Sunday (ENG-10).
 - If the core mutation score stays below 70% for two weeks in M2, the M2 target covers the safety stages only (ENG-10).
-- A visual test fails at a pixel difference of 0.5% or more in any browser engine, in the pinned Playwright container (ENG-12).
+- A visual test fails at a pixel difference of 0.5% or more in any browser engine, in the pinned Playwright image (ENG-12).
 - Each property runs 100 times in each pull request, with a fixed seed in the log (ENG-11).
 - A conformance claim needs 100% of the required tests of its class (PKG-15).
 

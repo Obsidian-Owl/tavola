@@ -6,7 +6,7 @@ The [security](../architecture/security.md#9-signature) file owns the rules for 
 
 ## 1. Grammar
 
-ABNF (RFC 5234). `ALPHA`, `DIGIT` and `SP` come from RFC 5234 Appendix B.1.
+ABNF (RFC 5234), with RFC 7405 `%s` for case-sensitive strings. `ALPHA`, `DIGIT` and `SP` come from RFC 5234 Appendix B.1.
 
 ```abnf
 signature-line = "# " ( tavola-block / c2pa-block )        ; line 2 only, without its line end; line 1 is "---"

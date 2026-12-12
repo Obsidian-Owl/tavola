@@ -38,12 +38,12 @@ Trusted viewer code runs in the page. Third-party code (Mermaid, Vega and Wasm e
 |---|---|
 | The source file is the document | People share the `.tavola.md` file. The renderer in the reader's browser is the only code that turns it into a view (BRW-01). |
 | No converter | Tavola has no converter, no server-side rendering and no HTML export. |
-| Pre-render is a cache | A publisher MAY pre-render HTML with the same renderer release, in headless Chrome for Testing. The pre-render serves first displays, crawlers and readers with JavaScript off. |
+| Pre-render is a cache | A publisher MAY pre-render HTML with the same renderer release, in headless Chrome for Testing. The pre-render serves the first display of a page, crawlers and readers with JavaScript off. |
 | The source stays the authority | Each pre-render links its source and records its SHA-256 (§4.6). Agents read the source, not the HTML. |
 
-## 3. Rules that the renderer enforces
+## 3. Rules that the renderer applies
 
-The renderer enforces these rules in every browser mode. It does not depend on the host page for them.
+The renderer applies these rules in every browser mode. It does not depend on the host page for them.
 
 | Rule | How |
 |---|---|
@@ -160,7 +160,7 @@ The renderer does not depend on the host page CSP for its own rules (§3). The p
 | `base-uri` | `'none'` | Host page's own value | `'none'` | `'none'` |
 | `form-action` | `'none'` | Host page's own value | `'none'` | `'none'` |
 | `require-trusted-types-for` | None | `'script'` (recommended) | `'script'` | None |
-| `trusted-types` | None | `tavola-frame`, if the host page enforces Trusted Types | `tavola-frame` | None |
+| `trusted-types` | None | `tavola-frame`, if the host page requires Trusted Types | `tavola-frame` | None |
 
 "None" means that the policy omits the directive, so `default-src 'none'` applies. A `srcdoc` frame inherits the host page policy as well as its own. Thus a strict host page MUST allow the frame script hashes as well, and `'wasm-unsafe-eval'` for extension blocks.
 
@@ -235,8 +235,8 @@ The release folder holds `view.js` and its bundle chunks (BRW-04). [Pins](pins.m
 - The renderer imports bundle chunks relative to `import.meta.url`. A file can never name a bundle chunk.
 - `chart.js` and `diagram.js` are JavaScript modules that export their frame page as a string. The host page needs no `connect-src` for the frame page.
 - A text-only document loads only `view.js`.
-- `view.js` holds validator stages 1 to 6, which give the fallback decisions. Validator stages 7 and 8 load only when the reader opens the problem panel ([validator §1](validator.md#1-stages)).
-- Each rich block first shows its placeholder at a fixed size ([components](components.md)).
+- `view.js` holds validator stages 1 to 6, which give the fallback decisions, such as the theme fallback of [themes and PDF §2](themes-and-pdf.md#2-theme-file). Validator stages 7 and 8 load only when the reader opens the problem panel ([validator §1](validator.md#1-stages)).
+- Each rich block first shows its title, description and control at a fixed size ([components §6](components.md#6-render-paths-in-the-browser)).
 - The viewer precompiles all JSON Schemas, so it needs no `'unsafe-eval'`.
 - Each release pins exact Mermaid and Vega versions in `tavola-release.json` and publishes `tavola-csp.json`. A release takes the patch for a HIGH or CRITICAL advisory in Mermaid or Vega under the 7-day advisory rule in [pins](pins.md#13-release-rules).
 - The renderer calls the parser through `parse(bytes): Tree` (BRW-03). It parses a file above the Worker size of [pins §9](pins.md#9-time-budgets) in a Worker, and shows a progress line.

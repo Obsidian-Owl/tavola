@@ -24,7 +24,7 @@ All values are CSS px on the 1280×720 canvas. The page style sheet scales the c
 
 Each slide region takes the count budget of its budget class. The [deck budgets in pins](../architecture/pins.md#14-deck-budgets) give the Full, Half, Narrow and Grid cell budgets, and list the slide regions of each class. A region of another width, such as the 768 px visual of `split`, takes the budget of its class. "Title limit" means the slide title limit in the same pins section. "None" means no count budget.
 
-The subtitle region shows the front matter `description`. A `description` over the Full budget gives `deck.over-budget`. No region overlaps the footer.
+The subtitle region shows the front matter `description`. A `description` over the Full budget gives `deck.over-budget`. The meta region shows the `name` of each [`authors`](../architecture/format.md#6-front-matter) entry in order, joined with ", ", then the `date` as written. An absent field leaves its part out. Meta text over the slide title limit also gives `deck.over-budget`. No region overlaps the footer.
 
 ## 2. Split algorithm (normative)
 
@@ -91,7 +91,7 @@ export interface Slide {
   part: { k: number; n: number };
   layout: LayoutName;
   layoutSource: "auto" | "override";
-  cells: SlideCell[];
+  cells: SlideCell[];            // in source order
   notes: NodeRef[];
   diagnostics: string[];         // deck.* rule ids that apply to this slide
 }
@@ -107,7 +107,7 @@ export interface DeckModel {
 
 ## 4. Example (JSON)
 
-Slide 3 of [the example file](../architecture/examples/quarterly-review.tavola.md): one content slide with a slide cell of the kind `text` and a chart. Node pointers count the front matter node as `/children/0`.
+Slides 3 and 7 of [the example file](../architecture/examples/quarterly-review.tavola.md). Each is a `split` slide with a text cell and a visual cell. On slide 7 the diagram comes first in the source, but the text cell still takes `left` ([views and deck §5](../architecture/views-and-deck.md#5-cells-and-layouts)). Node pointers count the front matter node as `/children/0`.
 
 ```json
 {
@@ -129,12 +129,26 @@ Slide 3 of [the example file](../architecture/examples/quarterly-review.tavola.m
       ],
       "notes": ["/children/7", "/children/9"],
       "diagnostics": []
+    },
+    {
+      "index": 7,
+      "title": "The board approves the 2027 forecast in February",
+      "anchor": "approval",
+      "part": { "k": 1, "n": 1 },
+      "layout": "split",
+      "layoutSource": "auto",
+      "cells": [
+        { "kind": "visual", "items": [{ "node": "/children/21" }], "region": "right" },
+        { "kind": "text", "items": [{ "node": "/children/22" }], "region": "left" }
+      ],
+      "notes": ["/children/23", "/children/24"],
+      "diagnostics": []
     }
   ]
 }
 ```
 
-The example shows one slide only. A full deck model lists every slide, from index 1.
+The example shows two slides only. A full deck model lists every slide, from index 1.
 
 ## 5. Slide list of the example file
 

@@ -46,7 +46,7 @@ This section is the one home of the exit criteria and the platform gates. Other 
 |---|---|
 | M0 | The trademark clearance search finds no conflict (EXP-19). |
 | M0 | The specification editor has set the project domain for the M1 schemas (U10). |
-| M0 | EXP-01 has reported whether agent files meet the agent reliability targets of [pins §11](pins.md#11-quality-targets-for-v1). |
+| M0 | EXP-01 has reported whether agent files meet the agent reliability targets of [pins §11](pins.md#11-quality-targets-for-v1). Source: [experiments](experiments.md#1-product-experiments) gives EXP-01 the milestone M0, and EXP-01 tests risk [RK3](#3-main-risks). |
 | M0 | The team has decided the parser strategy and the body byte limit (EXP-06). |
 | M0 | Draft 0.1 sets the rules for fences, ids, front matter, suffix, version line, assets and fallback. |
 | M0 | The specification has 150 examples, with the example file. |

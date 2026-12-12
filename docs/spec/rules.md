@@ -53,7 +53,7 @@ The schemas keep their patterns and limits for editors. The JSON Schemas also re
 | `title`, `description` or `date` of the front matter | `meta.field-required` |
 | `tavola`, the version line | `meta.version-line` |
 
-Writer rules, such as W01 to W21 of [format](../architecture/format.md#11-canonical-writer-rules) and R-PKG-005 of the [asset section](assets-section.md#3-asset-section-rules), bind a program that writes a file. The validator reports a writer rule only where a registry row names the problem. So no rule reports the entry order or the `EOL` form of the asset section, because a parser accepts each one.
+Writer rules, such as W01 to W21 of [format](../architecture/format.md#11-canonical-writer-rules) and R-PKG-005 of the [asset section](assets-section.md#3-asset-section-rules), bind a program that writes a file. The validator reports a writer rule only where a registry row names the problem. So no rule reports the entry order, the empty lines or the `EOL` form of the asset section, because a parser accepts each one.
 
 ## Files of a newer minor version
 
@@ -224,7 +224,7 @@ Stage 8, Deck fit, runs only with `--profile deck` or in the deck view ([validat
 | `deck.break-empty` | warning | Deck fit | A thematic break starts a slide part with no slide items, so the slide part gives no slide. | — | [views-and-deck](../architecture/views-and-deck.md#2-slide-boundaries) |
 | `deck.title-long` | warning; error above the title error limit in [pins](../architecture/pins.md#14-deck-budgets) | Deck fit | A slide title is over the slide title limit in [pins](../architecture/pins.md#14-deck-budgets). | — | [views-and-deck](../architecture/views-and-deck.md#6-canvas-and-overflow) |
 | `deck.title-duplicate` | warning | Deck fit | Two slides have the same title. | — | [views-and-deck](../architecture/views-and-deck.md#2-slide-boundaries) |
-| `deck.over-budget` | warning | Deck fit | A slide item that cannot split is over the count budget of its slide region. The title slide `description` over the budget of the subtitle region also gives this rule. A table over the slide table limit gives `deck.table-truncated` instead. | — | [views-and-deck](../architecture/views-and-deck.md#6-canvas-and-overflow) |
+| `deck.over-budget` | warning | Deck fit | A slide item that cannot split is over the count budget of its slide region. The title slide `description` over the budget of the subtitle region, or meta text over the slide title limit, also gives this rule. A table over the slide table limit gives `deck.table-truncated` instead. | — | [views-and-deck](../architecture/views-and-deck.md#6-canvas-and-overflow) |
 | `deck.split` | note | Deck fit | A part splits into more parts. | — | [views-and-deck](../architecture/views-and-deck.md#6-canvas-and-overflow) |
 | `deck.long-section` | note | Deck fit | One heading gives more parts than the section part limit in [pins](../architecture/pins.md#14-deck-budgets). | — | [views-and-deck](../architecture/views-and-deck.md#6-canvas-and-overflow) |
 | `deck.table-truncated` | warning | Deck fit | A table on a slide is over the slide table limit in [pins](../architecture/pins.md#14-deck-budgets). The deck view shows the full table, with scroll. Only the deck PDF truncates the rows. | — | [views-and-deck](../architecture/views-and-deck.md#6-canvas-and-overflow) |
@@ -239,7 +239,7 @@ Stage 8, Deck fit, runs only with `--profile deck` or in the deck view ([validat
 | `theme.unknown` | note | References | No step of the theme resolution finds the `theme` name, so the built-in `tavola` theme applies. | — | [themes-and-pdf](../architecture/themes-and-pdf.md#3-theme-names-and-resolution) |
 | `theme.required-token` | error | Schema | After the `light` context resolves, a theme file has no value for a required token. | — | [themes-and-pdf](../architecture/themes-and-pdf.md#2-theme-file) |
 | `theme.value` | error | Schema | A theme file breaks its schema, or rules 1 to 3 or 5 to 9 of the theme file. These rules cover shape, type, range, colour and font name. An absent required token gives `theme.required-token` instead. | — | [themes-and-pdf](../architecture/themes-and-pdf.md#2-theme-file) |
-| `theme.contrast` | error | Accessibility | The `hex` values of a contrast pair in a theme file are below its minimum, in a `mode` context, so the viewer uses `tavola`. | — | [themes-and-pdf](../architecture/themes-and-pdf.md#2-theme-file) |
+| `theme.contrast` | error | Schema | The `hex` values of a contrast pair in a theme file are below its minimum, in a `mode` context, so the viewer uses `tavola`. | — | [themes-and-pdf](../architecture/themes-and-pdf.md#2-theme-file) |
 
 ### Export rules
 
