@@ -1,0 +1,29 @@
+# Asks for an AI review (docs/factory/README.md §9). It holds no secret and runs no code.
+# It runs when a pull request leaves draft, and when someone adds the `review` label.
+# The review workflow starts when this run completes, and checks that its job passed.
+name: review-request
+
+on:
+  pull_request:
+    types: [ready_for_review, labeled]
+
+permissions: {}
+
+concurrency:
+  group: review-request-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  request:
+    # review.yml and tools/factory/src/review.ts look for this exact job name.
+    name: review requested
+    # Same-repository pull requests only: the review workflow skips fork pull requests too.
+    if: >-
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.event.action == 'ready_for_review' || github.event.label.name == 'review')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Record the request
+        run: echo "Review requested. The review workflow reads the result of this job."

@@ -40,6 +40,15 @@ describe("risk class", () => {
     assert.match(result.stdout, /^Risk class: high/);
   });
 
+  it("refuses a base or head that git would read as an option", () => {
+    const repo = changed({ "docs/a.md": "a" });
+    assert.throws(() => run(["risk", "--base=--output=x"], repo.root), /not a valid revision/);
+    assert.throws(
+      () => run(["risk", "--base", "main", "--head=--output=x"], repo.root),
+      /not a valid revision/,
+    );
+  });
+
   it("writes CODEOWNERS from the risk classes, then accepts it", () => {
     const repo = new Repo();
     assert.match(run(["check"], repo.root).stderr, /CODEOWNERS does not match the risk classes/);

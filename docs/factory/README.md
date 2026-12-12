@@ -157,13 +157,23 @@ The panel follows the [review standard](../REVIEW-STANDARD.md#11-ai-reviewers): 
 | Approver, low risk | The class charter. The review closes only by Route A. A design question, a risk acceptance or a Route B close goes to a person. |
 | Approver, medium and high risk | A code owner who is not the author |
 
+The review workflow runs the panel in CI, in three jobs. No job runs code from the pull request.
+
+| Job | Holds | Does |
+|---|---|---|
+| Bundle | A read-only GitHub token | Copies the changed files at the head into an artifact. It skips drafts and forks. |
+| Panel | The Claude token, in the `factory-review` environment | Runs the panel over the bundle. Claude can only read files. The job blocks every host but the named ones. |
+| Post | A short-lived GitHub App token | Checks each finding and its quote against the bundle, then posts one comment review. It withholds output that looks like a secret. |
+
+A pull request starts a review when it leaves draft, or when someone adds the `review` label.
+
 ## 10. Risk classes and merge
 
 Paths set the risk class (ENG-21, U16). The diff and the agent can raise the class, but never lower it. `tools/factory/factory.config.json` holds the exact paths, and `mise run factory:codeowners` writes CODEOWNERS from them.
 
 | Class | Paths | Merge |
 |---|---|---|
-| High | `.github/`, `mise.toml`, `packages/core`, `packages/view`, `packages/exthost`, `schemas/`, `spec/`, `calm/`, `tools/factory/`, `tools/doccheck/`. Lint, type, format and agent settings. `docs/spec/`, `docs/factory/`, the decision register, the conflict log and the two standards. | A code owner approves |
+| High | `.github/`, `mise.toml`, `packages/core`, `packages/view`, `packages/exthost`, `schemas/`, `spec/`, `calm/`, `tools/factory/`, `tools/review-runner/`, `tools/doccheck/`. Lint, type, format and agent settings. `docs/spec/`, `docs/factory/`, the decision register, the conflict log and the two standards. | A code owner approves |
 | Medium | Other folders in `packages/` and `tools/`; `go/`, `python/`, `extensions/`; expected results in `conformance/`; agents and Spec Kit files; `package.json` and the lockfile | A code owner approves |
 | Low | Other files in `docs/`; `examples/`; `features/`; new tests that change no expected result | Automatic, after every gate passes and the review closes by Route A |
 

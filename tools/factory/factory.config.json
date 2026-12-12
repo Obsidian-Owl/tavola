@@ -26,6 +26,7 @@
       "spec/**",
       "calm/**",
       "tools/factory/**",
+      "tools/review-runner/**",
       ".claude/settings.json",
       "docs/spec/**",
       "docs/architecture/decision-register.md",

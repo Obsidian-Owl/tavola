@@ -14,14 +14,20 @@ export function git(root: string, args: readonly string[]): string {
   });
 }
 
+/** Rejects a revision that git would read as an option, such as `--output=FILE`. */
+function safeRev(rev: string): string {
+  if (rev.startsWith("-") || /\s/.test(rev)) throw new Error(`"${rev}" is not a valid revision`);
+  return rev;
+}
+
 /** Files that differ between the merge base of `base` and `head`, and `head`. */
 export function changedFiles(root: string, base: string, head = "HEAD"): string[] {
-  return lines(git(root, ["diff", "--name-only", `${base}...${head}`]));
+  return lines(git(root, ["diff", "--name-only", `${safeRev(base)}...${safeRev(head)}`]));
 }
 
 /** Commits in `base..head`, oldest first, with the files that each one changes. */
 export function commits(root: string, base: string, head = "HEAD"): Commit[] {
-  const shas = lines(git(root, ["rev-list", "--reverse", `${base}..${head}`]));
+  const shas = lines(git(root, ["rev-list", "--reverse", `${safeRev(base)}..${safeRev(head)}`]));
   return shas.map((sha) => ({
     sha,
     message: git(root, ["log", "-1", "--format=%B", sha]),

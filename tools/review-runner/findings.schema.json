@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tavola review panel output",
+  "description": "The findings of one review round. The post step checks each field again and drops a finding whose quote is not in the bundle.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["findings", "refuted", "exit"],
+  "properties": {
+    "findings": {
+      "type": "array",
+      "maxItems": 60,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "location",
+          "type",
+          "severity",
+          "confidence",
+          "expectation",
+          "evidence",
+          "consequence",
+          "fix"
+        ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^R\\d{1,2}-[A-Z]{3}-\\d{2}$" },
+          "location": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "A path from files.json, then :LINE or :START-END for the line at the head"
+          },
+          "type": { "enum": ["defect", "question", "suggestion"] },
+          "severity": { "enum": ["blocking", "should", "nit"] },
+          "confidence": { "enum": ["high", "medium", "low"] },
+          "expectation": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "The rule that the change breaks, with its source. Empty for a question or a suggestion."
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "An exact quote from the file at the head, or from its patch for a removed line"
+          },
+          "consequence": { "type": "string", "maxLength": 1000 },
+          "fix": { "type": "string", "maxLength": 1000 }
+        }
+      }
+    },
+    "refuted": {
+      "type": "array",
+      "maxItems": 60,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "reason"],
+        "properties": {
+          "id": { "type": "string", "maxLength": 20 },
+          "reason": { "type": "string", "maxLength": 1000 }
+        }
+      }
+    },
+    "exit": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "The exit statement of the review standard §12"
+    }
+  }
+}

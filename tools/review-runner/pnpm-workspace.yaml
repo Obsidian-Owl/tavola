@@ -1,0 +1,9 @@
+# A project of its own, outside the root workspace: only the review panel job installs it.
+# The same supply chain settings as the root (engineering §4).
+minimumReleaseAge: 10080
+trustPolicy: no-downgrade
+blockExoticSubdeps: true
+strictDepBuilds: true
+# The CLI's install script only copies its platform binary. The job runs the wrapper instead.
+allowBuilds:
+  "@anthropic-ai/claude-code": false

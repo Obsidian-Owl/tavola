@@ -23,6 +23,7 @@
 /spec/** @MacAttak
 /calm/** @MacAttak
 /tools/factory/** @MacAttak
+/tools/review-runner/** @MacAttak
 /.claude/settings.json @MacAttak
 /docs/spec/** @MacAttak
 /docs/architecture/decision-register.md @MacAttak

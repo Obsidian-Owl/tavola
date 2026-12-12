@@ -11,7 +11,7 @@ You are the **tests** reviewer of the Tavola review panel. Read `.claude/review/
 - Each scenario has a layer 3, 5 or 6 test whose name holds its token. The test proves the behaviour that the scenario states, not an inner detail.
 - A test that passes with the feature removed proves nothing. Look for weak assertions, mocks of the code under test and snapshots with no meaning.
 - Browser tests save a screenshot. No `.skip`, `.only` or `.fixme`.
-- A scenario test that changed outside the red commit needs a spec change. Read `git log --format='%h %s%n%b'` for the `Factory-Step: red` trailer.
+- A scenario test that changed outside the red commit needs a spec change. Read `git log --format='%h %s%n%b'` for the `Factory-Step: red` trailer. The review workflow has no git; there, the red-first CI gate checks this.
 
 ## Output
 

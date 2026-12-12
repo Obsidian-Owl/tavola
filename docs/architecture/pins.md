@@ -152,7 +152,7 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | Workflow checks | `step-security/harden-runner` | Commit SHA (§13) | Watches and limits the network of a CI job. Major version 2. | ENG-15 |
 | Factory | Spec Kit `specify-cli` | 1.5.0, Git tag | Spec-driven commands | ENG-22 |
 | Factory | `@finos/calm-cli` | 1.74.4 | Validates the CALM model | ENG-24 |
-| Factory | `anthropics/claude-code-action` | Commit SHA (§13) | Runs the review panel. Major version 1. | ENG-25 |
+| Factory | Claude Code CLI `@anthropic-ai/claude-code` | 2.1.337 | Runs the review panel with read-only tools. `tools/review-runner/pnpm-lock.yaml` holds the hash. | ENG-25 |
 | Supply chain | Syft | 1.57.2 | Writes SBOMs | ENG-18 |
 | Supply chain | `actions/attest-build-provenance` | Commit SHA (§13) | Signs SLSA provenance attestations. Major version 4. | ENG-18 |
 | Supply chain | `actions/dependency-review-action` | Commit SHA (§13) | Blocks a pull request that adds a vulnerable or banned dependency | ENG-14 |

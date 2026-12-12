@@ -23,7 +23,7 @@ export function quoteProblems(root: string, findings: readonly unknown[], rev: s
 
 function fileAt(root: string, rev: string, path: string): string | undefined {
   try {
-    return git(root, ["show", `${rev}:${path}`]);
+    return git(root, ["show", "--end-of-options", `${rev}:${path}`]);
   } catch {
     return undefined;
   }

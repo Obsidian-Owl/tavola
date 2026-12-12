@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { describe, it } from "node:test";
 import { run } from "../src/cli.ts";
 import { Repo } from "./helpers.ts";
@@ -42,6 +44,14 @@ describe("finding quote check", () => {
     const stdin = JSON.stringify([{ id: "A", location: "packages/view/gate.ts", evidence: "x()" }]);
     const result = run(["quotes", "--file", "-"], repo.root, { stdin });
     assert.match(result.stderr, /A: packages\/view\/gate.ts at HEAD does not hold the quote/);
+  });
+
+  it("rejects a revision that git would read as an option", () => {
+    const repo = findings([{ id: "A", location: "packages/view/gate.ts", evidence: "x" }]);
+    const result = run(["quotes", "--file", "findings.json", "--rev=--output=pwned"], repo.root);
+    assert.equal(result.code, 2);
+    assert.match(result.stderr, /--rev must be HEAD or a full commit SHA/);
+    assert.equal(existsSync(join(repo.root, "pwned:")), false);
   });
 
   it("rejects a findings file that is not a JSON array", () => {
