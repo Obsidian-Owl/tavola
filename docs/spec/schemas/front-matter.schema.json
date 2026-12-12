@@ -1,0 +1,282 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://obsidian-owl.github.io/tavola/schemas/1.0/front-matter.schema.json",
+  "$comment": "Draft address until the M0 exit sets the project domain (U10, ENG-19). Owner: docs/architecture/format.md. Parsers read the version from the raw line (docs/spec/tavola-grammar.md), not from the value here. Producers keep unknown keys; the validator warns.",
+  "title": "Tavola 1.0 front matter (Tavola mode)",
+  "type": "object",
+  "required": [
+    "tavola",
+    "title",
+    "description",
+    "date"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "tavola": {
+      "description": "Format version MAJOR.MINOR. The writer quotes it.",
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)(\\.(0|[1-9][0-9]*))?$"
+    },
+    "id": {
+      "description": "Stable document identity: a Tavola id or an absolute URI.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/id"
+        },
+        {
+          "type": "string",
+          "maxLength": 2048,
+          "pattern": "^[a-z][a-z0-9+.-]*:[^\\s]+$"
+        }
+      ]
+    },
+    "title": {
+      "description": "Equals the H1 text (W05).",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "description": {
+      "description": "One to three sentences.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "topics": {
+      "description": "Subjects.",
+      "$ref": "#/$defs/terms"
+    },
+    "audience": {
+      "description": "Human readers.",
+      "$ref": "#/$defs/terms"
+    },
+    "authors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          {
+            "$ref": "#/$defs/author"
+          }
+        ]
+      }
+    },
+    "date": {
+      "description": "Publication date.",
+      "$ref": "#/$defs/when"
+    },
+    "updated": {
+      "description": "Last content change.",
+      "$ref": "#/$defs/when"
+    },
+    "lang": {
+      "description": "BCP 47 language tag, such as en-AU.",
+      "type": "string",
+      "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
+    },
+    "theme": {
+      "description": "A theme name, never a URL. Built-in names have no dot; other names are prefix.name (C24).",
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^([a-z][a-z0-9]{1,15}\\.)?[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "deck": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "slide-level": {
+          "description": "The heading level that starts content slides (VIE-01).",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3,
+          "default": 2
+        }
+      }
+    },
+    "sources": {
+      "description": "External data declarations (SEC-07). docs/architecture/data-policy.md owns their meaning. The count limit is in pins.",
+      "type": "object",
+      "maxProperties": 10,
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "extensions": {
+      "description": "Exact pins: name to 'VERSION sha256:HEX' (PKG-11). The validator reports a pin with no hash; tavola check --fix adds it.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/extensionName"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)( sha256:[0-9a-f]{64})?$"
+      }
+    },
+    "requires": {
+      "description": "Extensions that the document needs (PKG-09). Each name MUST also be a key of extensions.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/extensionName"
+      }
+    }
+  },
+  "$defs": {
+    "word": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "id": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/word"
+        },
+        {
+          "maxLength": 64
+        },
+        {
+          "not": {
+            "enum": [
+              "y",
+              "n",
+              "yes",
+              "no",
+              "on",
+              "off",
+              "true",
+              "false",
+              "null"
+            ]
+          }
+        }
+      ]
+    },
+    "extensionName": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9]{1,15}\\.[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "terms": {
+      "type": "array",
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+      }
+    },
+    "when": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])(T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]+)?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9]))?$"
+    },
+    "author": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "kind": {
+          "enum": [
+            "person",
+            "organisation",
+            "agent"
+          ]
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "url",
+        "format",
+        "purpose"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "type": "string",
+          "maxLength": 2048,
+          "pattern": "^https://[A-Za-z0-9.-]+\\.[A-Za-z]{2,}(/[^\\s#]*)?$"
+        },
+        "format": {
+          "enum": [
+            "csv",
+            "json",
+            "image"
+          ]
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 200
+        },
+        "blocks": {
+          "description": "Ids of the blocks that the source refreshes. Required for csv and json; not allowed for image.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "max_bytes": {
+          "description": "Largest response. Default and ceiling: pins.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5242880
+        },
+        "cache_minutes": {
+          "description": "How long the renderer keeps validated data. Default and ceiling: pins.",
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "anyOf": [
+        {
+          "properties": {
+            "format": {
+              "enum": [
+                "csv",
+                "json"
+              ]
+            }
+          },
+          "required": [
+            "blocks"
+          ]
+        },
+        {
+          "properties": {
+            "format": {
+              "const": "image"
+            }
+          },
+          "not": {
+            "required": [
+              "blocks"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,145 @@
+# Tavola grammar
+
+**Status:** current. **Owner:** [format](../architecture/format.md).
+
+This file gives the exact grammar of the Tavola layer and of Tavola YAML. The rules and their reasons are in [format](../architecture/format.md). The asset section has its own grammar in [assets-section](assets-section.md).
+
+## 1. Notation
+
+The grammar uses ABNF (RFC 5234), with RFC 7405 `%s` for case-sensitive strings. CommonMark 0.31.2 and the extensions in [format](../architecture/format.md) parse the body. This grammar adds the Tavola layer. Each line rule applies after CommonMark removes the container prefixes of block quotes and list items.
+
+## 2. File regions
+
+```abnf
+tavola-file     = [ BOM ] [ front-matter ] body [ asset-section ] *empty-line
+BOM             = %xEF.BB.BF                          ; accepted; reported as syntax.bom
+body            = *( text-line EOL )                  ; CommonMark with the Tavola layer
+asset-section   = <see assets-section.md>             ; always the last region
+empty-line      = EOL
+```
+
+The regions come in this order. Only the body is mandatory. The file is UTF-8. A file that is not valid UTF-8 gives the error `syntax.encoding`.
+
+## 3. Front matter and the version line
+
+```abnf
+front-matter    = fm-open [ signature-line EOL ] yaml-text fm-close
+fm-open         = "---" *WSP EOL                      ; at byte 0, after an optional BOM
+fm-close        = ( "---" / "..." ) *WSP EOL          ; the first such line at column 1
+yaml-text       = *( text-line EOL )                  ; one Tavola YAML mapping (section 7)
+signature-line  = %s"# -----BEGIN TAVOLA " 1*text-char ; line 2 only; see signature-line.md
+
+version-line    = %s"tavola:" 1*SP version-value *SP EOL   ; one top-level line of yaml-text
+version-value   = version / DQUOTE version DQUOTE / "'" version "'"
+version         = number [ "." number ]               ; "1" means "1.0"
+number          = "0" / ( %x31-39 *DIGIT )
+```
+
+The same version line as a regular expression:
+
+```text
+^tavola:[ ]+(?:"(?<q>(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*))?)"|'(?<s>(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*))?)'|(?<u>(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*))?))[ ]*$
+```
+
+Rules:
+
+1. A parser MUST read the version from the raw line, never from the YAML value.
+2. The front matter MUST hold at most one top-level line that starts with `tavola:`. A second line, or a line that does not match `version-line`, gives the error `meta.version-line`.
+3. A file with no closing line has no front matter.
+4. `+++` TOML front matter becomes an opaque `frontmatter` node with `format: toml`. Tavola does not read it.
+5. Line 2 that matches the signature form is the signature line. [Signature line](signature-line.md) gives its full grammar. Any other line 2 is a normal YAML comment.
+
+## 4. Rich blocks
+
+```abnf
+rich-open       = indent fence *WSP block-name *WSP EOL
+rich-close      = indent fence *WSP EOL               ; same character, length >= opener
+fence           = 3*"`" / 3*"~"
+indent          = 0*3SP
+block-name      = core-name / ext-name
+core-name       = name-word                           ; a core name of the declared version
+ext-name        = prefix "." name-word                ; a key of front matter "extensions"; 64 characters or fewer
+prefix          = LC 1*15( LC / DIGIT )
+name-word       = word                                ; 1 to 32 characters
+word            = LC *( LC / DIGIT ) *( "-" 1*( LC / DIGIT ) )
+LC              = %x61-7A                             ; a-z
+
+rich-body       = mapping-body / payload-body         ; the block type sets the body kind
+mapping-body    = yaml-text / json-text               ; json-text: an RFC 8259 object; first non-space "{"
+payload-body    = [ header ] payload
+header          = "---" EOL ( yaml-text / json-text ) "---" EOL
+payload         = *( text-line EOL )                  ; kept byte for byte
+```
+
+Rules:
+
+1. The trimmed info string MUST be exactly the block name. A parser ignores other words and reports `fence.info-params`.
+2. A mapping body MUST NOT start with a `---` line. Thus a parser that does not know the body kind can still find the id.
+3. A payload header starts when the first body line is exactly `---`. It ends at the next line that is exactly `---`.
+4. The keys `id`, `title` and `description` mean the same in every rich block.
+5. A body that is not valid Tavola YAML or JSON gives the error `schema.body-parse`.
+
+## 5. Ids
+
+```abnf
+id              = word                                ; 1 to 64 characters
+                                                      ; not y, n, yes, no, on, off, true, false or null
+heading-id      = 1*WSP "<!--" *WSP %s"id:" *WSP id *WSP "-->"   ; ends an ATX heading line
+legacy-id       = 1*WSP "{#" id "}"                   ; ends an ATX heading line; input only
+```
+
+## 6. Reserved containers
+
+v1 parses this form and shows its content in place. A v1 writer MUST NOT write it.
+
+```abnf
+container-open  = indent 3*":" *WSP name-word [ label ] [ attributes ] *WSP EOL
+container-close = indent 3*":" *WSP EOL               ; colons >= opener
+label           = "[" *( label-char / "\" VCHAR ) "]"
+label-char      = %x20-5A / %x5E-7E / %x80-FF         ; not "[", "\" or "]"
+attributes      = "{" *WSP [ attribute *( 1*WSP attribute ) *WSP ] "}"
+attribute       = "#" id / "." name-word / name-word "=" attr-value
+attr-value      = 1*( LC / DIGIT / "-" / "_" / "." ) / DQUOTE *( attr-char / "\" DQUOTE ) DQUOTE
+attr-char       = %x20-21 / %x23-5B / %x5D-7E / %x80-FF
+```
+
+A `.class` attribute parses but has no effect. Leaf (`::name`) and inline (`:name`) forms stay text.
+
+## 7. Common rules
+
+```abnf
+text-line       = *text-char
+text-char       = %x09 / %x20-7E / %x80-FF            ; UTF-8 bytes
+EOL             = LF / CRLF / CR
+```
+
+## 8. Tavola YAML
+
+Tavola YAML is the YAML that front matter, mapping bodies and payload headers use. It is a strict subset of YAML 1.2.2. The block schema sets the type of each value.
+
+| Item | Rule |
+|---|---|
+| Version | YAML 1.2.2, one document |
+| Not allowed | Directives (`%YAML`, `%TAG`), document markers in a body, anchors, aliases, tags, complex keys (`? `), the key `<<`, duplicate keys. Each gives the error `syntax.yaml-feature`. |
+| Allowed on read | Block and flow collections; plain, single-quoted, double-quoted, literal (`\|`) and folded (`>`) scalars; comments |
+| Writer form | Block style. A list of scalars MAY use flow style. No flow mappings (W12 and W21 in [format](../architecture/format.md)). |
+| Plain scalar, no schema type | `null` or empty is null. `true` and `false` are booleans. A match of the JSON number grammar is a number. All other text is a string. |
+| Quoted scalar | Always a string |
+| Field with type string | The source text of the plain scalar: `tavola: 1.10` gives `"1.10"` |
+| Dates | Strings: an RFC 3339 full-date, or a date-time with an offset. A parser MUST NOT make date objects. |
+| Limits | Size, depth and node count: see [pins](../architecture/pins.md). Over a limit, the block shows its placeholder. |
+| JSON instead | A mapping body or a header whose first non-space character is `{` is one RFC 8259 object, under the same limits |
+
+**Hazard warning.** The validator gives the warning `syntax.yaml-implicit-type` when a plain scalar in a string field has one of these forms. The fix quotes the source text.
+
+| Form | Example |
+|---|---|
+| A YAML 1.1 boolean | `yes`, `No`, `ON`, `off`, `y`, `n` |
+| A leading zero | `01234` |
+| Base 60 | `12:30` |
+| Hexadecimal, octal or binary | `0x1F`, `0o17`, `0b101` |
+| Infinity or not-a-number | `.inf`, `.nan` |
+| A leading `+` | `+61` |
+| A decimal with a final zero | `1.10` |
+
+`@tavola/core` has one Tavola YAML parser. The Go and Python packages call it through the `tavola` binary, so every runtime gives the same values.

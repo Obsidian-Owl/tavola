@@ -1,0 +1,49 @@
+# Dataset CSV dialect and field types
+
+**Status:** current. **Owner:** [components](../architecture/components.md).
+
+This file gives the CSV dialect of the `csv` key and the lexical form of each field type. It applies to `dataset` blocks and to inline chart data. The block limits are in [components](../architecture/components.md).
+
+## 1. Dialect
+
+The `csv` text is RFC 4180 CSV with these rules:
+
+| Item | Rule |
+|---|---|
+| Delimiter | Comma |
+| Quote | Double quote. A quote inside a quoted field is `""`. |
+| Header | The first record. Each `fields` key MUST equal one header name, and each header name MUST have a `fields` key. |
+| Width | Each record has as many fields as the header. |
+| Blank records and comments | Not allowed |
+| Quoted fields | Can hold commas, quotes and line breaks |
+| Unquoted fields | The parser removes spaces and tabs at both ends. |
+| Absent value | An empty field. It is the only absent value. A `string` column has no separate empty string. |
+| Header names | 1–64 characters, unique, no control characters. They SHOULD match `^[A-Za-z_][A-Za-z0-9_]*$`. |
+| Column order | The header row sets it. The order of the `fields` keys has no effect. |
+
+## 2. Field types
+
+Each type has exactly one lexical form. The validator reports each other form as `content.value-type`, and never guesses.
+
+| Type | Lexical form | Not accepted |
+|---|---|---|
+| `string` | Any text | — |
+| `number` | `-?(0\|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?`, finite | `+5`, `007`, `1,200`, `12%`, `$5`, `NaN`, `INF` |
+| `integer` | `-?(0\|[1-9][0-9]*)`, from −9,007,199,254,740,991 to 9,007,199,254,740,991 | `007`, `1.0`, `1e3` |
+| `boolean` | `true` or `false` | `TRUE`, `yes`, `1` |
+| `date` | `YYYY-MM-DD`, a valid calendar date | `2026-3-1`, `01/03/2026` |
+| `datetime` | `YYYY-MM-DDThh:mm:ss`, an optional fraction of 1–9 digits, then `Z` or `±hh:mm` | A datetime with no offset |
+| `time` | `hh:mm:ss`, an optional fraction, 24-hour clock | `9:30`, `9:30 pm` |
+| `year` | `YYYY` | `26` |
+| `yearmonth` | `YYYY-MM` | `2026-3` |
+
+Each value in these forms is valid Frictionless Table Schema v2 data with the default formats. v1 has no `object`, `array`, `list`, `duration`, `geopoint`, `geojson` or `any` type.
+
+## 3. Field options
+
+| Option | Rule |
+|---|---|
+| `title` | 1–80 characters. Tables, axes and hover detail show it in place of the header name. |
+| `description` | 1–300 characters. Hover on the column header shows it. |
+| `numberFormat` | `number` and `integer` only. `style` is `number`, `percent` or `currency`. `decimals` is 0–6. `currency` is an ISO 4217 code. `percent` multiplies by 100. |
+| `categories` | 1–100 unique strings. The list sets the sort order of the column. |

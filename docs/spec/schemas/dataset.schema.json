@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://obsidian-owl.github.io/tavola/schemas/1.0/dataset.schema.json",
+  "title": "Tavola dataset block body, version 1.0",
+  "description": "Body of a dataset block. The validator also applies the cross-field rules in docs/architecture/components.md. The schema uses anyOf only, never oneOf, not or if.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "title", "fields", "csv"],
+  "properties": {
+    "id": { "$ref": "#/$defs/id" },
+    "title": { "type": "string", "minLength": 1, "maxLength": 120, "description": "Table caption and accessible name." },
+    "description": { "type": "string", "minLength": 1, "maxLength": 500 },
+    "source": { "$ref": "#/$defs/source" },
+    "display": { "enum": ["table", "none"], "description": "Default table. With none, a chart must use the dataset." },
+    "fields": { "$ref": "#/$defs/fields" },
+    "csv": { "$ref": "#/$defs/csv" },
+    "hints": { "type": "object", "description": "Presentation hints. Viewers ignore unknown keys. Version 1.0 defines none." }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "description": "A Tavola id: a lowercase ASCII letter, then letters, digits and single hyphens."
+    },
+    "source": { "type": "string", "minLength": 1, "maxLength": 200, "description": "Provenance text only. Never a URL that a viewer fetches." },
+    "inline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fields", "csv"],
+      "properties": {
+        "source": { "$ref": "#/$defs/source" },
+        "fields": { "$ref": "#/$defs/fields" },
+        "csv": { "$ref": "#/$defs/csv" }
+      }
+    },
+    "fields": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 64,
+      "propertyNames": { "type": "string", "minLength": 1, "maxLength": 64 },
+      "additionalProperties": { "anyOf": [{ "$ref": "#/$defs/type" }, { "$ref": "#/$defs/field" }] },
+      "description": "One key for each CSV header name, in any order."
+    },
+    "type": {
+      "enum": ["string", "number", "integer", "boolean", "date", "datetime", "time", "year", "yearmonth"]
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "$ref": "#/$defs/type" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "numberFormat": { "$ref": "#/$defs/numberFormat" },
+        "categories": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1, "maxLength": 200 }
+        }
+      }
+    },
+    "numberFormat": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "style": { "enum": ["number", "percent", "currency"] },
+        "decimals": { "type": "integer", "minimum": 0, "maximum": 6 },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$", "description": "ISO 4217 code." }
+      }
+    },
+    "csv": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 524288,
+      "description": "RFC 4180 text with a header row. The validator also checks 524,288 bytes of UTF-8."
+    }
+  }
+}

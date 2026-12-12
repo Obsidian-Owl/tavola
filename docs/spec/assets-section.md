@@ -1,0 +1,96 @@
+# Asset section
+
+**Status:** current. **Owner:** [packaging](../architecture/packaging.md).
+
+This file gives the exact layout of the asset section: the HTML comment at the end of a file that holds embedded assets. The reasons and the link rules are in [packaging](../architecture/packaging.md). The size and count limits are in [pins](../architecture/pins.md).
+
+## 1. Example
+
+This is the asset section of the [example file](../architecture/examples/quarterly-review.tavola.md). It holds one PNG of 96 bytes.
+
+```text
+<!-- tavola-assets
+asset assets/logo.png image/png 96 sha256:f2461ebe740b01e2584968defb66fad4dca7c28ed9a06049db6a91f5536d0d3e
+iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAJ0lEQVR42mOQt8og
+CTHQV8N/HIDaGkh2EkV+oI0G+vqB2vEwOBIfAEd6NUB0xZbwAAAAAElFTkSuQmCC
+-->
+```
+
+The body links the asset by its path: `![Example Pty Ltd logo: a white letter E on a dark blue square](assets/logo.png)`.
+
+## 2. Grammar
+
+ABNF (RFC 5234). `DIGIT`, `ALPHA` and `SP` are the RFC 5234 core rules.
+
+```abnf
+asset-section  = empty-line start-line entry *( empty-line entry ) end-line
+start-line     = %s"<!-- tavola-assets" *( SP / HTAB ) EOL
+end-line       = "-->" *( SP / HTAB ) EOL
+entry          = header-line *full-b64-line [ short-b64-line ]
+header-line    = %s"asset" SP path SP media-type SP size SP %s"sha256:" 64hexlow EOL
+full-b64-line  = 64b64char EOL
+short-b64-line = 1*63b64char EOL
+empty-line     = EOL
+EOL            = LF / CRLF
+path           = %s"assets/" segment *( "/" segment )
+segment        = 1*( %x61-7A / DIGIT / "_" / "." / "-" )   ; lowercase ASCII only
+size           = "0" / ( %x31-39 *DIGIT )                  ; decoded octets
+hexlow         = DIGIT / %x61-66
+b64char        = ALPHA / DIGIT / "+" / "/" / "="
+media-type     = %s"image/png" / %s"image/jpeg" / %s"image/webp" / %s"image/avif" / %s"image/gif"
+               / %s"text/csv" / %s"application/json" / %s"text/plain"
+```
+
+## 3. Rules
+
+| Id | Rule |
+|---|---|
+| R-PKG-001 | The section starts at the last line of the file that matches `start-line`, and ends at the next line that matches `end-line`. A final CR, space or tab on a marker line does not change the match. Only empty lines MAY follow the section. |
+| R-PKG-002 | A parser MUST NOT pass the section to the Markdown parser. |
+| R-PKG-003 | Base64 MUST be canonical RFC 4648, with `=` padding. The decoded length MUST equal `size`. |
+| R-PKG-004 | A segment MUST NOT be `.`, `..` or `.git`. It MUST NOT end with `.`, contain `--`, or start with a Windows device name. A path MUST be 255 octets or fewer. |
+| R-PKG-005 | A producer MUST sort entries by path, write LF, and write no space, tab or CR at a line end. A parser MUST accept CRLF. |
+| R-PKG-006 | A duplicate path, a line that is not a header line or base64, or a hash mismatch makes the section invalid. A viewer MUST check the size, the SHA-256 and the magic bytes before it shows an asset. |
+| R-PKG-007 | A viewer MUST show a failed asset as a placeholder with its alt text, and show the rest of the document. |
+| R-PKG-008 | A link `assets/P` resolves only to the embedded asset with path `P`. Open item O10 decides the folder form. |
+| R-PKG-009 | Each asset MUST have at least one link from the body. An asset with no link is an error. |
+| R-PKG-010 | The SHA-256 is the hash of the decoded bytes, in lowercase hexadecimal. |
+
+An invalid section shows as text, and no asset from it shows.
+
+## 4. Media types
+
+| Media type | Magic bytes that the viewer checks |
+|---|---|
+| `image/png` | `89 50 4E 47 0D 0A 1A 0A` at byte 0 |
+| `image/jpeg` | `FF D8 FF` at byte 0 |
+| `image/gif` | `GIF87a` or `GIF89a` at byte 0 |
+| `image/webp` | `RIFF` at byte 0 and `WEBP` at byte 8 |
+| `image/avif` | `ftyp` at byte 4, with the brand `avif` or `avis` |
+| `text/csv`, `application/json`, `text/plain` | None: the viewer checks the size and the hash |
+
+SVG is not an asset type in v1. A producer MUST NOT write any other media type.
+
+## 5. Diagnostics
+
+These rule ids are proposals for the [rule registry](rules.md).
+
+| Rule id | Trigger |
+|---|---|
+| `asset.invalid` | The section breaks the grammar or R-PKG-003 to R-PKG-006. Examples: a stray line, bad base64, a bad or duplicate path, an unlisted media type, text after the section. |
+| `asset.mismatch` | The size, the SHA-256 or the magic bytes do not match the header |
+| `asset.unused` | An asset has no link from the body (R-PKG-009) |
+| `asset.missing` | The body links `assets/P`, and the section has no entry for `P` |
+
+## 6. Git diffs
+
+`tavola git-textconv` shows each asset as its header line only. Set it up with these two files:
+
+```gitattributes
+*.tavola.md diff=tavola
+```
+
+```ini
+[diff "tavola"]
+	textconv = tavola git-textconv
+```

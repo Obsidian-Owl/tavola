@@ -1,0 +1,278 @@
+# Format and syntax
+
+> **Summary**
+> - **What:** the syntax of a Tavola file, from base Markdown to the writer rules.
+> - **Who:** people who build a parser, validator or writer, and authors of agent tools.
+> - **Decision:** A Tavola file is CommonMark with a small typed layer. A rich block is a fence with only its name on the fence line, and a typed YAML body that holds the id. Writers follow W01 to W21.
+
+**Status:** current. **Read next:** [packaging](packaging.md), [components](components.md), [grammar](../spec/tavola-grammar.md).
+
+## 1. The parse pipeline
+
+The core reads a file in one pass. Each step adds a layer, and each layer stays useful when the next layer is absent.
+
+```mermaid
+flowchart LR
+  B["File bytes (UTF-8)"] --> S["Split regions: front matter, body, assets, signature"]
+  S --> V["Version line (raw line grammar)"]
+  S --> P["CommonMark parser with the base extensions"]
+  V --> M{"Tavola mode?"}
+  P --> M
+  M -->|"yes"| R["Rich block recogniser and Tavola YAML"]
+  M -->|"no"| C["Fences stay code; checked mermaid draws"]
+  R --> I["Id resolver: explicit ids, then slugs"]
+  C --> I
+  I --> H["HTML mapper: text, 4 tags, hidden comments"]
+  H --> T["Tavola tree (JSON, byte positions)"]
+```
+
+The exact grammar is in [tavola-grammar](../spec/tavola-grammar.md). The tree types are in [tree-types](../spec/tree-types.md). [Packaging](packaging.md) gives the regions of a file and the asset section.
+
+## 2. Base syntax
+
+Any Markdown file is a valid Tavola document. The base syntax is CommonMark 0.31.2 with five GitHub features (SYN-01).
+
+| Feature | In v1 | Fixed by |
+|---|---|---|
+| CommonMark 0.31.2 | Yes | The 652 examples of the CommonMark specification |
+| GFM tables, task list items, strikethrough, extended autolinks | Yes | The GFM 0.29-gfm extension examples |
+| GitHub footnotes (`[^label]`) | Yes | Tavola tests |
+| GitHub alerts: `NOTE`, `TIP`, `IMPORTANT`, `WARNING`, `CAUTION` | Yes, as v1 callouts | Tavola tests |
+| GFM tag filter | No | The raw HTML rules (section 8) |
+| Math (`$`, `$$`) | No | Tavola reserves the block name `math` |
+| Heading attributes `{#id}` | Input only | Section 7 |
+| Wikilinks, emoji shortcodes, definition lists | No | They stay text |
+
+Callouts with custom titles, icons or tones are "Later" layout blocks. No specification defines footnotes or alerts, so the Tavola test suite defines them.
+
+## 3. Tavola mode
+
+A file is in Tavola mode when one of these conditions is true, in this order (PKG-06):
+
+1. The front matter has one top-level line that matches `tavola: MAJOR.MINOR`, quoted or not.
+2. The suffix is `.tavola.md`, the media type has `variant=tavola`, or the user chooses Tavola mode. The validator then reports the absent version line (`meta.version-line`).
+
+| Item | Tavola mode | Plain mode |
+|---|---|---|
+| Required front matter fields | `tavola`, `title`, `description`, `date` | None |
+| Fence with a core or declared name | Rich block | Code block |
+| `mermaid` fence | Rich block | Diagram if it passes the subset check, as on GitHub; else code |
+| Safety rules | All | All |
+
+A failure never removes content. A block falls back to a code block or a placeholder. [Packaging](packaging.md) gives the fallback levels.
+
+## 4. Rich blocks
+
+A rich block is a CommonMark fenced code block (SYN-02, SYN-03, SYN-04).
+
+`````markdown
+```chart
+id: revenue-by-region
+type: bar
+title: Revenue by quarter and region, 2026
+data: sales-2026
+x: quarter
+y: revenue
+```
+`````
+
+| Part | Rule |
+|---|---|
+| Fence | 3 or more backticks or tildes, with 0 to 3 spaces of indent. The closing fence uses the same character, with at least the same length. |
+| Info string | The trimmed info string MUST be exactly the block name. A parser ignores other words and reports `fence.info-params`. |
+| Core name | An undotted `name-word` of 1 to 32 characters. The v1 core names are `chart`, `dataset` and `mermaid` ([components](components.md)). |
+| Extension name | `prefix.name`, listed in the front matter key `extensions` ([packaging](packaging.md)) |
+| Mapping body | One Tavola YAML mapping. If the first non-space character is `{`, one JSON object (RFC 8259). It MUST NOT start with a `---` line. |
+| Payload body | An optional header between two `---` lines, then the payload, byte for byte. The header holds one Tavola YAML mapping or JSON object. |
+| Id | The body or header MUST hold `id` (section 7). |
+| Shared keys | `id`, `title` and `description` mean the same in every block. The block schema defines all other keys. |
+| Place | A rich block can stand in any block container. The canonical writer puts it at the top level. |
+
+In Tavola mode, a fence is a rich block in two cases. Its name is a core name of the declared version, or its name is a dotted name in `extensions`. Every other fence is a code block. A dotted name that `extensions` does not list gives the information diagnostic `syntax.extension-undeclared`. A core name in a plain-mode file gives the warning `syntax.mode-undeclared`, with a fix that adds the version line. In a file that declares a newer minor version, an unknown undotted name gets the level 2 placeholder.
+
+**Reserved names.** Tavola reserves these names for later core blocks: `math`, `map`, `kpi`, `card`, `grid`, `tabs`, `callout`, `figure`, `embed` and `toc`. A new core name MUST NOT be a name or alias in Linguist, Shiki, Prism or highlight.js, unless the body is that language.
+
+## 5. Tavola YAML
+
+Front matter, mapping bodies and payload headers use Tavola YAML (SYN-05). It is YAML 1.2.2 with these limits:
+
+- One document. No directives, anchors, aliases, tags, complex keys, merge keys (`<<`) or duplicate keys. Each gives the error `syntax.yaml-feature`.
+- The block schema sets the type of each value. Thus `NO`, `on` and `2026-12-11` stay strings unless the schema asks for another type.
+- A quoted scalar is always a string. A parser MUST NOT make date objects.
+- A plain scalar in a string field that YAML 1.1 reads as another type gives the warning `syntax.yaml-implicit-type`. The fix quotes it.
+- Size, depth and node limits are in [pins](pins.md).
+
+The full rules and the hazard list are in [tavola-grammar](../spec/tavola-grammar.md).
+
+## 6. Front matter
+
+The front matter starts at byte 0 with a line `---` (SYN-07). It ends at the next line at column 1 that is `---` or `...`. Its content is one Tavola YAML mapping. A parser accepts a UTF-8 byte order mark before it and reports `syntax.bom`. The schema is [front-matter.schema.json](../spec/schemas/front-matter.schema.json).
+
+| Field | Type | Required | Rule |
+|---|---|---|---|
+| `tavola` | `MAJOR.MINOR` | Yes | Read from the raw line ([packaging](packaging.md)). The writer quotes it: `tavola: "1.0"`. |
+| `id` | Tavola id or absolute URI | No | Stable document identity, such as `urn:uuid:…` |
+| `title` | String, 1 to 200 characters | Yes | Equals the H1 text (W05) |
+| `description` | String, 1 to 500 characters | Yes | One to three sentences |
+| `topics` | Array of strings | No | Subjects, not workflow tags |
+| `audience` | Array of strings | No | Human readers |
+| `authors` | Array of strings or mappings | No | A mapping has `name`, `kind` and `url`. `kind` is `person`, `organisation` or `agent`. |
+| `date` | Full date or date-time | Yes | Publication date |
+| `updated` | Full date or date-time | No | Last content change |
+| `lang` | BCP 47 tag | No | For example `en-AU` |
+| `theme` | `name` or `prefix.name` | No | A theme name, never a URL ([themes and PDF](themes-and-pdf.md)) |
+| `deck` | Object | No | `slide-level`: 1, 2 or 3; default 2 ([views and deck](views-and-deck.md)) |
+| `sources` | Map of declarations | No | External data ([data policy](data-policy.md)) |
+| `extensions` | Map of name to `VERSION sha256:HEX` | No | Exact pins ([packaging](packaging.md)) |
+| `requires` | Array of extension names | No | Extensions that the document needs ([packaging](packaging.md)) |
+
+Rules:
+
+1. In Tavola mode, an absent `title`, `description` or `date` gives the error `meta.field-required`. An absent version line gives `meta.version-line`.
+2. The rule `meta.self-describing` warns when `topics` or `audience` is absent.
+3. The specification owns keys that start with `tavola`. Keys that start with `x-` are private. A dotted key belongs to the owner of its prefix, such as `acme.review-state`.
+4. Producers keep unknown keys. [Packaging](packaging.md) gives the diagnostics for unknown content.
+5. `+++` TOML front matter is an opaque node. Tavola does not read it.
+6. The doc view shows `description` under the H1, and the title slide shows it too. A "Document info" panel shows every other field, unknown keys included.
+
+## 7. Ids
+
+Ids let tools, links and citations find a heading or a block (SYN-06).
+
+| Target | Form | Rule |
+|---|---|---|
+| Heading | `## Revenue <!-- id: revenue -->` | The comment is the last element of an ATX heading line, after at least one space. Setext headings get no explicit id. |
+| Heading, legacy input | `## Revenue {#revenue}` | An explicit id. The validator reports `id.heading-legacy`, with a fix to the comment form. |
+| Rich block | `id:` key in the body, or in the `mermaid` header | Required. An absent id gives `id.missing`; the fix takes the slug of `title`, or `NAME-N`. |
+| Heading slug | The GitHub algorithm (github-slugger, version in [pins](pins.md)) over the trimmed heading text, with no HTML or comments | Every heading has one. It is an alias when an explicit id exists. |
+| Paragraph, list item, table row, footnote | None in v1 | Cite with the nearest id and a quote ([search and citations](search-and-citations.md)) |
+
+**Grammar.** An id is a lowercase ASCII letter, then letters, digits and single hyphens, with 1 to 64 characters. The words `y`, `n`, `yes`, `no`, `on`, `off`, `true`, `false` and `null` are not ids. A bad id gives `id.invalid`.
+
+**Namespace.** Explicit ids of headings, rich blocks and containers share one namespace in each document. A duplicate gives `id.duplicate`, and the first one wins. Slugs come next, in document order. A slug that equals an explicit id or an earlier slug takes the next free `-N` suffix. The fragment `#x` resolves to the node whose id or slug is `x`.
+
+**Paragraph comment.** An id comment at the end of a paragraph stays a comment in v1, and gives the information diagnostic `id.paragraph`.
+
+**Stability.**
+
+1. A tool MUST NOT change or remove an explicit id unless a person asks.
+2. An explicit id MUST stay when the heading text, the block content or the position changes.
+3. When a section splits, the first part keeps the id.
+4. A tool SHOULD NOT reuse a deleted id for other content in the same document.
+5. A tool with write access that cites a heading with no explicit id SHOULD add one. It uses the slug when the slug matches the id grammar.
+
+## 8. Raw HTML and comments
+
+No raw HTML is ever live (SYN-08). A viewer MUST NOT output raw HTML as markup.
+
+| Source | Result |
+|---|---|
+| HTML block | Preformatted literal text |
+| Inline HTML | Literal text |
+| `<br>`, `<br/>`, `<br />` | A `break` node |
+| A `<sub>`, `<sup>` or `<kbd>` pair | A `subscript`, `superscript` or `keyboard` node. The tags are lowercase, have no attributes, and nest correctly in one paragraph, heading or table cell. |
+| Heading id comment | The heading id (section 7) |
+| Asset section, line-2 signature | Structure ([packaging](packaging.md), [security](security.md)) |
+| Any other HTML comment | A closed "Hidden comment" marker |
+| Processing instruction, declaration, CDATA | Literal text |
+
+Raw HTML other than the four mapped tags gives the warning `syntax.raw-html`. The fix converts common tags, such as `<b>` and `<a href>`, to Markdown. A hidden comment gives `safety.hidden-comment`. [Security](security.md) gives the full hidden-content table. A later minor version can add a tag to the four, but never remove one.
+
+## 9. Reserved containers
+
+Tavola reserves the container form `:::name[label]{attrs}` (SYN-09). The grammar is in [tavola-grammar](../spec/tavola-grammar.md).
+
+- A v1 parser MUST build a `container` node.
+- A v1 viewer MUST show the label as a paragraph, then the children in place, with no fence lines.
+- A v1 validator reports `syntax.container-reserved` as a warning.
+- A v1 writer MUST NOT write containers (W20).
+
+## 10. The Tavola tree
+
+The core gives one typed tree for each file (SYN-10). It is an mdast profile with UTF-8 byte positions and one JSON form. Every consumer reads this tree: the renderer, the validator, the PDF export and the indexer. The types and an example are in [tree-types](../spec/tree-types.md).
+
+## 11. Canonical writer rules
+
+Readers accept all of CommonMark. Writers follow W01 to W21 (SYN-11), so that agents and tools avoid each tested hazard. The canonical output of `@tavola/core` follows them.
+
+| Rule | Write | Hazard removed |
+|---|---|---|
+| W01 | UTF-8, LF line ends, one final newline. No spaces at a line end. No tabs outside code and payloads. | Tab stops; hidden hard breaks |
+| W02 | Front matter first, with keys in the order of the section 6 table. Quote `tavola` and each hazard string. | Type changes |
+| W03 | One blank line between blocks, and around each fence, heading, list, table and marker block | Lazy continuation; paragraph interruption |
+| W04 | ATX headings only (`## Title`), with one space after `#` and no closing `#` | Setext `---` and `===` |
+| W05 | One H1, first in the body, equal to `title`. No skipped heading levels. | Wrong slide titles |
+| W06 | A thematic break as `***`, never `---` | The four meanings of `---` |
+| W07 | Each paragraph on one line, except after a W16 hard break | A wrapped line that starts with `1.`, `-`, `#` or `>` |
+| W08 | Escape a paragraph that starts with a block marker: `1986\.`, `\#`, `\-`, `\>` | Accidental lists and headings |
+| W09 | `-` bullets. Ordered items `1.`, `2.`, `3.`. Indent child blocks to the content column of the item. | List indent rules |
+| W10 | Fenced code only, never indented code | Indented code |
+| W11 | Backtick fences of length 3. An outer fence is one character longer than the longest inner fence run. | Nested fence collisions |
+| W12 | Rich blocks: the name only on the fence line; `id` first, then schema order; block-style YAML. A list of scalars MAY use flow style. | Parameter drift |
+| W13 | `*em*`, `**strong**`, `~~del~~` and `` `code` `` | Emphasis edge cases |
+| W14 | Inline links `[text](url)` and `<url>` autolinks. No reference links. | References far from their use |
+| W15 | GFM tables with outer pipes and a delimiter row. `\|` for a pipe in a cell. `<br>` for a line break in a cell. | Broken rows |
+| W16 | A hard line break as a backslash at the line end | Hidden two-space breaks |
+| W17 | No raw HTML except the four mapped tags. No comments except the three structural forms. | Hidden or dropped content |
+| W18 | Explicit heading ids as `<!-- id: x -->` at the end of the heading line | Visible id markup |
+| W19 | Footnote labels with lowercase letters, digits and hyphens. Definitions at the end of the body, in reference order. | Lost definitions |
+| W20 | No `:::` containers in v1 | Reserved syntax |
+| W21 | No flow mappings, and no flow sequences of mappings, in block bodies and headers. Write block style. | Agent errors in flow syntax |
+
+[Packaging](packaging.md) gives the writer rules for the version line, the pins and the asset section. Fence repair for agent output is in [validator](validator.md).
+
+## 12. Diagnostics of this area
+
+[Rules](../spec/rules.md) gives the level and the fix of each rule.
+
+| Rule id | Trigger |
+|---|---|
+| `syntax.encoding` | The file is not valid UTF-8 |
+| `syntax.bom` | A byte order mark at byte 0 |
+| `syntax.mode-undeclared` | A core block name in a plain-mode file |
+| `syntax.extension-undeclared` | A dotted fence name that `extensions` does not list |
+| `syntax.yaml-feature` | An anchor, alias, tag, directive, extra document, `<<` or duplicate key |
+| `syntax.yaml-implicit-type` | A YAML 1.1 hazard in a string field |
+| `syntax.raw-html` | Raw HTML other than the four mapped tags, or a mapped tag with attributes or no pair |
+| `syntax.container-reserved` | A `:::` container |
+| `syntax.setext-heading`, `syntax.indented-code` | A form that W04 or W10 forbids |
+| `fence.info-params` | Words after the block name on the fence line |
+| `schema.body-parse` | A body that is not valid Tavola YAML or JSON |
+| `meta.version-line` | No version line in a file that is Tavola by suffix, media type or choice; a second version line; a line that breaks the grammar |
+| `meta.field-required` | A required front matter field is absent |
+| `meta.self-describing` | `topics` or `audience` is absent |
+| `id.missing`, `id.invalid`, `id.duplicate` | A rich block with no id; a bad id; two equal explicit ids |
+| `id.heading-legacy` | A final `{#id}` on a heading |
+| `id.paragraph` | An id comment at the end of a paragraph |
+
+## Decisions
+
+| Id | Decision |
+|---|---|
+| [SYN-01](decision-register.md) | CommonMark 0.31.2, four GFM extensions, GitHub footnotes and the five GitHub alerts |
+| [SYN-02](decision-register.md) | Only the block name on the fence line; id and parameters in the body |
+| [SYN-03](decision-register.md) | Undotted core names and `prefix.name` extension names, active only in Tavola mode |
+| [SYN-04](decision-register.md) | Two body kinds: a mapping, or a payload with an optional `---` header |
+| [SYN-05](decision-register.md) | Tavola YAML: a strict YAML 1.2.2 subset; the schema sets types |
+| [SYN-06](decision-register.md) | Heading ids as a final comment; GitHub slugs as aliases; no paragraph ids |
+| [SYN-07](decision-register.md) | `---` YAML front matter at byte 0 with 15 fields; four required |
+| [SYN-08](decision-register.md) | Raw HTML as text; four mapped tags; other comments as "Hidden comment" markers |
+| [SYN-09](decision-register.md) | Reserved `:::` containers; content shown in place |
+| [SYN-10](decision-register.md) | The Tavola tree: an mdast profile with UTF-8 byte positions |
+| [SYN-11](decision-register.md) | Writer rules W01 to W21 |
+| [SYN-12](decision-register.md) | Superseded by the AGT-06 fence repair ([validator](validator.md)) |
+| [PKG-06](decision-register.md) | The version line turns on Tavola mode |
+
+## Why this design
+
+- **A name-only fence line.** CommonMark leaves the info string to each tool, and three tested parsers kept only its first word. Each parameter thus has one typed place, the body. GitHub shows a `chart` block as readable YAML and draws a `mermaid` block.
+- **Comment ids.** Of six tested forms, `{#id}` showed as text in 7 of 7 parser set-ups, and the comment form in 2. Slugs stay as aliases, so current GitHub links still work.
+- **Types from the schema.** Four YAML parsers disagreed on `NO`, `yes`, `01234` and `12:30`. When the schema sets each type, every runtime gets the same values.
+- **Writer rules.** Readers must accept all of CommonMark, but a writer can avoid each hazard. One canonical form also gives clean diffs.
+
+## Read next
+
+- [Packaging](packaging.md): the file, the version line, the asset section, fallback and extensions.
+- [Components](components.md): the `chart`, `dataset` and `mermaid` bodies.
+- [Validator](validator.md): stages, diagnostics and fence repair.
+- [Tavola grammar](../spec/tavola-grammar.md), [front matter schema](../spec/schemas/front-matter.schema.json), [tree types](../spec/tree-types.md).

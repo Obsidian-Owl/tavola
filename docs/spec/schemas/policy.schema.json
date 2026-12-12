@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://obsidian-owl.github.io/tavola/schemas/1.0/policy.schema.json",
+  "title": "Tavola organisation policy",
+  "description": "Viewer configuration, never file content. Owner: docs/architecture/data-policy.md. Viewers ignore unknown keys.",
+  "type": "object",
+  "required": ["tavola_policy", "id"],
+  "properties": {
+    "tavola_policy": { "const": 1, "description": "Policy schema version." },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 64,
+      "description": "Policy id. The decision report names it, with the SHA-256 of the policy file."
+    },
+    "external_data": {
+      "type": "object",
+      "description": "Rules for declared external sources. The longest match wins; on a tie, deny beats prompt, and prompt beats allow.",
+      "properties": {
+        "default": { "$ref": "#/$defs/dataAction", "default": "prompt" },
+        "rules": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": { "$ref": "#/$defs/dataRule" }
+        }
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Rules that decide whether an extension module runs. A digest rule beats a name rule, and a name rule beats a prefix rule; on a tie, deny beats allow.",
+      "properties": {
+        "default": { "$ref": "#/$defs/extensionAction", "default": "allow" },
+        "rules": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": { "$ref": "#/$defs/extensionRule" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "dataAction": { "enum": ["allow", "deny", "prompt"] },
+    "extensionAction": { "enum": ["allow", "deny"] },
+    "dataRule": {
+      "type": "object",
+      "required": ["match", "action"],
+      "properties": {
+        "match": {
+          "type": "string",
+          "maxLength": 2048,
+          "pattern": "^https://[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(/[^\\s#?*]*)?$",
+          "description": "An exact https host with an optional path prefix. No wildcard, port, user name, query or fragment."
+        },
+        "action": { "$ref": "#/$defs/dataAction" },
+        "locked": {
+          "type": "boolean",
+          "default": false,
+          "description": "An admin rule. The reader cannot override it. Reported unverified in v1 and enforced from a managed source in v1.1."
+        }
+      }
+    },
+    "extensionRule": {
+      "type": "object",
+      "required": ["match", "action"],
+      "properties": {
+        "match": {
+          "type": "string",
+          "maxLength": 72,
+          "pattern": "^(sha256:[0-9a-f]{64}|[a-z][a-z0-9]*(-[a-z0-9]+)*\\.([a-z][a-z0-9]*(-[a-z0-9]+)*)?)$",
+          "description": "An exact extension name (acme.waterfall), a registered prefix with a final dot (acme.), or a pin digest (sha256:<64 hex>)."
+        },
+        "action": { "$ref": "#/$defs/extensionAction" },
+        "locked": { "type": "boolean", "default": false }
+      }
+    },
+    "decision": {
+      "title": "Policy decision report",
+      "description": "The object that the renderer passes to onPolicyDecision and shows in Document info.",
+      "type": "object",
+      "required": ["policy", "origin", "source", "url", "layer", "action", "enforcement"],
+      "additionalProperties": false,
+      "properties": {
+        "policy": {
+          "type": ["object", "null"],
+          "required": ["id", "sha256"],
+          "additionalProperties": false,
+          "properties": {
+            "id": { "type": "string" },
+            "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+          }
+        },
+        "origin": { "enum": ["host", "settings", "managed-build"] },
+        "source": { "type": "string" },
+        "url": { "type": "string" },
+        "rule": { "type": ["string", "null"], "description": "The match of the rule that decided, or null." },
+        "layer": { "enum": [1, 2, 3, 4] },
+        "action": { "$ref": "#/$defs/dataAction" },
+        "enforcement": { "enum": ["none", "unverified", "enforced"] }
+      }
+    }
+  }
+}

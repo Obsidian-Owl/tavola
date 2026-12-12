@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://obsidian-owl.github.io/tavola/schemas/1.0/chart.schema.json",
+  "title": "Tavola chart block body, version 1.0",
+  "description": "Body of a chart block. The validator also applies the cross-field rules in docs/architecture/components.md, for example y is required unless aggregate is count. The schema uses anyOf only, never oneOf, not or if.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "type", "title", "description", "data", "x"],
+  "properties": {
+    "id": { "$ref": "dataset.schema.json#/$defs/id" },
+    "type": { "enum": ["bar", "line", "area", "scatter", "pie", "donut"] },
+    "title": { "type": "string", "minLength": 1, "maxLength": 120, "description": "Visible title and accessible name." },
+    "description": { "type": "string", "minLength": 1, "maxLength": 500, "description": "Visible caption and accessible description. State the main message." },
+    "data": {
+      "anyOf": [
+        { "$ref": "dataset.schema.json#/$defs/id" },
+        { "$ref": "dataset.schema.json#/$defs/inline" }
+      ],
+      "description": "The id of a dataset block in the same file, or an inline fields and csv mapping."
+    },
+    "x": { "$ref": "#/$defs/column", "description": "The domain column: category, time or number." },
+    "y": {
+      "anyOf": [
+        { "$ref": "#/$defs/column" },
+        { "type": "array", "minItems": 1, "maxItems": 8, "uniqueItems": true, "items": { "$ref": "#/$defs/column" } }
+      ],
+      "description": "One value column, or a list of value columns. Not with series when it is a list."
+    },
+    "series": { "$ref": "#/$defs/column", "description": "The column that splits marks into colour groups." },
+    "aggregate": { "enum": ["sum", "mean", "median", "min", "max", "count"] },
+    "stack": { "enum": [true, false, "percent"] },
+    "horizontal": { "type": "boolean", "description": "bar only. Puts the categories on the vertical axis." },
+    "sort": { "enum": ["data", "ascending", "descending"], "description": "bar, pie and donut only. Default data." },
+    "xTitle": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "yTitle": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "numberFormat": { "$ref": "dataset.schema.json#/$defs/numberFormat" },
+    "labels": { "type": "boolean", "description": "Value labels. Default true for pie and donut, else false." },
+    "zero": { "type": "boolean", "description": "Default true. Only line and scatter can set false." },
+    "hints": { "type": "object", "description": "Presentation hints. Viewers ignore unknown keys. Version 1.0 defines none." }
+  },
+  "$defs": {
+    "column": { "type": "string", "minLength": 1, "maxLength": 64 }
+  }
+}

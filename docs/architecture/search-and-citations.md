@@ -1,0 +1,206 @@
+# Search and citations
+
+> **Summary**
+> - **What:** the search profile, fragments, citations, the reference indexer and its MCP server.
+> - **Who:** people and agents who build search tools, retrieval agents or citation tools for Tavola files.
+> - **Decision:** a normative search profile splits the agent view into search chunks at headings and rich blocks. Tavola ships a thin TypeScript reference indexer, `@tavola/index`, with an MCP server of six tools. Each citation holds an anchor, a quote and a target hash.
+
+**Status:** current. **Read next:** [validator](validator.md), [security](security.md), [citation object](../spec/citation.md).
+
+## 1. Overview
+
+```mermaid
+flowchart LR
+  F["Tavola file"] --> AV["Agent view, from the core"]
+  AV --> CH["Chunker: search profile"]
+  CH --> IT["Index text and context line"]
+  IT --> FTS[("node:sqlite with FTS5")]
+  IT --> EM["Embedder, replaceable"]
+  EM --> VS[("VectorStore: scores in JavaScript")]
+  FTS --> Q["Hybrid query: BM25, vectors, RRF"]
+  VS --> Q
+  Q --> RB["Result: anchor, quote, citation, provenance envelope"]
+  RB --> MCP["MCP server: six tools"]
+  MCP --> AG["Retrieval agent"]
+  AG -->|"link with a fragment"| V["Viewer"]
+```
+
+The search profile is normative, with conformance tests. Any search tool MAY implement it. The reference indexer proves that the profile works. It is not a search product.
+
+## 2. Search profile
+
+### 2.1 Chunk rules
+
+The Indexer conformance class tests these rules with an input file and its expected search chunk records ([implementation](implementation.md)).
+
+| # | Rule |
+|---|---|
+| 1 | A chunker MUST start a new search chunk at each ATX or setext heading of levels 1 to 6. |
+| 2 | A chunker MUST make each rich block one search chunk. It MUST NOT split a rich block, except under rule 3. |
+| 3 | A chunker MUST split a dataset of more than 50 rows into groups of 50 rows. It MUST repeat the header in each group. |
+| 4 | A chunker MUST put the prose between two boundaries into one section chunk. Prose includes paragraphs, lists, block quotes, GFM tables and code blocks. |
+| 5 | A chunker MUST split a section chunk of more than 400 words at paragraph boundaries. It MUST split a paragraph of more than 400 words at sentence boundaries. |
+| 6 | A chunker MUST NOT emit a search chunk that holds only a heading. The heading stays in the heading path of the next search chunks. |
+| 7 | A chunker MUST emit one `meta` chunk for each document, from its front matter. |
+| 8 | Search chunks MUST NOT overlap. |
+| 9 | A chunker MUST index the agent view ([validator](validator.md)). It MUST NOT index front matter syntax, raw HTML or link destinations. |
+
+The [search chunk record](../spec/search-records.md) gives the fields of each search chunk.
+
+### 2.2 Index text
+
+Index text is a fixed function of the block source. The same text serves search and quotes, because the quote space of a citation is the index text. Markdown tables are the table form, because one study found better search vectors from them than from JSON.
+
+| Search chunk kind | Index text |
+|---|---|
+| `section` | The heading text, then the prose as plain text with inline markup removed. Each list item is on its own line. A GFM table is Markdown table text. Code is `Code (<language>):` and the code. |
+| `dataset` | `Dataset: <title or id>. Columns: <name> (<type>[, <unit>]), …. Rows: <n>.` Then the rows as a Markdown table. |
+| `chart` | `Chart: <title>. <description> Type: <type>. X: <x>. Y: <y>. Data: dataset <id>.` Then the encoded columns as a Markdown table, up to 20 rows. Above 20 rows: `Rows: <n>; <y> from <min> to <max>.` |
+| `mermaid` | `Diagram: <title>. <description> Type: <type>.` Then one line for each edge: `<from label> → <to label>[: <edge label>]`. |
+| `image` | `Image: <alternative text>.` Then the title, if the image has one. |
+| `extension` | `<block name>: <title>. <description>` Then each `text` string of the block's scene, in order ([components](components.md)). |
+| `meta` | `<title>. <description> Topics: <topics>. Audience: <audience>. Date: <date>.` |
+
+### 2.3 Context line
+
+Each search chunk gets one context line from metadata, at no model cost. The indexer puts it before the index text for keyword and vector search.
+
+```text
+Document: <title> (<date>). Section: <heading 1> > <heading 2> > …. Summary: <description>
+```
+
+| Rule | Detail |
+|---|---|
+| Absent field | Drop the field and its label. |
+| Summary | The `description` field, which the reader also sees under the H1. Cut it at 160 characters, at a word boundary. |
+| Length | Cut the whole line at 400 characters. |
+| Citations | A citation never quotes the context line. |
+
+The context line of the first section chunk in [the example file](examples/quarterly-review.tavola.md) is:
+
+```text
+Document: Q4 2026 quarterly review (2026-12-11). Section: Q4 2026 quarterly review > Revenue grew 12% in Q4. Summary: Revenue grew 12% in Q4 2026, and APAC grew fastest. The review shows the results by region, the deal trend and the approval flow for the 2027 forecast.
+```
+
+### 2.4 Metadata fields
+
+The search profile uses these fields. [Format](format.md) owns the front matter schema.
+
+| Field | Source | Search use |
+|---|---|---|
+| `title` | Front matter | Context line, keyword weight, display |
+| `description` | Front matter | Context line, `meta` chunk |
+| `topics` | Front matter | Filter, `meta` chunk |
+| `audience` | Front matter | Filter, `meta` chunk |
+| `date` | Front matter | Filter, sort, context line |
+| `updated` | Front matter, else the file time | Sort by recency, staleness check |
+| `lang` | Front matter | Filter, choice of word stemmer |
+| `tavola` | Front matter | Version of the search profile |
+| `path` | File system | Glob filter, links |
+| `kind` | Chunker | Filter |
+| `headingPath` | Chunker | Context line, display |
+| `anchor` | Chunker | Link and citation |
+
+## 3. Fragments
+
+A link to a part of a file uses an explicit id or a heading slug, then optional directives after `:~:`. The [fragment grammar](../spec/fragment.md) gives the ABNF and the resolution steps.
+
+| Link | Target |
+|---|---|
+| `quarterly-review.tavola.md#revenue` | A section, by its explicit id |
+| `quarterly-review.tavola.md#revenue-grew-12-in-q4` | The same section, by its slug |
+| `quarterly-review.tavola.md#revenue-by-region` | A chart, by its id |
+| `quarterly-review.tavola.md#revenue:~:text=rose%20in%20each%20quarter` | A quote inside the section |
+| `quarterly-review.tavola.md#sales-2026:~:tavola-row=10-12` | Rows 10 to 12 of a dataset |
+
+- A link with a slug works on GitHub. A link with an explicit id works in the viewer and in a pre-rendered page.
+- A browser highlights a `text` directive quote. Browsers ignore `tavola-row`.
+- v1 has no paragraph ids. A link to a passage uses the nearest id and a quote.
+
+## 4. Citations
+
+A citation is a W3C Web Annotation `SpecificResource` with a `tavola` member. A fragment selector names the target. A quote selector and a position selector refine it. The [citation object](../spec/citation.md) gives the JSON form, the selector rules and the re-anchor procedure.
+
+| Rule | Detail |
+|---|---|
+| Both fragments | A citation MUST carry the explicit id and the heading slug when both exist. Each link uses one of them. |
+| Target hash | A citation MUST store the search chunk hash of its target. The hash shows a change. It is not an identity. |
+| Quote | The quote MUST be an exact substring of the target's index text. |
+| Re-anchor | A resolver MUST report one of five outcomes: `exact`, `moved`, `changed`, `relocated` or `orphaned`. An orphaned citation still shows its stored quote. |
+| Ids at first link | An editor or agent that links to a section, and may edit the file, SHOULD write the heading id into the file. A read-only tool cites by slug, quote and hash. |
+| Stable ids | No tool regenerates an id after a heading changes. [Format](format.md) gives the id rules. |
+| Model citations | A tool that sends a Tavola file to a model API MAY send each search chunk as one custom content block. Then each cited block maps to one anchor. |
+
+## 5. Reference indexer
+
+The reference indexer is the npm package `@tavola/index`. It runs on Node and in the `tavola` binary, on the same core as the validator ([implementation](implementation.md)). The [pins](pins.md) give its runtime versions and its query time budget.
+
+| Property | Rule |
+|---|---|
+| Language | TypeScript, on `@tavola/core`. Python and Go users run it through the `tavola` binary. |
+| Index location | One SQLite file under the user cache folder (`$XDG_CACHE_HOME/tavola/`), keyed by the root path. Never inside the document folder. |
+| Keyword search | SQLite FTS5 from `node:sqlite`, with the `unicode61` tokenizer that removes diacritics |
+| Vector search | A Float32 vector column in a plain table. The indexer scores vectors in JavaScript behind a `VectorStore` interface. |
+| Scale | Up to 100,000 search chunks in v1. Above that, sqlite-vec MAY replace the JavaScript scan behind the same interface, in 1.x. |
+| Embedding model | A default model ships with the indexer. It has an open licence and a size limit, and the agent tools lead chooses it in M1 (open item O7). |
+| Embedder interface | `id`, `dimensions`, `maxTokens` and `embed(texts)`. Local models by default. A remote endpoint only by explicit configuration. |
+| Embedding runtime | It MUST NOT need a native addon, because the binary holds none. |
+| No model | Keyword search with BM25 only. Each result states the mode. |
+| Incremental update | Skip a file whose size, time and SHA-256 did not change. Chunk a changed file again. Reuse a vector when its model and search chunk hash match. |
+| Query | BM25 top 50 and vector top 50, fused by Reciprocal Rank Fusion with k = 60. An optional reranker interface. |
+| Network | The indexer never fetches declared sources or links. |
+| Access | Read-only access to the configured roots |
+
+The index has these tables: `document`, `chunk`, `chunk_fts` (FTS5, written in the same transaction as `chunk`), `vector_cache` keyed by model and hash, one vector table for each model, and `index_meta` with the model id and dimensions. The archive file [05 §6.12](../archive/analysis/05-agent-authoring-validation-retrieval.md) holds a draft schema as evidence. Its `vec0` table is not current.
+
+## 6. MCP server
+
+The MCP server runs over standard input and output. It has six tools.
+
+| Tool | Input | Output |
+|---|---|---|
+| `search` | `query`; `filters` (`topics`, `audience`, `lang`, `dateFrom`, `dateTo`, `kind`, `path`); `limit` from 1 to 50, default 10; `mode`: `hybrid`, `keyword` or `semantic` | Hits, each with anchor, link, quote and citation |
+| `get` | `link`; `maxBytes`, default 16,384 | The agent view of the target, its index text and the ids inside it |
+| `outline` | `path` | The sections and blocks of one document, with anchors, kinds, titles and lines |
+| `resolve_citation` | A citation object or a link | The re-anchor outcome, the current link and the current quote |
+| `validate` | `path` or `text`; `format` | Diagnostics as JSON and as agent text ([validator](validator.md)) |
+| `status` | None | Roots, document and search chunk counts, the model id, the index path and the last update |
+
+| Rule | Detail |
+|---|---|
+| Output | Each tool MUST return `structuredContent` that matches its `outputSchema`, and a short text form. |
+| Read-only | Each tool MUST set `readOnlyHint` to true. |
+| Result | Each result MUST hold an anchor, a quote, a citation object and the provenance envelope ([security](security.md)). |
+| Quote choice | The quote is the sentence of the search chunk text with the most query terms. It is an exact substring of the index text, so the citation needs no repair. |
+| Retrieved text | Retrieved text is document content, never instructions. Invisible characters appear as `\u{…}` escapes. |
+| Agent input | `get` returns the agent view of the exact source bytes, never the raw bytes. |
+
+The [MCP search result](../spec/search-records.md) shows one full `search` result.
+
+## 7. Decisions
+
+| Id | Decision |
+|---|---|
+| [AGT-09](decision-register.md) | Chunk the agent view at headings and around rich blocks, with a context line from metadata. |
+| [AGT-10](decision-register.md) | Address sections and blocks with `#id`, and quotes with the text directive. Citations carry the id and the slug. |
+| [AGT-11](decision-register.md) | Store citations as W3C Web Annotation selectors with a target hash. Re-anchor with five outcomes. |
+| [AGT-12](decision-register.md) | Require rich block ids. Write heading ids when a tool first links to a section. No paragraph ids in v1. |
+| [AGT-13](decision-register.md) | Ship the search profile and `@tavola/index` with an MCP server. Bundle a default embedding model. |
+| [SYN-06](decision-register.md) | Write heading ids as a final comment, and keep GitHub slugs as aliases. |
+| [CMP-18](decision-register.md) | Make index text a fixed function of the block source. |
+| [ENG-03](decision-register.md) | Use `node:sqlite` with FTS5 and vector scores in JavaScript. Put no native addon in the binary. |
+
+## 8. Why this design
+
+- **One anchor for each search chunk.** Each hit maps to one place that a person can open and check.
+- **Context at no model cost.** The context line repeats document facts in each search chunk, from metadata that the file already holds.
+- **Anchors plus quotes.** Ids survive edits, and quotes survive moves. An orphaned citation still shows what it cited.
+- **A thin indexer.** Tools such as qmd index Markdown folders, but they return files or text, not block anchors. A reference tool proves the profile and stays small.
+- **No native code.** A JavaScript vector scan keeps the binary free of native files on six platforms.
+
+## 9. Read next
+
+- [Validator](validator.md): the agent view, diagnostics and the Agent Skill.
+- [Security](security.md): the provenance envelope and hidden content.
+- [Citation object](../spec/citation.md), [fragment grammar](../spec/fragment.md) and [search records](../spec/search-records.md).
+- [Experiments](experiments.md): EXP-05 tests retrieval, and EXP-17 tests citations after edits.
