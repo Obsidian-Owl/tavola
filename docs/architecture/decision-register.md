@@ -10,7 +10,7 @@ To find one row, search for `^| SEC-07 |`.
 |---|---|
 | Accepted | The decision stands as the analysis wrote it. The statement MAY add detail from the analysis that holds the decision. |
 | Changed by integration | The decision stands with the change in the "Final statement" column. The restructure moved PKG-08 and PKG-09 to this status from Accepted, because their statements carry the integration changes of C32. |
-| Changed by review | The decision stands with a change from the review, an owner decision or the restructure (C39 to C68), and any earlier integration change. The statement names the REV, U or C id. The restructure also corrected C12 and C37 in place, and their **[Changed]** notes give the reason. C64 changed the byte unit of the C07 and C08 budgets, and of the AGT-01 and BRW-08 time budgets, to KiB and MiB. |
+| Changed by review | The decision stands with a change and any earlier integration change. The change comes from the review, an owner decision, the restructure (C39 to C68) or a pull request review (C69). The statement names the REV, U or C id. The restructure also corrected C12 and C37 in place, and their **[Changed]** notes give the reason. C64 changed the byte unit of the C07 and C08 budgets, and of the AGT-01 and BRW-08 time budgets, to KiB and MiB. |
 | Superseded | Another decision replaces it. The column names the replacement. |
 | Rejected | The integration does not adopt the whole decision. |
 | Withdrawn | v1 drops one part of a decision. [Withdrawn parts of decisions](#withdrawn-parts-of-decisions) names the part. |
@@ -22,13 +22,13 @@ To find one row, search for `^| SEC-07 |`.
 | 01 SYN | 12 | 7 | 1 | 3 | 1 | 0 |
 | 02 CMP | 19 | 9 | 3 | 7 | 0 | 0 |
 | 03 VIE | 15 | 8 | 2 | 5 | 0 | 0 |
-| 04 SEC | 19 | 3 | 3 | 13 | 0 | 0 |
+| 04 SEC | 19 | 3 | 2 | 14 | 0 | 0 |
 | 05 AGT | 13 | 6 | 2 | 5 | 0 | 0 |
 | 06 PKG | 21 | 6 | 3 | 12 | 0 | 0 |
 | 07 PPT | 6 | 6 | 0 | 0 | 0 | 0 |
 | 08 BRW | 8 | 5 | 0 | 3 | 0 | 0 |
 | 09 ENG | 20 | 19 | 0 | 1 | 0 | 0 |
-| **Total** | **133** | **69** | **14** | **49** | **1** | **0** |
+| **Total** | **133** | **69** | **13** | **50** | **1** | **0** |
 
 v1 drops eleven parts of decisions: it withdraws them, another decision supersedes them, or they wait for an open item. v1 defers nine to 1.x. The end of this register lists them, after the owner decisions.
 
@@ -116,7 +116,7 @@ v1 drops eleven parts of decisions: it withdraws them, another decision supersed
 | SEC-15 | Five signature states in the toolbar | Changed by review | Show five signature states in the viewer's own toolbar. A signature never changes safety. Embedded mode shows no signer names (REV-08). |
 | SEC-16 | Hidden text visible and labelled | Changed by review | Mark each hidden carrier; show invisible characters on request. Label hidden text for agents, with the hidden-content table of [security](security.md). Agents get the agent view, never raw bytes (REV-03, REV-15). |
 | SEC-17 | Fixed resource limits, with a fallback | Changed by review | Apply fixed limits, with a fallback for each block; vocabularies can be stricter (C23). A body byte limit replaces the 2 s parse limit, which stays as a backstop; assets total at most 22 MiB (REV-05, REV-16). A block over a limit shows its source as code or its placeholder, as the limit sets (C58). |
-| SEC-18 | Static PDF export: no scripts, no network | Changed by integration | Make the PDF export static: no scripts, no network, no formulas. The PowerPoint row is void (C21). |
+| SEC-18 | Static PDF export: no scripts, no network | Changed by review | Make the PDF export static: no scripts, no network, no formulas. The PowerPoint row is void (C21). "Copy as CSV" escapes formula starters in text cells only (C69). |
 | SEC-19 | The safety claim and its limits | Changed by review | Publish three promises and a "does not cover" list. Give the claim to a browser only after the leak test. Promise 3 covers the viewer's own controls. Promise 2 adds that locked organisation rules come first. The list adds pre-rendered pages and the host page in embedded mode (REV-07, REV-08, REV-17, U11). |
 
 <a id="05-agent-authoring-validation-and-retrieval-agt"></a>

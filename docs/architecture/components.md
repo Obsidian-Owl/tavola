@@ -94,7 +94,8 @@ csv: |
 - `number` and `integer` columns align right, with digits of equal width. `numberFormat` adds group separators in the document language, and `percent` multiplies by 100. Other values show as written.
 - Hover or focus on a table cell shows the first value of its row, the column title and the cell value. An example is "Q1 — Revenue (AUD m): 402.5". A column header shows its title, type and description.
 - The doc view shows the first rows, up to the doc view limit in [pins](pins.md#10-resource-limits), then "Show all 1,234 rows". "Copy as CSV" copies the rows as CSV text.
-- "Copy as CSV" puts `'` before a table cell that starts with `=`, `+`, `-`, `@`, a tab or a carriage return. A spreadsheet then reads the cell as text, not as a formula.
+- "Copy as CSV" puts each field in double quotes and doubles each `"` in it (RFC 4180). It writes a typed value in its lexical form, so `-12` stays a number (C69).
+- It puts `'` before a `string` cell that starts with a formula starter. The formula starters are `=`, `+`, `-`, `@`, a tab, a carriage return, a line feed and the full-width `＝`, `＋`, `－` and `＠`. A spreadsheet then reads the cell as text, not as a formula ([OWASP CSV injection](https://owasp.org/www-community/attacks/CSV_Injection)).
 
 **Pipe tables and shared data.** A GFM pipe table is for display only, and a chart cannot use it as data. The note `content.pipe-table` offers a fix that converts it to a `dataset` block, with types that a person or agent confirms. Two or more charts MAY name one dataset in the same file by id. v1 has no references across files.
 

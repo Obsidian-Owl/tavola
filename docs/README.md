@@ -42,7 +42,7 @@ Each topic file is L2, except the overview (L1) and the requirements (the owner'
 | File | Layer | Content |
 |---|---|---|
 | decision-register | L3 | Each decision id, with its title, status and statement. What did the project owner decide? [U1 to U14](architecture/decision-register.md#owner-decisions-u) |
-| conflict-log | L3 | [Conflicts C01 to C68](architecture/conflict-log.md). Which conflicts changed a decision? Its row in the [register](architecture/decision-register.md) cites them. |
+| conflict-log | L3 | [Conflicts C01 to C69](architecture/conflict-log.md). Which conflicts changed a decision? Its row in the [register](architecture/decision-register.md) cites them. |
 | experiments | L3 | Which experiment checks a target, and in which milestone? [EXP-01 to EXP-21](architecture/experiments.md#1-product-experiments), [X-ENG-1 to X-ENG-8](architecture/experiments.md#2-platform-experiments) |
 | open-items | L3 | [Open items O1 to O33](architecture/open-items.md) |
 | traceability | L3 | [Requirement to proof](architecture/traceability.md) |
