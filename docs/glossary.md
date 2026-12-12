@@ -212,7 +212,7 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4
 | K1 to K15 | The 15 key decisions | [overview §2](architecture/README.md#2-the-15-key-decisions) |
 | SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids of the nine analyses: syntax, components, views, security, agents, packaging, PowerPoint, browser, engineering | [decision register](architecture/decision-register.md) |
 | U1 to U12 | User decisions. They override every analysis. | [decision register](architecture/decision-register.md#user-decisions-u) |
-| C01 to C45 | Conflicts between sources, and their resolutions | [conflict log](architecture/conflict-log.md) |
+| C01 to C47 | Conflicts between sources, and their resolutions | [conflict log](architecture/conflict-log.md) |
 | EXP-01 to EXP-21 | Validation experiments | [experiments](architecture/experiments.md#1-product-experiments) |
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |
 | O1 to O29 | Open items, each with an owner role and a due milestone | [open items](architecture/open-items.md) |

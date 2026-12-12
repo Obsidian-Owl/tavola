@@ -51,7 +51,7 @@
 | [architecture/roadmap.md](architecture/roadmap.md) | L2 | Milestones, risks |
 | [architecture/pins.md](architecture/pins.md) | L2 | Versions, budgets, limits |
 | [architecture/decision-register.md](architecture/decision-register.md) | L3 | Decision ids, U1 to U12 |
-| [architecture/conflict-log.md](architecture/conflict-log.md) | L3 | Conflicts C01 to C45 |
+| [architecture/conflict-log.md](architecture/conflict-log.md) | L3 | Conflicts C01 to C47 |
 | [architecture/experiments.md](architecture/experiments.md) | L3 | EXP-01 to EXP-21, X-ENG-1 to X-ENG-8 |
 | [architecture/open-items.md](architecture/open-items.md) | L3 | Open items O1 to O29 |
 | [architecture/traceability.md](architecture/traceability.md) | L3 | Requirement to proof |

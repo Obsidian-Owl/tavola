@@ -82,7 +82,7 @@ json-text       = <one JSON object, RFC 8259 section 4>
 
 Rules:
 
-1. The trimmed info string MUST be exactly the block name. A parser ignores other words and reports `fence.info-params`.
+1. A writer MUST put only the block name in the info string. A parser ignores other words and reports `fence.info-params` (warning).
 2. A mapping body MUST NOT start with a `---` line. Thus a parser that does not know the body kind can still find the id.
 3. A payload header starts when the first body line is exactly `---`. It ends at the next line that is exactly `---`.
 4. The keys `id`, `title` and `description` mean the same in every rich block.

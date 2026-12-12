@@ -1,16 +1,17 @@
 # Tavola v1 decision register
 
-**Status:** current record: 133 decision ids and U1 to U12. **Read next:** [conflict log](conflict-log.md), [pins](pins.md), [glossary](../glossary.md).
+**Status:** current. **Purpose:** the final status of each of the 133 decision ids, and the user decisions U1 to U12. **Owner:** specification editor.
 
-This register lists every decision id from the nine analyses, with its final status, and the twelve user decisions. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C43) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
+This register lists every decision id from the nine analyses, with its final status, and the twelve user decisions. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C47) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
 
 | Status | Meaning |
 |---|---|
 | Accepted | The decision stands as the analysis wrote it. |
 | Changed by integration | The decision stands with the change in the "Final statement" column. |
-| Changed by review | The decision stands with a change from the review, a user decision or the restructure (C39 to C43), and any earlier integration change. The statement names the REV, U or C id. |
+| Changed by review | The decision stands with a change from the review, a user decision or the restructure (C39 to C47), and any earlier integration change. The statement names the REV, U or C id. |
 | Superseded | Another decision replaces it. The column names the replacement. |
 | Rejected | The integration does not adopt the whole decision. |
+| Withdrawn | v1 drops one part of a decision. The table at the end names the part. |
 
 ## Summary
 
@@ -24,8 +25,8 @@ This register lists every decision id from the nine analyses, with its final sta
 | 06 PKG | 21 | 10 | 1 | 10 | 0 | 0 |
 | 07 PPT | 6 | 6 | 0 | 0 | 0 | 0 |
 | 08 BRW | 8 | 6 | 0 | 2 | 0 | 0 |
-| 09 ENG | 20 | 20 | 0 | 0 | 0 | 0 |
-| **Total** | **133** | **78** | **13** | **41** | **1** | **0** |
+| 09 ENG | 20 | 19 | 0 | 1 | 0 | 0 |
+| **Total** | **133** | **77** | **13** | **42** | **1** | **0** |
 
 Some parts of decisions are withdrawn or deferred to 1.x. The end of this register lists them, after the user decisions.
 
@@ -40,10 +41,10 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 | SYN-05 | Accepted | Use Tavola YAML: YAML 1.2.2 with no anchors, aliases, tags or merge keys; the schema sets types. |
 | SYN-06 | Accepted | Write heading ids as a final `<!-- id: x -->` comment; keep GitHub slugs as aliases; give paragraphs no ids in v1. |
 | SYN-07 | Changed by review | Use `---` YAML front matter at byte 0 with 15 fields. Add `deck` and `requires`, and drop `signature`. Take the `sources` and `extensions` shapes from SEC-07 and PKG-11 (C10, C14, C29). Require `tavola`, `title`, `description` and `date`. Warn with `meta.self-describing` when `topics` or `audience` is absent. Show `description` under the H1 and every other field in "Document info" (REV-10, REV-15). |
-| SYN-08 | Changed by integration | Show raw HTML as text and map four inline tags. Show HTML comments, other than the three structural forms, as "Hidden comment" markers (C13). |
+| SYN-08 | Changed by integration | Show raw HTML as text and map four inline tags. Show HTML comments, other than the two structural HTML comment forms, as "Hidden comment" markers (C13). |
 | SYN-09 | Accepted | Reserve `:::name[label]{attrs}` containers; v1 shows their content in place. |
 | SYN-10 | Accepted | Define the Tavola tree as an mdast profile with UTF-8 byte positions and one JSON form. |
-| SYN-11 | Changed by review | Follow canonical writer rules W01 to W21; W21 forbids flow mappings in block bodies (REV-14). |
+| SYN-11 | Changed by review | Follow canonical writer rules W01 to W21; W21 forbids flow mappings in block bodies (REV-14). W17 allows the heading id comment and the asset section (C47). |
 | SYN-12 | Superseded | AGT-06 replaces it with six fence repair steps. The SYN-R5 re-parse check stays as the final gate (C18). |
 
 ## 02 Components (CMP)
@@ -100,8 +101,8 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 | SEC-04 | Changed by integration | Never output raw HTML; map four tags, not five; show comments as "Hidden comment" markers (C13). |
 | SEC-05 | Accepted | Allow four link kinds: in-document `#` links, web links (`https:`, `http:`), `mailto:` links and library links. Show the real destination, and navigate only on a click. |
 | SEC-06 | Changed by review | Show embedded raster images only, after a size, hash and magic-byte check. SVG is not an asset type in v1. No `blob:` or `data:` URL for SVG, HTML or XML. Remote images only with consent (REV-01). |
-| SEC-07 | Changed by review | Declare external sources as exact HTTPS GET URLs. The renderer fetches them; the core does no I/O. Each declaration names its blocks in a `blocks` list (C25). The prompt shows the full URL. Private Network Access covers names that resolve to private addresses (REV-17). Standalone mode never fetches in v1 (C39). |
-| SEC-08 | Changed by review | Show the static fallback first. Decide each source by four layers: locked admin rules, reader choice, organisation defaults, then the document request. Organisation policy may pre-approve with no prompt. v1 ships the `tavola_policy` schema with `locked`, one decision function and a policy report. Enforcement from a managed source follows in v1.1 (U11). In v1, policy applies in embedded mode only, because standalone mode never fetches (C39). |
+| SEC-07 | Changed by review | Declare external sources as exact HTTPS GET URLs. The renderer fetches them; the core does no I/O (C44). Each declaration names its blocks in a `blocks` list (C25). The prompt shows the full URL. Private Network Access covers names that resolve to private addresses (REV-17). The public standalone viewer never fetches in v1. A v1.1 managed viewer build fetches only from the origins that its locked policy approves (C39). |
+| SEC-08 | Changed by review | Show the static fallback first. The renderer decides each source by four layers (C44): locked admin rules, reader choice, organisation defaults, then the document request. Organisation policy may pre-approve with no prompt. v1 ships the `tavola_policy` schema with `locked`, one decision function and a policy report. Enforcement from a managed source follows in v1.1 (U11). In v1, policy applies in embedded mode only, because the public standalone viewer never fetches. In v1.1, a managed viewer build applies the locked policy (C39). |
 | SEC-09 | Changed by review | Run extensions as Wasm 2.0 core modules with zero imports, within the extension call limits of [pins](pins.md). Pin the published module, and check the pin before any transform. Canonical fuel moves to 1.x (C33, REV-06). |
 | SEC-10 | Changed by review | Run the Wasm in a Worker inside an opaque-origin frame in browsers, and in the native `tavola` binary elsewhere (REV-05). The Scene frame CSP, the host page additions and the standalone mode CSP add `'wasm-unsafe-eval'` (C41). |
 | SEC-11 | Accepted | Run only pinned extensions; trust decides whether code runs, never what it can do. |
@@ -148,15 +149,15 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 | PKG-10 | Accepted | Name extensions `prefix.name` with a registered prefix. |
 | PKG-11 | Accepted | Pin each extension with an exact version and the SHA-256 of its file, with a `requires` list (C29). |
 | PKG-12 | Changed by review | Ship one WebAssembly 2.0 core module for each extension; in v1, install a local `.wasm` file by its pin. OCI distribution moves to 1.x (C33, REV-06, REV-11). |
-| PKG-13 | Changed by review | Apply trust levels and an organisation policy file to extensions. Sigstore signatures and SLSA provenance move to 1.x (REV-11). |
+| PKG-13 | Changed by review | Apply the extension rules of the organisation policy file ([data policy §6.5](data-policy.md#65-extension-rules)). Trust levels wait for open item O23. Sigstore signatures and SLSA provenance move to 1.x (REV-11). |
 | PKG-14 | Accepted | Write executable specification examples, and extract them into a JSON suite. |
 | PKG-15 | Changed by review | Define seven conformance classes; Exporter covers PDF only, Browser Viewer has the three BRW-08 profiles, and Indexer tests the agent view (C21, REV-15). The example file is a must-pass case (REV-04). |
 | PKG-16 | Accepted | Use CC BY 4.0, Apache-2.0, CC0, OWFa 1.0 and a published trademark policy. |
 | PKG-17 | Changed by review | Decide by staged RFCs, and move to a JDF project after v1; the move does not gate v1 (REV-11). |
 | PKG-18 | Changed by review | Build one TypeScript core. Go and Python wrap one native `tavola` binary (a Node single executable application) over JSON on standard I/O; Javy stays research. No `export-pptx`; the indexer stays TypeScript, `@tavola/index` (C08, C21, C31, C34, REV-05). |
 | PKG-19 | Changed by integration | Deliver the native renderer through one package with BRW-07 entry points, BRW-04 budgets and an open shadow root (C07, C19, C20). |
-| PKG-20 | Changed by review | Use one monorepo with a published suite mirror at `github.com/Obsidian-Owl/tavola`. Its addresses serve schema `$id` values, rule pages and package paths until M0 ends. The project domain is an M0 exit criterion. The project reserves the npm and PyPI names in M0 (U10). ENG-09 gives the folder layout (C35). |
-| PKG-21 | Changed by review | Release v1 after milestones M0 to M5, with the content and exit criteria in [roadmap](roadmap.md) (REV-11, REV-16). |
+| PKG-20 | Changed by review | Use one monorepo at `github.com/Obsidian-Owl/tavola`, with a read-only suite mirror at `Obsidian-Owl/tavola-conformance`. Its GitHub addresses, and its GitHub Pages site for schemas (C38), serve schema `$id` values, rule pages and package paths until M0 ends. The project domain is an M0 exit criterion. The project reserves the npm and PyPI names in M0 (U10). ENG-09 gives the folder layout (C35). |
+| PKG-21 | Changed by review | Release v1 after milestones M0 to M5, with the content and exit criteria in [roadmap](roadmap.md) (REV-11, REV-16). The plan assumes five to six engineers. |
 
 ## 07 PowerPoint decision record (PPT)
 
@@ -174,9 +175,9 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 | ID | Status | Final statement |
 |---|---|---|
 | BRW-01 | Accepted | Use native rendering; pre-render with the same renderer only as a cache (C01). |
-| BRW-02 | Changed by review | Put the document in the host page DOM in an open shadow root. Run each engine in a sandboxed `srcdoc` frame with its own CSP, under a host `frame-src` rule (REV-02). |
+| BRW-02 | Changed by review | Put the document in the host page DOM in an open shadow root. Run each drawing engine in a sandboxed `srcdoc` frame with its own CSP, under a host page `frame-src` rule (REV-02). |
 | BRW-03 | Accepted | Keep a TypeScript core in the browser, behind a parser interface (C08). |
-| BRW-04 | Accepted | Ship engines as lazy bundle chunks of the same release, from the renderer's own base URL; Mermaid with dagre. |
+| BRW-04 | Accepted | Ship drawing engines as lazy bundle chunks of the same release, from the renderer's own base URL; Mermaid with dagre. |
 | BRW-05 | Accepted | Put all interaction in renderer code, and give a useful static base. |
 | BRW-06 | Accepted | Present with the Fullscreen API, and control a presenter window from the main window. |
 | BRW-07 | Accepted | Offer five ways in, each one step. |
@@ -196,10 +197,10 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 | ENG-08 | Accepted | Pin all tools and define all tasks in one `mise.toml`; CI runs the same tasks through `mise-action`. |
 | ENG-09 | Accepted | Use one repository with `packages/`, `go/` and `python/` at the top, one owner role for each top-level folder and a CODEOWNERS file. No `export-pptx` and no `core-wasm/` (C34, C35). |
 | ENG-10 | Accepted | Test in eight layers with Vitest 5, Playwright Test 1.66, `go test` and pytest. Require 95% line coverage for the core, and a core mutation score of 80% at M2 and 85% at M5. |
-| ENG-11 | Accepted | Run fast-check and Hypothesis property tests in each pull request, and 12 Jazzer.js fuzz targets each night in a private fuzz repository. |
+| ENG-11 | Accepted | Run fast-check and Hypothesis property tests in each pull request, and 12 Jazzer.js fuzz targets in a nightly rotation of three, in a private fuzz repository. |
 | ENG-12 | Accepted | Enforce size budgets to the byte, speed by an A/B test against the merge base, and accessibility with axe-core, in each pull request. |
 | ENG-13 | Accepted | Run the conformance suite through five adapters; run the example file in each pull request, and the corpus in the merge queue and each night. |
-| ENG-14 | Accepted | Use seven workflows, one aggregate required check `ci-ok`, a merge queue, and rulesets for `main` and the release tags. The rulesets also require the CodeQL jobs and `dependency-review`. |
+| ENG-14 | Changed by review | Use seven workflows, one aggregate check `ci-ok`, a merge queue, and rulesets for `main` and the release tags. The rulesets require three checks: `ci-ok`, the CodeQL jobs and `dependency-review` (C45). |
 | ENG-15 | Accepted | Harden each workflow: SHA pins that GitHub enforces, `permissions: {}` by default, no `pull_request_target`, harden-runner, and zizmor and actionlint as gates. |
 | ENG-16 | Accepted | Give all published artefacts one SemVer version, separate from the `MAJOR.MINOR` format version; use Changesets, a 6-week minor train and a 7-day advisory path. |
 | ENG-17 | Accepted | Publish to npm and PyPI by trusted publishing and to Go by tag. Ship the binary and the release folder as immutable GitHub release assets with signatures and SRI hashes. |
@@ -226,7 +227,7 @@ These decisions override every analysis. "Source" names the question that each o
 | U11 | Organisation policy may pre-approve a source, with no prompt. Admins can also enforce allow, deny or prompt rules that readers cannot override. Enforcement can ship after v1, but v1 must make it possible. | RQ4 | [data-policy](data-policy.md); SEC-08; EXP-21 |
 | U12 | The author layout override `> [!layout NAME]` is in v1. It chooses one of the eight slide layouts and adds no grid block. | RQ5 | [views-and-deck](views-and-deck.md); VIE-05; EXP-09 |
 
-No U row answers RQ3 or RQ6. REV-05 decides RQ3: Go and Python wrappers over one native binary ship in v1, built in M1. REV-08 decides RQ6: the safety claim holds in embedded mode only with a host page `frame-src` rule, else restricted mode. Open item O19 asks the user to confirm both.
+No U row answers RQ3 or RQ6. REV-05 decides RQ3: Go and Python wrappers over one native binary ship in v1, built in M1. REV-08 decides RQ6: the safety claim holds in embedded mode only with a host page `frame-src` rule, else restricted mode. Both stand as decided. Open item O19 asks the user to confirm them; it does not reopen them.
 
 ## Withdrawn parts of decisions
 
@@ -246,11 +247,11 @@ These parts stay in the archived analyses as design input. v1 does not build the
 
 | Part | Source | Reason |
 |---|---|---|
-| Canonical fuel across engines | SEC-09, EXP-12 | Determinism across engines is not a requirement (REV-06, C33). |
+| Canonical fuel across Wasm runtimes | SEC-09, EXP-12 | Determinism across Wasm runtimes is not a requirement (REV-06, C33). |
 | The `enhanced` pre-render profile | C20, BRW-08 | `static` serves crawlers, readers with JavaScript off and the PDF (REV-07). |
 | SSH and JWS signatures, C2PA verification | SEC-14 | U6 keeps one minimal scheme (REV-11). |
 | OCI distribution, Sigstore and SLSA provenance for extensions, the Go extension store | PKG-12, PKG-13 | v1 installs a local module by its pin (REV-11). |
 | Go and Python runtimes on Wasm (Javy) | PKG-18 | QuickJS is 15 times slower than V8; a research item (REV-05). |
-| Enforcement of locked policy rules from a managed source, with the `enforced` status | SEC-08 | Ships in v1.1 (U11). v1 ships the hooks. |
-| Live data in standalone mode | SEC-07, SEC-08, C39 | Standalone mode keeps a CSP with no `connect-src` in v1. Open item O14. |
+| Enforcement of locked policy rules through a managed viewer build, with the `enforced` status | SEC-08, C39 | Ships in v1.1, the first 1.x release (U11). v1 ships the hooks. |
+| Reader-approved live data in the public standalone viewer | SEC-07, SEC-08, C39 | The public viewer has no `connect-src` in v1. Open item O14. |
 

@@ -82,7 +82,7 @@ y: revenue
 | Part | Rule |
 |---|---|
 | Fence | 3 or more backticks or tildes, with 0 to 3 spaces of indent. The closing fence uses the same character and is at least as long. |
-| Info string | The trimmed info string MUST be exactly the block name. A parser ignores other words and reports `fence.info-params`. |
+| Info string | A writer MUST put only the block name in the info string. A parser ignores other words and reports `fence.info-params` (warning). |
 | Built-in name | An undotted `name-word` of 1 to 32 characters. The v1 built-in names are `chart`, `dataset` and `mermaid` ([components](components.md)). |
 | Extension name | `prefix.name`, listed in the front matter key `extensions` ([packaging](packaging.md)) |
 | Mapping body | One Tavola YAML mapping. If the first non-space character is `{`, one JSON object (RFC 8259). It MUST NOT start with a `---` line. |
