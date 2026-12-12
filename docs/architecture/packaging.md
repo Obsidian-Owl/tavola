@@ -74,7 +74,9 @@ The [asset section spec](../spec/assets-section.md) gives the exact grammar, the
 
 ## 4. Versions
 
-The version line marks the file (PKG-06). In Tavola mode, the front matter MUST hold a version line, and an absent line gives `meta.field-required` ([format §6](format.md#6-front-matter)). The front matter SHOULD hold at most one top-level version line: `tavola: MAJOR.MINOR` or `tavola: MAJOR`. Parsers read it from the raw line, never from the YAML value, because YAML reads `1.10` as 1.1. Quoted forms and `tavola: 1` are valid. The canonical writer quotes the value: `tavola: "1.0"`. The grammar, the regular expression and the warning `meta.version-line` are in [tavola-grammar §3](../spec/tavola-grammar.md#3-front-matter-and-the-version-line).
+The version line marks the file (PKG-06). In Tavola mode, the front matter MUST hold a version line, and an absent line gives `meta.field-required` ([format §6](format.md#6-front-matter)). The front matter SHOULD hold at most one top-level version line: `tavola: MAJOR.MINOR` or `tavola: MAJOR`. Parsers read it from the raw line, never from the YAML value, because YAML reads `1.10` as 1.1.
+
+Quoted forms and `tavola: 1` are valid. The canonical writer quotes the value: `tavola: "1.0"`. The grammar, the regular expression and the warning `meta.version-line` are in [tavola-grammar §3](../spec/tavola-grammar.md#3-front-matter-and-the-version-line).
 
 | Rule | Detail |
 |---|---|
