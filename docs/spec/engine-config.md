@@ -18,8 +18,8 @@ mermaid.initialize({
   flowchart: { htmlLabels: false },
   layout: "dagre",
   look: "classic",
-  maxTextSize: 20000,
-  maxEdges: 300,
+  maxTextSize: pinned.maxTextSize,              // pins section 10
+  maxEdges: pinned.maxEdges,                    // pins section 10
   suppressErrorRendering: true,
   deterministicIds: true,
   deterministicIDSeed: "tav",
@@ -39,19 +39,19 @@ mermaid.initialize({
 |---|---|
 | `securityLevel`, `htmlLabels` | Strict, with no HTML labels. Labels are SVG text. |
 | `layout` | `dagre`. EXP-08 compares dagre with ELK on grouped diagrams. |
-| `maxTextSize`, `maxEdges` | Equal to the `mermaid` block limits in [pins](../architecture/pins.md#10-resource-limits) |
+| `maxTextSize`, `maxEdges` | The values of the locked Mermaid configuration row in [pins](../architecture/pins.md#10-resource-limits) |
 | `deterministicIDSeed` | A fixed value. No string from the file reaches the configuration. |
 | `themeVariables`, `fontFamily` | The theme compiler writes them from the token table in [themes and PDF](../architecture/themes-and-pdf.md). `darkMode` follows the theme mode. |
 | `secure` | Lists every key above, so that no directive can change it. The subset check also rejects all directives. |
 
 ### 1.2 Output
 
-After Mermaid draws, the scene converter in the Diagram frame reads the SVG and writes a scene in the [scene format](scene-format.md). Arrowheads and other markers become paths. The frame then returns only the scene. If EXP-08 finds the conversion too costly, the frame returns PNG bytes of the diagram instead. The frame never returns SVG markup.
+After Mermaid draws, the scene converter in the Diagram frame reads the SVG and writes a scene in the [scene format](scene-format.md). Arrowheads and other markers become paths. In v1 the frame then returns only the scene. If EXP-08 finds the conversion too costly, the frame returns PNG bytes of the diagram instead. The frame never returns SVG markup.
 
 ### 1.3 Version policy
 
 - The specification names a reference version of Mermaid. Each renderer release pins exact versions in `tavola-release.json`.
-- A renderer release MUST take a fix for a HIGH or CRITICAL Mermaid advisory within the time in [pins](../architecture/pins.md).
+- A renderer release MUST take a fix for a HIGH or CRITICAL Mermaid advisory within the time in [pins](../architecture/pins.md#13-release-rules).
 - Diagram conformance is structural: nodes, edges, groups, labels and message order. It is not pixel exact.
 - A move to a new Mermaid major version needs a Tavola minor version and a diagram suite that passes on the new major.
 
@@ -64,7 +64,7 @@ The chart compiler in the renderer writes a Vega-Lite spec that uses only these 
 | Part | Allowed |
 |---|---|
 | Top level | `$schema` (`https://vega.github.io/schema/vega-lite/v6.json`, never fetched), `data.values`, `mark`, `encoding`, `layer`, `width`, `height`, `autosize`, `padding`, `description`, `config` |
-| Marks | `bar`, `line`, `area`, `point`, `arc`, `text` and `rule`, with `type`, `point`, `filled`, `innerRadius`, `outerRadius`, `padAngle`, `opacity`, `strokeWidth`, `strokeDash`, `size`, `shape`, `align`, `baseline`, `dx`, `dy` and `orient` |
+| Marks | `bar`, `line`, `area`, `point`, `arc`, `text` and `rule`. Mark keys: `type`, `point`, `filled`, `innerRadius`, `outerRadius`, `padAngle`, `opacity`, `strokeWidth`, `strokeDash`, `size`, `shape`, `align`, `baseline`, `dx`, `dy` and `orient` |
 | Channels | `x`, `y`, `xOffset`, `yOffset`, `color`, `shape`, `strokeDash`, `theta`, `radius`, `text`, `order`, `detail` |
 | Channel keys | `field` (only `f0` to `f63` and `_row`); `type`; a literal `title`; `sort: null`; `format`; a literal `value` |
 | Channel `stack` | `zero`, `normalize` or `null` |

@@ -45,7 +45,8 @@ for each part P from segmentation, in order:
       if I is not empty: add I to cur
       continue
     if cur has items: cur = new part(P.title); append cur to out
-    add I to cur          # if it still does not fit: report deck.over-budget
+    add I to cur          # if it still does not fit: report deck.over-budget,
+                          # or deck.table-truncated for a table above 24 body rows
   move each notes block to the part that holds the nearest item before it (else part 1)
   replace P with out
 fits(part) = the layout table does not give "split the part",

@@ -9,8 +9,12 @@
 
 ## 1. Overview
 
+The diagram shows how a file becomes search chunks, and how a query returns a citation.
+
 ```mermaid
 flowchart LR
+  accTitle: From Tavola file to search result
+  accDescr: The agent view of a file goes to the chunker. Index text goes to full-text search and to the embedder. A hybrid query fuses both, and the MCP server returns each result with an anchor and a citation.
   F["Tavola file"] --> AV["Agent view, from @tavola/core"]
   AV --> CH["Chunker: search profile"]
   CH --> IT["Index text and context line"]
@@ -31,7 +35,7 @@ The search profile is normative, with conformance tests. Any search tool MAY imp
 
 ### 2.1 Search chunk rules
 
-The Indexer conformance class tests these rules with an input file and its expected search chunk records ([implementation](implementation.md)).
+The Indexer conformance class tests these rules with an input file and its expected records of search chunks ([implementation](implementation.md)).
 
 | # | Rule |
 |---|---|
@@ -50,7 +54,7 @@ The [search chunk record](../spec/search-records.md) gives the fields of each se
 
 ### 2.2 Index text
 
-Index text is a fixed function of the block source. The same text serves search and quotes, because a citation quotes the index text ([citation object](../spec/citation.md#selector-rules)). Tables in index text use the Markdown table form.
+Index text is a fixed function of the block source, and for an extension block also of its pinned module (§2.3). The same text serves search and quotes, because a citation quotes the index text ([citation object](../spec/citation.md#selector-rules)). Tables in index text use the Markdown table form.
 
 | Search chunk kind | Index text |
 |---|---|
@@ -60,14 +64,23 @@ Index text is a fixed function of the block source. The same text serves search 
 | `chart` | `Chart: <title>. <description> Type: <type>. X: <x>. Y: <y>. Data: dataset <id>.` Then the encoded columns as a Markdown table, up to 20 rows. |
 | `chart`, above 20 rows | `Rows: <n>; <y> from <min> to <max>.` in place of the table |
 | `mermaid` | `Diagram: <title>. <description> Type: <type>.` Then the outline of the diagram ([Mermaid subset](../spec/mermaid-subset.md#4-outline)). |
-| `image` | `Image: <alternative text>.` Then the title, if the image has one. |
-| `extension` | `<block name>: <title>. <description>` Then the `content` of each text node of its scene, in order. |
+| `section`, images | An image gives `Image: <alternative text>.` Then its title, if it has one. |
+| `extension` | `<block name>: <title>. <description>` Then the `content` string of each text node of its scene, in order (§2.3). |
 | `extension`, then | The tables and outline of its accessible output, then its `indexText` ([scene format](../spec/scene-format.md)) |
 | `meta` | `<title>. <description> Topics: <topics>. Audience: <audience>. Date: <date>.` |
 
 Each block gives index text up to the limit in [pins](pins.md#10-resource-limits). The viewer shows all index text to the reader, so search sees nothing that a reader cannot see.
 
-### 2.3 Context line
+### 2.3 Index text of an extension block
+
+| Rule | Detail |
+|---|---|
+| Run | The indexer runs the pinned module in its Wasm runtime, under the rule of the same bytes for the same request and module ([components](components.md#10-extensions)). It takes the scene text from the result. |
+| Record | A citation of an extension block records the digest of the module ([citation object](../spec/citation.md#members)). |
+| Fallback | If the module is absent or fails, the index text is the `description` of the block. |
+| Validators | Validators never run a module. |
+
+### 2.4 Context line
 
 Each search chunk gets one context line from metadata, at no model cost. The indexer puts it before the index text for keyword and vector search.
 
@@ -88,7 +101,7 @@ The context line of the section chunk under "Revenue grew 12% in Q4" in [the exa
 Document: Q4 2026 quarterly review (2026-12-11). Section: Q4 2026 quarterly review > Revenue grew 12% in Q4. Summary: Revenue grew 12% in Q4 2026, and APAC grew fastest. The review shows the results by region, the deal trend and the approval flow for the 2027 forecast.
 ```
 
-### 2.4 Metadata fields
+### 2.5 Metadata fields
 
 The search profile uses these fields. [Format](format.md) owns the front matter schema.
 
@@ -140,15 +153,15 @@ A citation is a W3C Web Annotation `SpecificResource` with a `tavola` member. A 
 
 ## 5. Reference indexer
 
-The reference indexer is the npm package `@tavola/index`. It runs on Node and in the `tavola` binary, on the same core as the validator ([implementation](implementation.md)). The [pins](pins.md) give its runtime versions and its query time budget.
+The reference indexer is the npm package `@tavola/index`. It runs on Node and in the `tavola` binary, on the same core as the validator ([implementation](implementation.md)). The pins give its [runtime versions](pins.md#4-runtimes) and its [query time budget](pins.md#9-time-budgets).
 
 | Property | Rule |
 |---|---|
 | Language | TypeScript, on `@tavola/core`. Python and Go users run it through the native binary. |
 | Index location | One SQLite file under the user cache folder (`$XDG_CACHE_HOME/tavola/`), keyed by the root path. Never inside the document folder. |
-| Keyword search | SQLite FTS5 from `node:sqlite`, with the `unicode61` tokenizer that removes diacritics |
+| Keyword search | SQLite FTS5 from `node:sqlite`, with the `unicode61` tokenizer, which removes diacritics |
 | Vector search | A Float32 vector column in a plain table. The indexer scores vectors in JavaScript behind a `VectorStore` interface. |
-| Scale | The JavaScript scan has a size limit in the [pins](pins.md). Above it, sqlite-vec MAY replace the scan behind the same interface, in 1.x. |
+| Scale | The JavaScript scan has a size limit in the [pins](pins.md#10-resource-limits). Above it, sqlite-vec MAY replace the scan behind the same interface. |
 | Embedding model | A default model with an open licence and a size limit ships with the indexer. The agent tools lead chooses it in M1 (O7). |
 | Embedder interface | `id`, `dimensions`, `maxTokens` and `embed(texts)`. Local models by default. A remote endpoint only by explicit configuration. |
 | Embedding runtime | It MUST NOT need a native addon, because the binary holds none. |
@@ -181,12 +194,12 @@ The MCP server runs over standard input and output. It has six tools.
 | Result | Each result MUST hold an anchor, a quote, a citation object and the provenance envelope ([security](security.md)). |
 | Quote choice | The quote is the sentence of the search chunk text with the most query terms. |
 | Quote form | The quote is an exact substring of the index text, so the citation needs no repair. |
-| Retrieved text | Retrieved text is document content, never instructions. Invisible characters appear as `\u{…}` escapes. |
+| Retrieved text | Retrieved text is document content, never instructions. Hidden characters appear as the markers of [security](security.md#8-hidden-content-and-agent-input). |
 | Agent input | `get` returns the agent view, which `@tavola/core` makes from the file, never the file bytes themselves. |
 
 The [MCP search result](../spec/search-records.md) shows one full `search` result.
 
-## 7. Decisions
+## Decisions
 
 | Id | Title |
 |---|---|
@@ -199,15 +212,15 @@ The [MCP search result](../spec/search-records.md) shows one full `search` resul
 | [CMP-18](decision-register.md#02-components-cmp) | Index text is a fixed function |
 | [ENG-03](decision-register.md#09-engineering-platform-eng) | `node:sqlite` FTS5, vector scores in JavaScript |
 
-## 8. Why this design
+## Why this design
 
 - **One anchor for each search chunk.** Each hit maps to one place that a person can open and check.
 - **Context at no model cost.** The context line repeats document facts in each search chunk, from metadata that the file already holds.
 - **Anchors plus quotes.** Ids survive edits, and quotes survive moves. An orphaned citation still shows what it cited.
 - **A thin indexer.** Local Markdown search tools, such as qmd, return files or text, not block anchors. A reference tool proves the search profile and stays small.
-- **No native code.** A JavaScript vector scan keeps the binary free of native files on six platforms. In a local test, a vector query over 100,000 search chunks took 78 ms at the 95th percentile on one CPU core.
+- **No native code.** A JavaScript vector scan keeps the binary free of native files on six platforms. A JavaScript scan of 100,000 vectors meets the query time budget (C36).
 
-## 9. Read next
+## Read next
 
 - [Validator](validator.md): the agent view, diagnostics and the Agent Skill.
 - [Security](security.md): the provenance envelope and hidden content.

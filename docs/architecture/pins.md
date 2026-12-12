@@ -1,27 +1,28 @@
 # Pins, budgets and limits
 
 > **Summary**
-> - **What:** the one table of external versions, size and time budgets, resource limits, quality gates and release rules for Tavola v1.
+> - **What:** the one table of external versions, tools with their purpose, size and time budgets, resource limits, coverage targets and release rules for Tavola v1.
 > - **Who:** implementers, release managers, the security lead and reviewers.
-> - **Decision / result:** each value lives here only. Other files name the item and link this file. Change a value here first, with its decision or conflict id.
+> - **Decision:** each value lives here only. Other files name the item and link this file. Change a value here first, with its decision or conflict id.
 
-**Status:** current. **Read next:** [engineering](engineering.md), [roadmap](roadmap.md), [security](security.md), [glossary](../glossary.md).
+**Status:** current. **Read next:** [engineering](engineering.md), [roadmap](roadmap.md#2-exit-criteria), [security](security.md), [glossary](../glossary.md).
 
 ## 1. What this file holds
 
 | Section | Holds | Owner role |
 |---|---|---|
 | 3, 11 | Standards; v1 quality targets | Specification editor |
-| 4, 6, 7, 9, 12 | Runtimes; libraries; tools; time budgets; quality gates | Core lead |
+| 4, 6, 7, 9, 12 | Runtimes; libraries; tools; time budgets; coverage targets | Core lead |
 | 5, 8 | Drawing engines; bundle chunk budgets | Renderer lead |
 | 10, 13 | Resource limits; release rules | Security lead |
 
-## 2. Rules
+## 2. Rules for these values
 
 - Each release MUST pin every dependency, tool and action to an exact version (ENG-05).
 - "Build version" is the version that CI and the release build use. "Supported" is the range that users MAY run.
 - A value in this file changes only with a decision id or a conflict id in its "Id" column.
-- A topic file MUST NOT copy a value from this file. It names the item and links this file.
+- A topic file MUST NOT copy a value from this file. It names the item and links the section of this file.
+- Each library and tool has one row here, with its version and its purpose. This row defines it. The [glossary](../glossary.md) holds concepts only.
 
 ## 3. Standards
 
@@ -52,7 +53,7 @@
 | Build provenance | SLSA v1.0 | ENG-18 |
 | SBOM | SPDX 2.3 JSON and CycloneDX 1.6 JSON | ENG-18 |
 | Vulnerability score | CVSS 4.0 | ENG-16 |
-| Licences | CC BY 4.0 (specification), Apache-2.0 (code), CC0 (conformance cases), OWFa 1.0, REUSE 3.3 | PKG-16, ENG-06 |
+| Licences | [Implementation §5.2](implementation.md#52-licences-and-name) is the one home of the licences | PKG-16 |
 
 ## 4. Runtimes
 
@@ -70,13 +71,13 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 
 ## 5. Drawing engines
 
-| Drawing engine | Reference version | Bundle chunk | Id |
-|---|---|---|---|
-| Mermaid | 12.4.1, `flowchart` and `sequenceDiagram` only, `layout: "dagre"` | `diagram.js` | C06, CMP-12, SEC-12 |
-| Vega | 6.4.2 | `chart.js` | C06, SEC-13 |
-| Vega-Lite | 6.5.0, locked Vega-Lite 6 profile | `chart.js` | C06, CMP-04 |
-| vega-interpreter | 2.3.2 (no `'unsafe-eval'`) | `chart.js` | C06 |
-| Headless browser for PDF and pre-render (not a drawing engine) | Chrome for Testing `chrome-headless-shell`. Its version and SHA-256 are in `tavola-release.json`. | None | ENG-03 |
+| Drawing engine | Reference version | Purpose | Bundle chunk | Id |
+|---|---|---|---|---|
+| Mermaid | 12.4.1, `flowchart` and `sequenceDiagram` only, `layout: "dagre"` | Lays out and draws `mermaid` diagrams | `diagram.js` | C06, CMP-12, SEC-12 |
+| Vega | 6.4.2 | Draws a compiled chart as a scene | `chart.js` | C06, SEC-13 |
+| Vega-Lite | 6.5.0, locked Vega-Lite 6 profile | Chart grammar that a `chart` block compiles to | `chart.js` | C06, CMP-04 |
+| vega-interpreter | 2.3.2 (no `'unsafe-eval'`) | Runs Vega expressions with no `eval` | `chart.js` | C06 |
+| Headless browser for PDF and pre-render (not a drawing engine) | Chrome for Testing `chrome-headless-shell`. Its version and SHA-256 are in `tavola-release.json`. | Prints the PDF and writes the pre-render | None | ENG-03 |
 
 - The specification names the reference versions. Each renderer release MUST pin exact drawing engine versions in `tavola-release.json` (C06).
 - Conformance for drawing engine output is structural, not pixel exact (C06).
@@ -84,43 +85,92 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 
 ## 6. Libraries
 
-| Package | Library | Version | Id |
-|---|---|---|---|
-| `@tavola/core` | `micromark` | 4.0.3 | ENG-02 |
-| `@tavola/core` | `micromark-extension-gfm` | 3.0.0 | ENG-02 |
-| `@tavola/schemas` (build time only) | ajv, standalone mode | 8.20.0 | ENG-02 |
-| `@tavola/lsp` | `vscode-languageserver`, `vscode-languageserver-textdocument` | 11.0.2, 1.0.16 | ENG-03 |
-| `@tavola/index` | `@modelcontextprotocol/server` | 2.5.0 | ENG-03 |
-| `@tavola/index` | `node:sqlite` with FTS5 (SQLite 3.54.1 in Node.js 26) | Built in | ENG-03, C36 |
-| `@tavola/index` | sqlite-vec, only above 100,000 search chunks | 0.1.9 | C36 |
-| `@tavola/export-pdf` | `puppeteer-core` | 26.1.0 | ENG-03 |
-| `@tavola/index` | `onnxruntime-web`, chosen with the embedding model (O7) | 1.31 | ENG-03 |
+| Package | Library | Version | Purpose | Id |
+|---|---|---|---|---|
+| `@tavola/core` | `micromark` | 4.0.3 | CommonMark parser | ENG-02 |
+| `@tavola/core` | `micromark-extension-gfm` | 3.0.0 | GFM syntax for micromark | ENG-02 |
+| `@tavola/schemas` (build time only) | ajv, standalone mode | 8.20.0 | Compiles JSON Schema validators at build time | ENG-02 |
+| `@tavola/lsp` | `vscode-languageserver`, `vscode-languageserver-textdocument` | 11.0.2, 1.0.16 | Language server framework and its text model | ENG-03 |
+| `@tavola/index` | `@modelcontextprotocol/server` | 2.5.0 | MCP server framework | ENG-03 |
+| `@tavola/index` | `node:sqlite` with FTS5 (SQLite 3.54.1 in Node.js 26) | Built in | Full-text search store | ENG-03, C36 |
+| `@tavola/index` | sqlite-vec, only above 100,000 search chunks | 0.1.9 | SQLite extension for vector search | C36 |
+| `@tavola/export-pdf` | `puppeteer-core` | 26.1.0 | Controls headless Chrome for the PDF export | ENG-03 |
+| `@tavola/index` | `onnxruntime-web`, chosen with the embedding model (O7) | 1.31 | Runs the embedding model | ENG-03 |
 
 `@tavola/core` has no other runtime dependency. The Go and Python wrappers have none (ENG-02, ENG-07).
 
 ## 7. Tools
 
-| Area | Tool and version | Id |
-|---|---|---|
-| Tool pins and tasks | mise 2026.12 (`mise.toml`, `mise-action` in CI) | ENG-08 |
-| Workspaces | pnpm 12.29.0 | ENG-06 |
-| Types | `tsc` 7.0.2 | ENG-06 |
-| Bundles | esbuild 0.28.2 | ENG-06 |
-| Lint | oxlint 1.97.0, oxlint-tsgolint 7.0.2009, `eslint-plugin-no-unsanitized` 4.1.5 | ENG-06 |
-| Format | Biome 2.6.10, formatter only | ENG-06 |
-| Package checks | publint 0.3.25, `@arethetypeswrong/cli` 0.18.5, knip 6.55.0, reuse 6.3.0 | ENG-06 |
-| Changelog | Changesets 3.2 | ENG-16 |
-| Unit tests | Vitest 5.1.2, `go test`, pytest 9.2.0, pytest-cov 7.1.0, coverage 7.18.0 | ENG-10 |
-| Browser tests | Playwright Test 1.66.0, `@axe-core/playwright` 4.14.1, container `mcr.microsoft.com/playwright:v1.66.0-noble` by digest | ENG-10, ENG-12 |
-| Property tests | fast-check 4.11.0, Hypothesis 6.173.2 | ENG-11 |
-| Fuzz | Jazzer.js 4.0.0, `go test -fuzz` | ENG-11 |
-| Differential parser test | commonmark.js 0.31.2 | ENG-11 |
-| Mutation | Stryker 10.1.1, Vitest runner | ENG-10 |
-| Benchmarks | tinybench 6.2.5 | ENG-10 |
-| Go | golangci-lint 2.16.0, govulncheck (`golang.org/x/vuln` 1.11.0) | ENG-07 |
-| Python | uv 0.13.14, hatchling 1.33.0, ruff 0.17.7, mypy 2.4.1, pip-audit 2.10.1 | ENG-07 |
-| Workflow checks | actionlint 1.7.12, zizmor 1.33.1, `step-security/harden-runner` 2.24.0 | ENG-15 |
-| Supply chain | Syft 1.57.2, `actions/attest-build-provenance` 4.2.2, OSV-Scanner 2.7.1, OpenSSF Scorecard 2.6.0, CodeQL `security-extended` | ENG-18 |
+### 7.1 Pinned tools
+
+| Area | Tool | Version | Purpose | Id |
+|---|---|---|---|---|
+| Tool pins and tasks | mise | 2026.12 | Pins tool versions and runs tasks from `mise.toml` | ENG-08 |
+| Tool pins and tasks | `mise-action` | Commit SHA (§13) | Runs the `mise.toml` tasks in CI | ENG-08 |
+| Workspaces | pnpm | 12.29.0 | JavaScript package manager with workspaces | ENG-06 |
+| Types | `tsc` | 7.0.2 | TypeScript type checker and compiler | ENG-06 |
+| Bundles | esbuild | 0.28.2 | JavaScript bundler | ENG-06 |
+| Lint | oxlint | 1.97.0 | JavaScript and TypeScript linter | ENG-06 |
+| Lint | oxlint-tsgolint | 7.0.2009 | Type-aware rules for oxlint | ENG-06 |
+| Lint | `eslint-plugin-no-unsanitized` | 4.1.5 | Bans unsafe writes to DOM HTML sinks | ENG-06 |
+| Format | Biome | 2.6.10, formatter only | Code formatter | ENG-06 |
+| Package checks | publint | 0.3.25 | Checks the files and exports of each npm package | ENG-06 |
+| Package checks | `@arethetypeswrong/cli` | 0.18.5 | Checks the TypeScript types of each package export | ENG-06 |
+| Package checks | knip | 6.55.0 | Finds unused files, exports and dependencies | ENG-06 |
+| Package checks | reuse | 6.3.0 | Checks the REUSE 3.3 licence data of each file | ENG-06 |
+| Changelog | Changesets | 3.2 | Records package changes and writes the changelog | ENG-16 |
+| Unit tests | Vitest | 5.1.2 | TypeScript unit test runner | ENG-10 |
+| Unit tests | `go test` | Go toolchain (§4) | Go unit tests and fuzz tests | ENG-10, ENG-11 |
+| Unit tests | pytest, pytest-cov, coverage | 9.2.0, 7.1.0, 7.18.0 | Python test runner, its coverage plugin and coverage tool | ENG-10 |
+| Browser tests | Playwright Test | 1.66.0 | Browser tests in Chromium, Firefox and WebKit | ENG-10 |
+| Browser tests | `@axe-core/playwright` | 4.14.1 | Runs axe-core accessibility checks in Playwright | ENG-12 |
+| Browser tests | Container `mcr.microsoft.com/playwright:v1.66.0-noble` | By digest | Fixed browser test image for visual tests | ENG-12 |
+| Property tests | fast-check, Hypothesis | 4.11.0, 6.173.2 | Property tests for TypeScript and for Python | ENG-11 |
+| Fuzz | Jazzer.js | 4.0.0 | Fuzz tests for JavaScript | ENG-11 |
+| Differential parser test | commonmark.js | 0.31.2 | CommonMark reference parser in JavaScript | ENG-11 |
+| Mutation | Stryker, Vitest runner | 10.1.1 | Mutation tests | ENG-10 |
+| Benchmarks | tinybench | 6.2.5 | JavaScript micro-benchmarks | ENG-10 |
+| Go | golangci-lint | 2.16.0 | Runs the Go linters govet, staticcheck, errcheck, gosec, revive | ENG-07 |
+| Go | govulncheck | `golang.org/x/vuln` 1.11.0 | Reports known vulnerabilities that Go code calls | ENG-07 |
+| Python | uv | 0.13.14 | Python package and environment manager | ENG-07 |
+| Python | hatchling | 1.33.0 | Python wheel build backend | ENG-07 |
+| Python | ruff | 0.17.7 | Python linter and formatter | ENG-07 |
+| Python | mypy | 2.4.1 | Python type checker | ENG-07 |
+| Python | pip-audit | 2.10.1 | Checks Python dependencies for known vulnerabilities | ENG-07 |
+| Workflow checks | actionlint | 1.7.12 | Checks GitHub Actions workflow files | ENG-15 |
+| Workflow checks | zizmor | 1.33.1 | Finds security faults in GitHub Actions workflows | ENG-15 |
+| Workflow checks | `step-security/harden-runner` | 2.24.0 | Watches and limits the network of a CI job | ENG-15 |
+| Supply chain | Syft | 1.57.2 | Writes SBOMs | ENG-18 |
+| Supply chain | `actions/attest-build-provenance` | 4.2.2 | Signs SLSA provenance attestations | ENG-18 |
+| Supply chain | OSV-Scanner | 2.7.1 | Checks dependencies against the OSV database | ENG-18 |
+| Supply chain | OpenSSF Scorecard | 2.6.0 | Scores the security practice of the repository | ENG-18 |
+| Supply chain | CodeQL | Query suite `security-extended` | GitHub code scanner | ENG-18 |
+
+### 7.2 Other named tools and services
+
+The docs name these tools and services. This file holds no version for them.
+
+| Tool or service | Purpose |
+|---|---|
+| Renovate | Opens dependency update pull requests |
+| Dependabot | GitHub alerts for vulnerable dependencies |
+| Sigstore | Signs artefacts with short-lived keys |
+| GitHub Pages | Static site host for the schemas |
+| SignPath Foundation, Azure Artifact Signing | Windows code-signing services |
+| notarytool | Apple notarisation command |
+| SmartScreen | Windows check of downloaded files |
+| c2patool | C2PA command-line tool that reads manifests |
+| dagre | Default Mermaid graph layout, inside the Mermaid bundle |
+| QuickJS, V8 | JavaScript runtimes: a small interpreter; the Chromium and Node.js runtime |
+| Javy | Runs JavaScript in Wasm through QuickJS. Research only. |
+| wazero, Wasmtime | Wasm runtimes for Go and for Rust |
+| veraPDF | PDF/A and PDF/UA checker |
+| Nu validator | W3C HTML checker |
+| GitHub, GitLab, VS Code, Obsidian | Markdown display test targets of EXP-02 |
+| Open VSX | Open registry of VS Code extensions |
+| Linguist, Shiki, Prism, highlight.js | Code highlighters that read the fence info string |
+| qmd | Local Markdown search tool with an MCP server |
+| Turborepo | Monorepo build cache |
 
 ## 8. Bundle chunk budgets
 
@@ -136,7 +186,7 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 
 ## 9. Time budgets
 
-The reference laptop is a mid-range 2024 laptop. The reference phone is a mid-range 2024 phone. Open item O20 names both devices. A calibration factor converts CI timings to the reference laptop. The specification editor records it in M0 (ENG-12).
+The reference laptop and the reference phone are 2024 devices. Open item O20 names both models. A calibration factor converts CI timings to the reference laptop. The specification editor records it in M0 (ENG-12).
 
 | Measure | Budget | Device | Proof | Id |
 |---|---|---|---|---|
@@ -192,7 +242,7 @@ These are the safety ceilings for every viewer (SEC-17). [security](security.md)
 | External source cache, `cache_minutes` | Default 60; ceiling 10,080 | SEC-08 |
 | Parse time, second check | 2 s, in a Worker or a thread with a deadline | SEC-17 |
 | Display time, second check | 3 s for each diagram; 2 s for each chart; 10 s for all blocks | SEC-17 |
-| Skill main files | 4,500 tokens: the `SKILL.md` body 2,000 and `references/vocabulary-card.md` 2,500, counted with the tokenizers of two model families | AGT-08, ENG-19 |
+| Skill main files | 4,500 tokens: the `SKILL.md` body 2,000 and `references/vocabulary-card.md` 2,500, counted with the tokenisers of two model families | AGT-08, ENG-19 |
 | Agent Skill parts | 1,500 tokens for each reference; 2,000 for each example; 100 for metadata; 16 KiB for each schema | AGT-08 |
 | Reference indexer, JavaScript vector scan | 100,000 search chunks | AGT-13, C36 |
 | Private fuzz repository | 2,000 runner minutes each month on a Free plan (O21) | ENG-11 |
@@ -230,26 +280,9 @@ These are the safety ceilings for every viewer (SEC-17). [security](security.md)
 - Each property runs 100 times in each pull request, with a fixed seed in the log (ENG-11).
 - A conformance claim needs 100% of the required tests of its class (PKG-15).
 
-### 12.2 Gate at the end of each milestone (ENG-20)
+### 12.2 Milestone gates
 
-| Milestone | Platform gate |
-|---|---|
-| M0 | Rulesets, the merge queue and `ci-ok` exist. Lint, SHA pins, zizmor and actionlint run as required checks. harden-runner runs in `audit` mode. |
-| M0 | The project holds the npm scope `@tavola` and the PyPI name `tavola`. The EXP-06 harness gives the calibration factor. |
-| M1 | Core coverage meets section 12.1, and CI records the mutation score. |
-| M1 | Fuzz targets F1 to F4 are in the nightly rotation, with no open crash for 7 days. |
-| M1 | Six binary targets build. `0.1.0` ships with SLSA Build Level 2, SBOMs and harden-runner in `block` mode. |
-| M1 | `SECURITY.md` and the advisory path exist (O12). X-ENG-1 to X-ENG-3 pass. |
-| M2 | Firefox and WebKit run in the merge queue. Size budget and axe-core gates apply. The core mutation score is 80%. |
-| M2 | Apple notarises the signed macOS binaries, and the Windows binaries carry signatures. The nightly reproducibility check and the LSP speed budget pass. `0.5.0` ships. |
-| M3 | Visual baselines exist in three browser engines. The pre-render Browser Viewer profile tests and the PDF checks (EXP-10) pass. |
-| M3 | The first render budget runs in the merge queue. `0.7.0` ships. |
-| M4 | All 12 fuzz targets are in the nightly rotation. The indexer speed budget and all seven conformance classes run in CI. |
-| M4 | Scorecard is 7.5 or more. `0.9.0` ships. |
-| M5 | SLSA Build Level 3 applies. Scorecard is 8.0 or more, with the OpenSSF Best Practices badge. The core mutation score is 85%. |
-| M5 | No HIGH finding from CodeQL or OSV is open. An outside implementer runs the published suite, and `1.0.0-rc.1` ships. |
-| v1.0 | `1.0.0` ships after four weeks of release candidates with no HIGH issue. Unsigned artefacts reproduce 100%. |
-| v1.1 | The policy profile runs in CI. The managed viewer build has a signature and an attestation. |
+[Roadmap §2.2](roadmap.md#22-platform-gates) is the one home of the platform gate of each milestone (ENG-20). [Roadmap §2.1](roadmap.md#21-exit-criteria) gives the exit criteria.
 
 ## 13. Release rules
 
@@ -291,5 +324,5 @@ Each value has one home, so two files cannot give two values. Exact pins make ea
 ## Read next
 
 - [engineering](engineering.md): the process that applies these values.
-- [roadmap](roadmap.md): the milestones that section 12.2 gates.
+- [roadmap](roadmap.md#2-exit-criteria): the milestones, their exit criteria and their platform gates.
 - [open-items](open-items.md): O16, O20 and O21 can change values here.

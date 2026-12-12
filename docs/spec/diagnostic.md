@@ -57,7 +57,7 @@ The `jsonl` format writes one diagnostic object on each line, with `uri` set in 
 
 ## Example
 
-The input is a file whose chart names the column `revenu`. Line 34 of the file is `y: revenu`.
+The input is a file whose chart names the column `revenu`. Line 36 of the file is `y: revenu`.
 
 ````markdown
 ```dataset
@@ -77,11 +77,11 @@ csv: |
 ```chart
 id: revenue-2026
 type: bar
+title: "Revenue by quarter, 2026"
+description: "Revenue rose in each quarter of 2026."
 data: sales-2026
 x: quarter
 y: revenu
-title: "Revenue by quarter, 2026"
-description: "Revenue rose in each quarter of 2026."
 ```
 ````
 
@@ -92,8 +92,8 @@ description: "Revenue rose in each quarter of 2026."
   "message": "Chart `revenue-2026` uses column `revenu`, but dataset `sales-2026` has no column with that name.",
   "location": {
     "uri": "q4-review.tavola.md",
-    "byteStart": 476, "byteEnd": 482,
-    "startLine": 34, "startColumn": 4, "endLine": 34, "endColumn": 10,
+    "byteStart": 563, "byteEnd": 569,
+    "startLine": 36, "startColumn": 4, "endLine": 36, "endColumn": 10,
     "block": "revenue-2026", "pointer": "/y", "snippet": "revenu"
   },
   "related": [
@@ -114,7 +114,7 @@ description: "Revenue rose in each quarter of 2026."
     {
       "applicability": "maybeIncorrect",
       "description": "Replace `revenu` with `revenue`.",
-      "edits": [ { "byteStart": 476, "byteEnd": 482, "newText": "revenue" } ]
+      "edits": [ { "byteStart": 563, "byteEnd": 569, "newText": "revenue" } ]
     }
   ],
   "fingerprint": "5ebfa2ca76fe27b9"
@@ -128,12 +128,12 @@ The offsets count from byte 0 of the whole file. Before the dataset, the file ha
 The `agent` format of `tavola check` writes each diagnostic in three or four lines. Lines and columns count from 1, as in the `location` object. This output holds the example diagnostic above and one fence diagnostic from a second file.
 
 ```text
-error[ref.column-unknown] q4-review.tavola.md:34:4 (block revenue-2026, /y)
+error[ref.column-unknown] q4-review.tavola.md:36:4 (block revenue-2026, /y)
   Chart `revenue-2026` uses column `revenu`, but dataset `sales-2026` has no column with that name.
   help: Use one of these columns: `quarter`, `revenue`.
   fix (maybeIncorrect): Replace `revenu` with `revenue`.
 error[fence.document-wrapper] wrapped.tavola.md:1:1
-  Lines 1 and 11 wrap the whole file in a `markdown` code fence, so viewers show the file as one code block.
+  The `markdown` fence on lines 1 and 11 is not allowed, because it wraps the whole file in one code block.
   help: Delete the first and the last fence lines of the file.
   fix (machineApplicable): Delete the wrapper fences.
 2 errors, 0 warnings. 1 fix is machine-applicable: run `tavola check --fix`.
@@ -141,7 +141,9 @@ error[fence.document-wrapper] wrapped.tavola.md:1:1
 
 ## Mappings
 
-| Tavola field | LSP 3.17 `Diagnostic` | SARIF 2.1.0 `result` |
+[Pins](../architecture/pins.md#3-standards) gives the LSP and SARIF versions.
+
+| Tavola field | LSP `Diagnostic` | SARIF `result` |
 |---|---|---|
 | `rule` | `code` | `ruleId`, and `ruleIndex` into `tool.driver.rules` |
 | `severity` | `severity`: error 1, warning 2, note 3 | `level`: `error`, `warning`, `note` |

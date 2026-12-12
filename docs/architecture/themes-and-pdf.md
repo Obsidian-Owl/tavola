@@ -11,6 +11,8 @@
 
 ```mermaid
 flowchart LR
+  accTitle: From theme file to page and PDF
+  accDescr: A theme file that passes its checks resolves to light and dark contexts, else the built-in theme applies. The theme compiler writes CSS, Vega-Lite and Mermaid values for the renderer page, which headless Chrome prints to tagged PDF.
   TF["Theme file: name.resolver.json"] --> CK{"Types, ranges and contrast pass?"}
   CK -->|"no"| BI["Built-in theme tavola"]
   CK -->|"yes"| RL["Resolve light and dark contexts"]
@@ -80,7 +82,7 @@ The contrast gate uses the `hex` value of each colour. A theme that fails a rule
 | `diagram.edge`, `group-fill`, `group-stroke` | `{color.text-muted}`, `{color.background}`, `{color.border}` |
 | The `dark` context | None: the theme uses light mode only, with `color-scheme: light` |
 
-The roles come from the needs of the two views. No role comes from an office suite colour model (U4). A chart uses at most the 8 colour groups `chart.category-1` to `chart.category-8` ([components](components.md)).
+The roles come from the needs of the two views. No role comes from the colour model of an office suite (U4). A chart uses at most the 8 colour groups `chart.category-1` to `chart.category-8` ([components](components.md)).
 
 ## 3. Theme names and resolution
 
@@ -194,7 +196,7 @@ PDF is the only export (U5). Tavola has no PowerPoint, Word or HTML export (U1, 
 |---|---|
 | Deck PDF | One 1280×720 px page for each slide: `@page { size: 1280px 720px; margin: 0 }`. A long table follows the [overflow table](views-and-deck.md#6-canvas-and-overflow). |
 | Deck PDF, notes variant | One slide and its notes on each A4 or Letter page |
-| Doc PDF | A4 or Letter pages with a 20 mm margin and the doc view print rules ([views and deck](views-and-deck.md)). PDF bookmarks come from the headings. |
+| Doc PDF | A4 or Letter pages with a 20 mm margin and the print rules of the doc view ([views and deck](views-and-deck.md#8-page-contract-doc-view-and-deck-view)). PDF bookmarks come from the headings. |
 
 The doc PDF has no section titles in page headers and no page-numbered contents. Browser print is enough (U9).
 
@@ -213,9 +215,9 @@ export interface PdfExporter {
 }
 ```
 
-Browser print in a viewer is a convenience, not an export. Some browsers do not tag its PDF. EXP-10 checks the exported PDF with veraPDF ([experiments](experiments.md)). Full PDF/UA-1 conformance, PDF/A and dark-mode PDF are not in v1.
+Browser print in a viewer is a convenience, not an export. Tavola does not test whether its PDF has tags. EXP-10 checks the exported PDF with veraPDF ([experiments](experiments.md)). Full PDF/UA-1 conformance, PDF/A and dark-mode PDF are not in v1.
 
-## 6. Decisions
+## Decisions
 
 | Id | Title |
 |---|---|
@@ -227,9 +229,12 @@ Browser print in a viewer is a convenience, not an export. Some browsers do not 
 | [VIE-15](decision-register.md#03-views-theming-and-export-vie) | Tagged PDF from the `static` pre-render |
 | [SEC-18](decision-register.md#04-security-and-trust-sec) | Static PDF export: no scripts, no network |
 | [PPT-01](decision-register.md#07-powerpoint-decision-record-ppt), [PPT-03](decision-register.md#07-powerpoint-decision-record-ppt) | No PowerPoint export; PDF is the only export |
-| [U4](decision-register.md#user-decisions-u), [U5](decision-register.md#user-decisions-u), [U9](decision-register.md#user-decisions-u) | No office colour slots; PDF only; browser print |
+| [U4](decision-register.md#owner-decisions-u), [U5](decision-register.md#owner-decisions-u), [U9](decision-register.md#owner-decisions-u) | No office colour slots; PDF only; browser print |
+| [PPT-02](decision-register.md#07-powerpoint-decision-record-ppt) | The browser renderer is the surface to read, present and share |
+| [PPT-04](decision-register.md#07-powerpoint-decision-record-ppt) | Replace each PowerPoint-derived decision |
+| [PPT-06](decision-register.md#07-powerpoint-decision-record-ppt) | No PowerPoint converter in v1 |
 
-## 7. Why this design
+## Why this design
 
 - **Themes are data.** CSS alone can leak data from a page, so no CSS from a file reaches the page. Typed tokens also keep text, charts and diagrams in one brand.
 - **DTCG resolver format.** It is an open, stable specification, and design tools can edit it. One file holds both modes.

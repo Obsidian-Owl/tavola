@@ -64,6 +64,7 @@ The `conformsTo` value is a draft address until the M0 exit sets the project dom
 | `tavola.targetKind` | The search chunk kind of the target, for example `section` or `chart` |
 | `tavola.targetHash` | The search chunk hash of the target when the tool made the citation |
 | `tavola.docUpdated` | The `updated` front matter field, else the file time |
+| `tavola.moduleDigest` | Only for an extension block target: `sha256:` and the 64 hex digits of the module that made the index text ([search and citations](../architecture/search-and-citations.md#23-index-text-of-an-extension-block)) |
 
 A citation MUST carry both the id and the slug when both exist. A URL holds one fragment, so each link uses one of them. A link with a slug works on GitHub. A link with an explicit id works in the viewer and in a pre-rendered page.
 
@@ -82,6 +83,8 @@ A tool that resolves a stored citation MUST follow this procedure and report one
 
 ```mermaid
 flowchart TD
+  accTitle: Re-anchor procedure for a stored citation
+  accDescr: A resolver looks for the target, then compares the target hash, the exact quote and a fuzzy match. It ends at one of five outcomes: exact, moved, changed, relocated or orphaned.
   S["Stored citation"] --> T{"Target id or slug found?"}
   T -->|"yes"| H{"Target hash equal?"}
   H -->|"yes"| X["exact: use the stored position"]

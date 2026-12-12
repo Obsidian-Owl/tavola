@@ -109,12 +109,12 @@ A minimal scene with one keyed bar:
 
 The renderer checks each scene before it draws anything:
 
-1. Parse the JSON within the byte and depth limits in [pins](../architecture/pins.md).
+1. Parse the JSON within the byte and depth limits in [pins](../architecture/pins.md#10-resource-limits).
 2. Reject a key that the types do not define, and a value of the wrong type.
 3. Check the tree, each `detail` index, the counts and each numeric range.
 4. On a failure, show the block placeholder with the reason.
 
-`@tavola/core` adds each `content` string of an extension scene to the index text of the block ([search and citations](../architecture/search-and-citations.md)). Thus a reader and an agent see the same words.
+The indexer runs the pinned module of an extension block, and adds each `content` string of its scene to the index text of the block. Validators never run a module. [Search and citations](../architecture/search-and-citations.md#22-index-text) gives the full rule (C48). Thus a reader and an agent see the same words.
 
 ## 4. SVG output
 
@@ -133,15 +133,16 @@ The renderer builds SVG with `createElementNS`, and sets text only with `textCon
 
 ## 5. Catalogue entry
 
-Each block type has one catalogue entry. Built-in entries ship with the renderer. An extension carries its entry and its body schema in the module ([packaging](../architecture/packaging.md)).
+Each block type has one catalogue entry. This section is the one home of its fields. Built-in entries ship with the renderer. An extension carries its entry in the `catalogue` object of its manifest, and its body schema in the `tavola-schema` section ([packaging](../architecture/packaging.md#63-module-manifest-and-installation)). The schema of the extension entry is in [extension-manifest.schema.json](schemas/extension-manifest.schema.json).
 
 ```ts
 interface CatalogueEntry {
   name: string;            // "chart", "dataset", "mermaid", or "acme.waterfall"
   version: string;         // built-in: the Tavola minor, such as "1.0"; extension: SemVer, such as "2.1.0"
   status: "built-in" | "extension";
-  body: { syntax: "yaml" | "mermaid-subset"; schema?: string; grammar?: string };
-                           // schema: "https://obsidian-owl.github.io/tavola/schemas/1.0/chart.schema.json"
+  body: { syntax: "yaml" | "payload" | "mermaid-subset"; schema?: string; grammar?: string };
+                           // yaml: a Tavola YAML mapping or a JSON object; payload: an optional header, then the payload
+                           // schema: built-in only, such as "https://obsidian-owl.github.io/tavola/schemas/1.0/chart.schema.json"
   datasetRefs: string[];   // JSON Pointers to dataset ids, such as ["/data"]
   render: {
     output: "scene" | "table";
@@ -155,6 +156,15 @@ interface CatalogueEntry {
   hints: string[];         // presentation keys that a viewer can ignore; empty in 1.0
 }
 ```
+
+| Field | Extension entry |
+|---|---|
+| `name`, `version` | Equal to the manifest `name` and `version`. `tavola ext install` checks them. |
+| `status` | `extension` |
+| `body.syntax` | `yaml` when the manifest `bodyKind` is `mapping`, and `payload` when it is `payload`. No `schema` or `grammar`: the `tavola-schema` section holds the body schema. |
+| `datasetRefs` | The JSON Pointers of the body values that name datasets. The request holds only these datasets (§6.2). |
+| `render`, `accessible`, `index`, `export` | `output: "scene"`, `long: "extension"`, `index: "extension"` and `pdf: "vector"` |
+| `fallback` | JSON Pointers into the body, such as `/title`. The placeholder reads them. |
 
 ## 6. Extension contract
 

@@ -42,7 +42,7 @@ The block always shows its static data first. Live data replaces it only after a
 | Component | Fetches a declared source? |
 |---|---|
 | Renderer in embedded mode | Yes, after approval, through its fetcher |
-| Public standalone viewer | No in v1. The block shows its static data and the note "Live data is off in this viewer". |
+| Public standalone viewer | No in v1 (C39, U13). The block shows its static data and the note "Live data is off in this viewer". |
 | Managed viewer build (v1.1) | Yes, from the origins that its locked policy approves, after the policy layers (§6.3) |
 | Pre-rendered page, PDF export | No. They show the static data. |
 | `@tavola/core`, validator, indexer, MCP server, agent view | No. They use the static data. |
@@ -71,20 +71,20 @@ sources:
 
 | Field | Rule |
 |---|---|
-| Source name | A Tavola id. The map holds at most the source count limit in [pins](pins.md). |
+| Source name | A Tavola id. The map holds at most the source count limit in [pins](pins.md#10-resource-limits). |
 | `url` | Required. An exact `https:` URL of 2,048 characters or fewer, with no user name, port or fragment. |
 | `format` | Required. `csv`, `json` or `image`. |
 | `purpose` | Required. Plain text, 10 to 200 characters. The prompt shows it as "The author says". |
 | `blocks` | Required for `csv` and `json`; not allowed for `image`. A list of block ids that the source refreshes. |
-| `max_bytes` | Optional. The largest response the renderer accepts. The default and the ceiling are in [pins](pins.md). |
-| `cache_minutes` | Optional. How long the renderer keeps validated data. The default and the ceiling are in [pins](pins.md). |
+| `max_bytes` | Optional. The largest response the renderer accepts. The default and the ceiling are in [pins](pins.md#10-resource-limits). |
+| `cache_minutes` | Optional. How long the renderer keeps validated data. The default and the ceiling are in [pins](pins.md#10-resource-limits). |
 
 - Each `blocks` entry MUST name a rich block in the same file that has `fields`. The response MUST fit those fields.
 - A `source` key on a `dataset` is provenance text only. It never names a declared source.
 - An image uses a declared source when its destination equals the `url` of an `image` source exactly.
-- A remote image never loads unless an `image` source has its exact URL. It shows as a box with its alt text and its network host.
+- A remote image never loads unless an `image` source has its exact URL (C49). It shows as a box with its alt text and its network host.
 - The validator reports a broken `blocks` entry with `ref.source-block-unknown` (error), and an undeclared remote image with `ref.remote-image-undeclared` (warning).
-- A source URL with an IP literal, `localhost`, a port or a special-use name gives `safety.source-host` (error). The schema checks only the `https:` form, so this rule owns every network host check.
+- A source URL with an IP literal, `localhost`, a port, a user name or a special-use name gives `safety.source-host` (error). The schema checks only the `https:` form, so this rule owns every network host check.
 
 ## 4. Fetch rules
 
@@ -99,7 +99,7 @@ The renderer's fetcher sends one request for each approved source.
 | Cache | `cache: "no-store"` for the network request |
 | Mode | `mode: "cors"` |
 | `Accept` header | `text/csv`, `application/json`, or the five raster image types |
-| Time limit | The fetch time limit in [pins](pins.md) |
+| Time limit | The fetch time limit in [pins](pins.md#10-resource-limits) |
 | Network host check | Reject IP literals, `localhost`, explicit ports and the names `.local`, `.internal`, `.lan` and `.home.arpa` |
 
 A public name can resolve to a private address. The network host check cannot see this in a browser. Private Network Access covers that case where the browser has it.
@@ -209,7 +209,7 @@ The renderer reports each decision. The host page gets the report through the `o
 | `action` | `allow`, `deny` or `prompt` |
 | `enforcement` | `unverified` or `enforced` for layer 1; `none` for other layers |
 
-Browser Viewer conformance tests compare the network log with the reports.
+The Browser Viewer tests compare the network log with the reports.
 
 ### 6.5 Extension rules
 
@@ -223,7 +223,7 @@ The same policy file can hold an `extensions` section. The installer, `tavola ex
 | `locked` | As for external data |
 | `default` | `allow` or `deny`. With no `extensions` section, the action is `allow`. |
 
-A rule decides only whether a module runs. It never changes what the module can do: every module runs in the same sandbox. v1 has only these policy file rules. Publisher signatures move to 1.x, and extension trust levels wait for open item O23.
+A rule decides only whether a module runs. It never changes what the module can do: every module runs in the same sandbox. v1 has only these policy file rules. Publisher signatures move to 1.x, and extension trust levels wait for open item O23 (C51).
 
 ## 7. What v1 ships
 
@@ -254,7 +254,8 @@ The [decision register](decision-register.md) and the [conflict log](conflict-lo
 | [C25](conflict-log.md) | Dataset `source` is provenance text only |
 | [C39](conflict-log.md) | Public standalone viewer never fetches in v1 |
 | [C44](conflict-log.md) | The renderer fetches, never `@tavola/core` |
-| [U11](decision-register.md#user-decisions-u) | Policy design in v1, enforcement in v1.1 |
+| [U11](decision-register.md#owner-decisions-u) | Policy design in v1, enforcement in v1.1 |
+| [U13](decision-register.md#owner-decisions-u) | Public standalone viewer fetches no data in v1 |
 
 ## Why this design
 
@@ -265,4 +266,4 @@ A fixed URL lets the author learn only the reader's IP address and the time. The
 - [Security](security.md): trust boundaries, the safety claim, links and images.
 - [Browser](browser.md): browser modes and the CSP of each mode.
 - [Validator](validator.md) and [rules](../spec/rules.md): the diagnostics for sources.
-- [Pins](pins.md): source count, response size, fetch time and cache limits.
+- [Pins](pins.md#10-resource-limits): source count, response size, fetch time and cache limits.

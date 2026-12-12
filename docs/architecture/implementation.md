@@ -7,7 +7,9 @@
 
 **Status:** current. **Read next:** [engineering](engineering.md), [conformance cases](../spec/conformance.md), [browser](browser.md).
 
-## 1. Overview
+## 1. Core, runtimes and suite
+
+One core serves every runtime, and one conformance suite tests each of them.
 
 ```mermaid
 flowchart TB
@@ -34,7 +36,7 @@ All text semantics live once, in `@tavola/core`. Two parsers can read one file i
 | Rule | Detail |
 |---|---|
 | Scope | The core is `@tavola/core` only. It splits and parses the file, builds the Tavola tree, validates, fixes, makes the agent view and writes canonical output. |
-| No I/O | The core is pure ES2022. It MUST NOT do I/O, and it MUST NOT generate code at run time. A lint rule enforces this ([engineering](engineering.md)). |
+| No I/O | The core is pure ES2022. It MUST NOT do I/O or generate code at run time. A lint rule enforces this ([engineering §3](engineering.md#3-languages-and-tools)). |
 | Fetches | The renderer fetches declared data, never the core ([data policy §2](data-policy.md#2-who-fetches)). |
 | Trust | The core is one part of trusted viewer code. [Security](security.md) gives the trust zones. |
 | Parser interface | The parser sits behind `parse(bytes): Tree`. A faster parser MAY replace micromark if it passes 100% of the Parser cases. |
@@ -45,7 +47,7 @@ All text semantics live once, in `@tavola/core`. Two parsers can read one file i
 
 ### 3.1 Packages
 
-v1 ships the packages below. All of them share one version number ([engineering](engineering.md)). The [pins](pins.md) give the runtime versions.
+v1 ships the packages below. All of them share one version number ([engineering §8](engineering.md#8-releases)). The [pins](pins.md#4-runtimes) give the runtime versions.
 
 | Package | Runtime | Purpose |
 |---|---|---|
@@ -57,7 +59,7 @@ v1 ships the packages below. All of them share one version number ([engineering]
 | Go module `github.com/Obsidian-Owl/tavola/go` | Go | A wrapper over the binary, with no runtime dependencies |
 | Python package `tavola` | Python | A wrapper over the binary, with no runtime dependencies |
 
-The Go and Python packages ship in v1 as wrappers (M1). Open item O19 asks the user to confirm this. A WebAssembly build of `@tavola/core` for Go and Python (Javy) is a research item, not a v1 package. The parse step of one 50 KiB file took 1,916 ms in QuickJS on WebAssembly and 124 ms in V8 ([C08](conflict-log.md)).
+The Go and Python packages ship in v1 as wrappers, built in M1 (U14). A WebAssembly build of `@tavola/core` for Go and Python (Javy) is a research item, not a v1 package. The parse step of one 50 KiB file took 1,916 ms in QuickJS on WebAssembly and 124 ms in V8 ([C08](conflict-log.md)).
 
 ### 3.2 The binary
 
@@ -65,7 +67,7 @@ The native binary, `tavola`, is a Node single executable application. It holds t
 
 | Item | Rule |
 |---|---|
-| Build | `node --build-sea`, for the six targets in the [pins](pins.md) |
+| Build | `node --build-sea`, for the six targets in the [pins](pins.md#4-runtimes) |
 | Protocol | `tavola serve --stdio` reads one JSON request on each line and writes one JSON response on each line. |
 | Request | `{"id": 7, "op": "parse", "input": {"text": "…", "fileName": "a.tavola.md"}}`. The operations are `parse`, `validate` and `fix`. |
 | Response | `{"id": 7, "ok": true, "result": {…}}`, with the same `id` |
@@ -81,11 +83,13 @@ The native binary, `tavola`, is a Node single executable application. It holds t
 | Go | Add the module, then run `go run github.com/Obsidian-Owl/tavola/go/cmd/tavola-install@vX.Y.Z`. | `tavola-install` downloads the release asset. `tavola.Open()` looks for `TAVOLA_BIN`, then `tavola` on `PATH`. | `tavola-install` checks the SHA-256 that the module source holds. `sum.golang.org` logs that source. |
 | Any | Download `tavola-X.Y.Z-<target>.tar.gz` or `.zip` from the GitHub release. | The release asset | `SHA256SUMS`, then `gh attestation verify` |
 
-The [pins](pins.md) give the lowest supported Node, Go and Python versions. The browser renderer has its own install paths ([browser §4.1](browser.md#41-five-ways-in)).
+The [pins](pins.md#4-runtimes) give the lowest supported Node, Go and Python versions. The browser renderer has its own install paths ([browser §4.1](browser.md#41-five-ways-in)).
 
 ### 3.4 Validate a file from Python or Go
 
-M1 defines the wrapper functions. Until then, a Python or Go program runs the `tavola` binary and reads its JSON report. `tavola check --format json` writes the report envelope of the [diagnostic object](../spec/diagnostic.md) spec. Exit code 0 means no error, and 1 means one or more errors ([validator §2](validator.md#2-where-the-validator-runs)).
+M1 defines the wrapper functions. Until then, a Python or Go program runs the `tavola` binary and reads its JSON report. `tavola check --format json` writes the report envelope of the [diagnostic object](../spec/diagnostic.md) spec. [Validator §2](validator.md#2-where-the-validator-runs) gives the exit codes.
+
+**In CI.** Install the binary as in §3.3, then run `tavola check --format sarif <path>`. A non-zero exit code fails the job. M1 defines the CI action.
 
 ```python
 import json, subprocess
@@ -131,7 +135,7 @@ if err := json.Unmarshal(out, &report); err != nil {
 |---|---|
 | Claim | A conformance claim MUST pass 100% of the required tests of its class, on the public results page. |
 | Browser engines | A Browser Viewer runs in Chromium, Firefox and WebKit, in the current and previous major versions of each browser. |
-| Browser Viewer profiles | Embedded, standalone and pre-render: one for each browser mode ([browser](browser.md)). In v1 the pre-render Browser Viewer profile covers only the `static` pre-render profile. |
+| Browser Viewer profiles | One for each browser mode ([browser §8](browser.md#8-tests-for-each-mode)). In v1, the Browser Viewer profile for pre-rendered mode tests only the `static` pre-render profile. |
 | Extension host | A Viewer or Exporter claim states whether it includes the extension host. |
 | Exporter | The Exporter class covers tagged PDF only. |
 | Indexer | The Indexer class tests the search chunks and the agent view ([search and citations](search-and-citations.md)). |
@@ -143,7 +147,7 @@ if err := json.Unmarshal(out, &report); err != nil {
 
 ### 4.2 Cases and the suite
 
-The specification holds executable examples. A tool extracts each example into a JSON case. Hand-written cases add exact bytes, assets and attacks. The [conformance case format](../spec/conformance.md) gives the example form, the case form and a case for the pre-render Browser Viewer profile.
+The specification holds executable examples. A tool extracts each example into a JSON case. Hand-written cases add exact bytes, assets and attacks. The [conformance case format](../spec/conformance.md) gives the example form, the case form and a case for the Browser Viewer profile of pre-rendered mode.
 
 | Rule | Detail |
 |---|---|
@@ -153,7 +157,7 @@ The specification holds executable examples. A tool extracts each example into a
 | Adapters | Each implementation supplies an adapter that speaks JSON lines on standard I/O. Five adapters run the suite: Node, binary, Go, Python and browser. |
 | Results | The harness publishes the results of each implementation and version as one table. |
 
-The suite runs in CI at four points ([engineering](engineering.md)). This table gives where each adapter runs.
+The suite runs in CI at four points ([engineering §7](engineering.md#7-ci-on-github-actions)). This table gives where each adapter runs.
 
 | Run | Pull request | Merge queue | Night | Release |
 |---|---|---|---|---|
@@ -181,14 +185,14 @@ The suite runs in CI at four points ([engineering](engineering.md)). This table 
 | Conformance suite | Release asset `tavola-conformance-1.0.N.tar.gz`; read-only mirror `Obsidian-Owl/tavola-conformance` | `N` counts suite revisions for format 1.0. CC0. |
 | Schemas | `https://<domain>/schemas/1.0/<name>.schema.json`, on GitHub Pages | The specification editor sets the domain at the M0 exit. Until then, drafts use `https://obsidian-owl.github.io/tavola/schemas/1.0/`. A published file never changes. |
 | Rule pages | `https://obsidian-owl.github.io/tavola/rules/<rule-id>` until the domain decision | One page for each rule id ([validator](validator.md)) |
-| Agent Skill | Release asset `tavola-skill-X.Y.Z.zip`, with provenance | The release fails if the Skill main files, `SKILL.md` and `references/vocabulary-card.md`, pass their token budget ([pins](pins.md)). |
+| Agent Skill | Release asset `tavola-skill-X.Y.Z.zip`, with provenance | The release fails if the Skill main files, `SKILL.md` and `references/vocabulary-card.md`, pass their token budget ([pins](pins.md#10-resource-limits)). |
 | Results page | `https://obsidian-owl.github.io/tavola/conformance/` until the domain decision | One row for each implementation and version |
 
 ## 5. Governance
 
 ### 5.1 Change process
 
-The specification moves by staged RFCs. The [pins](pins.md) give the number of minor format versions each year.
+The specification moves by staged RFCs. The [pins](pins.md#13-release-rules) give the number of minor format versions each year.
 
 | Stage | Name | What the RFC holds |
 |---|---|---|
@@ -204,6 +208,8 @@ The specification moves by staged RFCs. The [pins](pins.md) give the number of m
 
 ### 5.2 Licences and name
 
+This table is the one home of the licences. Other files link it.
+
 | Item | Licence or rule |
 |---|---|
 | Specification text | CC BY 4.0. Contributors sign the OWF CLA 1.0. |
@@ -214,7 +220,7 @@ The specification moves by staged RFCs. The [pins](pins.md) give the number of m
 
 ### 5.3 Roles
 
-Five roles own the work. Each top-level folder of the repository has one owner role ([engineering](engineering.md)).
+Five roles own the work. Each top-level folder of the repository has one owner role ([engineering §2](engineering.md#2-repository-layout)).
 
 | Role | Owns |
 |---|---|
@@ -224,7 +230,7 @@ Five roles own the work. Each top-level folder of the repository has one owner r
 | Security lead | Workflows, trusted viewer code, the security response process. The security lead meets the 7-day advisory rule. |
 | Agent tools lead | LSP, indexer, MCP server, the VS Code client, the Agent Skill, the corpus |
 
-## 6. Decisions
+## Decisions
 
 The [decision register](decision-register.md) holds each record.
 
@@ -243,15 +249,16 @@ The [decision register](decision-register.md) holds each record.
 | [ENG-13](decision-register.md#09-engineering-platform-eng) | Conformance suite through five adapters |
 | [ENG-19](decision-register.md#09-engineering-platform-eng) | Stable addresses for published artefacts |
 | [PPT-05](decision-register.md#07-powerpoint-decision-record-ppt) | No feature only for an export target |
+| [U14](decision-register.md#owner-decisions-u) | Go and Python wrappers ship in v1 |
 
-## 7. Why this design
+## Why this design
 
 - **One core.** Each file has one meaning in every runtime, so a check and a display cannot disagree.
 - **One binary for Go and Python.** V8 parsed a 50 KiB file 15 times faster than QuickJS on WebAssembly ([C08](conflict-log.md)). One binary also gives one output in every runtime.
 - **Classes, not one claim.** A partial product, such as a validator, can claim conformance for what it does.
 - **Observable browser tests.** Tests that check the display plan and the network log hold for every browser mode.
 
-## 8. Read next
+## Read next
 
 - [Engineering](engineering.md): repository, tests, CI and releases.
 - [Conformance case format](../spec/conformance.md).

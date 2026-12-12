@@ -13,6 +13,8 @@ The [glossary](../glossary.md) defines slide level, slide group, part, item, tex
 
 ```mermaid
 flowchart LR
+  accTitle: From one tree to two views
+  accDescr: The core turns the tree into a deck model in five steps. The deck model, the doc model and the theme feed the renderer.
   T["Tavola tree"] --> SEG["1 Segment: headings and thematic breaks"]
   SEG --> PL["2 Place: default table and markers"]
   PL --> CE["3 Group items into cells"]
@@ -95,14 +97,14 @@ A marker block is a block quote whose first paragraph starts with a marker token
 
 The doc view shows `slide-only` and `notes-only` content in a closed disclosure, so no content is invisible. Plain Markdown tools show a marker block as a block quote that starts with "[!slide]", so all text stays visible.
 
-Marker grammar (ABNF, RFC 5234). The strings match without regard to letter case. `EOL` comes from [tavola-grammar §7](../spec/tavola-grammar.md#7-common-rules).
+Marker grammar (ABNF, RFC 5234). The strings match without regard to letter case. `ALPHA` and `DIGIT` come from RFC 5234. `EOL` comes from [tavola-grammar §7](../spec/tavola-grammar.md#7-common-rules).
 
 ```abnf
 marker-line   = marker-token *( ws marker-token )
 marker-token  = "[!" view-name "]" / "[!layout" SP layout-name "]"
 view-name     = "slide" / "slide-only" / "notes-only" / "doc-only"
-layout-name   = "title" / "section" / "statement" / "focus"
-              / "split" / "columns" / "grid" / "full"
+layout-name   = 1*( ALPHA / DIGIT / "-" )
+              ; one of the eight layouts of §5, else deck.layout-unknown
 ws            = 1*( SP / HTAB / EOL )
 ```
 
@@ -117,9 +119,9 @@ ws            = 1*( SP / HTAB / EOL )
 | 7 | A `layout` marker MUST have section scope. | `deck.layout-position` |
 | 8 | Marker blocks MUST NOT nest, and MUST NOT contain headings. | `deck.marker-nested`, `deck.marker-heading` |
 | 9 | A `[!name]` token with any other name is not a marker, and the block stays a block quote. The five GitHub alert names follow [format](format.md). | `deck.marker-unknown` |
-| 10 | A lazy continuation line can join a marker block. Writers SHOULD put each token on its own line, with a blank line after the block. | `deck.marker-lazy` |
+| 10 | A lazy continuation line can join a marker block. Writers SHOULD put the token line alone in the first paragraph: `> [!slide]`, then `>`, then the content. A blank line follows the block. | `deck.marker-lazy` |
 
-Example of section scope, block scope and the layout override. The headings below are part of the example.
+Example of section scope, block scope and the layout override:
 
 ````markdown
 ## Three drivers explain the growth
@@ -141,6 +143,7 @@ Example of section scope, block scope and the layout override. The headings belo
 The three drivers give the 12% growth. This paragraph goes to the notes.
 
 > [!notes-only]
+>
 > Mention the board vote on 3 March.
 ````
 
@@ -186,9 +189,9 @@ The order for screen readers follows the source order, not the region order.
 
 The deck canvas is 1280×720 CSS px (16:9). The page style sheet scales it uniformly to the screen with CSS `transform: scale()`, with letterbox bars. Count budgets in the core decide each split, so the slide list does not depend on font metrics.
 
-Each layout has fixed regions on the canvas. The [deck model](../spec/deck-model.md) gives the position and size of each region in px.
+Each layout has fixed regions on the canvas. The [deck model](../spec/deck-model.md) gives the position, size and budget class of each region.
 
-Count budgets (normative). The [deck model](../spec/deck-model.md) gives the budget class of each region.
+Count budgets (normative):
 
 | Budget | Full (1184 px) | Half (576 px) | Narrow (376–384 px) | Grid cell (576×240 px) |
 |---|---|---|---|---|
@@ -226,7 +229,7 @@ Split rules (normative):
 
 ## 7. Deck diagnostics
 
-Two [validator](validator.md#1-stages) stages report these rules. Stage 2, Structure, always checks the marker and layout syntax. Stage 8, Deck fit, checks the fit. It runs only with `tavola check --profile deck`, or in the deck view. Open item O3 decides whether a front matter key also turns it on.
+Two [validator](validator.md#1-stages) stages report these rules. Stage 2, Structure, always checks the marker and layout syntax. Stage 8, Deck fit, checks the fit, only when the validator stages table says so.
 
 | Rule id | Stage | Severity | Trigger |
 |---|---|---|---|
@@ -235,7 +238,7 @@ Two [validator](validator.md#1-stages) stages report these rules. Stage 2, Struc
 | `deck.statement-slide` | 8 | warning | A slide shows only its title, and its notes hold text |
 | `deck.split` | 8 | note | A part split into more parts |
 | `deck.long-section` | 8 | note | One heading gives more than 3 parts |
-| `deck.over-budget` | 8 | warning | An item that cannot split is over its region budget |
+| `deck.over-budget` | 8 | warning | An item that cannot split, other than a table above 24 body rows, is over its region budget |
 | `deck.title-long` | 8 | warning; error above 20 words | A title above 12 words |
 | `deck.title-duplicate` | 8 | warning | Two slides with the same title |
 | `deck.notes-long` | 8 | note | Notes above 450 words |
@@ -277,7 +280,7 @@ Two [validator](validator.md#1-stages) stages report these rules. Stage 2, Struc
 | Position | The URL fragment holds the id of the slide heading, so a citation link opens the right slide ([search and citations](search-and-citations.md)). |
 | Browser print | One slide on each 1280×720 px page. A notes option prints one slide and its notes on each A4 or Letter page. |
 
-## 9. Decisions
+## Decisions
 
 | Id | Title |
 |---|---|
@@ -291,13 +294,13 @@ Two [validator](validator.md#1-stages) stages report these rules. Stage 2, Struc
 | [VIE-08](decision-register.md#03-views-theming-and-export-vie) | Responsive doc view with a contents list |
 | [VIE-09](decision-register.md#03-views-theming-and-export-vie) | The deck presents in the browser |
 | [BRW-06](decision-register.md#08-browser-rendering-architecture-brw) | Main window controls the presenter window |
-| [U12](decision-register.md#user-decisions-u) | Layout override in v1, no grid block |
+| [U12](decision-register.md#owner-decisions-u) | Layout override in v1, no grid block |
 
-## 10. Why this design
+## Why this design
 
-- **Level 2 headings make slides.** Most reports already use `##` for main topics. An automatic slide level is fragile: one new heading can move every break.
+- **Level 2 headings make slides.** A Markdown file with `##` sections then gives a usable deck with no extra markup. An automatic slide level is fragile: one new heading can move every break.
 - **Paragraphs go to the notes.** Placement then follows the block type alone. A one-word edit never moves a paragraph between the slide and the notes.
-- **Block-quote markers.** They stay valid CommonMark, and plain tools show all their text. Hidden HTML comments would give hidden text a function.
+- **Block-quote markers.** They stay valid CommonMark, and plain tools show all their text. An HTML comment as a marker would change the deck, but the reader would not see it.
 - **Count budgets, not measured fit.** Go and Python validators need no browser, and tests can fix the slide list.
 
 ## Read next

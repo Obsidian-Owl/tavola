@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** the syntax of a Tavola file, from base Markdown to the writer rules.
 > - **Who:** people who build a parser, validator or writer, and authors of agent tools.
-> - **Decision:** A Tavola file is CommonMark with a small typed layer. A rich block is a fence with only its name on the fence line, and a typed YAML body that holds the id. Writers follow W01 to W21.
+> - **Decision / result:** A Tavola file is CommonMark with a small typed layer. A rich block is a fence with only its name on the fence line, and a typed YAML body that holds the id. Writers follow W01 to W21.
 
 **Status:** current. **Read next:** [packaging](packaging.md), [components](components.md), [grammar](../spec/tavola-grammar.md).
 
@@ -32,7 +32,7 @@ The exact grammar is in [tavola-grammar](../spec/tavola-grammar.md). The tree ty
 
 ## 2. Base syntax
 
-Any Markdown file is a valid Tavola document. The base syntax is CommonMark, at the version in [pins](pins.md#3-standards), with five GitHub features (SYN-01).
+A parser reads any Markdown file as a [Tavola document](../glossary.md#2-terms), in Tavola mode or in plain mode (section 3). The base syntax is CommonMark, at the version in [pins](pins.md#3-standards), with four GFM extensions, GitHub footnotes and the five GitHub alerts (SYN-01).
 
 | Feature | In v1 | Fixed by |
 |---|---|---|
@@ -102,10 +102,10 @@ Front matter, mapping bodies and payload headers use Tavola YAML (SYN-05). It is
 - One document. No directives, anchors, aliases, tags, complex keys, merge keys (`<<`) or duplicate keys. Each gives the error `syntax.yaml-feature`.
 - The block schema sets the type of each value. Thus `NO`, `on` and `2026-12-11` stay strings unless the schema asks for another type.
 - A quoted scalar is always a string. A parser MUST NOT make date objects.
-- A plain scalar in a string field that YAML 1.1 reads as another type gives the warning `syntax.yaml-implicit-type`. The fix quotes it.
-- Size, depth and node limits are in [pins](pins.md).
+- A plain scalar in a string field with a form from the hazard table in [tavola-grammar](../spec/tavola-grammar.md#8-tavola-yaml) gives the warning `syntax.yaml-implicit-type`. The fix quotes it.
+- Size, depth and node limits are in [pins](pins.md#10-resource-limits).
 
-The full rules and the hazard list are in [tavola-grammar](../spec/tavola-grammar.md).
+The full rules are in [tavola-grammar](../spec/tavola-grammar.md#8-tavola-yaml).
 
 ## 6. Front matter
 
@@ -113,7 +113,7 @@ The front matter starts at byte 0 with a line `---` (SYN-07). It ends at the nex
 
 | Field | Type | Required | Rule |
 |---|---|---|---|
-| `tavola` | `MAJOR.MINOR` | Yes | Read from the raw line ([packaging](packaging.md)). The writer quotes it: `tavola: "1.0"`. |
+| `tavola` | `MAJOR.MINOR` or `MAJOR` | Yes | Read from the raw line ([packaging](packaging.md)). The writer quotes it: `tavola: "1.0"`. |
 | `id` | Tavola id or absolute URI | No | Stable document identity, such as `urn:uuid:…` |
 | `title` | String, 1 to 200 characters | Yes | Equals the H1 text (W05) |
 | `description` | String, 1 to 500 characters | Yes | One to three sentences |
@@ -147,7 +147,7 @@ Ids let tools, links and citations find a heading or a block (SYN-06).
 | Heading | `## Revenue <!-- id: revenue -->` | The comment is the last element of an ATX heading line, after at least one space. Setext headings get no explicit id. |
 | Heading, legacy input | `## Revenue {#revenue}` | An explicit id. The validator reports `id.heading-legacy`, with a fix to the comment form. |
 | Rich block | `id:` key in the body, or in the `mermaid` header | Required. An absent id gives `id.missing`; the fix takes the slug of `title`, or `NAME-N`. |
-| Heading slug | The GitHub algorithm (github-slugger, version in [pins](pins.md)) over the trimmed heading text, with no HTML or comments | Every heading has one. It is an alias when an explicit id exists. |
+| Heading slug | The GitHub algorithm (github-slugger, version in [pins](pins.md#3-standards)) over the trimmed heading text, with no HTML or comments | Every heading has one. It is an alias when an explicit id exists. |
 | Paragraph, list item, table row, footnote | None in v1 | Cite with the nearest id and a quote ([search and citations](search-and-citations.md)) |
 
 **Grammar.** An id is a lowercase ASCII letter, then letters, digits and single hyphens, with 1 to 64 characters. The words `y`, `n`, `yes`, `no`, `on`, `off`, `true`, `false` and `null` are not ids. A bad id gives `id.invalid`.
@@ -156,7 +156,7 @@ Ids let tools, links and citations find a heading or a block (SYN-06).
 
 **Fragments.** The fragment `#x` resolves to the node whose id or slug is `x`.
 
-**Paragraph comment.** An id comment at the end of a paragraph stays a comment in v1, and gives the note `id.paragraph`.
+**Paragraph comment.** An id comment at the end of a paragraph stays a comment in v1. It gives only the note `id.paragraph`, not `safety.hidden-comment`.
 
 **Stability.**
 
@@ -181,7 +181,7 @@ No raw HTML is ever live (SYN-08). A viewer MUST NOT output raw HTML as markup.
 | Any other HTML comment | A closed "Hidden comment" marker |
 | Processing instruction, declaration, CDATA | Literal text |
 
-Raw HTML other than the four mapped tags gives the warning `syntax.raw-html`. A `<script>` line gets the same warning: the viewer shows it as text, so it cannot run (SEC-04). The fix converts common tags, such as `<b>` and `<a href>`, to Markdown. A hidden comment gives `safety.hidden-comment`. [Security](security.md) gives the full hidden-content table. A later minor version can add a tag to the four, but never remove one.
+Raw HTML, other than HTML comments and the four mapped tags, gives the warning `syntax.raw-html`. A `<script>` line gets the same warning: the viewer shows it as text, so it cannot run (SEC-04). The fix converts common tags, such as `<b>` and `<a href>`, to Markdown. A hidden comment gives `safety.hidden-comment`. [Security](security.md) gives the full hidden-content table. A later minor version can add a tag to the four, but never remove one.
 
 ## 9. Reserved containers
 
@@ -204,8 +204,8 @@ Readers accept all of CommonMark. Writers follow W01 to W21 (SYN-11), so that ag
 |---|---|---|
 | W01 | UTF-8, LF line ends, one final newline. No spaces at a line end. No tabs outside code and payloads. | Tab stops; hidden hard breaks |
 | W02 | Front matter first, with keys in the order of the section 6 table. Quote `tavola` and each hazard string. | Type changes |
-| W03 | One blank line between blocks, and around each fence, heading, list, table and marker block | Lazy continuation; paragraph interruption |
-| W04 | ATX headings only (`## Title`), with one space after `#` and no closing `#` | Setext `---` and `===` |
+| W03 | One blank line between blocks, and around each fence, heading, list, table and marker block | A line that joins the paragraph or list above it |
+| W04 | ATX headings only (`## Title`), with one space after `#` and no closing `#` | A `---` or `===` line that makes the text above it a heading |
 | W05 | One H1, first in the body, equal to `title`. No skipped heading levels. | Wrong slide titles |
 | W06 | A thematic break as `***`, never `---` | The four meanings of `---` |
 | W07 | Each paragraph on one line, except after a W16 hard break | A wrapped line that starts with `1.`, `-`, `#` or `>` |
@@ -213,8 +213,8 @@ Readers accept all of CommonMark. Writers follow W01 to W21 (SYN-11), so that ag
 | W09 | `-` bullets. Ordered items `1.`, `2.`, `3.`. Indent child blocks to the content column of the item. | List indent rules |
 | W10 | Fenced code only, never indented code | Indented code |
 | W11 | Backtick fences of length 3. An outer fence is one character longer than the longest inner fence run. | Nested fence collisions |
-| W12 | Rich blocks: the name only on the fence line; `id` first, then schema order; block-style YAML. A list of scalars MAY use flow style. | Parameter drift |
-| W13 | `*em*`, `**strong**`, `~~del~~` and `` `code` `` | Emphasis edge cases |
+| W12 | Rich blocks: the name only on the fence line; `id` first, then schema order; block-style YAML. A list of scalars MAY use flow style. | Parameters outside the body; a new key order in each diff |
+| W13 | `*em*`, `**strong**`, `~~del~~` and `` `code` `` | `_` and `__` forms that parse in different ways inside words |
 | W14 | Inline links `[text](url)` and `<url>` autolinks. No reference links. | References far from their use |
 | W15 | GFM tables with outer pipes and a delimiter row. `\|` for a pipe in a cell. `<br>` for a line break in a cell. | Broken rows |
 | W16 | A hard line break as a backslash at the line end | Hidden two-space breaks |
@@ -238,7 +238,7 @@ Readers accept all of CommonMark. Writers follow W01 to W21 (SYN-11), so that ag
 | `syntax.extension-undeclared` | A dotted fence name that `extensions` does not list |
 | `syntax.yaml-feature` | An anchor, alias, tag, directive, extra document, `<<` or duplicate key |
 | `syntax.yaml-implicit-type` | A YAML 1.1 hazard in a string field |
-| `syntax.raw-html` | Raw HTML other than the four mapped tags, or a mapped tag with attributes or no pair |
+| `syntax.raw-html` | Raw HTML other than HTML comments and the four mapped tags, or a mapped tag with attributes or no pair |
 | `syntax.container-reserved` | A `:::` container |
 | `syntax.setext-heading` | A setext heading, which W04 forbids. It offers two fixes: a blank line before the underline, or an ATX heading. |
 | `syntax.indented-code` | Indented code, which W10 forbids |
@@ -276,9 +276,9 @@ The [decision register](decision-register.md#01-syntax-and-document-model-syn) h
 
 ## Why this design
 
-- **A name-only fence line.** CommonMark leaves the info string to each tool, and three tested parsers kept only its first word. Each parameter thus has one typed place, the body. GitHub shows a `chart` block as readable YAML and draws a `mermaid` block.
-- **Comment ids.** The tests covered six id forms in 7 parser set-ups. `{#id}` showed as text in all 7. The comment form showed as text in only 2 of 7. Slugs stay as aliases, so current GitHub links still work.
-- **Types from the schema.** Four YAML parsers disagreed on `NO`, `yes`, `01234` and `12:30`. When the schema sets each type, every runtime gets the same values.
+- **A name-only fence line.** CommonMark leaves the info string to each tool, and three tested parsers kept only its first word (SYN-02). Each parameter thus has one typed place, the body. GitHub shows a `chart` block as readable YAML and draws a `mermaid` block.
+- **Comment ids.** The tests covered six id forms in 7 parser set-ups. `{#id}` showed as text in all 7. The comment form showed as text in only 2 of 7 (SYN-06). Slugs stay as aliases, so current GitHub links still work.
+- **Types from the schema.** Four YAML parsers disagreed on `NO`, `yes`, `01234` and `12:30` (SYN-05). When the schema sets each type, every runtime gets the same values.
 - **Writer rules.** Readers must accept all of CommonMark, but a writer can avoid each hazard. One canonical form also gives clean diffs.
 
 ## Read next

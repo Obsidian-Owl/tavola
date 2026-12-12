@@ -15,7 +15,7 @@ Each open item has one owner role and one due milestone. An owner who cannot clo
 | O7 | Which default embedding model does the indexer use? It needs an open licence and a size limit (REV-10). | Agent tools lead | M1 | Open |
 | O8 | How does an agent sign for a person? | Security lead | After v1 | Open |
 | O9 | Does the JDF series agreement offer OWFa 1.0? | Specification editor | M5 | Open |
-| O10 | Can the folder form read sibling files outside an opened workspace? Until this closes, the format allows embedded assets only. | Security lead | M0 | Open |
+| O10 | Can the folder form read sibling files outside an opened workspace? Until this closes, the format allows embedded assets only, and v1 supports the single-file form only (C52). | Security lead | M0 | Open |
 | O11 | Who runs the extension prefix registry, and how? | Specification editor | M1 | Open |
 | O12 | How does the security response process meet the 7-day advisory rule (C06)? | Security lead | M1 | Open |
 | O13 | Which legal entity holds the Apple and Windows code-signing identities and the Apple developer account (ENG-17, X-ENG-2)? | Specification editor | M0 | Open |
@@ -24,11 +24,11 @@ Each open item has one owner role and one due milestone. An owner who cannot clo
 | O16 | What is the body byte limit? EXP-06 measures it, and [pins](pins.md) holds 1 MiB until then. | Core lead | M0 | Open |
 | O17 | Does EXP-08 choose dagre or ELK, and a scene or a PNG for diagrams? What layout cost is too high? | Renderer lead | M0 | Open |
 | O18 | Must Tavola mode require `topics` and `audience`? Until then, the self-describing requirement is only partly met. | Specification editor | M0 | Open |
-| O19 | Does the user confirm two decisions that have no U row? First, Go and Python wrappers ship in v1, built in M1 (REV-05). Second, the safety claim in embedded mode needs a host page `frame-src` rule, else restricted mode (REV-08). Both stand as decided until the user answers. This item does not reopen them. | User | M0 | Open |
+| O19 | Does the owner confirm two decisions that have no U row? First, Go and Python wrappers ship in v1, built in M1 (REV-05). Second, the safety claim in embedded mode needs a host page `frame-src` rule, else restricted mode (REV-08). Does the owner also confirm C39? | Owner | M0 | Closed by [U13 and U14](decision-register.md#owner-decisions-u). REV-08 stands as decided. |
 | O20 | Which reference laptop and reference phone do the time budgets use? | Specification editor | M0 | Open |
 | O21 | Which GitHub plan does the project use, and does it give enough fuzz minutes (X-ENG-7)? | Specification editor | M1 | Open |
 | O22 | Do the four unscheduled analysis experiments run, and in which milestone? [Experiments §3](experiments.md#3-experiments-not-in-this-plan) says what each one tests. | Specification editor | M0 | Open |
-| O23 | How do extension trust levels work in v1 without signatures (PKG-13)? | Security lead | M2 | Open |
+| O23 | How do extension trust levels work without signatures (PKG-13, C51)? | Security lead | M2 | Open |
 | O24 | How does an organisation configure its trust store for signature keys? | Security lead | M2 | Open |
 | O25 | Which command starts the MCP server? | Agent tools lead | M4 | Open |
 | O26 | Which URL does a fragment's `conformsTo` value use? It waits for O15. | Specification editor | M1 | Open |

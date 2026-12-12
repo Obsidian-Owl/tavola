@@ -25,7 +25,7 @@ ABNF (RFC 5234). `DIGIT`, `ALPHA`, `SP` and `HTAB` are the RFC 5234 core rules. 
 ```abnf
 asset-section  = empty-line start-line entry *( empty-line entry ) end-line
 start-line     = %s"<!-- tavola-assets" *( SP / HTAB ) EOL
-end-line       = "-->" *( SP / HTAB ) EOL
+end-line       = "-->" *( SP / HTAB ) [ EOL ]                ; no EOL only at the end of the file
 entry          = header-line *full-b64-line [ short-b64-line ]
 header-line    = %s"asset" SP path SP media-type SP size SP %s"sha256:" 64hexlow EOL
 full-b64-line  = 64b64char EOL
@@ -45,13 +45,13 @@ media-type     = %s"image/png" / %s"image/jpeg" / %s"image/webp" / %s"image/avif
 
 | Id | Rule |
 |---|---|
-| R-PKG-001 | The section starts at the last line of the file that matches `start-line`, and ends at the next line that matches `end-line`. A final CR, space or tab on a marker line does not change the match. Only empty lines MAY follow the section. |
+| R-PKG-001 | The section starts at the last line of the file that matches `start-line`. It ends at the next line that matches `end-line`. A final CR, space or tab on a marker line does not change the match. Only empty lines MAY follow the section. |
 | R-PKG-002 | A parser MUST NOT pass the section to the Markdown parser. |
 | R-PKG-003 | Base64 MUST be canonical RFC 4648, with `=` padding. |
 | R-PKG-004 | A segment MUST NOT be `.`, `..` or `.git`. It MUST NOT end with `.`, contain `--`, or start with a Windows device name. A path MUST be 255 octets or fewer. |
 | R-PKG-005 | A producer MUST sort entries by path, write LF, and write no space, tab or CR at a line end. A parser MUST accept each `EOL` form. |
-| R-PKG-006 | A grammar failure makes the whole section invalid. Grammar failures are a duplicate path, a line that is not a header line or base64, and a break of R-PKG-003 or R-PKG-004. A viewer then treats the section as an ordinary HTML comment: it shows a closed "Hidden comment" marker, and no asset from the section shows. |
-| R-PKG-007 | Before it shows an asset, a viewer MUST check that the decoded length equals `size`, and check the SHA-256 and the magic bytes. A failed check fails only that asset. Each image or block that uses it shows its placeholder with its alt text. The rest of the document and the other assets still show. |
+| R-PKG-006 | A duplicate path, a stray line or a size or SHA-256 mismatch makes the whole section invalid. A stray line is a line that is not a header line or base64. A break of R-PKG-003 or R-PKG-004 also makes the section invalid. A viewer then shows the section as text, and no asset from the section shows. |
+| R-PKG-007 | Before it shows an asset, a viewer MUST check that the decoded length equals `size`, and check the SHA-256 and the magic bytes. A viewer MUST show a failed asset as a placeholder with its alt text, and show the rest of the document. A magic-byte failure fails only that asset. |
 | R-PKG-008 | A link `assets/P` resolves only to the embedded asset with path `P`. Open item O10 decides the folder form. |
 | R-PKG-009 | Each asset MUST have at least one link from the body. The front matter `theme` key counts as the link of a theme asset. An asset with no link is an error. |
 | R-PKG-010 | The SHA-256 is the hash of the decoded bytes, in lowercase hexadecimal. |
@@ -76,7 +76,7 @@ The [rule registry](rules.md) holds these rule ids and gives the level of each. 
 | Rule id | Trigger |
 |---|---|
 | `asset.invalid` | The section breaks the grammar (R-PKG-006). Examples: a stray line, bad base64, a bad or duplicate path, an unlisted media type, text after the section. The whole section fails. |
-| `asset.mismatch` | The decoded length, the SHA-256 or the magic bytes of one asset do not match its header (R-PKG-007, R-PKG-010). Only that asset fails. |
+| `asset.mismatch` | The decoded length or the SHA-256 of one asset does not match its header (R-PKG-006, R-PKG-010). The whole section fails. A magic-byte mismatch fails only that asset (R-PKG-007). |
 | `asset.unused` | An asset has no link from the body or the `theme` key (R-PKG-009) |
 | `asset.missing` | The body links `assets/P`, and the section has no entry for `P` |
 

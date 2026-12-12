@@ -2,17 +2,17 @@
 
 > **Summary**
 > - **What:** how a browser shows a Tavola file: native rendering, frames, the three browser modes and their exact policies, bundle chunks and interaction.
-> - **Who:** renderer developers, people who put the viewer in their own pages or sites, and security reviewers.
+> - **Who:** renderer developers, people who put the renderer in their own pages or sites, and security reviewers.
 > - **Decision:** the reader's browser receives the source file and renders it. Mermaid, Vega and Wasm extensions run only in sandboxed frames, each with its own CSP, under a host page `frame-src` rule. A pre-render is only a cache.
 
-**Status:** current. **Read next:** [security](security.md), [data policy](data-policy.md), [components](components.md), [pins](pins.md).
+**Status:** current. **Read next:** [security](security.md), [data policy](data-policy.md), [components](components.md), [pins](pins.md#8-bundle-chunk-budgets).
 
 ## 1. Frames and data flow
 
 ```mermaid
 flowchart LR
   accTitle: Frames and data flow in the browser
-  accDescr: Mermaid runs in the Diagram frame, and Vega or a Wasm extension in the Scene frame. Both return scene data to the view.
+  accDescr: Mermaid runs in the Diagram frame, and Vega or a Wasm extension in the Scene frame. Both return scene data to the view. The Diagram frame MAY return PNG bytes instead (EXP-08).
   subgraph host["Host page: CSP with a frame-src rule"]
     EL["tavola-view element"] --> SR["Open shadow root: typed DOM and theme"]
   end
@@ -23,14 +23,14 @@ flowchart LR
     WK["Worker: Vega or a Wasm extension"]
   end
   SR -->|"checked diagram text"| MM
-  MM -->|"scene data"| SR
+  MM -->|"scene data, or PNG bytes (EXP-08)"| SR
   SR -->|"locked spec or request"| WK
   WK -->|"scene data"| SR
   SR --> SVG["SVG built from the checked scene"]
   SR --> IMG["img from a blob URL: raster assets only"]
 ```
 
-Trusted viewer code runs in the page. Third-party code (Mermaid, Vega and Wasm extensions) runs only in the Diagram frame and the Scene frame. It returns scene data, never HTML or SVG that the page runs. [Security §1](security.md#1-trust-boundaries) gives the trust zones.
+Trusted viewer code runs in the page. Third-party code (Mermaid, Vega and Wasm extensions) runs only in the Diagram frame and the Scene frame. It returns scene data or PNG bytes, never HTML or SVG that the page runs. [Security §1](security.md#1-trust-boundaries) gives the trust zones.
 
 ## 2. Native rendering
 
@@ -38,7 +38,7 @@ Trusted viewer code runs in the page. Third-party code (Mermaid, Vega and Wasm e
 |---|---|
 | The source file is the document | People share the `.tavola.md` file. The renderer in the reader's browser is the only code that turns it into a view (BRW-01). |
 | No converter | Tavola has no converter, no server-side rendering and no HTML export. |
-| Pre-render is a cache | A publisher MAY pre-render HTML with the same renderer release, in headless Chrome for Testing. The cache serves the first display, readers with JavaScript off and crawlers. |
+| Pre-render is a cache | A publisher MAY pre-render HTML with the same renderer release, in headless Chrome for Testing. It serves first displays, crawlers and readers with JavaScript off. |
 | The source stays the authority | Each pre-render links its source and records its SHA-256 (§4.6). Agents read the source, not the HTML. |
 
 ## 3. Rules that the renderer enforces
@@ -51,7 +51,7 @@ The renderer enforces these rules in every mode. It does not depend on the host 
 | No third-party code in the page | Mermaid, Vega and extensions exist only inside frames and Workers. |
 | Frame network blocked | Each frame document starts with `<meta charset="utf-8">`, then a `<meta>` CSP with `default-src 'none'` and the hashes of its own scripts (§5). |
 | No frame navigation | The host page policy MUST have a `frame-src` rule that allows no attacker network host. Without it, the renderer uses restricted mode (§4.4). |
-| No active image documents | The renderer MUST NOT create a `blob:` or `data:` URL for SVG, HTML or XML bytes. It checks the magic bytes of each raster asset against its declared media type first. |
+| No active image documents | The renderer MUST NOT make a `blob:` or `data:` URL for SVG, HTML or XML bytes. It checks raster magic bytes first. |
 | No fetch that the file names | No code path goes from a URL in the file to `fetch`. The one exception is an approved declared source in embedded mode ([data policy](data-policy.md)). |
 | No navigation without a click | Frames have no `allow-top-navigation`, `allow-popups` or `allow-same-origin`. The link handler applies the link rules in [security](security.md). |
 | Trusted Types | The renderer assigns `srcdoc` only through the Trusted Types policy `tavola-frame`. Frame documents are build artefacts, never file content. |
@@ -136,7 +136,7 @@ v1 has one pre-render profile, `static`. It writes no script.
 | Renderer version | A pre-render MUST record `<meta name="tavola-renderer">`, for example `@tavola/view 1.0.0`. |
 | No network at build | The build runs with request interception. It aborts every request except `data:`, `blob:` and the renderer files. It never fetches declared sources or remote images. |
 | No secrets | The publish action MUST NOT run on `pull_request_target` events. It gets no secrets. |
-| Drawn output | Text and tables come from the DOM serialiser, which escapes all file text. Charts, diagrams and extension output become inline SVG drawn from the checked scene. |
+| Drawn output | Text and tables come from the DOM serialiser, which escapes all file text. Charts, diagrams and extension output become inline SVG from the checked scene. |
 | No signature badge | The page shows no "signed" badge, because any HTML page can copy a badge. Readers check a signature on the source. |
 
 ## 5. Content security policies
@@ -220,7 +220,7 @@ X-DNS-Prefetch-Control: off
 
 ## 6. Bundle chunks
 
-The release folder holds `view.js` and its bundle chunks (BRW-04). [Pins](pins.md) gives the size budget of each bundle chunk and the versions of Mermaid and Vega.
+The release folder holds `view.js` and its bundle chunks (BRW-04). [Pins](pins.md#8-bundle-chunk-budgets) gives the size budget of each bundle chunk.
 
 | Bundle chunk | Contents | Load rule |
 |---|---|---|
@@ -235,8 +235,8 @@ The release folder holds `view.js` and its bundle chunks (BRW-04). [Pins](pins.m
 - A text-only document loads only `view.js`.
 - Each rich block first shows its placeholder at a fixed size ([components](components.md)).
 - The viewer precompiles all JSON Schemas, so it needs no `'unsafe-eval'`.
-- Each release pins exact Mermaid and Vega versions in `tavola-release.json` and publishes `tavola-csp.json`. A release takes a HIGH or CRITICAL security fix for Mermaid or Vega within the time in [pins](pins.md).
-- The parser sits behind `parse(bytes): Tree` (BRW-03). The renderer parses a large file in a Worker and shows a progress line. [Pins](pins.md) gives the size.
+- Each release pins exact Mermaid and Vega versions in `tavola-release.json` and publishes `tavola-csp.json`. A release takes a HIGH or CRITICAL security fix for Mermaid or Vega within the time in [pins](pins.md#13-release-rules).
+- The parser sits behind `parse(bytes): Tree` (BRW-03). The renderer parses a large file in a Worker and shows a progress line. [Pins](pins.md#9-time-budgets) gives the size.
 
 ## 7. Interaction and presentation
 
@@ -258,15 +258,17 @@ All interaction is renderer code, keyed by block type. A file cannot add behavio
 
 ## 8. Tests for each mode
 
-The Browser Viewer conformance class has three Browser Viewer profiles, one for each mode (BRW-08). Each runs in Chromium, Firefox and WebKit. The [implementation](implementation.md) file owns the conformance classes.
+The Browser Viewer class has three Browser Viewer profiles, one for each mode (BRW-08). Each runs in Chromium, Firefox and WebKit. The [implementation](implementation.md) file owns the conformance classes.
 
 | Browser Viewer profile | Required tests |
 |---|---|
-| Embedded | Display plan and DOM snapshot. The EXP-03 leak matrix under the host page CSPs "none", "lax" (`default-src *`) and "strict" (`tavola-csp.json`). Zero Trusted Types violations. The `tav-` id prefix. |
+| Embedded | Display plan and DOM snapshot. The EXP-03 leak matrix. Zero Trusted Types violations. The `tav-` id prefix. |
 | Standalone | As Embedded, from `https:` and from `file:`, with zero requests of any kind |
-| Pre-render | No script. The `<meta>` CSP, the source link and the SHA-256 are present. The HTML passes the Nu validator. Display with JavaScript off, a crawler text check and zero requests. |
+| Pre-render | No script. The `<meta>` CSP, source link and SHA-256. The HTML passes the Nu validator. Display with JavaScript off, a crawler text check, zero requests. |
 
-## 9. Decisions
+The leak matrix uses three host page CSPs: "none", "lax" (`default-src *`) and "strict" (`tavola-csp.json`).
+
+## Decisions
 
 | Id | Title |
 |---|---|
@@ -278,16 +280,17 @@ The Browser Viewer conformance class has three Browser Viewer profiles, one for 
 | [BRW-06](decision-register.md#08-browser-rendering-architecture-brw) | Fullscreen deck and presenter window |
 | [BRW-07](decision-register.md#08-browser-rendering-architecture-brw) | Five ways in, each one step |
 | [BRW-08](decision-register.md#08-browser-rendering-architecture-brw) | Three Browser Viewer profiles, three browser engines |
+| [PKG-19](decision-register.md#06-packaging-governance-and-implementation-pkg) | Native renderer in one package |
 | [SEC-02](decision-register.md#04-security-and-trust-sec) | Three browser modes, same trust zones |
 | [SEC-03](decision-register.md#04-security-and-trust-sec) | Typed DOM, Trusted Types, strict CSP |
 | [SEC-12](decision-register.md#04-security-and-trust-sec), [SEC-13](decision-register.md#04-security-and-trust-sec) | Mermaid and Vega in frames; checked scene |
 | [C39](conflict-log.md) | Public standalone viewer never fetches in v1 |
 | [C40](conflict-log.md) | Origin isolation limits `frame-src` |
 
-## 10. Why this design
+## Why this design
 
 - **Trust stays with the reader.** A browser cannot tell converter HTML from attacker HTML. With native rendering, the reader's own renderer applies the rules to files from anyone.
-- **`srcdoc` frames with their own CSP.** They work in third-party pages, offline and from `file:`. The frame CSP blocks each tested channel. Without it, seven channels leak.
+- **`srcdoc` frames with their own CSP.** They work in third-party pages, offline and from `file:`. The frame CSP blocks each tested channel. Without it, seven channels leak (BRW-02).
 - **A host page `frame-src` rule.** A frame CSP cannot stop a navigation of the frame itself. Only the host page policy can.
 - **A pre-render as a cache.** It serves crawlers and readers with JavaScript off, and the source link keeps the source as the authority.
 
@@ -306,4 +309,4 @@ The U3 check of this choice is in the [roadmap](roadmap.md#4-the-u3-check).
 - [Security](security.md): trust boundaries, the safety claim, links, limits, hidden content and signatures.
 - [Data policy](data-policy.md): external data, consent and organisation policy in embedded mode.
 - [Components](components.md): the blocks, their placeholders and the scene.
-- [Pins](pins.md): Mermaid and Vega versions and the size budget of each bundle chunk.
+- [Pins](pins.md#8-bundle-chunk-budgets): the size budget of each bundle chunk, and the [Mermaid and Vega versions](pins.md#5-drawing-engines).

@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** the three built-in rich blocks and the contract for extension blocks. It also gives the fallback, accessibility and index text rules.
 > - **Who:** authors and agents who write blocks. People who build the renderer, the validator or an extension.
-> - **Decision:** v1 has three typed built-in blocks: `dataset`, `chart` and `mermaid`. The chart engine (Vega), the diagram engine (Mermaid) and each extension return an inert scene, which the renderer checks and draws. A block that cannot display shows a placeholder with its content.
+> - **Decision / result:** v1 has three typed built-in blocks: `dataset`, `chart` and `mermaid`. The chart engine (Vega), the diagram engine (Mermaid) and each extension return an inert scene, which the renderer checks and draws. If EXP-08 finds the diagram scene too costly, the diagram frame returns PNG bytes. A block that cannot display shows a placeholder with its content.
 
 **Status:** current. **Read next:** [format](format.md) for the fence and the YAML rules, [browser](browser.md) for the frames, [spec](../spec/README.md) for the schemas and grammars.
 
@@ -33,7 +33,7 @@ flowchart LR
 
 ## 2. Catalogue entries and versions
 
-Each block type has one catalogue entry, with its schema, its render output, its fallback and its limits. The catalogue is data, and viewers never fetch it. Built-in entries ship with the renderer. An extension carries its entry in the module. [Scene format](../spec/scene-format.md) gives the fields.
+Each block type has one catalogue entry, with its schema, its render output, its fallback and its limits. The catalogue is data, and viewers never fetch it. Built-in entries ship with the renderer. An extension carries its entry in the `catalogue` object of its manifest. [Scene format](../spec/scene-format.md#5-catalogue-entry) gives the fields.
 
 A built-in block takes the Tavola minor version that last changed it, such as `chart` 1.0. An extension uses its own SemVer version.
 
@@ -72,7 +72,7 @@ A `dataset` block holds typed data. The renderer shows it as a sortable table. S
 - Hover or focus on a cell shows the first value of its row and the column title, such as "Q1 · APAC — Revenue (AUD m): 120.0". A header shows its title, type and description.
 - The doc view shows 25 rows, then "Show all 1,234 rows". "Copy as CSV" copies the rows as CSV text.
 
-**Pipe tables and shared data.** A GFM pipe table is for display only, and a chart cannot use it as data. The validator offers a fix that converts it to a `dataset` block, with types that a person or agent confirms. Several charts MAY name one dataset in the same file by id. v1 has no references across files.
+**Pipe tables and shared data.** A GFM pipe table is for display only, and a chart cannot use it as data. The note `content.pipe-table` offers a fix that converts it to a `dataset` block, with types that a person or agent confirms. Two or more charts MAY name one dataset in the same file by id. v1 has no references across files.
 
 ## 4. The `chart` block
 
@@ -140,9 +140,9 @@ A `mermaid` block holds a diagram in the Tavola subset of Mermaid. [Mermaid subs
 - `@tavola/core` rejects each construct outside the subset, such as `click`, `style` or a directive, before Mermaid receives the text.
 - In plain mode, a `mermaid` block that passes the subset check draws as a diagram, as on GitHub.
 
-[Pins](pins.md#10-resource-limits) gives the size limits of a `mermaid` block: characters, nodes, edges, groups, participants, messages and label length. The validator warns above 30 nodes or 40 messages, because the diagram does not fit one slide. `tavola check --fix` adds an absent `id` header (`machineApplicable`). It offers to remove `classDef` and `style` lines (`maybeIncorrect`).
+[Pins](pins.md#10-resource-limits) gives the size limits of a `mermaid` block: characters, nodes, edges, groups, participants, messages and label length. With `--profile deck`, the validator warns (`deck.diagram-size`) above 30 nodes or 40 messages, because the diagram does not fit one slide. `tavola check --fix` adds an absent `id` header (`machineApplicable`). It offers to remove `classDef` and `style` lines (`maybeIncorrect`).
 
-**Output.** Mermaid runs in the Diagram frame with its [locked configuration](../spec/engine-config.md#11-configuration). The frame converts Mermaid's SVG to a scene, which the renderer checks and draws like a chart. If EXP-08 finds the conversion too costly, the frame returns PNG bytes instead. The renderer checks their magic bytes and shows them as an `<img>`. Live SVG never reaches the page.
+**Output.** Mermaid runs in the Diagram frame with its [locked configuration](../spec/engine-config.md#11-configuration). In v1 the frame converts Mermaid's SVG to a scene, which the renderer checks and draws like a chart. If EXP-08 finds this conversion too costly, the frame returns PNG bytes instead. The renderer then checks their magic bytes and shows them as an `<img>`. Live SVG never reaches the page.
 
 **Outline.** The subset parser builds a text outline of the diagram ([mermaid subset](../spec/mermaid-subset.md#4-outline)). The outline is the long text alternative and part of the index text.
 
@@ -174,7 +174,7 @@ A block that cannot display shows a placeholder, built from the source only. The
 4. For a diagram, the outline, if the subset parser succeeds.
 5. A closed disclosure, "Show source (acme.waterfall 2.1.0)", with the body as preformatted text.
 
-The validator reports an error for each block that would show a placeholder, except a declared optional extension. A block over a resource limit shows its source as code, not this placeholder ([security](security.md#7-resource-limits)).
+The validator reports an error for each block that would show a placeholder, except a block of an optional extension ([packaging](packaging.md#5-unknown-content-and-fallback)). [Security](security.md#7-resource-limits) gives what a block over a resource limit shows.
 
 ## 8. Accessibility
 
@@ -191,7 +191,7 @@ The validator reports an error for each block that would show a placeholder, exc
 
 ## 9. Index text
 
-`@tavola/core` makes the index text of each block by fixed rules on the source (CMP-18). [Search and citations](search-and-citations.md) is the one home of these rules, for each block kind and for extensions. The long text alternative of a block feeds its index text. The viewer shows the `indexText` of an extension in the "Text" panel of the block.
+`@tavola/core` makes the index text of each block by fixed rules (CMP-18). For an extension block, the indexer runs the pinned module and takes the text of its scene (C48). [Search and citations](search-and-citations.md#22-index-text) is the one home of these rules, for each block kind and for extensions. The long text alternative of a block feeds its index text. The viewer shows the `indexText` of an extension in the "Text" panel of the block.
 
 ## 10. Extensions
 
@@ -200,7 +200,7 @@ An extension adds a block type with a dotted name, such as `acme.waterfall`. It 
 - The request holds the block body as canonical JSON, the datasets that the body names, the theme and the view.
 - The result is a scene, an accessible output and an optional `indexText`. The accessible output has a title, a description and at least one table or outline.
 - An extension body schema MUST have top-level `title` and `description` strings, so that any viewer can build the placeholder. It SHOULD use `data` for a dataset reference.
-- The validator checks the body against the extension schema. It never runs the module.
+- The validator checks the body against the extension schema. It never runs the module. The indexer runs it to get the index text (section 9).
 - On one Wasm runtime, the same module and the same request MUST give the same result bytes. Two different Wasm runtimes MAY give different bytes.
 
 [Security](security.md) gives the runtime limits. [Packaging](packaging.md) gives the names, the pins and the installation.
@@ -226,18 +226,19 @@ The validator reports these block diagnostics, beside the general schema and lim
 | A column type that the axis of that chart type does not allow | `content.field-type` |
 | A key that the chart type does not allow, such as `sort` on a `line` | `content.chart-option` |
 | Two rows have the same `x` and `series` with no `aggregate` | `content.duplicate-point` |
-| More than 8 colour groups | `content.group-count` |
+| A chart other than `pie` or `donut` needs more than 8 colour groups | `content.group-count` |
 | A pie or donut with other than 2–6 slices, a negative value or a zero sum | `content.pie-data` |
 | `x` and `y` look swapped (warning) | `content.axis-swap` |
 | A pie or donut slice is less than 3% of the total (warning) | `content.pie-small-slice` |
 | A `percent` column holds a value above 1.5 (warning) | `content.percent-scale` |
 | Two diagram node ids differ only in case or one character (warning) | `content.diagram-near-duplicate` |
 | A description has fewer than five words, or equals the title (warning) | `a11y.description-weak` |
-| A diagram has more than 30 nodes or 40 messages (warning) | `deck.diagram-size` |
+| A diagram has more than 30 nodes or 40 messages (warning, with `--profile deck` only) | `deck.diagram-size` |
+| A GFM pipe table holds data (note) | `content.pipe-table` |
 
 Each other check is an error.
 
-## 12. Decisions
+## Decisions
 
 The [decision register](decision-register.md#02-components-cmp) holds the record of each decision.
 
@@ -265,15 +266,15 @@ The [decision register](decision-register.md#02-components-cmp) holds the record
 | [SEC-12](decision-register.md#04-security-and-trust-sec) | Mermaid in an opaque-origin frame |
 | [SEC-13](decision-register.md#04-security-and-trust-sec) | Vega in a sandboxed Worker |
 
-## 13. Why this design
+## Why this design
 
 - **A small checked vocabulary.** The main agent risk is wrong data, not broken syntax. A short typed block lets the validator check each column name and type.
 - **Errors, not silent guesses.** A viewer that ignores an unknown data field can draw wrong data with no sign. A placeholder shows the title, the description and the data instead.
 - **Data, never markup.** Charts, diagrams and extensions all return a scene. One check then protects the page, the pre-render and the PDF.
-- **A Mermaid subset.** GitHub still draws each valid diagram, and the subset removes the Mermaid features with a record of advisories.
+- **A Mermaid subset.** GitHub still draws each valid diagram, and the subset removes the Mermaid features that had security advisories.
 
-## 14. Read next
+## Read next
 
 - [Mermaid subset](../spec/mermaid-subset.md), [scene format](../spec/scene-format.md), [locked configuration](../spec/engine-config.md) and [dataset CSV](../spec/dataset-csv.md): the exact contracts.
 - [Browser](browser.md): the frames and the load rules. [Security](security.md): the extension runtime and file limits.
-- [Pins](pins.md): the versions of Vega, Vega-Lite and Mermaid, and the size budgets.
+- [Pins](pins.md#5-drawing-engines): the versions of Vega, Vega-Lite and Mermaid. [Pins](pins.md#8-bundle-chunk-budgets): the size budgets.

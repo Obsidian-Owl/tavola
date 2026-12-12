@@ -5,19 +5,21 @@
 > - **Who:** maintainers and contributors who build, test and release Tavola tools.
 > - **Decision:** one repository with one owner role for each top-level folder. Tests run in eight layers. Three required checks, `ci-ok`, CodeQL and `dependency-review`, gate each merge through a merge queue. GitHub Actions releases only signed, attested builds from a protected tag.
 
-**Status:** current. **Read next:** [implementation](implementation.md), [pins](pins.md), [roadmap](roadmap.md).
+**Status:** current. **Read next:** [implementation](implementation.md), [pins](pins.md#7-tools), [roadmap](roadmap.md#2-exit-criteria).
 
-## 1. Overview
+## 1. From pull request to release
+
+A change passes three required checks and a merge queue. A protected tag then starts the release.
 
 ```mermaid
 flowchart LR
   accTitle: From pull request to release
-  accDescr: A pull request runs the ci and security workflows and the ci-ok check. The merge queue then runs three browser engines. A protected tag starts the signed release.
+  accDescr: A pull request runs the ci and security workflows. Three required checks gate the merge, ci-ok from ci.yml and the CodeQL and dependency-review jobs from security.yml. The merge queue then runs three browser engines. A protected tag starts the signed release.
   PR["Pull request"] --> CI["ci.yml: lint, unit, build, conformance, browser, perf"]
-  PR --> SEC["security.yml: CodeQL, dependency review"]
-  CI --> OK["ci-ok: aggregate required check"]
-  SEC --> OK
-  OK --> MQ["Merge queue: three browser engines"]
+  PR --> SEC["security.yml: CodeQL, dependency-review"]
+  CI --> OK["ci-ok: aggregate check"]
+  OK -->|"required check"| MQ["Merge queue: three browser engines"]
+  SEC -->|"two required checks"| MQ
   MQ --> MAIN["main"]
   MAIN --> VER["version.yml: Version packages pull request"]
   VER --> TAG["Release tag vX.Y.Z"]
@@ -27,7 +29,7 @@ flowchart LR
   NIGHT["nightly.yml: corpus, mutation, Safari, rebuild check"] -.-> MAIN
 ```
 
-A release starts only from a protected tag. No release job reads a cache or any input from a pull request. The [pins](pins.md) give every tool and runtime version.
+A release starts only from a protected tag. No release job reads a cache or any input from a pull request. The [pins](pins.md#7-tools) give every tool version, and [pins §4](pins.md#4-runtimes) every runtime version.
 
 ## 2. Repository layout
 
@@ -96,7 +98,7 @@ A runtime dependency is a package that ships in an npm `dependencies` field, the
 | Pin and update rule | Detail |
 |---|---|
 | Exact pins | pnpm catalogs and three lockfiles in Git; `--frozen-lockfile` in CI |
-| Release age | pnpm and Renovate wait for each new release, as the [pins](pins.md) state. A security fix skips the wait. |
+| Release age | pnpm and Renovate wait for each new release, as the [pins](pins.md#13-release-rules) state. A security fix skips the wait. |
 | pnpm settings | `trustPolicy: no-downgrade`, `blockExoticSubdeps: true`, `strictDepBuilds: true` |
 | Update bot | Renovate opens update pull requests. Dependabot alerts stay on, and Dependabot pull requests stay off. |
 
@@ -115,12 +117,10 @@ A runtime dependency is a package that ships in an npm `dependencies` field, the
 | 7 Budgets | Size from the esbuild metafile; tinybench speed A/B test | `testing.B` | None | Each pull request and merge group |
 | 8 Manual | NVDA, VoiceOver and TalkBack | None | None | Each minor release |
 
-Each layer has a size target for v1 and a time target in a pull request.
-
 | Layer | Count at v1 (target) | Time in a pull request |
 |---|---|---|
 | 1 Unit | 2,500 tests | 90 s |
-| 2 Property and differential | 120 properties, 100 runs each; 10,000 runs each night | 60 s |
+| 2 Property and differential | 120 properties, with the [runs in pins](pins.md#121-coverage-and-mutation-score); 10,000 runs each night | 60 s |
 | 3 Conformance | 1,200 cases, the example file, 50 corpus files | 3 min |
 | 4 Security | 12 fuzz targets; lint and CodeQL | 4 min for CodeQL |
 | 5 Browser | Display, leak and sink cases in three Browser Viewer profiles | 8 min for each browser engine |
@@ -130,7 +130,7 @@ Each layer has a size target for v1 and a time target in a pull request.
 
 CI target: `tavola check` on a large corpus has a time budget in [pins §9](pins.md#9-time-budgets).
 
-The [pins](pins.md) give the coverage and mutation targets of each package, and the Stryker run rules.
+The [pins](pins.md#121-coverage-and-mutation-score) give the coverage and mutation targets of each package, and the Stryker run rules.
 
 - Tests are hermetic. A setup file fails any test that opens a socket or calls `fetch`.
 - The conformance suite holds the expected trees. Only CLI text output may use Vitest snapshots.
@@ -143,7 +143,7 @@ Each night, three of the 12 fuzz targets run for 20 minutes each, in rotation, i
 |---|---|---|
 | F1 | `split(bytes)` | No exception; ranges cover the file in order |
 | F2 | `parse(bytes)` | No exception; linear time; tree positions inside the file |
-| F3 | Tavola YAML subset | The same JSON value as four other YAML parsers for each canonical input (EXP-18) |
+| F3 | Tavola YAML subset | The same JSON value as `yaml`, ruamel.yaml, goccy/go-yaml and PyYAML for each canonical input |
 | F4 | Asset section and base64 | A bad line never gives an asset; hashes match |
 | F5 | Fence repair | The result parses with no open fence and no new diagnostic |
 | F6 | Canonical writer | `parse(write(tree))` equals `tree` |
@@ -156,7 +156,7 @@ Each night, three of the 12 fuzz targets run for 20 minutes each, in rotation, i
 
 ## 6. Pull request gates
 
-A ruleset requires three checks: `ci-ok`, the CodeQL jobs and `dependency-review` ([C45](conflict-log.md)). `ci-ok` fails if any job that it needs fails or stops. The [pins](pins.md) give the size and speed budgets.
+A ruleset requires three checks: `ci-ok`, the CodeQL jobs and `dependency-review` ([C45](conflict-log.md)). `ci-ok` fails if any job that it needs fails or stops. The [pins](pins.md#8-bundle-chunk-budgets) give the size budgets, and [pins §9](pins.md#9-time-budgets) the speed budgets.
 
 | Gate | Tool | Threshold | Blocks the merge |
 |---|---|---|---|
@@ -170,7 +170,7 @@ A ruleset requires three checks: `ci-ok`, the CodeQL jobs and `dependency-review
 | Speed | A/B test against the merge base on one runner | Within the speed regression budget | Yes |
 | Changeset | Changesets check | A changeset file, or the label `no-changeset` | Yes |
 | Code scan | CodeQL with `security-extended`; dependency review | The required jobs pass | Yes |
-| Full browser matrix | Playwright in Firefox and WebKit; visual baselines | Pass; pixel difference under 0.5% | Yes, in the merge queue |
+| Full browser matrix | Playwright in Firefox and WebKit; visual baselines | Pass; pixel difference under the [limit in pins](pins.md#121-coverage-and-mutation-score) | Yes, in the merge queue |
 | First render budget | Playwright trace in Chromium | Within budget | Yes, in the merge queue |
 
 The label `full-matrix` runs the Firefox and WebKit jobs in the pull request. Absolute speed budgets run each night.
@@ -193,7 +193,7 @@ The label `full-matrix` runs the Firefox and WebKit jobs in the pull request. Ab
 | Merge queue | Squash merge; up to 5 pull requests in a group; 5 minutes maximum wait; 45-minute check timeout |
 | History of `main` | Linear; signed commits; no force push; no deletion |
 | Bypass | None. Release managers have no bypass. |
-| Tags `v*` and `go/v*` | Only the release managers team creates them. No update, no deletion. |
+| Tags `v*` and `go/v*` | Only the team of release managers creates them. No update, no deletion. |
 | Repository | Immutable releases, secret scanning, push protection and private vulnerability reporting are on. |
 
 | Workflow control | Enforced by |
@@ -202,11 +202,11 @@ The label `full-matrix` runs the Firefox and WebKit jobs in the pull request. Ab
 | `permissions: {}` at the top; `persist-credentials: false`; no `${{ }}` inside `run:`; no `pull_request_target` or fork `workflow_run`; no cache in `release.yml` and `nightly.yml` | zizmor |
 | Fork pull requests need approval before the first run, and get no secrets and a read-only token. | Repository settings |
 | npm and PyPI use OIDC, and no long-lived publish token exists. | Trusted publisher settings |
-| Code signature secrets live only in the environment `release-signing`, with 2 release manager approvals. | Environment protection |
+| The secrets for code signatures live only in the environment `release-signing`, with 2 release manager approvals. | Environment protection |
 | Network egress is `audit` in M0, then `block` with an allow-list from M1. | harden-runner |
 | A change to `.github/` needs the security lead. | CODEOWNERS |
 
-The [pins](pins.md) give the CI time targets.
+The [pins](pins.md#9-time-budgets) give the CI time targets.
 
 ## 8. Releases
 
@@ -216,7 +216,7 @@ The [pins](pins.md) give the CI time targets.
 | Package version | One SemVer `X.Y.Z` for npm `@tavola/*`, PyPI `tavola`, the Go module, the binary, the release folder and the Agent Skill |
 | Changelog | Changesets writes `CHANGELOG.md` and the release notes. |
 | Pre-release names | npm `1.0.0-rc.1` with dist-tag `next`; PyPI `1.0.0rc1`; Go `go/v1.0.0-rc.1` |
-| Train and support | The [pins](pins.md) give the release train, the support periods and the versions before v1. |
+| Train and support | The [pins](pins.md#13-release-rules) give the release train, the support periods and the versions before v1. |
 
 | Artefact | Channel | Identity and integrity |
 |---|---|---|
@@ -238,7 +238,7 @@ If SignPath Foundation rejects the project, Windows signatures use Azure Artifac
 | 5 to 6 | Merge to `main` and `release/X.Y`; tag the patch; two release managers approve. | Release managers |
 | 7 | Publish the advisory; update the `tavola-csp.json` hashes; list the fix in the release notes. | Security lead |
 
-The [pins](pins.md) give day 0 and the times for acknowledgement and disclosure. `SECURITY.md` states them, with the scope and the supported versions.
+The [pins](pins.md#13-release-rules) give day 0 and the times for acknowledgement and disclosure. `SECURITY.md` states them, with the scope and the supported versions.
 
 ## 9. Provenance and supply chain
 
@@ -246,20 +246,17 @@ The [pins](pins.md) give day 0 and the times for acknowledgement and disclosure.
 |---|---|
 | SBOM | Syft writes SPDX and CycloneDX JSON for each binary, wheel and release folder. `actions/attest-sbom` signs them. |
 | Provenance | `actions/attest-build-provenance` for each file in `SHA256SUMS` and each wheel |
-| SLSA | Build Level 3 moves the build into the reusable workflow `build-release.yml`. The [pins](pins.md) give the level of each release. |
-| Reproducible builds | `SOURCE_DATE_EPOCH` from the tag commit; sorted tar names, fixed owner and `gzip -n`; fixed zip times. Each night, a new runner rebuilds the newest release and compares the unsigned SHA-256 values. |
+| SLSA | Build Level 3 moves the build into the reusable workflow `build-release.yml`. The [pins](pins.md#13-release-rules) give the level of each release. |
+| Reproducible builds | `SOURCE_DATE_EPOCH` from the tag commit; sorted tar names, fixed owner and `gzip -n`; fixed zip times |
+| Rebuild check | Each night, a new runner rebuilds the newest release and compares the unsigned SHA-256 values. |
 | Code scan | CodeQL, oxlint security rules, `gosec`, ruff `S` rules, zizmor |
 | Vulnerability scans | Dependabot alerts; OSV-Scanner on the three lockfiles each night; govulncheck; pip-audit |
 | Secrets | Secret scanning with push protection |
-| Scorecard | OpenSSF Scorecard each week. The milestone gates set the target score. |
+| Scorecard | OpenSSF Scorecard each week. The [milestone gates](roadmap.md#2-exit-criteria) set the target score. |
 
-Users check artefacts with the commands in [implementation](implementation.md).
+Users check artefacts with the commands in [implementation §3.3](implementation.md#33-install). Each milestone ends with a platform gate, which [roadmap §2](roadmap.md#2-exit-criteria) gives.
 
-## 10. Milestone gates
-
-Each milestone also has a platform gate. The [pins](pins.md) give the gates, and the [roadmap](roadmap.md) gives the milestones.
-
-## 11. Decisions
+## Decisions
 
 The [decision register](decision-register.md) and the [conflict log](conflict-log.md) hold each record.
 
@@ -287,15 +284,15 @@ The [decision register](decision-register.md) and the [conflict log](conflict-lo
 | [ENG-20](decision-register.md#09-engineering-platform-eng) | One platform gate for each milestone |
 | [C45](conflict-log.md) | Three required checks, not one |
 
-## 12. Why this design
+## Why this design
 
 - **One repository.** One pull request changes the specification, the schemas, the tests and every runtime together.
-- **One aggregate check.** `ci-ok` keeps the ruleset stable when the test matrix changes. The merge queue keeps every test on `main` passing.
+- **One aggregate check.** `ci-ok` keeps the ruleset stable when the test matrix changes. The merge queue makes sure that every test passes on `main`.
 - **Gates, not guidance.** Each workflow control fails a pull request when someone removes it.
 - **No stored publish tokens.** Trusted publishing leaves no token to steal, and each artefact has a public build record.
 
-## 13. Read next
+## Read next
 
 - [Implementation](implementation.md): the core, packages, install and conformance classes.
-- [Pins](pins.md): every version, budget and limit.
-- [Roadmap](roadmap.md): the platform gate of each milestone.
+- [Pins](pins.md#1-what-this-file-holds): every version, budget and limit.
+- [Roadmap](roadmap.md#2-exit-criteria): the platform gate of each milestone.

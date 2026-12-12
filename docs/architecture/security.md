@@ -5,7 +5,7 @@
 > - **Who:** security reviewers, renderer and validator developers, and builders of agent platforms.
 > - **Decision:** the file has no capabilities. Tavola trusts nothing outside trusted viewer code. Third-party code runs with no network and returns only data. The reader and the agent see the same content. A signature is optional and never changes safety.
 
-**Status:** current. **Read next:** [browser](browser.md), [data policy](data-policy.md), [signature line](../spec/signature-line.md), [pins](pins.md).
+**Status:** current. **Read next:** [browser](browser.md), [data policy](data-policy.md), [signature line](../spec/signature-line.md), [pins](pins.md#10-resource-limits).
 
 ## 1. Trust boundaries
 
@@ -100,7 +100,7 @@ A link has one of four kinds (SEC-05). Any other target becomes text.
 | Embedded raster only | The renderer shows only raster images from the asset section: PNG, JPEG, WebP, AVIF and GIF (SEC-06). |
 | Checks first | The renderer checks the size, the SHA-256 and the magic bytes against the declared media type. Only then does it make a `blob:` URL. |
 | No SVG | SVG is not an asset type in v1. The renderer MUST NOT create a `blob:` or `data:` URL for SVG, HTML or XML bytes. |
-| Remote images | A remote image is external data. It needs a declaration and approval ([data policy](data-policy.md)). |
+| Remote images | A remote image is external data. It needs an `image` source and approval (C49, [data policy §3](data-policy.md#3-declare-a-source)). |
 | Alt text | Each image SHOULD have alt text that describes it. No alt text, or the file name as the text, gives `a11y.image-alt` (warning). |
 
 ## 5. External data
@@ -109,7 +109,7 @@ A file declares each external source, and only the renderer fetches it, after ap
 
 ## 6. Extension runtime
 
-An extension is a WebAssembly 2.0 module, not a WebAssembly component (SEC-09 to SEC-11). The [components](components.md) file gives its interface and the scene that it returns. [Pins](pins.md) gives each limit value.
+An extension is a WebAssembly 2.0 module, not a WebAssembly component (SEC-09 to SEC-11). The [components](components.md) file gives its interface and the scene that it returns. [Pins](pins.md#10-resource-limits) gives each limit value.
 
 | Item | Rule |
 |---|---|
@@ -128,15 +128,16 @@ Only pinned extensions run. Trust decides whether code runs, never what it can d
 
 ## 7. Resource limits
 
-Trusted viewer code enforces fixed limits, with a fallback for each item (SEC-17). [Pins](pins.md) gives each value.
+Trusted viewer code enforces fixed limits, with a fallback for each item (SEC-17). [Pins](pins.md#10-resource-limits) gives each value.
 
 - `@tavola/core` applies each limit before Mermaid, Vega or an extension sees data.
 - A block vocabulary MAY set a stricter limit, never a looser one.
 - Size and count limits are conformance tests. Time limits are only a second check, because they depend on the device.
 - The body byte limit is the main parse limit. The parse time limit is a second check.
 - The validator reports each size or count limit with `limit.exceeded` (error).
-- A block over a size or count limit shows its source as code. This table is the one home of that display.
-- An image, a scene or a run-time failure has no source to show, so it shows its placeholder ([components](components.md#7-placeholder)).
+- The table below is the one home of what a block over a limit shows. Other files link it.
+- A block over the limit of its YAML, JSON, CSV, chart or diagram body shows its source as code.
+- A block over an asset, image, extension, scene or display time limit shows its placeholder ([components](components.md#7-placeholder)).
 - An invalid body or an unknown property is not a limit. [Components](components.md) gives its fallback.
 
 | Item | Over the limit |
@@ -172,7 +173,7 @@ The reader and the agent see the same content (SEC-16). This table is the one ho
 | U+200B, U+200C, U+200D, U+2060, U+FEFF after byte 0 | `safety.invisible-character`: warning outside scripts that need them; error in URLs, link text, ids, code and keys | Marker in "Show hidden content" mode | Marker |
 | Other default-ignorable code points, and any run of two or more | `safety.default-ignorable`: error | Marker | Marker |
 | Variation selectors without a valid base | `safety.variation-selector`: error | Marker | Marker |
-| HTML comment, other than the two structural HTML comment forms | `safety.hidden-comment`: note; warning above 100 characters | Closed "Hidden comment" | Label `hidden: html-comment` |
+| HTML comment, other than the heading id comment and the asset section | `safety.hidden-comment`: note; warning above 100 characters. A paragraph id comment gives only `id.paragraph`. | Closed "Hidden comment" | Label `hidden: html-comment` |
 | YAML and Mermaid comments, and a line 2 that is not a signature line | `safety.long-comment`: warning above 100 characters | "View source" | Label `hidden: comment` |
 | Unknown front matter keys | `meta.unknown-key`: warning | "Document info" | Label `hidden: not-displayed` |
 | Alt text and link titles | `safety.long-alt-text`: warning above 250 characters | On focus and in "Show text" | Kept |
@@ -182,9 +183,13 @@ The reader and the agent see the same content (SEC-16). This table is the one ho
 | Footnote definition with no reference | `safety.footnote-unused`: warning | Shown at the end, labelled "Unreferenced note" | Label `hidden: footnote` |
 | Asset with no link from the body | `asset.unused`: error | Listed in "Document info" | Label `hidden: unused-asset`; not indexed |
 | `hints` values | `safety.hints`: note | "View source" | Label `hidden: hints` |
-| An asset section that breaks its grammar, such as a line that is not a header line or base64 | `asset.invalid`: error | The whole section is an ordinary HTML comment: a closed "Hidden comment" ([assets section](../spec/assets-section.md)) | Label `hidden: html-comment` |
+| A line in the asset section that is not a header line or base64, or a size or SHA-256 mismatch ([asset section §3](../spec/assets-section.md#3-rules)) | `asset.invalid` or `asset.mismatch`: error | Asset section shown as text | Shown as text |
 
-The two structural HTML comment forms are the heading id comment and the asset section. The signature line on line 2 is a YAML comment ([§9](#9-signature)). The [rule registry](../spec/rules.md) gives the fix for each rule.
+The heading id comment and the asset section are structure, not hidden comments. The signature line on line 2 is a YAML comment ([§9](#9-signature)). The [rule registry](../spec/rules.md) gives the fix for each rule.
+
+**Marker form.** A marker names the hidden code point as `⟦U+XXXX⟧`, for example `⟦U+E0041⟧`. The viewer and the agent view use this one form. This section is its home.
+
+**Show hidden content.** The viewer's own toolbar has a "Show hidden content" switch. It is off by default. When it is on, the viewer shows a marker for each character of the `safety.invisible-character` row. The other markers show at all times. In embedded mode, the host page owns the toolbar, so it decides whether to offer the switch.
 
 **Rules for agents and agent platforms.**
 
@@ -226,7 +231,7 @@ A signature is optional and separate from safety (U6, SEC-14, SEC-15). An unsign
 | Other line 2 | Any other line 2 is a normal YAML comment, with the label `hidden: comment`. |
 | Delimiter elsewhere | A signature delimiter on any line other than line 2 gives `safety.signature-delimiter` (error). |
 | Scheme | v1 has one scheme: Ed25519 over DSSE PAE. |
-| Coverage | The signed content is the file bytes without line 2 and its line end. Thus the signature covers the front matter, the body, each asset hash and each extension pin. |
+| Coverage | The file bytes without line 2 and its line end. It covers the front matter, the body, each asset hash and each extension pin. |
 | C2PA | v1 reserves the label `C2PA MANIFEST` in the C2PA 2.4 Annex A.9 shape. A v1 viewer reports `not_checked` for it. |
 | Where the state shows | Only in the viewer's own toolbar, never in the document area |
 | Signer names | Only from the reader's or the organisation's trust store. Embedded mode shows no signer names. |
@@ -239,7 +244,7 @@ A signature is optional and separate from safety (U6, SEC-14, SEC-15). An unsign
 | `invalid` | A check failed: the signature, the content hash or an asset hash. | Banner: "This file changed after it was signed, or the signature is damaged. It is shown as unsigned." | As unsigned |
 | `not_checked` | The viewer cannot check this signature, for example a `C2PA MANIFEST` line or an unknown format. | "Signature not checked:" and the reason | As unsigned |
 
-## 10. Decisions
+## Decisions
 
 The [decision register](decision-register.md) holds each record.
 
@@ -256,10 +261,10 @@ The [decision register](decision-register.md) holds each record.
 | [SEC-16](decision-register.md#04-security-and-trust-sec) | Hidden text visible and labelled |
 | [SEC-17](decision-register.md#04-security-and-trust-sec) | Fixed limits, with a fallback each |
 | [SEC-19](decision-register.md#04-security-and-trust-sec) | Three promises and a "does not cover" list |
-| [U6](decision-register.md#user-decisions-u) | Optional signatures, separate from safety |
+| [U6](decision-register.md#owner-decisions-u) | Optional signatures, separate from safety |
 | [C44](conflict-log.md) | The renderer fetches, never `@tavola/core` |
 
-## 11. Why this design
+## Why this design
 
 - **The file has no capabilities.** Safety does not depend on the sender or on a signature, so it holds for files from anyone.
 - **Third-party code has no network.** Mermaid, Vega and extensions run in sandboxed frames with their own CSP, under a host page `frame-src` rule. They return only data, which trusted viewer code checks.
@@ -271,4 +276,4 @@ The [decision register](decision-register.md) holds each record.
 - [Browser](browser.md): the frames, the browser modes and the CSP of each mode.
 - [Data policy](data-policy.md): external data, consent and organisation policy.
 - [Signature line](../spec/signature-line.md): the grammar and the v1 scheme.
-- [Pins](pins.md): the value of each limit.
+- [Pins](pins.md#10-resource-limits): the value of each limit.

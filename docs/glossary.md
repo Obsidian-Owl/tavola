@@ -1,15 +1,15 @@
 # Glossary
 
 > **Summary**
-> - **What:** every Tavola term, current id family, abbreviation and tool name, with one meaning each.
+> - **What:** every Tavola term, current id family, abbreviation and technical concept, with one meaning each. Tools and libraries are in [pins](architecture/pins.md#7-tools).
 > - **Who:** people and AI agents who read or write the Tavola docs.
-> - **Decision / result:** use each term only with the meaning here. Other files use these terms and do not define them.
+> - **Decision:** use each term only with the meaning here. Other files use these terms and do not define them.
 
 **Status:** current. **Read next:** [documentation index](README.md), [architecture overview](architecture/README.md), [decision register](architecture/decision-register.md).
 
 ## 1. How to use this glossary
 
-Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4 gives the current id families. Part 5 gives abbreviations and units, and part 6 gives tools and technical words. The [archive index](archive/README.md) lists retired ids, and the REV, RQ and WS ids that records cite.
+Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4 gives the current id families. Part 5 gives abbreviations and units, and part 6 gives technical words. A tool or library is not here: its row in [pins §6 and §7](architecture/pins.md#7-tools) gives its version and its purpose. The [archive index](archive/README.md) lists retired ids, and the REV, RQ and WS ids that records cite.
 
 ## 2. Terms
 
@@ -18,6 +18,7 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4
 | Term | Meaning |
 |---|---|
 | Tavola file | A UTF-8 Markdown file with the suffix `.tavola.md` |
+| Tavola document | Any Markdown file. A Tavola parser reads each one, in Tavola mode or plain mode. |
 | Tavola mode | The parse mode for a Tavola file. Rich blocks, front matter rules and view markers apply. |
 | Plain mode | The parse mode for other Markdown files. Fences stay code, but a checked `mermaid` block draws. |
 | Tavola layer | Front matter, heading ids, view markers and rich blocks: what Tavola adds to Markdown |
@@ -37,7 +38,8 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4
 | GitHub alert | One of the five callouts `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` and `[!CAUTION]` |
 | Asset | A raster image or data file, embedded as base64 with its size and SHA-256 |
 | Asset section | The final HTML comment `<!-- tavola-assets … -->` that holds every asset |
-| Folder form | A file that reads assets from sibling files. It waits for open item O10. |
+| Folder form | A file that reads assets from sibling files. v1 does not support it, and it waits for open item O10 (C52). |
+| Optional extension | A key of `extensions` that `requires` does not list. An absent module gives its blocks a placeholder and no error ([packaging §5](architecture/packaging.md#5-unknown-content-and-fallback)). |
 | Pin | An exact reference: `VERSION sha256:HEX` for an extension, or an exact version in [pins](architecture/pins.md) |
 | Fallback level | 1: plain Markdown under the safety rules. 2: a placeholder. 3: ignore an unknown `hints` key. |
 | Tavola tree | The tree that the core makes from a file, with UTF-8 byte positions. Do not write "typed tree". |
@@ -76,7 +78,7 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4
 | Theme compiler | The code that turns a theme file into CSS, a Vega-Lite `config` and Mermaid `themeVariables` |
 | Colour role | A named colour in a theme, such as `text`, `accent` or `chart.category-1` |
 | Contrast gate | The theme check of contrast rules. A theme that fails gives way to `tavola`. |
-| Catalogue entry | The data that defines one block type: schema, render output, fallback and limits |
+| Catalogue entry | The data that defines one block type: schema, render output, fallback and limits ([scene format §5](spec/scene-format.md#5-catalogue-entry)) |
 | Locked Vega-Lite profile | The fixed Vega-Lite subset that a `chart` block compiles to, with inline values only |
 | Colour group | One set of chart marks with one colour, from `chart.category-1` to `chart.category-8` |
 | Outline | The text form of a diagram: one line for each group, edge or message |
@@ -84,6 +86,7 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4
 | Scene check | The renderer check of each scene before it draws |
 | Render request | The canonical JSON input of an extension call: block body, datasets, theme roles and size |
 | Canonical JSON | JSON in the RFC 8785 form |
+| Determinism rule | An extension module gives the same bytes for the same request. The indexer relies on it for index text. |
 | Scene | An inert drawing of six primitives that a drawing engine or an extension returns |
 | Placeholder | What a block shows when it cannot display, built from its source |
 | Fill marker | A `{{fill: …}}` text that a `hasPlaceholders` fix writes for a person to complete. Do not call it a placeholder. |
@@ -110,6 +113,8 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4
 | Safety claim | The public text "Safe to open from anyone": three promises and a "does not cover" list |
 | Hidden carrier | Content that a reader can miss, such as an HTML comment or an invisible character |
 | Hidden-content table | Each hidden carrier, with what the validator, the viewer and the agent view do |
+| Show hidden content | The viewer switch that shows a marker for each invisible character ([security §8](architecture/security.md#8-hidden-content-and-agent-input)) |
+| Renderer origin | The separate origin that serves the frames under the `isolation="origin"` option |
 | Leak matrix | The EXP-03 test of each leak channel LC1 to LC18, in each browser engine and host page CSP case |
 | Leak channel | One way to send data out, such as fetch or CSS `url()` |
 | Canary host | A test network host. Any request to it shows a leak. |
@@ -133,7 +138,7 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4
 | Validator stage | Parse, structure, schema, references, content, safety, accessibility, deck fit |
 | Diagnostic | One finding: a rule id, a severity, a message, a location and fixes |
 | Rule id | The name of a diagnostic rule, `category.name`, such as `deck.split` |
-| Severity | `error` (the file does not conform), `warning` (probably wrong) or `note` (information) |
+| Severity | `error`, `warning` or `note`. [Validator §3](architecture/validator.md#3-diagnostics) gives the meaning of each. |
 | Conformance set | Every `error` rule in a category that the [rule registry](spec/rules.md) marks Yes. Configuration never lowers it, and the conformance suite tests it. Do not write "core set". |
 | Fix level | `machineApplicable` (`--fix` applies it), `maybeIncorrect` or `hasPlaceholders` (a person checks or completes it) |
 | Fence repair | Six deterministic steps that repair fence errors before any model round. The SYN-R5 re-parse check gates them. |
@@ -144,7 +149,7 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4
 | Search profile | The normative rules for search chunks, context lines and index text |
 | Search chunk | One retrieval unit. It never crosses a heading or a rich block. |
 | Context line | A line from the metadata before each search chunk |
-| Index text | The text of a block that search uses, a fixed function of its source |
+| Index text | The text of a block that search uses ([search §2.2](architecture/search-and-citations.md#22-index-text)) |
 | Reference indexer | `@tavola/index`: the TypeScript indexer and its MCP server |
 | Citation object | A W3C Web Annotation with the explicit id, the slug, a quote and a target hash |
 | Re-anchor outcome | `exact`, `moved`, `changed`, `relocated` or `orphaned` |
@@ -158,16 +163,20 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4
 | Wrapper | The Go or Python package that starts the native binary and sends JSON lines |
 | Release folder | The renderer files that a host page copies, such as `view.js` and `tavola-csp.json` |
 | Extension | A WebAssembly 2.0 core module with zero imports that draws an extension block as a scene |
+| Extension host | The renderer code in `exthost.js` that runs extension modules |
 | Conformance class | Parser, Producer, Validator, Viewer, Browser Viewer, Exporter or Indexer |
 | Conformance suite | The JSON test cases and the example file |
 | Specification example | An executable example in the specification text that becomes a conformance case |
 | Must-pass case | The example file. Every class MUST pass it with no error and no warning. |
+| Conformance harness | The program that runs the conformance suite against an implementation |
 | Adapter | A program that connects an implementation to the conformance harness by JSON lines |
 | Merge queue | The GitHub feature that tests each pull request on the newest `main` before the merge |
 | Ruleset | A set of GitHub branch or tag protection rules |
 | Required check | A check that a ruleset needs before a merge: `ci-ok`, CodeQL or `dependency-review` (ENG-14, C45) |
 | Attestation | A Sigstore-signed statement about one artefact: SLSA provenance or an SBOM |
 | Trusted publishing | npm and PyPI accept a short-lived OIDC token from one workflow, not a stored token |
+| Lazy consensus | A proposal passes when no editor objects by the end of its last call |
+| Last call | The fixed review time, 14 days, before the editors decide an RFC |
 | Owner role | Specification editor, core lead, renderer lead, security lead or agent tools lead |
 | v1.1 | The planned release after v1.0 that adds policy enforcement |
 | 1.x | Any minor release after v1.0, v1.1 included. Work marked 1.x, with no version, has no date. |
@@ -177,6 +186,8 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4
 
 | Write | Meaning | Do not write |
 |---|---|---|
+| owner | The project owner, who sets the requirements and the owner decisions U1 to U14 | "user" for the owner |
+| user | A person who uses Tavola or its tools | "user" for the project owner |
 | core | `@tavola/core` only: pure ES2022, no I/O. It splits, parses, validates and fixes. The terms "WebAssembly core module" and "CPU core" are the only other uses. | "core" for other code, such as "core block" or "core name" |
 | built-in | A block, block name, theme or catalogue entry that ships with Tavola | "core" |
 | WebAssembly core module | A WebAssembly 2.0 module, not a WebAssembly component | "core" alone |
@@ -210,9 +221,9 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4
 | Id | Meaning | Home |
 |---|---|---|
 | K1 to K15 | The 15 key decisions | [overview §2](architecture/README.md#2-the-15-key-decisions) |
-| SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids of the nine analyses: syntax, components, views, security, agents, packaging, PowerPoint, browser, engineering | [decision register](architecture/decision-register.md) |
-| U1 to U12 | User decisions. They override every analysis. | [decision register](architecture/decision-register.md#user-decisions-u) |
-| C01 to C47 | Conflicts between sources, and their resolutions | [conflict log](architecture/conflict-log.md) |
+| SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids by area: syntax, components, views, security, agents, packaging, PowerPoint, browser, engineering | [decision register](architecture/decision-register.md) |
+| U1 to U14 | Owner decisions. They override every other decision. | [decision register](architecture/decision-register.md#owner-decisions-u) |
+| C01 to C52 | Conflicts between sources, and their resolutions | [conflict log](architecture/conflict-log.md) |
 | EXP-01 to EXP-21 | Validation experiments | [experiments](architecture/experiments.md#1-product-experiments) |
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |
 | O1 to O29 | Open items, each with an owner role and a due milestone | [open items](architecture/open-items.md) |
@@ -232,162 +243,133 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4
 
 ## 5. Abbreviations and units
 
-- ABI: Application binary interface
-- ABNF, EBNF: Augmented and Extended Backus–Naur form: notations for grammars
-- AI: Artificial intelligence
-- API: Application programming interface
-- ARIA: WAI-ARIA, the W3C attributes that give roles and names to assistive technology
-- ASCII: The 7-bit US character set
-- ATX heading: A Markdown heading that starts with `#`
-- AVIF, GIF, JPEG, PNG: Raster image formats
-- BCP 14, BCP 47: IETF best current practice: requirement keywords; language tags
-- BM25: A keyword ranking function. SQLite FTS5 uses it.
-- C2PA: Coalition for Content Provenance and Authenticity
-- CC BY 4.0, CC0: Creative Commons licences: attribution; public domain
-- CDATA: An XML text section that the parser does not read as markup
-- CDN: Content delivery network: servers that deliver files from many places
-- CI: Continuous integration
-- CISO: Chief information security officer
-- CLA: Contributor licence agreement
-- CLI: Command-line interface: the `tavola` command
-- CORS: Cross-Origin Resource Sharing: the HTTP rules for reads from another origin
-- CPU: Central processing unit
-- CR, LF, CRLF: Line-end characters: carriage return, line feed, and the pair
-- CSP: Content Security Policy
-- CSS, CSSOM: Cascading Style Sheets, and its object model in the browser
-- CSV: Comma-separated values
-- CVE: Common Vulnerabilities and Exposures: the public id of a vulnerability
-- CVSS: Common Vulnerability Scoring System
-- DCO: Developer Certificate of Origin: a sign-off line in each commit
-- DNS: Domain Name System
-- DOM: Document Object Model
-- DSSE: Dead Simple Signing Envelope
-- DTCG: W3C Design Tokens Community Group
-- ELK: Eclipse Layout Kernel
-- FTS5: SQLite full-text search, version 5
-- GC: Garbage collection. WebAssembly GC is a proposal that Tavola does not allow.
-- GFM: GitHub Flavored Markdown
-- HSM: Hardware security module: a device that holds a signing key
-- HTML: HyperText Markup Language
-- HTTP, HTTPS: Hypertext Transfer Protocol, and its encrypted form
-- IANA: Internet Assigned Numbers Authority
-- IETF: Internet Engineering Task Force
-- IP address: Internet Protocol address
-- ISO: International Organization for Standardization. ISO 8601 gives date forms, and ISO 4217 gives currency codes.
-- JDF: Joint Development Foundation
-- JIT: Just-in-time compilation of code while it runs
-- JSON, JSONL: JavaScript Object Notation; JSON lines, one JSON value on each line
-- JWS: JSON Web Signature
-- KiB, MiB: 1,024 bytes; 1,048,576 bytes. Byte budgets use these units.
-- KPI: Key performance indicator
-- LLM: Large language model
-- LSP: Language Server Protocol
-- LTS: Long-term support
-- MCP: Model Context Protocol
-- MIT, ISC, BSD, Apache-2.0, MPL, GPL, LGPL, AGPL, SSPL: Software licences
-- NFC: Unicode Normalization Form C
-- NVDA, VoiceOver, TalkBack: Screen readers on Windows, Apple systems and Android
-- OCI: Open Container Initiative
-- OIDC: OpenID Connect
-- OS: Operating system
-- OSV: Open Source Vulnerabilities database
-- OV certificate: An organisation-validated code-signing certificate
-- OWF, OWFa: Open Web Foundation, and its patent agreement
-- PAE: Pre-authentication encoding: the DSSE byte form that a signature covers
-- PDF, PDF/UA, PDF/A: Portable Document Format; its ISO profiles for accessibility and for archives
-- PEP: Python Enhancement Proposal, such as PEP 740 for attestations
-- REUSE: A specification for licence and copyright data in each file
-- RFC: An IETF Request for Comments; in [implementation](architecture/implementation.md), a Tavola change proposal
-- RGI: Recommended for general interchange (Unicode emoji)
-- RRF: Reciprocal rank fusion: one ranking made from a keyword list and a vector list
-- SARIF: Static Analysis Results Interchange Format
-- SBOM: Software bill of materials
-- SC: A WCAG success criterion, such as SC 1.4.3
-- SEA: Node.js single executable application
-- SemVer: Semantic Versioning, the package version form in [pins](architecture/pins.md#3-standards)
-- SHA-256: A 256-bit cryptographic hash function
-- SIMD: Single instruction, multiple data. Relaxed SIMD is a WebAssembly feature that Tavola does not allow.
-- SLSA: Supply-chain Levels for Software Artifacts
-- SPDX: Software Package Data Exchange: licence ids and an SBOM format
-- SRI: Subresource Integrity
-- SSH: Secure Shell. Its keys can also sign files.
-- STE: ASD-STE100 Simplified Technical English
-- SVG: Scalable Vector Graphics
-- TOML: Tom's Obvious Minimal Language, a configuration file format
-- URI, URL, URN: Uniform resource identifier, locator and name
-- UTF-8: The Unicode encoding of every Tavola file
-- UTS: Unicode Technical Standard, such as UTS #39 for confusable characters
-- W3C: World Wide Web Consortium
-- WCAG: Web Content Accessibility Guidelines
-- WICG: W3C Web Incubator Community Group
-- WIT: WebAssembly Interface Type language
-- Wasm: WebAssembly
-- XFA: XML Forms Architecture: PDF forms that can run script
-- XML: Extensible Markup Language
-- YAML: YAML Ain't Markup Language
-- ZIP: An archive file format
-- 95th percentile: The value that 95% of samples do not pass. Do not write "p95".
-
-## 6. Tools and technical words
-
-| Name | What it is |
+| Abbreviation | Meaning |
 |---|---|
-| actionlint, zizmor | Checkers of GitHub Actions workflow files |
-| axe-core | An accessibility test library |
-| Biome | A code formatter |
-| c2patool | The C2PA command-line tool that reads manifests |
-| Changesets | A tool that records package changes and writes the changelog |
-| Chrome for Testing | Fixed Chrome builds. `chrome-headless-shell` prints the PDF. |
-| CodeQL | The GitHub code scanner |
+| ABI | Application binary interface |
+| ABNF, EBNF | Augmented and Extended Backus–Naur form: notations for grammars |
+| AI | Artificial intelligence |
+| API | Application programming interface |
+| ARIA | WAI-ARIA, the W3C attributes that give roles and names to assistive technology |
+| ASCII | The 7-bit US character set |
+| ATX heading | A Markdown heading that starts with `#` |
+| AVIF, GIF, JPEG, PNG | Raster image formats |
+| BCP 14, BCP 47 | IETF best current practice: requirement keywords; language tags |
+| Bidi | Bidirectional text, such as Arabic or Hebrew with Latin. Bidi controls are invisible characters that change the display order. |
+| BM25 | A keyword ranking function. SQLite FTS5 uses it. |
+| C2PA | Coalition for Content Provenance and Authenticity |
+| CC BY 4.0, CC0 | Creative Commons licences: attribution; public domain |
+| CDATA | An XML text section that the parser does not read as markup |
+| CDN | Content delivery network: servers that deliver files from a site near the reader |
+| CI | Continuous integration |
+| CISO | Chief information security officer |
+| CLA | Contributor licence agreement |
+| CLI | Command-line interface: the `tavola` command |
+| CORS | Cross-Origin Resource Sharing: the HTTP rules for reads from another origin |
+| CPU | Central processing unit |
+| CR, LF, CRLF | Line-end characters: carriage return, line feed, and the pair |
+| CSP | Content Security Policy |
+| CSS, CSSOM | Cascading Style Sheets, and its object model in the browser |
+| CSV | Comma-separated values |
+| CVE | Common Vulnerabilities and Exposures: the public id of a vulnerability |
+| CVSS | Common Vulnerability Scoring System |
+| DCO | Developer Certificate of Origin: a sign-off line in each commit |
+| DNS | Domain Name System |
+| DOM | Document Object Model |
+| DSSE | Dead Simple Signing Envelope |
+| DTCG | W3C Design Tokens Community Group |
+| ELK | Eclipse Layout Kernel |
+| FTS5 | SQLite full-text search, version 5 |
+| GC | Garbage collection. WebAssembly GC is a proposal that Tavola does not allow. |
+| GFM | GitHub Flavored Markdown |
+| HSM | Hardware security module: a device that holds a signing key |
+| HTML | HyperText Markup Language |
+| HTTP, HTTPS | Hypertext Transfer Protocol, and its encrypted form |
+| IANA | Internet Assigned Numbers Authority |
+| IETF | Internet Engineering Task Force |
+| IP address | Internet Protocol address |
+| ISO | International Organization for Standardization. ISO 8601 gives date forms, and ISO 4217 gives currency codes. |
+| JDF | Joint Development Foundation |
+| JIT | Just-in-time compilation of code while it runs |
+| JSON, JSONL | JavaScript Object Notation; JSON lines, one JSON value on each line |
+| JWS | JSON Web Signature |
+| KiB, MiB | 1,024 bytes; 1,048,576 bytes. Byte budgets use these units. |
+| KPI | Key performance indicator |
+| LLM | Large language model |
+| LSP | Language Server Protocol |
+| LTS | Long-term support |
+| MCP | Model Context Protocol |
+| MIT, ISC, BSD, Apache-2.0, MPL, GPL, LGPL, AGPL, SSPL | Software licences |
+| NFC | Unicode Normalization Form C |
+| NVDA, VoiceOver, TalkBack | Screen readers on Windows, Apple systems and Android |
+| OCI | Open Container Initiative |
+| OIDC | OpenID Connect |
+| OS | Operating system |
+| OSV | Open Source Vulnerabilities database |
+| OV certificate | An organisation-validated code-signing certificate |
+| OWF, OWFa | Open Web Foundation, and its patent agreement |
+| PAE | Pre-authentication encoding: the DSSE byte form that a signature covers |
+| PDF, PDF/UA, PDF/A | Portable Document Format; its ISO profiles for accessibility and for archives |
+| PEP | Python Enhancement Proposal, such as PEP 740 for attestations |
+| REUSE | A specification for licence and copyright data in each file |
+| RFC | An IETF Request for Comments; in [implementation](architecture/implementation.md), a Tavola change proposal |
+| RGI | Recommended for general interchange (Unicode emoji) |
+| RRF | Reciprocal rank fusion: one ranking made from a keyword list and a vector list |
+| SARIF | Static Analysis Results Interchange Format |
+| SBOM | Software bill of materials |
+| SC | A WCAG success criterion, such as SC 1.4.3 |
+| SEA | Node.js single executable application |
+| SemVer | Semantic Versioning, the package version form in [pins](architecture/pins.md#3-standards) |
+| SHA-256 | A 256-bit cryptographic hash function |
+| SIMD | Single instruction, multiple data. Relaxed SIMD is a WebAssembly feature that Tavola does not allow. |
+| SLSA | Supply-chain Levels for Software Artifacts |
+| SPDX | Software Package Data Exchange: licence ids and an SBOM format |
+| SRI | Subresource Integrity |
+| SSH | Secure Shell. Its keys can also sign files. |
+| STE | ASD-STE100 Simplified Technical English |
+| SVG | Scalable Vector Graphics |
+| TOML | Tom's Obvious Minimal Language, a configuration file format |
+| URI, URL, URN | Uniform resource identifier, locator and name |
+| UTF-8 | The Unicode encoding of every Tavola file |
+| UTS | Unicode Technical Standard, such as UTS #39 for confusable characters |
+| W3C | World Wide Web Consortium |
+| Wasm | WebAssembly |
+| WCAG | Web Content Accessibility Guidelines |
+| WICG | W3C Web Incubator Community Group |
+| WIT | WebAssembly Interface Type language |
+| XFA | XML Forms Architecture: PDF forms that can run script |
+| XML | Extensible Markup Language |
+| YAML | YAML Ain't Markup Language |
+| ZIP | An archive file format |
+| 95th percentile | The value that 95% of samples do not pass. Do not write "p95". |
+
+## 6. Technical words
+
+| Word | Meaning |
+|---|---|
+| Authenticode | The Windows code-signature format |
 | CODEOWNERS | The GitHub file that names the reviewers of each folder |
-| commonmark.js | The CommonMark reference parser in JavaScript |
 | confusable | A character that looks like another character (UTS #39) |
-| dagre | The default Mermaid layout algorithm |
-| esbuild | A JavaScript bundler |
-| fast-check, Hypothesis | Property test libraries for TypeScript and Python |
+| DOM clobbering | An attack in which an element id overwrites a global JavaScript name |
 | first paint | The first time that the browser draws the page |
 | Frictionless v2 | Frictionless Data Table Schema v2: field types for tables |
-| github-slugger | The library that makes GitHub heading slugs |
+| Fullscreen API | The browser API that shows one element on the whole screen |
 | `Intl.Collator` | The JavaScript API that sorts text by language rules |
 | JSON Pointer | An RFC 6901 path into a JSON or YAML body, such as `/y` |
 | LatentMD | A study of agent Markdown output: 38.0% of valid outputs had a wrong fence boundary |
-| GitHub Pages | The GitHub static site host |
-| harden-runner | A GitHub Action that watches the network of a CI job |
-| Jazzer.js | A fuzz test tool for JavaScript |
-| Javy | A tool that runs JavaScript in Wasm through QuickJS. Research only. |
-| Linguist, Shiki, Prism, highlight.js | Code highlighters that read the language from the fence info string |
+| `light-dark()` | The CSS function that picks one of two colours by the colour scheme |
+| magic bytes | The first bytes of a file, which identify its format |
 | mdast | The Markdown syntax tree format of the unified project |
-| Mermaid | The diagram engine of the `mermaid` block |
-| micromark | The CommonMark parser library that `@tavola/core` uses |
-| mise | A tool that pins tool versions and runs tasks |
-| `net.daringfireball.markdown` | The Apple uniform type identifier for Markdown |
-| notarytool, SmartScreen, SignPath | Apple notarisation; the Windows download check; a Windows code-signing service |
-| Nu validator | The W3C HTML checker |
-| Open VSX | An open registry of VS Code extensions |
-| OpenSSF Scorecard | A score of the security practice of a repository |
-| OSV-Scanner | A scanner of dependencies against the OSV database |
-| oxlint | A JavaScript and TypeScript linter |
+| opaque origin | A unique origin that matches no other origin, such as a sandboxed frame without `allow-same-origin` |
 | parser differential | Two parsers that read the same bytes in different ways |
-| Playwright Test | A browser test tool for Chromium, Firefox and WebKit |
-| pnpm | A JavaScript package manager with workspaces |
 | Private Network Access | A browser rule: a public page needs permission to reach a private address |
-| puppeteer-core | A library that controls Chrome. The PDF export uses it. |
-| qmd | A local Markdown search tool with an MCP server |
 | punycode | The ASCII form of an internationalised domain name, which starts with `xn--` |
-| QuickJS, V8 | JavaScript runtimes: a small interpreter, and the runtime of Chromium and Node.js |
 | registrable domain | The domain under a public suffix, such as `example.com.au` |
-| Renovate | A bot that proposes dependency updates |
-| Sigstore | A service that signs artefacts with short-lived keys |
-| sqlite-vec | A SQLite extension for vector search |
-| Stryker | A mutation test tool |
-| Syft | A tool that writes an SBOM |
+| setext heading | A Markdown heading whose text has a `===` or `---` line under it |
+| shadow root | The root of a DOM subtree that the page styles and ids cannot reach |
+| SharedArrayBuffer | Memory that Workers share. A page gets it only with cross-origin isolation. |
+| thematic break | A Markdown line of `***`, `---` or `___`: a horizontal rule |
 | Trusted Types | A browser API that blocks strings in HTML sinks |
-| Turborepo | A monorepo build cache |
-| Vega, Vega-Lite | The chart engine, and the chart grammar that a `chart` block compiles to |
-| vega-interpreter | A Vega expression interpreter with no `eval` |
-| veraPDF | A PDF/A and PDF/UA checker |
-| Vitest | A TypeScript unit test tool |
-| VS Code | Visual Studio Code, a code editor |
-| wazero, Wasmtime | Wasm runtimes for Go and for Rust. A Wasmtime epoch is its time-slice interrupt. |
+| Web Crypto | The browser and Node.js cryptography API, such as `crypto.subtle.digest` |
 | WIT world | The WIT description of the imports and exports of a Wasm component |
+| Worker | A browser or Node.js thread that runs a script apart from the page |
 | Zipdown | A Markdown format with embedded assets. Tavola keeps its asset model, not its container. |

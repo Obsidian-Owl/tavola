@@ -28,14 +28,14 @@ interface Root extends Parent {
   type: "root";
   mode: "tavola" | "plain";
   version?: string;                    // from the raw version line, such as "1.0"
-  assets?: AssetEntry[];               // verified entries of the asset section
+  assets?: AssetEntry[];               // entries of a valid asset section; absent if it is invalid
 }
 interface AssetEntry {
   path: string;                        // "assets/logo.png"
   mediaType: string;
   size: number;                        // decoded octets
   sha256: string;                      // 64 lowercase hex characters
-  status: "ok" | "mismatch" | "unused";
+  status: "ok" | "mismatch" | "unused"; // mismatch: the magic bytes do not match the media type
   position: Position;                  // the header line and its base64 lines
 }
 interface FrontMatter extends Node {
@@ -79,7 +79,7 @@ interface Keyboard extends Parent { type: "keyboard" }
 // image, linkReference, imageReference.
 ```
 
-The heading id comment, the asset section and the signature line do not become `comment` nodes. The id comment sets `Heading.id`. The core reads the asset section into `Root.assets`, and [security](../architecture/security.md) owns the signature line.
+The heading id comment, the asset section and the signature line do not become `comment` nodes. The id comment sets `Heading.id`. The core reads a valid asset section into `Root.assets`. An invalid section ([asset section §3](assets-section.md#3-rules)) becomes one `html` node at the end of the root, which a viewer shows as literal text. [Security](../architecture/security.md) owns the signature line.
 
 ## 3. JSON example
 

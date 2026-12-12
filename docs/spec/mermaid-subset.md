@@ -13,7 +13,7 @@
 | Both types | `accTitle:` (required); `accDescr:` or `accDescr { … }` (required); `%%` comments |
 | Flowchart nodes | Shapes `[ ]`, `( )`, `([ ])`, `[[ ]]`, `[( )]`, `(( ))`, `> ]`, `{ }`, `{{ }}`, `[/ /]`, `[\ \]`. The form `@{ shape: NAME, label: "…" }` with `rect`, `rounded`, `stadium`, `subproc`, `cyl`, `circle`, `diam`, `hex`, `doc`, `docs`, `das` or `lin-cyl` |
 | Flowchart edges | `-->`, `---`, `-.->`, `-.-`, `==>`, `===`, `--o`, `--x`, `<-->`, each with an optional `\|label\|`; `A & B --> C` |
-| Flowchart groups | `subgraph id ["Title"]` … `end`, nested 3 deep at most; `direction` inside a group |
+| Flowchart groups | `subgraph id ["Title"]` … `end`, nested up to the depth in [pins](../architecture/pins.md#10-resource-limits); `direction` inside a group |
 | Sequence participants | `participant` and `actor`, with an optional `as` alias; `create` and `destroy`; `box Label` … `end` with no colour |
 | Sequence messages | Arrows `->`, `-->`, `->>`, `-->>`, `-x`, `--x`, `-)`, `--)` and `<<->>`, with an optional `+` or `-` |
 | Sequence control | `activate`, `deactivate`; `Note left of`, `Note right of`, `Note over`; `autonumber`; `loop`, `alt`, `else`, `opt`, `par`, `and`, `critical`, `option`, `break` and `end` |
@@ -60,7 +60,7 @@ direction     = "TB" | "TD" | "BT" | "LR" | "RL" ;
 fc-stmt       = acc-stmt | comment | node-stmt | edge-stmt | subgraph
               | "direction" , SP , direction , NL ;
 subgraph      = "subgraph" , SP , node-id , [ [ SP ] , "[" , label , "]" ] , NL ,
-                { fc-stmt } , "end" , NL ;                   (* depth <= 3 *)
+                { fc-stmt } , "end" , NL ;                   (* depth: see pins *)
 node-stmt     = node , NL ;
 node          = node-id , [ shape | shape-object ] ;
 shape         = "[" , label , "]"   | "(" , label , ")"   | "([" , label , "])"

@@ -2,11 +2,11 @@
 
 **Status:** current. **Purpose:** the exact grammar of the Tavola layer and of Tavola YAML. **Owner:** [format](../architecture/format.md).
 
-The rules and their reasons are in [format](../architecture/format.md). The asset section has its own grammar in [assets-section](assets-section.md).
+The rules and their reasons are in [format](../architecture/format.md). The asset section has its own grammar in the [asset section spec](assets-section.md).
 
 ## 1. Notation
 
-The grammar uses ABNF (RFC 5234), with RFC 7405 `%s` for case-sensitive strings. CommonMark 0.31.2 and the extensions in [format](../architecture/format.md) parse the body. This grammar adds the Tavola layer.
+The grammar uses ABNF (RFC 5234), with RFC 7405 `%s` for case-sensitive strings. CommonMark, at the version in [pins](../architecture/pins.md#3-standards), and the extensions in [format](../architecture/format.md#2-base-syntax) parse the body. This grammar adds the Tavola layer.
 
 - `tavola-file` gives only the regions of a file.
 - The other rules are line rules. They apply to CommonMark blocks and lines, after CommonMark removes the container prefixes of block quotes and list items. `tavola-file` does not reach them.
@@ -30,7 +30,8 @@ The regions come in this order. Only the body is mandatory. The file is UTF-8. A
 ```abnf
 front-matter    = fm-open [ signature-candidate EOL ] yaml-text fm-close
 fm-open         = "---" *WSP EOL                      ; at byte 0, after an optional BOM
-fm-close        = ( "---" / "..." ) *WSP EOL          ; the first such line at column 1
+fm-close        = ( "---" / "..." ) *WSP [ EOL ]      ; the first such line at column 1;
+                                                      ; no EOL only at the end of the file
 yaml-text       = *( text-line EOL )                  ; one Tavola YAML mapping (section 8)
 signature-candidate = %s"# -----BEGIN " ( %s"TAVOLA " / %s"C2PA MANIFEST" ) 1*text-char
                                                       ; line 2 only; signature-line.md decides
@@ -59,7 +60,9 @@ Rules:
 ## 4. Rich blocks
 
 ```abnf
-rich-open       = indent fence *WSP block-name *WSP EOL
+rich-open       = indent fence *WSP block-name [ 1*WSP *text-char ] EOL
+                                                      ; extra words: fence.info-params; no "`"
+                                                      ; after a backtick fence (CommonMark)
 rich-close      = indent fence *WSP EOL               ; same character, length >= opener
 fence           = 3*"`" / 3*"~"
 indent          = 0*3SP
@@ -73,11 +76,12 @@ word            = LC *( LC / DIGIT ) *( "-" 1*( LC / DIGIT ) )
 LC              = %x61-7A                             ; a-z
 
 rich-body       = mapping-body / payload-body         ; the block type sets the body kind
-mapping-body    = yaml-text / json-text               ; json-text when the first non-space is "{"
+mapping-body    = yaml-text / json-body               ; json-body when the first non-space is "{"
 payload-body    = [ header ] payload
-header          = "---" EOL ( yaml-text / json-text ) "---" EOL
+header          = "---" EOL ( yaml-text / json-body ) "---" EOL
 payload         = *( text-line EOL )                  ; kept byte for byte
-json-text       = <one JSON object, RFC 8259 section 4>
+json-body       = json-text EOL
+json-text       = <RFC 8259 JSON-text (section 2) whose value is an object>
 ```
 
 Rules:
@@ -119,7 +123,8 @@ A `.class` attribute parses but has no effect. Leaf (`::name`) and inline (`:nam
 ```abnf
 text-line       = *text-char
 text-char       = %x09 / %x20-7E / %x80-FF            ; UTF-8 bytes
-EOL             = LF / CRLF / CR                     ; the one line-end rule (section 1)
+EOL             = CRLF / LF / CR                     ; the one line-end rule (section 1)
+                                                     ; a CR that LF follows is always one CRLF
 ```
 
 ## 8. Tavola YAML
