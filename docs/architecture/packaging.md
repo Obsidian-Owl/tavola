@@ -88,14 +88,14 @@ The version line marks the file (PKG-06). The front matter SHOULD hold at most o
 
 ## 5. Unknown content and fallback
 
-A viewer shows unknown content at the fallback level in the table below, a Producer-class tool keeps it, and the validator reports it by declared version (PKG-08). The [rule registry](../spec/rules.md#registry) gives each trigger and severity. In a [file that declares a newer minor version](../spec/rules.md#files-of-a-newer-minor-version), each rule in the column "Validator, file newer" reports `note`, except `asset.invalid`.
+A viewer shows unknown content at the fallback level in the table below. A Producer-class tool keeps it, and the validator reports it by declared version (PKG-08). The [rule registry](../spec/rules.md#registry) gives each trigger and severity. In a [file that declares a newer minor version](../spec/rules.md#files-of-a-newer-minor-version), each rule in the column "Validator, file newer" reports `note`, except `asset.invalid`.
 
 | Unknown content | Viewer | Validator, file not newer | Validator, file newer | Producer-class tool |
 |---|---|---|---|---|
 | Front matter key | Fallback level 3; show in "Document info" | `meta.unknown-key` (warning), with "did you mean" | `meta.unknown-key` | Keep |
 | Key that starts with `x-` | Ignore | None | None | Keep |
 | Dotted block name that `extensions` does not list | Code block | `syntax.extension-undeclared` (note) | `syntax.extension-undeclared` | Keep bytes |
-| Undotted block name that is not built in, in a file that is not newer | Code block ([format §4](format.md#4-rich-blocks)) | None | Does not apply | Keep bytes |
+| Undotted block name that is not a built-in name, in a file that is not newer | Code block ([format §4](format.md#4-rich-blocks)) | None | Does not apply | Keep bytes |
 | Undotted block name in a file of a newer minor version. The name is not a built-in name of the supported version, nor a name or alias in Linguist, Shiki, Prism or highlight.js. | Fallback level 2 | Does not apply | `syntax.block-unknown-newer` | Keep bytes |
 | Rich block type that `extensions` lists | Fallback level 2 | `ref.extension-unpinned` (error) if no pin | `ref.extension-unpinned` | Keep bytes |
 | Top-level block property, outside `hints` | Fallback level 2 | `schema.unknown-property` (error) | `schema.unknown-property` | Keep |
@@ -249,9 +249,9 @@ The [decision register](decision-register.md#06-packaging-governance-and-impleme
 
 ## Why this design
 
-- **One text file.** A `.tavola.md` file passes mail filters, diffs in Git and opens in any editor. In the 12 library set-ups of PKG-01, a final HTML comment shows the payload in only 2, and two formatters keep it.
+- **One text file.** A `.tavola.md` file passes mail filters, diffs in Git and opens in any editor. In the 12 library set-ups of PKG-01, a final HTML comment shows the payload in only 2, and two formatters keep the comment.
 - **A raw version line.** YAML reads `1.10` as the number 1.1 (PKG-06). One line grammar gives the same version in every runtime.
-- **Visible fallback.** An old viewer never hides a new block without a sign, so a minor version can add blocks safely.
+- **Visible fallback.** An old viewer never hides a new block without a sign. So a minor version can add a block type, and no reader loses content without notice.
 - **Exact pins.** A document names the exact bytes of each extension, so a new release cannot replace a pinned extension.
 
 ## Read next

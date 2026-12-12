@@ -23,7 +23,7 @@ This folder holds the normative reference: grammars, types, schemas and registri
 | [fragment.md](fragment.md) | Fragment grammar of the Tavola media type | [search-and-citations](../architecture/search-and-citations.md) |
 | [citation.md](citation.md) | Citation object and the re-anchor procedure | [search-and-citations](../architecture/search-and-citations.md) |
 | [search-records.md](search-records.md) | Search chunk record and MCP search result | [search-and-citations](../architecture/search-and-citations.md) |
-| [conformance.md](conformance.md) | Form of a conformance case and of a pre-render case | [implementation](../architecture/implementation.md) |
+| [conformance.md](conformance.md) | Form of a specification example, a conformance case and a browser case | [implementation](../architecture/implementation.md) |
 
 ## JSON Schemas
 

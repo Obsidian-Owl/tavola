@@ -198,7 +198,7 @@ Tavola reserves the form `:::name[label]{attrs}` for reserved containers (SYN-09
 
 ## 10. The Tavola tree
 
-`@tavola/core` gives one Tavola tree for each file (SYN-10). It uses the mdast node types, with UTF-8 byte positions and one JSON form. Every consumer reads this tree: the renderer, the validator, the PDF export and the indexer. The types and an example are in [tree-types](../spec/tree-types.md).
+`@tavola/core` gives one Tavola tree for each file (SYN-10). It uses the mdast node types, with UTF-8 byte positions and one JSON form. Every program that reads a file uses this tree: the renderer, the validator, the PDF export and the indexer. The types and an example are in [tree-types](../spec/tree-types.md).
 
 ## 11. Canonical writer rules
 

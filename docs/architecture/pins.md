@@ -1,7 +1,7 @@
 # Pins, budgets and limits
 
 > **Summary**
-> - **What:** the one table of external versions, tools with their purpose, size and time budgets, resource limits, view and theme sizes, coverage targets and release rules for Tavola v1.
+> - **What:** the one home of versions, tools, budgets, limits, view and theme sizes, coverage targets and release rules for Tavola v1.
 > - **Who:** implementers, release managers, the security lead and reviewers.
 > - **Decision:** each value is here only. Other files name the value and link this file. Change a value here first, with its decision or conflict id.
 
