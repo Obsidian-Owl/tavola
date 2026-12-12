@@ -2,12 +2,12 @@
 
 > **Summary**
 > - **What:** the file as a package: suffix, file regions, assets, versions, fallback and extensions.
-> - **Who:** people who build a parser, producer, viewer or extension, and people who publish Tavola files.
+> - **Who:** people who build a parser, Producer-class tool, viewer or extension, and people who publish Tavola files.
 > - **Decision:** One UTF-8 file, `NAME.tavola.md`, holds the text and its assets. A `MAJOR.MINOR` version line marks it. A document pins each extension by version and SHA-256.
 
 **Status:** current. **Read next:** [format](format.md), [components](components.md), [asset section](../spec/assets-section.md).
 
-## 1. The file
+## 1. File layout
 
 A file has three file regions, in this order: front matter, body and asset section. The optional signature line is line 2 of the front matter. Only the body is mandatory.
 
@@ -25,7 +25,7 @@ asset assets/x.png image/png 1234 sha256:…
 -->
 ```
 
-| File region | Owner | Without a Tavola viewer |
+| File region | Defined in | Without a Tavola viewer |
 |---|---|---|
 | Front matter | [format](format.md) | A front matter table on GitHub. A CommonMark tool with no front matter support shows the fields as text after a rule. The closing `---` gives a second rule, or makes the last line a heading. |
 | Signature line, line 2 of the front matter | [security](security.md), [signature line](../spec/signature-line.md) | The front matter table on GitHub does not show it. |
@@ -34,13 +34,13 @@ asset assets/x.png image/png 1234 sha256:…
 
 ## 2. Suffix, media type and system types
 
-| Item | Rule |
+| Entry | Rule |
 |---|---|
-| Suffix | Producers MUST save new documents as `NAME.tavola.md` (PKG-04). A Markdown file with the suffix `.md` and a version line is also in Tavola mode ([format](format.md#3-tavola-mode)). |
+| Suffix | Producer-class tools MUST save new documents as `NAME.tavola.md` (PKG-04). A Markdown file with the suffix `.md` and a version line is also in Tavola mode ([format](format.md#3-tavola-mode)). |
 | Media type | `text/markdown; charset=UTF-8; variant=tavola` (PKG-05). This is the one home of the media type. |
 | Fragments | The fragment grammar of [search and citations](search-and-citations.md) |
-| IANA | The project starts the registration of the variant `tavola`. v1 does not wait for it. |
-| Apple | The exported type conforms to `net.daringfireball.markdown`, the system type for Markdown. Its identifier waits for the project domain (U10). |
+| IANA | The project registers the variant `tavola`. v1 does not depend on the registration. |
+| Apple | The exported type conforms to `net.daringfireball.markdown`, the system type for Markdown. Its identifier needs the project domain (U10). |
 | Windows | `Tavola.Document.1` under `.md\OpenWithProgids` |
 | Linux | `text/x-tavola`, a subclass of `text/markdown`, with the glob `*.tavola.md` |
 | VS Code | The language id stays `markdown`. The Tavola extension starts on the suffix or the version line. |
@@ -56,7 +56,7 @@ The asset section is the last file region (PKG-01). It is one HTML comment that 
 |---|---|
 | Place | The last file region. It starts at the last line `<!-- tavola-assets` and ends at the next line `-->`. Only empty lines MAY follow it. |
 | Entry | A header line `asset PATH MEDIA-TYPE SIZE sha256:HEX`, then canonical base64 in lines of 64 characters. |
-| Path | Starts with `assets/` and uses lowercase ASCII. Producers sort entries by path. |
+| Path | Starts with `assets/` and uses lowercase ASCII. Producer-class tools sort entries by path. |
 | Parser | The parser never passes the section to the Markdown parser. |
 | Link | The body links an asset by its path, such as `assets/logo.png` in an image link. The `theme` key links a theme asset ([themes and PDF](themes-and-pdf.md)). |
 | Link errors | An asset with no link gives `asset.unused` (error). A link to a path with no entry gives `asset.missing` (error). |
@@ -68,7 +68,7 @@ The [asset section spec](../spec/assets-section.md) gives the exact grammar, the
 
 **Git.** `tavola git-textconv` shows each asset as its header line in Git diffs.
 
-**Folder form.** v1 supports the single file only (PKG-03, C52). A folder form, a `.tavola.md` file with an `assets/` folder beside it, waits for open item O10. Until then, a link `assets/P` resolves only to the embedded asset. `tavola pack` embeds linked files into the asset section. `tavola unpack` writes only into a new, empty folder and follows no links. v1 has no ZIP form.
+**Folder form.** v1 supports the single file only (PKG-03, C52). Open item O10 decides a folder form: a `.tavola.md` file with an `assets/` folder beside it. In v1, a link `assets/P` resolves only to the embedded asset. `tavola pack` embeds linked files into the asset section. `tavola unpack` writes only into a new, empty folder and follows no links. v1 has no ZIP form.
 
 **Zipdown.** Tavola keeps the Zipdown asset paths and hashes, but not the Zipdown container (PKG-02). `tavola convert --to zipdown` and `--from zipdown` keep the body bytes and the asset hashes. A converted file declares `zd-markdown-flavor: tavola`.
 
@@ -83,26 +83,26 @@ The version line marks the file (PKG-06). The front matter holds exactly one top
 | Newer major version | The validator gives `meta.version-unsupported` (error). The viewer uses fallback level 1. |
 | Drafts | Drafts use `0.N`, and each draft can break the previous one. |
 | No `minVersion` | A file states one version only. |
-| Newer minor version | A viewer shows the file with a one-line notice. [Section 5](#5-unknown-content-and-fallback) gives what an unknown block name shows. |
+| Newer minor version | A viewer shows the file with a one-line notice. [Section 5](#5-unknown-content-and-fallback) gives what unknown content shows, and the rules that report `note`. |
 | Software versions | The packages use SemVer, separate from the format version ([engineering](engineering.md)). |
 
 ## 5. Unknown content and fallback
 
-A reader ignores unknown content, a producer keeps it, and the validator warns by declared version (PKG-08).
+A viewer ignores unknown content, a Producer-class tool keeps it, and the validator reports it by declared version (PKG-08). The [rule registry](../spec/rules.md#registry) gives each trigger and severity. In a [file that declares a newer minor version](../spec/rules.md#files-of-a-newer-minor-version), each rule in the column "Validator, file newer" reports `note`, except `asset.invalid`.
 
-| Unknown item | Viewer | Validator, file not newer | Validator, file newer | Producer |
+| Unknown content | Viewer | Validator, file not newer | Validator, file newer | Producer-class tool |
 |---|---|---|---|---|
-| Front matter key | Ignore; show in "Document info" | Warning `meta.unknown-key`, with "did you mean" | Note | Keep |
+| Front matter key | Ignore; show in "Document info" | `meta.unknown-key` (warning), with "did you mean" | `meta.unknown-key` | Keep |
 | Key that starts with `x-` | Ignore | None | None | Keep |
-| Dotted block name that `extensions` does not list | Code block | Note `syntax.extension-undeclared` | Note | Keep bytes |
-| Undotted block name that is not built in, in a file that declares a newer minor version | Level 2 | Does not apply | Note | Keep bytes |
-| Rich block type that `extensions` lists | Level 2 | Error `ref.extension-unpinned` if no pin | Note | Keep bytes |
-| Top-level block property, outside `hints` | Level 2 | Error `schema.unknown-property` | Note | Keep |
-| Key under `hints` | Level 3 | Note | Note | Keep |
-| Enum value | Level 2 | Error `schema.enum` | Note | Keep |
-| Media type outside the asset list | No display | Error | Error | Keep |
+| Dotted block name that `extensions` does not list | Code block | `syntax.extension-undeclared` (note) | `syntax.extension-undeclared` | Keep bytes |
+| Undotted block name that is not a built-in name, in a file that declares a newer minor version | Fallback level 2 | Does not apply | `syntax.block-unknown-newer` | Keep bytes |
+| Rich block type that `extensions` lists | Fallback level 2 | `ref.extension-unpinned` (error) if no pin | `ref.extension-unpinned` | Keep bytes |
+| Top-level block property, outside `hints` | Fallback level 2 | `schema.unknown-property` (error) | `schema.unknown-property` | Keep |
+| Key under `hints` | Fallback level 3 | `safety.hints` (note) | `safety.hints` | Keep |
+| Enum value | Fallback level 2 | `schema.enum` (error) | `schema.enum` | Keep |
+| Media type outside the asset list | No display | `asset.invalid` (error) | `asset.invalid` (error) | Keep |
 
-An ignored data field, such as a future `filter`, could change what a chart means. Thus only `hints` keys and front matter keys are ignorable ([components](components.md)). Producers SHOULD edit source ranges, so that key order and comments stay.
+An ignored data field, such as a future `filter`, could change what a chart means. Thus only `hints` keys and front matter keys are ignorable ([components](components.md)). Producer-class tools SHOULD edit source ranges, so that key order and comments stay.
 
 A viewer chooses a fallback level for each file and each block (PKG-09):
 
@@ -124,12 +124,12 @@ flowchart TD
   LV3 --> D
 ```
 
-| Level | Scope | Cause | Result |
+| Fallback level | Scope | Cause | Result |
 |---|---|---|---|
 | 1 | Document | Unsupported major version | Plain Markdown under Tavola safety rules, with a banner |
 | 2 | Block | Unknown type, absent optional extension, pin mismatch, schema failure | The placeholder of [components](components.md#7-placeholder) |
 | 3 | Property | An unknown key under `hints` | Ignore it, keep it on save |
-| Banner | Document | A name in `requires` with no installed module | Level 2 for its blocks, a banner, and a confirmation before export |
+| Banner | Document | A name in `requires` with no installed module | Fallback level 2 for its blocks, a banner, and a confirmation before export |
 
 An extension is optional when `requires` does not list it. A block over a resource limit is not a fallback level. [Security](security.md#7-resource-limits) gives what it shows.
 
@@ -139,7 +139,7 @@ An extension is optional when `requires` does not list it. A block over a resour
 
 An extension name is `prefix.name` (PKG-10). Themes use the same name rule, but a private theme uses an `x-` name, not the prefix `x` ([themes and PDF](themes-and-pdf.md#3-theme-names-and-resolution)).
 
-| Item | Rule |
+| Entry | Rule |
 |---|---|
 | Prefix | `[a-z][a-z0-9]{1,15}`, or the private prefix `x` |
 | Name | `[a-z][a-z0-9]*(-[a-z0-9]+)*`; the full name has 64 characters or fewer |
@@ -177,13 +177,13 @@ A pin names the exact bytes of an extension, so no update can change what a docu
 |---|---|
 | Package | One WebAssembly 2.0 core module for each extension (PKG-12). [Components](components.md) gives the `block-renderer` contract and the scene. |
 | Custom sections | `tavola-manifest`: JSON that matches [extension-manifest.schema.json](../spec/schemas/extension-manifest.schema.json). Its `catalogue` object is the [catalogue entry](../spec/scene-format.md#5-catalogue-entry) of the block type. `tavola-schema`: the JSON Schema 2020-12 of the block body, with top-level `title` and `description`. |
-| Install | `tavola ext install` takes a local `.wasm` file. It checks the pin, zero imports, the manifest and the policy. |
+| Install | `tavola ext install` takes a local `.wasm` file. It checks the pin, zero imports, the extension manifest and the policy. |
 | Run | The viewer loads the module by its pinned digest, with no network. |
 | Validate | Validators read the `tavola-schema` section. They never run the module. |
 | Index | The indexer runs the pinned module to get the index text of a block ([search and citations](search-and-citations.md#23-index-text-of-an-extension-block), C48). |
-| Policy | In v1, only the extension rules of the organisation policy apply ([data policy](data-policy.md#65-extension-rules)). Trust levels wait for open item O23 (C51). |
+| Policy | In v1, only the extension rules of the organisation policy apply ([data policy](data-policy.md#65-extension-rules)). Open item O23 decides trust levels (C51). |
 
-The manifest of the extension above:
+The extension manifest of `acme.waterfall`:
 
 ```json
 {
@@ -217,7 +217,7 @@ For extensions, 1.x adds OCI distribution, Sigstore signatures, SLSA provenance 
 
 ## 7. Writer rules for the package
 
-| Item | Write |
+| Entry | Write |
 |---|---|
 | Version line | `tavola: "1.0"`, quoted |
 | Pins | The full pin, with the hash |
@@ -249,8 +249,8 @@ The [decision register](decision-register.md#06-packaging-governance-and-impleme
 
 ## Why this design
 
-- **One text file.** A `.tavola.md` file passes mail filters, diffs in Git and opens in any editor. The tests covered six asset layouts in 12 library set-ups (PKG-01). The final HTML comment showed the payload in only 2 of 12, and both tested formatters kept it.
-- **A raw version line.** Every tested YAML parser read `1.10` as 1.1 (PKG-06). One line grammar gives the same version in every runtime.
+- **One text file.** A `.tavola.md` file passes mail filters, diffs in Git and opens in any editor. In the 12 library set-ups of PKG-01, a final HTML comment shows the payload in only 2, and two formatters keep it.
+- **A raw version line.** YAML reads `1.10` as the number 1.1 (PKG-06). One line grammar gives the same version in every runtime.
 - **Visible fallback.** An old viewer never hides a new block without a sign, so a minor version can add blocks safely.
 - **Exact pins.** A document names the exact bytes of each extension, so a new release cannot replace a pinned extension.
 

@@ -80,13 +80,13 @@
       "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
     },
     "theme": {
-      "description": "A theme name, never a URL. Built-in names have no dot; other names are prefix.name (C24).",
+      "description": "A theme name, never a URL. The name forms are in docs/architecture/themes-and-pdf.md section 3: a built-in name with no dot, prefix.name, or a private x- name.",
       "type": "string",
       "maxLength": 64,
       "pattern": "^([a-z][a-z0-9]{1,15}\\.)?[a-z][a-z0-9]*(-[a-z0-9]+)*$"
     },
     "deck": {
-      "description": "Deck settings. Producers keep unknown keys here; the validator warns with meta.unknown-key.",
+      "description": "Deck settings. Producer-class tools keep unknown keys here; the validator warns with meta.unknown-key.",
       "type": "object",
       "additionalProperties": true,
       "properties": {
@@ -183,7 +183,7 @@
       }
     },
     "source": {
-      "description": "A source declaration (docs/architecture/data-policy.md). A csv or json source needs blocks; an image source has no blocks. The schema uses anyOf only, never not.",
+      "description": "A data source declaration (docs/architecture/data-policy.md). A csv or json data source needs blocks; an image data source has no blocks. The schema uses anyOf only, never not.",
       "anyOf": [
         {
           "$ref": "#/$defs/dataSource"
@@ -216,7 +216,7 @@
           "$ref": "#/$defs/sourcePurpose"
         },
         "blocks": {
-          "description": "Ids of the blocks that the source refreshes.",
+          "description": "Ids of the blocks that the data source refreshes.",
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,

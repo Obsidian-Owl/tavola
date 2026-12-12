@@ -11,7 +11,7 @@ All values are CSS px on the 1280×720 canvas. The page style sheet scales the c
 | Layout | Region | x | y | w | h | Budget class |
 |---|---|---|---|---|---|---|
 | `focus`, `split`, `columns`, `grid` | title | 48 | 40 | 1184 | 96 | Title limit |
-| `title` | title / subtitle / meta | 96 | 200 / 380 / 480 | 1088 | 160 / 80 / 64 | Title limit |
+| `title` | title / subtitle / meta | 96 | 200 / 380 / 480 | 1088 | 160 / 80 / 64 | Title limit / Full / Title limit |
 | `section` | title | 96 | 260 | 1088 | 200 | Title limit |
 | `statement` | title / line | 96 | 220 / 400 | 1088 | 160 / 120 | Title limit / Full |
 | `focus` | body | 48 | 160 | 1184 | 512 | Full |
@@ -22,11 +22,11 @@ All values are CSS px on the 1280×720 canvas. The page style sheet scales the c
 | `full` | title band / body | 48 / 0 | 24 / 96 | 1184 / 1280 | 64 / 576 | Title limit / Full |
 | All except `title` | footer (slide number) | 1136 | 680 | 96 | 24 | None |
 
-Each slide region takes the count budget of its budget class. The [deck budgets in pins](../architecture/pins.md#14-deck-budgets) give the Full, Half, Narrow and Grid cell budgets, and list the slide regions of each class. A region of another width, such as the 768 px visual of `split`, takes the budget of its class. "Title limit" means the slide title limit in the same pins section. "None" means no count budget. No region overlaps the footer.
+Each slide region takes the count budget of its budget class. The [deck budgets in pins](../architecture/pins.md#14-deck-budgets) give the Full, Half, Narrow and Grid cell budgets, and list the slide regions of each class. A region of another width, such as the 768 px visual of `split`, takes the budget of its class. The subtitle region shows the front matter `description`. A `description` over the Full budget gives `deck.over-budget`. "Title limit" means the slide title limit in the same pins section. "None" means no count budget. No region overlaps the footer.
 
 ## 2. Split algorithm (normative)
 
-"Part" and "item" have the meanings of the [glossary](../glossary.md). `fits` uses the layout table of the [topic file](../architecture/views-and-deck.md#5-cells-and-layouts) and the [deck budgets in pins](../architecture/pins.md#14-deck-budgets). "The table limit" is the slide table limit of that pins section.
+"Slide part" and "slide item" have the meanings of the [glossary](../glossary.md). In the algorithm, "part" means a slide part and "item" a slide item. `fits` uses the layout table of the [topic file](../architecture/views-and-deck.md#5-cells-and-layouts) and the [deck budgets in pins](../architecture/pins.md#14-deck-budgets). "The table limit" is the slide table limit of that pins section.
 
 ```text
 for each part P from segmentation, in order:
@@ -75,7 +75,7 @@ export interface ItemRef {
   range?: { from: number; to: number };
 }
 
-export interface Cell {
+export interface SlideCell {
   kind: "text" | "visual";
   header?: NodeRef;              // the heading at slide level + 1 that opens the cell
   items: ItemRef[];
@@ -89,7 +89,7 @@ export interface Slide {
   part: { k: number; n: number };
   layout: LayoutName;
   layoutSource: "auto" | "override";
-  cells: Cell[];
+  cells: SlideCell[];
   notes: NodeRef[];
   diagnostics: string[];         // deck.* rule ids that apply to this slide
 }
@@ -148,4 +148,4 @@ The slide rules of the topic file give this deck for [the example file](../archi
 | 6 | Closed deals rose in every quarter (2/2) | `focus` | The `[!slide]` list, after the thematic break | The paragraph | None |
 | 7 | The board approves the 2027 forecast in February | `split` | The `approval-flow` diagram and the `[!slide-only]` text | The paragraph and the `[!IMPORTANT]` alert | None |
 
-The H1 repeats the front matter title, so it joins the title slide. The logo image after it is an item of the title group, so it makes part 2. The section "Data by quarter and region" has a `[!doc-only]` marker, so it gives no slide.
+The H1 repeats the front matter title, so it joins the title slide. The logo image after it is a slide item of the title group, so it makes slide part 2. With the deck profile, `deck.untitled` on slide 2 is the only diagnostic of the example file. The section "Data by quarter and region" has a `[!doc-only]` marker, so it gives no slide.

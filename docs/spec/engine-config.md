@@ -41,17 +41,17 @@ mermaid.initialize({
 | `layout` | `dagre`. EXP-08 compares dagre with ELK on grouped diagrams. |
 | `maxTextSize`, `maxEdges` | The values of the locked Mermaid configuration row in [pins](../architecture/pins.md#10-resource-limits) |
 | `deterministicIDSeed` | A fixed value. No string from the file reaches the configuration. |
-| `themeVariables`, `fontFamily` | The theme compiler writes them from the token table in [themes and PDF](../architecture/themes-and-pdf.md). `darkMode` follows the theme mode. |
+| `themeVariables`, `fontFamily` | The theme compiler writes them from the token table in [themes and PDF](../architecture/themes-and-pdf.md). `darkMode` follows the colour scheme of the theme. |
 | `secure` | Lists every key above, so that no directive can change it. The subset check also rejects all directives. |
 
 ### 1.2 Output
 
-After Mermaid draws, the scene converter in the Diagram frame reads the SVG and writes a scene in the [scene format](scene-format.md). Arrowheads and other markers become paths. In v1 the frame then returns only the scene. If EXP-08 finds the conversion too costly, the frame returns PNG bytes of the diagram instead. The frame never returns SVG markup.
+After Mermaid draws, the scene converter in the Diagram frame reads the SVG and writes a scene in the [scene format](scene-format.md). Arrowheads and other markers become paths. In v1 the frame then returns only the scene. [Components §5](../architecture/components.md#5-the-mermaid-block) gives the case in which the frame returns PNG bytes instead. The frame never returns SVG markup.
 
 ### 1.3 Version policy
 
 - The specification names a reference version of Mermaid. Each renderer release pins exact versions in `tavola-release.json`.
-- A renderer release MUST take a fix for a HIGH or CRITICAL Mermaid advisory within the time in [pins](../architecture/pins.md#13-release-rules).
+- A renderer release MUST ship the patched Mermaid version for a HIGH or CRITICAL Mermaid advisory within the time in [pins](../architecture/pins.md#13-release-rules).
 - Diagram conformance is structural: nodes, edges, groups, labels and message order. It is not pixel exact.
 - A move to a new Mermaid major version needs a Tavola minor version and a diagram suite that passes on the new major.
 
@@ -59,9 +59,9 @@ After Mermaid draws, the scene converter in the Diagram frame reads the SVG and 
 
 ### 2.1 The locked Vega-Lite profile
 
-The chart compiler in the renderer writes a Vega-Lite spec that uses only these parts. The renderer checks each spec against the locked Vega-Lite profile before it sends the spec to the Scene frame.
+The chart compiler in the renderer writes a Vega-Lite spec that uses only these keys and marks. The renderer checks each spec against the locked Vega-Lite profile before it sends the spec to the Scene frame.
 
-| Part | Allowed |
+| Section | Allowed |
 |---|---|
 | Top level | `$schema` (`https://vega.github.io/schema/vega-lite/v6.json`, never fetched), `data.values`, `mark`, `encoding`, `layer`, `width`, `height`, `autosize`, `padding`, `description`, `config` |
 | Marks | `bar`, `line`, `area`, `point`, `arc`, `text` and `rule`. Mark keys: `type`, `point`, `filled`, `innerRadius`, `outerRadius`, `padAngle`, `opacity`, `strokeWidth`, `strokeDash`, `size`, `shape`, `align`, `baseline`, `dx`, `dy` and `orient` |
@@ -71,7 +71,7 @@ The chart compiler in the renderer writes a Vega-Lite spec that uses only these 
 | Channel `scale` | `type` (`linear`, `utc`, `band` or `point`), `zero`, a literal `domain` |
 | Channel `axis` | `title`, `format`, `labelAngle`, `grid`, `tickCount`, `labelOverlap` |
 | Channel `legend` | `title`, `orient`, `direction`, or `null` |
-| `config` | The renderer alone writes these keys. `background`, `font`, `title`, `view`, `axis`, `axisX`, `axisY`, `legend`, `range.category`, `range.ramp`, `range.heatmap`, `range.diverging`, `mark`, `bar`, `line`, `area`, `point`, `arc`, `text`, `locale`, `aria: true`. The theme compiler writes some of these keys ([themes and PDF](../architecture/themes-and-pdf.md#4-theme-compiler)). |
+| `config` | The renderer alone writes these keys. `background`, `font`, `title`, `view`, `axis`, `axisX`, `axisY`, `legend`, `range.category`, `range.ramp`, `range.heatmap`, `range.diverging`, `mark`, `bar`, `line`, `area`, `point`, `arc`, `text`, `locale`, `aria: true`. [Themes and PDF](../architecture/themes-and-pdf.md#4-theme-compiler) gives the keys that the theme compiler writes. |
 
 The locked Vega-Lite profile forbids these keys and marks in every position:
 
@@ -93,19 +93,23 @@ A conformance test checks that no string from the file appears in a `signal` or 
 5. Take `config.range.category` from `chart.category-1` to `chart.category-8`, and set `config.mark.color` to `chart.category-1`.
 6. Do not use vega-embed or a tooltip handler.
 
-### 2.3 Run
+### 2.3 Vega run in the Worker
 
 The Worker in the Scene frame compiles the checked Vega-Lite spec to Vega, then runs it with no expression compiler, no loader and no renderer:
 
 ```js
+import { expressionInterpreter } from "vega-interpreter";   // vega does not export it
+
 const vegaSpec = vegaLite.compile(lockedSpec).spec;   // lockedSpec holds the theme config
 const view = new vega.View(vega.parse(vegaSpec, null, { ast: true }), {
-  expr: vega.expressionInterpreter,   // vega-interpreter: no Function constructor
+  expr: expressionInterpreter,        // no Function constructor, no 'unsafe-eval'
   loader: rejectAllLoader,            // each load request fails
   renderer: "none",
 });
 await view.runAsync();                // the View is never stored on globalThis
 postMessage({ id, ok: true, scene: JSON.stringify(toScene(view.scenegraph().root)) });
 ```
+
+A View with no `expr` option falls back to the Vega expression code generator, which uses the Function constructor. A [conformance](conformance.md) case runs the Scene frame under a CSP with no `'unsafe-eval'`, so this fallback fails the suite.
 
 `toScene` writes the [scene format](scene-format.md). It writes the scene `key` of each data mark as `r` followed by its `_row` value, such as `r12`. The renderer then draws the detail, focus and "Show data" interactions from those keys.

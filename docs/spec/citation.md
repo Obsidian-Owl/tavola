@@ -51,7 +51,7 @@ Revenue rose in each quarter of 2026. The Q4 increase was the largest of the yea
 
 The `conformsTo` value is a draft address until the M0 exit sets the project domain ([implementation](../architecture/implementation.md)).
 
-## Members
+## Members of the citation object
 
 | Member | Rule |
 |---|---|
@@ -66,7 +66,7 @@ The `conformsTo` value is a draft address until the M0 exit sets the project dom
 | `tavola.docUpdated` | The `updated` front matter field, else the file time |
 | `tavola.moduleDigest` | Only for an extension block target: `sha256:` and the 64 hex digits of the module that made the index text ([search and citations](../architecture/search-and-citations.md#23-index-text-of-an-extension-block)) |
 
-A citation MUST carry both the id and the slug when both exist. A URL holds one fragment, so each link uses one of them. A link with a slug that matches no explicit id works on GitHub ([fragment grammar](fragment.md#resolution)). A link with an explicit id works in the viewer and in a pre-rendered page.
+A citation MUST carry both the id and the slug when both exist. A URL holds one fragment, so each link uses one of them. A link with a slug that matches no explicit id works on GitHub ([fragment grammar](fragment.md#fragment-resolution)). A link with an explicit id works in the viewer and in a pre-rendered page.
 
 ## Selector rules
 
@@ -92,7 +92,7 @@ flowchart TD
   Q -->|"yes"| M["moved"]
   Q -->|"no"| F{"Fuzzy match in the target, score 0.8 or more?"}
   F -->|"yes"| C["changed"]
-  F -->|"no"| D{"Quote found in the whole document?"}
+  F -->|"no"| D{"Exact or fuzzy (20+ characters) quote found in the whole document?"}
   T -->|"no"| D
   D -->|"yes"| R["relocated"]
   D -->|"no"| O["orphaned: show the stored quote"]

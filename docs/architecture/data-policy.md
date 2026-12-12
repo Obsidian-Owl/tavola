@@ -2,23 +2,25 @@
 
 > **Summary**
 > - **What:** how a file declares external data, when the renderer fetches it, how the reader gives consent, and how an organisation policy decides first.
-> - **Who:** renderer and host page developers, security owners, organisation admins and authors who use live data.
-> - **Decision:** a file only requests a declared source and never grants itself access. Four policy layers decide. v1 ships the design and hooks, and v1.1 adds enforcement.
+> - **Who:** renderer and host page developers, security teams, organisation admins and authors who use live data.
+> - **Decision:** a file only requests a declared data source and never grants itself access. Four policy layers decide. v1 ships the policy schema, the policy gate and the decision report. v1.1 adds enforcement.
 
 **Status:** current. **Read next:** [security](security.md), [browser](browser.md), [policy schema](../spec/schemas/policy.schema.json), [decision register](decision-register.md).
 
-## 1. How a source loads
+<a id="1-how-a-source-loads"></a>
 
-The renderer decides each declared source with the flow below. In v1, only embedded mode reaches the policy layers. In v1.1, a managed viewer build reaches them too (§6.3).
+## 1. How a data source loads
+
+The policy gate of the renderer decides each declared data source with the flow below. In v1, only embedded mode reaches the policy layers. In v1.1, a managed viewer build also reaches them (§6.3).
 
 ```mermaid
 flowchart TD
-  accTitle: How the renderer decides a declared source
+  accTitle: How the policy gate decides a declared data source
   accDescr: Outside embedded mode the block shows static data. In embedded mode, locked admin rules, then reader choice, then organisation rules decide. Live data shows only after approval and every check.
-  A["Block or image uses a declared source"] --> M{"Embedded mode?"}
+  A["Block or image uses a declared data source"] --> M{"Embedded mode?"}
   M -->|"no"| S["Static data and a note"]
   M -->|"yes"| Y1{"Locked admin rule matches?"}
-  Y1 -->|"no"| Y2{"Reader choice for this source?"}
+  Y1 -->|"no"| Y2{"Reader choice for this data source?"}
   Y2 -->|"no"| Y3{"Organisation rule or default?"}
   Y3 -->|"no"| P["Action: prompt"]
   Y1 -->|"yes"| ACT{"Action"}
@@ -39,21 +41,23 @@ The block always shows its static data first. Live data replaces it only after a
 
 ## 2. Who fetches
 
-| Component | Fetches a declared source? |
+| Program | Fetches a declared data source? |
 |---|---|
 | Renderer in embedded mode | Yes, after approval, through its fetcher |
 | Public standalone viewer | No in v1 (C39, U13). The block shows its static data and the note "Live data is off in this viewer". |
-| Managed viewer build (v1.1) | Yes, from the origins that its locked policy approves, after the policy layers (§6.3) |
+| Managed viewer build (v1.1) | Yes, from the web origins that its locked policy approves, after the policy layers (§6.3) |
 | Pre-rendered page, PDF export | No. They show the static data. |
 | `@tavola/core`, validator, indexer, MCP server, agent view | No. They use the static data. |
 
-- The fetcher and the decision function are part of the renderer, in trusted viewer code. `@tavola/core` has no I/O, so it MUST NOT fetch (C44).
-- The public standalone viewer keeps its CSP `default-src 'none'` with no `connect-src` ([browser §5](browser.md#5-content-security-policies)). Reader-approved live data in it is open item O14, for 1.x.
-- No code path goes from a URL in the file to `fetch`, except an approved declared source.
+- The fetcher and the policy gate belong to the renderer, in trusted viewer code. `@tavola/core` has no I/O, so it MUST NOT fetch (C44).
+- [Browser §5.1](browser.md#51-directives-for-each-mode) gives the CSP of the public standalone viewer, which has no `connect-src`. Live data that the reader approves in it is open item O14, for 1.x.
+- No code path goes from a URL in the file to `fetch`, except an approved declared data source.
 
-## 3. Declare a source
+<a id="3-declare-a-source"></a>
 
-A file declares each source in the front matter key `sources`. The key holds a map from a source name to one declaration.
+## 3. Declare a data source
+
+A file declares each data source in the front matter key `sources`. The key holds a map from a data source name to one declaration.
 
 ```yaml
 sources:
@@ -71,33 +75,33 @@ sources:
 
 | Field | Rule |
 |---|---|
-| Source name | A Tavola id. The map holds at most the source count limit in [pins](pins.md#10-resource-limits). |
+| Data source name | A Tavola id (C59). The map holds at most the data source count limit in [pins](pins.md#10-resource-limits). |
 | `url` | Required. An exact `https:` URL of 2,048 characters or fewer, with no user name, port or fragment. |
 | `format` | Required. `csv`, `json` or `image`. |
 | `purpose` | Required. Plain text, 10 to 200 characters. The prompt shows it as "The author says". |
-| `blocks` | Required for `csv` and `json`; not allowed for `image`. A list of block ids that the source refreshes. |
+| `blocks` | Required for `csv` and `json`; not allowed for `image`. A list of block ids that the data source refreshes. |
 | `max_bytes` | Optional. The largest response the renderer accepts. The default and the ceiling are in [pins](pins.md#10-resource-limits). |
 | `cache_minutes` | Optional. How long the renderer keeps validated data. The default and the ceiling are in [pins](pins.md#10-resource-limits). |
 
 - Each `blocks` entry MUST name a dataset, or a chart with inline `data.fields`, in the same file. The response MUST fit those fields.
-- A `source` key on a `dataset` is provenance text only. It never names a declared source.
-- An image uses a declared source when its destination equals the `url` of an `image` source exactly.
-- A remote image never loads unless an `image` source has its exact URL (C49). It shows as a box with its alt text and its network host.
+- A `source` key on a `dataset` is provenance text only. It never names a data source.
+- An image uses a data source when its destination equals the `url` of an `image` data source exactly.
+- A remote image never loads unless an `image` data source has its exact URL (C49). It shows as a box with its alt text and its network host.
 - The validator reports a broken `blocks` entry with `ref.source-block-unknown` (error), and an undeclared remote image with `ref.remote-image-undeclared` (warning).
-- A source URL with an IP literal, `localhost`, a port, a user name or a special-use name gives `safety.source-host` (error). The schema checks only the `https:` form, so this rule owns every network host check.
+- A data source URL with an IP literal, `localhost`, a port, a user name or a special-use name gives `safety.source-host` (error). The schema checks only the `https:` form, so this rule owns every network host check.
 
 ## 4. Fetch rules
 
-The renderer's fetcher sends one request for each approved source.
+The renderer's fetcher sends one request for each approved data source.
 
-| Item | Rule |
+| Entry | Rule |
 |---|---|
 | Method | `GET`, with no body |
 | Credentials | `credentials: "omit"`: no cookies and no `Authorization` header |
 | Redirects | `redirect: "error"` |
 | Referrer | `referrerPolicy: "no-referrer"` |
 | Cache | `cache: "no-store"` for the network request |
-| Mode | `mode: "cors"` |
+| Fetch mode | `mode: "cors"` |
 | `Accept` header | `text/csv`, `application/json`, or the five raster image types |
 | Time limit | The fetch time limit in [pins](pins.md#10-resource-limits) |
 | Network host check | Reject IP literals, `localhost`, explicit ports and the names `.local`, `.internal`, `.lan` and `.home.arpa` |
@@ -116,12 +120,14 @@ If a check fails, the block keeps its static data and shows a note. The renderer
 
 ## 5. Consent
 
-The consent prompt appears on the block, never for the whole file. It shows these items:
+The consent prompt appears on the block, never for the whole file. It shows these four facts:
 
 - the full URL, with its path and query, so the reader can see a per-reader token;
 - the network host;
 - the purpose, labelled "The author says";
 - what the request sends: the reader's IP address and the time.
+
+The prompt does not show the signer state (C59).
 
 | Reader answer | Effect |
 |---|---|
@@ -136,14 +142,14 @@ The consent prompt appears on the block, never for the whole file. It shows thes
 
 | Outcome | What the block shows |
 |---|---|
-| Allowed with no prompt | Live data, with a note and the full URL |
-| Denied by a policy rule | Static data and "Blocked by your organisation's policy" |
-| Denied or cancelled by the reader | Static data |
-| Failed check | Static data and a note that names the failed check |
+| A policy rule allows it with no prompt | Live data, with a note and the full URL |
+| A policy rule denies it | Static data and "Blocked by your organisation's policy" |
+| The reader denies or cancels it | Static data |
+| A check fails | Static data and a note that names the failed check |
 
 ## 6. Organisation policy
 
-Organisation policy is viewer configuration, never file content. A file cannot change it. The [policy schema](../spec/schemas/policy.schema.json) defines the file. In v1 it has two sections, `external_data` and `extensions` ([C55](conflict-log.md)). A fetch proxy, private-network sources and one confirmation rule for all external links are open item [O30](open-items.md). The trust store for signature keys is open item [O24](open-items.md).
+Organisation policy is viewer configuration, never file content. A file cannot change it. The [policy schema](../spec/schemas/policy.schema.json) defines the policy file. In v1 the policy file has two sections, `external_data` and `extensions` ([C55](conflict-log.md)). A fetch proxy, private-network data sources and one confirmation rule for all external links are open item [O30](open-items.md). The trust store for signature keys is open item [O24](open-items.md).
 
 ```json
 {
@@ -165,7 +171,7 @@ Organisation policy is viewer configuration, never file content. A file cannot c
 
 ### 6.1 Rules and actions
 
-| Item | Rule |
+| Entry | Rule |
 |---|---|
 | `match` | An exact `https://` network host with an optional path prefix. Never a wildcard. |
 | Choice between rules | The longest match wins. On a tie, `deny` beats `prompt`, and `prompt` beats `allow`. |
@@ -179,39 +185,39 @@ Organisation policy is viewer configuration, never file content. A file cannot c
 
 ### 6.2 Precedence
 
-The renderer decides each source by four layers, highest first. The first layer that gives an action decides. With no rule and no reader choice, the action is `prompt`.
+The policy gate decides each data source by four policy layers, highest first. The first policy layer that gives an action decides. With no rule and no reader choice, the action is `prompt`.
 
-| Layer | Source | In v1 | In v1.1 |
+| Policy layer | Comes from | In v1 | In v1.1 |
 |---|---|---|---|
-| 1 Admin rules | Rules with `locked: true` | Applied first, with no reader control. Reported `unverified`. | Enforced from a managed source. Reported `enforced`. |
-| 2 Reader choice | Viewer settings and remembered prompt answers | Applied | Applied |
+| 1 Admin rules | Rules with `locked: true` | The policy gate applies them first, and the reader cannot change them. The report says `unverified`. | The managed viewer build enforces them. The report says `enforced`. |
+| 2 Reader choice | Viewer settings and remembered prompt answers | The policy gate applies it. | Same |
 | 3 Organisation defaults | Rules without `locked`, then `default` | Pre-approval with no prompt | Same |
 | 4 Document request | The `sources` declaration | A request only. It never grants access. | Same |
 
-### 6.3 Policy source in each mode
+### 6.3 Where the policy comes from
 
-| Mode | v1 | v1.1 |
+| Where the viewer runs | v1 | v1.1 |
 |---|---|---|
 | Embedded mode | The host page's `policy` option. The host page decides trust. The host page's CSP `connect-src` is a second check. | The same |
 | Standalone mode | None. The public viewer never fetches. | A managed viewer build (below) |
 | Pre-rendered mode | None. A `static` page never fetches. | None |
-| Managed browsers | Browser URL block and allow lists as a second check | The browser force-installs the managed viewer build and blocks other viewer origins. |
+| Managed browsers | The block and allow lists of the browser, as a second check | The browser force-installs the managed viewer build and blocks other viewer web origins. |
 
-**Managed viewer build (v1.1).** Each managed viewer build serves one organisation and holds its policy. The organisation serves it from its own origin. Its CSP `connect-src` lists exactly the origins that the locked policy approves, fixed at build time. EXP-21 tests it.
+**Managed viewer build (v1.1).** Each managed viewer build serves one organisation and holds its policy. The organisation serves it from its own web origin. [Browser §5.1](browser.md#51-directives-for-each-mode) gives its CSP. EXP-21 tests it.
 
 ### 6.4 Decision report
 
-The renderer reports each decision. The host page gets the report through the `onPolicyDecision` callback, and "Document info" shows it.
+The policy gate reports each decision. The host page gets the report through the `onPolicyDecision` callback, and "Document info" shows it.
 
 | Field | Value |
 |---|---|
 | `policy` | The policy `id` and the SHA-256 of the policy file |
-| `origin` | `host`, `settings` or `managed-build` |
-| `source`, `url` | The source name and its exact URL |
+| `origin` | Where the policy comes from (§6.3): `host`, `settings` or `managed-build` |
+| `source`, `url` | The data source name and its exact URL |
 | `rule` | The `match` of the rule that decided, or none |
-| `layer` | 1 to 4 |
+| `layer` | The policy layer, 1 to 4 |
 | `action` | `allow`, `deny` or `prompt` |
-| `enforcement` | `unverified` or `enforced` for layer 1; `none` for other layers |
+| `enforcement` | `unverified` or `enforced` for policy layer 1; `none` for other policy layers |
 
 The Browser Viewer tests compare the network log with the reports.
 
@@ -219,7 +225,7 @@ The Browser Viewer tests compare the network log with the reports.
 
 The same policy file can hold an `extensions` section. The installer, `tavola ext install`, and the viewer apply it before a module runs.
 
-| Item | Rule |
+| Entry | Rule |
 |---|---|
 | `match` | An exact extension name such as `acme.waterfall`, a prefix with a final dot such as `acme.` or `x.`, or a pin digest `sha256:<64 hex>`. `x` is the private prefix. |
 | Choice between rules | A digest rule beats a name rule, and a name rule beats a prefix rule. On a tie, `deny` beats `allow`. |
@@ -231,17 +237,17 @@ A rule decides only whether a module runs. It never changes what the module can 
 
 ## 7. What v1 ships
 
-| Item | v1 | v1.1 |
+| Entry | v1 | v1.1 |
 |---|---|---|
 | Policy schema with `locked` | Yes | Same |
-| One decision function with the four fixed layers | Yes | Same |
+| One policy gate with the four fixed policy layers | Yes | Same |
 | Decision report and `onPolicyDecision` | Yes | Adds the `enforced` value |
 | Settings store keyed by rule | Yes | Same |
-| Managed source for locked rules | No | Yes |
+| Locked rules that the viewer enforces | No | Yes |
 | Managed viewer build, with a build-time `connect-src` | No | Yes |
 | Policy conformance tests of the managed viewer build (EXP-21) | No | Yes |
 
-The v1 design makes enforcement possible. Enforcement adds only the managed viewer build, a managed source and the `enforced` value.
+The v1 design makes enforcement possible. Enforcement adds only the managed viewer build, which holds the locked rules, and the `enforced` value.
 
 ## Decisions
 
@@ -263,11 +269,11 @@ The [decision register](decision-register.md) and the [conflict log](conflict-lo
 
 ## Why this design
 
-A fixed URL lets the author learn only the reader's IP address and the time. The author cannot add reader data to the request. Readers learn to ignore prompts that appear on every open. Thus a prompt appears on the block, after the static data, only when the reader asks for live data. Organisation rules remove prompts for approved sources, and admin rules stop a reader who would approve a known tracker. Policy lives outside the file, so a hostile file cannot grant itself access, and v1.1 adds enforcement with no format change.
+A fixed URL lets the author learn only the reader's IP address and the time. The author cannot add reader data to the request. Readers learn to ignore prompts that appear on every open. Thus a prompt appears on the block, after the static data, only when the reader asks for live data. Organisation rules remove prompts for approved data sources, and admin rules stop a reader who would approve a known tracker. The policy is outside the file, so a hostile file cannot grant itself access, and v1.1 adds enforcement with no format change.
 
 ## Read next
 
 - [Security](security.md): trust boundaries, the safety claim, links and images.
 - [Browser](browser.md): browser modes and the CSP of each mode.
-- [Validator](validator.md) and [rules](../spec/rules.md): the diagnostics for sources.
-- [Pins](pins.md#10-resource-limits): source count, response size, fetch time and cache limits.
+- [Validator](validator.md) and [rules](../spec/rules.md): the diagnostics for data sources.
+- [Pins](pins.md#10-resource-limits): data source count, response size, fetch time and cache limits.

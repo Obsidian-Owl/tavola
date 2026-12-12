@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** the search profile, fragments, citations, the reference indexer and its MCP server.
 > - **Who:** people and agents who build search tools, retrieval agents or citation tools for Tavola files.
-> - **Decision:** a normative search profile splits the agent view into search chunks at headings and rich blocks. Tavola ships a thin reference indexer in TypeScript, `@tavola/index`, with an MCP server of six tools. Each citation holds an anchor, a quote and a target hash.
+> - **Decision:** a normative search profile splits the agent view into search chunks at headings and rich blocks. The reference indexer `@tavola/index` has an MCP server of six tools. A citation holds an anchor, a quote and a target hash.
 
 **Status:** current. **Read next:** [validator](validator.md), [security](security.md), [citation object](../spec/citation.md).
 
@@ -76,7 +76,7 @@ Each block gives index text up to the limit in [pins](pins.md#10-resource-limits
 | Rule | Detail |
 |---|---|
 | Run | The indexer runs the pinned module in its Wasm runtime, under the determinism rule of [components](components.md#10-extensions). It takes the scene text, the accessible output and `indexText` from the result. |
-| Record | A citation of an extension block records the digest of the module ([citation object](../spec/citation.md#members)). |
+| Record | A citation of an extension block records the digest of the module ([citation object](../spec/citation.md#members-of-the-citation-object)). |
 | Fallback | If the module is absent or fails, the index text is the `description` of the block. |
 | Validators | Validators never run a module. |
 
@@ -105,7 +105,7 @@ Document: Q4 2026 quarterly review (2026-12-11). Section: Q4 2026 quarterly revi
 
 The search profile uses these fields. [Format](format.md) owns the front matter schema.
 
-| Field | Source | Search use |
+| Field | Comes from | Search use |
 |---|---|---|
 | `title` | Front matter | Context line, keyword weight, display |
 | `description` | Front matter | Context line, `meta` chunk |
@@ -122,19 +122,9 @@ The search profile uses these fields. [Format](format.md) owns the front matter 
 
 ## 3. Fragments
 
-A link to a part of a file uses an explicit id or a heading slug, then optional directives after `:~:`. The [fragment grammar](../spec/fragment.md) gives the ABNF and the resolution steps.
+A link to a section or a block of a file uses an explicit id or a heading slug, then optional directives after `:~:`. A `text` directive selects a quote, and a `tavola-row` directive selects dataset rows. The [fragment grammar](../spec/fragment.md) gives the ABNF, the [examples](../spec/fragment.md#examples) on the example file and the [resolution steps](../spec/fragment.md#fragment-resolution).
 
-| Link | Target |
-|---|---|
-| `quarterly-review.tavola.md#revenue` | A section, by its explicit id |
-| `quarterly-review.tavola.md#revenue-grew-12-in-q4` | The same section, by its slug |
-| `quarterly-review.tavola.md#revenue-by-region` | A chart, by its id |
-| `quarterly-review.tavola.md#revenue:~:text=rose%20in%20each%20quarter` | A quote inside the section |
-| `quarterly-review.tavola.md#sales-2026:~:tavola-row=10-12` | Rows 10 to 12 of a dataset |
-
-- A link with a slug that matches no explicit id works on GitHub. A link with an explicit id works in the viewer and in a pre-rendered page.
-- A browser highlights a `text` directive quote. Browsers ignore `tavola-row`.
-- v1 has no paragraph ids. A link to a passage uses the nearest id and a quote.
+A link with a slug that matches no explicit id works on GitHub. A link with an explicit id works in the viewer and in a pre-rendered page.
 
 ## 4. Citations
 
@@ -162,14 +152,14 @@ The reference indexer is the npm package `@tavola/index`. It runs on Node and in
 | Keyword search | SQLite FTS5 from `node:sqlite`, with the `unicode61` tokenizer, which removes diacritics |
 | Vector search | A Float32 vector column in a plain table. The indexer scores vectors in JavaScript behind a `VectorStore` interface. |
 | Scale | The JavaScript scan has a size limit in the [pins](pins.md#10-resource-limits). Above it, sqlite-vec MAY replace the scan behind the same interface. |
-| Embedding model | A default embedding model with an open licence and a size limit ships with the indexer. The agent tools lead chooses it in M1 (O7). |
+| Embedding model | A default embedding model with an open licence and a size limit ships with the indexer. Open item O7 names it. |
 | Embedder interface | `id`, `dimensions`, `maxTokens` and `embed(texts)`. Local embedding models by default. A remote endpoint only by explicit configuration. |
 | Embedding runtime | It MUST NOT need a native addon, because the binary holds none. |
-| No embedding model | Keyword search with BM25 only. Each result states the mode. |
+| No embedding model | Keyword search with BM25 only. Each result states its `mode`. |
 | Incremental update | Skip a file whose size, time and SHA-256 did not change. Chunk a changed file again. |
 | Vector reuse | Reuse a vector when its embedding model and search chunk hash match. |
 | Query | BM25 top 50 and vector top 50, fused by RRF with k = 60. An optional reranker interface. |
-| Network | The indexer never fetches declared sources or links. |
+| Network | The indexer never fetches declared data sources or links. |
 | Access | Read-only access to the configured roots |
 
 The index has the tables `document`, `chunk`, `chunk_fts`, `vector_cache` and `index_meta`, and one vector table for each embedding model. The indexer writes `chunk_fts` rows in the same transaction as `chunk` rows. `index_meta` records the embedding model id and dimensions.
@@ -217,9 +207,9 @@ The [MCP search result](../spec/search-records.md) shows one full `search` resul
 
 - **One anchor for each search chunk.** Each hit maps to one place that a person can open and check.
 - **Context at no language model cost.** The context line repeats document facts in each search chunk, from metadata that the file already holds.
-- **Anchors plus quotes.** Ids survive edits, and quotes survive moves. An orphaned citation still shows what it cited.
-- **A thin indexer.** Local Markdown search tools, such as qmd, return files or text, not block anchors. A reference tool proves the search profile and stays small.
-- **No native code.** A JavaScript vector scan keeps the binary free of native files on six platforms. A JavaScript scan of 100,000 vectors meets the time budget for a query (C36).
+- **Anchors plus quotes.** Ids stay valid after edits, and quotes still match after a section moves. An orphaned citation still shows what it cited.
+- **A small reference indexer.** Local Markdown search tools, such as qmd, return files or text, not block anchors. A reference tool proves the search profile, and it is not a search product.
+- **No native code.** A JavaScript vector scan keeps the binary free of native files on six platforms. A JavaScript scan up to the size limit in [pins](pins.md#10-resource-limits) meets the time budget for a query (C36).
 
 ## Read next
 

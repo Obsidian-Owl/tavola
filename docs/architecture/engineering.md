@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** the repository layout, languages and tools, tests, pull request gates, CI, releases and supply chain.
 > - **Who:** maintainers and contributors who build, test and release Tavola tools.
-> - **Decision:** one repository with one owner role for each top-level folder. Tests run in eight layers. Three required checks, `ci-ok`, CodeQL and `dependency-review`, gate each merge through a merge queue. GitHub Actions releases only signed, attested builds from a protected tag.
+> - **Decision:** one repository, with one owner role for each top-level folder. Three required checks gate each merge through a merge queue. Releases come only from a protected tag, signed and attested.
 
 **Status:** current. **Read next:** [implementation](implementation.md), [pins](pins.md#7-tools), [roadmap](roadmap.md#22-platform-gates).
 
@@ -39,7 +39,7 @@ The code repository is `github.com/Obsidian-Owl/tavola`. CODEOWNERS gives each t
 |---|---|---|
 | `.github/` | Workflows, CODEOWNERS, issue templates, rulesets as JSON | Security lead |
 | `spec/` | Specification as Tavola files, `registry/`, `iana/` | Specification editor |
-| `schemas/` | JSON Schemas 2020-12, the one source for all runtimes | Specification editor |
+| `schemas/` | JSON Schemas 2020-12, one set for all runtimes | Specification editor |
 | `conformance/cases/`, `files/`, `results/` | JSON cases (CC0), exact input bytes, results for each implementation | Core lead |
 | `conformance/browser/` | Playwright specs: Browser Viewer profiles, leak matrix, visual tests, axe-core | Renderer lead |
 | `conformance/corpus/` | 50 or more real documents | Agent tools lead |
@@ -55,7 +55,7 @@ The code repository is `github.com/Obsidian-Owl/tavola`. CODEOWNERS gives each t
 | `tools/` | Specification extractor, conformance harness, code generators, fuzz, benchmarks, release scripts, lint rules | Core lead |
 | `rfcs/`, `governance/`, `docs/`, `LICENSES/` | RFCs, governance, docs, licences | Specification editor |
 
-Research code, such as Javy, lives on a branch, not in `main`.
+Research code, such as Javy, stays on a branch, not in `main`.
 
 ## 3. Languages and tools
 
@@ -98,7 +98,7 @@ A runtime dependency is a package that ships in an npm `dependencies` field, the
 | Pin and update rule | Detail |
 |---|---|
 | Exact pins | pnpm catalogs and three lockfiles in Git; `--frozen-lockfile` in CI |
-| Release age | pnpm and Renovate wait for each new release, as the [pins](pins.md#13-release-rules) state. A security fix skips the wait. |
+| Release age | pnpm and Renovate wait for each new release, as the [pins](pins.md#13-release-rules) state. A security patch skips the wait. |
 | pnpm settings | `trustPolicy: no-downgrade`, `blockExoticSubdeps: true`, `strictDepBuilds: true` |
 | Update bot | Renovate opens update pull requests. Dependabot alerts stay on, and Dependabot pull requests stay off. |
 
@@ -106,25 +106,25 @@ A runtime dependency is a package that ships in an npm `dependencies` field, the
 
 ### 5.1 Test layers
 
-| Layer | TypeScript | Go | Python | When |
+| Test layer | TypeScript | Go | Python | When |
 |---|---|---|---|---|
-| 1 Unit | Vitest; browser mode for DOM units in `@tavola/view` | `go test -race -shuffle=on` | pytest | Each pull request |
+| 1 Unit | Vitest; Vitest browser mode for DOM units in `@tavola/view` | `go test -race -shuffle=on` | pytest | Each pull request |
 | 2 Property and differential | fast-check; micromark against commonmark.js on the CommonMark and GFM examples | Fuzz seeds as unit tests | Hypothesis | Each pull request; more runs each night |
 | 3 Conformance | `tools/conformance` harness | Adapter `go/cmd/tavola-conformance-adapter` | Adapter `python -m tavola.conformance_adapter` | [Implementation §4.2](implementation.md#42-cases-and-the-suite) gives where each adapter runs. |
 | 4 Security | Jazzer.js fuzz targets; sink lint; CodeQL | `go test -fuzz` | Hypothesis | Lint and CodeQL in each pull request; fuzz each night |
 | 5 Browser | Playwright Test in three browser engines, three Browser Viewer profiles, leak matrix | None | None | Chromium in each pull request; Firefox and WebKit in the merge queue; Safari each night |
-| 6 Visual and accessibility | Playwright screenshots; `@axe-core/playwright` | None | None | With layer 5 |
+| 6 Visual and accessibility | Playwright screenshots; `@axe-core/playwright` | None | None | With test layer 5 |
 | 7 Budgets | Size from the esbuild metafile; tinybench speed A/B test | `testing.B` | None | Each pull request and merge group |
 | 8 Manual | NVDA, VoiceOver and TalkBack | None | None | Each minor release |
 
-| Layer | Count at v1 (target) | Time in a pull request |
+| Test layer | Count at v1 (target) | Time in a pull request |
 |---|---|---|
 | 1 Unit | 2,500 tests | 90 s |
 | 2 Property and differential | 120 properties, with the [runs in pins](pins.md#121-coverage-and-mutation-score); 10,000 runs each night | 60 s |
 | 3 Conformance | 1,200 cases, the example file, 50 corpus files | 3 min |
 | 4 Security | 12 fuzz targets; lint and CodeQL | 4 min for CodeQL |
 | 5 Browser | Display, leak and sink cases in three Browser Viewer profiles | 8 min for each browser engine |
-| 6 Visual and accessibility | 150 screenshots; axe-core on each viewer case | Inside layer 5 |
+| 6 Visual and accessibility | 150 screenshots; axe-core on each viewer case | Inside test layer 5 |
 | 7 Budgets | 5 size budgets, 9 speed benchmarks | 4 min |
 | 8 Manual | One pass with each screen reader | 1 day, at each minor release |
 
@@ -137,7 +137,7 @@ The [pins](pins.md#121-coverage-and-mutation-score) give the coverage and mutati
 
 ### 5.2 Fuzz targets
 
-Each night, three of the 12 fuzz targets run for 20 minutes each, in rotation, in the private repository `Obsidian-Owl/tavola-fuzz`. A crash opens a private issue and a draft advisory. After the fix, the security lead adds the minimal input to `conformance/cases/`.
+Each night, three of the 12 fuzz targets run for 20 minutes each, in rotation, in the private repository `Obsidian-Owl/tavola-fuzz`. A crash opens a private issue and a draft advisory. After the patch, the security lead adds the minimal input to `conformance/cases/`.
 
 | # | Target | Oracle |
 |---|---|---|
@@ -148,7 +148,7 @@ Each night, three of the 12 fuzz targets run for 20 minutes each, in rotation, i
 | F5 | Fence repair | The result parses with no open fence and no new diagnostic |
 | F6 | Canonical writer | `parse(write(tree))` equals `tree` |
 | F7 | CSV dataset parser | No exception; the row limit holds |
-| F8 | Link and URL classifier | No `javascript:` or `data:` link survives |
+| F8 | Link and URL classifier | No `javascript:` or `data:` target stays a link |
 | F9 | Scene checker | No element or attribute outside the allow-list |
 | F10 | Signature line grammar | Accepts only the strict grammar |
 | F11 | Fragment and citation parser | No exception; round trip |
@@ -187,16 +187,16 @@ The label `full-matrix` runs the Firefox and WebKit jobs in the pull request. Ab
 | `release.yml` | Push of a tag `v*` | Builds, signatures, publication |
 | `pages.yml` | `push` to `main` for `docs/`, `schemas/`, `conformance/results/` | Builds and deploys GitHub Pages |
 
-| Ruleset setting | Rule |
+| Ruleset option | Rule |
 |---|---|
-| Pull request | One approval; code owner review; stale approvals dismissed; another person approves the last push; all conversations resolved |
+| Pull request | One approval; code owner review; the ruleset dismisses stale approvals; another person approves the last push; each conversation needs a resolution |
 | Merge queue | Squash merge; up to 5 pull requests in a group; 5 minutes maximum wait; 45-minute check timeout |
 | History of `main` | Linear; signed commits; no force push; no deletion |
 | Bypass | None. Release managers have no bypass. |
 | Tags `v*` and `go/v*` | Only the team of release managers creates them. No update, no deletion. |
-| Repository | Immutable releases, secret scanning, push protection and private vulnerability reporting are on. |
+| Repository | The repository turns on immutable releases, secret scans with push protection, and private vulnerability reports. |
 
-| Workflow control | Enforced by |
+| Workflow control | Control that enforces it |
 |---|---|
 | Each `uses:` has a full commit SHA; only GitHub-owned actions and a named list | Organisation actions policy; zizmor |
 | `permissions: {}` at the top; `persist-credentials: false`; no `${{ }}` inside `run:`; no `pull_request_target` or fork `workflow_run`; no cache in `release.yml` and `nightly.yml` | zizmor |
@@ -232,13 +232,13 @@ If SignPath Foundation rejects the project, Windows signatures use Azure Artifac
 
 These steps meet the 7-day advisory rule of the [pins](pins.md#13-release-rules) for a HIGH or CRITICAL issue.
 
-| Day | Advisory step for a HIGH or CRITICAL issue | Owner |
+| Day | Advisory step for a HIGH or CRITICAL issue | Owner role |
 |---|---|---|
-| 0 | A report arrives by private vulnerability reporting, or an OSV alert names a dependency, such as Mermaid or Vega. | Security lead |
+| 0 | A private vulnerability report arrives, or an OSV alert names a dependency, such as Mermaid or Vega. | Security lead |
 | 0 to 2 | Triage with CVSS 4.0; open a draft GitHub security advisory; request a CVE. | Security lead |
-| 2 to 5 | Fix in the private fork of the advisory; add a conformance case or a leak test. | Folder owner |
+| 2 to 5 | Write the patch in the private fork of the advisory; add a conformance case or a leak test. | Code owner of the folder |
 | 5 to 6 | Merge to `main` and `release/X.Y`; tag the patch; two release managers approve. | Release managers |
-| 7 | Publish the advisory; update the `tavola-csp.json` hashes; list the fix in the release notes. | Security lead |
+| 7 | Publish the advisory; update the `tavola-csp.json` hashes; list the patch in the release notes. | Security lead |
 
 The [pins](pins.md#13-release-rules) give day 0 and the times for acknowledgement and disclosure. `SECURITY.md` states them, with the scope and the supported versions.
 
@@ -248,12 +248,12 @@ The [pins](pins.md#13-release-rules) give day 0 and the times for acknowledgemen
 |---|---|
 | SBOM | Syft writes SPDX and CycloneDX JSON for each binary, wheel and release folder. `actions/attest-sbom` signs them. |
 | Provenance | `actions/attest-build-provenance` for each file in `SHA256SUMS` and each wheel |
-| SLSA | Build Level 3 moves the build into the reusable workflow `build-release.yml`. The [pins](pins.md#13-release-rules) give the level of each release. |
-| Reproducible builds | `SOURCE_DATE_EPOCH` from the tag commit; sorted tar names, fixed owner and `gzip -n`; fixed zip times |
+| SLSA | Build Level 3 moves the build into the reusable workflow `build-release.yml`. The [pins](pins.md#13-release-rules) give the SLSA level of each release. |
+| Reproducible builds | `SOURCE_DATE_EPOCH` from the tag commit; sorted tar names, a fixed file owner and `gzip -n`; fixed zip times |
 | Rebuild check | Each night, a new runner rebuilds the newest release and compares the unsigned SHA-256 values. |
 | Code scan | CodeQL, oxlint security rules, `gosec`, ruff `S` rules, zizmor |
 | Vulnerability scans | Dependabot alerts; OSV-Scanner on the three lockfiles each night; govulncheck; pip-audit |
-| Secrets | Secret scanning with push protection |
+| Secrets | GitHub secret scans, with push protection |
 | Scorecard | OpenSSF Scorecard each week. The [platform gates](roadmap.md#22-platform-gates) set the target score. |
 
 Users check artefacts with the commands in [implementation §3.3](implementation.md#33-install). Each milestone ends with a platform gate, which [roadmap §2.2](roadmap.md#22-platform-gates) gives.

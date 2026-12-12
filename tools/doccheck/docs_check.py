@@ -10,6 +10,10 @@ Checks every Markdown file in the repository (except node_modules and .git):
       L4      Status line that starts with "archive"
   - budget: layers L0 to L2 stay inside their word budgets. A word is a token
       with a letter or a digit, so table pipes and list marks do not count.
+      The L0 index docs/README.md also stays inside its character budget,
+      because link targets cost characters but not words.
+  - archive: L1 files, L2 files and docs/spec/ files do not link docs/archive/
+      (docs/STANDARD.md section 4)
   - summary box (L0 to L2): the lines **What:**, **Who:** and **Decision:**
   - anchor advice (no failure): a link to pins.md with no section anchor
 
@@ -38,6 +42,9 @@ LAYERS = [
 BUDGET = {"L0": 500, "L1": 2500, "L2": 3500}
 # Files with their own budget (docs/STANDARD.md section 7).
 FILE_BUDGET = {"README.md": 150, "docs/glossary.md": 5000, "docs/architecture/pins.md": 5000}
+# Character budgets (docs/STANDARD.md section 7). Every character counts, link targets too.
+CHAR_BUDGET = {"docs/README.md": 6000}
+NO_ARCHIVE_LINKS = {"L1", "L2"}
 NEEDS_SUMMARY = {"L0", "L1", "L2"}
 NEEDS_STATUS = {"L0", "L1", "L2", "L3", "L4"}
 NEEDS_READ_NEXT = {"L1", "L2"}
@@ -140,7 +147,8 @@ def main(root):
     files = sorted(md_files(root))
     texts = {f: open(f, encoding="utf-8").read() for f in files}
     anchor_cache = {}
-    problems = {"link": [], "header": [], "budget": []}
+    problems = {"link": [], "archive": [], "header": [], "budget": []}
+    archive_dir = os.path.join(root, "docs", "archive")
     advice = []
     for f in files:
         rel = os.path.relpath(f, root)
@@ -157,6 +165,9 @@ def main(root):
                 if not os.path.exists(dest):
                     problems["link"].append(f"{rel}:{lineno} missing file: {target}")
                     continue
+                if (layer in NO_ARCHIVE_LINKS or rel.startswith("docs/spec/")) \
+                        and (dest == archive_dir or dest.startswith(archive_dir + os.sep)):
+                    problems["archive"].append(f"{rel}:{lineno} links docs/archive/: {target}")
                 if not frag and dest.endswith(os.path.join("architecture", "pins.md")) and dest != f \
                         and not rel.startswith("docs/archive/"):
                     advice.append(f"{rel}:{lineno} link to pins.md has no section anchor")
@@ -192,6 +203,8 @@ def main(root):
             n = sum(1 for w in text.split() if re.search(r"\w", w))
             if n > limit:
                 problems["budget"].append(f"{rel} ({layer}): {n} words, budget {limit}")
+        if rel in CHAR_BUDGET and len(text) > CHAR_BUDGET[rel]:
+            problems["budget"].append(f"{rel} ({layer}): {len(text)} characters, budget {CHAR_BUDGET[rel]}")
     for req in REQUIRED_FILES:
         if not os.path.exists(os.path.join(root, req)):
             problems["header"].append(f"{req}: required file is missing")

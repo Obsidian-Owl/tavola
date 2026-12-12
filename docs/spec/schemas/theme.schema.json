@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://obsidian-owl.github.io/tavola/schemas/1.0/theme.schema.json",
   "title": "Tavola theme file",
-  "description": "One DTCG 2025.10 resolver document, named <theme name>.resolver.json. The schema checks the shape, types and ranges. The validator checks required tokens and contrast after it resolves each mode context.",
+  "description": "One DTCG 2025.10 resolver document, named <theme name>.resolver.json. The schema checks the shape, types and ranges. The validator checks required tokens and contrast after it resolves each `mode` context.",
   "$comment": "Draft address until the M0 exit sets the project domain (U10, ENG-19). Owner: docs/architecture/themes-and-pdf.md. Diagnostics: theme.value for a shape, type or range error; theme.required-token and theme.contrast after resolution.",
   "type": "object",
   "required": [
@@ -64,7 +64,7 @@
           }
         }
       ],
-      "description": "The base set, then the mode modifier."
+      "description": "The base set, then the `mode` modifier."
     }
   },
   "additionalProperties": false,
@@ -589,7 +589,7 @@
     "alias": {
       "type": "string",
       "pattern": "^\\{[a-z][a-z0-9-]*(\\.[a-z0-9-]+)+\\}$",
-      "description": "A DTCG alias, such as {color.surface}. Tavola resolves aliases after it applies the mode context."
+      "description": "A DTCG alias, such as {color.surface}. Tavola resolves aliases after it applies the `mode` context."
     },
     "colorValue": {
       "type": "object",

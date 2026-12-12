@@ -31,7 +31,7 @@ The line shape follows C2PA 2.4 Annex A.9: one comment line inside the front mat
 
 ## 2. Signed content
 
-| Item | Definition |
+| Entry | Definition |
 |---|---|
 | Signed content | The file bytes without line 2 and its line end. No other change: the verifier does not normalise line ends, Unicode or white space. |
 | Content hash | The SHA-256 of the signed content, as 64 lowercase hex digits |
@@ -77,7 +77,7 @@ A verifier runs these steps in order. The first step that decides gives the stat
 | Step | Check | On failure |
 |---|---|---|
 | 1 | Line 2 matches `signature-line`. | `unsigned` |
-| 2 | The label is `TAVOLA SIGNATURE`. | `not_checked`, reason "C2PA is not checked in v1" |
+| 2 | The label is `TAVOLA SIGNATURE`. | `not_checked`, reason "v1 does not check C2PA" |
 | 3 | The payload decodes to a JSON object with `tavola_signature` equal to `1`. | `invalid` |
 | 4 | `format` is `"ed25519"`. | `not_checked`, reason "unknown format" |
 | 5 | The Ed25519 signature over the PAE of the decoded statement bytes is valid. The verifier checks this before it parses the statement. | `invalid` |

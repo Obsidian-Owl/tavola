@@ -2,7 +2,7 @@
 
 **Status:** current. **Purpose:** the diagnostic object, its JSON form, a worked example and the LSP and SARIF mappings. **Owner:** [validator](../architecture/validator.md).
 
-The validator reports each problem as one diagnostic object. The JSON Schema is [diagnostic.schema.json](schemas/diagnostic.schema.json). It uses no `oneOf`, `not` or recursion, so it stays inside the subset that language model APIs accept for structured output. The rule ids are in the [rule registry](rules.md).
+The validator reports each problem as one diagnostic object. The JSON Schema is [diagnostic.schema.json](schemas/diagnostic.schema.json). The rule ids are in the [rule registry](rules.md).
 
 ## Fields
 

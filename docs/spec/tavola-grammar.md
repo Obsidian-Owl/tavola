@@ -1,12 +1,12 @@
 # Tavola grammar
 
-**Status:** current. **Purpose:** the exact grammar of the Tavola layer and of Tavola YAML. **Owner:** [format](../architecture/format.md).
+**Status:** current. **Purpose:** the exact grammar of the Tavola syntax and of Tavola YAML. **Owner:** [format](../architecture/format.md).
 
 The rules and their reasons are in [format](../architecture/format.md). The asset section has its own grammar in the [asset section spec](assets-section.md).
 
 ## 1. Notation
 
-The grammar uses ABNF (RFC 5234), with RFC 7405 `%s` for case-sensitive strings. CommonMark, at the version in [pins](../architecture/pins.md#3-standards), and the extensions in [format](../architecture/format.md#2-base-syntax) parse the body. This grammar adds the Tavola layer.
+The grammar uses ABNF (RFC 5234), with RFC 7405 `%s` for case-sensitive strings. CommonMark, at the version in [pins](../architecture/pins.md#3-standards), and the extensions in [format](../architecture/format.md#2-base-syntax) parse the body. This grammar adds the Tavola syntax.
 
 - `tavola-file` gives only the file regions.
 - The other rules are line rules. They apply to CommonMark blocks and lines, after CommonMark removes the container prefixes of block quotes and list items. `tavola-file` does not reach them.
@@ -17,7 +17,7 @@ The grammar uses ABNF (RFC 5234), with RFC 7405 `%s` for case-sensitive strings.
 ```abnf
 tavola-file     = [ BOM ] [ front-matter ] body [ asset-section ] *empty-line
 BOM             = %xEF.BB.BF                          ; accepted; reported as syntax.bom
-body            = *( text-line EOL ) [ text-line ]    ; CommonMark with the Tavola layer;
+body            = *( text-line EOL ) [ text-line ]    ; CommonMark with the Tavola syntax;
                                                       ; the last line MAY have no EOL
 asset-section   = <see assets-section.md>             ; always the last region
 empty-line      = EOL
@@ -52,7 +52,7 @@ The same version line as a regular expression:
 Rules:
 
 1. A parser MUST read the version from the raw line, never from the YAML value.
-2. The front matter MUST hold at most one top-level line that starts with `tavola:`. A second line, or a line that does not match `version-line`, gives the warning `meta.version-line`.
+2. The front matter SHOULD hold at most one top-level line that starts with `tavola:`. A second line, or a line that does not match `version-line`, gives the warning `meta.version-line`.
 3. A file with no closing line has no front matter.
 4. `+++` TOML front matter becomes an opaque `frontmatter` node with `format: toml`. Tavola does not read it.
 5. A line 2 that matches `signature-candidate` starts with `# -----BEGIN TAVOLA ` or `# -----BEGIN C2PA MANIFEST`. The `signature-line` rule of [signature line](signature-line.md) then decides whether it is a signature line, and the signature state. Any other line 2 is a normal YAML comment.
@@ -60,11 +60,15 @@ Rules:
 ## 4. Rich blocks
 
 ```abnf
-rich-open       = indent fence *WSP block-name [ 1*WSP *text-char ] EOL
-                                                      ; extra words: fence.info-params; no "`"
-                                                      ; after a backtick fence (CommonMark)
+rich-block      = rich-open rich-body rich-close
+rich-open       = indent ( bt-fence *WSP block-name [ 1*WSP *bt-info-char ]
+                         / tl-fence *WSP block-name [ 1*WSP *text-char ] ) EOL
+                                                      ; extra words: fence.info-params
 rich-close      = indent fence *WSP EOL               ; same character, length >= opener
-fence           = 3*"`" / 3*"~"
+fence           = bt-fence / tl-fence
+bt-fence        = 3*"`"
+tl-fence        = 3*"~"
+bt-info-char    = %x09 / %x20-5F / %x61-7E / %x80-FF  ; text-char except "`" (CommonMark)
 indent          = 0*3SP
 block-name      = builtin-name / ext-name
 builtin-name    = name-word                           ; a built-in name of the declared version
@@ -87,7 +91,7 @@ json-text       = <RFC 8259 JSON-text (section 2) whose value is an object>
 
 Rules:
 
-1. A writer MUST put only the block name in the info string. A parser ignores other words and reports `fence.info-params` (warning).
+1. A writer SHOULD put only the block name in the info string. A parser ignores other words and reports `fence.info-params` (warning).
 2. A mapping body MUST NOT start with a `---` line. Thus a parser that does not know the body kind can still find the id.
 3. A payload header starts when the first body line is exactly `---`. It ends at the next line that is exactly `---`.
 4. The keys `id`, `title` and `description` mean the same in every rich block.
@@ -132,12 +136,12 @@ EOL             = CRLF / LF / CR                     ; the one line-end rule (se
 
 Tavola YAML is the YAML that front matter, mapping bodies and payload headers use. It is a strict subset of YAML 1.2.2. The block schema sets the type of each value.
 
-| Item | Rule |
+| Entry | Rule |
 |---|---|
-| Version | YAML 1.2.2, one document |
+| Version | YAML 1.2.2, one YAML document |
 | Not allowed | Directives (`%YAML`, `%TAG`), document markers in a body, anchors, aliases, tags, complex keys (`? `), the key `<<`, duplicate keys. Each gives the error `syntax.yaml-feature`. |
 | Allowed on read | Block and flow collections; plain, single-quoted, double-quoted, literal (`\|`) and folded (`>`) scalars; comments |
-| Writer form | Block style. A list of scalars MAY use flow style. No flow mappings (W12 and W21 in [format](../architecture/format.md)). |
+| Writer form | Block style; each list of scalars has one value on each line. No flow sequences and no flow mappings (W12 and W21 in [format](../architecture/format.md#11-canonical-writer-rules)). |
 | Plain scalar, no schema type | `null` or empty is null. `true` and `false` are booleans. A match of the JSON number grammar is a number. All other text is a string. |
 | Quoted scalar | Always a string |
 | Field with type string | The source text of the plain scalar: `tavola: 1.10` gives `"1.10"` |
@@ -150,11 +154,11 @@ Tavola YAML is the YAML that front matter, mapping bodies and payload headers us
 | Form | Example |
 |---|---|
 | A YAML 1.1 boolean | `yes`, `No`, `ON`, `off`, `y`, `n` |
-| A leading zero | `01234` |
+| A zero before other digits | `01234` |
 | Base 60 | `12:30` |
 | Hexadecimal, octal or binary | `0x1F`, `0o17`, `0b101` |
 | Infinity or not-a-number | `.inf`, `.nan` |
-| A leading `+` | `+61` |
+| A `+` sign first | `+61` |
 | A decimal with a final zero | `1.10` |
 
 `@tavola/core` has one Tavola YAML parser. The Go and Python packages call it through the `tavola` binary, so every runtime gives the same values.

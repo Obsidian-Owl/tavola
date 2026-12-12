@@ -48,12 +48,12 @@ media-type     = %s"image/png" / %s"image/jpeg" / %s"image/webp" / %s"image/avif
 | R-PKG-001 | The section starts at the last line of the file that matches `start-line`. It ends at the next line that matches `end-line`. A final CR, space or tab on a marker line does not change the match. Only empty lines MAY follow the section. |
 | R-PKG-002 | A parser MUST NOT pass the section to the Markdown parser. |
 | R-PKG-003 | Base64 MUST be canonical RFC 4648, with `=` padding. |
-| R-PKG-004 | A segment MUST NOT be `.`, `..` or `.git`. It MUST NOT end with `.`, contain `--`, or start with a Windows device name. A path MUST be 255 octets or fewer. |
-| R-PKG-005 | A producer MUST sort entries by path, write LF, and write no space, tab or CR at a line end. A parser MUST accept each `EOL` form. |
-| R-PKG-006 | A duplicate path, a stray line or a size or SHA-256 mismatch makes the whole section invalid. A stray line is a line that is not a header line or base64. A break of R-PKG-003 or R-PKG-004 also makes the section invalid. A viewer then shows the section as text, and no asset from the section shows. |
-| R-PKG-007 | Before it shows an asset, a viewer MUST check that the decoded length equals `size`, and check the SHA-256 and the magic bytes. A viewer MUST show a failed asset as a placeholder with its alt text, and show the rest of the document. A magic-byte failure fails only that asset. |
+| R-PKG-004 | A segment MUST NOT be `.`, `..` or `.git`. It MUST NOT end with `.` or contain `--`. The part of a segment before its first `.` MUST NOT be `con`, `prn`, `aux`, `nul`, `com1`–`com9` or `lpt1`–`lpt9`. A path MUST be 255 octets or fewer. |
+| R-PKG-005 | A Producer-class tool MUST sort entries by path, write LF, and write no space, tab or CR at a line end. A parser MUST accept each `EOL` form and any entry order. A space or tab at the end of a header line or a base64 line breaks the grammar (`asset.invalid`). The validator reports no other break of R-PKG-005. |
+| R-PKG-006 | A duplicate path, a stray line or a size or SHA-256 mismatch makes the whole section invalid. A stray line is a line in the section that the grammar does not allow. A break of R-PKG-003 or R-PKG-004 also makes the section invalid. A viewer then shows the section as text, and no asset from the section shows. A size or SHA-256 mismatch gives `asset.mismatch`. Each other failure gives `asset.invalid`. |
+| R-PKG-007 | Before it shows an asset, a viewer MUST check that the decoded length equals `size`, and check the SHA-256 and the magic bytes. A viewer MUST show a failed asset as a placeholder with its alt text, and show the rest of the document. A magic-byte failure fails only that asset, and gives `asset.mismatch`. |
 | R-PKG-008 | A link `assets/P` resolves only to the embedded asset with path `P`. Open item O10 decides the folder form. |
-| R-PKG-009 | Each asset MUST have at least one link from the body. The front matter `theme` key counts as the link of a theme asset. An asset with no link is an error. |
+| R-PKG-009 | Each asset MUST have at least one link from the body. The front matter `theme` key counts as the link of a theme asset. An asset with no link gives `asset.unused`. |
 | R-PKG-010 | The SHA-256 is the hash of the decoded bytes, in lowercase hexadecimal. |
 
 ## 4. Media types
@@ -67,18 +67,11 @@ media-type     = %s"image/png" / %s"image/jpeg" / %s"image/webp" / %s"image/avif
 | `image/avif` | `ftyp` at byte 4, with the brand `avif` or `avis` |
 | `text/csv`, `application/json`, `text/plain` | None: the viewer checks the size and the hash |
 
-SVG is not an asset type in v1. A producer MUST NOT write any other media type.
+SVG is not an asset type in v1. A Producer-class tool MUST NOT write any other media type.
 
 ## 5. Diagnostics
 
-The [rule registry](rules.md) holds these rule ids and gives the level of each. All four are errors.
-
-| Rule id | Trigger |
-|---|---|
-| `asset.invalid` | The section breaks the grammar (R-PKG-006). Examples: a stray line, bad base64, a bad or duplicate path, an unlisted media type, text after the section. The whole section fails. |
-| `asset.mismatch` | The decoded length or the SHA-256 of one asset does not match its header (R-PKG-006, R-PKG-010). The whole section fails. A magic-byte mismatch fails only that asset (R-PKG-007). |
-| `asset.unused` | An asset has no link from the body or the `theme` key (R-PKG-009) |
-| `asset.missing` | The body links `assets/P`, and the section has no entry for `P` |
+The [asset rules](rules.md#asset-rules) of the rule registry give the trigger and the severity of `asset.invalid`, `asset.mismatch`, `asset.unused` and `asset.missing`.
 
 ## 6. Git diffs
 

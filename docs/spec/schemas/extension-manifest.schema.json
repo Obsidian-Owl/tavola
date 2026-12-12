@@ -64,13 +64,13 @@
       "pattern": "^https://"
     },
     "source": {
-      "description": "The source repository.",
+      "description": "The repository of the module source code.",
       "type": "string",
       "maxLength": 2048,
       "pattern": "^https://"
     },
     "catalogue": {
-      "description": "The catalogue entry of the block type (docs/spec/scene-format.md section 5). name and version MUST equal the manifest name and version. tavola ext install checks this.",
+      "description": "The catalogue entry of the block type (docs/spec/scene-format.md section 5). name and version MUST equal the extension manifest name and version. tavola ext install checks this.",
       "type": "object",
       "additionalProperties": false,
       "required": [

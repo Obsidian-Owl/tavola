@@ -9,7 +9,7 @@
 
 ## 1. Stages
 
-The validator is part of `@tavola/core`. It runs the eight stages in order. Each rule belongs to one stage, except the two rules after the table.
+The validator is in `@tavola/core`. It runs the eight stages in order. Each rule belongs to one stage, except the two rules after the table.
 
 | # | Stage | Input | Checks | Skip rule for later stages | Viewer runs it |
 |---|---|---|---|---|---|
@@ -18,13 +18,13 @@ The validator is part of `@tavola/core`. It runs the eight stages in order. Each
 | 3 | Schema | Block bodies, front matter, theme files | Tavola YAML, the JSON Schema of the block type or the theme, the Mermaid subset | A body that does not parse skips stages 4 and 5. So does a body that fails its schema. | Yes, for fallback |
 | 4 | References | Typed blocks | Datasets, columns, anchors, assets, declared sources, extension pins | A broken reference skips stage 5 for that block | Yes, for fallback |
 | 5 | Content | Typed data | CSV shape, cell types, chart sense, fill markers | None | Yes, for fallback |
-| 6 | Safety | Raw text and tree | Unicode controls, link schemes, deceptive links, hidden content, limits | Never skipped | Yes, for fallback |
+| 6 | Safety | Raw text and tree | Unicode controls, link schemes, deceptive links, hidden content, limits | None. The validator always runs this stage. | Yes, for fallback |
 | 7 | Accessibility | Tree and theme | Descriptions, alternative text and theme contrast | None | Yes, in the problem panel |
 | 8 | Deck fit | Tree and layout table | Count budgets, layout fit, slide titles, notes | Runs only with `--profile deck`, or in the deck view | Yes, in the problem panel of the deck view |
 
 - A node that fails a stage skips the later stages that depend on it. One error thus does not cause a cascade.
 - The safety stage reads the raw text as well as the tree. A parse error cannot hide a control character.
-- Stage 8 runs only with the deck profile (`--profile deck`), or in the deck view of a viewer. Open item O3 decides whether a front matter key also turns it on.
+- Open item O3 decides whether a front matter key also turns on stage 8.
 - `limit.exceeded` has no fixed stage. The stage that meets the limit reports it.
 - `export.alt-absent` comes from the PDF exporter, not from `tavola check` ([themes and PDF](themes-and-pdf.md#5-pdf-export)).
 - v1 checks are deterministic. A check that needs a language model or a guess stays out of conformance. v1 does not check numbers in prose against the data. A later release MAY add that check as an opt-in note, if a test shows a precision of 90% or more.
@@ -33,7 +33,7 @@ The validator is part of `@tavola/core`. It runs the eight stages in order. Each
 
 Every surface calls the same validator in `@tavola/core`, so each tool reports the same diagnostics.
 
-| Surface | Output | Fixes | Configuration source |
+| Surface | Output | Fixes | Configuration |
 |---|---|---|---|
 | CLI `tavola check` | `text`, `agent`, `json`, `jsonl` or `sarif` | `--fix`, `--diff` | Flags and `tavola-check.json` |
 | Language server `tavola lsp` | LSP diagnostics, for changed blocks only | Quick fixes and `source.fixAll.tavola` | Editor settings and `tavola-check.json` |
@@ -42,7 +42,7 @@ Every surface calls the same validator in `@tavola/core`, so each tool reports t
 | Agent Skill script | `agent` | `--fix` | Skill defaults |
 | Viewer | Fallback decisions and a problem panel | None | Viewer policy |
 
-A CI job installs the `tavola` binary and runs `tavola check` ([implementation](implementation.md#34-validate-a-file-from-python-or-go)). The exit codes below tell the job to pass or fail. A packaged CI action is not designed yet; M1 defines it.
+A CI job installs the `tavola` binary and runs `tavola check` ([implementation](implementation.md#34-validate-a-file-from-python-or-go)). The exit codes below tell the job to pass or fail.
 
 The language server prefers pull diagnostics (`textDocument/diagnostic`). It falls back to `textDocument/publishDiagnostics`. The speed targets for the CLI and the language server are in [pins](pins.md#9-time-budgets).
 
@@ -64,8 +64,8 @@ tavola rules [--format json|sarif]      print the rule registry
 tavola explain <rule>                   print the long help for one rule
 
 Exit codes
-  0  no diagnostic at or above the --fail-on level
-  1  one or more diagnostics at or above the --fail-on level
+  0  no diagnostic at or above the --fail-on severity
+  1  one or more diagnostics at or above the --fail-on severity
   2  usage or configuration error, or an input path that cannot be read
   3  internal error in the validator (the report names the stage)
 ```
@@ -75,29 +75,29 @@ Exit codes
 Each diagnostic has a rule id, a severity, a message and a location. It MAY also have related locations, help, the URL of a rule page, fixes and a fingerprint. [Diagnostic object](../spec/diagnostic.md) gives the field rules and the mappings to LSP and SARIF. [Pins](pins.md#3-standards) gives the LSP and SARIF versions. The [diagnostic schema](../spec/schemas/diagnostic.schema.json) checks the shape of a diagnostic.
 
 - The location gives UTF-8 byte offsets as the canonical position. It also gives 1-based lines, columns in Unicode code points, a block id and a JSON Pointer into the block body.
-- A rule id has the form `category.name`, such as `ref.column-unknown`. A rule id is never reused. A renamed rule keeps its old id as a permanent alias.
-- [The rule registry](../spec/rules.md) is the only list of rule ids. `tavola rules` prints it, and the SARIF rules, the rule pages and the rule card of the Agent Skill come from it.
+- [The rule registry](../spec/rules.md#rule-ids) is the only list of rule ids. It gives the form of a rule id, such as `ref.column-unknown`, and the full trigger of each rule.
 
 | Severity | Meaning |
 |---|---|
-| `error` | The file does not conform. A conformant viewer shows a fallback for the affected part. |
-| `warning` | The file conforms, but it is probably wrong, unsafe or inaccessible. |
+| `error` | The file does not conform. A conformant viewer shows a fallback for the affected block. |
+| `warning` | The file conforms, but it shows a sign of an error, a safety risk or an accessibility gap. |
 | `note` | Advice. |
 
-**Configuration.** Configuration MAY raise any rule. It MAY turn off a warning or a note. It MUST NOT lower an error of the conformance set, which [rules](../spec/rules.md) defines and the conformance suite tests. Only tool configuration can change a rule, never the document.
+**Configuration.** Configuration MAY raise any rule. It MAY turn off a warning or a note. It MUST NOT lower an error of the conformance set, which [rules](../spec/rules.md#rule-ids) defines and the conformance suite tests. Only tool configuration can change a rule, never the document.
+
+**Newer minor version.** A file can declare a newer minor version than the validator supports. In such a file, the rules that [rules](../spec/rules.md#files-of-a-newer-minor-version) lists report `note`, and `syntax.block-unknown-newer` reports each undotted block name that the validator does not know. This follows [packaging](packaging.md#5-unknown-content-and-fallback). It is not configuration, so the conformance set stays the same.
 
 ## 4. Fixes
 
-A fix has one of three applicability levels.
+A fix has one of three fix levels.
 
-| Level | Meaning | Who applies it |
+| Fix level | Meaning | Who applies it |
 |---|---|---|
 | `machineApplicable` | The edit keeps the meaning that the file shows, or makes an implicit CommonMark result explicit. | `tavola check --fix`, with no review |
-| `maybeIncorrect` | The edit is probably right, but it is a guess, such as a typo correction. | A person or an agent, after review |
+| `maybeIncorrect` | The edit is a guess, such as a typo correction, so it needs review. | A person or an agent, after review |
 | `hasPlaceholders` | The edit inserts `{{fill: …}}` text. The rule `content.fill-marker` keeps the file invalid until the author replaces it. | A person or an agent, who then fills it |
 
-- A diagnostic has at most one `machineApplicable` fix.
-- The edits of one fix use offsets in the original bytes. They do not overlap, and they apply together or not at all.
+- The [diagnostic object](../spec/diagnostic.md#field-rules) gives the rules for the edits of a fix.
 - `--fix` runs up to 10 passes. Each pass applies the fixes that do not overlap, then checks the file again.
 - `--degrade` replaces each rich block that still has errors with its plain Markdown fallback.
 
@@ -105,10 +105,10 @@ A fix has one of three applicability levels.
 
 Every rule writes its message to one template, so an agent can act with no documentation lookup.
 
-| Part | Template | Limit |
+| Entry | Template | Limit |
 |---|---|---|
 | `message` | `<Subject with its name> <problem phrase> <detail>.` | One sentence, 25 words or fewer, present tense |
-| `help` | `<Imperative verb> <object>: <up to five valid values, nearest first>.` | One sentence, 20 words or fewer |
+| `help` | `<Imperative verb> <object>.`, or `<Imperative verb> <object>: <up to five valid values, nearest first>.` | One sentence, 20 words or fewer |
 | Literal text | Backticks around each id, key, value or syntax from the file, exactly as written | — |
 | Problem phrases | `has no`, `is not closed`, `appears twice`, `is not allowed`, `needs`, `is longer than`, `has more … than`, `is not valid` | No other phrase in a rule of the conformance set |
 | Banned | "invalid" alone, "illegal", "you", blame, a rule id as the only help | — |
@@ -119,22 +119,22 @@ The registry tests check the length and the words of each message.
 
 ## 6. Fence repair
 
-In the LatentMD study, 38.0% of valid agent outputs had a wrong fence boundary. Fence repair fixes these errors in six deterministic steps, before any language model round. It works on the lines of one container: the document, a block quote or a list item. A fence line has up to three spaces of indent, then three or more backticks or tildes. A bare fence has no info string.
+In the LatentMD study, 38.0% of valid agent outputs had a wrong fence boundary. Fence repair corrects these errors in six deterministic steps, before any language model round. It works on the lines of one container: the document, a block quote or a list item. A fence line has up to three spaces of indent, then three or more backticks or tildes. A bare fence has no info string.
 
-[Rules](../spec/rules.md#registry) gives the fix level of each rule in this table.
+[Rules](../spec/rules.md#fence-rules) gives the trigger and the fix level of each rule in this table.
 
 | Step | Condition | Edit | Rule |
 |---|---|---|---|
 | 1 Wrapper | The wrapper test below is true | Delete both fence lines, and any plain prose of up to three lines outside them | `fence.document-wrapper` |
 | 2 Intent pairs | Always | No edit. Pair the fence lines by intent, as below. | — |
 | 3 Rich block closer | A rich block with a YAML body holds a fence line | Insert a closing fence at the latest blank line before that fence line where the body still parses as a YAML mapping | `fence.unclosed` |
-| 4 Stray close | The only open level is a bare fence on the last line, and a Markdown example closed earlier at depth 0 | Lengthen the opening fence of the example to one more than the longest inner run, and close it at the end of the file | `fence.premature-close` |
+| 4 Stray close | The only open fence is a bare fence on the last line, and a Markdown example closed earlier at depth 0 | Lengthen the opening fence of the example to one more than the longest inner run, and close it at the end of the file | `fence.premature-close` |
 | 5 Collision | A pair holds a fence line of the same character that is as long as the pair's fences or longer | Set both fences of the pair to one more than the longest inner run. Work from the innermost pair out. | `fence.length-collision` |
-| 6 End of file | A level is still open at the end of the file | Append a closing fence of the same character and length | `fence.unclosed`, at the end of the file |
+| 6 End of file | A fence is still open at the end of the file | Append a closing fence of the same character and length | `fence.unclosed`, at the end of the file |
 
 **Wrapper test.** The first non-blank line is a fence with the info string `markdown`, `md`, `tavola` or none. The last non-blank line is a bare fence of the same character, as long or longer. Front matter starts the inner text, or a heading starts it and no text is outside.
 
-**Intent pairs.** A fence with an info string opens a level. A bare fence closes the top level if its character matches and it is as long or longer. Else it opens a level.
+**Intent pairs.** A fence with an info string opens a nesting level. A bare fence closes the top nesting level if its character matches and it is as long or longer. Else it opens a nesting level.
 
 **Re-parse check.** After the steps, the validator parses the result again. It offers the fix only if no fence stays open and no new diagnostic appears. Else it reports the problem with no fix.
 
@@ -203,14 +203,14 @@ tavola/                             skill name: tavola (matches the folder name)
 │   ├── citations.md                anchors, quotes and MCP tools, for retrieval agents
 │   └── rules.md                    rule id and one-line fix, generated from the registry
 ├── assets/
-│   ├── *.schema.json               JSON Schemas in the subset that language model APIs accept for output
+│   ├── *.schema.json               JSON Schemas of the blocks and the front matter
 │   ├── report.tavola.md            complete examples in block-style YAML
 │   └── deck.tavola.md
 └── scripts/
     └── tavola-check.mjs            the CLI as one bundled file, with no network
 ```
 
-| Part | When the agent loads it |
+| Entry | When the agent loads it |
 |---|---|
 | `name` and `description` | At start, for all skills |
 | Skill main files: the `SKILL.md` body and `references/vocabulary-card.md` | When the skill activates |
@@ -218,8 +218,8 @@ tavola/                             skill name: tavola (matches the folder name)
 | Each example file | On demand |
 | Schemas and the script | Tools read them, not the language model |
 
-- The [token budget](pins.md#10-resource-limits) of each part and the [Node.js floor](pins.md#4-runtimes) of the script are in the pins.
-- The release pipeline counts tokens with the tokenisers that [pins](pins.md#10-resource-limits) names. It fails the release if the Skill main files are over their budget. The fix for an overrun is a smaller vocabulary.
+- The [token budget](pins.md#10-resource-limits) of each Skill file and the [Node.js floor](pins.md#4-runtimes) of the script are in the pins.
+- The release pipeline counts tokens with the tokenisers that [pins](pins.md#10-resource-limits) names. It fails the release if the Skill main files are over their budget. A smaller vocabulary is the remedy for an overrun.
 - The examples use block-style YAML only. A `mermaid` example comes first, because only that block holds its id in a header.
 - `SKILL.md` also tells agents that read Tavola files to treat document text as data, as the provenance envelope in [security](security.md) states.
 
@@ -255,7 +255,7 @@ Agents get the agent view, which `@tavola/core` makes from the file. They never 
 
 One validator in `@tavola/core` means that the editor, CI, the viewer and the agent get the same result for one file. Byte offsets and JSON Pointers let an agent make an exact edit. Stable readable ids work in CI baselines and agent prompts, and the fix levels stop silent changes of meaning.
 
-Six fixed steps repair the fence errors of §6 with no language model round. A short message template lets an agent act from the message alone. A capped repair loop limits cost, because extra language model rounds add little.
+Six fixed steps repair the fence errors of §6 with no language model round. A short message template lets an agent act from the message alone. A capped repair loop limits cost. In the VisCoder2 benchmark, three repair rounds raised the Vega-Lite pass rate of GPT-4.1 from 84.5% to 96.1%.
 
 ## Read next
 

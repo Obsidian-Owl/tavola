@@ -4,9 +4,9 @@
 
 A scene is the only form in which drawn output reaches the page. It is a flat list of shapes and text, with no code, URLs, CSS, fonts or images.
 
-## 1. Producers
+## 1. Scene sources
 
-| Producer | Where it runs | Input |
+| Scene source | Where it runs | Input |
 |---|---|---|
 | Chart | Vega in a Worker in the Scene frame | A locked Vega-Lite spec ([locked configuration](engine-config.md)) |
 | Diagram | Mermaid and the scene converter in the Diagram frame | Diagram text that passed the [subset check](mermaid-subset.md) |
@@ -78,7 +78,7 @@ interface Stroke { paint: Paint; width: number; dash: number[] }
 interface Detail { title: string; lines: { label: string; value: string }[] }
 ```
 
-| Item | Rule |
+| Entry | Rule |
 |---|---|
 | Tree | Node 0 is a `group` with no `parent`. Each other node has a `parent` that is the index of an earlier `group` node. Thus the list is always a tree. |
 | Colour roles | The theme token names in [themes and PDF](../architecture/themes-and-pdf.md). Colour groups use `chart.category-1` to `chart.category-8` in order. |
@@ -133,7 +133,7 @@ The renderer builds SVG with `createElementNS`, and sets text only with `textCon
 
 ## 5. Catalogue entry
 
-Each block type has one catalogue entry. This section is the one home of its fields. Built-in entries ship with the renderer. An extension carries its entry in the `catalogue` object of its manifest, and its body schema in the `tavola-schema` section ([packaging](../architecture/packaging.md#63-module-manifest-and-installation)). The schema of the extension entry is in [extension-manifest.schema.json](schemas/extension-manifest.schema.json).
+Each block type has one catalogue entry. This section is the one home of its fields. Built-in entries ship with the renderer. An extension carries its entry in the `catalogue` object of its extension manifest, and its body schema in the `tavola-schema` section ([packaging](../architecture/packaging.md#63-module-manifest-and-installation)). The schema of the extension entry is in [extension-manifest.schema.json](schemas/extension-manifest.schema.json).
 
 ```ts
 interface CatalogueEntry {
@@ -159,9 +159,9 @@ interface CatalogueEntry {
 
 | Field | Extension entry |
 |---|---|
-| `name`, `version` | Equal to the manifest `name` and `version`. `tavola ext install` checks them. |
+| `name`, `version` | Equal to the extension manifest `name` and `version`. `tavola ext install` checks them. |
 | `status` | `extension` |
-| `body.syntax` | `yaml` when the manifest `bodyKind` is `mapping`, and `payload` when it is `payload`. No `schema` or `grammar`: the `tavola-schema` section holds the body schema. |
+| `body.syntax` | `yaml` when the extension manifest `bodyKind` is `mapping`, and `payload` when it is `payload`. No `schema` or `grammar`: the `tavola-schema` section holds the body schema. |
 | `datasetRefs` | The JSON Pointers of the body values that name datasets. The request holds only these datasets (§6.2). |
 | `render`, `accessible`, `index`, `export` | `output: "scene"`, `long: "extension"`, `index: "extension"` and `pdf: "vector"` |
 | `fallback` | JSON Pointers into the body, such as `/title`. The placeholder reads them. |
@@ -170,7 +170,7 @@ interface CatalogueEntry {
 
 ### 6.1 WIT world and core module
 
-An extension is a WebAssembly 2.0 core module with zero imports. It exports the canonical ABI lowering of this world:
+An extension is a WebAssembly 2.0 core module with zero imports. It exports the core functions that the canonical ABI lifts to this world:
 
 ```wit
 package tavola:extension@1.0.0;

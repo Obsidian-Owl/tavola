@@ -53,7 +53,7 @@ interface SearchHit {
 }
 ```
 
-This result is for a query over a folder that holds [the example file](../architecture/examples/quarterly-review.tavola.md). Each MCP tool returns `structuredContent` that matches its `outputSchema`. It also returns a short text form for clients with no structured output. The provenance envelope that wraps each result is in [security](../architecture/security.md). The values of `score` and `model` show the form only.
+This result is for a query over a folder that holds [the example file](../architecture/examples/quarterly-review.tavola.md). [Search and citations](../architecture/search-and-citations.md#6-mcp-server) gives the output rules of each MCP tool. The provenance envelope that wraps each result is in [security](../architecture/security.md). The values of `score` and `model` show the form only.
 
 ```json
 {

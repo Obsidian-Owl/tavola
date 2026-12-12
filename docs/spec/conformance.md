@@ -1,12 +1,12 @@
 # Conformance case format
 
-**Status:** current. **Purpose:** the form of a specification example, a conformance case and a case for the pre-render Browser Viewer profile. **Owner:** [implementation](../architecture/implementation.md).
+**Status:** current. **Purpose:** the form of a specification example, a conformance case and a browser case. **Owner:** [implementation](../architecture/implementation.md).
 
-The [implementation](../architecture/implementation.md#4-conformance) file gives the classes and the claim rules. The keywords MUST, SHOULD and MAY are normative. The values in the examples show the form only. The requirement ids `R-SYN-007` and `R-BRW-008` are illustrative: no requirement has these ids yet.
+The [implementation](../architecture/implementation.md#4-conformance) file gives the classes and the claim rules. The keywords MUST, SHOULD and MAY are normative. The values in the examples show the form only. The requirement ids in the examples only show the form.
 
 ## 1. Specification example
 
-The specification source writes each executable example in an `example` fence. A line with one `.` separates the three parts: the input, the expected Tavola tree and the expected diagnostics.
+The specification source writes each executable example in an `example` fence. A line with one `.` separates the three sections of the example: the input, the expected Tavola tree and the expected diagnostics.
 
 `````text
 ````example
@@ -21,7 +21,7 @@ date: 2026-12-11
 .
 {"type": "root", "mode": "tavola"}
 .
-[{"rule": "meta.self-describing", "severity": "warning", "startLine": 1, "startColumn": 1}]
+[{"rule": "meta.self-describing", "severity": "warning", "location": {"startLine": 1, "startColumn": 1}}]
 ````
 `````
 
@@ -43,7 +43,7 @@ date: 2026-12-11
     "treeMatch": "subset",
     "tree": { "type": "root", "mode": "tavola" },
     "diagnostics": [
-      { "rule": "meta.self-describing", "severity": "warning", "startLine": 1, "startColumn": 1 }
+      { "rule": "meta.self-describing", "severity": "warning", "location": { "startLine": 1, "startColumn": 1 } }
     ]
   }
 }
@@ -57,13 +57,37 @@ date: 2026-12-11
 | `since` | The first format version that the case applies to |
 | `input` | One of two forms. `{"text", "fileName"}` gives the file text and its file name. `{"path"}` gives the full path of a file under `conformance/files/`, for exact bytes and assets. |
 | `expect.treeMatch` | `subset`: each member of the expected tree MUST be in the actual tree, with the same value. |
-| `expect.diagnostics` | The full list of expected diagnostics. They match on rule id, severity and start position. |
+| `expect.diagnostics` | The full list of expected diagnostics. Each one holds `rule`, `severity`, `location.startLine` and `location.startColumn` of the diagnostic object. The harness matches on these four members only. |
 
 The [diagnostic object](diagnostic.md) gives the diagnostic fields, and the [tree types](tree-types.md) give the Tavola tree.
 
-## 3. Case for the pre-render Browser Viewer profile
+### 2.1 Case for a newer minor version
 
-A case for the pre-render Browser Viewer profile checks the output page with JavaScript off. The input is [the example file](../architecture/examples/quarterly-review.tavola.md).
+This case checks the rules for a file that declares a newer minor version ([rules](rules.md#files-of-a-newer-minor-version)). Version 1.0 has no built-in block named `timeline`, so the validator reports a note.
+
+```json
+{
+  "id": "pkg-newer-minor-block-001",
+  "requirement": "R-PKG-020",
+  "classes": ["parser", "validator"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntavola: \"1.1\"\ntitle: Newer note\ndescription: A note with a block name from a later minor version.\ndate: 2026-12-11\ntopics: [notes]\naudience: [staff]\n---\n\n# Newer note\n\n```timeline\nstart: 2026-01-01\n```\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": { "type": "root", "mode": "tavola" },
+    "diagnostics": [
+      { "rule": "syntax.block-unknown-newer", "severity": "note", "location": { "startLine": 12, "startColumn": 1 } }
+    ]
+  }
+}
+```
+
+## 3. Browser cases
+
+A case for the Browser Viewer profile of pre-rendered mode checks the output page with JavaScript off. The input is [the example file](../architecture/examples/quarterly-review.tavola.md).
 
 ```json
 {
@@ -100,9 +124,15 @@ A case for the pre-render Browser Viewer profile checks the output page with Jav
 
 [Browser](../architecture/browser.md) gives the full pre-render rules.
 
+The suite also holds these browser cases:
+
+| Case | Rule |
+|---|---|
+| Scene frame without `'unsafe-eval'` | The harness loads the example file in each browser engine. The CSP of the Scene frame has no `'unsafe-eval'` ([browser §5.1](../architecture/browser.md#51-directives-for-each-mode)). Each chart MUST draw, with no CSP violation. A Scene frame that builds a Vega view with no `expr` option fails this case. |
+
 ## 4. Adapters and results
 
-| Item | Rule |
+| Entry | Rule |
 |---|---|
 | Adapter | A program that connects one implementation to the harness. It reads one JSON request on each line of standard input and writes one JSON response on each line of standard output. |
 | Run | `tavola conformance run --adapter "<command>" --classes parser,validator` |

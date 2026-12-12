@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** the one core, the runtimes and packages, the install path, the conformance classes and the governance of the specification.
 > - **Who:** implementers of Tavola tools, maintainers, and outside teams that want to claim conformance.
-> - **Decision:** one TypeScript core, `@tavola/core`, does all text work. Node runs it directly, and Go and Python wrap one native `tavola` binary. Seven conformance classes govern every implementation, and a claim needs 100% of the required tests.
+> - **Decision:** one TypeScript core, `@tavola/core`, does all text work. Go and Python wrap one native `tavola` binary. A claim to one of seven conformance classes needs 100% of its required tests.
 
 **Status:** current. **Read next:** [engineering](engineering.md), [conformance cases](../spec/conformance.md), [browser](browser.md).
 
@@ -38,8 +38,8 @@ All text semantics live once, in `@tavola/core`. Two parsers can read one file i
 | Scope | The core is `@tavola/core` only. It splits and parses the file, builds the Tavola tree, validates, fixes, makes the agent view and writes canonical output. |
 | No I/O | The core is pure ES2022. It MUST NOT do I/O or generate code at run time. A lint rule enforces this ([engineering §3](engineering.md#3-languages-and-tools)). |
 | Fetches | The renderer fetches declared data, never the core ([data policy §2](data-policy.md#2-who-fetches)). |
-| Trust | The core is one part of trusted viewer code. [Security](security.md) gives the trust zones. |
-| Parser interface | The parser sits behind `parse(bytes): Tree`. A faster parser MAY replace micromark if it passes 100% of the Parser cases. |
+| Trust | The core belongs to trusted viewer code. [Security](security.md) gives the trust zones. |
+| Parser interface | Code calls the parser through `parse(bytes): Tree`. A faster parser MAY replace micromark if it passes 100% of the Parser cases. |
 | Renderer interface | `render(element, source, options)` ([renderer interface](../spec/renderer-api.md)). The browser mode sets the DOM id form. |
 | Hashes | SHA-256 comes from Web Crypto, `crypto.subtle.digest`, in every runtime. |
 
@@ -51,21 +51,21 @@ v1 ships the packages below. All of them share one version number ([engineering 
 
 | Package | Runtime | Purpose |
 |---|---|---|
-| `@tavola/core`, `@tavola/assets`, `@tavola/schemas` | Browser, Node | Parser, validator, fixes, producer, asset section, JSON Schemas |
+| `@tavola/core`, `@tavola/assets`, `@tavola/schemas` | Browser, Node | Parser, validator, fixes, canonical writer, asset section, JSON Schemas |
 | `@tavola/view` | Browser | The renderer, its bundle chunks, `tavola-viewer.html` and `tavola-csp.json` |
-| `@tavola/chart`, `@tavola/diagram`, `@tavola/exthost` | Browser | Chart compiler; Mermaid subset check, frame document and scene converter; extension host |
+| `@tavola/chart`, `@tavola/diagram`, `@tavola/exthost` | Browser | Chart compiler; Mermaid subset check, frame page and scene converter; extension host |
 | `@tavola/export-pdf`, `@tavola/cli`, `@tavola/lsp`, `@tavola/index` | Node | PDF export, CLI and binary input, language server, reference indexer and MCP server |
-| `@tavola/vscode` | VS Code | A thin LSP client. It ships in M2 only if the agent tools lead accepts the scope. |
+| `@tavola/vscode` | VS Code | An LSP client with no logic of its own. The agent tools lead decides whether it ships in M2. |
 | Go module `github.com/Obsidian-Owl/tavola/go` | Go | A wrapper over the binary, with no runtime dependencies |
 | Python package `tavola` | Python | A wrapper over the binary, with no runtime dependencies |
 
-The Go and Python packages ship in v1 as wrappers, built in M1 (U14). A WebAssembly build of `@tavola/core` for Go and Python (Javy) is a research item, not a v1 package. The parse step of one 50 KiB file took 1,916 ms in QuickJS on WebAssembly and 124 ms in V8 ([C08](conflict-log.md)).
+The Go and Python packages ship in v1 as wrappers, built in M1 (U14). A WebAssembly build of `@tavola/core` for Go and Python (Javy) is a research item, not a v1 package. [C08](conflict-log.md) gives the speed results.
 
 ### 3.2 The binary
 
 The native binary, `tavola`, is a Node single executable application. It holds the CLI, the LSP server, the indexer, the MCP server, the PDF export and the pre-render build. It holds no native addon.
 
-| Item | Rule |
+| Entry | Rule |
 |---|---|
 | Build | `node --build-sea`, for the six targets in the [pins](pins.md#4-runtimes) |
 | Protocol | `tavola serve --stdio` reads one JSON request on each line and writes one JSON response on each line. |
@@ -161,7 +161,7 @@ if err := json.Unmarshal(out, &report); err != nil {
 | Browser tests | They check observable output only: the display plan, the accessibility tree, the network log and CSP reports. |
 | Browser failures | A browser test fails on any request outside the base URL, any CSP or Trusted Types violation, or a bundle chunk above its budget. |
 | Static output | A pre-rendered page MUST contain no script. |
-| Example file | [The example file](examples/quarterly-review.tavola.md) is a must-pass case for every class. It MUST validate with no error and no warning. |
+| Example file | [The example file](examples/quarterly-review.tavola.md) is a must-pass case for every class. With the doc profile, it MUST validate with no error and no warning. With the deck profile, its only diagnostic is `deck.untitled` (warning). |
 | Example file in CI | CI runs the example file in each pull request, in the merge queue, each night and at each release (§4.2). |
 
 ### 4.2 Cases and the suite
@@ -199,7 +199,7 @@ The suite runs in CI at four points ([engineering §7](engineering.md#7-ci-on-gi
 
 ### 4.4 Published addresses
 
-| Item | Where | Rule |
+| Entry | Where | Rule |
 |---|---|---|
 | Conformance suite | Release asset `tavola-conformance-1.0.N.tar.gz`; read-only mirror `Obsidian-Owl/tavola-conformance` | `N` counts suite revisions for format 1.0. CC0. |
 | Schemas | `https://<domain>/schemas/1.0/<name>.schema.json`, on GitHub Pages | The specification editor sets the domain at the M0 exit. Until then, drafts use `https://obsidian-owl.github.io/tavola/schemas/1.0/`. A published file never changes. |
@@ -229,7 +229,7 @@ The specification moves by staged RFCs. The [pins](pins.md#13-release-rules) giv
 
 This table is the one home of the licences. Other files link it.
 
-| Item | Licence or rule |
+| Entry | Licence or rule |
 |---|---|
 | Specification text | CC BY 4.0. Contributors sign the OWF CLA 1.0. |
 | Code | Apache-2.0, with DCO sign-off |

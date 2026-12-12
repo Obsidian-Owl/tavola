@@ -13,7 +13,7 @@
 |---|---|
 | [2](#2-terms) | Tavola terms, by topic |
 | [3](#3-words-with-one-meaning) | Common words with one fixed meaning |
-| [4](#4-id-families) | Current id families. The [archive index](archive/README.md) lists retired ids, and the REV, RQ and WS ids that records cite. |
+| [4](#4-id-families) | Current id families. The archive index, `docs/archive/README.md`, lists retired ids, and the REV, RQ and WS ids that records cite. |
 | [5](#5-abbreviations-and-units) | Abbreviations and units |
 | [6](#6-technical-words) | Technical words and concepts |
 | [Pins §6 and §7](architecture/pins.md#7-tools) | Each tool and library, with its version and its purpose. This glossary does not list them. |
@@ -25,7 +25,6 @@
 | Term | Meaning |
 |---|---|
 | Tavola file | A UTF-8 Markdown file: `.tavola.md`, or `.md` with a version line ([format §3](architecture/format.md#3-tavola-mode)) |
-| Tavola document | Any Markdown file. A Tavola parser reads each one, in Tavola mode or plain mode. |
 | Tavola mode | The parse mode for a Tavola file. Rich blocks, front matter rules and view markers apply. |
 | Plain mode | The parse mode for other Markdown files. Fences stay code, but a checked `mermaid` block draws. |
 | Tavola layer | Front matter, heading ids, view markers and rich blocks: what Tavola adds to Markdown |
@@ -45,12 +44,12 @@
 | GitHub alert | One of the five callouts `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` and `[!CAUTION]` |
 | Asset | A raster image or data file, embedded as base64 with its size and SHA-256 |
 | Asset section | The final HTML comment `<!-- tavola-assets … -->` that holds every asset |
-| Folder form | A file that reads assets from sibling files. v1 does not support it, and it waits for open item O10 (C52). |
-| Optional extension | A key of `extensions` that `requires` does not list. An absent module gives its blocks a placeholder and no error ([packaging §5](architecture/packaging.md#5-unknown-content-and-fallback)). |
+| Folder form | A file that reads assets from sibling files. v1 does not support it. |
+| Optional extension | A key of `extensions` that `requires` does not list ([packaging §5](architecture/packaging.md#5-unknown-content-and-fallback)). |
 | Pin | An exact reference: `VERSION sha256:HEX` for an extension, or an exact version in [pins](architecture/pins.md#1-what-this-file-holds) |
 | Fallback level | 1: plain Markdown under the safety rules. 2: a placeholder. 3: ignore an unknown `hints` key. |
 | Tavola tree | The tree that the core makes from a file, with UTF-8 byte positions. Do not write "typed tree". |
-| Canonical writer | The writer that follows W01 to W21. Readers accept all of CommonMark. |
+| Canonical writer | The writer that follows W01 to W21. Parsers accept all of CommonMark. |
 
 ### 2.2 Views and themes ([views-and-deck](architecture/views-and-deck.md), [themes-and-pdf](architecture/themes-and-pdf.md))
 
@@ -61,29 +60,32 @@
 | Doc model, deck model | The output of the view steps for each view |
 | Slide level | L, the heading level that starts a slide: 1, 2 or 3, and 2 by default |
 | Slide group | The slides that one heading at level L or above starts |
-| Part | One slide of a slide group, after thematic breaks and splits |
-| Item | A block that goes on a slide: a text item or a visual |
+| Slide part | One slide of a slide group, after thematic breaks and splits |
+| Slide item | A block that goes on a slide: a text item or a visual |
 | Text item | A list, a block quote, a code block or a deep heading on a slide |
 | Visual | An image, a GFM table or a rich block on a slide |
-| Notes | The speaker notes of a part ([views-and-deck §3](architecture/views-and-deck.md#3-default-placement)) |
+| Notes | The speaker notes of a slide part ([views-and-deck §3](architecture/views-and-deck.md#3-default-placement)) |
 | Title group | The title slide and the blocks before the first slide heading |
-| Title, section, content, statement, continuation slide | Slide kinds: the document title; a higher heading alone; a heading at level L; one short claim; the next part of a group |
+| Title, section, content, statement, continuation slide | Slide kinds: the file title; a higher heading alone; a heading at level L; one short claim; the next slide part of a group |
 | Layout | One of eight slide arrangements: `title`, `section`, `statement`, `focus`, `split`, `columns`, `grid`, `full` |
 | View marker | A marker that sets where content shows: `slide`, `slide-only`, `notes-only` or `doc-only` |
-| Presenter window | The second browser window of the deck view: current and next slide, notes and time ([views-and-deck §8](architecture/views-and-deck.md#8-page-contract-doc-view-and-deck-view)) |
+| Presenter window | The second browser window of the deck view: current and next slide, notes and time. Do not write "presenter view". ([views-and-deck §8](architecture/views-and-deck.md#8-page-contract-doc-view-and-deck-view)) |
 | Layout marker | The `[!layout NAME]` marker token. A marker block with it is a layout override. |
 | Marker token | `[!name]` or `[!layout NAME]` at the start of a block quote |
 | Marker block | A block quote whose first paragraph starts with a marker token |
-| Section scope | A marker block with no content. It applies to the heading before it and that section. |
+| Section scope | A marker block with no content. It applies to the heading before the marker block, and to the section of that heading. |
 | Block scope | A marker block with content. It applies to that content only. |
 | Layout override | The marker `> [!layout NAME]`. It chooses the layout of one slide. |
+| Budget class | A size class of a slide region: Full, Half, Narrow or Grid cell. It sets the count budgets of the region ([pins §14](architecture/pins.md#14-deck-budgets)). |
+| Accent rule | A line in the `accent` colour role that marks a block or a slide |
+| "Document info" | The viewer panel that shows the front matter fields that the page does not show, unused assets and the decision report |
 | Deck fit | Validator stage 8: the slide list against the count budgets |
 | Page contract | For each view: the DOM structure, ARIA roles, style sheet and theme properties that the renderer, the pre-render and the PDF share |
-| Display plan | What the renderer shows, which browser tests compare |
+| Display plan | A test record of a render: each block and the fallback that the renderer shows for it. Browser tests compare display plans. |
 | Theme file | One `<name>.resolver.json` file in the DTCG Resolver format |
 | Theme compiler | The code that turns a theme file into CSS, a Vega-Lite `config` and Mermaid `themeVariables` |
 | Colour role | A named colour in a theme, such as `text`, `accent` or `chart.category-1` |
-| Contrast gate | The theme check of contrast rules. A theme that fails gives way to `tavola`. |
+| Contrast gate | The theme check of contrast rules. The `tavola` theme replaces a theme that fails. |
 | Catalogue entry | The data that defines one block type: schema, render output, fallback and limits ([scene format §5](spec/scene-format.md#5-catalogue-entry)) |
 | Locked Vega-Lite profile | The fixed Vega-Lite subset that a `chart` block compiles to, with inline values only |
 | Colour group | One set of chart marks with one colour, from `chart.category-1` to `chart.category-8` |
@@ -92,7 +94,7 @@
 | Scene check | The renderer check of each scene before it draws |
 | Render request | The canonical JSON input of an extension call: block body, datasets, theme roles and size |
 | Canonical JSON | JSON in the RFC 8785 form |
-| Determinism rule | An extension module gives the same bytes for the same request. The indexer relies on it for index text. |
+| Determinism rule | An extension module gives the same bytes for the same request. |
 | Scene | An inert drawing of six primitives that a drawing engine or an extension returns |
 | Placeholder | What a block shows when it cannot display, built from its source |
 | Fill marker | A `{{fill: …}}` text that a `hasPlaceholders` fix writes for a person to complete. Do not call it a placeholder. |
@@ -104,38 +106,38 @@
 | Renderer | `@tavola/view`, the browser code that shows the doc view and the deck view |
 | Native rendering | The browser gets the `.tavola.md` file, and the renderer shows it. No converter exists. |
 | Browser mode | Embedded mode, standalone mode or pre-rendered mode |
-| Embedded mode | The renderer in a third-party host page, which owns the policy |
+| Embedded mode | The renderer in a third-party host page, which sets the policy |
 | Standalone mode | The renderer in `tavola-viewer.html`, the viewer web app or a managed viewer build |
-| Public viewer | The standalone viewer and the viewer web app that anyone can get. Its CSP has no `connect-src`, and it never fetches in v1. |
+| Public viewer | The standalone viewer or the viewer web app that anyone can get, as opposed to a managed viewer build ([data policy §7](architecture/data-policy.md#7-what-v1-ships)) |
 | Pre-rendered mode | A static page that `tavola build` or the publish action writes, with no script |
 | Publish action | The GitHub Action that validates a folder, pre-renders each file and writes a static site ([browser §4.1](architecture/browser.md#41-five-ways-in)) |
 | Pre-render | Static HTML that the renderer writes at build time: a cache, not an export |
 | Standalone viewer | `tavola-viewer.html`: one file with all bundle chunks inline |
-| Viewer web app | The installable web app that runs standalone mode |
-| Managed viewer build | A v1.1 standalone viewer that Tavola generates for one organisation, with its locked policy. Its CSP `connect-src` lists exactly the origins that the policy approves, fixed at build time. |
+| Viewer web app | The installable web app that runs standalone mode. Do not write "hosted viewer" or "viewer page". |
+| Managed viewer build | A v1.1 standalone viewer that Tavola generates for one organisation, with its locked policy ([browser §5.1](architecture/browser.md#51-directives-for-each-mode)) |
 | Diagram frame | The sandboxed `srcdoc` frame that runs Mermaid and returns a scene |
 | Scene frame | The sandboxed `srcdoc` frame whose Worker runs Vega or an extension and returns a scene |
-| Restricted mode | Rich blocks show as source. The four causes are in [browser §4.4](architecture/browser.md#44-restricted-mode): no host page `frame-src` rule, a failed start-up probe, cross-origin isolation, or no EXP-03 pass. |
-| Trust zone | Untrusted (the file and its sources), trusted (trusted viewer code) or sandboxed (third-party code) |
+| Restricted mode | A renderer state in which each rich block shows its source as code. It is not a browser mode. [Browser §4.4](architecture/browser.md#44-restricted-mode) gives its causes. |
+| Trust zone | Untrusted (the file and its data sources), trusted (trusted viewer code) or sandboxed (third-party code) |
 | Safety claim | The public text "Safe to open from anyone": three promises and a "does not cover" list |
 | Hidden carrier | Content that a reader can miss, such as an HTML comment or an invisible character |
 | Hidden-content table | Each hidden carrier, with what the validator, the viewer and the agent view do |
 | Show hidden content | The viewer switch that shows a marker for each invisible character ([security §8](architecture/security.md#8-hidden-content-and-agent-input)) |
 | Renderer origin | The separate origin that serves the frames under the `isolation="origin"` option |
-| Leak matrix | The EXP-03 test of each leak channel LC1 to LC18, in each browser engine and host page CSP case |
+| Leak matrix | The EXP-03 test of each leak channel LC1 to LC18, in each browser engine, with each CSP case of the host page |
 | Leak channel | One way to send data out, such as fetch or CSS `url()` |
 | Canary host | A test network host. Any request to it shows a leak. |
 | Signature line | The optional line 2 comment `# -----BEGIN TAVOLA SIGNATURE----- …`, or the reserved `C2PA MANIFEST` form |
 | Signature state | `unsigned`, `valid_trusted`, `valid_unknown`, `invalid` or `not_checked` |
 | Key fingerprint | The SHA-256 of a signer's public key, which the viewer shows |
 | Trust store | The reader's or the organisation's list of known signer keys |
-| External data source | A URL that the front matter `sources` map declares for live data |
+| Data source | A URL that the front matter `sources` map declares for live data. Also "external data source" or "declared data source". |
 | Document key | The key of a remembered data answer: signer key and `id`, or the file SHA-256 if unsigned |
 | Organisation policy | A `tavola_policy` file of `allow`, `deny` and `prompt` rules for external data sources |
 | Locked rule | A policy rule with `locked: true`, which the reader cannot change |
-| Policy layer | Admin rules, reader choice, organisation defaults, document request: in that order |
-| Decision report | The record of each policy decision: policy id and hash, origin, rule, layer and action |
-| Policy gate | The renderer code that applies the policy layers before any fetch |
+| Policy layer | One of four ordered rule sets that the policy gate checks for a data source: admin rules, reader choice, organisation defaults, then the request of the file |
+| Decision report | The record of each policy decision: policy id and hash, web origin, rule, policy layer and action |
+| Policy gate | The renderer code that applies the policy layers before any fetch. Do not write "decision function". |
 
 ### 2.4 Agents, validation and search ([validator](architecture/validator.md), [search-and-citations](architecture/search-and-citations.md))
 
@@ -146,16 +148,19 @@
 | Diagnostic | One finding: a rule id, a severity, a message, a location and fixes |
 | Rule id | The name of a diagnostic rule, `category.name`, such as `deck.split` |
 | Severity | `error`, `warning` or `note`. [Validator §3](architecture/validator.md#3-diagnostics) gives the meaning of each. |
-| Conformance set | Every `error` rule in a category that the [rule registry](spec/rules.md) marks Yes. Configuration never lowers it, and the conformance suite tests it. Do not write "core set". |
-| Fix level | `machineApplicable` (`--fix` applies it), `maybeIncorrect` or `hasPlaceholders` (a person checks or completes it) |
+| Conformance set | The `error` rules that the conformance suite tests, as the [rule registry](spec/rules.md) lists them. Do not write "core set". |
+| Fix level | `machineApplicable` (`--fix` applies it), `maybeIncorrect` or `hasPlaceholders` (a person checks or completes it). Do not write "applicability level". |
+| Quick fix | An editor action that applies one diagnostic fix |
+| Problem panel | The editor or viewer panel that lists the diagnostics of a file |
+| Agent format | The `--format agent` output of `tavola check`: short diagnostics for a language model ([validator §5](architecture/validator.md#5-messages)) |
 | Fence repair | Six deterministic steps that repair fence errors before any language model round. The SYN-R5 re-parse check gates them. |
 | Repair loop | At most three language model rounds of repair after fence repair. Then the agent runs `--degrade`. |
 | Agent Skill | The package that teaches an agent to write and check Tavola |
-| Agent view | The shown content of a file for an agent, with each hidden carrier labelled |
-| Provenance envelope | The wrapper of each passage for an agent: document, anchor, signature state and hidden content |
+| Agent view | The text form of a file that an agent gets: the content that a reader sees, with a label on each hidden carrier |
+| Provenance envelope | The wrapper of each passage for an agent: file, anchor, signature state and hidden content |
 | Search profile | The normative rules for search chunks, context lines and index text |
 | Language model | An LLM that writes or repairs a file for an agent |
-| Embedding model | A neural network that turns text into vectors for search. The indexer default waits for O7. |
+| Embedding model | A neural network that turns text into vectors for search |
 | Search chunk | One retrieval unit. It never crosses a heading or a rich block. |
 | Context line | A line from the metadata before each search chunk |
 | Index text | The text of a block that search uses ([search §2.2](architecture/search-and-citations.md#22-index-text)) |
@@ -180,11 +185,16 @@
 | Conformance harness | The program that runs the conformance suite against an implementation |
 | Adapter | A program that connects an implementation to the conformance harness by JSON lines |
 | Corpus | `conformance/corpus/`: 50 or more real documents that CI checks ([engineering §2](architecture/engineering.md#2-repository-layout)) |
-| Hermetic test | A test that uses no network. A setup file fails any test that opens a socket or calls `fetch`. |
-| Reference laptop, reference phone | The 2024 devices of the time budgets in [pins §9](architecture/pins.md#9-time-budgets). Open item O20 names the models. |
+| Hermetic test | A test that uses no network |
+| Property test | A test that checks one rule on many generated inputs |
+| Differential test | A test that gives one input to two implementations and compares their output |
+| Mutation score | The share of injected code faults that the tests detect |
+| Calibration factor | The ratio that converts a time that CI measures to a time on the reference laptop |
+| Conformant | Passes every required test of its conformance class |
+| Reference laptop, reference phone | The 2024 devices of the time budgets in [pins §9](architecture/pins.md#9-time-budgets). |
 | Rebuild check | The nightly CI check that rebuilds the newest release and compares the unsigned SHA-256 values ([engineering §9](architecture/engineering.md#9-provenance-and-supply-chain)) |
 | HIGH finding | A security finding or advisory of HIGH or CRITICAL severity |
-| 7-day advisory rule | Tavola releases the fix of a HIGH finding within 7 days ([pins §13](architecture/pins.md#13-release-rules)) |
+| 7-day advisory rule | Tavola releases a patch for a HIGH or CRITICAL finding within 7 days ([pins §13](architecture/pins.md#13-release-rules)) |
 | Release candidate | A `1.0.0-rc.N` release of milestone M5 ([pins §13](architecture/pins.md#13-release-rules)) |
 | Merge queue | The GitHub feature that tests each pull request on the newest `main` before the merge |
 | Ruleset | A set of GitHub branch or tag protection rules |
@@ -193,7 +203,7 @@
 | Trusted publishing | npm and PyPI accept a short-lived OIDC token from one workflow, not a stored token |
 | Lazy consensus | A proposal passes when no editor objects by the end of its last call |
 | Last call | The fixed review time, 14 days, before the editors decide an RFC |
-| Owner role | Specification editor, core lead, renderer lead, security lead or agent tools lead |
+| Owner role | The role that maintains a file or an open item: specification editor, core lead, renderer lead, security lead or agent tools lead |
 | v1.1 | The planned release after v1.0 that adds policy enforcement |
 | 1.x | Any minor release after v1.0, v1.1 included. Work marked 1.x, with no version, has no date. |
 | Archive | `docs/archive/`: evidence only. Never take a rule from it. |
@@ -202,16 +212,15 @@
 
 | Write | Meaning | Do not write |
 |---|---|---|
-| owner | The project owner, who sets the requirements and the owner decisions U1 to U14 | "user" for the owner |
+| owner | The project owner, who sets the requirements and U1 to U14. The L3 header field **Owner:** names the role or topic file that maintains a file. | "owner" alone for a "prefix owner", "code owner" or "policy owner"; "security owners" for security teams |
 | user | A person who uses Tavola or its tools | "owner" for such a person |
-| core | `@tavola/core` only: pure ES2022, no I/O. It splits, parses, validates and fixes. The terms "WebAssembly core module" and "CPU core" are the only other uses. | "core" for other code, such as "core block" or "core name" |
+| core | `@tavola/core` only. "WebAssembly core module" and "CPU core" are the only other uses. | "core" for other code, such as "core block" or "core name" |
 | built-in | A block, block name, theme or catalogue entry that ships with Tavola | "core" |
 | WebAssembly core module | A WebAssembly 2.0 module, not a WebAssembly component | "core" alone |
 | Skill main files | The `SKILL.md` body and `references/vocabulary-card.md`, which an agent always loads | "Skill core" |
 | trusted viewer code | The core, plus the renderer's DOM builder, policy gate and fetcher. Only the renderer fetches. | "viewer core" |
 | CPU core | One processor core, in a speed measurement | "core" alone |
 | bundle chunk | A JavaScript file of the release folder, such as `chart.js` | "chunk" alone |
-| search chunk | A retrieval unit of the search profile | "chunk" alone |
 | host page | The web page that embeds the renderer | "host" alone |
 | runtime | Node.js, Go or Python, where Tavola code runs | "host" for a language |
 | network host | A DNS name that a request goes to | "host" alone |
@@ -222,8 +231,6 @@
 | Wasm runtime | Code that runs an extension module: a browser Worker, or V8 in the native `tavola` binary | "engine" alone |
 | JavaScript runtime | V8 or QuickJS | "engine" alone |
 | viewer | A program that shows a file to a reader (the Viewer class) | "viewer" for one product |
-| search profile | The normative rules for search chunks and index text | "profile" alone |
-| locked Vega-Lite profile | The Vega-Lite subset that a `chart` block compiles to | "profile" alone |
 | pre-render profile | What a pre-render writes. v1 has one: `static`, with no script. | "profile" alone |
 | Browser Viewer profile | A test profile of the Browser Viewer class: embedded, standalone or pre-render | "mode" |
 | policy profile | A v1.1 test profile for policy enforcement | "profile" alone |
@@ -231,12 +238,23 @@
 | Zipdown-compatible profile | The rules that let `tavola convert` turn a Tavola file into a Zipdown file and back | "profile" alone |
 | doc profile | The default validator option, `--profile doc`. Stage 8 does not run with it. | "profile" alone |
 | deck profile | The validator option `--profile deck`. Stage 8 runs with it, or in the deck view of a viewer. | "profile" alone |
-| document | A Tavola file. "Tavola document" means any Markdown file. | "document" for any Markdown file |
-| file region | One of the three parts of a file, in order: front matter (with the optional signature on line 2), body and asset section | "region" alone where a slide region can be meant |
-| slide region | A fixed area of the slide canvas that a layout fills ([deck model §1](spec/deck-model.md#1-region-geometry)) | "region" alone where a file region can be meant |
-| slide cell | A group of slide items that a layout places in one slide region | "cell" alone where a table cell can be meant |
-| table cell | One cell of a GFM table or a CSV dataset | "cell" alone where a slide cell can be meant |
+| document, Tavola document | Any Markdown file that a Tavola tool reads, in either parse mode. This repository has "docs". YAML has "YAML document". | "document" for a doc |
+| file region | One of the three regions of a file, in order: front matter (with the optional signature on line 2), body and asset section | "region" alone, if a reader could take it for a slide region |
+| slide region | A fixed area of the slide canvas that a layout fills ([deck model §1](spec/deck-model.md#1-region-geometry)) | "region" alone, if a reader could take it for a file region |
+| slide cell | A group of slide items that a layout places in one slide region | "cell" alone, if a reader could take it for a table cell |
+| table cell | One cell of a GFM table or a CSV dataset | "cell" alone, if a reader could take it for a slide cell |
 | language model, embedding model, doc model, deck model | The full term. [Section 2](#2-terms) defines each one. | "model" alone |
+| source | The text of a file or a block | "source" alone for a data source or an analysis |
+| fix | A diagnostic fix: the edits that the validator offers for one diagnostic | "fix" for "set" or "decide"; "fix" for a security "patch" |
+| layer | Use only with a qualifier: "documentation layer", "format layer", "policy layer", "test layer" or "Tavola layer" | "layer" alone |
+| mode | Use only with a qualifier: "parse mode", "browser mode", "restricted mode" or "Vitest browser mode" | "mode" alone; "light mode" for a colour scheme |
+| level | Use only with a qualifier: "heading level", "slide level", "fix level", "fallback level", "nesting level" or "SLSA level" | "level" alone, or for a severity |
+| part, item | Use only with a qualifier: "slide part", "slide item" or "open item". A generic table column is "Section" or "Entry". | "part" or "item" alone |
+| component | A WebAssembly component, which v1 does not allow | "component" for a "block type" |
+| origin | A web origin: scheme, host and port | "origin" for who decided |
+| manifest | Use only with a qualifier: "extension manifest", "web app manifest" or "C2PA manifest" | "manifest" alone |
+| Producer class | The conformance class of a program that writes Tavola files | "producer" alone |
+| reader | A person who reads a file | "reader" for a program: write "parser" or "viewer" |
 
 
 ## 4. Id families
@@ -246,21 +264,21 @@
 | K1 to K15 | The 15 key decisions | [overview §2](architecture/README.md#2-the-15-key-decisions) |
 | SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids by area: syntax, components, views, security, agents, packaging, PowerPoint, browser, engineering | [decision register](architecture/decision-register.md) |
 | U1 to U14 | Owner decisions. They override every other decision. | [decision register](architecture/decision-register.md#owner-decisions-u) |
-| C01 to C57 | Conflicts between sources, and their resolutions | [conflict log](architecture/conflict-log.md) |
+| C01 to C59 | Conflicts between the analyses, the review and the restructure, and their resolutions | [conflict log](architecture/conflict-log.md) |
 | EXP-01 to EXP-21 | Validation experiments | [experiments](architecture/experiments.md#1-product-experiments) |
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |
 | O1 to O30 | Open items, each with an owner role and a due milestone | [open items](architecture/open-items.md) |
-| RK1 to RK7 | Main risks | [roadmap](architecture/roadmap.md) |
-| `R-<AREA>-<NNN>` | Requirement ids: one for each BCP 14 requirement of the specification, such as `R-PKG-001` | [implementation](architecture/implementation.md) |
+| RK1 to RK7 | Main risks | [roadmap §3](architecture/roadmap.md#3-main-risks) |
+| `R-<AREA>-<NNN>` | Requirement ids: one for each BCP 14 requirement of the specification, such as `R-PKG-001` | [implementation §4.3](architecture/implementation.md#43-language-policy) |
 | M0 to M5 | Milestones before v1.0. Never a browser mode. | [roadmap](architecture/roadmap.md#1-milestones) |
 | P1 to P5 | The five principles | [requirements](requirements.md) |
-| W01 to W21 | Canonical writer rules | [format](architecture/format.md) |
+| W01 to W21 | Canonical writer rules | [format §11](architecture/format.md#11-canonical-writer-rules) |
 | SYN-R1 to SYN-R5 | The fence rules of SYN-12. SYN-R5 is the re-parse check that gates fence repair. | [conflict log](architecture/conflict-log.md), C18 |
 | F1 to F12 | Fuzz targets | [engineering](architecture/engineering.md#52-fuzz-targets) |
 | LC1 to LC18 | Leak channels of the EXP-03 leak test. Write "leak channel LC18". | [experiments](architecture/experiments.md#1-product-experiments), EXP-03 |
 | L0 to L4 | Documentation layers: map, overview, topic file, record, archive | [STANDARD](STANDARD.md#1-who-reads-these-docs-and-how) |
 | BRW-A1, BRW-A2, BRW-N1, BRW-N2, BRW-H1, BRW-H2 | The six options of BRW-01. BRW-H2 is the chosen option. | [browser](architecture/browser.md) |
-| Criterion names | Safety, Markdown compatibility, agent reliability, experience, implementation cost, bundle size, accessibility, behaviour with JavaScript off, agent and crawler access | [pins §11](architecture/pins.md#11-quality-targets-for-v1) |
+| Criterion names | The names of the v1 quality targets, such as "Safety" | [pins §11](architecture/pins.md#11-quality-targets-for-v1) |
 | `category.name` | Diagnostic rule ids, such as `deck.split` | [rule registry](spec/rules.md) |
 | `tav-` | The DOM id prefix of the renderer's fragment map in embedded mode | [browser](architecture/browser.md) |
 
@@ -277,7 +295,7 @@
 | ATX heading | A Markdown heading that starts with `#` |
 | AVIF, GIF, JPEG, PNG | Raster image formats |
 | BCP 14, BCP 47 | IETF best current practice: requirement keywords; language tags |
-| Bidi | Bidirectional text, such as Arabic or Hebrew with Latin. Bidi controls are invisible characters that change the display order. |
+| Bidi | Bidirectional text, such as Arabic with Latin. Bidi controls are invisible characters that change the display order. |
 | BM25 | A keyword ranking function. SQLite FTS5 uses it. |
 | C2PA | Coalition for Content Provenance and Authenticity |
 | CC BY 4.0, CC0 | Creative Commons licences: attribution; public domain |
@@ -374,7 +392,13 @@
 | first paint | The first time that the browser draws the page |
 | Frictionless v2 | Frictionless Data Table Schema v2: field types for tables |
 | Fullscreen API | The browser API that shows one element on the whole screen |
+| browsing context | A browser window, tab or frame that shows one page |
+| `blob:` URL | A browser URL that points to data in the memory of the page |
+| closed disclosure | A `<details>` element that shows only its summary until the reader opens it |
+| default-ignorable code point | A Unicode code point with no visible form, such as U+200B |
 | `Intl.Collator` | The JavaScript API that sorts text by language rules |
+| idempotent | Gives the same result when it runs again on its own output |
+| library link | A relative link to a `.md` file or a path. The viewer resolves it inside the library root, the top folder that the viewer opened. |
 | JSON Pointer | An RFC 6901 path into a JSON or YAML body, such as `/y` |
 | LatentMD | A study of agent Markdown output that measured fence errors ([validator §6](architecture/validator.md#6-fence-repair)) |
 | lazy continuation | A line with no `>` mark that CommonMark joins to the paragraph above it in a block quote |
@@ -385,8 +409,14 @@
 | parser differential | Two parsers that read the same bytes in different ways |
 | Private Network Access | A browser rule: a public page needs permission to reach a private address |
 | punycode | The ASCII form of an internationalised domain name, which starts with `xn--` |
+| pull diagnostics | The LSP request `textDocument/diagnostic`: the editor asks the server for the diagnostics of a file |
+| request interception | A headless browser feature that lets a build allow or abort each request of a page |
+| ARIA live region | A page region whose changes a screen reader announces |
 | registrable domain | The domain under a public suffix, such as `example.com.au` |
 | setext heading | A Markdown heading whose text has a `===` or `---` line under it |
+| special-use name | A DNS name that IANA reserves for special use, such as `localhost` or a `.local` name |
+| `srcdoc` frame | A frame whose page comes from its `srcdoc` attribute, not from a URL |
+| per-reader token | A URL part that identifies one reader, such as a user id |
 | shadow root | The root of a DOM subtree that the page styles and ids cannot reach |
 | SharedArrayBuffer | Memory that Workers share. A page gets it only with cross-origin isolation. |
 | thematic break | A Markdown line of `***`, `---` or `___`: a horizontal rule |

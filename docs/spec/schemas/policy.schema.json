@@ -16,7 +16,7 @@
     },
     "external_data": {
       "type": "object",
-      "description": "Rules for declared external sources. The longest match wins; on a tie, deny beats prompt, and prompt beats allow.",
+      "description": "Rules for declared external data sources. The longest match wins; on a tie, deny beats prompt, and prompt beats allow.",
       "properties": {
         "default": { "$ref": "#/$defs/dataAction", "default": "prompt" },
         "rules": {
@@ -56,7 +56,7 @@
         "locked": {
           "type": "boolean",
           "default": false,
-          "description": "An admin rule. The reader cannot override it. Reported unverified in v1 and enforced from a managed source in v1.1."
+          "description": "An admin rule. The reader cannot override it. Reported unverified in v1. The managed viewer build enforces it in v1.1."
         }
       }
     },
@@ -90,8 +90,8 @@
             "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
           }
         },
-        "origin": { "enum": ["host", "settings", "managed-build"] },
-        "source": { "type": "string" },
+        "origin": { "enum": ["host", "settings", "managed-build"], "description": "Where the policy comes from." },
+        "source": { "type": "string", "description": "The data source name." },
         "url": { "type": "string" },
         "rule": { "type": ["string", "null"], "description": "The match of the rule that decided, or null." },
         "layer": { "enum": [1, 2, 3, 4] },

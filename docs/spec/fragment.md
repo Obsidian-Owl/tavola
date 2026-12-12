@@ -34,12 +34,12 @@ The examples use [the example file](../architecture/examples/quarterly-review.ta
 | `quarterly-review.tavola.md#:~:text=rose%20in%20each%20quarter` | A quote anywhere in the document |
 | `quarterly-review.tavola.md#sales-2026:~:tavola-row=10-12` | Rows 10 to 12 of a dataset |
 
-## Resolution
+## Fragment resolution
 
 | Step | Rule |
 |---|---|
 | 1 | A resolver MUST look for an explicit id first: a rich block `id` or a heading id. |
-| 2 | Then it MUST look for a heading slug. Slugs follow [format](../architecture/format.md#7-ids). A slug that equals an earlier slug or another explicit id takes the next free suffix: `-1`, `-2` and so on. GitHub adds a suffix only for an earlier slug. So a slug works on GitHub only when it matches no explicit id. |
+| 2 | Then it MUST look for a heading slug. [Format](../architecture/format.md#7-ids) gives the slugs and their suffix rule. GitHub adds a suffix only for an earlier slug. So a slug works on GitHub only when it matches no explicit id. |
 | 3 | If neither exists, the viewer opens the top of the document and reports a broken link. |
 | 4 | A `text` directive selects a quote inside the target, or inside the whole document when the fragment has no target. |
 | 5 | A `tavola-row` directive selects data rows of a `dataset` target. Browsers ignore it. |

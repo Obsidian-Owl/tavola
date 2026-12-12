@@ -2,11 +2,11 @@
 
 **Status:** current. **Purpose:** the Tavola subset of Mermaid for the `mermaid` block: accepted and rejected constructs, grammar and outline. **Owner:** [components](../architecture/components.md).
 
-`@tavola/core` holds the only subset parser. It checks the diagram text and builds the outline before Mermaid receives any text. The block limits are in [pins](../architecture/pins.md#10-resource-limits). The diagnostics are in [components](../architecture/components.md#11-validator-checks). The Mermaid configuration is in [locked configuration](engine-config.md#1-mermaid).
+`@tavola/core` holds the only subset parser. It checks the diagram text and builds the outline before Mermaid receives any text. The block limits are in [pins](../architecture/pins.md#10-resource-limits). The [rule registry](rules.md#registry) gives the diagnostics. The Mermaid configuration is in [locked configuration](engine-config.md#1-mermaid).
 
 ## 1. Accepted constructs
 
-| Part | Accepted |
+| Section | Accepted |
 |---|---|
 | Header | A `---` front matter with only `id`. Plain mode also accepts a diagram with no header. |
 | Diagram types | `flowchart` (`graph` is an alias; the writer emits `flowchart`) with `TB`, `TD`, `BT`, `LR` or `RL`; `sequenceDiagram` |
@@ -121,7 +121,7 @@ Rules that the grammar does not show:
 
 ## 4. Outline
 
-The subset parser builds the outline. The outline is the long text alternative of the diagram and part of its index text.
+The subset parser builds the outline. The outline is the long text alternative of the diagram, and its index text includes the outline.
 
 | Diagram | Outline |
 |---|---|

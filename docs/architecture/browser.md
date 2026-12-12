@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** how a browser shows a Tavola file: native rendering, frames, the three browser modes and their exact policies, bundle chunks and interaction.
 > - **Who:** renderer developers, people who put the renderer in their own pages or sites, and security reviewers.
-> - **Decision:** the reader's browser receives the source file and renders it. Mermaid, Vega and Wasm extensions run only in sandboxed frames, each with its own CSP, under a host page `frame-src` rule. A pre-render is only a cache.
+> - **Decision:** the reader's browser receives the source file and renders it. Mermaid, Vega and Wasm extensions run only in sandboxed frames, each with its own CSP. A pre-render is only a cache.
 
 **Status:** current. **Read next:** [security](security.md), [data policy](data-policy.md), [components](components.md), [pins](pins.md#8-bundle-chunk-budgets).
 
@@ -38,7 +38,7 @@ Trusted viewer code runs in the page. Third-party code (Mermaid, Vega and Wasm e
 |---|---|
 | The source file is the document | People share the `.tavola.md` file. The renderer in the reader's browser is the only code that turns it into a view (BRW-01). |
 | No converter | Tavola has no converter, no server-side rendering and no HTML export. |
-| Pre-render is a cache | A publisher MAY pre-render HTML with the same renderer release, in headless Chrome for Testing. It serves first displays, crawlers and readers with JavaScript off. |
+| Pre-render is a cache | A publisher MAY pre-render HTML with the same renderer release, in headless Chrome for Testing. The pre-render serves first displays, crawlers and readers with JavaScript off. |
 | The source stays the authority | Each pre-render links its source and records its SHA-256 (§4.6). Agents read the source, not the HTML. |
 
 ## 3. Rules that the renderer enforces
@@ -49,21 +49,21 @@ The renderer enforces these rules in every mode. It does not depend on the host 
 |---|---|
 | No HTML sink for file content | The renderer builds the DOM with `createElement`, `createElementNS` and `textContent` only. A lint rule bans `innerHTML`, `outerHTML`, `insertAdjacentHTML` and `document.write`. |
 | No third-party code in the page | Mermaid, Vega and extensions exist only inside frames and Workers. |
-| Frame network blocked | Each frame document starts with `<meta charset="utf-8">`, then a `<meta>` CSP with `default-src 'none'` and the hashes of its own scripts (§5). |
+| No network in frames | Each frame page has its own `<meta>` CSP with `default-src 'none'` (§5.1, §5.2). |
 | No frame navigation | The host page policy MUST have a `frame-src` rule that allows no attacker network host. Without it, the renderer uses restricted mode (§4.4). |
-| No active image documents | The renderer MUST NOT make a `blob:` or `data:` URL for SVG, HTML or XML bytes. It checks raster magic bytes first. |
-| No fetch that the file names | No code path goes from a URL in the file to `fetch`. The one exception is an approved declared source in embedded mode ([data policy](data-policy.md)). |
+| No active images | The renderer makes a `blob:` URL only for checked raster bytes ([security §4](security.md#4-images)). |
+| No fetch that the file names | Only an approved declared data source in embedded mode reaches `fetch` ([data policy §2](data-policy.md#2-who-fetches)). |
 | No navigation without a click | Frames have no `allow-top-navigation`, `allow-popups` or `allow-same-origin`. The link handler applies the link rules in [security](security.md). |
-| Trusted Types | The renderer assigns `srcdoc` only through the Trusted Types policy `tavola-frame`. Frame documents are build artefacts, never file content. |
+| Trusted Types | The renderer assigns `srcdoc` only through the Trusted Types policy `tavola-frame`. Frame pages are build artefacts, never file content. |
 | No DOM clobbering | Renderer code makes no named-property lookups, such as `window.revenue`. A lint rule checks this. |
 | Limits first | `@tavola/core` applies the [resource limits](security.md#7-resource-limits) before Mermaid, Vega or an extension sees data. |
-| Checked output | The renderer checks each scene from a frame before it draws SVG from it. |
+| Scene check | The renderer checks each scene from a frame before it draws SVG from it. |
 
 **Frame attributes.** Each Diagram frame and Scene frame has `sandbox="allow-scripts"`, `referrerpolicy="no-referrer"`, `allow=""` and a `title`. The frame has an opaque origin, so it has no cookies and no storage of the host page.
 
 ## 4. Browser modes
 
-| Mode | DOM ids | Policy owner | External data in v1 |
+| Browser mode | DOM ids | Policy owner | External data in v1 |
 |---|---|---|---|
 | Embedded mode | `tav-` prefix | The host page | Approved declared sources only ([data policy §2](data-policy.md#2-who-fetches)) |
 | Standalone mode | Author ids | The viewer | Never fetches |
@@ -71,25 +71,27 @@ The renderer enforces these rules in every mode. It does not depend on the host 
 
 ### 4.1 Five ways in
 
-Each way in takes one step (BRW-07). All five come from one release.
+Each way in needs no build step (BRW-07). All five come from one release.
 
-| Way in | Mode |
+| Way in | Browser mode |
 |---|---|
 | Script tag: copy the release folder to the site, then add one `<script type="module">` and one `<tavola-view>` element | Embedded mode |
 | npm: `npm install @tavola/view`, then `render(element, source, options)` ([renderer interface](../spec/renderer-api.md)) | Embedded mode |
 | Standalone viewer file `tavola-viewer.html`: open a file with the file picker or by drag and drop | Standalone mode |
-| Viewer web app: the hosted viewer page is also an installable web app with a file handler for `.md` files | Standalone mode |
+| Viewer web app: an installable web app on GitHub Pages, with a file handler for `.md` files | Standalone mode |
 | Publish action `Obsidian-Owl/tavola/publish-action`, or `tavola build` ([command table](implementation.md#32-the-binary)). It validates a folder, pre-renders each file, copies the sources and the renderer, and writes an index and sitemap. | Pre-rendered mode |
 
-A script tag MAY load the renderer from a CDN only with an exact version and an `integrity` hash. An emailed file needs one step: a text editor, the viewer web app, or a drag onto the viewer page. The viewer page reads the file locally and sends nothing.
+`@tavola/view` runs only in a browser. A Node.js server cannot render HTML. Use `tavola build` for static pages, or call `render` in the client.
+
+A script tag MAY load the renderer from a CDN only with an exact version and an `integrity` hash. An emailed file needs one step: open it in a text editor or in the viewer web app. The viewer web app reads the file locally and sends nothing.
 
 ### 4.2 Embedded mode
 
 - **The host page decides trust.** The host page owns the toolbar and the policy. A script in the host page can read the document.
 - **No signer names.** The view shows only "Open in a Tavola viewer to check the signature".
-- **Trusted events only.** Consent controls accept only events with `isTrusted` true.
-- **Id prefix.** The renderer writes each DOM id with the prefix `tav-` and maps `#revenue` to `#tav-revenue` in its fragment map. The shadow root, not the prefix, stops DOM clobbering, because ids in a shadow root never become `window` properties.
-- **Open shadow root.** The `<tavola-view>` element renders into an open shadow root. The shadow root keeps host page styles and theme styles apart. It is not a security control.
+- **Trusted events only.** Consent controls follow the event rule of [data policy §5](data-policy.md#5-consent).
+- **Id prefix.** The renderer writes each DOM id with the prefix `tav-` and maps `#revenue` to `#tav-revenue` in its fragment map.
+- **Open shadow root.** The `<tavola-view>` element renders into an open shadow root. The shadow root stops DOM clobbering of `window` properties. It does not isolate styles or script from the host page.
 - **Element source.** The element fetches its `src` once, with `credentials: "same-origin"`. The URL MUST be same-origin or give a CORS response.
 - **Fullscreen.** An `<iframe>` that holds the view needs `allowfullscreen` for the deck.
 
@@ -99,31 +101,31 @@ The `isolation` attribute of `<tavola-view>`, and the `isolation` option of `ren
 
 | Value | What runs where | Host page `frame-src` | Use it for |
 |---|---|---|---|
-| `frames` (default) | Document in the shadow root; Mermaid in the Diagram frame, Vega and extensions in the Scene frame, each a `srcdoc` frame | `'none'`. A `srcdoc` frame still loads under `frame-src 'none'`. | All host pages |
+| `frames` (default) | The view in the shadow root; Mermaid in the Diagram frame, Vega and extensions in the Scene frame, each a `srcdoc` frame | `'none'`. A `srcdoc` frame still loads under `frame-src 'none'`. | All host pages |
 | `frame` | The whole view in one sandboxed `srcdoc` frame | `'none'` | Platforms that show files from untrusted users next to their own interface |
-| `origin` | The Diagram frame and the Scene frame load from a separate renderer origin, named in `renderer-origin` | The renderer origin only | A hosted viewer that can set HTTP headers |
+| `origin` | The Diagram frame and the Scene frame load from a separate renderer origin, named in `renderer-origin` | The renderer origin only | A site that can set HTTP headers |
 
-With `isolation="origin"`, the host page's `frame-src` MUST list the renderer origin and no other origin. Every other host policy allows no origin that an attacker controls in `frame-src` (§5.2). The renderer origin serves its frame pages with the policy in §5.3, sets no cookies and has no `frame-ancestors` limit. These frame pages hold no data, so a hostile page that embeds them gains nothing.
+With `isolation="origin"`, the host page's `frame-src` MUST list the renderer origin and no other web origin. Every other host policy allows no web origin that an attacker controls in `frame-src` (§5.2). The renderer origin serves its frame pages with the policy in §5.3, sets no cookies and has no `frame-ancestors` limit. These frame pages hold no data, so a hostile page that embeds them gains nothing.
 
 ### 4.4 Restricted mode
 
 The renderer shows each rich block as source in these cases:
 
-| Case | Mode |
+| Case | Browser mode |
 |---|---|
 | The host page policy has no `frame-src` rule. | Embedded mode |
 | The start-up probe finds that the host page policy does not stop frame navigation. [EXP-03](experiments.md) specifies the probe. | Embedded mode |
 | The page is cross-origin isolated (`crossOriginIsolated` is true). | Embedded mode, standalone mode |
 | The browser engine has not passed the [EXP-03](experiments.md) leak test. | Embedded mode, standalone mode |
 
-Tavola makes the [safety claim](security.md#2-the-safety-claim) for a browser engine only after that engine passes EXP-03. Open item O4 decides what WebKit does if it runs sandboxed frames on the page thread.
+[Security §2](security.md#2-the-safety-claim) gives when the safety claim applies to a browser engine. Open item O4 decides what WebKit does if it runs sandboxed frames on the page thread.
 
 ### 4.5 Standalone mode
 
 - `tavola-viewer.html` holds every bundle chunk inline, so it makes no request.
-- The public viewer never fetches in v1. Its CSP has `default-src 'none'` and no `connect-src` directive. [Data policy §2](data-policy.md#2-who-fetches) gives who fetches in each mode, and the v1.1 managed viewer build.
-- The viewer web app has a manifest `file_handlers` entry for `.md` files. The operating system reads only the last suffix, so the handler offers itself for all `.md` files. The viewer shows a `.md` file with no version line and no `.tavola.md` suffix as plain Markdown.
-- Whether the hosted viewer accepts a `?src=` URL is open item O6. A yes needs a `connect-src` rule for that URL.
+- [Data policy §2](data-policy.md#2-who-fetches) gives who fetches in each browser mode. §5.1 gives the CSP of the public viewer.
+- The viewer web app has a `file_handlers` entry for `.md` files in its web app manifest. The operating system reads only the last suffix, so the handler offers itself for all `.md` files. The viewer shows a `.md` file with no version line and no `.tavola.md` suffix as plain Markdown.
+- Whether the viewer web app accepts a `?src=` URL is open item O6. A yes needs a `connect-src` rule for that URL.
 
 ### 4.6 Pre-rendered mode
 
@@ -136,7 +138,7 @@ v1 has one pre-render profile, `static`. It writes no script.
 | Renderer version | A pre-render MUST record `<meta name="tavola-renderer">`, for example `@tavola/view 1.0.0`. |
 | No network at build | The build runs with request interception. It aborts every request except `data:`, `blob:` and the renderer files. It never fetches declared sources or remote images. |
 | No secrets | The publish action MUST NOT run on `pull_request_target` events. It gets no secrets. |
-| Drawn output | Text and tables come from the DOM serialiser, which escapes all file text. Charts, diagrams and extension output become inline SVG from the checked scene. |
+| Page content | Text and tables come from the DOM serialiser, which escapes all file text. Charts, diagrams and extension output become inline SVG from the checked scene. |
 | No signature badge | The page shows no "signed" badge, because any HTML page can copy a badge. Readers check a signature on the source. |
 
 ## 5. Content security policies
@@ -160,13 +162,13 @@ The renderer does not depend on the host page CSP for its own rules (§3). The p
 | `require-trusted-types-for` | None | `'script'` (recommended) | `'script'` | None |
 | `trusted-types` | None | `tavola-frame`, if the host page enforces Trusted Types | `tavola-frame` | None |
 
-"None" means that the policy omits the directive, so `default-src 'none'` applies. A `srcdoc` frame inherits the host page policy as well as its own. Thus a strict host page MUST allow the frame script hashes too, and `'wasm-unsafe-eval'` for extension blocks.
+"None" means that the policy omits the directive, so `default-src 'none'` applies. A `srcdoc` frame inherits the host page policy as well as its own. Thus a strict host page MUST allow the frame script hashes as well, and `'wasm-unsafe-eval'` for extension blocks.
 
-A managed viewer build (v1.1) is the one standalone policy with a `connect-src` directive. It lists exactly the origins that the organisation's locked policy approves, fixed at build time ([data policy §6.3](data-policy.md#63-policy-source-in-each-mode)).
+A managed viewer build (v1.1) is the one standalone policy with a `connect-src` directive. It lists exactly the web origins that the organisation's locked policy approves, fixed at build time ([data policy §6.3](data-policy.md#63-where-the-policy-comes-from)).
 
 ### 5.2 Release files and headers
 
-Each frame document starts with `<meta charset="utf-8">`, then the frame `<meta>` CSP. The `charset` line is mandatory: a frame document in another encoding changes the bytes of the bundle, so its hash fails.
+Each frame page starts with `<meta charset="utf-8">`, then the frame `<meta>` CSP. The `charset` line is mandatory: a frame page in another encoding changes the bytes of the bundle, so its hash fails.
 
 Embedded mode: each renderer release publishes `tavola-csp.json` with the values that a host page adds.
 
@@ -182,7 +184,7 @@ Embedded mode: each renderer release publishes `tavola-csp.json` with the values
 }
 ```
 
-A host page with no CSP needs nothing. A host page MAY keep its own trusted origins in `frame-src`, but no origin that an attacker controls.
+A host page with no CSP needs nothing. A host page MAY keep its own trusted web origins in `frame-src`, but no web origin that an attacker controls.
 
 The viewer web app sends the standalone mode policy as an HTTP header, with `frame-ancestors 'none'` added, and these headers. It sends no `Cross-Origin-Embedder-Policy`, so `SharedArrayBuffer` and precise timers stay off.
 
@@ -225,18 +227,18 @@ The release folder holds `view.js` and its bundle chunks (BRW-04). [Pins](pins.m
 | Bundle chunk | Contents | Load rule |
 |---|---|---|
 | `view.js` | `@tavola/core`, Tavola tree, validator stages 1 to 8, doc and deck views, tables, scene drawer, themes | First render |
-| `chart.js` | Chart compiler, Vega-Lite, Vega, vega-interpreter, Vega-to-scene code, frame document | First chart within one viewport height |
-| `diagram.js` | Mermaid flowchart and sequence subset, dagre, scene converter, frame document | First diagram within one viewport height |
+| `chart.js` | Chart compiler, Vega-Lite, Vega, vega-interpreter, Vega-to-scene code, frame page | First chart within one viewport height |
+| `diagram.js` | Mermaid flowchart and sequence subset, dagre, scene converter, frame page | First diagram within one viewport height |
 | `exthost.js` | Extension host | First extension block |
 | `tavola-viewer.html` | All of the above, inline | Standalone viewer |
 
 - The renderer imports bundle chunks relative to `import.meta.url`. A file can never name a bundle chunk.
-- `chart.js` and `diagram.js` are JavaScript modules that export their frame document as a string. The host page needs no `connect-src` for it.
+- `chart.js` and `diagram.js` are JavaScript modules that export their frame page as a string. The host page needs no `connect-src` for it.
 - A text-only document loads only `view.js`.
 - Each rich block first shows its placeholder at a fixed size ([components](components.md)).
 - The viewer precompiles all JSON Schemas, so it needs no `'unsafe-eval'`.
-- Each release pins exact Mermaid and Vega versions in `tavola-release.json` and publishes `tavola-csp.json`. A release takes a HIGH or CRITICAL security fix for Mermaid or Vega under the 7-day advisory rule in [pins](pins.md#13-release-rules).
-- The parser sits behind `parse(bytes): Tree` (BRW-03). The renderer parses a large file in a Worker and shows a progress line. [Pins](pins.md#9-time-budgets) gives the size.
+- Each release pins exact Mermaid and Vega versions in `tavola-release.json` and publishes `tavola-csp.json`. A release takes the patch for a HIGH or CRITICAL advisory in Mermaid or Vega under the 7-day advisory rule in [pins](pins.md#13-release-rules).
+- The renderer calls the parser through `parse(bytes): Tree` (BRW-03). It parses a file above the Worker size of [pins §9](pins.md#9-time-budgets) in a Worker, and shows a progress line.
 
 ## 7. Interaction and presentation
 
@@ -252,7 +254,7 @@ All interaction is renderer code, keyed by block type. A file cannot add behavio
 | Links | Destination shown; one click to go | Plain links with `rel="noopener noreferrer"` |
 | External data | The consent flow in embedded mode | Static data only |
 
-**Presentation (BRW-06).** The deck uses the Fullscreen API. The main window opens the presenter window and draws into it. Thus the presenter view works from a local file and offline. If a popup blocker stops the second window, the deck uses one window with a split presenter layout. The URL fragment holds the id of the slide heading, so a citation link opens the right slide.
+**Presentation (BRW-06).** The deck uses the Fullscreen API. The main window opens the presenter window and draws into it. Thus the presenter window works from a local file and offline. If a popup blocker stops the second window, the deck uses one window with a split presenter layout. The URL fragment holds the id of the slide heading, so a citation link opens the right slide.
 
 **Touch.** On a touch screen, a horizontal swipe of 50 px or more changes the slide. A tap in the left or right third of the slide also changes it.
 
@@ -292,14 +294,14 @@ The leak matrix uses three host page CSPs: "none", "lax" (`default-src *`) and "
 
 - **Trust stays with the reader.** A browser cannot tell converter HTML from attacker HTML. With native rendering, the reader's own renderer applies the rules to files from anyone.
 - **`srcdoc` frames with their own CSP.** They work in third-party pages, offline and from `file:`. The frame CSP blocks each tested channel. Without it, seven channels leak (BRW-02).
-- **A host page `frame-src` rule.** A frame CSP cannot stop a navigation of the frame itself. Only the host page policy can.
+- **A `frame-src` rule in the host page.** A frame CSP cannot stop a navigation of the frame itself. Only the host page policy can.
 - **A pre-render as a cache.** It serves crawlers and readers with JavaScript off, and the source link keeps the source as the authority.
 
 | Option | Who parses the hostile file | Safe for files from anyone | Offline and email | Crawlers with no JavaScript | Cost |
 |---|---|---|---|---|---|
 | Converter at build | The publisher's build machine | One trust domain only | No: an HTML attachment | Yes | 10 to 14 person-weeks |
 | Converter on a server | A shared server | No: hostile files run on the server | No | Yes | A service to run |
-| Converter output plus a client script | The publisher, then the browser | No: the HTML is the authority | No | Yes | Two code paths that drift |
+| Converter output plus a client script | The publisher, then the browser | No: the HTML is the authority | No | Yes | Two code paths that can give different output |
 | Native rendering only | The reader's browser, in frames | Yes | Yes | No | 14 to 18 person-weeks |
 | **Native rendering plus a same-code pre-render (chosen)** | The reader's browser | Yes | Yes | Yes | Native rendering only, plus 3 to 4 person-weeks |
 

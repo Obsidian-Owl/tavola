@@ -13,7 +13,7 @@ export type Isolation = "frames" | "frame" | "origin";
 export interface RenderOptions {
   view?: ViewName;                        // default "doc"
   theme?: string | ThemeFile;             // a theme name or a theme file; never a URL
-  policy?: OrganisationPolicy;            // default: no policy, so each declared source gets "prompt"
+  policy?: OrganisationPolicy;            // default: no policy, so each declared data source gets "prompt"
   isolation?: Isolation;                  // default "frames"
   rendererOrigin?: string;                // required when isolation is "origin"
   idMode?: "prefixed" | "plain";          // default "prefixed"
@@ -58,9 +58,9 @@ export function render(
 |---|---|
 | `view` | `doc` or `deck`. The default is `doc`. |
 | `theme` | A theme name (`name` or `prefix.name`) or one theme file. It MUST NOT be a URL, and the renderer never fetches a theme. The renderer treats it as a forced theme ([themes §3](../architecture/themes-and-pdf.md#3-theme-names-and-resolution)). A theme file that fails its checks gives the built-in theme. |
-| `policy` | The organisation policy in embedded mode ([data policy §6.3](../architecture/data-policy.md#63-policy-source-in-each-mode)). With no policy, no rule matches, so each declared source gets `prompt` ([data policy §6.2](../architecture/data-policy.md#62-precedence)). |
+| `policy` | The organisation policy in embedded mode ([data policy §6.3](../architecture/data-policy.md#63-where-the-policy-comes-from)). With no policy, no rule matches, so each declared data source gets `prompt` ([data policy §6.2](../architecture/data-policy.md#62-precedence)). |
 | `isolation` | `frames`, `frame` or `origin` ([browser §4.3](../architecture/browser.md#43-isolation-options)). The default is `frames`. |
-| `rendererOrigin` | An `https:` origin. `isolation: "origin"` needs it. |
+| `rendererOrigin` | An `https:` web origin. `isolation: "origin"` needs it. |
 | `idMode` | The form of the DOM ids. The browser mode sets it (C05): embedded mode always uses `prefixed`, with the `tav-` prefix. The standalone viewer and the pre-render build pass `plain`, which keeps the author ids. |
 | `slide` | The heading id of the first slide to show. The deck view only. |
 | `onDiagnostics` | The renderer calls it with the diagnostics of the validator stages that it runs. |
@@ -95,7 +95,7 @@ The `<tavola-view>` element wraps `render`. Its attributes map to the options of
 | `slide` | A heading id | Deck view only. |
 | `theme` | A built-in or installed theme name | Never a URL. |
 | `isolation` | `frames`, `frame`, `origin` | Default `frames` ([browser §4.3](../architecture/browser.md#43-isolation-options)). |
-| `renderer-origin` | An HTTPS origin | Only with `isolation="origin"`. |
+| `renderer-origin` | An HTTPS web origin | Only with `isolation="origin"`. |
 
 The element dispatches four events: `tavola-ready`, `tavola-diagnostics`, `tavola-navigate` and `tavola-error`. A listener MAY cancel `tavola-navigate`.
 
@@ -103,7 +103,7 @@ The element dispatches four events: `tavola-ready`, `tavola-diagnostics`, `tavol
 
 | Rule | Detail |
 |---|---|
-| Mode | A call from a host page runs in embedded mode ([browser §4.2](../architecture/browser.md#42-embedded-mode)). The host page owns the policy. |
+| Browser mode | A call from a host page runs in embedded mode ([browser §4.2](../architecture/browser.md#42-embedded-mode)). The host page owns the policy. |
 | Source | `source` holds the file itself, as text or bytes. `render` never takes a URL. The `<tavola-view>` element fetches its `src` once ([browser §4.2](../architecture/browser.md#42-embedded-mode)). |
-| No fetch from the file | No option or member turns a URL in the file into a fetch. The one exception is an approved declared source ([data policy §2](../architecture/data-policy.md#2-who-fetches)). |
-| Trusted code | The renderer is part of trusted viewer code ([security §1](../architecture/security.md#1-trust-boundaries)). |
+| No fetch from the file | No option or member turns a URL in the file into a fetch. The one exception is an approved declared data source ([data policy §2](../architecture/data-policy.md#2-who-fetches)). |
+| Trusted code | The renderer belongs to trusted viewer code ([security §1](../architecture/security.md#1-trust-boundaries)). |

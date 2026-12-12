@@ -40,6 +40,8 @@ TECH_ING = {
     "substrings", "hatchling", "cascading", "scoring", "versioning", "floating",
     "nesting", "phishing", "trailing",
 }
+# Product names with an -ing word in them. The -ing count skips the whole name.
+TECH_PHRASES = re.compile(r"Chrome for Testing|Trusted publishing|Cross-Origin Resource Sharing", re.I)
 ABBREV = re.compile(r"\b(e\.g|i\.e|etc|vs|cf|approx|incl|Fig|No|Dr|Mr|Ms|St|al)\.", re.I)
 PARTICIPLE = (r"(\w+ed|built|made|shown|known|given|done|written|run|set|kept|held|seen|taken|"
               r"found|read|sent|split|drawn|chosen|left|put|meant|met|frozen|hidden|begun|thrown)")
@@ -50,7 +52,10 @@ PASSIVE = re.compile(
 )
 # A table cell that starts with a past participle is a reduced passive, such as
 # "Shown as text" or "Never skipped". Status words and adjectives do not count.
-REDUCED = re.compile(r"^((not|never|only|also|always)\s+)?" + PARTICIPLE + r"\b", re.I)
+# The participle must end the cell or come before a preposition, an adverb or a stop.
+REDUCED = re.compile(r"^((not|never|only|also|always)\s+)?" + PARTICIPLE +
+                     r"(?=\s*$|\s*[.;,:(]|\s+(by|as|in|to|for|with|from|at|on|into|first|only|once|here|there|later|again)\b)",
+                     re.I)
 NOT_REDUCED = {
     "accepted", "changed", "superseded", "rejected", "withdrawn", "deferred", "designed",
     "embedded", "signed", "unsigned", "required", "supported", "fixed", "limited", "nested",
@@ -109,10 +114,10 @@ def prose_blocks(text):
             if r: out.append(r)
             if not re.match(r"^\|?[\s:|-]+\|?$", s):  # skip separator rows
                 header = i + 1 < len(lines) and re.match(r"^\|?[\s:|-]+\|?$", lines[i + 1].strip())
-                for cell in re.split(r"(?<!\\)\|", s.strip("|")):
+                for n, cell in enumerate(re.split(r"(?<!\\)\|", s.strip("|"))):
                     cell = re.sub(r"<br\s*/?>", " ", cell).strip()
-                    if cell:
-                        out.append((i + 1, cell, "header" if header else True))
+                    if cell:  # the first cell names the row, so it is not a reduced passive
+                        out.append((i + 1, cell, "header" if header else (True if n else "name")))
             i += 1
             continue
         if s.startswith("#"):
@@ -172,7 +177,9 @@ def check(path, max_examples):
     total_sent, total_words = 0, 0
     record = bool(re.search(r"(^|/)docs/spec/|(decision-register|conflict-log|experiments|open-items|traceability)\.md$", path))
     for line, para, kind in prose_blocks(text):
-        is_cell = kind in (True, "header")
+        para, n_names = TECH_PHRASES.subn("NAME", para)
+        tech += n_names
+        is_cell = kind in (True, "header", "name")
         sents = sentences(clean(para))
         if len(sents) > MAX_PARA_SENTENCES and not (is_cell and record):
             long_p.append((line, len(sents)))
