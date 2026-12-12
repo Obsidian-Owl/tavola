@@ -2,25 +2,25 @@
 
 **Status:** current. **Purpose:** the validation experiments EXP-01 to EXP-21 and X-ENG-1 to X-ENG-8, with criteria and milestones. **Owner:** specification editor.
 
-This file gives the question, the source ids, the success criterion, the effort and the milestone of each experiment. The [roadmap](roadmap.md) says which milestone runs each experiment. The [pins](pins.md) file holds every budget that an experiment checks.
+This file gives the question, the source ids, the success criterion, the effort and the milestone of each experiment. The Milestone column is the one home of the milestone of each experiment. The [roadmap](roadmap.md#1-milestones) lists the same ids for each step, and `tools/doccheck` checks that the two agree. [Pins](pins.md#9-time-budgets) holds every budget and target that an experiment checks.
 
-The analyses proposed 40 experiments, and this plan merges them into 20. User decision U11 adds EXP-21. The "Source ids" column names the analysis experiments that each one replaces. A REV id names the review finding that changed it.
+The analyses proposed 40 experiments, and this plan merges them into 20. Owner decision U11 adds EXP-21. The "Source ids" column names the analysis experiments that each one replaces. A REV id names the review finding that changed it.
 
 ## 1. Product experiments
 
 | ID | Question | Source ids | Success criterion | Effort | Milestone |
 |---|---|---|---|---|---|
-| EXP-01 | Do agents write valid Tavola: fences, ids, front matter, chart, dataset and markers? | SYN E1, CMP E1 and E2, VIE X1, AGT X1 and X2; research experiments 1 and 2; REV-14 | 95% or more of files are valid before repair. 99% or more are valid after the repair loop (at most three model rounds). Marker placement is right in 95% or more. No `machineApplicable` fix in 200 is wrong. The test counts each of the five traps of the author warnings. | 4 person-weeks plus model cost | M0 |
+| EXP-01 | Do agents write valid Tavola: fences, ids, front matter, chart, dataset and markers? | SYN E1, CMP E1 and E2, VIE X1, AGT X1 and X2; research experiments 1 and 2; REV-14 | The agent reliability targets of [pins §11](pins.md#11-quality-targets-for-v1) hold, with at most three model rounds in the repair loop. Marker placement is right in 95% or more. No `machineApplicable` fix in 200 is wrong. The test counts each of the five traps of the author warnings. | 4 person-weeks plus model cost | M0 |
 | EXP-02 | Do common viewers and editors hide id comments and the asset section, and keep them on save? | SYN E2, E-PKG-1, E-PKG-4; REV-09 | GitHub, GitLab, VS Code and Obsidian do not show them. A save in VS Code, Obsidian, Prettier or mdformat does not change them. The report lists each tool that escapes raw HTML, and what it shows. | 5 days | M0 |
 | EXP-03 | Can a Diagram frame, a Scene frame or an image leak data or run script? | SEC experiment 3, E-BRW-1; research experiment 3; REV-01, REV-02 | No DNS query or connection reaches a canary host on leak channels LC1 to LC18. The test covers Chromium, Firefox and WebKit, each host page CSP case, and host pages with and without `frame-src`. Channel LC18 opens each image as a document, by the context menu and by a drag. The experiment also specifies the start-up probe for frame navigation. | 15–20 days, then 2 days each quarter | M1, M2 |
 | EXP-04 | Do readers understand the data prompt, the policy notes and the signature states? | SEC experiment 4; research experiment 4; U11 | 80% of readers say correctly what the viewer sends. 20% or fewer approve an attacker network host. 80% can tell a pre-approved or blocked source from a prompted one. | 10 days | M2 |
 | EXP-05 | Does the search profile retrieve and cite well with the default model? | AGT X3; research experiment 5; REV-10 | The context line cuts top-20 failures by 20% or more. The cited anchor holds the answer in 95% or more of hits. The default embedding model (O7) meets its size limit. | 3 person-weeks | M4 |
-| EXP-06 | Is the core fast enough in the browser, the editor and the native binary? | E-BRW-3, AGT X5, E-PKG-2; REV-05 | The core meets the parse, LSP and binary speed budgets in [pins](pins.md) on the reference devices. The result sets the SEC-17 body byte limit. The slowest supported device must parse a file at the limit in less than 2 s. | 2 weeks | M0, first |
-| EXP-07 | Is a long report fast in the browser? | CMP E7, E-BRW-2, E-PKG-8 | The first screen shows in less than 2 s on a mid-range phone. A text-only file loads no drawing engine. Each bundle chunk is within its budget. | 1 week | M2 |
+| EXP-06 | Is the core fast enough in the browser, the editor and the native binary? | E-BRW-3, AGT X5, E-PKG-2; REV-05 | The core meets the parse, LSP and binary speed budgets in [pins §9](pins.md#9-time-budgets) on the reference devices. The result sets the SEC-17 body byte limit. The slowest supported device parses a file at the limit within its budget in pins §9. | 2 weeks | M0, first |
+| EXP-07 | Is a long report fast in the browser? | CMP E7, E-BRW-2, E-PKG-8 | The first screen of a long report meets its budget in [pins §9](pins.md#9-time-budgets) on the reference phone. A text-only file loads no drawing engine. Each bundle chunk is within its [budget](pins.md#8-bundle-chunk-budgets). | 1 week | M2 |
 | EXP-08 | Does the Mermaid subset fit real diagrams, and does the scene converter keep them correct? | CMP E3, SYN E5; REV-01 | 70% or more of public flowcharts and sequences pass unchanged. GitHub draws the `id` header. On 50 grouped diagrams, dagre is not worse than ELK. On the same 50, the scene keeps every node, edge and label of the Mermaid SVG. If not, the frame makes a PNG. | 6 days | M0 |
-| EXP-09 | Do the deck rules and the layout override match what authors want and what fits? | VIE X2, X3, X5; U12 | 80% of slides need no edit. 2% or fewer of in-budget slides overflow. No slide sync is lost in 10 talks. Each of the eight layouts holds its test slides. A mismatch falls back to the automatic layout with `deck.layout-mismatch`. Authors pick the intended layout in 90% of tries. | 12 days | M3 |
+| EXP-09 | Do the deck rules and the layout override match what authors want and what fits? | VIE X2, X3, X5; U12 | The experience target of [pins §11](pins.md#11-quality-targets-for-v1) holds. 2% or fewer of in-budget slides overflow. No slide sync is lost in 10 talks. Each of the eight layouts holds its test slides. A mismatch falls back to the automatic layout with `deck.layout-mismatch`. Authors pick the intended layout in 90% of tries. | 12 days | M3 |
 | EXP-10 | Is the PDF accessible? | VIE X4 | 90% or more of files pass the veraPDF checks for structure, titles and alt text. | 3 days | M3 |
-| EXP-11 | Can screen reader users read charts, tables and placeholders? | CMP E5 | Users answer 8 of 10 data questions correctly. 5 of 5 users understand the placeholder. Users can tell the 8 colour groups apart. | 4 days | M2 |
+| EXP-11 | Can screen reader users read charts, tables and placeholders? | CMP E5 | The screen reader target of [pins §11](pins.md#11-quality-targets-for-v1) holds. 5 of 5 users understand the placeholder. Users can tell the 8 colour groups apart. | 4 days | M2 |
 | EXP-12 | Is the extension runtime practical and contained? | CMP E6, SEC-E2, E-PKG-7; REV-06 | A waterfall extension runs in less than 20 ms, and its size is less than 200 KiB. The extension call limits stop a hostile module in three browser engines and in the native binary. The viewer checks the pin before it loads a module. | 2 weeks | M1 |
 | EXP-13 | Does the v1 signature verify, and does line 2 keep the C2PA A.9 shape? | SEC-E4; REV-11 | The Ed25519 DSSE signature verifies in the browser and in the native binary. One changed byte gives `invalid`. A sample C2PA manifest on line 2 gives `not_checked`, and c2patool still reads it. | 3 days | M4 |
 | EXP-14 | Do hidden-text rules give false alarms in real multilingual text? | SEC-E5; REV-03 | The rules give errors in 1% of files or fewer. The test includes each carrier in the hidden-content table. | 4 days | M5 |
@@ -34,17 +34,17 @@ The analyses proposed 40 experiments, and this plan merges them into 20. User de
 
 ## 2. Platform experiments
 
-The engineering platform adds eight experiments. The platform gates in [pins](pins.md) say when each must pass.
+The engineering platform adds eight experiments. Each one must pass before its milestone exits ([roadmap §2.2](roadmap.md#22-platform-gates)).
 
 | ID | Risk | Method | Success criterion | Effort | Milestone |
 |---|---|---|---|---|---|
 | X-ENG-1 | macOS notarisation rejects a single executable application (SEA) with the V8 JIT entitlements. | Sign the SEA with Developer ID and the hardened runtime. Notarise it with `notarytool`. Download it with quarantine on macOS 15 and 26. | `spctl -a -vv` accepts it. `tavola version` runs with no warning. | 2 days | M1 |
 | X-ENG-2 | The project has no Windows signature path. | Apply to SignPath Foundation. In parallel, check Azure Artifact Signing for the legal entity (O13). | One path signs a test binary that SmartScreen accepts. | 1 week elapsed | M1 |
 | X-ENG-3 | puppeteer-core inside the SEA cannot print a tagged PDF. | Bundle puppeteer-core into the binary. Print the example file with `tagged` and `outline`. | The PDF has a structure tree and an outline. veraPDF finds no PDF/UA-1 failure from Chromium. | 2 days | M1 |
-| X-ENG-4 | CI misses the 12-minute pull request target. | Measure 50 pull requests. | The 90th percentile is 12 minutes or less. If not, shard Playwright or add Turborepo. | 1 day | M2 |
+| X-ENG-4 | CI misses the pull request time budget. | Measure 50 pull requests. | The 90th percentile meets the "Pull request to `ci-ok`" budget in [pins §9](pins.md#9-time-budgets). If not, shard Playwright or add Turborepo. | 1 day | M2 |
 | X-ENG-5 | Visual tests are not stable. | Run the visual suite 20 times in the pinned container. | The flake rate is less than 0.5%. | 2 days | M3 |
 | X-ENG-6 | Builds differ across runners. | Build the unsigned binary and the release folder on two runners on two days. | The SHA-256 values are the same. | 1 day | M2 |
-| X-ENG-7 | Fuzz minutes exceed the free limit. | Measure one month of the fuzz rotation. | The rotation uses the fuzz minutes in [pins](pins.md) or fewer (O21). | 1 day | M1 |
+| X-ENG-7 | Fuzz minutes exceed the free limit. | Measure one month of the fuzz rotation. | The rotation uses the fuzz minutes in [pins §10](pins.md#10-resource-limits) or fewer (O21). | 1 day | M1 |
 | X-ENG-8 | The A/B speed test fails at random. | Run the A/B job 100 times on a change that does nothing. | The false failure rate is less than 2%. | 1 day | M1 |
 
 ## 3. Experiments not in this plan
