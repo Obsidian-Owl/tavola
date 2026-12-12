@@ -3,8 +3,14 @@ tavola: "1.0"
 id: urn:uuid:3b8f6c2e-9d41-4a7e-b5c3-0e2f7a91d6c4
 title: Q4 2026 quarterly review
 description: Revenue grew 12% in Q4 2026, and APAC grew fastest. The review shows the results by region, the deal trend and the approval flow for the 2027 forecast.
-topics: [revenue, regions, sales pipeline, forecast]
-audience: [executive team, board]
+topics:
+  - revenue
+  - regions
+  - sales pipeline
+  - forecast
+audience:
+  - executive team
+  - board
 authors:
   - name: Mia Chen
     kind: person
@@ -19,6 +25,8 @@ deck:
 ---
 
 # Q4 2026 quarterly review
+
+![Example Pty Ltd logo: a white letter E on a dark blue square](assets/logo.png)
 
 This review covers the fourth quarter of 2026 for Example Pty Ltd. It compares revenue and closed deals in three regions, and it asks the board to approve the 2027 forecast.
 
@@ -50,7 +58,25 @@ yTitle: Revenue (AUD m)
 
 ## APAC gave almost half of Q4 revenue <!-- id: region-share -->
 
-![Revenue share by region in Q4 2026: APAC 45%, EMEA 29%, Americas 26%](assets/region-share.png)
+```chart
+id: region-share-q4
+type: pie
+title: Revenue share by region, Q4 2026
+description: APAC gave 176.0 of the 387.5 AUD million in Q4, EMEA gave 112.6 and the Americas gave 98.9.
+data:
+  fields:
+    region: string
+    revenue:
+      type: number
+      title: Revenue (AUD m)
+  csv: |
+    region,revenue
+    APAC,176.0
+    EMEA,112.6
+    Americas,98.9
+x: region
+y: revenue
+```
 
 APAC gave 45% of Q4 revenue, EMEA gave 29% and the Americas gave 26%. The APAC share rose from 41% in Q1.
 
@@ -118,9 +144,21 @@ description: Unaudited figures from the monthly management accounts.
 source: Example Pty Ltd management accounts, December 2026
 fields:
   quarter: string
-  region: {type: string, title: Region, categories: [APAC, EMEA, Americas]}
-  revenue: {type: number, title: Revenue (AUD m), numberFormat: {decimals: 1}}
-  deals: {type: integer, title: Closed deals}
+  region:
+    type: string
+    title: Region
+    categories:
+      - APAC
+      - EMEA
+      - Americas
+  revenue:
+    type: number
+    title: Revenue (AUD m)
+    numberFormat:
+      decimals: 1
+  deals:
+    type: integer
+    title: Closed deals
 csv: |
   quarter,region,revenue,deals
   Q1,APAC,120.0,14
@@ -140,7 +178,7 @@ csv: |
 The management accounts are on the [finance portal](https://finance.example.com/reports/2026-q4).
 
 <!-- tavola-assets
-asset assets/region-share.png image/png 95 sha256:efb29c4422f547b892b4b10c428929c9139378e267289ec68ba179beaba12e77
-iVBORw0KGgoAAAANSUhEUgAAACgAAAAMCAIAAACfoWgaAAAAJklEQVR42mOQ96sk
-AzlMzCGIrnUK4EEMoxaPWjxq8ajFoxYTazEAqUoghwlU9yIAAAAASUVORK5CYII=
+asset assets/logo.png image/png 96 sha256:f2461ebe740b01e2584968defb66fad4dca7c28ed9a06049db6a91f5536d0d3e
+iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAJ0lEQVR42mOQt8og
+CTHQV8N/HIDaGkh2EkV+oI0G+vqB2vEwOBIfAEd6NUB0xZbwAAAAAElFTkSuQmCC
 -->
