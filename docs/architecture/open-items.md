@@ -1,6 +1,6 @@
 # Open items
 
-**Status:** current. **Purpose:** the open items O1 to O31, each with one owner role, one due milestone and the gate that needs it. **Owner:** specification editor.
+**Status:** current. **Purpose:** the open items O1 to O33, each with one owner role, one due milestone and the gate that needs it. **Owner:** specification editor.
 
 Each open item has one owner role and one due milestone. If the owner role cannot close an item by its due milestone, it records a new date here. A closed item names the file that closes it. The [roadmap](roadmap.md) gives the milestones.
 
@@ -39,3 +39,5 @@ The Gates column names the exit criterion or platform gate of [roadmap §2](road
 | O29 | Does the rule `export.alt-absent` (error) still hold? `a11y.image-alt` gives only a warning for an image with no alt text, and the schemas already require the text alternatives of charts and diagrams. | Agent tools lead | M0 | None | Open |
 | O30 | Organisation fetch proxy, private-network data sources and an organisation-wide external-link confirmation: which keys does the policy file add, and how do viewers apply them (C55)? | Security lead | v1.1 | None | Open |
 | O31 | Does the VS Code client, `@tavola/vscode`, ship in M2? | Agent tools lead | M2 | None | Open |
+| O32 | Which fonts does a theme get? A theme names fonts only (`font.heading`, `font.body`, `font.mono`). SEC-03 loads fonts only from the viewer origin, never from the file. Options: the reader's installed fonts with a generic fallback, or font files that the viewer ships. The answer also sets how the frames, the `static` pre-render and the PDF get the fonts ([browser §5.1](browser.md#51-directives-for-each-browser-mode) `font-src`). | Renderer lead | M2 | None | Open |
+| O33 | What does a viewer show for a file that is not valid UTF-8 (`syntax.encoding`), and what Tavola tree does `@tavola/core` build from it? | Specification editor | M0 | M0 exit: draft 0.1 rules | Open |

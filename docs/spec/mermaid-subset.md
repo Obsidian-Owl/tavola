@@ -8,7 +8,7 @@
 
 | Section | Accepted |
 |---|---|
-| Header | A `---` front matter with only `id`. Plain mode also accepts a diagram with no header. |
+| Header | Exactly three lines: `---`, then `id: <id>`, then `---`. The id has no quotes, and the header holds no JSON, no other key and no comment. Plain mode also accepts a diagram with no header. |
 | Diagram types | `flowchart` (`graph` is an alias; the writer emits `flowchart`) with `TB`, `TD`, `BT`, `LR` or `RL`; `sequenceDiagram` |
 | Both types | `accTitle:` (required); `accDescr:` or `accDescr { … }` (required); `%%` comments |
 | Flowchart nodes | Shapes `[ ]`, `( )`, `([ ])`, `[[ ]]`, `[( )]`, `(( ))`, `> ]`, `{ }`, `{{ }}`, `[/ /]`, `[\ \]`. The form `@{ shape: NAME, label: "…" }` with `rect`, `rounded`, `stadium`, `subproc`, `cyl`, `circle`, `diam`, `hex`, `doc`, `docs`, `das` or `lin-cyl` |
@@ -33,6 +33,8 @@
 | An HTML tag other than `<br>` or `<br/>`; KaTeX `$$`; a backtick, which starts a Markdown string | HTML and other markup in labels |
 
 The subset allows `%%` comments. [Security](../architecture/security.md) reports them as hidden text.
+
+The `mermaid` header is narrower than the payload header of [tavola-grammar §4](tavola-grammar.md#4-rich-blocks) on purpose. That grammar accepts any Tavola YAML mapping or JSON object. The subset accepts only the exact form `id: <id>`. A header in any other form, such as `id: "approval-flow"` or `{"id": "approval-flow"}`, gives `schema.diagram-subset`.
 
 `tavola check --fix` adds an absent `id` header (`machineApplicable`). It offers to remove `classDef` and `style` lines (`maybeIncorrect`).
 

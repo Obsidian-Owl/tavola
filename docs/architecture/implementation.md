@@ -74,7 +74,7 @@ The native binary, `tavola`, is a Node single executable application. It holds t
 | Process | A wrapper keeps one binary process open. A request line that is not a valid request gives an error response, and the process stays alive. |
 | Version check | A wrapper requires the same `MAJOR.MINOR` from `tavola version --json` as its own version. |
 
-This table lists every `tavola` command. The linked section owns the rules of each one.
+This table lists every `tavola` command. The linked section is the home of the rules of each one.
 
 | Command | Purpose | Rules |
 |---|---|---|
@@ -258,9 +258,9 @@ This table is the one home of the licences. Other files link it.
 
 ### 5.3 Roles
 
-Five roles own the work. Each top-level folder of the repository has one owner role ([engineering §2](engineering.md#2-repository-layout)).
+Five roles maintain the code, the specification and the docs. Each top-level folder of the repository has one owner role ([engineering §2](engineering.md#2-repository-layout)).
 
-| Role | Owns |
+| Role | Maintains |
 |---|---|
 | Specification editor | Specification text, schemas, the example file, RFCs, governance texts, the docs |
 | Core lead | `@tavola/core`, assets, schemas code, CLI, the binary, the Go and Python wrappers, the conformance harness |

@@ -7,7 +7,7 @@
 
 **Status:** current. **Read next:** [themes and PDF](themes-and-pdf.md), [deck model types](../spec/deck-model.md), [validator](validator.md).
 
-The [glossary](../glossary.md#22-views-and-themes-views-and-deck-themes-and-pdf) defines the deck terms: slide level, slide group, slide part, slide item, text item, visual and notes. It also defines slide cell, slide region, budget class, marker token and marker block. In this file, "cell" means a slide cell and "region" means a slide region.
+The [glossary](../glossary.md#22-views-and-themes) defines the deck terms: slide level, slide group, slide part, slide item, text item, visual and notes. It also defines slide cell, slide region, budget class, marker token and marker block. In this file, "cell" means a slide cell and "region" means a slide region.
 
 ## 1. From one tree to two views
 
@@ -39,7 +39,7 @@ Let L be the slide level. The `slide-level` key under `deck` in the front matter
 
 | # | File content | Deck result |
 |---|---|---|
-| 1 | Front matter `title` | The title slide, with the layout `title`. With no front matter, a level 1 heading that is the first block gives the title. |
+| 1 | Front matter `title` | The title slide, with the layout `title`. With no front matter `title`, a level 1 heading that is the first block gives the title. |
 | 2 | The first level 1 heading, if it repeats the title | Joins the title slide. |
 | 3 | Blocks before the first heading of heading level L or less | Join the title group. Paragraphs go to its notes. Slide items make a continuation slide part with the document title, and `deck.untitled` reports them. |
 | 4 | Heading at level L | Starts a content slide. The heading text is the slide title. |
@@ -81,7 +81,7 @@ Placement follows the block type alone, so an agent can predict it.
 | Raw HTML block | Text, as [format](format.md#8-raw-html-and-comments) states | None |
 | Front matter | Title block, with `description` under the H1 | Title slide, with `description` and the meta region of the [deck model](../spec/deck-model.md#1-region-geometry) |
 
-Notes can hold any block except a heading. The presenter window shows notes with full format. v1 has no builds (step reveals).
+Notes can hold any block except a heading. The presenter window shows notes with full format. v1 has no step reveals, which show slide items one at a time.
 
 ## 4. View markers
 
@@ -180,7 +180,7 @@ The core chooses the layout with this table. The first row that matches wins.
 | `split` | Text 1/3 and visual 2/3, or equal widths for two cells of one kind | 2 | title, left, right |
 | `columns` | Three equal cells | 3 | title, col-1, col-2, col-3 |
 | `grid` | Four cells in two rows | 4 | title, cell-1 to cell-4 |
-| `full` | One visual in a body of the full canvas width ([deck model](../spec/deck-model.md#1-region-geometry)); override only | 1 visual | title band, body |
+| `full` | One visual in a body of the full canvas width ([deck model](../spec/deck-model.md#1-region-geometry)); override only | 1 visual | title, body |
 
 In a text-and-visual `split`, the text cell takes `left` and the visual takes `right`, whatever the source order. The order for screen readers follows the source order, not the region order. A slide that shows only its title, because all its prose went to the notes, gives `deck.statement-slide`.
 

@@ -82,9 +82,9 @@ sources:
 - Each `blocks` entry MUST name a dataset, or a chart with inline `data.fields`, in the same file. The response MUST fit those fields.
 - A `source` key on a `dataset` is provenance text only. It never names a data source.
 - An image uses a data source when its destination equals the `url` of an `image` data source exactly.
-- A remote image never loads unless an `image` data source has its exact URL (C49). Until it loads, it shows its [image box](../glossary.md#23-browser-trust-and-data-browser-security-data-policy).
-- The validator reports a broken `blocks` entry with `ref.source-block-unknown` (error), and an undeclared remote image with `ref.remote-image-undeclared` (warning).
-- A data source URL that fails the network host check gives [`safety.source-host`](../spec/rules.md#safety-rules) (error). That rule is the one home of the check. The schema checks only the `https:` form.
+- A remote image never loads unless an `image` data source has its exact URL (C49). Until it loads, it shows its [image box](../glossary.md#23-browser-trust-and-data).
+- The validator reports a broken `blocks` entry with `ref.source-block-unknown`, and an undeclared remote image with `ref.remote-image-undeclared`.
+- A data source URL that fails the network host check gives [`safety.source-host`](../spec/rules.md#safety-rules). That rule is the one home of the check. The schema checks only the `https:` form.
 
 ## 4. Fetch rules
 
@@ -97,7 +97,7 @@ The renderer's fetcher sends one request for each approved data source.
 | Redirects | `redirect: "error"` |
 | Referrer | `referrerPolicy: "no-referrer"` |
 | Cache | `cache: "no-store"` for the network request |
-| Fetch mode | `mode: "cors"` |
+| Request mode | `mode: "cors"` |
 | `Accept` header | `text/csv`, `application/json`, or the five raster image types |
 | Time limit | The fetch time limit in [pins](pins.md#10-resource-limits) |
 | Network host check | Reject a URL that fails the check of [`safety.source-host`](../spec/rules.md#safety-rules) |
@@ -188,7 +188,7 @@ The policy gate decides each data source by four policy layers, highest first. T
 |---|---|---|---|
 | 1 Admin rules | Rules with `locked: true` | The policy gate applies them first, and the reader cannot change them. The report says `unverified`. | The managed viewer build enforces them. The report says `enforced`. |
 | 2 Reader choice | Viewer settings and remembered prompt answers | The policy gate applies it. | Same |
-| 3 Organisation defaults | Rules without `locked`, then `default` | Pre-approval with no prompt | Same |
+| 3 Organisation defaults | Rules without `locked`, then `default` | The policy gate applies the rule or `default` action: `allow`, `deny` or `prompt`. | Same |
 | 4 Document request | The `sources` declaration | A request only. It never grants access. | Same |
 
 ### 6.3 Where the policy comes from
@@ -196,7 +196,7 @@ The policy gate decides each data source by four policy layers, highest first. T
 | Where the viewer runs | v1 | v1.1 |
 |---|---|---|
 | Embedded mode | The host page's `policy` option. The host page decides trust. The host page's CSP `connect-src` is a second check. | The same |
-| Standalone mode | None. The public standalone viewer never fetches. | A managed viewer build (below) |
+| Standalone mode | No data policy, because the public standalone viewer never fetches. The viewer applies the extension rules of a policy file that the reader imports (§6.5, [C68](conflict-log.md)). | A managed viewer build (below) |
 | Pre-rendered mode | None. A `static` page never fetches. | None |
 | A browser that the organisation manages | The block and allow lists of the browser, as a second check | The browser force-installs the managed viewer build and blocks other viewer web origins. |
 
@@ -222,7 +222,7 @@ The Browser Viewer tests compare the network log with the reports.
 
 ### 6.5 Extension rules
 
-The same policy file can hold an `extensions` section. The installer, `tavola ext install`, and the viewer apply it before a module runs.
+The same policy file can hold an `extensions` section. The installer, `tavola ext install`, and the viewer apply it before a module runs. In v1, embedded mode reads it from the host page's `policy` option. The standalone viewer reads it from a policy file that the reader imports ([C68](conflict-log.md)).
 
 | Entry | Rule |
 |---|---|
@@ -263,6 +263,7 @@ The [decision register](decision-register.md) and the [conflict log](conflict-lo
 | [C25](conflict-log.md) | Dataset `source` is provenance text only |
 | [C39](conflict-log.md) | Public standalone viewer never fetches in v1 |
 | [C44](conflict-log.md) | The renderer fetches, never `@tavola/core` |
+| [C68](conflict-log.md) | Extension rules in standalone mode |
 | [U11](decision-register.md#owner-decisions-u) | Policy design in v1, enforcement in v1.1 |
 | [U13](decision-register.md#owner-decisions-u) | Public standalone viewer fetches no data in v1 |
 

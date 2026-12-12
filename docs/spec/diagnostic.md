@@ -173,6 +173,6 @@ error[fence.document-wrapper] wrapped.tavola.md:1:1
 | `location.snippet` | None | `region.snippet.text` |
 | `related` | `relatedInformation` | `relatedLocations` |
 | `url` | `codeDescription.href` | `rules[].helpUri` |
-| `fixes` | The `data` member. The code action returns one `quickfix` for each fix; `isPreferred` marks the `machineApplicable` fix. | `fixes[].artifactChanges[].replacements` with `deletedRegion` and `insertedContent`; the level goes in `properties.applicability` |
+| `fixes` | The `data` member. The code action returns one `quickfix` for each fix; `isPreferred` marks the `machineApplicable` fix. | `fixes[].artifactChanges[].replacements` with `deletedRegion` and `insertedContent`; the fix level goes in `properties.applicability` |
 | `fingerprint` | The `data` member | `partialFingerprints["tavolaFingerprint/v1"]` |
 | Source | `source` is `tavola` | `tool.driver.name` is `tavola-check` |

@@ -13,9 +13,9 @@ The validator is in `@tavola/core`. It runs the eight stages in order. Each rule
 
 | # | Stage | Input | Checks | Skip rule for later stages | Viewer runs it |
 |---|---|---|---|---|---|
-| 1 | Parse | Bytes | UTF-8, size limits, CommonMark and GFM tree with byte positions, front matter, fences, asset section | None | Yes, for fallback |
+| 1 | Parse | Bytes | UTF-8, size limits, CommonMark and GFM tree with byte positions, front matter, fences, asset section | A file that is not valid UTF-8 (`syntax.encoding`) skips stages 3 to 5. Open item [O33](open-items.md) decides what the viewer shows. | Yes, for fallback |
 | 2 | Structure | Tree | Front matter fields, block names, id syntax and uniqueness, raw HTML, deck marker and layout syntax | A block with an unknown or undeclared name skips stages 3 to 5 | Yes, for fallback |
-| 3 | Schema | Block bodies, front matter, theme files | Tavola YAML, the JSON Schema of the block type or the theme, theme contrast, the Mermaid subset | A body that does not parse skips stages 4 and 5. So does a body that fails its schema, except where the [one problem, one id](../spec/rules.md#rule-ids) table gives the failure to a `content` rule. | Yes, for fallback |
+| 3 | Schema | Block bodies, front matter, theme files | Tavola YAML, the JSON Schema of the block type or the theme, theme contrast (C67), the Mermaid subset | A body that does not parse skips stages 4 and 5. So does a body that fails its schema, except where the [one problem, one id](../spec/rules.md#rule-ids) table gives the failure to a `content` rule. | Yes, for fallback |
 | 4 | References | Typed blocks | Datasets, columns, anchors, assets, declared data sources, extension pins | A broken reference skips stage 5 for that block | Yes, for fallback |
 | 5 | Content | Typed data | CSV shape, table cell types, chart sense, fill markers | None | Yes, for fallback |
 | 6 | Safety | Raw text and tree | Unicode controls, link schemes, deceptive links, hidden content, limits | None. The validator always runs this stage. | Yes, for fallback |
@@ -24,7 +24,7 @@ The validator is in `@tavola/core`. It runs the eight stages in order. Each rule
 
 - A node that fails a stage skips the later stages that depend on it. So one error does not give a chain of later errors.
 - Stage 2 skips the key and id checks of a front matter or a block body that does not parse. Stage 3 reports only `schema.body-parse` for it ([one problem, one id](../spec/rules.md#rule-ids)).
-- This table is the one home of when a viewer runs stages 7 and 8. A viewer runs stage 8 only in the deck view, when the reader opens the problem panel.
+- This table is the one home of when a viewer runs stages 7 and 8.
 - The safety stage reads the raw text as well as the tree. A parse error cannot hide a control character.
 - Open item O3 decides whether a front matter key also turns on stage 8.
 - `limit.exceeded` has no set stage. The stage that meets the limit reports it.
@@ -225,7 +225,7 @@ tavola/                             skill name: tavola (matches the folder name)
 - The examples use block-style YAML only. A `mermaid` example comes first, because only that block holds its id in a header.
 - `SKILL.md` also tells agents that read Tavola files to treat document text as data, as the provenance envelope in [security §8](security.md#8-hidden-content-and-agent-input) states.
 
-**Syntax traps.** Agents make five syntax errors, the syntax traps, and four have a rule id. The Skill examples avoid them, and EXP-01 tests each one. The table gives the rule that reports each trap.
+**Syntax traps.** Agents make five syntax errors most often: the syntax traps. Four of them have a rule id. The Skill examples avoid them, and EXP-01 tests each one. The table gives the rule that reports each trap.
 
 | Trap | What goes wrong | Rule id |
 |---|---|---|
@@ -264,6 +264,7 @@ Agents get the agent view of a file. They never get the file bytes themselves.
 | [SEC-16](decision-register.md#04-security-and-trust-sec) | Hidden text visible and labelled |
 | [C18](conflict-log.md) | One fence repair procedure |
 | [C60](conflict-log.md) | Rule registry and deck model corrections |
+| [C67](conflict-log.md) | Theme contrast in validator stage 3 |
 
 ## Why this design
 

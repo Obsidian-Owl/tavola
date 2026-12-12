@@ -79,7 +79,7 @@ Each block gives index text up to the limit in [pins](pins.md#10-resource-limits
 |---|---|
 | Run | The indexer runs the pinned module in its Wasm runtime, under the determinism rule of [components](components.md#10-extensions). It takes the scene text, the accessible output and `indexText` from the result. |
 | Record | A citation of an extension block records the digest of the module ([citation object](../spec/citation.md#members-of-the-citation-object)). |
-| Fallback | If the module is absent or fails, the index text is the `description` of the block. |
+| Fallback | If the module is absent or fails, the index text is the `description` of the block alone (C48). It has no `<block name>: <title>.` prefix, no scene text, no outline and no `indexText`. |
 | Validators | Validators never run a module. |
 
 ### 2.4 Context line
@@ -105,7 +105,7 @@ Document: Q4 2026 quarterly review (2026-12-11). Section: Q4 2026 quarterly revi
 
 ### 2.5 Metadata fields
 
-The search profile uses these fields. [Format §6](format.md#6-front-matter) owns the front matter schema.
+The search profile uses these fields. [Format §6](format.md#6-front-matter) is the home of the front matter schema.
 
 | Field | Comes from | Search use |
 |---|---|---|
@@ -164,7 +164,7 @@ The reference indexer is the npm package `@tavola/index`. It runs on Node and in
 | Network | The indexer never fetches declared data sources or links. |
 | Access | Read-only access to the library roots |
 
-The index has the tables `document`, `chunk`, `chunk_fts`, `vector_cache` and `index_meta`, and one vector table for each embedding model. The indexer writes `chunk_fts` rows in the same transaction as `chunk` rows. `index_meta` records the embedding model id and dimensions.
+The indexer writes one [search chunk record](../spec/search-records.md#search-chunk-record) for each search chunk. The index has the tables `document`, `chunk`, `chunk_fts`, `vector_cache` and `index_meta`, and one vector table for each embedding model. The indexer writes `chunk_fts` rows in the same transaction as `chunk` rows. `index_meta` records the embedding model id and dimensions.
 
 ## 6. MCP server
 

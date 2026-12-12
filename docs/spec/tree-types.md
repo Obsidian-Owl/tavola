@@ -40,7 +40,7 @@ interface AssetEntry {
 }
 interface FrontMatter extends Node {
   type: "frontmatter"; format: "yaml" | "toml";
-  value: string;                       // raw text between the delimiters, without line 2
+  value: string;                       // raw text between the delimiters, without the signature line (line 2 only when it matches `signature-candidate`)
   fields?: Record<string, unknown>;    // Tavola YAML result; absent for TOML or on error
 }
 interface Heading extends Parent {
@@ -79,7 +79,7 @@ interface Keyboard extends Parent { type: "keyboard" }
 // image, linkReference, imageReference.
 ```
 
-The heading id comment, the asset section and the signature line do not become `comment` nodes. The id comment sets `Heading.id`. `@tavola/core` reads a valid asset section into `Root.assets`. An invalid section ([asset section §3](assets-section.md#3-asset-section-rules)) becomes one `html` node at the end of the root, which a viewer shows as literal text. [Security](../architecture/security.md) owns the signature line.
+The heading id comment, the asset section and the signature line do not become `comment` nodes. The id comment sets `Heading.id`. `@tavola/core` reads a valid asset section into `Root.assets`. An invalid section ([asset section §3](assets-section.md#3-asset-section-rules)) becomes one `html` node at the end of the root, which a viewer shows as literal text. [Security §9](../architecture/security.md#9-signature) is the home of the signature line.
 
 ## 3. JSON example
 

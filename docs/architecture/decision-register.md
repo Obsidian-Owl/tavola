@@ -2,7 +2,7 @@
 
 **Status:** current. **Purpose:** the final status and title of each of the 133 decision ids, and the owner decisions U1 to U14. **Owner:** specification editor.
 
-This register lists every decision id from the nine analyses, with its final status, and the fourteen owner decisions. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C66) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
+This register lists every decision id from the nine analyses, with its final status, and the fourteen owner decisions. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C68) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
 
 To find one row, search for `^| SEC-07 |`.
 
@@ -10,7 +10,7 @@ To find one row, search for `^| SEC-07 |`.
 |---|---|
 | Accepted | The decision stands as the analysis wrote it. The statement MAY add detail from the analysis that holds the decision. |
 | Changed by integration | The decision stands with the change in the "Final statement" column. The restructure moved PKG-08 and PKG-09 to this status from Accepted, because their statements carry the integration changes of C32. |
-| Changed by review | The decision stands with a change from the review, an owner decision or the restructure (C39 to C66), and any earlier integration change. The statement names the REV, U or C id. The restructure also corrected C12 and C37 in place, and their **[Changed]** notes give the reason. C64 changed the byte unit of the C07 and C08 budgets, and of the AGT-01 and BRW-08 time budgets, to KiB and MiB. |
+| Changed by review | The decision stands with a change from the review, an owner decision or the restructure (C39 to C68), and any earlier integration change. The statement names the REV, U or C id. The restructure also corrected C12 and C37 in place, and their **[Changed]** notes give the reason. C64 changed the byte unit of the C07 and C08 budgets, and of the AGT-01 and BRW-08 time budgets, to KiB and MiB. |
 | Superseded | Another decision replaces it. The column names the replacement. |
 | Rejected | The integration does not adopt the whole decision. |
 | Withdrawn | v1 drops one part of a decision. [Withdrawn parts of decisions](#withdrawn-parts-of-decisions) names the part. |
@@ -23,12 +23,12 @@ To find one row, search for `^| SEC-07 |`.
 | 02 CMP | 19 | 9 | 3 | 7 | 0 | 0 |
 | 03 VIE | 15 | 8 | 2 | 5 | 0 | 0 |
 | 04 SEC | 19 | 3 | 3 | 13 | 0 | 0 |
-| 05 AGT | 13 | 7 | 2 | 4 | 0 | 0 |
+| 05 AGT | 13 | 6 | 2 | 5 | 0 | 0 |
 | 06 PKG | 21 | 6 | 3 | 12 | 0 | 0 |
 | 07 PPT | 6 | 6 | 0 | 0 | 0 | 0 |
 | 08 BRW | 8 | 5 | 0 | 3 | 0 | 0 |
 | 09 ENG | 20 | 19 | 0 | 1 | 0 | 0 |
-| **Total** | **133** | **70** | **14** | **48** | **1** | **0** |
+| **Total** | **133** | **69** | **14** | **49** | **1** | **0** |
 
 v1 drops eleven parts of decisions: it withdraws them, another decision supersedes them, or they wait for an open item. v1 defers nine to 1.x. The end of this register lists them, after the owner decisions.
 
@@ -66,7 +66,7 @@ v1 drops eleven parts of decisions: it withdraws them, another decision supersed
 | CMP-11 | A Mermaid subset | Changed by review | Accept a Tavola Mermaid subset: `flowchart` and `sequenceDiagram`; the header holds only `id` (C16). Plain mode draws a block that passes the subset check; `--fix` adds an absent `id` header (REV-09). |
 | CMP-12 | Mermaid with a locked configuration | Changed by integration | Draw Mermaid with a locked configuration and a theme map. Reference Mermaid 12.4.1, exact pins in each release, `layout: "dagre"`, `maxEdges: 300`, no Office slot names (C06, C21, C23). |
 | CMP-13 | Source and outline as diagram fallback | Accepted | Use the source and a generated outline as the diagram fallback and long text alternative. |
-| CMP-14 | Extensions as zero-import Wasm modules | Changed by review | Define an extension as a WebAssembly 2.0 core module with zero imports, whose exports the canonical ABI lifts to the `block-renderer` WIT world (C33, REV-06). Requests and results are canonical JSON (RFC 8785), and an error is `{code, message, path, hint}` (C42). |
+| CMP-14 | Extensions as zero-import Wasm modules | Changed by review | Define an extension as a WebAssembly 2.0 core module with zero imports. The canonical ABI lifts its exports to the `block-renderer` WIT world (C33, REV-06). Requests and results are canonical JSON (RFC 8785), and an error is `{code, message, path, hint}` (C42). |
 | CMP-15 | One inert scene format | Changed by integration | Use one inert scene format for charts and extensions; paint uses the VIE-10 colour roles (C26). |
 | CMP-16 | A placeholder with the block content | Accepted | Show a placeholder with title, description, data and source for each block that cannot display. |
 | CMP-17 | Short and long text alternatives | Changed by integration | Require short and long text alternatives and no colour-only meaning; at most 8 colour groups from `chart.category-1` to `chart.category-8` (C26). |
@@ -83,9 +83,9 @@ v1 drops eleven parts of decisions: it withdraws them, another decision supersed
 | VIE-02 | A thematic break starts a continuation slide | Accepted | Make a top-level thematic break start a continuation slide; the writer uses `***` (C11). |
 | VIE-03 | Structure on slides, paragraphs in notes | Accepted | Put structure on slides, and send paragraphs to speaker notes. |
 | VIE-04 | Four view markers, one registry with alerts | Changed by review | Mark view exceptions with `[!slide]`, `[!slide-only]`, `[!notes-only]` and `[!doc-only]`, in one registry with the GitHub alerts (C12). An empty marker block SHOULD stand directly after its heading, with only blank lines between them (REV-14, C60). |
-| VIE-05 | Eight layouts from the cells, with override | Changed by review | Choose one of eight Tavola layouts from the slide cells by default. `[!layout NAME]` overrides with one of the same eight, adds no grid block, and falls back to the automatic layout when it cannot hold the cells. Rules: `deck.layout-unknown`, `deck.layout-duplicate`, `deck.layout-position` and `deck.layout-mismatch` (U12, C54). A `layout` marker SHOULD have section scope (C60). |
+| VIE-05 | Eight layouts from the cells, with override | Changed by review | Choose one of eight Tavola layouts from the slide cells by default. `[!layout NAME]` overrides with one of the same eight, and adds no grid block. It falls back to the automatic layout when it cannot hold the cells. Rules: `deck.layout-unknown`, `deck.layout-duplicate`, `deck.layout-position` and `deck.layout-mismatch` (U12, C54). A `layout` marker SHOULD have section scope (C60). |
 | VIE-06 | Fixed canvas, count budgets, fixed splits | Changed by integration | Use a 1280×720 px canvas, count budgets, a 24 px minimum and deterministic splits. Deck tables scroll and sort; only deck PDF cuts rows (C27). |
-| VIE-07 | One page contract for each view | Changed by integration | Specify both views as a view model and one page contract, for native rendering only; the converter column is void (C22). |
+| VIE-07 | One page contract for each view | Changed by integration | Specify both views as a view model and one page contract, for native rendering only. The converter column is void (C22). |
 | VIE-08 | Responsive doc view with a contents list | Accepted | Show the doc view as one responsive column with a contents list and print rules. |
 | VIE-09 | The deck presents in the browser | Accepted | Present the deck in the browser with keyboard control, fullscreen and a presenter window. |
 | VIE-10 | One DTCG theme file, view roles, 8 colours | Changed by review | Store a theme as one DTCG 2025.10 resolver file with view roles and 8 chart colours. Any DTCG colour space, with a required `hex` fallback (PPT-A02). A theme sets `size.deck-title` from 36 to 72 px and each other `size.deck-*` design token from 24 to 72 px (C61). |
@@ -93,7 +93,7 @@ v1 drops eleven parts of decisions: it withdraws them, another decision supersed
 | VIE-12 | The dark colour scheme is a `mode` modifier | Accepted | Express the dark colour scheme as a `mode` modifier with `light-dark()` pairs. |
 | VIE-13 | Front matter names the theme, never fetched | Changed by review | Name the theme in front matter and never fetch it; names are `name` or `prefix.name` (C24). Forced, then installed themes win; a file theme needs an `x-` name (REV-17). |
 | VIE-14 | No author CSS, and a contrast gate | Accepted | Allow no author CSS; generate all styles from typed tokens; reject themes that fail contrast. |
-| VIE-15 | Tagged PDF from the `static` pre-render | Changed by review | Export only tagged PDF: headless Chromium prints the `static` pre-render with JavaScript off and every request aborted except `data:`, `blob:` and renderer files (C30, REV-07). No running headers or page-numbered contents (U9). |
+| VIE-15 | Tagged PDF from the `static` pre-render | Changed by review | Export only tagged PDF. Headless Chromium prints the `static` pre-render with JavaScript off, and aborts every request except `data:`, `blob:` and renderer files (C30, REV-07). No running headers or page-numbered contents (U9). |
 
 ## 04 Security and trust (SEC)
 
@@ -101,19 +101,19 @@ v1 drops eleven parts of decisions: it withdraws them, another decision supersed
 |---|---|---|---|
 | SEC-01 | Trust only trusted viewer code | Accepted | Treat the file, the drawing engines, the extensions and the data sources as hostile; trust only the trusted viewer code. |
 | SEC-02 | Three browser modes, same trust zones | Changed by review | Use three browser modes with the same trust zones. Drawing engines run in `srcdoc` frames with their own CSP, and the element is `<tavola-view>` (C02, C19). Pre-rendered mode writes the `static` pre-render, with no script (C20, C22). The host page policy MUST have a `frame-src` rule, else restricted mode (REV-02). The `isolation="origin"` option sets `frame-src` to the renderer origin only (C40). In embedded mode, trust equals host page trust: no signer names, and consent accepts only trusted events (REV-08). |
-| SEC-03 | Typed DOM, Trusted Types, strict CSP | Changed by integration | Build pages only from the Tavola tree, with Trusted Types and a strict CSP; prefix DOM ids with `tav-` only in embedded mode (C05). |
+| SEC-03 | Typed DOM, Trusted Types, strict CSP | Changed by integration | Build pages only from the Tavola tree, with Trusted Types and a strict CSP. Prefix DOM ids with `tav-` only in embedded mode (C05). |
 | SEC-04 | No raw HTML; comments as markers | Changed by integration | Never output raw HTML; map four tags, not five; show comments as "Hidden comment" markers (C13). |
 | SEC-05 | Four link kinds; navigate only on click | Changed by review | Allow four link kinds: in-document `#` links, web links (`https:`, `http:`), `mailto:` links and library links. Show the real destination, and navigate only on a click. An in-document link SHOULD name an anchor that exists (C60). |
 | SEC-06 | Checked raster images; remote images need consent | Changed by review | Show embedded raster images only, after a size, hash and magic-byte check. SVG is not an asset type in v1. No `blob:` or `data:` URL for SVG, HTML or XML. Remote images load only with consent, and only from a declared `image` data source (REV-01, C49). |
 | SEC-07 | Exact declared HTTPS `GET` sources | Changed by review | Declare external data sources as exact HTTPS GET URLs. The renderer fetches them; the core does no I/O (C44). Each declaration names its blocks in a `blocks` list (C25). The prompt shows the full URL. Private Network Access covers names that resolve to private addresses (REV-17). The public standalone viewer never fetches in v1. A v1.1 managed viewer build fetches only from the origins that its locked policy approves (C39). A data source has no `refresh` key: after approval, it loads on open (C50). A data source name is a Tavola id (C59). |
-| SEC-08 | Static data first; four policy layers | Changed by review | Show the static fallback first. The renderer decides each data source by four policy layers (C44): locked admin rules, reader choice, organisation defaults, then the document request. Organisation policy may pre-approve with no prompt. v1 ships the `tavola_policy` schema with `locked`, one policy gate and a decision report. Enforcement from a managed policy file follows in v1.1 (U11). In v1, policy applies in embedded mode only, because the public standalone viewer never fetches. In v1.1, a managed viewer build applies the locked policy (C39). The policy file keeps the `rules` shape (C55). The consent prompt does not show the signature state (C59). |
+| SEC-08 | Static data first; four policy layers | Changed by review | Show the static fallback first. The renderer decides each data source by four policy layers (C44): locked admin rules, reader choice, organisation defaults, then the document request. Organisation policy may pre-approve with no prompt. v1 ships the `tavola_policy` schema with `locked`, one policy gate and a decision report. Enforcement through a managed viewer build follows in v1.1 (U11, C39). In v1, data policy applies in embedded mode only, because the public standalone viewer never fetches. The standalone viewer applies the extension rules of a policy file that the reader imports (C68). The policy file keeps the `rules` shape (C55). The consent prompt does not show the signature state (C59). |
 | SEC-09 | Pinned Wasm extensions within call limits | Changed by review | Run extensions as Wasm 2.0 core modules with zero imports, within the extension call limits of [pins](pins.md#10-resource-limits). Pin the published module, and check the pin before any transform. Canonical fuel moves to 1.x (C33, REV-06). |
 | SEC-10 | Extension Wasm in an opaque-origin frame | Changed by review | Run the Wasm in a Worker inside an opaque-origin frame in browsers, and in the native `tavola` binary elsewhere (REV-05). The four CSPs that C41 lists add `'wasm-unsafe-eval'` (C41). |
 | SEC-11 | Only pinned extensions run | Accepted | Run only pinned extensions; trust decides whether code runs, never what it can do. |
 | SEC-12 | Mermaid in an opaque-origin frame | Changed by review | Run pinned Mermaid in an opaque-origin frame. The frame converts its SVG to a checked scene, or to PNG. The two-level pin policy and dagre apply (C03, C06, C62, REV-01). |
 | SEC-13 | Vega in a sandboxed Worker | Accepted | Compile charts to a locked Vega-Lite profile, run Vega headless in a sandboxed Worker, and accept a scene. |
 | SEC-14 | One optional signature line | Changed by review | Put one optional signature comment on line 2, with a strict grammar. It holds the labels, then base64url only, at most 64 KiB. In v1, one scheme ships: Ed25519 over DSSE PAE. It also reserves the `C2PA MANIFEST` label in the C2PA A.9 shape. SSH, JWS and C2PA verification move to 1.x (C10, REV-03, REV-11, U6). |
-| SEC-15 | Five signature states in the toolbar | Changed by review | Show five signature states in the viewer's own toolbar; a signature never changes safety; embedded mode shows no signer names (REV-08). |
+| SEC-15 | Five signature states in the toolbar | Changed by review | Show five signature states in the viewer's own toolbar. A signature never changes safety. Embedded mode shows no signer names (REV-08). |
 | SEC-16 | Hidden text visible and labelled | Changed by review | Mark each hidden carrier; show invisible characters on request. Label hidden text for agents, with the hidden-content table of [security](security.md). Agents get the agent view, never raw bytes (REV-03, REV-15). |
 | SEC-17 | Fixed resource limits, with a fallback | Changed by review | Apply fixed limits, with a fallback for each block; vocabularies can be stricter (C23). A body byte limit replaces the 2 s parse limit, which stays as a backstop; assets total at most 22 MiB (REV-05, REV-16). A block over a limit shows its source as code or its placeholder, as the limit sets (C58). |
 | SEC-18 | Static PDF export: no scripts, no network | Changed by integration | Make the PDF export static: no scripts, no network, no formulas. The PowerPoint row is void (C21). |
@@ -125,7 +125,7 @@ v1 drops eleven parts of decisions: it withdraws them, another decision supersed
 
 | ID | Title | Status | Final statement |
 |---|---|---|---|
-| AGT-01 | One validator, eight ordered stages, every tool | Accepted | Run one validator, in `@tavola/core`, with eight ordered stages behind every tool. Its time budgets give file sizes in KiB and MiB ([pins §9](pins.md#9-time-budgets), C64). |
+| AGT-01 | One validator, eight ordered stages, every tool | Changed by review | Run one validator, in `@tavola/core`, with eight ordered stages behind every tool. Its time budgets give file sizes in KiB and MiB ([pins §9](pins.md#9-time-budgets), C64). Stage 3, Schema, checks theme contrast (C67). |
 | AGT-02 | One diagnostic object with byte offsets | Accepted | Use one diagnostic object with byte offsets, mapped to LSP 3.17 and SARIF 2.1.0. |
 | AGT-03 | Stable `category.name` rule ids in one registry | Accepted | Name rules `category.name`, never reuse a name, and let "error" mean non-conformance; WS1 and WS3 codes join this registry. |
 | AGT-04 | Three fix levels; only safe fixes are automatic | Accepted | Offer fixes at three fix levels; apply only meaning-preserving fixes automatically. |
@@ -133,10 +133,10 @@ v1 drops eleven parts of decisions: it withdraws them, another decision supersed
 | AGT-06 | Six-step fence repair, then a re-parse check | Changed by integration | Repair fence errors in six deterministic steps, then gate the result with the SYN-R5 re-parse check (C18). |
 | AGT-07 | Deterministic reference, type and data checks | Accepted | Check references, types and data shape in v1; keep heuristic prose checks out of conformance. |
 | AGT-08 | Agent Skill with a capped repair loop | Changed by review | Ship an Agent Skill with main files of 4,500 tokens or fewer and a capped repair loop. Put a `mermaid` example first, use block-style YAML, and include the agent guidance of [security](security.md). Its script needs Node.js 24 or later (C37, REV-14, REV-15). |
-| AGT-09 | Chunk the agent view, with a context line | Changed by review | Chunk the agent view at headings and around rich blocks, with a context line from metadata; use the WS1 field names (C14, REV-15, C53). |
-| AGT-10 | Address by `#id`, quotes by text directive | Changed by review | Address sections and blocks with `#id`, and quotes with the WICG text directive; no paragraph ids; "HTML export" means the pre-render (C17, C22). Citations carry both the explicit id and the slug (REV-09). |
+| AGT-09 | Chunk the agent view, with a context line | Changed by review | Chunk the agent view at headings and around rich blocks, with a context line from metadata. Use the WS1 field names (C14, REV-15, C53). |
+| AGT-10 | Address by `#id`, quotes by text directive | Changed by review | Address sections and blocks with `#id`, and quotes with the WICG text directive. Use no paragraph ids. "HTML export" means the pre-render (C17, C22). Citations carry both the explicit id and the slug (REV-09). |
 | AGT-11 | Web Annotation citations with a target hash | Accepted | Store citations as W3C Web Annotation selectors with a target hash; re-anchor with five outcomes. |
-| AGT-12 | Rich block ids; heading ids at first link | Changed by integration | Require rich block ids; write heading ids when a tool first links to a section; no paragraph ids in v1 (C17). |
+| AGT-12 | Rich block ids; heading ids at first link | Changed by integration | Require rich block ids. Write heading ids when a tool first links to a section. Use no paragraph ids in v1 (C17). |
 | AGT-13 | Search profile, reference indexer and MCP server | Changed by review | Ship a search profile, an MCP server and a thin TypeScript reference indexer, `@tavola/index`. It uses SQLite FTS5 from `node:sqlite`, with vector scores in JavaScript (C31, C34, C36, U7). Bundle a default embedding model, chosen in M1 (REV-10). |
 
 ## 06 Packaging, governance and implementation (PKG)
@@ -148,20 +148,20 @@ v1 drops eleven parts of decisions: it withdraws them, another decision supersed
 | PKG-03 | One file; folder form waits for O10 | Changed by review | Support the single file only in v1 (C52). The folder form waits for open item O10; until then, `assets/P` resolves only to the embedded asset (REV-13). v1 has no ZIP form. |
 | PKG-04 | The suffix `.tavola.md` | Accepted | Use the suffix `.tavola.md` (C09). |
 | PKG-05 | Media type variant and system types | Changed by review | Use the media type `text/markdown; charset=UTF-8; variant=tavola` with the fragment grammar of [search-and-citations](search-and-citations.md). Declare OS types. Start the IANA registration, but do not gate v1 on it (REV-11, REV-16). |
-| PKG-06 | A version line read from the raw line | Changed by review | Mark a file with `tavola: MAJOR.MINOR`, read by a fixed line grammar. Parsers accept a quoted or a bare value, and the canonical writer quotes it (C28). PKG-06 wrote the value bare. The front matter SHOULD hold one `tavola:` line (C60). |
+| PKG-06 | A version line read from the raw line | Changed by review | Mark a file with `tavola: MAJOR.MINOR`, read by a fixed line grammar. Parsers accept a quoted or a bare value, and the canonical writer quotes it (C28). PKG-06 wrote the value bare. In Tavola mode, the front matter MUST hold a `tavola:` line, and SHOULD hold at most one (C60). |
 | PKG-07 | `MAJOR.MINOR` versions with no `minVersion` | Accepted | Use `MAJOR.MINOR` versions with no `minVersion`. Only a major version removes a feature. Viewers MUST show the previous major version for five years. |
 | PKG-08 | Ignore, keep and warn on unknown content | Changed by integration | Ignore unknown content on read, keep it on save, and warn by declared version. CMP-01 governs unknown block fields: an unknown top-level field gives the placeholder. Fallback level 3 applies only to `hints` keys and front matter keys (C32). |
-| PKG-09 | Three fallback levels and a banner | Changed by integration | Use three fallback levels and a banner for absent required extensions. Level 3, ignore and keep, applies only to `hints` keys and front matter keys; CMP-01 gives other unknown block fields the placeholder (C32). |
+| PKG-09 | Three fallback levels and a banner | Changed by integration | Use three fallback levels and a banner for absent required extensions. Level 3, ignore and keep, applies only to `hints` keys and front matter keys. CMP-01 gives other unknown block fields the placeholder (C32). |
 | PKG-10 | Extension names `prefix.name` | Changed by review | Name extensions `prefix.name` with a registered prefix. The prefix `x` is for private extensions only (C47). |
 | PKG-11 | Exact pins with a SHA-256 | Accepted | Pin each extension with an exact version and the SHA-256 of its file, with a `requires` list (C29). |
 | PKG-12 | One WebAssembly core module for each extension | Changed by review | Ship one WebAssembly 2.0 core module for each extension; in v1, install a local `.wasm` file by its pin. OCI distribution moves to 1.x (C33, REV-06, REV-11). |
 | PKG-13 | Organisation policy for extensions | Changed by review | Apply the extension rules of the organisation policy file ([data policy §6.5](data-policy.md#65-extension-rules), C56). Trust levels wait for open item O23 (C51). Sigstore signatures and SLSA provenance move to 1.x (REV-11). |
 | PKG-14 | Executable examples extracted into a JSON suite | Accepted | Write executable specification examples, and extract them into a JSON suite. |
-| PKG-15 | Seven conformance classes and a language policy | Changed by review | Define seven conformance classes; Exporter covers PDF only, Browser Viewer has the three BRW-08 profiles, and Indexer tests the agent view (C21, REV-15). The example file is a must-pass case (REV-04). |
+| PKG-15 | Seven conformance classes and a language policy | Changed by review | Define seven conformance classes. Exporter covers PDF only, Browser Viewer has the three BRW-08 profiles, and Indexer tests the agent view (C21, REV-15). The example file is a must-pass case (REV-04). |
 | PKG-16 | Open licences and a trademark policy | Accepted | Use CC BY 4.0, Apache-2.0, CC0, OWFa 1.0 and a published trademark policy. |
 | PKG-17 | Staged RFCs; a foundation after v1 | Changed by review | Decide by staged RFCs, with at most two format minor versions each year. Move to a JDF project after v1; the move does not gate v1 (REV-11). |
-| PKG-18 | One TypeScript core; wrappers call one binary | Changed by review | Build one TypeScript core. Go and Python wrap one native `tavola` binary (a Node single executable application) over JSON on standard I/O; Javy stays research. No `export-pptx`; the indexer stays TypeScript, `@tavola/index` (C08, C21, C31, C34, REV-05). |
-| PKG-19 | Native renderer in one package | Changed by integration | Deliver the native renderer through one package with BRW-07 entry points, BRW-04 budgets and an open shadow root (C07, C19, C20). The pre-render is a cache, not an HTML export (C22). |
+| PKG-18 | One TypeScript core; wrappers call one binary | Changed by review | Build one TypeScript core. Go and Python wrap one native `tavola` binary (a Node single executable application) over JSON on standard I/O. Javy stays research. No `export-pptx`; the indexer stays TypeScript, `@tavola/index` (C08, C21, C31, C34, REV-05). |
+| PKG-19 | Native renderer in one package | Changed by integration | Deliver the native renderer through one package. It has the BRW-07 entry points, the BRW-04 budgets and an open shadow root (C07, C19, C20). The pre-render is a cache, not an HTML export (C22). |
 | PKG-20 | One monorepo with a suite mirror | Changed by review | Use one monorepo at `github.com/Obsidian-Owl/tavola`, with a read-only suite mirror at `Obsidian-Owl/tavola-conformance`. Its GitHub addresses, and its GitHub Pages site for schemas (C38), serve schema `$id` values, rule pages and package paths until M0 ends. The project domain is an M0 exit criterion. The project reserves the npm and PyPI names in M0 (U10). ENG-09 gives the folder layout (C35). |
 | PKG-21 | Release v1 after milestones M0 to M5 | Changed by review | Release v1 after milestones M0 to M5, with the content and exit criteria in [roadmap](roadmap.md). The milestones hold no PowerPoint work (C21, REV-11, REV-16). The plan assumes five to six engineers. |
 
@@ -181,34 +181,34 @@ v1 drops eleven parts of decisions: it withdraws them, another decision supersed
 | ID | Title | Status | Final statement |
 |---|---|---|---|
 | BRW-01 | Native rendering; pre-render only as a cache | Accepted | Use native rendering; pre-render with the same renderer only as a cache (C01). |
-| BRW-02 | Shadow root and sandboxed `srcdoc` frames | Changed by review | Put the document in the host page DOM in an open shadow root. Run each drawing engine in a sandboxed `srcdoc` frame with its own CSP, under a `frame-src` rule of the host page (REV-02). |
+| BRW-02 | Shadow root and sandboxed `srcdoc` frames | Changed by review | Put the document in the host page DOM in an open shadow root. Run each drawing engine in a sandboxed `srcdoc` frame with its own CSP. Each frame also needs a `frame-src` rule in the host page (REV-02). |
 | BRW-03 | TypeScript core behind a parser interface | Accepted | Keep a TypeScript core in the browser, behind a parser interface (C08). |
 | BRW-04 | Lazy bundle chunks from one release | Changed by review | Ship drawing engines as lazy bundle chunks of the same release, from the renderer's own base URL; Mermaid with dagre. The bundle chunk budgets are in KiB ([pins §8](pins.md#8-bundle-chunk-budgets), C64). |
 | BRW-05 | All interaction in renderer code | Accepted | Put all interaction in renderer code, and give a useful static base. |
 | BRW-06 | Fullscreen deck and presenter window | Accepted | Present with the Fullscreen API, and control a presenter window from the main window. |
 | BRW-07 | Five ways in, each one step | Accepted | Offer five ways in, each one step. |
-| BRW-08 | Three Browser Viewer profiles, three browser engines | Changed by review | Define three Browser Viewer profiles, and test each in three browser engines; in v1 the only pre-render profile is `static` (REV-11). The first render budget gives its file sizes in KiB ([pins §9](pins.md#9-time-budgets), C64). |
+| BRW-08 | Three Browser Viewer profiles, three browser engines | Changed by review | Define three Browser Viewer profiles, and test each in three browser engines. In v1, the only pre-render profile is `static` (REV-11). The first render budget gives its file sizes in KiB ([pins §9](pins.md#9-time-budgets), C64). |
 
 ## 09 Engineering platform (ENG)
 
 | ID | Title | Status | Final statement |
 |---|---|---|---|
 | ENG-01 | Runtimes and their supported ranges | Accepted | Build on Node.js 26 LTS, TypeScript 7.0, Go 1.27 and Python 3.15. Support Node.js `^24.11.0 \|\| >=26.0.0`, Go 1.26 or later and Python 3.11 or later. Target ES2022 (C37). |
-| ENG-02 | Core limited to micromark, in-house YAML, precompiled ajv | Accepted | Limit the `@tavola/core` runtime dependencies to micromark with GFM; add an in-house Tavola YAML parser and ajv validators that compile at build time. |
-| ENG-03 | Pinned Node libraries; no native addon | Accepted | Use vscode-languageserver 11, the MCP server package 2.5, `node:sqlite` with FTS5, vector scores in JavaScript, and puppeteer-core 26 with a pinned headless Chrome. No native addon in the binary (C36). |
+| ENG-02 | Core limited to micromark, in-house YAML, precompiled ajv | Accepted | Limit the `@tavola/core` runtime dependencies to micromark with GFM. Add an in-house Tavola YAML parser and ajv validators that compile at build time. |
+| ENG-03 | Pinned Node libraries; no native addon | Accepted | Use vscode-languageserver 11, the MCP server package 2.5, and `node:sqlite` with FTS5 and vector scores in JavaScript. Use puppeteer-core 26 with a pinned headless Chrome. No native addon in the binary (C36). |
 | ENG-04 | Single executable binary for six targets | Accepted | Build the binary with `node --build-sea` on Node 26 for six targets. Ship it inside Python wheels. Let Go install it by a hash that the Go module holds. |
-| ENG-05 | Dependency checklist, exact pins, 7-day wait | Accepted | Admit a runtime dependency only through a written checklist; pin all versions exactly; wait 7 days for each new release, except for security fixes. |
+| ENG-05 | Dependency checklist, exact pins, 7-day wait | Accepted | Admit a runtime dependency only through a written checklist. Pin all versions exactly. Wait 7 days for each new release, except for security fixes. |
 | ENG-06 | pnpm, `tsc`, esbuild, oxlint and Biome | Accepted | Use pnpm 12 workspaces with catalogs, `tsc` 7, esbuild 0.28, oxlint 1.97 with type-aware rules, and the Biome 2.6 formatter. |
-| ENG-07 | Wrappers with zero runtime dependencies | Accepted | Give the Go and Python wrappers zero runtime dependencies; use golangci-lint and govulncheck for Go, and uv, hatchling, ruff, mypy and pytest for Python. |
+| ENG-07 | Wrappers with zero runtime dependencies | Accepted | Give the Go and Python wrappers zero runtime dependencies. Use golangci-lint and govulncheck for Go, and uv, hatchling, ruff, mypy and pytest for Python. |
 | ENG-08 | One `mise.toml` for tools and tasks | Accepted | Pin all tools and define all tasks in one `mise.toml`; CI runs the same tasks through `mise-action`. |
-| ENG-09 | One repository, one owner role per folder | Accepted | Use one repository with `packages/`, `go/` and `python/` at the top, one owner role for each top-level folder and a CODEOWNERS file. No `export-pptx` and no `core-wasm/` (C34, C35). |
+| ENG-09 | One repository, one owner role per folder | Accepted | Use one repository with `packages/`, `go/` and `python/` at the top. Give each top-level folder one owner role, in a CODEOWNERS file. No `export-pptx` and no `core-wasm/` (C34, C35). |
 | ENG-10 | Eight test layers with coverage targets | Accepted | Test in eight layers with Vitest 5, Playwright Test 1.66, `go test` and pytest. Require 95% line coverage for the core, and a core mutation score of 80% at M2 and 85% at M5. |
 | ENG-11 | Property tests per pull request; nightly fuzz rotation | Accepted | Run fast-check and Hypothesis property tests in each pull request. Run 12 Jazzer.js fuzz targets in a private fuzz repository, three each night in rotation (analysis 09). |
-| ENG-12 | Size, speed and accessibility gates | Accepted | Check size budgets to the byte, speed by an A/B test against the merge base, and accessibility with axe-core, in each pull request. |
+| ENG-12 | Size, speed and accessibility gates | Accepted | In each pull request, check size budgets to the byte, and accessibility with axe-core. Check speed by an A/B test against the merge base. |
 | ENG-13 | Conformance suite through five adapters | Accepted | Run the conformance suite through five adapters. Run the example file in each pull request. Run the corpus in the merge queue, each night and in each pull request that changes `packages/core` (analysis 09). |
 | ENG-14 | Seven workflows, three required checks, merge queue | Changed by review | Use seven workflows, one aggregate check `ci-ok`, a merge queue, and rulesets for `main` and the release tags. The rulesets require three checks: `ci-ok`, the CodeQL jobs and `dependency-review` (C45). |
 | ENG-15 | Harden workflows with checks that fail | Accepted | Harden each workflow: SHA pins that GitHub requires, `permissions: {}` by default, no `pull_request_target`, harden-runner, and zizmor and actionlint as gates. |
-| ENG-16 | One SemVer version; 7-day advisory rule | Accepted | Give all published artefacts one SemVer version, separate from the `MAJOR.MINOR` format version; use Changesets, a 6-week minor train and a 7-day advisory rule. |
+| ENG-16 | One SemVer version; 7-day advisory rule | Accepted | Give all published artefacts one SemVer version, separate from the `MAJOR.MINOR` format version. Use Changesets, a 6-week minor train and a 7-day advisory rule. |
 | ENG-17 | Trusted publishing; signed, immutable releases | Accepted | Publish to npm and PyPI by trusted publishing and to Go by tag. Ship the binary and the release folder as immutable GitHub release assets with signatures and SRI hashes. |
 | ENG-18 | SBOMs, provenance, SLSA, reproducible builds | Accepted | Attach SBOMs and SLSA provenance to each artefact. Reach SLSA Build Level 3 by M5. Prove reproducible builds each night. Run CodeQL, Scorecard and secret scanning. |
 | ENG-19 | Stable addresses for published artefacts | Accepted | Publish the conformance suite as a versioned archive and a read-only mirror. Publish the schemas on GitHub Pages, with one `$id` form set at the M0 exit. Publish the Agent Skill as an attested zip (C38). |

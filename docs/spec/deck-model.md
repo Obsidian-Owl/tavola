@@ -19,7 +19,7 @@ All values are CSS px on the canvas in the "Canvas" row of [pins §14](../archit
 | `split`, two of one kind | left / right | 48 / 656 | 160 | 576 | 512 | Half |
 | `columns` | col-1 / col-2 / col-3 | 48 / 452 / 856 | 160 | 376 | 512 | Narrow |
 | `grid` | cell-1, cell-2 / cell-3, cell-4 | 48, 656 | 160 / 432 | 576 | 240 | Grid cell |
-| `full` | title band / body | 48 / 0 | 24 / 96 | 1184 / 1280 | 64 / 576 | Title limit / Full |
+| `full` | title / body | 48 / 0 | 24 / 96 | 1184 / 1280 | 64 / 576 | Title limit / Full |
 | All except `title` | footer (slide number) | 1136 | 680 | 96 | 24 | None |
 
 Each slide region takes the count budget of its budget class. The [deck budgets in pins](../architecture/pins.md#14-deck-budgets) give the Full, Half, Narrow and Grid cell budgets, and list the slide regions of each class. A region of another width, such as the 768 px visual of `split`, takes the budget of its class. "Title limit" means the slide title limit in the same pins section. "None" means no count budget.
@@ -42,6 +42,7 @@ for each part P from segmentation, in order:
         if X is empty and cur has items: cur = new part(P.title); append cur to out; continue
         if X is empty: X = first top-level item or row of I
         add X to cur; I = rest of I
+        if not fits(cur): report deck.over-budget   # X is one item or row over budget
         if I is empty: break
         cur = new part(P.title); append cur to out
       if I is not empty: add I to cur

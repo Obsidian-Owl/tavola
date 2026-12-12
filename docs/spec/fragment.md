@@ -6,7 +6,7 @@ This grammar is the fragment syntax of the Tavola media type, which [packaging](
 
 ## Grammar
 
-The grammar uses ABNF (RFC 5234), with `%s` for a case-sensitive string (RFC 7405). `ALPHA`, `DIGIT`, `unreserved` and `pct-encoded` come from RFC 5234 and RFC 3986. The text directive follows the WICG URL Fragment Text Directives draft. A text value holds each WICG `TextDirectiveExplicitChar` as written, and percent-encodes every other character. So `-`, `&` and `,` MUST be percent-encoded.
+The grammar uses ABNF (RFC 5234), with `%s` for a case-sensitive string (RFC 7405). `ALPHA`, `DIGIT`, `unreserved` and `pct-encoded` come from RFC 5234 and RFC 3986. The text directive follows the WICG URL Fragment Text Directives draft. A text value holds each WICG `TextDirectiveExplicitChar` as written, and percent-encodes every other character. So a text value MUST percent-encode `-`, `&` and `,`.
 
 ```abnf
 tavola-fragment    = target [ ":~:" directive *( "&" directive ) ]
@@ -14,8 +14,8 @@ tavola-fragment    = target [ ":~:" directive *( "&" directive ) ]
 target             = 1*( unreserved / pct-encoded )   ; an explicit id or a heading slug
 directive          = text-directive / row-directive / other-directive
 text-directive     = %s"text=" [ text-value "-," ] text-value [ "," text-value ] [ ",-" text-value ]
-text-value         = 1*( text-char / pct-encoded )
-text-char          = ALPHA / DIGIT / "!" / "$" / "'" / "(" / ")" / "*" / "+" / "."
+text-value         = 1*( directive-char / pct-encoded )
+directive-char     = ALPHA / DIGIT / "!" / "$" / "'" / "(" / ")" / "*" / "+" / "."
                    / "/" / ":" / ";" / "=" / "?" / "@" / "_" / "~"   ; WICG TextDirectiveExplicitChar
 row-directive      = %s"tavola-row=" row [ "-" row ]    ; data rows, from 1; the header has no number
 row                = %x31-39 *DIGIT

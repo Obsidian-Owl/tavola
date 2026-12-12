@@ -14,7 +14,7 @@ Only the renderer draws to the page, and only from a checked scene, checked PNG 
 ```mermaid
 flowchart LR
   accTitle: How a block becomes a view
-  accDescr: The renderer parses a rich block, resolves its data, and sends charts, diagrams and extensions to sandboxed frames. Each frame returns a scene, which the renderer checks and draws.
+  accDescr: The renderer parses a rich block, resolves its data, and sends charts, diagrams and extensions to sandboxed frames. Each frame returns a scene, or the Diagram frame returns PNG bytes in the case of section 5. The renderer checks and draws the result.
   B["Rich block source"] --> P["Parse; check against the catalogue entry"]
   P -->|"error"| F["Placeholder"]
   P --> R["Resolve datasets to typed tables"]
@@ -27,6 +27,7 @@ flowchart LR
   V --> S["Scene (data only)"]
   X --> S
   D --> S
+  D -.->|"PNG bytes (section 5)"| H
   S --> H["Renderer checks the scene, builds SVG, adds interaction"]
   P --> I["Index text"]
 ```
@@ -58,7 +59,7 @@ A `dataset` block holds typed data. The renderer shows it as a sortable table. S
 | `display` | `table` (default) or `none`. With `none`, at least one chart MUST use the dataset, and the charts together MUST use each column (`ref.dataset-unused`). |
 | `fields` | Required map. Each key equals a CSV header name. Each value is a type name, or a mapping with `type`, `title`, `description`, `numberFormat` and `categories`. |
 | `csv` | Required YAML literal block |
-| `hints` | Optional. Version 1.0 defines no hint keys. A viewer ignores unknown keys, and the validator gives the note `safety.hints` ([packaging §5](packaging.md#5-unknown-content-and-fallback)). |
+| `hints` | Optional. Version 1.0 defines no hint keys. A viewer ignores unknown keys, and the validator reports `safety.hints` ([packaging §5](packaging.md#5-unknown-content-and-fallback)). |
 
 ````markdown
 ```dataset
@@ -90,7 +91,7 @@ csv: |
 - The caption is the `title`, the `description`, then "Source: …".
 - Each column header is a sort button with `aria-sort`. Presses cycle from low to high, high to low, and file order. The sort is stable, and absent values go last.
 - The sort uses number value, date order, `false` before `true`, the `categories` list order, or `Intl.Collator` in the document language.
-- `number` and `integer` columns align right, with tabular figures. `numberFormat` adds group separators in the document language, and `percent` multiplies by 100. Other values show as written.
+- `number` and `integer` columns align right, with digits of equal width. `numberFormat` adds group separators in the document language, and `percent` multiplies by 100. Other values show as written.
 - Hover or focus on a table cell shows the first value of its row, the column title and the cell value. An example is "Q1 — Revenue (AUD m): 402.5". A column header shows its title, type and description.
 - The doc view shows the first rows, up to the doc view limit in [pins](pins.md#10-resource-limits), then "Show all 1,234 rows". "Copy as CSV" copies the rows as CSV text.
 - "Copy as CSV" puts `'` before a table cell that starts with `=`, `+`, `-`, `@`, a tab or a carriage return. A spreadsheet then reads the cell as text, not as a formula.
@@ -119,7 +120,7 @@ A `chart` block draws one chart from typed data. Schema: [chart.schema.json](../
 | `numberFormat` | Optional: as in [dataset CSV](../spec/dataset-csv.md#3-field-options) |
 | `labels` | Optional value labels. `bar`, `line`, `pie` and `donut` only. Default `true` for `pie` and `donut`, else `false` |
 | `zero` | Optional, default `true`. Only `line` and `scatter` can set `false`. |
-| `hints` | Optional. Version 1.0 defines no hint keys. A viewer ignores unknown keys, and the validator gives the note `safety.hints` ([packaging §5](packaging.md#5-unknown-content-and-fallback)). |
+| `hints` | Optional. Version 1.0 defines no hint keys. A viewer ignores unknown keys, and the validator reports `safety.hints` ([packaging §5](packaging.md#5-unknown-content-and-fallback)). |
 
 `x` always names the domain column, and `y` always names the values, in all six types. A key that names no column of the dataset gives `ref.column-unknown`. When the validator finds swapped fields, it reports `content.axis-swap` and proposes the fix: swap `x` and `y`, and set `horizontal: true`.
 
@@ -136,12 +137,12 @@ A column type outside this table gives `content.field-type`. A key that a chart 
 Rules for all types:
 
 - The colour groups of a chart use `chart.category-1` to `chart.category-8` in order. [Pins](pins.md#10-resource-limits) gives the limit (`content.group-count`).
-- Without `aggregate`, two rows with the same `x` and `series` are an error for `bar`, `line`, `area`, `pie` and `donut` (`content.duplicate-point`).
+- Without `aggregate`, two rows with the same `x` and `series` give `content.duplicate-point` for `bar`, `line`, `area`, `pie` and `donut`.
 - The validator warns when a pie or donut slice is below the small-slice share (`content.pie-small-slice`). It also warns when a `percent` column holds a value above the percent-scale threshold (`content.percent-scale`). [Pins](pins.md#10-resource-limits) gives both values.
 
 **Compile.** The renderer does all data work, then compiles the block to the locked Vega-Lite profile ([locked configuration](../spec/engine-config.md#21-the-locked-vega-lite-profile)). The spec holds data only as `values`, with columns renamed `f0`, `f1` and so on. It has no expressions, parameters, transforms or URLs.
 
-**No file string in an expression.** The profile sets `aria: false`, so Vega writes no ARIA text (C65). Each unit spec has an `order` channel on `_row`, so Vega-Lite writes no colour domain into an expression ([compiler rule 8](../spec/engine-config.md#22-compiler-rules), C66). A conformance test checks that no string from the file reaches a `signal` or `expr` property.
+**No file string in an expression.** The profile sets `aria: false`, so Vega writes no ARIA text (C65). Each unit spec has an `order` channel on `_row`, so Vega-Lite writes no colour domain into an expression ([compiler rule 8](../spec/engine-config.md#22-compiler-rules), C66). A conformance test checks that no string from the file reaches a `signal`, `expr`, `update`, `init` or `test` property.
 
 **Interactions.** The renderer draws all chart interaction from the row key on each mark. A file cannot add behaviour.
 
@@ -166,7 +167,7 @@ A `mermaid` block holds a diagram in the Tavola subset of Mermaid. The [Mermaid 
 - The diagram MUST have `accTitle` and `accDescr`.
 - `@tavola/core` rejects each construct outside the subset, such as `click`, `style` or a directive, before Mermaid receives the text.
 - In plain mode, a `mermaid` block that passes the subset check draws as a diagram, as on GitHub.
-- Two node ids that differ only in letter case or in one character give the warning `content.diagram-near-duplicate`.
+- Two node ids that differ only in letter case or in one character give `content.diagram-near-duplicate`.
 
 [Pins](pins.md#10-resource-limits) gives the size limits of a `mermaid` block: characters, nodes, edges, groups, participants, messages and label length. With `--profile deck`, the validator warns (`deck.diagram-size`) when a diagram is over the slide diagram limit in [pins](pins.md#14-deck-budgets), because it does not fit one slide. [Mermaid subset](../spec/mermaid-subset.md#2-rejected-constructs) gives the fixes of `tavola check --fix`.
 
@@ -196,7 +197,7 @@ Rules:
 
 ## 7. Placeholder
 
-A block that cannot display shows a placeholder, except a block over a resource limit ([security §7](security.md#7-resource-limits)). The renderer builds it from the source only. It never runs a drawing engine or an extension module for it, and never fetches anything.
+A block that cannot display shows a placeholder. A block over a resource limit shows the fallback that the [limit table](security.md#7-resource-limits) gives, and some rows of that table give this placeholder. The renderer builds the placeholder from the source only. It never runs a drawing engine or an extension module for it, and never fetches anything.
 
 1. A status line, such as "The viewer cannot show this chart", and one reason, such as "Your organisation's policy blocks this extension".
 2. The title and the description: the top-level `title` and `description` of a YAML or JSON body, or `accTitle` and `accDescr` of a diagram. Else the block name.
@@ -224,7 +225,7 @@ Two different objects have the name `accessible`. The `accessible` output belong
 
 ## 9. Index text
 
-`@tavola/core` makes the index text of each block by deterministic rules (CMP-18). For an extension block, the indexer runs the pinned module and takes the text of its scene (C48). [Search and citations](search-and-citations.md#22-index-text) is the one home of these rules, and its [extension section](search-and-citations.md#23-index-text-of-an-extension-block) gives the module rule. The index text of a block includes its long text alternative. The viewer shows the `indexText` of an extension in the "Text" panel of the block.
+`@tavola/core` makes the index text of each block by deterministic rules (CMP-18). For an extension block, the indexer runs the pinned module and takes the text of its scene (C48). [Search and citations](search-and-citations.md#22-index-text) is the one home of these rules, and its [extension section](search-and-citations.md#23-index-text-of-an-extension-block) gives the module rule. The index text of a block includes its long text alternative. The "Show text" control of an extension block shows its `indexText`.
 
 ## 10. Extensions
 
@@ -234,7 +235,7 @@ An extension adds a block type with a dotted name, such as `acme.waterfall`. It 
 - The result is a scene, an `accessible` output and an optional `indexText`. The `accessible` output has a title, a description and at least one table or outline.
 - An extension body schema MUST have top-level `title` and `description` strings, so that any viewer can build the placeholder. It SHOULD use `data` for a dataset reference.
 - The validator checks the body against the extension schema. It never runs the module. The indexer runs it to get the index text (section 9).
-- On one Wasm runtime, the same module and the same request MUST give the same result bytes. Two different Wasm runtimes MAY give different bytes. A WebAssembly core module runs deterministically in every Wasm runtime, except for NaN bit patterns and resource limits. So the `content` string of each scene text node MUST NOT depend on them, and it is the same in every runtime (C48).
+- On one Wasm runtime, the same module and the same request MUST give the same result bytes. Two different Wasm runtimes MAY give different bytes. A WebAssembly core module runs deterministically in every Wasm runtime, except for NaN bit patterns and resource limits. So the `content` string of each scene text node MUST NOT depend on them, and it is the same in every Wasm runtime (C48).
 
 [Security §6](security.md#6-extension-runtime) gives the runtime limits. [Packaging §6](packaging.md#6-extensions) gives the names, the pins and the installation.
 

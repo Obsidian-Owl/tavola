@@ -2,7 +2,7 @@
 
 **Status:** current. **Purpose:** the module interface of the renderer `@tavola/view`: the `render` function, its options and the view object that it returns. **Owner:** [browser](../architecture/browser.md).
 
-The [browser](../architecture/browser.md) file owns the browser modes, the isolation options and the rules that the renderer applies. This file gives the exact TypeScript form. The keywords MUST, SHOULD and MAY are normative.
+The [browser](../architecture/browser.md) file is the home of the browser modes, the isolation options and the rules that the renderer applies. This file gives the exact TypeScript form. The keywords MUST, SHOULD and MAY are normative.
 
 ## 1. Module interface
 
@@ -103,7 +103,7 @@ The element dispatches four events: `tavola-ready`, `tavola-diagnostics`, `tavol
 
 | Rule | Detail |
 |---|---|
-| Browser mode | A call from a host page runs in embedded mode ([browser §4.2](../architecture/browser.md#42-embedded-mode)). The host page owns the policy. |
+| Browser mode | A call from a host page runs in embedded mode ([browser §4.2](../architecture/browser.md#42-embedded-mode)). The host page controls the policy. |
 | Source | `source` holds the file itself, as text or bytes. `render` never takes a URL. The `<tavola-view>` element fetches its `src` once ([browser §4.2](../architecture/browser.md#42-embedded-mode)). |
 | No fetch from the file | No option or member turns a URL in the file into a fetch. The one exception is an approved declared data source ([data policy §2](../architecture/data-policy.md#2-who-fetches)). |
 | Trusted code | The renderer belongs to trusted viewer code ([security §1](../architecture/security.md#1-trust-boundaries)). |

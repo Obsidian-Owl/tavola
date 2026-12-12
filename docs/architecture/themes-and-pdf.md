@@ -67,7 +67,9 @@ A theme is data. The renderer has one versioned style sheet, and the theme only 
 
 The contrast gate uses the `hex` value of each colour. A pair below its minimum gives `theme.contrast`. A theme file that breaks its schema or rules 1 to 3 or 5 to 9 gives `theme.value`. An absent design token of rule 11 gives `theme.required-token`. Each is an error, and the viewer then uses the built-in `tavola` theme (VIE-14).
 
-Validator stage 3, Schema, reports all three, so `view.js` makes this choice at first render ([validator §1](validator.md#1-stages)). The registry gives the [`theme` rules](../spec/rules.md#theme-rules).
+Validator stage 3, Schema, reports all three, so `view.js` makes this choice at first render ([validator §1](validator.md#1-stages), [C67](conflict-log.md)). The registry gives the [`theme` rules](../spec/rules.md#theme-rules).
+
+**Fonts.** A theme names fonts only. The viewer loads font files only from its own origin, never from a Tavola file (SEC-03). Open item [O32](open-items.md) decides which fonts a theme gets.
 
 | Optional design token | Default |
 |---|---|
@@ -83,7 +85,7 @@ Validator stage 3, Schema, reports all three, so `view.js` makes this choice at 
 | `diagram.edge`, `group-fill`, `group-stroke` | `{color.text-muted}`, `{color.background}`, `{color.border}` |
 | The `dark` context | None: the theme uses the light colour scheme only, with `color-scheme: light` |
 
-The roles come from the needs of the two views. No role comes from the colour model of an office suite (U4). A chart uses at most the 8 colour groups `chart.category-1` to `chart.category-8` ([components §4](components.md#4-the-chart-block)).
+The roles come from the needs of the two views. No role comes from the colour model of an office suite (U4). [Pins §10](pins.md#10-resource-limits) gives the colour group limit of a chart, and [components §4](components.md#4-the-chart-block) gives their order.
 
 ## 3. Theme names and resolution
 
@@ -179,7 +181,7 @@ PDF is the only export (U5). Tavola has no PowerPoint, Word or HTML export (U1, 
 
 | Step | Rule |
 |---|---|
-| 1 | Check the file. The document title and alt text for every image, chart and diagram MUST be present, or the export stops with `export.alt-absent`. |
+| 1 | Check the file. The document title, the alt text of each image and the short text alternative of each chart and diagram ([components §8](components.md#8-accessibility)) MUST be present. Else the export stops with `export.alt-absent`. |
 | 2 | Make the `static` pre-render of the chosen view with the renderer ([browser §4.6](browser.md#46-pre-rendered-mode)). Each chart and diagram is inline SVG, drawn from its checked scene. |
 | 3 | A block with external data shows its static data. The export never fetches. |
 | 4 | Load the page in headless Chrome for Testing with JavaScript off. Request interception aborts every request except `data:`, `blob:` and the renderer files. |
@@ -204,7 +206,7 @@ export interface PdfExportOptions {
 }
 
 export interface PdfExporter {
-  /** Returns the PDF bytes. Rejects with export.alt-absent if the title or an alt text is absent. */
+  /** Returns the PDF bytes. Rejects with export.alt-absent if the title or a text alternative is absent. */
   exportPdf(source: Uint8Array, theme: string, options: PdfExportOptions): Promise<Uint8Array>;
 }
 ```
@@ -243,6 +245,7 @@ The binary holds no Chrome (ENG-03). `tavola browser install` downloads the `chr
 | [U5](decision-register.md#owner-decisions-u) | PDF is the only launch export |
 | [U9](decision-register.md#owner-decisions-u) | Chromium print is enough for PDF |
 | [C61](conflict-log.md) | Deck text sizes start at 24 px |
+| [C67](conflict-log.md) | Theme contrast in validator stage 3 |
 | [PPT-02](decision-register.md#07-powerpoint-decision-record-ppt) | The browser renderer is the main surface |
 | [PPT-04](decision-register.md#07-powerpoint-decision-record-ppt) | Replace each PowerPoint-derived decision |
 | [PPT-06](decision-register.md#07-powerpoint-decision-record-ppt) | No PowerPoint converter in v1 |

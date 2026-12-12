@@ -23,7 +23,7 @@ asset-section   = <see assets-section.md>             ; always the last file reg
 empty-line      = EOL
 ```
 
-A file has three file regions, in this order: front matter (with the optional signature line on line 2), body and asset section. Only the body is mandatory in this grammar. Tavola mode also requires the front matter fields of [format §6](../architecture/format.md#6-front-matter). The file is UTF-8. A file that is not valid UTF-8 gives the error `syntax.encoding`.
+A file has three file regions, in this order: front matter (with the optional signature line on line 2), body and asset section. The front matter and the asset section are optional in this grammar. Tavola mode requires the front matter fields of [format §6](../architecture/format.md#6-front-matter). The file is UTF-8. A file that is not valid UTF-8 gives the error `syntax.encoding`.
 
 ## 3. Front matter and the version line
 
@@ -52,7 +52,7 @@ The same version line as a regular expression:
 Rules:
 
 1. A parser MUST read the version from the raw line, never from the YAML value.
-2. The front matter SHOULD hold at most one top-level line that starts with `tavola:`. A second line, or a line that does not match `version-line`, gives the warning `meta.version-line`.
+2. In Tavola mode, the front matter MUST hold a version line. An absent line gives the error `meta.field-required`. The front matter SHOULD hold at most one top-level line that starts with `tavola:`. A second line, or a line that does not match `version-line`, gives the warning `meta.version-line`, not `syntax.yaml-feature`.
 3. A file with no closing line has no front matter.
 4. `+++` TOML front matter becomes an opaque `frontmatter` node with `format: toml`. Tavola does not read it.
 5. A line 2 that matches `signature-candidate` starts with `# -----BEGIN TAVOLA ` or `# -----BEGIN C2PA MANIFEST`. The `signature-line` rule of [signature line](signature-line.md) then decides whether it is a signature line, and the signature state. Any other line 2 is a normal YAML comment.
@@ -96,7 +96,7 @@ Rules:
 2. A mapping body MUST NOT start with a `---` line. Thus a parser that does not know the body kind can still find the id.
 3. A payload header starts when the first body line is exactly `---`. It ends at the next line that is exactly `---`.
 4. The keys `id`, `title` and `description` mean the same in every rich block.
-5. A body or front matter that does not parse as YAML or JSON, or that is not one mapping or object, gives the error `schema.body-parse`. A YAML feature outside Tavola YAML gives only `syntax.yaml-feature` (section 8).
+5. A body or front matter that does not parse as YAML or JSON, or that is not one mapping or object, gives the error `schema.body-parse`. A YAML feature outside Tavola YAML gives only `syntax.yaml-feature` (section 8). The one exception is a second `tavola:` line, which gives only `meta.version-line` (section 3).
 
 ## 5. Ids
 

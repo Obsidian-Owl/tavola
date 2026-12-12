@@ -45,14 +45,23 @@ A parser reads any Markdown file as a [Tavola document](../glossary.md#3-words-w
 | Heading attributes `{#id}` | Input only | Section 7 |
 | Wikilinks, emoji shortcodes, definition lists | No | They stay text |
 
-Callouts with custom titles, icons or tones are "Later" layout blocks. No specification defines footnotes or alerts, so the Tavola test suite defines them.
+Callouts with custom titles, icons or tones are "Later" layout blocks. No specification defines footnotes or alerts, so the Tavola test suite defines them. A footnote has a reference and a definition, which W19 (section 11) puts at the end of the body. An alert is a block quote whose first line is the alert name:
+
+```markdown
+Revenue rose 12% in Q4.[^q4]
+
+> [!NOTE]
+> The Q4 figures include one late contract.
+
+[^q4]: Unaudited figures, as at 5 January 2027.
+```
 
 ## 3. Tavola mode
 
 A file is in Tavola mode when one of these conditions is true, in this order (PKG-06):
 
 1. The front matter has a top-level version line, such as `tavola: "1.0"` ([packaging §4](packaging.md#4-versions)).
-2. The suffix is `.tavola.md`, the media type has `variant=tavola`, or the user chooses Tavola mode. The validator then reports the absent version line (`meta.version-line`).
+2. The suffix is `.tavola.md`, the media type has `variant=tavola`, or the user chooses Tavola mode. The validator then reports the absent version line as the error `meta.field-required`.
 
 | Entry | Tavola mode | Plain mode |
 |---|---|---|
@@ -86,10 +95,10 @@ y: revenue
 | Built-in name | An undotted `name-word`, within the length in [pins](pins.md#10-resource-limits). The v1 built-in names are `chart`, `dataset` and `mermaid` ([components §1](components.md#1-how-a-block-becomes-a-view)). |
 | Extension name | `prefix.name`, listed in the front matter key `extensions` ([packaging §6.1](packaging.md#61-names)) |
 | Mapping body | One Tavola YAML mapping. If the first non-space character is `{`, one JSON object (RFC 8259). It MUST NOT start with a `---` line. |
-| Payload body | An optional header between two `---` lines, then the payload, byte for byte. The header holds one Tavola YAML mapping or JSON object. |
+| Payload body | An optional header between two `---` lines, then the payload, byte for byte. The header holds one Tavola YAML mapping or JSON object. The `mermaid` header has one narrower form ([Mermaid subset §1](../spec/mermaid-subset.md#1-accepted-constructs)). |
 | Id | The body or header MUST hold `id` (section 7). |
 | Shared keys | `id`, `title` and `description` mean the same in every block. The block schema defines all other keys. |
-| Place | A rich block can stand in any block container. The canonical writer puts it at the top level. |
+| Place | A rich block can stand in any block container. The canonical writer puts it outside any container. |
 
 In Tavola mode, a fence is a rich block in two cases. Its name is a built-in name of the declared version, or its name is a dotted name in `extensions`. Every other fence is a code block. The one exception is an undotted name in a file of a newer minor version. [Packaging §5](packaging.md#5-unknown-content-and-fallback) gives its rule and what the block shows.
 
@@ -117,13 +126,13 @@ The schema is [front-matter.schema.json](../spec/schemas/front-matter.schema.jso
 
 | Field | Type | Required | Rule |
 |---|---|---|---|
-| `tavola` | Version | Yes (a warning if absent) | The version line ([packaging §4](packaging.md#4-versions)) |
+| `tavola` | Version | Yes | The version line ([packaging §4](packaging.md#4-versions)) |
 | `id` | Tavola id or absolute URI | No | Stable document identity, such as `urn:uuid:…` |
 | `title` | String | Yes | Equals the H1 text (W05) |
 | `description` | String | Yes | One to three sentences |
 | `topics` | Array of strings | No | Subjects, not workflow tags |
 | `audience` | Array of strings | No | Human readers |
-| `authors` | Array of strings or mappings | No | A mapping has `name`, `kind` and `url`. `kind` is `person`, `organisation` or `agent`. |
+| `authors` | Array of strings or mappings | No | A mapping has `name`, and optional `kind` and `url`. `kind` is `person`, `organisation` or `agent`. |
 | `date` | Full date or date-time | Yes | Publication date |
 | `updated` | Full date or date-time | No | Last content change |
 | `lang` | BCP 47 tag | No | For example `en-AU` |
@@ -135,10 +144,10 @@ The schema is [front-matter.schema.json](../spec/schemas/front-matter.schema.jso
 
 Rules:
 
-1. In Tavola mode, an absent `title`, `description` or `date` gives the error `meta.field-required`. An absent version line gives `meta.version-line`. In plain mode, a file with no front matter gives the warning `meta.front-matter-missing`.
+1. In Tavola mode, an absent version line, `title`, `description` or `date` gives the error `meta.field-required`. In plain mode, a file with no front matter gives the warning `meta.front-matter-missing`.
 2. The rule `meta.self-describing` warns when `topics` or `audience` is absent.
-3. The specification owns keys that start with `tavola`. Keys that start with `x-` are private. A dotted key, such as `acme.review-state`, belongs to the prefix holder.
-4. Producer-class tools keep unknown keys, at the top level and under `deck`. The validator reports an unknown key as `meta.unknown-key`. [Packaging](packaging.md#5-unknown-content-and-fallback) gives the diagnostics for unknown content.
+3. The specification reserves keys that start with `tavola`. Keys that start with `x-` are private. A dotted key, such as `acme.review-state`, belongs to the prefix holder.
+4. Producer-class tools keep unknown keys, in the root mapping and under `deck`. The validator reports an unknown key as `meta.unknown-key`. [Packaging](packaging.md#5-unknown-content-and-fallback) gives the diagnostics for unknown content.
 5. `+++` TOML front matter is an opaque node. Tavola does not read it.
 6. The doc view shows `description` under the H1, and the title slide shows it too. A "Document info" panel shows every other field, unknown keys included.
 

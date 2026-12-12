@@ -9,7 +9,7 @@
 
 ## 1. File layout
 
-A file has three file regions, in this order: front matter, body and asset section. The optional signature line is line 2 of the file. In plain mode, only the body is mandatory. In Tavola mode, the front matter and its required fields are mandatory too ([format §6](format.md#6-front-matter)).
+A file has three file regions, in this order: front matter, body and asset section. The optional signature line is line 2 of the file. In plain mode, the front matter and the asset section are optional. In Tavola mode, the front matter MUST hold the required fields of [format §6](format.md#6-front-matter).
 
 ```text
 ---                                   line 1: front matter opens
@@ -74,7 +74,7 @@ The [asset section spec](../spec/assets-section.md) gives the exact grammar, the
 
 ## 4. Versions
 
-The version line marks the file (PKG-06). The front matter SHOULD hold at most one top-level version line: `tavola: MAJOR.MINOR` or `tavola: MAJOR`. Parsers read it from the raw line, never from the YAML value, because YAML reads `1.10` as 1.1. Quoted forms and `tavola: 1` are valid. The canonical writer quotes the value: `tavola: "1.0"`. The grammar, the regular expression and the warning `meta.version-line` are in [tavola-grammar §3](../spec/tavola-grammar.md#3-front-matter-and-the-version-line).
+The version line marks the file (PKG-06). In Tavola mode, the front matter MUST hold a version line, and an absent line gives `meta.field-required` ([format §6](format.md#6-front-matter)). The front matter SHOULD hold at most one top-level version line: `tavola: MAJOR.MINOR` or `tavola: MAJOR`. Parsers read it from the raw line, never from the YAML value, because YAML reads `1.10` as 1.1. Quoted forms and `tavola: 1` are valid. The canonical writer quotes the value: `tavola: "1.0"`. The grammar, the regular expression and the warning `meta.version-line` are in [tavola-grammar §3](../spec/tavola-grammar.md#3-front-matter-and-the-version-line).
 
 | Rule | Detail |
 |---|---|
@@ -112,14 +112,14 @@ flowchart TD
   accTitle: Fallback levels
   accDescr: The viewer checks the major version, then the required extensions, then each block and each unknown key, and picks a fallback level.
   O["Viewer opens a file"] --> M{"Major version supported?"}
-  M -->|"no"| LV1["Level 1: plain Markdown under Tavola safety rules, with a banner"]
+  M -->|"no"| LV1["Fallback level 1: plain Markdown under Tavola safety rules, with a banner"]
   M -->|"yes"| R{"Required extensions installed?"}
   R -->|"no"| BN["Document banner; export needs confirmation"]
   R -->|"yes"| K{"Block type known and valid?"}
   BN --> K
-  K -->|"no"| LV2["Level 2: placeholder with fallback content and source"]
+  K -->|"no"| LV2["Fallback level 2: placeholder with fallback content and source"]
   K -->|"yes"| P{"Unknown key?"}
-  P -->|"under hints, or a front matter key"| LV3["Level 3: ignore it, keep it on save"]
+  P -->|"under hints, or a front matter key"| LV3["Fallback level 3: ignore it, keep it on save"]
   P -->|"other top-level block property"| LV2
   P -->|"none"| D["Draw the block"]
   LV3 --> D
@@ -131,7 +131,7 @@ flowchart TD
 | 2 | Block | Unknown type, absent optional extension, pin mismatch, schema failure | The placeholder of [components](components.md#7-placeholder) |
 | 3 | Key | An unknown key under `hints`, or an unknown front matter key | Ignore it, keep it on save |
 
-A name in `requires` with no installed module gives fallback level 2 for its blocks, a banner on the document and a confirmation before export. An absent [optional extension](../glossary.md#21-format-and-packaging-format-packaging) gives fallback level 2 only. A block over a resource limit is not a fallback level. [Security](security.md#7-resource-limits) gives what it shows.
+A name in `requires` with no installed module gives fallback level 2 for its blocks, a banner on the document and a confirmation before export. An absent [optional extension](../glossary.md#21-format-and-packaging) gives fallback level 2 only. A block over a resource limit is not a fallback level. [Security](security.md#7-resource-limits) gives what it shows.
 
 ## 6. Extensions
 
@@ -181,7 +181,7 @@ A pin names the exact bytes of an extension, so no update can change what a docu
 | Run | The viewer loads the module by its pinned digest, with no network. |
 | Validate | Validators read the `tavola-schema` section. They never run the module. |
 | Index | The indexer runs the pinned module to get the index text of a block ([search and citations](search-and-citations.md#23-index-text-of-an-extension-block), C48). |
-| Policy | In v1, only the extension rules of the organisation policy apply ([data policy](data-policy.md#65-extension-rules)). Open item O23 decides trust levels (C51). |
+| Policy | In v1, only the `extensions` rules of a policy file decide whether a module runs. Embedded mode and the standalone viewer both apply them ([data policy §6.5](data-policy.md#65-extension-rules), C68). Open item O23 decides trust levels (C51). |
 
 The extension manifest of `acme.waterfall`:
 

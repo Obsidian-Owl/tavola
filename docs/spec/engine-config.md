@@ -83,7 +83,7 @@ The locked Vega-Lite profile forbids these keys and marks in every position:
 | Derived data | `bin`, `aggregate`, `timeUnit`, `impute` |
 | Views and marks | `projection`, `repeat`, `facet`, `concat`, and the `image` and `geoshape` marks |
 
-A [conformance](conformance.md#3-browser-cases) test checks that no string from the file appears in a `signal` or `expr` property of a compiled Vega spec. Two profile rules keep file strings out of these properties:
+A [conformance](conformance.md#3-browser-cases) test checks that no string from the file appears in a `signal`, `expr`, `update`, `init` or `test` property of a compiled Vega spec. Two profile rules keep file strings out of these properties:
 
 - With `aria: true`, Vega-Lite copies each channel title into the ARIA `description` signal of a mark. Thus the profile sets `aria: false` (C65).
 - A unit spec with a literal `color` domain and no `order` channel makes Vega-Lite write that domain into an `expr`. Stacked marks and `xOffset` do this. Thus each unit spec has an `order` channel on `_row` (C66).

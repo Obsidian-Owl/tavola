@@ -173,6 +173,10 @@ The docs name these tools and services. A Tavola release pins none of them. `too
 | notarytool | None | Apple notarisation command |
 | SmartScreen | None | Windows check of downloaded files |
 | c2patool | None | C2PA command-line tool that reads manifests |
+| GitHub App | None | Gives a workflow a short-lived token that opens pull requests |
+| Go checksum database `sum.golang.org` | None | Public log of the checksum of each Go module version |
+| OpenSSF Best Practices badge | None | Self-assessment of open source security practice |
+| unified | None | JavaScript project of syntax tree tools. It defines mdast. |
 | dagre | None | Mermaid graph layout that the locked Mermaid configuration selects, inside the Mermaid bundle |
 | ELK (Eclipse Layout Kernel) | None | Mermaid graph layout that EXP-08 compares with dagre |
 | vega-embed | None | Vega helper library for web pages. Tavola does not use it. |
@@ -217,7 +221,7 @@ The docs name these tools and services. A Tavola release pins none of them. `too
 
 ## 9. Time budgets
 
-The reference laptop and the reference phone are 2024 devices. Open item O20 names both models. A calibration factor converts CI timings to the reference laptop. The specification editor records it in M0 (ENG-12).
+The reference laptop and the reference phone are 2024 devices. Open item O20 names both device models. A calibration factor converts CI timings to the reference laptop. The specification editor records it in M0 (ENG-12).
 
 | Measure | Budget | Device | Proof | Id |
 |---|---|---|---|---|
@@ -251,7 +255,7 @@ Most rows are the safety ceilings for every viewer (SEC-17, C23). A row named "b
 |---|---|---|
 | File | 32 MiB | SEC-17 |
 | Body byte limit | 1 MiB until EXP-06 sets the final value (O16) | SEC-17 |
-| Front matter, without line 2 | 64 KiB | SEC-17 |
+| Front matter, without the signature line (line 2 only when it matches `signature-candidate`) | 64 KiB | SEC-17 |
 | Signature payload on line 2 | 64 KiB of base64url | SEC-14 |
 | Block nesting (lists, block quotes) | 32 levels | SEC-17 |
 | Inline nesting | 32 levels | SEC-17 |
@@ -262,7 +266,7 @@ Most rows are the safety ceilings for every viewer (SEC-17, C23). A row named "b
 | CSV dataset | 4 MiB; 100,000 rows; 200 columns; 1,000,000 cells; 10,000 characters in a table cell | SEC-17 |
 | CSV cells for each file | 2,000,000 | SEC-17 |
 | Dataset, `dataset` block schema | 512 KiB of CSV text; 10,000 records; 64 columns; 2,000 characters in a field | CMP-06, CMP-07, C23 |
-| Chart | 10,000 marks; 50 series | SEC-17 |
+| Chart | 10,000 marks; 50 series. The [one-id table](../spec/rules.md#rule-ids) gives the rule for too many series. | SEC-17 |
 | Diagram, ceiling | 20,000 characters; 300 nodes; 500 edges | SEC-17, C23 |
 | Diagram, `mermaid` block schema | 20,000 characters; 150 nodes; 300 edges; 30 groups, nested 3 deep; 20 participants; 300 messages; 200 characters in a label | CMP-11, C23 |
 | Diagram, locked Mermaid configuration | `maxTextSize: 20000`; `maxEdges: 300` | CMP-12, C23 |
@@ -378,8 +382,8 @@ Diagnostic messages and search use these limits.
 | Python wrapper | 90% | 85% | No target |
 
 - A pull request MUST NOT lower the line coverage of a package by more than 0.5 percentage points (ENG-10).
-- Stryker runs on the changed core files in each pull request, within its [§9](#9-time-budgets) time budget. It reports the score and does not block the merge. A full run happens each Sunday (ENG-10).
-- If the core mutation score stays below 70% for two weeks in M2, the M2 target covers the safety stages only (ENG-10).
+- Stryker runs on the changed files of `@tavola/core`, `@tavola/assets` and `@tavola/schemas` in each pull request, within its [§9](#9-time-budgets) time budget. It reports the score and does not block the merge. A full run happens each Sunday (ENG-10).
+- If the mutation score of these three packages stays below 70% for two weeks in M2, the M2 target covers the safety stages only (ENG-10).
 - A visual test fails at a pixel difference of 0.5% or more in any browser engine, in the pinned Playwright image (ENG-12).
 - Each property runs 100 times in each pull request, with a fixed seed in the log (ENG-11).
 - A conformance claim needs 100% of the required tests of its class (PKG-15).
@@ -394,7 +398,7 @@ Diagnostic messages and search use these limits.
 |---|---|---|
 | Wait for a new dependency release | 7 days: pnpm `minimumReleaseAge: 10080` and Renovate `minimumReleaseAge: "7 days"`. A security patch skips the wait. | ENG-05 |
 | Pins | Exact versions for each dependency and tool; a full commit SHA for each action | ENG-05, ENG-15 |
-| 7-day advisory rule | Release a patch for a HIGH or CRITICAL finding within 7 days. Day 0 is the date Tavola learns of the advisory: a private report, or a public advisory or OSV alert for any dependency. | C06, SEC-12, ENG-16 |
+| 7-day advisory rule | Release a patch for a [HIGH finding](../glossary.md#25-code-and-process) within 7 days. Day 0 is the date Tavola learns of the advisory: a private report, or a public advisory or OSV alert for any dependency. | C06, SEC-12, ENG-16 |
 | Security report | Acknowledge within 2 business days; disclose after 90 days by coordination | ENG-18 |
 | Package version | One SemVer version, separate from the format version. [Engineering §8](engineering.md#8-releases) lists the artefacts. | ENG-16 |
 | Versions before v1.0 | `0.Y.Z` from M1; `1.0.0-rc.N` in M5; `1.0.0` at v1.0 | ENG-16 |
@@ -420,7 +424,7 @@ Diagnostic messages and search use these limits.
 | Count budget | Full | Half | Narrow | Grid cell | Id |
 |---|---|---|---|---|---|
 | Words in text items | 60 | 30 | 25 | 20 | VIE-06 |
-| List items, all levels | 8 | 5 | 4 | 3 | VIE-06 |
+| List items, all nesting levels | 8 | 5 | 4 | 3 | VIE-06 |
 | List depth | 2 | 2 | 1 | 1 | VIE-06 |
 | Table body rows | 8 | 6 | 4 | 3 | VIE-06 |
 | Table columns | 6 | 4 | 3 | 4 | VIE-06 |
@@ -460,7 +464,7 @@ The doc view uses these widths ([views and deck §8](views-and-deck.md#8-page-co
 | Contents side panel | 280 px, at 1200 px of viewport width or more | VIE-08 |
 | Wide content | Charts, diagrams and tables use up to 960 px | VIE-08 |
 
-A theme sets its `size.*` design tokens in px within these ranges ([themes and PDF §2](themes-and-pdf.md#2-theme-file)). So no deck size is below its text minimum in [§14](#14-deck-budgets).
+A theme sets its `size.*` design tokens in px within these ranges ([themes and PDF §2](themes-and-pdf.md#2-theme-file)).
 
 | Design token | Range | Id |
 |---|---|---|

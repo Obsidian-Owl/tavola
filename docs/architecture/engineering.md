@@ -79,7 +79,7 @@ One `mise.toml` pins every tool and defines every task. CI runs the same tasks t
 | Node runtimes | `vscode-languageserver`, `@modelcontextprotocol/server`, `node:sqlite` with FTS5, `puppeteer-core` with Chrome for Testing `chrome-headless-shell` |
 | Wrappers and binary | The Go and Python wrappers have zero runtime dependencies. The binary holds no native addon. |
 
-The lint rules of `@tavola/core` ban I/O imports (`node:*`, `fs`, `path`, `child_process`) and network globals such as `fetch`. They also ban `eval`, `new Function`, HTML sinks (`innerHTML`, `outerHTML`, `srcdoc`) and floating promises. `packages/view` uses the same rules, except `fetch`. Only `src/frames/trusted-types.ts` can set `srcdoc`, and the security lead owns it.
+The lint rules of `@tavola/core` ban I/O imports (`node:*`, `fs`, `path`, `child_process`) and network globals such as `fetch`. They also ban `eval`, `new Function`, HTML sinks (`innerHTML`, `outerHTML`, `srcdoc`) and floating promises. `packages/view` uses the same rules, except `fetch`. Only `src/frames/trusted-types.ts` can set `srcdoc`, and the security lead maintains it.
 
 ## 4. Dependencies
 
@@ -91,7 +91,7 @@ A runtime dependency is a package that ships in an npm `dependencies` field, the
 | 2 | Allow MIT, ISC, 0BSD, BSD-2-Clause, BSD-3-Clause, Apache-2.0, BlueOak-1.0.0 and MPL-2.0 (unmodified files only). Reject GPL, LGPL, AGPL and SSPL. |
 | 3 | Show the need: the code would cost more than 200 lines, or it implements a standard. |
 | 4 | Require a release in the last 12 months or a frozen specification, and an organisation or two maintainers. |
-| 5 | Require no open HIGH advisory, and an OpenSSF Scorecard of 5.0 or more where one exists. |
+| 5 | Require no open HIGH finding, and an OpenSSF Scorecard of 5.0 or more where one exists. |
 | 6 | It fits the bundle chunk budget. It adds 10 or fewer packages to a Node runtime, and none to `@tavola/core`. |
 | 7 | It has no install script. Record it in `docs/dependencies.md` with its owner role, and review it each year. |
 
@@ -170,7 +170,7 @@ A ruleset requires three checks: `ci-ok`, the CodeQL jobs and `dependency-review
 | Accessibility | axe-core on each viewer case | Zero serious or critical issues | Yes |
 | Size | esbuild metafile | Each bundle chunk within its budget | Yes |
 | Speed | A/B test against the merge base on one runner | Within the speed regression budget | Yes |
-| Mutation | Stryker on the changed core files | Within its [time budget](pins.md#9-time-budgets); reports the [mutation score](pins.md#121-coverage-and-mutation-score) | No; it reports |
+| Mutation | Stryker on the changed files of `@tavola/core`, `@tavola/assets` and `@tavola/schemas` | Within its [time budget](pins.md#9-time-budgets); reports the [mutation score](pins.md#121-coverage-and-mutation-score) | No; it reports |
 | Changeset | Changesets check | A changeset file, or the label `no-changeset` | Yes |
 | Code scan | CodeQL with `security-extended`; dependency review | The required jobs pass | Yes |
 | Full browser matrix | Playwright in Firefox and WebKit; visual baselines | Pass; pixel difference under the [limit in pins](pins.md#121-coverage-and-mutation-score) | Yes, in the merge queue |
@@ -237,9 +237,9 @@ The [pins](pins.md#9-time-budgets) give the CI time targets.
 
 If SignPath Foundation rejects the project, Windows signatures use Azure Artifact Signing or an OV certificate in a cloud HSM. Open item O13 asks whether the organisation can hold the Apple and Windows identities.
 
-These steps meet the 7-day advisory rule of the [pins](pins.md#13-release-rules) for a HIGH or CRITICAL issue.
+These steps meet the 7-day advisory rule of the [pins](pins.md#13-release-rules) for a [HIGH finding](../glossary.md#25-code-and-process).
 
-| Day | Advisory step for a HIGH or CRITICAL issue | Owner role |
+| Day | Advisory step for a HIGH finding | Owner role |
 |---|---|---|
 | 0 | Day 0, as the [7-day advisory rule](pins.md#13-release-rules) defines it | Security lead |
 | 0 to 2 | Triage with [CVSS](pins.md#3-standards); open a draft security advisory on GitHub; request a CVE. | Security lead |

@@ -2,7 +2,7 @@
 
 **Status:** current. **Purpose:** the exact grammar of the optional signature line, and the one v1 scheme, Ed25519 over DSSE. **Owner:** [security](../architecture/security.md).
 
-The [security](../architecture/security.md#9-signature) file owns the rules for trust, display and the five signature states.
+The [security](../architecture/security.md#9-signature) file is the home of the rules for trust, display and the five signature states.
 
 ## 1. Grammar
 

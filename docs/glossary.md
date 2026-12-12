@@ -16,18 +16,20 @@
 | [4](#4-id-families) | Current id families. The archive index, `docs/archive/README.md`, lists retired ids and the REV, RQ and WS ids. |
 | [5](#5-abbreviations-and-units) | Abbreviations and units |
 | [6](#6-technical-words) | Technical words and concepts |
-| Pins [§6](architecture/pins.md#6-libraries), [§7](architecture/pins.md#7-tools) | Each library and tool, with its version and purpose. This glossary does not list them. |
+| Pins [§6](architecture/pins.md#6-libraries), [§7](architecture/pins.md#7-tools) | Each library and tool, with its version and purpose |
 
 ## 2. Terms
 
-### 2.1 Format and packaging ([format](architecture/format.md), [packaging](architecture/packaging.md))
+### 2.1 Format and packaging
+
+Homes: [format](architecture/format.md), [packaging](architecture/packaging.md).
 
 | Term | Meaning |
 |---|---|
 | Tavola file | A UTF-8 Markdown file that a parser reads in Tavola mode, such as a `.tavola.md` file |
 | Tavola mode | The parse mode in which rich blocks, front matter rules and view markers apply. [Format §3](architecture/format.md#3-tavola-mode) gives what starts it. |
 | Plain mode | The parse mode for other Markdown files. Fences stay code, but a checked `mermaid` block draws. |
-| Format layer | One of the six byte layers of a file, from the Markdown base to the signature ([overview §4.2](architecture/README.md#42-format-layers)) |
+| Format layer | One of the six layers of a file, from the Markdown base to the signature ([overview §4.2](architecture/README.md#42-format-layers)) |
 | Tavola layer | Everything Tavola adds to CommonMark: front matter, heading ids, view markers and rich blocks. Not a format layer. |
 | Tavola YAML | A safe subset of [YAML](architecture/pins.md#3-standards) ([format §5](architecture/format.md#5-tavola-yaml)) |
 | Front matter | The YAML mapping that starts with `---` at byte 0 |
@@ -52,7 +54,9 @@
 | Tavola tree | The tree that the core makes from a file, with UTF-8 byte positions. Not "typed tree". |
 | Canonical writer | The writer that follows W01 to W21. Parsers accept any CommonMark. |
 
-### 2.2 Views and themes ([views-and-deck](architecture/views-and-deck.md), [themes-and-pdf](architecture/themes-and-pdf.md))
+### 2.2 Views and themes
+
+Homes: [views-and-deck](architecture/views-and-deck.md), [themes-and-pdf](architecture/themes-and-pdf.md).
 
 | Term | Meaning |
 |---|---|
@@ -105,7 +109,9 @@
 | Placeholder | What a block shows when it cannot display, built from its source |
 | Fill marker | A `{{fill: …}}` text from a `hasPlaceholders` fix, for a person or an agent to complete. Not a placeholder. |
 
-### 2.3 Browser, trust and data ([browser](architecture/browser.md), [security](architecture/security.md), [data-policy](architecture/data-policy.md))
+### 2.3 Browser, trust and data
+
+Homes: [browser](architecture/browser.md), [security](architecture/security.md), [data-policy](architecture/data-policy.md).
 
 | Term | Meaning |
 |---|---|
@@ -126,14 +132,17 @@
 | Frame page | The HTML page of a diagram frame or a scene frame: a release build artefact, never file content |
 | Image box | What a remote image shows until it loads: a box with its alt text and its network host |
 | Restricted mode | A renderer state: each rich block shows its source as code. Not a browser mode ([browser §4.4](architecture/browser.md#44-restricted-mode)). |
-| Trust zone | Untrusted (the file and its data sources), trusted (trusted viewer code) or sandboxed (third-party code) |
+| Trust zone | Untrusted, trusted or sandboxed. [Security §1](architecture/security.md#1-trust-boundaries) gives what each zone holds. |
 | Safety claim | The public text "Safe to open from anyone": three promises and a "does not cover" list |
 | Hidden carrier | Content that a reader can miss, such as an HTML comment |
 | Hidden-content table | Each hidden carrier, with what the validator, the viewer and the agent view do |
 | Invisible character | One of the five code points of `safety.invisible-character`: U+200B, U+200C, U+200D, U+2060 or U+FEFF ([rules](spec/rules.md#safety-rules)) |
+| View source | The viewer control that shows the file source as text. YAML and Mermaid comments and `hints` values show only there ([security §8](architecture/security.md#8-hidden-content-and-agent-input)). |
+| Plain-text view | The file source as plain text, with no Markdown parse, over a file limit ([security §7](architecture/security.md#7-resource-limits)) |
+| Show text | The control of a chart, diagram or extension block that opens its long text alternative |
 | Show hidden content | The viewer switch that shows a marker for each invisible character ([security §8](architecture/security.md#8-hidden-content-and-agent-input)) |
 | Renderer origin | The separate origin that serves the frames under the `isolation="origin"` option |
-| Leak matrix | The EXP-03 test of each leak channel, in each browser engine, under each kind of host page CSP |
+| Leak matrix | The EXP-03 test of each leak channel in each browser engine, under each kind of host page CSP |
 | Leak channel | One way to send data out, such as fetch or CSS `url()` |
 | Canary host | A test network host: any request to it shows a leak |
 | Signature line | The optional line 2 comment `# -----BEGIN TAVOLA SIGNATURE----- …`, or the reserved `C2PA MANIFEST` form |
@@ -151,7 +160,9 @@
 | Decision report | The record of each policy decision ([data policy §6.4](architecture/data-policy.md#64-decision-report)) |
 | Policy gate | The renderer code that applies the policy layers before any fetch. Not "decision function". |
 
-### 2.4 Agents, validation and search ([validator](architecture/validator.md), [search-and-citations](architecture/search-and-citations.md))
+### 2.4 Agents, validation and search
+
+Homes: [validator](architecture/validator.md), [search-and-citations](architecture/search-and-citations.md).
 
 | Term | Meaning |
 |---|---|
@@ -171,7 +182,7 @@
 | Agent Skills format | The open folder format of a Skill: `SKILL.md`, then `references/`, `assets/` and `scripts/` ([validator §7](architecture/validator.md#7-agent-skill)) |
 | Syntax trap | One of the five syntax errors that agents make most; four have a rule id ([validator §7](architecture/validator.md#7-agent-skill)) |
 | Retrieval agent | An agent that finds, quotes and cites passages from a library of files |
-| Agent view | The text form of a file for an agent: what a reader sees, with each hidden carrier shown as the [hidden-content table](architecture/security.md#8-hidden-content-and-agent-input) says |
+| Agent view | The text form of a file for an agent: the text of the doc view, with each hidden carrier in the form that the [hidden-content table](architecture/security.md#8-hidden-content-and-agent-input) gives |
 | Provenance envelope | The wrapper of each passage for an agent: file, anchor, signature state and hidden content |
 | Search profile | The normative rules for search chunks, context lines and index text |
 | Language model | An LLM that writes or repairs a file for an agent |
@@ -185,7 +196,9 @@
 | Re-anchor outcome | `exact`, `moved`, `changed`, `relocated` or `orphaned` |
 | Text directive | The `:~:text=` URL fragment that selects a quote |
 
-### 2.5 Code and process ([implementation](architecture/implementation.md), [engineering](architecture/engineering.md), [roadmap](architecture/roadmap.md))
+### 2.5 Code and process
+
+Homes: [implementation](architecture/implementation.md), [engineering](architecture/engineering.md), [roadmap](architecture/roadmap.md).
 
 | Term | Meaning |
 |---|---|
@@ -212,7 +225,7 @@
 | Reference laptop, reference phone | The devices of the time budgets ([pins §9](architecture/pins.md#9-time-budgets)) |
 | Rebuild check | The nightly CI check that rebuilds the newest release and compares the unsigned SHA-256 values ([engineering §9](architecture/engineering.md#9-provenance-and-supply-chain)) |
 | HIGH finding | A security finding or advisory rated HIGH or CRITICAL |
-| 7-day advisory rule | The deadline of a patch for a HIGH or CRITICAL finding ([pins §13](architecture/pins.md#13-release-rules)) |
+| 7-day advisory rule | The deadline of a patch for a HIGH finding ([pins §13](architecture/pins.md#13-release-rules)) |
 | Release candidate | A `1.0.0-rc.N` release of milestone M5 ([pins §13](architecture/pins.md#13-release-rules)) |
 | Merge queue | The GitHub feature that tests each pull request on the newest `main` before the merge |
 | Ruleset | A set of GitHub branch or tag protection rules |
@@ -236,7 +249,7 @@
 | built-in | A block, block name, theme or catalogue entry that ships with Tavola | "core" |
 | WebAssembly core module | A [WebAssembly](architecture/pins.md#3-standards) module, not a WebAssembly component | "core" alone |
 | Skill main files | The `SKILL.md` body and `references/vocabulary-card.md`, which an agent always loads | "Skill core" |
-| trusted viewer code | The core, plus the renderer's DOM builder, policy gate and fetcher. Only the renderer fetches. | "viewer core" |
+| trusted viewer code | The core, plus the renderer's DOM builder, policy gate and fetcher | "viewer core" |
 | CPU core | One processor core, in a speed measurement | "core" alone |
 | bundle chunk | A JavaScript file of the release folder, such as `chart.js` | "chunk" alone |
 | host page | The web page that embeds the renderer | "host" alone |
@@ -266,12 +279,12 @@
 | fix | A diagnostic fix: the edits that the validator offers for one diagnostic | "fix" for "set" or "decide"; "fix" for a security "patch" |
 | layer | Use only with a qualifier: "documentation layer", "format layer", "policy layer", "test layer" or "Tavola layer". In L0 files and STANDARD, "layer" alone means documentation layer. | "layer" alone elsewhere |
 | mode | Use only with a qualifier: "parse mode", "browser mode", "restricted mode" or "Vitest browser mode" | "mode" alone; "light mode" for a colour scheme |
-| level | Use only with a qualifier. The qualifiers are "heading level", "slide level", "fix level", "fallback level", "nesting level", "trust level", "SLSA level" or "WCAG conformance level" | "level" alone, or for a severity |
+| level | Use only with a qualifier. The qualifiers are "heading level", "slide level", "fix level", "fallback level", "nesting level", "trust level", "SLSA level", "WCAG conformance level" or "top level" | "level" alone, or for a severity |
 | part, item | Use only with a qualifier: "slide part", "slide item", "text item", "list item" or "open item". A generic table column is "Section" or "Entry". | "part" or "item" alone |
 | component | A WebAssembly component, which v1 does not allow | "component" for a "block type" |
 | origin | A web origin: scheme, host and port. The decision report field `origin` is the policy source. | "origin" for who decided |
-| extension | Alone, a Tavola extension ([§2.5](#25-code-and-process-implementation-engineering-roadmap)). Qualify the others: "GFM extension" (a GFM syntax addition, such as tables) or "VS Code extension". | "extension" alone for a GFM or VS Code extension |
-| container | Use only with a qualifier. "Reserved container": `:::name`. "Block container": the document, a block quote or a list item. Also "ZIP container", "scroll container" (a box that scrolls) and "OCI container" (a packaged Linux system that CI runs). | "container" alone |
+| extension | Alone, a Tavola extension ([§2.5](#25-code-and-process)). Qualify the others: "GFM extension" (a GFM syntax addition, such as tables) or "VS Code extension". | "extension" alone for a GFM or VS Code extension |
+| container | Use only with a qualifier. "Reserved container": `:::name`. "Block container": the document, a block quote or a list item. Also "ZIP container" and "scroll container" (a box that scrolls). | "container" alone |
 | token | Use only with a qualifier. "Design token": a typed DTCG theme value. "Publish token": a registry credential. "Per-reader token": a value in the path or query of a URL that names one reader. Also "marker token" and "language model token". | "token" alone |
 | manifest | Use only with a qualifier: "extension manifest", "web app manifest" or "C2PA manifest" | "manifest" alone |
 | Producer class | The conformance class of a tool that writes Tavola files: a "Producer-class tool" | "producer" alone |
@@ -287,16 +300,16 @@
 | K1 to K15 | The 15 key decisions | [overview §2](architecture/README.md#2-the-15-key-decisions) |
 | SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids by area: syntax, blocks, views, security, agents, packaging, PowerPoint, browser, engineering | [decision register](architecture/decision-register.md) |
 | U1 to U14 | Owner decisions. They override every other decision. | [decision register](architecture/decision-register.md#owner-decisions-u) |
-| C01 to C66 | Conflicts between earlier decisions, and their resolutions | [conflict log](architecture/conflict-log.md) |
+| C01 to C68 | Conflicts between earlier decisions, and their resolutions | [conflict log](architecture/conflict-log.md) |
 | EXP-01 to EXP-21 | Validation experiments | [experiments](architecture/experiments.md#1-product-experiments) |
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |
-| O1 to O31 | Open items, each with an owner role and a due milestone | [open items](architecture/open-items.md) |
+| O1 to O33 | Open items, each with an owner role and a due milestone | [open items](architecture/open-items.md) |
 | RK1 to RK7 | Main risks | [roadmap §3](architecture/roadmap.md#3-main-risks) |
 | `R-<AREA>-<NNN>` | Requirement ids: one for each BCP 14 requirement of the specification, such as `R-PKG-001` | [implementation §4.3](architecture/implementation.md#43-language-policy) |
 | M0 to M5 | Milestones before v1.0 | [roadmap](architecture/roadmap.md#1-milestones) |
 | P1 to P5 | The five principles | [requirements](requirements.md#v1-scope) |
 | W01 to W21 | Canonical writer rules | [format §11](architecture/format.md#11-canonical-writer-rules) |
-| SYN-R1 to SYN-R5 | The fence rules of SYN-12. SYN-R5 is the re-parse check that gates fence repair. | [conflict log](architecture/conflict-log.md), C18 |
+| SYN-R1 to SYN-R5 | The fence rules of SYN-12 | [conflict log](architecture/conflict-log.md), C18 |
 | F1 to F12 | Fuzz targets | [engineering](architecture/engineering.md#52-fuzz-targets) |
 | LC1 to LC18 | Leak channels of the EXP-03 leak test | [security §2.1](architecture/security.md#21-leak-channels) |
 | L0 to L4 | Documentation layers: map, overview, topic file, record, archive | [STANDARD](STANDARD.md#1-who-reads-these-docs-and-how) |
@@ -315,7 +328,6 @@
 | API | Application programming interface |
 | ARIA | WAI-ARIA, the W3C attributes that give roles and names to assistive technology |
 | ASCII | The 7-bit US character set |
-| ATX heading | A Markdown heading that starts with `#` |
 | AVIF, GIF, JPEG, PNG, WebP | Raster image formats |
 | BCP 14, BCP 47 | IETF best current practice: requirement keywords; language tags |
 | Bidi | Bidirectional text. Bidi controls are code points with no visible form that change the display order. |
@@ -409,45 +421,46 @@
 
 | Word | Meaning |
 |---|---|
+| ARIA live region | A page region whose changes a screen reader announces |
+| ATX heading | A Markdown heading that starts with `#` |
 | Authenticode | The Windows code-signature format |
+| `blob:` URL | A browser URL that points to data in the memory of the page |
+| closed disclosure | A `<details>` element that shows only its summary until the reader opens it |
 | CODEOWNERS | The GitHub file that names the reviewers of each folder |
 | confusable | A character that looks like another character (UTS #39) |
+| default-ignorable code point | A Unicode code point with no visible form, such as U+034F |
 | DOM clobbering | An attack in which an element id overwrites a global JavaScript name |
 | Frictionless v2 | Frictionless Data Table Schema v2: field types for tables |
 | Fullscreen API | The browser API that shows one element on the whole screen |
-| `blob:` URL | A browser URL that points to data in the memory of the page |
-| closed disclosure | A `<details>` element that shows only its summary until the reader opens it |
-| default-ignorable code point | A Unicode code point with no visible form, such as U+034F |
-| `Intl.Collator` | The JavaScript API that sorts text by language rules |
 | idempotent | Gives the same result when it runs again on its own output |
-| library link | A relative link to a `.md` file or a path, inside the library root |
-| library root | The top folder of a library. A viewer uses the folder that it opened. The MCP server and the indexer get their library roots when the MCP server starts. Open item O25 gives the start command. |
 | info string | The text after the opening fence of a fenced code block. Tavola reads its first word as the block name. |
-| Mark of the Web | The operating system flag on a file that came from the internet |
+| `Intl.Collator` | The JavaScript API that sorts text by language rules |
 | isolate | A bidi isolate: text that cannot change the display order of the text around it |
 | JSON Pointer | An RFC 6901 path into a JSON or YAML body, such as `/y` |
 | LatentMD | A study of agent Markdown output that measured fence errors ([validator §6](architecture/validator.md#6-fence-repair)) |
-| VisCoder2 | A benchmark of the chart code that language models write, with and without repair rounds |
 | lazy continuation | A line with no `>` mark that CommonMark joins to the paragraph above it in a block quote |
+| library link | A relative link to a `.md` file or a path, inside the library root |
+| library root | The top folder of a library. A viewer uses the folder that it opened. The MCP server and the indexer get their library roots when the MCP server starts. |
 | `light-dark()` | The CSS function that picks one of two colours by the colour scheme |
 | magic bytes | The first bytes of a file, which identify its format |
-| mdast | The Markdown syntax tree format of the unified project |
+| Mark of the Web | The operating system flag on a file that came from the internet |
+| mdast | The Markdown syntax tree format of the [unified](architecture/pins.md#72-other-named-tools-and-services) project |
 | opaque origin | A unique origin that matches no other origin, such as a sandboxed frame without `allow-same-origin` |
 | parser differential | Two parsers that read the same bytes in different ways |
 | Private Network Access | A browser rule: a public page needs permission to reach a private address |
-| punycode | The ASCII form of an internationalised domain name, which starts with `xn--` |
 | pull diagnostics | The LSP request `textDocument/diagnostic`, by which the editor asks for diagnostics |
-| request interception | A headless browser feature that allows or aborts each request of a page |
-| ARIA live region | A page region whose changes a screen reader announces |
+| punycode | The ASCII form of an internationalised domain name, which starts with `xn--` |
 | registrable domain | The domain under a public suffix, such as `example.com.au` |
+| request interception | A headless browser feature that allows or aborts each request of a page |
 | setext heading | A Markdown heading whose text has a `===` or `---` line under it |
-| special-use name | A DNS name that IANA reserves for special use, such as `localhost` or a `.local` name |
-| `srcdoc` frame | A frame whose page comes from its `srcdoc` attribute, not from a URL |
 | shadow root | The root of a DOM subtree that the page styles and ids cannot reach |
 | SharedArrayBuffer | Memory that Workers share, only under cross-origin isolation |
+| special-use name | A DNS name that IANA reserves for special use, such as `localhost` or a `.local` name |
+| `srcdoc` frame | A frame whose page comes from its `srcdoc` attribute, not from a URL |
 | thematic break | A Markdown line of `***`, `---` or `___`: a horizontal rule |
-| web app manifest | The JSON file that names an installable web app, its icons and its start page |
 | Trusted Types | A browser API that blocks strings in HTML sinks |
+| VisCoder2 | A benchmark of the chart code that language models write |
+| web app manifest | The JSON file that names an installable web app, its icons and its start page |
 | Web Crypto | The browser and Node.js cryptography API, such as `crypto.subtle.digest` |
 | WIT world | The WIT description of the imports and exports of a Wasm component |
 | Worker | A browser or Node.js thread that runs a script apart from the page |
