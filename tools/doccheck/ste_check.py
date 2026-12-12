@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Heuristic ASD-STE100 checker for Markdown prose.
 
-Checks the measurable STE rules on prose and table cells (it skips code blocks,
-Mermaid, front matter and headings):
+Checks the measurable STE rules on prose, headings, table cells of any length
+and Mermaid labels (it skips other code blocks and front matter):
   - descriptive sentences longer than 25 words
   - paragraphs (or list items) with more than 6 sentences. A table cell of an
     L3 record or a spec file MAY hold more (STANDARD §5); each sentence still
     counts against the 25-word limit
   - -ing word forms (review each: STE allows them only in technical names).
     TECH_ING lists the technical names that the count skips (STANDARD §5)
-  - likely passive voice (be-verb + past participle)
+  - likely passive voice: a be-verb and a past participle, also with "not",
+    "never", "only" or a similar word between them; and a table cell that
+    starts with a past participle, such as "Shown as text" (a reduced passive)
 
 Usage: python3 -I tools/doccheck/ste_check.py [--max-examples N] file.md [file2.md ...]
 Exit code 0 always; this is an advisory report.
@@ -34,16 +36,29 @@ TECH_ING = {
     "heading", "headings", "warning", "warnings", "packaging", "drawing",
     "rendering", "mapping", "mappings", "engineering", "embedding", "meaning",
     "meanings", "closing", "opening", "signing", "finding", "findings",
-    "encoding", "testing", "publishing", "scanning", "ranking", "clobbering",
-    "operating", "padding", "substring", "substrings", "hatchling", "sharing",
-    "cascading", "scoring", "versioning", "floating", "nesting", "phishing",
-    "trailing", "lowering",
+    "encoding", "ranking", "clobbering", "operating", "padding", "substring",
+    "substrings", "hatchling", "cascading", "scoring", "versioning", "floating",
+    "nesting", "phishing", "trailing",
 }
 ABBREV = re.compile(r"\b(e\.g|i\.e|etc|vs|cf|approx|incl|Fig|No|Dr|Mr|Ms|St|al)\.", re.I)
+PARTICIPLE = (r"(\w+ed|built|made|shown|known|given|done|written|run|set|kept|held|seen|taken|"
+              r"found|read|sent|split|drawn|chosen|left|put|meant|met|frozen|hidden|begun|thrown)")
 PASSIVE = re.compile(
-    r"\b(is|are|was|were|be|been|being|gets|got)\s+(\w+ly\s+)?(\w+ed|built|made|shown|known|given|done|written|run|set|kept|held|seen|taken|found|read|sent|split|drawn|chosen|left|put)\b",
+    r"\b(is|are|was|were|be|been|being|gets|got)\s+((not|never|only|also|always|still|then|now|first)\s+)?"
+    r"(\w+ly\s+)?" + PARTICIPLE + r"\b",
     re.I,
 )
+# A table cell that starts with a past participle is a reduced passive, such as
+# "Shown as text" or "Never skipped". Status words and adjectives do not count.
+REDUCED = re.compile(r"^((not|never|only|also|always)\s+)?" + PARTICIPLE + r"\b", re.I)
+NOT_REDUCED = {
+    "accepted", "changed", "superseded", "rejected", "withdrawn", "deferred", "designed",
+    "embedded", "signed", "unsigned", "required", "supported", "fixed", "limited", "nested",
+    "mixed", "based", "named", "quoted", "related", "trusted", "untrusted", "locked",
+    "sandboxed", "need", "seed", "speed", "feed", "red", "bed", "shed", "read", "set", "run",
+    "put", "left", "split", "hundred", "kindred", "sacred",
+}
+MERMAID_LABEL = re.compile(r'"([^"]+)"|\|([^|]+)\||^\s*acc(?:Title|Descr):\s*(.*)$')
 
 
 def prose_blocks(text):
@@ -56,7 +71,7 @@ def prose_blocks(text):
         while j < len(lines) and lines[j].strip() != "---":
             j += 1
         i = j + 1
-    in_fence, fence = False, ""
+    in_fence, fence, mermaid = False, "", False
     para, para_start = [], 0
 
     def flush():
@@ -75,25 +90,38 @@ def prose_blocks(text):
         if in_fence:
             if s.startswith(fence) and s.strip(fence[0]) == "":
                 in_fence = False
+            elif mermaid:
+                for g in MERMAID_LABEL.findall(raw):
+                    label = re.sub(r"<br\s*/?>", " ", next(x for x in g if x)).strip()
+                    if label:
+                        out.append((i + 1, label, "label"))
             i += 1
             continue
         if m:
             r = flush()
             if r: out.append(r)
             in_fence, fence = True, m.group(1)
+            mermaid = s[len(fence):].strip().lower() == "mermaid"
             i += 1
             continue
         if s.startswith("|"):
             r = flush()
             if r: out.append(r)
             if not re.match(r"^\|?[\s:|-]+\|?$", s):  # skip separator rows
+                header = i + 1 < len(lines) and re.match(r"^\|?[\s:|-]+\|?$", lines[i + 1].strip())
                 for cell in re.split(r"(?<!\\)\|", s.strip("|")):
                     cell = re.sub(r"<br\s*/?>", " ", cell).strip()
-                    if len(cell.split()) > 3:
-                        out.append((i + 1, cell, True))
+                    if cell:
+                        out.append((i + 1, cell, "header" if header else True))
             i += 1
             continue
-        if not s or s.startswith("#") or s.startswith("<!--") or re.match(r"^[-*_]{3,}$", s):
+        if s.startswith("#"):
+            r = flush()
+            if r: out.append(r)
+            out.append((i + 1, re.sub(r"^#+\s*", "", s), "heading"))
+            i += 1
+            continue
+        if not s or s.startswith("<!--") or s.startswith("<a ") or re.match(r"^[-*_]{3,}$", s):
             r = flush()
             if r: out.append(r)
             i += 1
@@ -143,10 +171,15 @@ def check(path, max_examples):
     tech = 0
     total_sent, total_words = 0, 0
     record = bool(re.search(r"(^|/)docs/spec/|(decision-register|conflict-log|experiments|open-items|traceability)\.md$", path))
-    for line, para, is_cell in prose_blocks(text):
+    for line, para, kind in prose_blocks(text):
+        is_cell = kind in (True, "header")
         sents = sentences(clean(para))
         if len(sents) > MAX_PARA_SENTENCES and not (is_cell and record):
             long_p.append((line, len(sents)))
+        if kind is True:
+            first = REDUCED.match(clean(para).strip())
+            if first and first.group(3).lower() not in NOT_REDUCED:
+                passive.append((line, para))
         for s in sents:
             w = words(s)
             total_sent += 1
