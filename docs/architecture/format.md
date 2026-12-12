@@ -91,7 +91,9 @@ y: revenue
 | Shared keys | `id`, `title` and `description` mean the same in every block. The block schema defines all other keys. |
 | Place | A rich block can stand in any block container. The canonical writer puts it at the top level. |
 
-In Tavola mode, a fence is a rich block in two cases. Its name is a built-in name of the declared version, or its name is a dotted name in `extensions`. Every other fence is a code block, with one exception. In a file that declares a newer minor version, an undotted name that is neither a built-in name of the supported version nor a name or alias in Linguist, Shiki, Prism or highlight.js gives `syntax.block-unknown-newer`. [Packaging](packaging.md#5-unknown-content-and-fallback) gives what it shows. A dotted name that `extensions` does not list gives the note `syntax.extension-undeclared`. A `chart` or `dataset` fence in a plain-mode file gives the warning `syntax.mode-undeclared`, with a fix that adds the version line.
+In Tavola mode, a fence is a rich block in two cases. Its name is a built-in name of the declared version, or its name is a dotted name in `extensions`. Every other fence is a code block, with one exception. In a file of a newer minor version, an undotted name gives `syntax.block-unknown-newer` if it is not a built-in name of the supported version. A name or alias in Linguist, Shiki, Prism or highlight.js stays a code block. [Packaging](packaging.md#5-unknown-content-and-fallback) gives what the block shows.
+
+A dotted name that `extensions` does not list gives the note `syntax.extension-undeclared`. A `chart` or `dataset` fence in a plain-mode file gives the warning `syntax.mode-undeclared`, with a fix that adds the version line.
 
 **Reserved names.** Tavola reserves these names for later built-in blocks: `math`, `map`, `kpi`, `card`, `grid`, `tabs`, `callout`, `figure`, `embed` and `toc`. A new built-in name MUST NOT be a name or alias in Linguist, Shiki, Prism or highlight.js, unless the body is that language.
 
@@ -109,7 +111,9 @@ The full rules are in [tavola-grammar](../spec/tavola-grammar.md#8-tavola-yaml).
 
 ## 6. Front matter
 
-The front matter starts at byte 0 with a line `---` (SYN-07). It ends at the next line at column 1 that is `---` or `...`. Its content is one Tavola YAML mapping. A parser accepts a byte order mark (BOM) before it and reports `syntax.bom`. The schema is [front-matter.schema.json](../spec/schemas/front-matter.schema.json). [Pins](pins.md#10-resource-limits) gives the length limits of `title` and `description`.
+The front matter starts at byte 0 with a line `---` (SYN-07). It ends at the next line at column 1 that is `---` or `...`. Its content is one Tavola YAML mapping. Content that does not parse as YAML, or that is not a mapping, gives `schema.body-parse`. A parser accepts a byte order mark (BOM) before the front matter and reports `syntax.bom`.
+
+The schema is [front-matter.schema.json](../spec/schemas/front-matter.schema.json). [Pins](pins.md#10-resource-limits) gives the length limits of `title` and `description`.
 
 | Field | Type | Required | Rule |
 |---|---|---|---|

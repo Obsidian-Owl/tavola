@@ -65,7 +65,7 @@ A theme is data. The renderer has one versioned style sheet, and the theme only 
 | `chart.category-1` to `-8` on `background` and on `surface` | 3:1 | 1.4.11 |
 | `diagram.node-text` on `diagram.node-fill` | 4.5:1 | 1.4.3 |
 
-The contrast gate uses the `hex` value of each colour. A pair below its minimum gives `theme.contrast`. A theme file that breaks its schema or rules 1 to 3 or 5 to 9 gives `theme.value`, and an absent token of rule 11 gives `theme.required-token`. Each is an error, and the viewer then uses the built-in `tavola` theme (VIE-14). The registry gives the [`theme` rules](../spec/rules.md#theme-rules).
+The contrast gate uses the `hex` value of each colour. A pair below its minimum gives `theme.contrast`. A theme file that breaks its schema or rules 1 to 3 or 5 to 9 gives `theme.value`. An absent design token of rule 11 gives `theme.required-token`. Each is an error, and the viewer then uses the built-in `tavola` theme (VIE-14). The registry gives the [`theme` rules](../spec/rules.md#theme-rules).
 
 | Optional design token | Default |
 |---|---|

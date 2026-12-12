@@ -51,7 +51,7 @@ The schemas keep their patterns and limits for editors. The JSON Schemas also re
 | `title`, `description` or `date` of the front matter | `meta.field-required` |
 | `tavola`, the version line | `meta.version-line` |
 
-Writer rules, such as W01 to W21 of [format](../architecture/format.md#11-canonical-writer-rules) and R-PKG-005 of the [asset section](assets-section.md#3-rules), bind a program that writes a file. The validator reports a writer rule only where a registry row names the problem. So no rule reports the entry order or the `EOL` form of the asset section, because a parser accepts each one.
+Writer rules, such as W01 to W21 of [format](../architecture/format.md#11-canonical-writer-rules) and R-PKG-005 of the [asset section](assets-section.md#3-asset-section-rules), bind a program that writes a file. The validator reports a writer rule only where a registry row names the problem. So no rule reports the entry order or the `EOL` form of the asset section, because a parser accepts each one.
 
 ## Files of a newer minor version
 
@@ -83,8 +83,8 @@ Severity is `error`, `warning` or `note`; the [validator](../architecture/valida
 
 | Rule id | Severity | Stage | Trigger | Fix | Home |
 |---|---|---|---|---|---|
-| `asset.invalid` | error | Parse | The asset section breaks its grammar or R-PKG-006. Examples are a stray line, text after the section, bad base64 (R-PKG-003), a bad path (R-PKG-004), a duplicate path and an unlisted media type. A space or tab at the end of a header or base64 line also breaks the grammar (R-PKG-005). A stray line is a line in the section that the grammar does not allow. The whole section fails, and the viewer shows it as text. | — | [assets section](assets-section.md#3-rules) |
-| `asset.mismatch` | error | Parse | The decoded length or the SHA-256 of one asset does not match its header line (R-PKG-006, R-PKG-010), so the whole section fails. A magic-byte mismatch (R-PKG-007) fails only that asset. | — | [assets section](assets-section.md#3-rules) |
+| `asset.invalid` | error | Parse | The asset section breaks its grammar or R-PKG-006. Examples are a stray line, text after the section, bad base64 (R-PKG-003), a bad path (R-PKG-004), a duplicate path and an unlisted media type. A space or tab at the end of a header or base64 line also breaks the grammar (R-PKG-005). A stray line is a line in the section that the grammar does not allow. The whole section fails, and the viewer shows it as text. | — | [assets section](assets-section.md#3-asset-section-rules) |
+| `asset.mismatch` | error | Parse | The decoded length or the SHA-256 of one asset does not match its header line (R-PKG-006, R-PKG-010), so the whole section fails. A magic-byte mismatch (R-PKG-007) fails only that asset. | — | [assets section](assets-section.md#3-asset-section-rules) |
 | `asset.missing` | error | References | The body links `assets/P`, and the section has no entry for `P`. | — | [packaging](../architecture/packaging.md#3-asset-section) |
 | `asset.unused` | error | References | An asset has no link from the body, and is not the theme asset that the `theme` key names (R-PKG-009). | `maybeIncorrect` delete the asset | [packaging](../architecture/packaging.md#3-asset-section) |
 
@@ -124,7 +124,7 @@ Severity is `error`, `warning` or `note`; the [validator](../architecture/valida
 
 | Rule id | Severity | Stage | Trigger | Fix | Home |
 |---|---|---|---|---|---|
-| `schema.body-parse` | error | Schema | A block body or the YAML front matter is not valid Tavola YAML or JSON, or is not a mapping. | — | [tavola-grammar](tavola-grammar.md#4-rich-blocks), [format](../architecture/format.md#6-front-matter) |
+| `schema.body-parse` | error | Schema | A block body or the YAML [front matter](../architecture/format.md#6-front-matter) is not valid Tavola YAML or JSON, or is not a mapping. | — | [tavola-grammar](tavola-grammar.md#4-rich-blocks) |
 | `schema.required` | error | Schema | A required property is absent, such as `y` of a chart, `accTitle` or `accDescr` of a `mermaid` diagram, or `currency` in a `numberFormat` with `style: currency`. The absent-key table of [rule ids](#rule-ids) names the keys that other rules report. | `hasPlaceholders` | [components](../architecture/components.md#2-catalogue-entries-and-versions) |
 | `schema.enum` | error; note in a file of a newer minor version | Schema | A value is not in the allowed list, such as `type: bars`. The block shows its placeholder. | `maybeIncorrect` nearest value | [components](../architecture/components.md#2-catalogue-entries-and-versions) |
 | `schema.value` | error | Schema | A value breaks the type, pattern or range of its schema, such as `slide-level: 5`. The one-id table of [rule ids](#rule-ids) gives an `id` pattern, the `tavola` value and a pin limit to other rules. | — | [components](../architecture/components.md#2-catalogue-entries-and-versions) |
@@ -187,7 +187,7 @@ Each `safety` row that names Unicode code points exempts each code point of an R
 | `safety.footnote-unused` | warning | Safety | A footnote definition has no reference. | — | [security](../architecture/security.md#8-hidden-content-and-agent-input) |
 | `safety.hints` | note | Safety | A block has `hints` values, which readers see only in "View source". | — | [security](../architecture/security.md#8-hidden-content-and-agent-input) |
 | `safety.signature-delimiter` | error | Safety | A signature delimiter string stands on a line other than line 2. | — | [security](../architecture/security.md#9-signature) |
-| `safety.source-host` | error | Safety | A declared data source URL has one of these: an IP literal, `localhost`, a port, a user name, a special-use name, or a private name (`.local`, `.internal`, `.lan`, `.home.arpa`). This is the one list of the network host check. The schema checks only the `https:` form. | — | [data-policy](../architecture/data-policy.md#3-declare-a-data-source) |
+| `safety.source-host` | error | Safety | The network host check fails for a declared data source URL. It fails when the URL has an IP literal, `localhost`, a port or a user name. It also fails for a special-use name, or a private name that ends in `.local`, `.internal`, `.lan` or `.home.arpa`. This is the one list of the network host check. The schema checks only the `https:` form. | — | [data-policy](../architecture/data-policy.md#3-declare-a-data-source) |
 
 ### Limit rules
 
@@ -236,7 +236,7 @@ Stage 8, Deck fit, runs only with `--profile deck` or in the deck view ([validat
 |---|---|---|---|---|---|
 | `theme.unknown` | note | References | No step of the theme resolution finds the `theme` name, so the built-in `tavola` theme applies. | — | [themes-and-pdf](../architecture/themes-and-pdf.md#3-theme-names-and-resolution) |
 | `theme.required-token` | error | Schema | After the `light` context resolves, a theme file has no value for a required token. | — | [themes-and-pdf](../architecture/themes-and-pdf.md#2-theme-file) |
-| `theme.value` | error | Schema | A theme file breaks its schema, or a shape, type, range, colour or font name rule of the theme file (rules 1 to 3 and 5 to 9). An absent required token gives `theme.required-token` instead. | — | [themes-and-pdf](../architecture/themes-and-pdf.md#2-theme-file) |
+| `theme.value` | error | Schema | A theme file breaks its schema, or rules 1 to 3 or 5 to 9 of the theme file. These rules cover shape, type, range, colour and font name. An absent required token gives `theme.required-token` instead. | — | [themes-and-pdf](../architecture/themes-and-pdf.md#2-theme-file) |
 | `theme.contrast` | error | Accessibility | The `hex` values of a contrast pair in a theme file are below its minimum, in a `mode` context, so the viewer uses `tavola`. | — | [themes-and-pdf](../architecture/themes-and-pdf.md#2-theme-file) |
 
 ### Export rules

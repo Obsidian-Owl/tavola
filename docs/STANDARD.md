@@ -70,7 +70,7 @@ In the L3 header, **Owner:** names the role or the topic file that maintains the
 | Terms, acronyms and technical concepts | [Glossary](glossary.md). Each acronym and technical concept in L1 and L2 has a row. Tools are not in the glossary. |
 | Rule ids, their triggers and severities | [Rule registry](spec/rules.md) |
 | Decisions and their titles | [Decision register](architecture/decision-register.md) |
-| Conflicts between analyses, and their resolutions | [Conflict log](architecture/conflict-log.md) |
+| Conflicts between earlier decisions, and their resolutions | [Conflict log](architecture/conflict-log.md) |
 | Experiments and the milestone of each one | [Experiments](architecture/experiments.md#1-product-experiments) |
 | Open questions | [Open items](architecture/open-items.md) |
 | Exit criteria and platform gates | [Roadmap §2](architecture/roadmap.md#2-exit-criteria-and-platform-gates) |
@@ -93,7 +93,7 @@ In the L3 header, **Owner:** names the role or the topic file that maintains the
 - Do not use noun clusters of more than three words.
 - Do not use idioms, metaphors or vague words such as "many" or "significant".
 - Spell words in Australian English.
-- Use RFC 2119 keywords (MUST, SHOULD, MAY) in capitals only in normative text.
+- Use BCP 14 keywords (RFC 2119: MUST, SHOULD, MAY) in capitals only in normative text.
 
 Readability scores are advisory. The test is whether a reader can find and use the answer.
 

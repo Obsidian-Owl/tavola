@@ -217,7 +217,7 @@ Two [validator](validator.md#1-stages) stages report the [`deck` rules](../spec/
 
 ## 8. Page contract, doc view and deck view
 
-`@tavola/core` gives a doc model and a [deck model](../spec/deck-model.md). Each view has one page contract: the DOM structure and ARIA roles, one versioned style sheet, and the CSS custom properties of the theme ([themes and PDF](themes-and-pdf.md#4-theme-compiler)). All interaction is renderer code, and a file never carries a script ([browser](browser.md)). With JavaScript off, a `static` pre-render shows the doc view, with `<details>` for data and notes.
+`@tavola/core` gives a doc model and a [deck model](../spec/deck-model.md). Each view has one page contract: the DOM structure and ARIA roles, one versioned style sheet, and the [CSS custom properties](themes-and-pdf.md#4-theme-compiler) of the theme. All interaction is renderer code, and a file never carries a script ([browser](browser.md)). With JavaScript off, a `static` pre-render shows the doc view, with `<details>` for data and notes.
 
 | Doc view rule | Value |
 |---|---|

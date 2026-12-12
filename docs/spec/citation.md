@@ -49,7 +49,7 @@ Revenue rose in each quarter of 2026. The Q4 increase was the largest of the yea
 }
 ```
 
-The `conformsTo` value is a draft address until the M0 exit sets the project domain ([implementation](../architecture/implementation.md)).
+The `conformsTo` value is the draft address of the fragment grammar until the M0 exit sets the project domain ([published addresses](../architecture/implementation.md#44-published-addresses)).
 
 ## Members of the citation object
 

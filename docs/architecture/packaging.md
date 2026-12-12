@@ -95,7 +95,7 @@ A viewer ignores unknown content, a Producer-class tool keeps it, and the valida
 | Front matter key | Fallback level 3; show in "Document info" | `meta.unknown-key` (warning), with "did you mean" | `meta.unknown-key` | Keep |
 | Key that starts with `x-` | Ignore | None | None | Keep |
 | Dotted block name that `extensions` does not list | Code block | `syntax.extension-undeclared` (note) | `syntax.extension-undeclared` | Keep bytes |
-| Undotted block name, in a file that declares a newer minor version, that is neither a built-in name of the supported version nor a name or alias in Linguist, Shiki, Prism or highlight.js | Fallback level 2 | Does not apply | `syntax.block-unknown-newer` | Keep bytes |
+| Undotted block name in a file of a newer minor version. The name is not a built-in name of the supported version, nor a name or alias in Linguist, Shiki, Prism or highlight.js. | Fallback level 2 | Does not apply | `syntax.block-unknown-newer` | Keep bytes |
 | Rich block type that `extensions` lists | Fallback level 2 | `ref.extension-unpinned` (error) if no pin | `ref.extension-unpinned` | Keep bytes |
 | Top-level block property, outside `hints` | Fallback level 2 | `schema.unknown-property` (error) | `schema.unknown-property` | Keep |
 | Key under `hints` | Fallback level 3 | `safety.hints` (note) | `safety.hints` | Keep |

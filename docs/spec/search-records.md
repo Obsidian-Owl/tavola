@@ -2,7 +2,7 @@
 
 **Status:** current. **Purpose:** the search chunk record and the result type of the MCP `search` tool. **Owner:** [search and citations](../architecture/search-and-citations.md).
 
-These types are the output of the search profile and of the MCP `search` tool. The Indexer conformance class tests the search chunk records ([implementation](../architecture/implementation.md)).
+These types are the output of the search profile and of the MCP `search` tool. The Indexer conformance class tests the search chunk records ([implementation](../architecture/implementation.md#41-classes)).
 
 ## Search chunk record
 

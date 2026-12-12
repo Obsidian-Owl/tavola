@@ -264,7 +264,7 @@ Agents get the agent view, which `@tavola/core` makes from the file. They never 
 
 ## Why this design
 
-One validator in `@tavola/core` means that the editor, CI, the viewer and the agent get the same result for one file. Byte offsets and JSON Pointers let an agent make an exact edit. Stable readable ids let a CI job keep a list of accepted diagnostics, and agents can name them in prompts, and the fix levels stop silent changes of meaning.
+One validator in `@tavola/core` means that the editor, CI, the viewer and the agent get the same result for one file. Byte offsets and JSON Pointers let an agent make an exact edit. Stable readable ids let a CI job keep a list of accepted diagnostics, and agents can name them in prompts. The fix levels stop silent changes of meaning.
 
 Six fixed steps repair the fence errors of §6 with no language model round. The LatentMD study found a wrong fence boundary in 38.0% of valid agent outputs. A short message template lets an agent act from the message alone. A capped repair loop limits cost. In the VisCoder2 benchmark, three repair rounds raised the Vega-Lite pass rate of GPT-4.1 from 84.5% to 96.1%.
 

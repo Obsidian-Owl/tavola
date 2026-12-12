@@ -14,7 +14,7 @@ Each topic file is L2, except the overview (L1) and the requirements (the owner'
 | Topic file | Questions, with the section that answers |
 |---|---|
 | Overview | What are the key decisions? [§2](architecture/README.md#2-the-15-key-decisions). Why no PowerPoint? [§1](architecture/README.md#1-what-tavola-is). |
-| format | How do I write a file? [§4](architecture/format.md#4-rich-blocks), [example](architecture/examples/quarterly-review.tavola.md). How do heading ids work? [§7](architecture/format.md#7-ids). What happens to raw HTML and `<script>`? [§8](architecture/format.md#8-raw-html-and-comments). |
+| format | How do I write a file? [§4](architecture/format.md#4-rich-blocks), [§6](architecture/format.md#6-front-matter), [example](architecture/examples/quarterly-review.tavola.md). How do heading ids work? [§7](architecture/format.md#7-ids). What happens to raw HTML and `<script>`? [§8](architecture/format.md#8-raw-html-and-comments). |
 | packaging | Where do assets go? [§3](architecture/packaging.md#3-asset-section). What if a file has a newer version? [§4](architecture/packaging.md#4-versions). What shows when an extension is absent? [§5](architecture/packaging.md#5-unknown-content-and-fallback). |
 | components | How do I write a dataset? [§3](architecture/components.md#3-the-dataset-block). A chart? [§4](architecture/components.md#4-the-chart-block). Which Mermaid diagrams can a file use? [§5](architecture/components.md#5-the-mermaid-block). How is Mermaid isolated? [§6](architecture/components.md#6-render-paths-in-the-browser). |
 | views-and-deck | Where does a slide start? [§2](architecture/views-and-deck.md#2-slide-boundaries). Where do speaker notes go? [§3](architecture/views-and-deck.md#3-default-placement). What if a slide has too much content? [§6](architecture/views-and-deck.md#6-canvas-and-overflow). |
@@ -27,7 +27,7 @@ Each topic file is L2, except the overview (L1) and the requirements (the owner'
 | implementation | Which `tavola` commands exist? [§3.2](architecture/implementation.md#32-the-binary). How do I validate from Go or Python? [§3.4](architecture/implementation.md#34-validate-a-file-from-python-or-go). Which licences apply? [§5.2](architecture/implementation.md#52-licences-and-name). |
 | engineering | What gates a pull request? [§6](architecture/engineering.md#6-pull-request-gates). What runs in CI? [§7](architecture/engineering.md#7-ci-on-github-actions). How are releases built and signed? [§8](architecture/engineering.md#8-releases). |
 | roadmap | What closes a milestone? [§2](architecture/roadmap.md#2-exit-criteria-and-platform-gates). What are the main risks? [§3](architecture/roadmap.md#3-main-risks). |
-| pins | Which version or tool? [§4](architecture/pins.md#4-runtimes), [§7](architecture/pins.md#7-tools). Which limit? [§10](architecture/pins.md#10-resource-limits). |
+| pins | Which standard, engine, library, runtime or tool version? [§3](architecture/pins.md#3-standards) to [§7](architecture/pins.md#7-tools). Which limit? [§10](architecture/pins.md#10-resource-limits). |
 | glossary | What does a term, an id or an abbreviation mean? [§1](glossary.md#1-how-to-use-this-glossary) |
 | STANDARD | How do I write and check a doc? [§5](STANDARD.md#5-rules-for-sentences-asd-ste100), [§8](STANDARD.md#8-checks) |
 | requirements | What did the project owner ask for? [Requirements](requirements.md) |
@@ -37,9 +37,9 @@ Each topic file is L2, except the overview (L1) and the requirements (the owner'
 | File | Layer | Content |
 |---|---|---|
 | decision-register | L3 | Decision ids and titles. What did the project owner decide? [U1 to U14](architecture/decision-register.md#owner-decisions-u) |
-| conflict-log | L3 | [Conflicts C01 to C60](architecture/conflict-log.md) |
+| conflict-log | L3 | [Conflicts C01 to C61](architecture/conflict-log.md) |
 | experiments | L3 | Which experiment checks a target, and in which milestone? [EXP-01 to EXP-21](architecture/experiments.md#1-product-experiments) |
-| open-items | L3 | [Open items O1 to O30](architecture/open-items.md) |
+| open-items | L3 | [Open items O1 to O31](architecture/open-items.md) |
 | traceability | L3 | [Requirement to proof](architecture/traceability.md) |
 | spec | L3 | Grammars, schemas, [rule ids](spec/rules.md): [index](spec/README.md) |
 | example | Example | [Must-pass case](architecture/examples/quarterly-review.tavola.md) |
