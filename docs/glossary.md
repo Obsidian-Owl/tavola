@@ -234,9 +234,10 @@ Homes: [implementation](architecture/implementation.md), [engineering](architect
 | Trusted publishing | npm and PyPI accept a short-lived OIDC token from one workflow, not a stored token |
 | Lazy consensus | A proposal passes when no editor objects by the end of its last call |
 | Last call | The fixed review time before the editors decide an RFC ([implementation §5.1](architecture/implementation.md#51-change-process)) |
+| Review terms | Approver, delta review, Route A/B: [review standard §3, §9](REVIEW-STANDARD.md#3-roles) |
 | Owner role | The maintainer of a file or an open item: the specification editor, or the core, renderer, security or agent tools lead |
-| v1.1 | The planned release after v1.0 that adds policy enforcement |
-| 1.x | Any minor release after v1.0, v1.1 included. Work marked 1.x, with no version, has no date. |
+| v1.1 | The release after v1.0 that adds policy enforcement |
+| 1.x | Any minor release after v1.0, v1.1 included. Work marked only 1.x has no date. |
 | Archive | `docs/archive/`: evidence only. Never take a rule from it. |
 
 ## 3. Words with one meaning

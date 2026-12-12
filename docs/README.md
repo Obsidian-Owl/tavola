@@ -9,8 +9,6 @@
 
 ## Route by topic
 
-Each topic file is L2, except the overview (L1) and the requirements (the owner's input).
-
 | Topic file | Questions, with the section that answers |
 |---|---|
 | Overview | What are the key decisions? [§2](architecture/README.md#2-the-15-key-decisions). Is PowerPoint export in v1? [§1](architecture/README.md#1-what-tavola-is). |
@@ -35,6 +33,7 @@ Each topic file is L2, except the overview (L1) and the requirements (the owner'
 | pins | Which version of a standard, library or tool? [§3](architecture/pins.md#3-standards) to [§7](architecture/pins.md#7-tools). Which budget: bundle size [§8](architecture/pins.md#8-bundle-chunk-budgets), time [§9](architecture/pins.md#9-time-budgets) or deck [§14](architecture/pins.md#14-deck-budgets)? Which limit? [§10](architecture/pins.md#10-resource-limits). Which quality target or coverage? [§11](architecture/pins.md#11-quality-targets-for-v1), [§12](architecture/pins.md#12-quality-gates). Which view or theme size? [§15](architecture/pins.md#15-view-and-theme-sizes). |
 | glossary | What does a term, an id or an abbreviation mean? [§1](glossary.md#1-how-to-use-this-glossary) |
 | STANDARD | How do I write and check a doc? [§5](STANDARD.md#5-rules-for-sentences-asd-ste100), [§8](STANDARD.md#8-checks) |
+| REVIEW-STANDARD | How does a review run, and when does it end? [§4](REVIEW-STANDARD.md#4-flow), [§9](REVIEW-STANDARD.md#9-rounds-and-exit) |
 | requirements | What did the owner ask for? [Requirements](requirements.md) |
 
 ## Records, reference and archive

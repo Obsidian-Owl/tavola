@@ -15,7 +15,7 @@ People and AI agents read the docs. Both want the answer from the fewest words. 
 | --- | --- | --- |
 | L0 | `AGENTS.md`, `README.md`, `docs/README.md` | The map: the route from each common question to its section |
 | L1 | `docs/architecture/README.md` | The overview of the design |
-| L2 | `docs/architecture/TOPIC.md`, `docs/glossary.md`, `docs/architecture/pins.md`, this file | One topic or one lookup table |
+| L2 | `docs/architecture/TOPIC.md`, `docs/glossary.md`, `docs/architecture/pins.md`, `docs/REVIEW-STANDARD.md`, this file | One topic or one lookup table |
 | L3 | The records in `docs/architecture/`, and `docs/spec/` | One table row or one file for each id |
 | L4 | `docs/archive/` | Evidence only |
 
@@ -114,7 +114,7 @@ Readability scores are advisory. The test is whether a reader can find and use t
 | --- | --- | --- |
 | L0 | `AGENTS.md`, `README.md`, `docs/README.md` | `AGENTS.md`: 500. The root `README.md`: 150. The L0 index `docs/README.md`: 1,500, and 10,000 characters or fewer, link targets included, because it routes each common question to its section. |
 | L1 | `docs/architecture/README.md` | 2,500 |
-| L2 | `docs/architecture/<topic>.md`, `docs/STANDARD.md` | 3,500 |
+| L2 | `docs/architecture/<topic>.md`, `docs/STANDARD.md`, `docs/REVIEW-STANDARD.md` | 3,500 |
 | L2 lookup | `docs/glossary.md` and `docs/architecture/pins.md`: one table row for each term or value, read one row at a time | Pins: 5,000. The glossary: 5,500, because each L1 and L2 concept needs a row, and agents look up one row, not the whole file. |
 | Input | `docs/requirements.md`: the project owner's requirements, with the L2 header | 3,500 |
 | Example | `docs/architecture/examples/`: Tavola files that pass the conformance suite | No limit. No header block. |
@@ -148,3 +148,4 @@ tools/doccheck/run.sh
 - [Documentation index](README.md): the route to each topic file.
 - [Glossary](glossary.md): the terms to use.
 - [Pins](architecture/pins.md#7-tools): the tools that these checks name.
+- [Review standard](REVIEW-STANDARD.md#9-rounds-and-exit): how a review of these docs, or of code, runs and ends.
