@@ -98,7 +98,7 @@ The [pins](pins.md) give the lowest supported Node, Go and Python versions. The 
 | Rule | Detail |
 |---|---|
 | Claim | A conformance claim MUST pass 100% of the required tests of its class, on the public results page. |
-| Browser engines | A Browser Viewer runs in the current and previous major versions of Chromium, Firefox and Safari. |
+| Browser engines | A Browser Viewer runs in Chromium, Firefox and WebKit, in the current and previous major versions of each browser. |
 | Browser Viewer profiles | Embedded, standalone and pre-render: one for each browser mode ([browser](browser.md)). In v1 the pre-render Browser Viewer profile tests the `static` pre-render profile only. |
 | Extension host | A Viewer or Exporter claim states whether it includes the extension host. |
 | Exporter | The Exporter class covers tagged PDF only. |

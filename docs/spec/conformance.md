@@ -76,9 +76,9 @@ A case for the pre-render Browser Viewer profile checks the output page with Jav
   "javascript": false,
   "expect": {
     "scripts": [],
-    "meta": { "tavola-source-sha256": "<SHA-256 of the input bytes>" },
+    "meta": { "tavola-source-sha256": "<SHA-256 of the input bytes>", "tavola-renderer": "@tavola/view 1.0.0" },
     "cspIncludes": ["frame-src 'none'"],
-    "alternateType": "text/markdown; charset=UTF-8; variant=tavola",
+    "alternateType": "text/markdown; variant=tavola",
     "text": ["Revenue grew 12% in Q4", "Revenue rose in each quarter of 2026.", "APAC"],
     "ids": ["revenue", "region-share", "deals", "approval", "data"],
     "requests": []
@@ -89,7 +89,7 @@ A case for the pre-render Browser Viewer profile checks the output page with Jav
 | Member | Rule |
 |---|---|
 | `scripts` | The page MUST contain no script. In v1 the only pre-render profile is `static`. |
-| `meta` | The page MUST record the SHA-256 of its source in `<meta name="tavola-source-sha256">`. |
+| `meta` | The page MUST record the SHA-256 of its source and the renderer version in these `<meta>` elements. |
 | `cspIncludes` | The `<meta>` CSP of the page MUST include each listed directive. |
 | `alternateType` | The page MUST link the source with `<link rel="alternate">` and this media type. |
 | `text` | Each string MUST appear in the page text with JavaScript off. |

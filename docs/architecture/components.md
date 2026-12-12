@@ -153,10 +153,9 @@ Each component has one render path. The page holds no engine code.
 
 Rules:
 
-- The renderer MUST NOT use `innerHTML`, `outerHTML` or `insertAdjacentHTML` for block content.
-- The renderer writes SVG elements only from a checked scene, with the attribute allow-list in [scene format](../spec/scene-format.md).
+- The renderer writes SVG elements only from a checked scene, with the attribute allow-list in [scene format](../spec/scene-format.md). [Browser](browser.md) bans each HTML sink.
 - Before an engine loads, each block shows its title, description and "Show data" or "Show text" control at a fixed size. The page then does not shift.
-- The renderer loads an engine only for the first block that needs it. A document with no charts and no diagrams loads no engine. [Browser](browser.md) gives the load rules.
+- The renderer loads an engine only for the first block that needs it, by the load rules in [browser](browser.md). A document with no charts and no diagrams loads no engine.
 - The renderer draws at most 4 blocks at the same time. Print, PDF and deck preparation draw all blocks first.
 
 ## 7. Placeholder
@@ -186,17 +185,11 @@ The validator reports an error for each block that would show a placeholder, exc
 
 ## 9. Index text
 
-The core makes the index text of each block by fixed rules on the source. Search therefore sees nothing that a reader cannot see. [Search and citations](search-and-citations.md) owns the search chunks.
+The core makes the index text of each block by fixed rules on the source. [Search and citations](search-and-citations.md) gives the rule for each block kind. For components, these rules also apply:
 
-| Block | Index text |
-|---|---|
-| `chart` | Title; description; a type line, such as "Bar chart of Revenue (AUD m) by Quarter and Region"; the points; "Data: <dataset title>". Up to 50 points, each point has a line, such as `Q1, APAC: 120.0`. Above 50, each series gives its first, last, minimum and maximum. |
-| `dataset` | Title; description; "Source: …"; all rows as a GFM pipe table with column titles, values as written |
-| `mermaid` | `accTitle`; `accDescr`; the outline |
-| Extension | The accessible title, description, outline and tables; each `text` string of the scene; then the optional `indexText` |
-| Placeholder | Title, description and the raw body |
-
-Each block gives at most 64 KiB of index text. The viewer shows the `indexText` of an extension in the "Text" panel of the block.
+- The long text alternative feeds the index text: the resolved table of a chart, the rows of a dataset and the outline of a diagram.
+- The index text of an extension block holds each `text` string of its scene, its accessible output and its optional `indexText`. The viewer shows the `indexText` in the "Text" panel of the block. Thus search sees nothing that a reader cannot see.
+- Each block gives at most 64 KiB of index text.
 
 ## 10. Extensions
 
