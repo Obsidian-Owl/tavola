@@ -225,7 +225,7 @@ Two different objects have the name `accessible`. The `accessible` output belong
 
 ## 9. Index text
 
-`@tavola/core` makes the index text of each block by deterministic rules (CMP-18). For an extension block, the indexer runs the pinned module and takes the text of its scene (C48). [Search and citations](search-and-citations.md#22-index-text) is the one home of these rules, and its [extension section](search-and-citations.md#23-index-text-of-an-extension-block) gives the module rule. The index text of a block includes its long text alternative. The "Show text" control of an extension block shows its `indexText`.
+`@tavola/core` makes the index text of each block by deterministic rules (CMP-18). For an extension block, the indexer runs the pinned module and takes the text of its scene (C48). [Search and citations](search-and-citations.md#22-index-text) is the one home of these rules, and its [extension section](search-and-citations.md#23-index-text-of-an-extension-block) gives the module rule. The index text of a block includes its long text alternative. The "Show text" control of an extension block shows its long text alternative and its `indexText`.
 
 ## 10. Extensions
 

@@ -19,7 +19,8 @@ Checks every Markdown file in the repository (except node_modules and .git):
       Link targets and backticks do not count; link text counts.
   - anchor advice (no failure): a link to pins.md with no section anchor, and a
       link from an L1 or L2 file to another L1 or L2 file with no section anchor.
-      Links in a heading, a Read next line or a "Read next" section are exempt.
+      Links in a heading, a Read next line, a "Read next" section or a glossary
+      "Homes:" line are exempt.
 
 Usage: python3 -I tools/doccheck/docs_check.py [repo_root]
 Exit code 1 if any check fails.
