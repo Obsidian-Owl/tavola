@@ -92,7 +92,7 @@ message       = actorId , [ SP ] , arrow , [ SP ] , [ ( "+" | "-" ) , [ SP ] ] ,
                 [ SP ] , ":" , text , NL ;
 arrow         = "->>" | "-->>" | "->" | "-->" | "-x" | "--x" | "-)" | "--)" | "<<->>" ;
 note          = "Note" , SP , ( ( "left of" | "right of" ) , SP , actorId
-              | "over" , SP , actorId , [ "," , [ SP ] , actorId ] ) , ":" , text , NL ;
+              | "over" , SP , actorId , [ "," , [ SP ] , actorId ] ) , [ SP ] , ":" , text , NL ;
 activation    = ( "activate" | "deactivate" ) , SP , actorId , NL ;
 block         = blockOpen , NL , { sqStmt | blockBranch } , "end" , NL ;
 blockOpen     = ( "loop" | "alt" | "opt" | "par" | "critical" | "break" ) , [ SP , text ] ;
