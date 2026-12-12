@@ -128,7 +128,7 @@
 | Renderer origin | The separate origin that serves the frames under the `isolation="origin"` option |
 | Leak matrix | The EXP-03 test of each leak channel LC1 to LC18, in each browser engine, with each CSP case of the host page |
 | Leak channel | One way to send data out, such as fetch or CSS `url()` |
-| Canary host | A test network host. Any request to it shows a leak. |
+| Canary host | A test network host: any request to it shows a leak |
 | Signature line | The optional line 2 comment `# -----BEGIN TAVOLA SIGNATURE----- …`, or the reserved `C2PA MANIFEST` form |
 | Signature state | `unsigned`, `valid_trusted`, `valid_unknown`, `invalid` or `not_checked` |
 | Key fingerprint | The SHA-256 of a signer's public key, which the viewer shows |
@@ -266,7 +266,7 @@
 | K1 to K15 | The 15 key decisions | [overview §2](architecture/README.md#2-the-15-key-decisions) |
 | SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids by area: syntax, components, views, security, agents, packaging, PowerPoint, browser, engineering | [decision register](architecture/decision-register.md) |
 | U1 to U14 | Owner decisions. They override every other decision. | [decision register](architecture/decision-register.md#owner-decisions-u) |
-| C01 to C59 | Conflicts between the analyses, the review and the restructure, and their resolutions | [conflict log](architecture/conflict-log.md) |
+| C01 to C60 | Conflicts between the analyses, the review and the restructure, and their resolutions | [conflict log](architecture/conflict-log.md) |
 | EXP-01 to EXP-21 | Validation experiments | [experiments](architecture/experiments.md#1-product-experiments) |
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |
 | O1 to O30 | Open items, each with an owner role and a due milestone | [open items](architecture/open-items.md) |
@@ -277,7 +277,7 @@
 | W01 to W21 | Canonical writer rules | [format §11](architecture/format.md#11-canonical-writer-rules) |
 | SYN-R1 to SYN-R5 | The fence rules of SYN-12. SYN-R5 is the re-parse check that gates fence repair. | [conflict log](architecture/conflict-log.md), C18 |
 | F1 to F12 | Fuzz targets | [engineering](architecture/engineering.md#52-fuzz-targets) |
-| LC1 to LC18 | Leak channels of the EXP-03 leak test. Write "leak channel LC18". | [experiments](architecture/experiments.md#1-product-experiments), EXP-03 |
+| LC1 to LC18 | Leak channels of the EXP-03 leak test | [experiments](architecture/experiments.md#1-product-experiments), EXP-03 |
 | L0 to L4 | Documentation layers: map, overview, topic file, record, archive | [STANDARD](STANDARD.md#1-who-reads-these-docs-and-how) |
 | BRW-A1, BRW-A2, BRW-N1, BRW-N2, BRW-H1, BRW-H2 | The six options of BRW-01. BRW-H2 is the chosen option. | [browser](architecture/browser.md) |
 | Criterion names | The names of the v1 quality targets, such as "Safety" | [pins §11](architecture/pins.md#11-quality-targets-for-v1) |
@@ -298,7 +298,7 @@
 | AVIF, GIF, JPEG, PNG | Raster image formats |
 | BCP 14, BCP 47 | IETF best current practice: requirement keywords; language tags |
 | Bidi | Bidirectional text, such as Arabic with Latin. Bidi controls are invisible characters that change the display order. |
-| BM25 | A keyword ranking function. SQLite FTS5 uses it. |
+| BM25 | A keyword ranking function |
 | C2PA | Coalition for Content Provenance and Authenticity |
 | CC BY 4.0, CC0 | Creative Commons licences: attribution; public domain |
 | CDATA | An XML text section that the parser does not read as markup |
@@ -359,13 +359,13 @@
 | SBOM | Software bill of materials |
 | SC | A WCAG success criterion, such as SC 1.4.3 |
 | SEA | Node.js single executable application |
-| SemVer | Semantic Versioning, the package version form in [pins](architecture/pins.md#3-standards) |
+| SemVer | Semantic Versioning ([pins §3](architecture/pins.md#3-standards)) |
 | SHA-256 | A 256-bit cryptographic hash function |
 | SIMD | Single instruction, multiple data |
 | SLSA | Supply-chain Levels for Software Artifacts |
 | SPDX | Software Package Data Exchange: licence ids and an SBOM format |
 | SRI | Subresource Integrity |
-| SSH | Secure Shell. Its keys can also sign files. |
+| SSH | Secure Shell, whose keys can also sign files |
 | STE | ASD-STE100 Simplified Technical English |
 | SVG | Scalable Vector Graphics |
 | TOML | Tom's Obvious Minimal Language, a configuration file format |

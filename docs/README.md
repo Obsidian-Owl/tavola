@@ -37,7 +37,7 @@ Each topic file is L2, except the overview (L1) and the requirements (the owner'
 | File | Layer | Content |
 |---|---|---|
 | decision-register | L3 | Decision ids and titles. What did the project owner decide? [U1 to U14](architecture/decision-register.md#owner-decisions-u) |
-| conflict-log | L3 | [Conflicts C01 to C59](architecture/conflict-log.md) |
+| conflict-log | L3 | [Conflicts C01 to C60](architecture/conflict-log.md) |
 | experiments | L3 | Which experiment checks a target, and in which milestone? [EXP-01 to EXP-21](architecture/experiments.md#1-product-experiments) |
 | open-items | L3 | [Open items O1 to O30](architecture/open-items.md) |
 | traceability | L3 | [Requirement to proof](architecture/traceability.md) |

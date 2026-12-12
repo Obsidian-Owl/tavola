@@ -2,13 +2,13 @@
 
 **Status:** current. **Purpose:** the final status and title of each of the 133 decision ids, and the owner decisions U1 to U14. **Owner:** specification editor.
 
-This register lists every decision id from the nine analyses, with its final status, and the fourteen owner decisions. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C59) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
+This register lists every decision id from the nine analyses, with its final status, and the fourteen owner decisions. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C60) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
 
 | Status | Meaning |
 |---|---|
 | Accepted | The decision stands as the analysis wrote it. The statement MAY add detail from the analysis that holds the decision. |
 | Changed by integration | The decision stands with the change in the "Final statement" column. |
-| Changed by review | The decision stands with a change from the review, an owner decision or the restructure (C39 to C59), and any earlier integration change. The statement names the REV, U or C id. The restructure also corrected C37 in place, and its **[Changed]** note gives the reason. |
+| Changed by review | The decision stands with a change from the review, an owner decision or the restructure (C39 to C60), and any earlier integration change. The statement names the REV, U or C id. The restructure also corrected C37 in place, and its **[Changed]** note gives the reason. |
 | Superseded | Another decision replaces it. The column names the replacement. |
 | Rejected | The integration does not adopt the whole decision. |
 | Withdrawn | v1 drops one part of a decision. The table at the end names the part. |
