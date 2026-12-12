@@ -105,7 +105,7 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4
 | Managed viewer build | A v1.1 standalone viewer that Tavola generates for one organisation, with its locked policy. Its CSP `connect-src` lists exactly the origins that the policy approves, fixed at build time. |
 | Diagram frame | The sandboxed `srcdoc` frame that runs Mermaid and returns a scene |
 | Scene frame | The sandboxed `srcdoc` frame whose Worker runs Vega or an extension and returns a scene |
-| Restricted mode | Rich blocks show as source. Four cases cause it: no host page `frame-src` rule, a failed start-up probe, a cross-origin isolated page, or a browser engine that has not passed EXP-03 ([browser](architecture/browser.md#44-restricted-mode)). |
+| Restricted mode | Rich blocks show as source. The four causes are in [browser §4.4](architecture/browser.md#44-restricted-mode): no host page `frame-src` rule, a failed start-up probe, cross-origin isolation, or no EXP-03 pass. |
 | Trust zone | Untrusted (the file and its sources), trusted (trusted viewer code) or sandboxed (third-party code) |
 | Safety claim | The public text "Safe to open from anyone": three promises and a "does not cover" list |
 | Hidden carrier | Content that a reader can miss, such as an HTML comment or an invisible character |
@@ -129,7 +129,7 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4
 
 | Term | Meaning |
 |---|---|
-| Validator | The core code that checks a file in eight ordered stages |
+| Validator | The `@tavola/core` code that checks a file in eight ordered stages |
 | Validator stage | Parse, structure, schema, references, content, safety, accessibility, deck fit |
 | Diagnostic | One finding: a rule id, a severity, a message, a location and fixes |
 | Rule id | The name of a diagnostic rule, `category.name`, such as `deck.split` |
@@ -192,7 +192,7 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4
 | chart engine (Vega) | Vega, which draws a compiled `chart` block | "engine" alone |
 | diagram engine (Mermaid) | Mermaid, which lays out a `mermaid` block | "engine" alone |
 | browser engine | Chromium, Firefox or WebKit | "engine" alone |
-| Wasm runtime | Code that runs an extension module, such as a browser engine, wazero or Wasmtime | "engine" alone |
+| Wasm runtime | Code that runs an extension module: a browser engine, wazero or Wasmtime | "engine" alone |
 | JavaScript runtime | V8 or QuickJS | "engine" alone |
 | viewer | A program that shows a file to a reader (the Viewer class) | "viewer" for one product |
 | search profile | The normative rules for search chunks and index text | "profile" alone |
@@ -244,7 +244,7 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4
 - BM25: A keyword ranking function. SQLite FTS5 uses it.
 - C2PA: Coalition for Content Provenance and Authenticity
 - CC BY 4.0, CC0: Creative Commons licences: attribution; public domain
-- CDATA: An XML section of text that the parser does not read as markup
+- CDATA: An XML text section that the parser does not read as markup
 - CDN: Content delivery network: servers that deliver files from many places
 - CI: Continuous integration
 - CISO: Chief information security officer
@@ -292,7 +292,7 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4
 - OS: Operating system
 - OSV: Open Source Vulnerabilities database
 - OV certificate: An organisation-validated code-signing certificate
-- OWFa: Open Web Foundation Agreement
+- OWF, OWFa: Open Web Foundation, and its patent agreement
 - PAE: Pre-authentication encoding: the DSSE byte form that a signature covers
 - PDF, PDF/UA, PDF/A: Portable Document Format; its ISO profiles for accessibility and for archives
 - PEP: Python Enhancement Proposal, such as PEP 740 for attestations
@@ -350,7 +350,7 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4
 | github-slugger | The library that makes GitHub heading slugs |
 | `Intl.Collator` | The JavaScript API that sorts text by language rules |
 | JSON Pointer | An RFC 6901 path into a JSON or YAML body, such as `/y` |
-| LatentMD | A study of agent Markdown output. 38.0% of valid outputs had a wrong fence boundary. |
+| LatentMD | A study of agent Markdown output: 38.0% of valid outputs had a wrong fence boundary |
 | GitHub Pages | The GitHub static site host |
 | harden-runner | A GitHub Action that watches the network of a CI job |
 | Jazzer.js | A fuzz test tool for JavaScript |
@@ -377,12 +377,12 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4
 | QuickJS, V8 | JavaScript runtimes: a small interpreter, and the runtime of Chromium and Node.js |
 | registrable domain | The domain under a public suffix, such as `example.com.au` |
 | Renovate | A bot that proposes dependency updates |
-| Sigstore | A public service that signs artefacts with short-lived keys |
+| Sigstore | A service that signs artefacts with short-lived keys |
 | sqlite-vec | A SQLite extension for vector search |
 | Stryker | A mutation test tool |
 | Syft | A tool that writes an SBOM |
 | Trusted Types | A browser API that blocks strings in HTML sinks |
-| Turborepo | A build cache for monorepos |
+| Turborepo | A monorepo build cache |
 | Vega, Vega-Lite | The chart engine, and the chart grammar that a `chart` block compiles to |
 | vega-interpreter | A Vega expression interpreter with no `eval` |
 | veraPDF | A PDF/A and PDF/UA checker |

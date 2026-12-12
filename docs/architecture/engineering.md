@@ -128,7 +128,7 @@ Each layer has a size target for v1 and a time target in a pull request.
 | 7 Budgets | 5 size budgets, 9 speed benchmarks | 4 min |
 | 8 Manual | One pass with each screen reader | 1 day, at each minor release |
 
-CI target: `tavola check` on 1,000 files of 20 KiB takes 15 s or less on four cores.
+CI target: `tavola check` on a large corpus has a time budget in [pins §9](pins.md#9-time-budgets).
 
 The [pins](pins.md) give the coverage and mutation targets of each package, and the Stryker run rules.
 

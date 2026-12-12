@@ -98,21 +98,7 @@ Each layer stays useful when the layer above it is absent.
 | 5 Assets | `<!-- tavola-assets` to `-->` | Hidden or shown as base64 text, as for ids. An embedded image shows only its alt text. |
 | 6 Signature | Line 2, a YAML comment | Hidden in the front matter table |
 
-A file has its regions in this order. The version line can be on any line of the front matter.
-
-```text
----                                   line 1: front matter opens
-# -----BEGIN TAVOLA SIGNATURE----- …   line 2: optional signature comment
-tavola: "1.0"                          version line, read from the raw line
-title: …                               other front matter fields
----
-# Title                                Markdown body with rich blocks
-…
-<!-- tavola-assets                     optional asset section, always last
-asset assets/x.png image/png 1234 sha256:…
-…
--->
-```
+A file has its regions in a fixed order: the front matter, with an optional signature comment on line 2; the Markdown body; then an optional asset section. [Packaging §1](packaging.md#1-the-file) shows the layout.
 
 ### 4.3 The life of one file
 

@@ -159,17 +159,6 @@ The reference laptop is a mid-range 2024 laptop. The reference phone is a mid-ra
 | Nightly workflow | 90 minutes | CI | Nightly | ENG-14 |
 | Release, tag to npm | 45 minutes, plus the notarisation wait | CI | Release | ENG-14 |
 
-Each test layer of [engineering](engineering.md#51-test-layers) has a target at v1 (ENG-10):
-
-| Test layer | Size at v1 | Time in a pull request |
-|---|---|---|
-| 1 Unit | 2,500 tests | 90 s |
-| 2 Property and differential | 120 properties, 100 runs each; 10,000 runs each night | 60 s |
-| 3 Conformance | 1,200 cases, the example file, 50 corpus files | 3 minutes |
-| 4 Security | 12 fuzz targets; lint and CodeQL | 4 minutes for CodeQL |
-| 5 Browser | Display, leak and sink cases | 8 minutes for each browser engine |
-| 7 Budgets | 5 size budgets, 9 speed benchmarks | 4 minutes |
-
 ## 10. Resource limits
 
 These are the safety ceilings for every viewer (SEC-17). [security](security.md) gives what a viewer shows when content passes a limit. A block vocabulary MAY set a stricter limit, never a looser one (C23). Size and count limits are conformance tests. Time limits are only a second check, because they depend on the device.
@@ -247,14 +236,16 @@ These are the safety ceilings for every viewer (SEC-17). [security](security.md)
 |---|---|
 | M0 | Rulesets, the merge queue and `ci-ok` exist. Lint, SHA pins, zizmor and actionlint run as required checks. harden-runner runs in `audit` mode. |
 | M0 | The project holds the npm scope `@tavola` and the PyPI name `tavola`. The EXP-06 harness gives the calibration factor. |
-| M1 | Core coverage meets section 12.1, and CI records the mutation score. Fuzz targets F1 to F4 are in the nightly rotation, with no open crash for 7 days. |
+| M1 | Core coverage meets section 12.1, and CI records the mutation score. |
+| M1 | Fuzz targets F1 to F4 are in the nightly rotation, with no open crash for 7 days. |
 | M1 | Six binary targets build. `0.1.0` ships with SLSA Build Level 2, SBOMs and harden-runner in `block` mode. |
 | M1 | `SECURITY.md` and the advisory path exist (O12). X-ENG-1 to X-ENG-3 pass. |
 | M2 | Firefox and WebKit run in the merge queue. Size budget and axe-core gates apply. The core mutation score is 80%. |
 | M2 | Apple notarises the signed macOS binaries, and the Windows binaries carry signatures. The nightly reproducibility check and the LSP speed budget pass. `0.5.0` ships. |
 | M3 | Visual baselines exist in three browser engines. The pre-render Browser Viewer profile tests and the PDF checks (EXP-10) pass. |
 | M3 | The first render budget runs in the merge queue. `0.7.0` ships. |
-| M4 | All 12 fuzz targets are in the nightly rotation. The indexer speed budget and all seven conformance classes run in CI. Scorecard is 7.5 or more. `0.9.0` ships. |
+| M4 | All 12 fuzz targets are in the nightly rotation. The indexer speed budget and all seven conformance classes run in CI. |
+| M4 | Scorecard is 7.5 or more. `0.9.0` ships. |
 | M5 | SLSA Build Level 3 applies. Scorecard is 8.0 or more, with the OpenSSF Best Practices badge. The core mutation score is 85%. |
 | M5 | No HIGH finding from CodeQL or OSV is open. An outside implementer runs the published suite, and `1.0.0-rc.1` ships. |
 | v1.0 | `1.0.0` ships after four weeks of release candidates with no HIGH issue. Unsigned artefacts reproduce 100%. |
@@ -266,7 +257,7 @@ These are the safety ceilings for every viewer (SEC-17). [security](security.md)
 |---|---|---|
 | Wait for a new dependency release | 7 days: pnpm `minimumReleaseAge: 10080` and Renovate `minimumReleaseAge: "7 days"`. A security fix skips the wait. | ENG-05 |
 | Pins | Exact versions for each dependency and tool; a full commit SHA for each action | ENG-05, ENG-15 |
-| HIGH or CRITICAL advisory | Release the fix within 7 days. Day 0 is the public advisory for an engine, or the date of a report to Tavola. | C06, SEC-12, ENG-16 |
+| HIGH or CRITICAL advisory | Release the fix within 7 days. Day 0 is the public advisory for a drawing engine, or the date of a report to Tavola. | C06, SEC-12, ENG-16 |
 | Security report | Acknowledge within 2 business days; disclose after 90 days by coordination | ENG-18 |
 | Package version | One SemVer version for all artefacts, separate from the format version | ENG-16 |
 | Versions before v1.0 | `0.Y.Z` from M1; `1.0.0-rc.N` in M5; `1.0.0` at v1.0 | ENG-16 |
@@ -281,7 +272,7 @@ These are the safety ceilings for every viewer (SEC-17). [security](security.md)
 
 | Id | Decision |
 |---|---|
-| [C06](conflict-log.md) | Reference engine versions; exact pins in each release |
+| [C06](conflict-log.md) | Reference drawing engine versions; exact release pins |
 | [C07](conflict-log.md) | Measured bundle chunk budgets |
 | [C23](conflict-log.md) | SEC-17 is the ceiling; vocabularies are stricter |
 | [C37](conflict-log.md) | One Node.js range |

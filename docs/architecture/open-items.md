@@ -1,12 +1,12 @@
 # Open items
 
-**Status:** current record, O1 to O29. **Read next:** [roadmap](roadmap.md), [decision-register](decision-register.md), [pins](pins.md).
+**Status:** current. **Purpose:** the open items O1 to O29, each with one owner role and one due milestone. **Owner:** specification editor.
 
 Each open item has one owner role and one due milestone. An owner who cannot close an item by its due milestone records a new date here. A closed item names the file that closes it. The [roadmap](roadmap.md) gives the milestones.
 
 | Id | Question | Owner role | Due | Status |
 |---|---|---|---|---|
-| O1 | Which two scatter shapes do colour groups 7 and 8 use? The scene paint roles already use the theme colour roles. | Specification editor | M0 | Open |
+| O1 | Which two scatter shapes do colour groups 7 and 8 use? The first half of the old item, the scene colour roles, closed with C26: scene paint uses the theme colour roles ([scene format](../spec/scene-format.md)). | Specification editor | M0 | Open |
 | O2 | Where do the `syntax.*` and `deck.*` rule ids live? | Agent tools lead | M0 | Closed by [docs/spec/rules.md](../spec/rules.md) |
 | O3 | Does a front matter key mark a file for deck fit checks? | Specification editor | M0 | Open |
 | O4 | WebKit can run sandboxed frames on the page thread. If it does, does the renderer use restricted mode or pre-rendered diagrams? | Security lead | M2 | Open |
@@ -19,19 +19,19 @@ Each open item has one owner role and one due milestone. An owner who cannot clo
 | O11 | Who runs the extension prefix registry, and how? | Specification editor | M1 | Open |
 | O12 | How does the security response process meet the 7-day advisory rule (C06)? | Security lead | M1 | Open |
 | O13 | Which legal entity holds the Apple and Windows code-signing identities and the Apple developer account (ENG-17, X-ENG-2)? | Specification editor | M0 | Open |
-| O14 | How can standalone mode show live data in 1.x? In v1 it never fetches, and an external data block shows static data and a note (C39). | Security lead | 1.x | Open |
+| O14 | How can the public standalone viewer show reader-approved live data in 1.x? In v1 it never fetches, and an external data block shows static data and a note (C39). The v1.1 managed viewer build does not wait for this item. | Security lead | 1.x | Open |
 | O15 | Which domain holds the schema `$id` values, rule pages and package paths (U10)? | Specification editor | M0 exit | Open |
 | O16 | What is the body byte limit? EXP-06 measures it, and [pins](pins.md) holds 1 MiB until then. | Core lead | M0 | Open |
 | O17 | Does EXP-08 choose dagre or ELK, and a scene or a PNG for diagrams? What layout cost is too high? | Renderer lead | M0 | Open |
 | O18 | Must Tavola mode require `topics` and `audience`? Until then, the self-describing requirement is only partly met. | Specification editor | M0 | Open |
-| O19 | Does the user confirm two decisions that have no U row? First, Go and Python wrappers ship in v1, built in M1 (REV-05). The architect says yes. Second, the safety claim in embedded mode needs a host page `frame-src` rule, else restricted mode (REV-08). | User | M0 | Open |
+| O19 | Does the user confirm two decisions that have no U row? First, Go and Python wrappers ship in v1, built in M1 (REV-05). Second, the safety claim in embedded mode needs a host page `frame-src` rule, else restricted mode (REV-08). Both stand as decided until the user answers. This item does not reopen them. | User | M0 | Open |
 | O20 | Which reference laptop and reference phone do the time budgets use? | Specification editor | M0 | Open |
 | O21 | Which GitHub plan does the project use, and does it give enough fuzz minutes (X-ENG-7)? | Specification editor | M1 | Open |
-| O22 | Do the unscheduled analysis experiments SEC-E3, E-PKG-5, CMP E4 and SYN E3 run, and in which milestone? | Specification editor | M0 | Open |
+| O22 | Do the four unscheduled analysis experiments run, and in which milestone? [Experiments §3](experiments.md#3-experiments-not-in-this-plan) says what each one tests. | Specification editor | M0 | Open |
 | O23 | How do extension trust levels work in v1 without signatures (PKG-13)? | Security lead | M2 | Open |
 | O24 | How does an organisation configure its trust store for signature keys? | Security lead | M2 | Open |
 | O25 | Which command starts the MCP server? | Agent tools lead | M4 | Open |
 | O26 | Which URL does a fragment's `conformsTo` value use? It waits for O15. | Specification editor | M1 | Open |
 | O27 | Which Apple uniform type identifier does a Tavola file use? It waits for O15. | Specification editor | M1 | Open |
 | O28 | Does RFC 8785 canonical JSON work for the two sample extensions (C42)? | Renderer lead | M4 | Open |
-| O29 | Does the rule `export.alt-absent` still hold? | Agent tools lead | M0 | Open |
+| O29 | Does the rule `export.alt-absent` (error) still hold? `a11y.image-alt` gives only a warning for an image with no alt text, and the schemas already require the text alternatives of charts and diagrams. | Agent tools lead | M0 | Open |

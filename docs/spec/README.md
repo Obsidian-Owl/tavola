@@ -1,6 +1,6 @@
 # Specification reference
 
-**Status:** current. **Read next:** [rule registry](rules.md), [architecture overview](../architecture/README.md), [glossary](../glossary.md).
+**Status:** current. **Purpose:** the index of the normative reference files and schemas, with the owner topic file of each. **Owner:** specification editor.
 
 This folder holds the normative reference: grammars, types, schemas and registries. Each file has one owner topic file. The owner gives the rules and their reasons. The spec file gives the exact form.
 

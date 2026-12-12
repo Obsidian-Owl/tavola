@@ -197,7 +197,7 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 | ENG-08 | Accepted | Pin all tools and define all tasks in one `mise.toml`; CI runs the same tasks through `mise-action`. |
 | ENG-09 | Accepted | Use one repository with `packages/`, `go/` and `python/` at the top, one owner role for each top-level folder and a CODEOWNERS file. No `export-pptx` and no `core-wasm/` (C34, C35). |
 | ENG-10 | Accepted | Test in eight layers with Vitest 5, Playwright Test 1.66, `go test` and pytest. Require 95% line coverage for the core, and a core mutation score of 80% at M2 and 85% at M5. |
-| ENG-11 | Accepted | Run fast-check and Hypothesis property tests in each pull request, and 12 Jazzer.js fuzz targets in a nightly rotation of three, in a private fuzz repository. |
+| ENG-11 | Accepted | Run fast-check and Hypothesis property tests in each pull request, and 12 Jazzer.js fuzz targets in a private fuzz repository, three each night in rotation. |
 | ENG-12 | Accepted | Enforce size budgets to the byte, speed by an A/B test against the merge base, and accessibility with axe-core, in each pull request. |
 | ENG-13 | Accepted | Run the conformance suite through five adapters; run the example file in each pull request, and the corpus in the merge queue and each night. |
 | ENG-14 | Changed by review | Use seven workflows, one aggregate check `ci-ok`, a merge queue, and rulesets for `main` and the release tags. The rulesets require three checks: `ci-ok`, the CodeQL jobs and `dependency-review` (C45). |

@@ -18,7 +18,7 @@
 | Why native rendering, not a converter? | [browser §2](architecture/browser.md#2-native-rendering) |
 | Why no PowerPoint export? | [overview §1](architecture/README.md#1-what-tavola-is) |
 | Which version, budget or limit applies? | [pins](architecture/pins.md) |
-| How does Go or Python validate a file? | [implementation §3.3](architecture/implementation.md#33-install) |
+| How does Go or Python validate a file? | [implementation §3.4](architecture/implementation.md#34-validate-a-file-from-python-or-go) |
 | How does an admin control external data? | [data-policy §6](architecture/data-policy.md#6-organisation-policy) |
 | What decides where a slide starts? | [views-and-deck §2](architecture/views-and-deck.md#2-slide-boundaries) |
 | Where is the signature? | [security §9](architecture/security.md#9-signature) |
