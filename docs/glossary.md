@@ -31,13 +31,13 @@
 | Tavola layer | Front matter, heading ids, view markers and rich blocks: what Tavola adds to Markdown |
 | Tavola YAML | A safe subset of [YAML](architecture/pins.md#3-standards) ([format §5](architecture/format.md#5-tavola-yaml)) |
 | Front matter | The YAML mapping that starts with `---` at byte 0 |
-| Version line | The front matter line that starts with `tavola:` and gives the format version. Parsers read it from the raw line ([grammar §3](spec/tavola-grammar.md#3-front-matter-and-the-version-line)). |
+| Version line | The front matter line `tavola: MAJOR.MINOR`, which parsers read from the raw line ([grammar §3](spec/tavola-grammar.md#3-front-matter-and-the-version-line)). |
 | Format version | The `MAJOR.MINOR` version in the file, separate from the package version |
 | Rich block | A fenced code block whose info string is exactly a block name |
 | Mapping body | A rich block body that is one Tavola YAML mapping or one JSON object |
 | Payload body | A rich block body with an optional payload header, then the payload byte for byte |
 | Payload header | The Tavola YAML mapping between two `---` lines at the start of a payload body |
-| Built-in block | `chart`, `dataset` or `mermaid`. Do not write "core block". |
+| Built-in block | `chart`, `dataset` or `mermaid`. Not "core block". |
 | Extension block | A rich block with a dotted name, such as `acme.waterfall` |
 | Explicit id | An id that the author writes: a heading id comment or a block `id` key |
 | Heading id | An explicit id in a final `<!-- id: x -->` comment on an ATX heading line |
@@ -49,7 +49,7 @@
 | Optional extension | A key of `extensions` that `requires` does not list ([packaging §5](architecture/packaging.md#5-unknown-content-and-fallback)). |
 | Pin | An exact reference: `VERSION sha256:HEX` for an extension, or an exact version in [pins](architecture/pins.md#1-what-this-file-holds) |
 | Fallback level | 1: plain Markdown under the safety rules. 2: a placeholder. 3: ignore an unknown `hints` key or front matter key ([packaging §5](architecture/packaging.md#5-unknown-content-and-fallback)). |
-| Tavola tree | The tree that the core makes from a file, with UTF-8 byte positions. Do not write "typed tree". |
+| Tavola tree | The tree that the core makes from a file, with UTF-8 byte positions. Not "typed tree". |
 | Canonical writer | The writer that follows W01 to W21. Parsers accept all of CommonMark. |
 
 ### 2.2 Views and themes ([views-and-deck](architecture/views-and-deck.md), [themes-and-pdf](architecture/themes-and-pdf.md))
@@ -78,7 +78,7 @@
 | Layout override | A marker block with the marker token `[!layout NAME]`. It chooses the layout of one slide. |
 | Budget class | A size class of a slide region: Full, Half, Narrow or Grid cell. It sets the count budgets of the region ([pins §14](architecture/pins.md#14-deck-budgets)). |
 | Accent rule | A line in the `accent` colour role that marks a block or a slide |
-| "Document info" | The viewer panel that shows the front matter fields that the page does not show, unused assets and the decision report |
+| "Document info" | The viewer panel of the front matter fields that the page does not show, unused assets and the decision report |
 | Deck fit | Validator stage 8: the slide list against the count budgets |
 | Page contract | For each view: the DOM structure, ARIA roles, style sheet and theme properties that the renderer, the pre-render and the PDF share |
 | Display plan | A test record of a render: each block and the fallback that it shows. Browser tests compare them. |
@@ -99,14 +99,14 @@
 | Scene source | Code that returns a scene: the chart engine, the diagram frame or an extension module |
 | Scene | An inert drawing of six primitives that a drawing engine or an extension returns |
 | Placeholder | What a block shows when it cannot display, built from its source |
-| Fill marker | A `{{fill: …}}` text that a `hasPlaceholders` fix writes for a person to complete. Do not call it a placeholder. |
+| Fill marker | A `{{fill: …}}` text from a `hasPlaceholders` fix, for a person to complete. Not a placeholder. |
 
 ### 2.3 Browser, trust and data ([browser](architecture/browser.md), [security](architecture/security.md), [data-policy](architecture/data-policy.md))
 
 | Term | Meaning |
 |---|---|
 | Renderer | `@tavola/view`, the browser code that shows the doc view and the deck view |
-| Native rendering | The browser gets the `.tavola.md` file, and the renderer shows it. No converter exists. |
+| Native rendering | The renderer shows the `.tavola.md` file in the reader's browser, with no converter |
 | Browser mode | Embedded mode, standalone mode or pre-rendered mode |
 | Embedded mode | The renderer in a third-party host page, which sets the policy |
 | Standalone mode | The renderer in `tavola-viewer.html`, the viewer web app or a managed viewer build |
@@ -115,7 +115,7 @@
 | Publish action | The GitHub Action that validates a folder, pre-renders each file and writes a static site ([browser §4.1](architecture/browser.md#41-five-ways-in)) |
 | Pre-render | Static HTML that the renderer writes at build time: a cache, not an export |
 | Standalone viewer | `tavola-viewer.html`: one file with all bundle chunks inline |
-| Viewer web app | The installable web app that runs standalone mode. Do not write "hosted viewer" or "viewer page". |
+| Viewer web app | The installable web app that runs standalone mode. Not "hosted viewer" or "viewer page". |
 | Managed viewer build | A v1.1 standalone viewer that Tavola generates for one organisation, with its locked policy ([browser §5.1](architecture/browser.md#51-directives-for-each-browser-mode)) |
 | Diagram frame | The sandboxed `srcdoc` frame that runs Mermaid and returns a scene |
 | Scene frame | The sandboxed `srcdoc` frame whose Worker runs Vega or an extension and returns a scene |
@@ -137,9 +137,9 @@
 | Document key | The key of a remembered data answer: signer key and `id`, or the file SHA-256 if unsigned |
 | Organisation policy | A `tavola_policy` file of `allow`, `deny` and `prompt` rules for external data sources and extensions |
 | Locked rule | A policy rule with `locked: true`, which the reader cannot change |
-| Policy layer | One of four ordered rule sets that the policy gate checks: admin rules, reader choice, organisation defaults, then the request of the file |
-| Decision report | The record of each policy decision: the policy id and hash, the policy source (`origin`), the data source and URL, the rule, the policy layer, the action and the enforcement ([data policy §6.4](architecture/data-policy.md#64-decision-report)) |
-| Policy gate | The renderer code that applies the policy layers before any fetch. Do not write "decision function". |
+| Policy layer | One of the four ordered rule sets of the policy gate: admin rules, reader choice, organisation defaults, the request of the file |
+| Decision report | The record of each policy decision ([data policy §6.4](architecture/data-policy.md#64-decision-report)). It holds the policy id and hash, the policy source (`origin`), the data source and URL, the rule, the policy layer, the action and enforcement. |
+| Policy gate | The renderer code that applies the policy layers before any fetch. Not "decision function". |
 
 ### 2.4 Agents, validation and search ([validator](architecture/validator.md), [search-and-citations](architecture/search-and-citations.md))
 
@@ -150,8 +150,8 @@
 | Diagnostic | One finding: a rule id, a severity, a message, a location and fixes |
 | Rule id | The name of a diagnostic rule, `category.name`, such as `deck.split` |
 | Severity | `error`, `warning` or `note`. [Validator §3](architecture/validator.md#3-diagnostics) gives the meaning of each. |
-| Conformance set | The `error` rules that the conformance suite tests, as the [rule registry](spec/rules.md) lists them. Do not write "core set". |
-| Fix level | `machineApplicable` (`--fix` applies it), `maybeIncorrect` or `hasPlaceholders` (a person checks or completes it). Do not write "applicability level". |
+| Conformance set | The `error` rules of the [rule registry](spec/rules.md) that the conformance suite tests. Not "core set". |
+| Fix level | `machineApplicable` (`--fix` applies it), `maybeIncorrect` or `hasPlaceholders` (a person checks or completes it). Not "applicability level". |
 | Quick fix | An editor action that applies one diagnostic fix |
 | Problem panel | The editor or viewer panel that lists the diagnostics of a file |
 | Agent format | The `--format agent` output of `tavola check`: short diagnostics for a language model ([validator §5](architecture/validator.md#5-messages)) |
@@ -194,9 +194,9 @@
 | Property test | A test that checks one rule on many generated inputs |
 | Differential test | A test that gives one input to two implementations and compares their output |
 | Mutation score | The share of injected code faults that the tests detect |
-| Calibration factor | The ratio that converts a time that CI measures to a time on the reference laptop |
+| Calibration factor | The ratio from a CI time to a reference laptop time |
 | Conformant | Passes every required test of its conformance class |
-| Reference laptop, reference phone | The 2024 devices of the time budgets in [pins §9](architecture/pins.md#9-time-budgets). |
+| Reference laptop, reference phone | The devices of the time budgets ([pins §9](architecture/pins.md#9-time-budgets)) |
 | Rebuild check | The nightly CI check that rebuilds the newest release and compares the unsigned SHA-256 values ([engineering §9](architecture/engineering.md#9-provenance-and-supply-chain)) |
 | HIGH finding | A security finding or advisory of HIGH or CRITICAL severity |
 | 7-day advisory rule | The deadline of a patch for a HIGH or CRITICAL finding ([pins §13](architecture/pins.md#13-release-rules)) |
@@ -208,7 +208,7 @@
 | Trusted publishing | npm and PyPI accept a short-lived OIDC token from one workflow, not a stored token |
 | Lazy consensus | A proposal passes when no editor objects by the end of its last call |
 | Last call | The fixed review time before the editors decide an RFC ([implementation §5.1](architecture/implementation.md#51-change-process)) |
-| Owner role | The role that maintains a file or an open item: specification editor, core lead, renderer lead, security lead or agent tools lead |
+| Owner role | The maintainer of a file or an open item: the specification editor, or the core, renderer, security or agent tools lead |
 | v1.1 | The planned release after v1.0 that adds policy enforcement |
 | 1.x | Any minor release after v1.0, v1.1 included. Work marked 1.x, with no version, has no date. |
 | Archive | `docs/archive/`: evidence only. Never take a rule from it. |
@@ -258,8 +258,8 @@
 | component | A WebAssembly component, which v1 does not allow | "component" for a "block type" |
 | origin | A web origin: scheme, host and port. The decision report field `origin` is the policy source. | "origin" for who decided |
 | extension | Use only with a qualifier: "Tavola extension" ([§2.5](#25-code-and-process-implementation-engineering-roadmap)), "GFM extension" (a GFM syntax addition, such as tables) or "VS Code extension". "Extension" alone means a Tavola extension. | "extension" alone for a GFM or VS Code extension |
-| container | Use only with a qualifier: "reserved container" (`:::name`), "block container" (the document, a block quote or a list item), "ZIP container" or "scroll container" (a box that scrolls) | "container" alone |
-| token | Use only with a qualifier: "design token" (a typed DTCG theme value), "marker token", "language model token", "publish token" (a registry credential) or "per-reader token" (a URL part that names one reader) | "token" alone |
+| container | Use only with a qualifier. "Reserved container": `:::name`. "Block container": the document, a block quote or a list item. Also "ZIP container" and "scroll container" (a box that scrolls). | "container" alone |
+| token | Use only with a qualifier. "Design token": a typed DTCG theme value. "Publish token": a registry credential. "Per-reader token": a URL part that names one reader. Also "marker token" and "language model token". | "token" alone |
 | manifest | Use only with a qualifier: "extension manifest", "web app manifest" or "C2PA manifest" | "manifest" alone |
 | Producer class | The conformance class of a tool that writes Tavola files: a "Producer-class tool" | "producer" alone |
 | reader | A person who reads a file | "reader" for a program: write "parser" or "viewer" |

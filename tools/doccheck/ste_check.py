@@ -42,7 +42,7 @@ TECH_ING = {
     "nesting", "phishing", "trailing",
 }
 # Product names with an -ing word in them. The -ing count skips the whole name.
-TECH_PHRASES = re.compile(r"Chrome for Testing|Trusted publishing|Cross-Origin Resource Sharing|secret scanning|running headers?|programming interface|processing unit|browsing context", re.I)
+TECH_PHRASES = re.compile(r"Chrome for Testing|Trusted publishing|Cross-Origin Resource Sharing|secret scanning|running headers?|programming interface|processing unit|browsing context|processing instruction", re.I)
 ABBREV = re.compile(r"\b(e\.g|i\.e|etc|vs|cf|approx|incl|Fig|No|Dr|Mr|Ms|St|al)\.", re.I)
 PARTICIPLE = (r"(\w+ed|built|made|shown|known|given|done|written|run|set|kept|held|seen|taken|"
               r"found|read|sent|split|drawn|chosen|left|put|meant|met|frozen|hidden|begun|thrown)")

@@ -28,7 +28,7 @@ This register lists every decision id from the nine analyses, with its final sta
 | 09 ENG | 20 | 19 | 0 | 1 | 0 | 0 |
 | **Total** | **133** | **73** | **16** | **43** | **1** | **0** |
 
-Eleven parts of decisions are withdrawn, superseded or wait for an open item. Nine are deferred to 1.x. The end of this register lists them, after the owner decisions.
+Eleven parts of decisions are withdrawn, superseded or wait for an open item. v1 defers nine to 1.x. The end of this register lists them, after the owner decisions.
 
 ## 01 Syntax and document model (SYN)
 

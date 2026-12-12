@@ -270,7 +270,7 @@ The [decision register](decision-register.md#02-components-cmp) holds each recor
 | [CMP-16](decision-register.md#02-components-cmp) | A placeholder with the block content |
 | [CMP-17](decision-register.md#02-components-cmp) | Short and long text alternatives |
 | [CMP-18](decision-register.md#02-components-cmp) | Index text from fixed rules and pinned modules |
-| [CMP-19](decision-register.md#02-components-cmp) | One render path for each component |
+| [CMP-19](decision-register.md#02-components-cmp) | One render path for each block type |
 | [SEC-12](decision-register.md#04-security-and-trust-sec) | Mermaid in an opaque-origin frame |
 | [SEC-13](decision-register.md#04-security-and-trust-sec) | Vega in a sandboxed Worker |
 
