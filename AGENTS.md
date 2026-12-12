@@ -26,4 +26,4 @@
 
 1. Follow [docs/STANDARD.md](docs/STANDARD.md): header block, sentences of 25 words or fewer, Australian English.
 2. Run `tools/doccheck/run.sh` from the repository root.
-3. Fix each link, header, budget and Mermaid problem.
+3. Correct each link, header, budget and Mermaid problem.

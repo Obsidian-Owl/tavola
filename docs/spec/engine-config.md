@@ -110,6 +110,6 @@ await view.runAsync();                // the View is never stored on globalThis
 postMessage({ id, ok: true, scene: JSON.stringify(toScene(view.scenegraph().root)) });
 ```
 
-A View with no `expr` option falls back to the Vega expression code generator, which uses the Function constructor. A [conformance](conformance.md) case runs the Scene frame under a CSP with no `'unsafe-eval'`, so this fallback fails the suite.
+A View with no `expr` option falls back to the Vega expression code generator, which uses the Function constructor. A [conformance](conformance.md#3-browser-cases) case runs the Scene frame under a CSP with no `'unsafe-eval'`, so this fallback fails the suite.
 
 `toScene` writes the [scene format](scene-format.md). It writes the scene `key` of each data mark as `r` followed by its `_row` value, such as `r12`. The renderer then draws the detail, focus and "Show data" interactions from those keys.

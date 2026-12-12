@@ -9,7 +9,7 @@
 
 ## 1. Who reads these docs, and how
 
-Two readers use the docs: people and AI agents. Both want the answer from the fewest words. The docs have five documentation layers. A reader reads them in this order.
+People and AI agents read the docs. Both want the answer from the fewest words. The docs have five documentation layers. A reader reads them in this order.
 
 | Layer | Files | What the layer holds |
 | --- | --- | --- |
@@ -114,7 +114,7 @@ Readability scores are advisory. The test is whether a reader can find and use t
 | L1 | `docs/architecture/README.md` | 2,500 |
 | L2 | `docs/architecture/<topic>.md`, `roadmap.md`, `docs/STANDARD.md` | 3,500 |
 | L2 lookup | `docs/glossary.md` and `pins.md`: one table row for each term or value, read one row at a time | 5,000 |
-| Input | `docs/requirements.md`: the owner's requirements, with the L2 header | 3,500 |
+| Input | `docs/requirements.md`: the project owner's requirements, with the L2 header | 3,500 |
 | Example | `docs/architecture/examples/`: Tavola files that pass the conformance suite | No limit. No header block. |
 | L3 records | `decision-register.md`, `conflict-log.md`, `experiments.md`, `open-items.md`, `traceability.md` | No limit. Use one table row or one short section for each record. |
 | L3 reference | `docs/spec/`: grammars, schemas, registries | No limit. The topic file that owns a spec file links it. |
@@ -139,7 +139,7 @@ tools/doccheck/run.sh
 | Ids | Each cited decision, open item, conflict and experiment id is in its record. Each experiment milestone in the roadmap matches the experiments file. |
 | Decision titles | Each topic Decisions table uses the title of the decision register or the conflict log |
 | Rules | Each rule id is in `docs/spec/rules.md`, with the same severity |
-| STE | Advisory, for L0 to L3. It reads prose, headings, table cells and Mermaid labels. The -ing count skips the technical names that `ste_check.py` lists. Review each warning. Fix it, or keep it only for a technical name or a verbatim quotation. |
+| STE | Advisory, for L0 to L3. It reads prose, headings, table cells and Mermaid labels. The -ing count skips the technical names that `ste_check.py` lists. Review each warning. Correct it, or keep it only for a technical name or a verbatim quotation. |
 
 ## 9. Read next
 

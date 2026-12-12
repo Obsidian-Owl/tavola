@@ -63,27 +63,30 @@ The [diagnostic object](diagnostic.md) gives the diagnostic fields, and the [tre
 
 ### 2.1 Case for a newer minor version
 
-This case checks the rules for a file that declares a newer minor version ([rules](rules.md#files-of-a-newer-minor-version)). Version 1.0 has no built-in block named `timeline`, so the validator reports a note.
+This case checks the rules for a file that declares a newer minor version ([rules](rules.md#files-of-a-newer-minor-version)). Version 1.0 has no built-in block named `timeline` and no chart type `bars`, so the validator reports two notes.
 
 ```json
 {
-  "id": "pkg-newer-minor-block-001",
+  "id": "pkg-newer-minor-001",
   "requirement": "R-PKG-020",
   "classes": ["parser", "validator"],
   "since": "1.0",
   "input": {
-    "text": "---\ntavola: \"1.1\"\ntitle: Newer note\ndescription: A note with a block name from a later minor version.\ndate: 2026-12-11\ntopics: [notes]\naudience: [staff]\n---\n\n# Newer note\n\n```timeline\nstart: 2026-01-01\n```\n",
+    "text": "---\ntavola: \"1.9\"\ntitle: Newer note\ndescription: A note with a block name and a chart type from a later minor version.\ndate: 2026-12-11\ntopics: [notes]\naudience: [staff]\n---\n\n# Newer note\n\n```timeline\nstart: 2026-01-01\n```\n\n```chart\nid: units-by-region\ntype: bars\ntitle: Units by region\ndescription: APAC sold 12 units and EMEA sold 9 units.\ndata:\n  fields:\n    region: string\n    units: integer\n  csv: |\n    region,units\n    APAC,12\n    EMEA,9\nx: region\ny: units\n```\n",
     "fileName": "case.tavola.md"
   },
   "expect": {
     "treeMatch": "subset",
     "tree": { "type": "root", "mode": "tavola" },
     "diagnostics": [
-      { "rule": "syntax.block-unknown-newer", "severity": "note", "location": { "startLine": 12, "startColumn": 1 } }
+      { "rule": "syntax.block-unknown-newer", "severity": "note", "location": { "startLine": 12, "startColumn": 1 } },
+      { "rule": "schema.enum", "severity": "note", "location": { "startLine": 18, "startColumn": 7 } }
     ]
   }
 }
 ```
+
+The same input with `tavola: "1.0"` gives `schema.enum` (error) at line 18, column 7. It gives no `syntax.block-unknown-newer`, because `timeline` is then a code block.
 
 ## 3. Browser cases
 

@@ -319,7 +319,7 @@
 | DSSE | Dead Simple Signing Envelope |
 | DTCG | W3C Design Tokens Community Group |
 | FTS5 | SQLite full-text search, version 5 |
-| GC | Garbage collection. WebAssembly GC is a proposal that Tavola does not allow. |
+| GC | Garbage collection |
 | GFM | GitHub Flavored Markdown |
 | HSM | Hardware security module: a device that holds a signing key |
 | HTML | HyperText Markup Language |
@@ -359,7 +359,7 @@
 | SEA | Node.js single executable application |
 | SemVer | Semantic Versioning, the package version form in [pins](architecture/pins.md#3-standards) |
 | SHA-256 | A 256-bit cryptographic hash function |
-| SIMD | Single instruction, multiple data. Relaxed SIMD is a WebAssembly feature that Tavola does not allow. |
+| SIMD | Single instruction, multiple data |
 | SLSA | Supply-chain Levels for Software Artifacts |
 | SPDX | Software Package Data Exchange: licence ids and an SBOM format |
 | SRI | Subresource Integrity |
@@ -420,6 +420,7 @@
 | shadow root | The root of a DOM subtree that the page styles and ids cannot reach |
 | SharedArrayBuffer | Memory that Workers share. A page gets it only with cross-origin isolation. |
 | thematic break | A Markdown line of `***`, `---` or `___`: a horizontal rule |
+| web app manifest | The JSON file that names an installable web app, its icons and its start page |
 | Trusted Types | A browser API that blocks strings in HTML sinks |
 | Web Crypto | The browser and Node.js cryptography API, such as `crypto.subtle.digest` |
 | WIT world | The WIT description of the imports and exports of a Wasm component |

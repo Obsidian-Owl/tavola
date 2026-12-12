@@ -150,7 +150,7 @@ Ids let tools, links and citations find a heading or a block (SYN-06).
 | Heading slug | The GitHub algorithm (github-slugger, version in [pins](pins.md#6-libraries)) over the trimmed heading text, with no HTML or comments | Every heading has one. It is an alias when an explicit id exists. |
 | Paragraph, list item, table row, footnote | None in v1 | Cite with the nearest id and a quote ([search and citations](search-and-citations.md)) |
 
-**Grammar.** An id is a lowercase ASCII letter, then letters, digits and single hyphens, with 1 to 64 characters. The words `y`, `n`, `yes`, `no`, `on`, `off`, `true`, `false` and `null` are not ids. A bad id gives `id.invalid`.
+**Grammar.** An id is a lowercase ASCII letter, then letters, digits and single hyphens, with 1 to 64 characters. The words `y`, `n`, `yes`, `no`, `on`, `off`, `true`, `false` and `null` are not ids. A bad id gives `id.invalid`. An unquoted YAML word, such as `id: no`, gives `syntax.yaml-implicit-type` in its place.
 
 **Namespace.** Explicit ids of headings, rich blocks and containers share one namespace in each document. A duplicate gives `id.duplicate`, and the first one wins. Slugs come next, in document order. A slug that equals the explicit id of another node, or an earlier slug, takes the next free `-N` suffix. Thus `## Revenue <!-- id: revenue -->` keeps the slug `revenue`.
 
@@ -213,7 +213,7 @@ Parsers accept all of CommonMark. Writers follow W01 to W21 (SYN-11), so that ag
 | W09 | `-` bullets. Ordered list items `1.`, `2.`, `3.`. Indent child blocks to the content column of the list item. | List indent rules |
 | W10 | Fenced code only, never indented code | Indented code |
 | W11 | Backtick fences of length 3. An outer fence is one character longer than the longest inner fence run. | Nested fence collisions |
-| W12 | Rich blocks: the name only on the fence line; `id` first, then schema order; block-style YAML; each list of scalars in block style, one value on each line ([C59](conflict-log.md)) | Parameters outside the body; a new key order or list form in each diff |
+| W12 | Rich blocks: the name only on the fence line; `id` first, then schema order; block-style YAML. Each list of scalars has one value on each line ([C59](conflict-log.md)). | Parameters outside the body; a new key order or list form in each diff |
 | W13 | `*em*`, `**strong**`, `~~del~~` and `` `code` `` | `_` and `__` forms that parse in different ways inside words |
 | W14 | Inline links `[text](url)` and `<url>` autolinks. No reference links. | References far from their use |
 | W15 | GFM tables with outer pipes and a delimiter row. `\|` for a pipe in a table cell. `<br>` for a line break in a table cell. | Broken rows |
