@@ -58,6 +58,8 @@ yTitle: Revenue (AUD m)
 
 ## APAC gave almost half of Q4 revenue <!-- id: region-share -->
 
+> [!layout full]
+
 ```chart
 id: region-share-q4
 type: pie
@@ -127,6 +129,9 @@ flowchart LR
   board -->|"approve"| plan
   board -->|"revise"| draft
 ```
+
+> [!slide-only]
+> Board decision: 12 February 2027
 
 The finance team will send the draft forecast to the CFO on 20 January 2027. The board will decide at its meeting on 12 February 2027.
 

@@ -9,13 +9,7 @@
 
 ## 1. How to use this glossary
 
-| Part | Holds |
-|---|---|
-| 2, 3 | Terms; common words with one fixed meaning |
-| 4, 5 | Id families; retired ids |
-| 6 | Abbreviations |
-
-Each heading in part 2 links the topic files that hold the rules for its terms.
+Part 2 gives terms, and part 3 gives common words with one fixed meaning. Parts 4 and 5 give id families and retired ids. Part 6 gives abbreviations. Each heading in part 2 links the topic files that hold the rules for its terms.
 
 ## 2. Terms
 
@@ -75,11 +69,19 @@ Each heading in part 2 links the topic files that hold the rules for its terms.
 | Layout override | The marker `> [!layout NAME]`. It chooses the layout of one slide. |
 | Deck-fit | Validator stage 8: it checks the slide list against the count budgets |
 | Page contract | The one model of both views that the renderer, the pre-render and the PDF share |
-| Display plan | The list of what the renderer shows, which browser tests compare |
+| Display plan | What the renderer shows, which browser tests compare |
 | Theme file | One `<name>.resolver.json` file in the DTCG Resolver format |
 | Theme compiler | The code that turns a theme file into CSS, a Vega-Lite `config` and Mermaid `themeVariables` |
 | Colour role | A named colour in a theme, such as `text`, `accent` or `chart.category-1` |
 | Contrast gate | The theme check of contrast rules. A theme that fails gives way to `tavola`. |
+| Catalogue entry | The data that defines one block type: schema, render output, fallback and limits |
+| Locked Vega-Lite profile | The fixed Vega-Lite subset that a `chart` block compiles to, with inline values only |
+| Colour group | One set of chart marks with one colour, from `chart.category-1` to `chart.category-8` |
+| Outline | The text form of a diagram: one line for each group, edge or message |
+| Scene converter | The diagram frame code that turns Mermaid output into a scene |
+| Scene check | The renderer check of each scene before it draws |
+| Render request | The canonical JSON input of an extension call: block body, datasets, theme roles and size |
+| Canonical JSON | JSON in the RFC 8785 form |
 | Scene | An inert drawing of six primitives that a drawing engine or an extension returns |
 | Placeholder | What a block shows when it cannot display, built from its source |
 
@@ -192,10 +194,10 @@ Each heading in part 2 links the topic files that hold the rules for its terms.
 | K1 to K15 | The 15 key decisions | architecture/README.md |
 | SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids of the nine analyses: syntax, components, views, security, agents, packaging, PowerPoint, browser, engineering | decision-register.md |
 | U1 to U12 | User decisions. They override every analysis. | decision-register.md |
-| C01 to C41 | Conflicts between sources, and their resolutions | conflict-log.md |
+| C01 to C43 | Conflicts between sources, and their resolutions | conflict-log.md |
 | EXP-01 to EXP-21 | Validation experiments | experiments.md |
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | experiments.md |
-| O1 to O26 | Open items, each with an owner role and a due milestone | open-items.md |
+| O1 to O29 | Open items, each with an owner role and a due milestone | open-items.md |
 | R1 to R7 | Main risks | roadmap.md |
 | `R-<AREA>-<NNN>` | Requirement ids: one for each BCP 14 requirement of the specification, such as `R-PKG-001` | implementation.md |
 | M0 to M5 | Milestones before v1.0. Never a browser mode. | roadmap.md |
@@ -218,66 +220,56 @@ Each heading in part 2 links the topic files that hold the rules for its terms.
 
 ## 5. Retired ids
 
-| Old id | Use now |
-|---|---|
-| M1, M2, M3 for browser modes | Embedded mode, standalone mode, pre-rendered mode |
-| C1 to C6 (criteria) | The criterion name, such as "safety" |
-| B1 to B8 (WS8 browser criteria) | The criterion name, such as "bundle size" |
-| P1 to P8 (WS8 tests) | BRW-T1 to BRW-T8 |
-| R1 to R5 (SYN-12 rules) | SYN-R1 to SYN-R5 |
-| A1, A2, N1, N2, H1, H2 | BRW-A1 to BRW-H2 |
-| U1 to U6 in the archived review | RQ1 to RQ6 |
-| Q1 to Q5 | U6, U7, U10, U8, U9, in that order |
-| `C-01` | `C01` |
-| `EX:n`, `REQ:n`, `README:n` | Line references in the archived review, at commit `90a9630` |
+- M1, M2, M3 for browser modes → Embedded mode, standalone mode, pre-rendered mode
+- C1 to C6 (criteria) → The criterion name, such as "safety"
+- B1 to B8 (WS8 browser criteria) → The criterion name, such as "bundle size"
+- P1 to P8 (WS8 tests) → BRW-T1 to BRW-T8
+- R1 to R5 (SYN-12 rules) → SYN-R1 to SYN-R5
+- A1, A2, N1, N2, H1, H2 → BRW-A1 to BRW-H2
+- U1 to U6 in the archived review → RQ1 to RQ6
+- Q1 to Q5 → U6, U7, U10, U8, U9, in that order
+- `C-01` → `C01`
+- `EX:n`, `REQ:n`, `README:n` → Line references in the archived review, at commit `90a9630`
 
 ## 6. Abbreviations
 
-| Abbreviation | Written out |
-|---|---|
-| ABI | Application binary interface |
-| ABNF | Augmented Backus–Naur form |
-| ATX heading | A Markdown heading that starts with `#` |
-| BCP 14, BCP 47 | IETF best current practice: requirement keywords; language tags |
-| C2PA | Coalition for Content Provenance and Authenticity |
-| CI | Continuous integration |
-| CISO | Chief information security officer |
-| CSP | Content Security Policy |
-| CVSS | Common Vulnerability Scoring System |
-| DOM | Document Object Model |
-| DSSE | Dead Simple Signing Envelope |
-| PAE | Pre-authentication encoding: the DSSE byte form that a signature covers |
-| DTCG | W3C Design Tokens Community Group |
-| ELK | Eclipse Layout Kernel |
-| FTS5 | SQLite full-text search, version 5 |
-| GFM | GitHub Flavored Markdown |
-| IANA | Internet Assigned Numbers Authority |
-| JDF | Joint Development Foundation |
-| JSONL | JSON lines: one JSON value on each line |
-| JWS | JSON Web Signature |
-| KPI | Key performance indicator |
-| LLM | Large language model |
-| LSP | Language Server Protocol |
-| LTS | Long-term support |
-| MCP | Model Context Protocol |
-| OCI | Open Container Initiative |
-| OIDC | OpenID Connect |
-| OSV | Open Source Vulnerabilities database |
-| OWFa | Open Web Foundation Agreement |
-| RGI | Recommended for general interchange (Unicode emoji) |
-| SARIF | Static Analysis Results Interchange Format |
-| SBOM | Software bill of materials |
-| SEA | Node.js single executable application |
-| SLSA | Supply-chain Levels for Software Artifacts |
-| SRI | Subresource Integrity |
-| STE | ASD-STE100 Simplified Technical English |
-| WICG | W3C Web Incubator Community Group |
-| WIT | WebAssembly Interface Type language |
-| Wasm | WebAssembly |
-| 95th percentile | The value that 95% of samples do not pass. Do not write "p95". |
-
-## Read next
-
-- [Documentation index](README.md): every file, with its layer.
-- [Architecture overview](architecture/README.md): the design in one read.
-- [Decision register](architecture/decision-register.md): every decision id.
+- ABI: Application binary interface
+- ABNF: Augmented Backus–Naur form
+- ATX heading: A Markdown heading that starts with `#`
+- BCP 14, BCP 47: IETF best current practice: requirement keywords; language tags
+- C2PA: Coalition for Content Provenance and Authenticity
+- CI: Continuous integration
+- CISO: Chief information security officer
+- CSP: Content Security Policy
+- CVSS: Common Vulnerability Scoring System
+- DOM: Document Object Model
+- DSSE: Dead Simple Signing Envelope
+- PAE: Pre-authentication encoding: the DSSE byte form that a signature covers
+- DTCG: W3C Design Tokens Community Group
+- ELK: Eclipse Layout Kernel
+- FTS5: SQLite full-text search, version 5
+- GFM: GitHub Flavored Markdown
+- IANA: Internet Assigned Numbers Authority
+- JDF: Joint Development Foundation
+- JSONL: JSON lines: one JSON value on each line
+- JWS: JSON Web Signature
+- KPI: Key performance indicator
+- LLM: Large language model
+- LSP: Language Server Protocol
+- LTS: Long-term support
+- MCP: Model Context Protocol
+- OCI: Open Container Initiative
+- OIDC: OpenID Connect
+- OSV: Open Source Vulnerabilities database
+- OWFa: Open Web Foundation Agreement
+- RGI: Recommended for general interchange (Unicode emoji)
+- SARIF: Static Analysis Results Interchange Format
+- SBOM: Software bill of materials
+- SEA: Node.js single executable application
+- SLSA: Supply-chain Levels for Software Artifacts
+- SRI: Subresource Integrity
+- STE: ASD-STE100 Simplified Technical English
+- WICG: W3C Web Incubator Community Group
+- WIT: WebAssembly Interface Type language
+- Wasm: WebAssembly
+- 95th percentile: The value that 95% of samples do not pass. Do not write "p95".
