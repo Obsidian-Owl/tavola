@@ -1,6 +1,7 @@
 // Validate every ```mermaid block in the given Markdown files with mermaid.parse()
 // in headless Chromium. Usage: node mermaid_check.js file1.md [file2.md ...]
-// Needs: npm ci in this folder (pins mermaid), and Playwright with Chromium.
+// Needs: npm ci in this folder (pins mermaid and playwright), then
+// npx playwright install chromium. DOCCHECK_CHROMIUM names another Chromium binary.
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
@@ -27,7 +28,15 @@ function extractBlocks(file) {
   const files = process.argv.slice(2);
   const blocks = files.flatMap(extractBlocks);
   if (blocks.length === 0) { console.log('No mermaid blocks found.'); return; }
-  const browser = await chromium.launch();
+  const executablePath = process.env.DOCCHECK_CHROMIUM || undefined;
+  let browser;
+  try {
+    browser = await chromium.launch({ executablePath });
+  } catch (e) {
+    console.error(`Cannot start Chromium: ${e.message.split('\n')[0]}`);
+    console.error('Run "npx playwright install chromium" in tools/doccheck, or set DOCCHECK_CHROMIUM.');
+    process.exit(2);
+  }
   const page = await browser.newPage();
   await page.setContent('<!doctype html><html><body></body></html>');
   await page.addScriptTag({ path: path.join(path.dirname(require.resolve('mermaid/package.json', { paths: [__dirname] })), 'dist/mermaid.min.js') });

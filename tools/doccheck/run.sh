@@ -12,7 +12,9 @@ python3 -I "$here/id_check.py" "$root" | tail -n 40; [ "${PIPESTATUS[0]}" -eq 0 
 echo "== Rule ids against docs/spec/rules.md"
 python3 -I "$here/rule_check.py" "$root" | tail -n 15; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
 echo "== Mermaid: parse, accTitle and accDescr"
-[ -d "$here/node_modules/mermaid" ] || (cd "$here" && npm ci --silent)
+# First run: npm ci installs the pinned mermaid and playwright. Then run
+# "npx playwright install chromium" in this folder, or set DOCCHECK_CHROMIUM.
+{ [ -d "$here/node_modules/mermaid" ] && [ -d "$here/node_modules/playwright" ]; } || (cd "$here" && npm ci --silent)
 mapfile -t files < <(git ls-files --cached --others --exclude-standard '*.md')
 node "$here/mermaid_check.js" "${files[@]}" | tail -n 20; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
 echo "== STE (advisory) for layers L0 to L3"
