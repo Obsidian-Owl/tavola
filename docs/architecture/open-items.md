@@ -2,7 +2,9 @@
 
 **Status:** current. **Purpose:** the open items O1 to O31, each with one owner role, one due milestone and the gate that needs it. **Owner:** specification editor.
 
-Each open item has one owner role and one due milestone. If the owner role cannot close an item by its due milestone, it records a new date here. A closed item names the file that closes it. The [roadmap](roadmap.md) gives the milestones. The Gates column names the exit criterion or platform gate of [roadmap §2](roadmap.md#2-exit-criteria-and-platform-gates) that needs the answer, or "None". An item with "None" does not block a milestone. To find one row, search for `^| O17 |`.
+Each open item has one owner role and one due milestone. If the owner role cannot close an item by its due milestone, it records a new date here. A closed item names the file that closes it. The [roadmap](roadmap.md) gives the milestones.
+
+The Gates column names the exit criterion or platform gate of [roadmap §2](roadmap.md#2-exit-criteria-and-platform-gates) that needs the answer, or "None". An item with "None" does not block a milestone. To find one row, search for `^| O17 |`.
 
 | Id | Question | Owner role | Due | Gates | Status |
 |---|---|---|---|---|---|

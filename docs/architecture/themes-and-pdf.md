@@ -216,7 +216,7 @@ Browser print in a viewer is a convenience, not an export. Tavola does not test 
 | Id | Title |
 |---|---|
 | [VIE-10](decision-register.md#03-views-theming-and-export-vie) | One DTCG theme file, view roles, 8 colours |
-| [VIE-11](decision-register.md#03-views-theming-and-export-vie) | One fixed table compiles the tokens |
+| [VIE-11](decision-register.md#03-views-theming-and-export-vie) | One fixed table compiles the design tokens |
 | [VIE-12](decision-register.md#03-views-theming-and-export-vie) | The dark colour scheme is a `mode` modifier |
 | [VIE-13](decision-register.md#03-views-theming-and-export-vie) | Front matter names the theme, never fetched |
 | [VIE-14](decision-register.md#03-views-theming-and-export-vie) | No author CSS, and a contrast gate |

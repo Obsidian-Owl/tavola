@@ -67,7 +67,7 @@
 | Visual | An image, a GFM table or a rich block on a slide |
 | Notes | The speaker notes of a slide part ([views-and-deck §3](architecture/views-and-deck.md#3-default-placement)) |
 | Title group | The title slide and the blocks before the first slide heading |
-| Title, section, content, statement, continuation slide | Slide kinds: the file title; a heading above level L, alone; a heading at level L; one short claim; the next slide part of a group |
+| Title, section, content, statement, continuation slide | Slide kinds: the file title; a lone heading above level L; a level L heading; one short claim; a later slide part of a group |
 | Layout | One of eight slide arrangements: `title`, `section`, `statement`, `focus`, `split`, `columns`, `grid`, `full` |
 | View marker | A marker that sets where content shows: `slide`, `slide-only`, `notes-only` or `doc-only` |
 | Presenter window | The second window of the deck view: current and next slide, notes and time ([views-and-deck §8](architecture/views-and-deck.md#8-page-contract-doc-view-and-deck-view)). Not "presenter view". |
@@ -413,7 +413,7 @@
 | Fullscreen API | The browser API that shows one element on the whole screen |
 | `blob:` URL | A browser URL that points to data in the memory of the page |
 | closed disclosure | A `<details>` element that shows only its summary until the reader opens it |
-| default-ignorable code point | A Unicode code point with no visible form, such as U+034F, the combining grapheme joiner |
+| default-ignorable code point | A Unicode code point with no visible form, such as U+034F |
 | `Intl.Collator` | The JavaScript API that sorts text by language rules |
 | idempotent | Gives the same result when it runs again on its own output |
 | library link | A relative link to a `.md` file or a path, inside the library root: the folder that the viewer opened |

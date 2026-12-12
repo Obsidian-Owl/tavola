@@ -2,7 +2,9 @@
 
 **Status:** current. **Purpose:** the final status and title of each of the 133 decision ids, and the owner decisions U1 to U14. **Owner:** specification editor.
 
-This register lists every decision id from the nine analyses, with its final status, and the fourteen owner decisions. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C65) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family. To find one row, search for `^| SEC-07 |`.
+This register lists every decision id from the nine analyses, with its final status, and the fourteen owner decisions. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C65) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
+
+To find one row, search for `^| SEC-07 |`.
 
 | Status | Meaning |
 |---|---|
@@ -214,7 +216,7 @@ Eleven parts of decisions are withdrawn, superseded or wait for an open item. v1
 
 ## Owner decisions (U)
 
-These decisions override every analysis. "Question" names the question that each one answers. RQ1 to RQ6 are the archived review's questions, and Q1 to Q5 are the former questions to the owner. The owner is the person who sets the requirements.
+These decisions override every analysis. "Question" names the question that each one answers. RQ1 to RQ6 are the archived review's questions, and Q1 to Q5 are the former questions to the owner. The owner is the person who sets the requirements. The Owner decision column quotes the owner's words. In U11, "source" means a data source.
 
 | ID | Title | Owner decision | Question | Applied in |
 |---|---|---|---|---|
@@ -233,7 +235,7 @@ These decisions override every analysis. "Question" names the question that each
 | U13 | Public standalone viewer fetches no data in v1 | Accept C39 for v1. The public standalone viewer does not fetch live data in v1. Embedded mode fetches approved data sources in v1. The managed viewer build fetches admin-approved origins in v1.1. Live data in the public standalone viewer is O14 (1.x). | C39; owner answer of 12 December 2026 | [data-policy](data-policy.md), [browser](browser.md); SEC-07, SEC-08; C39; O14 |
 | U14 | Go and Python wrappers ship in v1 | Ship the Go and Python wrappers over the native `tavola` binary in v1, built in M1. | RQ3, O19; owner answer of 12 December 2026 | [implementation](implementation.md); PKG-18; C08; REV-05 |
 
-The Owner decision column quotes the owner's words. In U11, "source" means a data source. U14 confirms the REV-05 answer to RQ3: Go and Python wrappers over one native binary ship in v1, built in M1. No U row answers RQ6. REV-08 decides it: the safety claim holds in embedded mode only with a `frame-src` rule in the host page, else restricted mode. It stands as decided. U13 and U14 close open item O19.
+U14 confirms the REV-05 answer to RQ3: Go and Python wrappers over one native binary ship in v1, built in M1. No U row answers RQ6. REV-08 decides it: the safety claim holds in embedded mode only with a `frame-src` rule in the host page, else restricted mode. It stands as decided. U13 and U14 close open item O19.
 
 ## Withdrawn parts of decisions
 
