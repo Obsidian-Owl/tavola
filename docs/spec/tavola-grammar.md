@@ -23,7 +23,7 @@ asset-section   = <see assets-section.md>             ; always the last region
 empty-line      = EOL
 ```
 
-A file has three regions, in this order: front matter (with the optional signature line on line 2), body and asset section. Only the body is mandatory. The file is UTF-8. A file that is not valid UTF-8 gives the error `syntax.encoding`.
+A file has three file regions, in this order: front matter (with the optional signature line on line 2), body and asset section. Only the body is mandatory. The file is UTF-8. A file that is not valid UTF-8 gives the error `syntax.encoding`.
 
 ## 3. Front matter and the version line
 

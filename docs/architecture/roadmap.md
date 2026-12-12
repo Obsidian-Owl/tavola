@@ -9,17 +9,19 @@
 
 ## 1. Milestones
 
+The steps run in order. The diagram shows the experiments whose results an exit criterion needs (§2). The table gives the content of each step.
+
 ```mermaid
 flowchart LR
-  accTitle: Milestones of v1
-  accDescr: Eight steps in order, from M0 experiments to v1.1 policy enforcement, 54 weeks in total.
-  M0["M0 Experiments, draft 0.1 (8 weeks)"] --> M1["M1 Core and suite (8 weeks)"]
-  M1 --> M2["M2 Renderer and validator (10 weeks)"]
-  M2 --> M3["M3 Deck, PDF, pre-rendered mode (7 weeks)"]
-  M3 --> M4["M4 Search, extensions, signature (5 weeks)"]
-  M4 --> M5["M5 Release candidate (6 weeks)"]
-  M5 --> V10["v1.0 Public review (4 weeks)"]
-  V10 --> V11["v1.1 Policy enforcement (6 weeks)"]
+  accTitle: Experiments that gate a step
+  accDescr: The steps run in order, from M0 to v1.1. An experiment points to each step whose exit criteria need its result. EXP-06 and EXP-19 gate M0. EXP-03 gates M1 in Chromium and M2 in Firefox and WebKit. EXP-10 gates M3, and EXP-21 gates v1.1.
+  M0["M0"] --> M1["M1"] --> M2["M2"] --> M3["M3"] --> M4["M4"] --> M5["M5"] --> V10["v1.0"] --> V11["v1.1"]
+  E06["EXP-06: parse speed"] -.-> M0
+  E19["EXP-19: name search"] -.-> M0
+  E03C["EXP-03: leak test, Chromium"] -.-> M1
+  E03F["EXP-03: leak test, Firefox and WebKit"] -.-> M2
+  E10["EXP-10: PDF checks"] -.-> M3
+  E21["EXP-21: managed viewer build"] -.-> V11
 ```
 
 | Step | Weeks (total) | Content | Experiments |
@@ -33,11 +35,11 @@ flowchart LR
 | v1.0 Public review | 4 (48) | Public review of the specification and the release candidate | None |
 | v1.1 Policy enforcement | 6 (54) | The managed viewer build, the `enforced` status and the policy profile | EXP-21, on the managed viewer build |
 
-## 2. Exit criteria
+## 2. Exit criteria and platform gates
 
 This section is the one home of the exit criteria and the platform gates. Other files link it. Each step ends when it meets every exit criterion and its platform gate (ENG-20). An open item that misses its due milestone gets a new one in [open items](open-items.md).
 
-### 2.1 Exit criteria
+### 2.1 Milestone exit criteria
 
 | Step | Exit criterion |
 |---|---|
@@ -52,9 +54,7 @@ This section is the one home of the exit criteria and the platform gates. Other 
 | M2 | Each browser engine has the safety claim or uses [restricted mode](browser.md#44-restricted-mode). |
 | M2 | Specification 0.5 is out. |
 | M3 | The Viewer, Browser Viewer and Exporter classes pass in CI. |
-| M4 | All seven conformance classes pass in CI. Two sample extensions work. Specification 0.9 is frozen. |
-| M5 | No high-severity finding is open. One external implementer runs the suite. |
-| v1.0 | Four weeks pass with no high-severity specification issue. |
+| M4 | Two sample extensions work. Specification 0.9 is frozen. |
 | v1.1 | Locked rules hold in the managed viewer build in a managed browser. The decision reports show `enforced`. |
 
 ### 2.2 Platform gates
@@ -68,14 +68,14 @@ This section is the one home of the exit criteria and the platform gates. Other 
 | M1 | Six binary targets build. `0.1.0` ships with SLSA Build Level 2, SBOMs and harden-runner in `block` mode. |
 | M1 | `SECURITY.md` and the advisory path exist (O12). X-ENG-1 to X-ENG-3, X-ENG-7 and X-ENG-8 pass ([experiments](experiments.md#2-platform-experiments)). |
 | M2 | Firefox and WebKit run in the merge queue. Size budget and axe-core gates apply. The core mutation score meets its M2 target ([pins §12.1](pins.md#121-coverage-and-mutation-score)). |
-| M2 | Apple notarises the signed macOS binaries, and the Windows binaries carry signatures. The nightly reproducibility check and the LSP speed budget pass. `0.5.0` ships. |
+| M2 | Apple notarises the signed macOS binaries, and the Windows binaries carry signatures. The rebuild check and the LSP speed budget pass. `0.5.0` ships. |
 | M3 | Visual baselines exist in three browser engines. The tests of the Browser Viewer profile for pre-rendered mode, and the PDF checks (EXP-10), pass. |
 | M3 | The first render budget runs in the merge queue. `0.7.0` ships. |
-| M4 | All 12 fuzz targets are in the nightly rotation. The indexer speed budget and all seven conformance classes run in CI. |
+| M4 | All 12 fuzz targets are in the nightly rotation. The indexer speed budget runs in CI, and all seven conformance classes pass in CI. |
 | M4 | Scorecard is 7.5 or more. `0.9.0` ships. |
 | M5 | SLSA Build Level 3. Scorecard 8.0 or more, with the OpenSSF Best Practices badge. The core mutation score meets its M5 target ([pins §12.1](pins.md#121-coverage-and-mutation-score)). |
 | M5 | No HIGH finding from CodeQL or OSV is open. An outside implementer runs the published suite, and `1.0.0-rc.1` ships. |
-| v1.0 | `1.0.0` ships after four weeks of release candidates with no HIGH issue. Unsigned artefacts reproduce 100%. |
+| v1.0 | `1.0.0` ships after four weeks of release candidates with no HIGH finding and no HIGH specification issue. The rebuild check reproduces 100% of unsigned artefacts. |
 | v1.1 | The policy profile runs in CI. The managed viewer build has a signature and an attestation. |
 
 The plan assumes five to six engineers. v1 shows the decision report for a policy, and enforcement waits for v1.1 (U11).
@@ -86,13 +86,13 @@ The plan assumes five to six engineers. v1 shows the decision report for a polic
 |---|---|---|---|---|
 | RK1 | Firefox or WebKit does not apply a `srcdoc` frame's CSP to its Workers, or lets WebRTC out. Or a host page has no `frame-src` rule. | A Diagram frame or Scene frame can reach the network. | The safety claim covers a browser engine only after the leak test. A host page without `frame-src` falls back to restricted mode. | EXP-03 |
 | RK2 | The TypeScript parser misses the EXP-06 parse budget for tables or on the reference phone. | First render misses its budget in [pins §9](pins.md#9-time-budgets). One file shows on one device and fails on another. | A parser interface, a Worker for large files and a body byte limit for the slowest device. A Rust parser can replace the TypeScript parser. | EXP-06 |
-| RK3 | Agents write the chart words, ids or markers wrongly. | Agent files miss the validity target in [pins §11](pins.md#11-quality-targets-for-v1). | A small vocabulary, schemas, fence repair, the Agent Skill and author warnings. | EXP-01 |
+| RK3 | Agents write the chart words, ids or markers wrongly. | Agent files miss the validity target in [pins §11](pins.md#11-quality-targets-for-v1). | Three built-in blocks and four view markers, schemas, fence repair, the Agent Skill and author warnings. | EXP-01 |
 | RK4 | Dagre lays out grouped flowcharts worse than ELK, or the scene converter loses a node, edge or label. | Diagrams fail the EXP-08 criterion. | ELK within the `diagram.js` bundle chunk budget in [pins §8](pins.md#8-bundle-chunk-budgets). A PNG from the Diagram frame. | EXP-08 |
 | RK5 | Markdown tools show the id comments or the asset payload. | Readers of plain tools see comment text. Tools that escape HTML show the most. | Comment forms that 5 of 7 parser set-ups hide. A list of the tools that escape HTML. | EXP-02 |
-| RK6 | Mermaid or Vega publish more security advisories. | A defect in Mermaid or Vega runs in a frame. | A subset pre-check, a locked configuration, frames, the scene check and the 7-day patch rule. | EXP-03, the leak suite each night |
+| RK6 | Mermaid or Vega publish more security advisories. | A defect in Mermaid or Vega runs in a frame. | A subset pre-check, a locked configuration, frames, the scene check and the 7-day advisory rule. | EXP-03, the leak suite each night |
 | RK7 | Readers approve every data prompt. | Tracking can occur after approval. | Organisation policy before prompts, the full URL and static data first. | EXP-04 |
 
-## 4. The U3 check
+## 4. Native rendering check (U3)
 
 Owner decision U3 adopts native rendering (BRW-01) unless it has a fault. Two gates can still show a fault: the leak test in Firefox and WebKit (EXP-03, M2) and the parser speed (EXP-06, M0). [Browser](browser.md#why-this-design) compares the options.
 
@@ -111,7 +111,7 @@ The [decision register](decision-register.md) and the [conflict log](conflict-lo
 
 ## Why this design
 
-The format is the part that is hardest to change after release. So M0 tests parse speed, agent output and plain-tool display before draft 0.1 fixes them. Every other part depends on `@tavola/core` and its suite, so they come next. The renderer and validator then let early users write, check and view files before deck, PDF, search and extensions arrive. A four-week public review finds specification faults before 1.0 is final. Enforcement needs a managed viewer build, so it moves to v1.1 and v1.0 stays inside 48 weeks.
+The format is the hardest thing to change after release. So M0 tests parse speed, agent output and plain-tool display before draft 0.1 fixes them. Every other package depends on `@tavola/core` and its suite, so they come next. The renderer and validator then let early users write, check and view files before deck, PDF, search and extensions arrive. A four-week public review finds specification faults before 1.0 is final. Enforcement needs a managed viewer build, so v1.1 adds it, and v1.0 stays inside 48 weeks.
 
 ## Read next
 

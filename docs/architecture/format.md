@@ -249,7 +249,7 @@ Readers accept all of CommonMark. Writers follow W01 to W21 (SYN-11), so that ag
 | `meta.self-describing` | `topics` or `audience` is absent |
 | `meta.front-matter-missing` | A plain-mode file with no front matter |
 | `meta.unknown-key` | A front matter key, at the top level or under `deck`, that the specification does not define |
-| `schema.value`, `schema.enum` | A front matter value that breaks its schema, such as `slide-level: 5` |
+| `schema.value`, `schema.enum` | A front matter value that breaks its schema, such as `slide-level: 5`. A failure of the `tavola` or `id` pattern, or of a pin limit, has its own rule ([rules](../spec/rules.md#rule-ids)). |
 | `id.missing`, `id.invalid`, `id.duplicate` | A rich block with no id; a bad id; two equal explicit ids |
 | `id.heading-legacy` | A final `{#id}` on a heading |
 | `id.paragraph` | An id comment at the end of a paragraph |

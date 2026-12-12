@@ -16,6 +16,7 @@ This folder holds the normative reference: grammars, types, schemas and registri
 | [engine-config.md](engine-config.md) | Locked configuration of Mermaid and Vega-Lite | [components](../architecture/components.md) |
 | [scene-format.md](scene-format.md) | Scene format, scene checks, catalogue entry and extension contract | [components](../architecture/components.md) |
 | [deck-model.md](deck-model.md) | Deck model that the core makes from the tree | [views-and-deck](../architecture/views-and-deck.md) |
+| [renderer-api.md](renderer-api.md) | Module interface of the renderer: `render()`, `RenderOptions` and `TavolaView` | [browser](../architecture/browser.md) |
 | [signature-line.md](signature-line.md) | Grammar of the signature line and the v1 scheme | [security](../architecture/security.md) |
 | [rules.md](rules.md) | Registry of every diagnostic rule id | [validator](../architecture/validator.md) |
 | [diagnostic.md](diagnostic.md) | Fields of the diagnostic object | [validator](../architecture/validator.md) |

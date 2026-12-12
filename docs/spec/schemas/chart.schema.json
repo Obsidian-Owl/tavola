@@ -3,7 +3,7 @@
   "$id": "https://obsidian-owl.github.io/tavola/schemas/1.0/chart.schema.json",
   "$comment": "Draft address until the M0 exit sets the project domain (U10, ENG-19). Owner: docs/architecture/components.md.",
   "title": "Tavola chart block body, version 1.0",
-  "description": "Body of a chart block. The validator also applies the cross-field rules in docs/architecture/components.md, for example y is required unless aggregate is count. The schema uses anyOf only, never oneOf, not or if.",
+  "description": "Body of a chart block. The validator also applies the cross-field rules in docs/architecture/components.md, for example y is required unless aggregate is count. The schema uses anyOf only, never oneOf, not or if. The validator reports a failure of the id pattern only as id.invalid, and a failure of a limit from pins only as limit.exceeded (docs/spec/rules.md).",
   "type": "object",
   "additionalProperties": false,
   "required": ["id", "type", "title", "description", "data", "x"],

@@ -308,7 +308,7 @@ These are the safety ceilings for every viewer (SEC-17). [security](security.md)
 |---|---|---|
 | Wait for a new dependency release | 7 days: pnpm `minimumReleaseAge: 10080` and Renovate `minimumReleaseAge: "7 days"`. A security fix skips the wait. | ENG-05 |
 | Pins | Exact versions for each dependency and tool; a full commit SHA for each action | ENG-05, ENG-15 |
-| HIGH or CRITICAL advisory | Release the fix within 7 days. Day 0 is the public advisory for a drawing engine, or the date of a report to Tavola. | C06, SEC-12, ENG-16 |
+| 7-day advisory rule | Release the fix of a HIGH finding within 7 days. Day 0 is the public advisory for a drawing engine, or the date of a report to Tavola. | C06, SEC-12, ENG-16 |
 | Security report | Acknowledge within 2 business days; disclose after 90 days by coordination | ENG-18 |
 | Package version | One SemVer version for all artefacts, separate from the format version | ENG-16 |
 | Versions before v1.0 | `0.Y.Z` from M1; `1.0.0-rc.N` in M5; `1.0.0` at v1.0 | ENG-16 |
@@ -373,7 +373,7 @@ The text minimum is 24 px, 1/30 of the canvas height. Only the footer is smaller
 | [ENG-05](decision-register.md#09-engineering-platform-eng) | Dependency checklist, exact pins, 7-day wait |
 | [ENG-10](decision-register.md#09-engineering-platform-eng) | Eight test layers with coverage targets |
 | [ENG-12](decision-register.md#09-engineering-platform-eng) | Size, speed and accessibility gates |
-| [ENG-16](decision-register.md#09-engineering-platform-eng) | One SemVer version; 7-day advisory path |
+| [ENG-16](decision-register.md#09-engineering-platform-eng) | One SemVer version; 7-day advisory rule |
 | [ENG-20](decision-register.md#09-engineering-platform-eng) | One platform gate for each milestone |
 
 ## Why this design

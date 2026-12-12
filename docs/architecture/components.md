@@ -235,7 +235,7 @@ The validator reports these block diagnostics, beside the general schema and lim
 |---|---|
 | A body is not valid Tavola YAML or JSON | `schema.body-parse` |
 | A required key is absent, such as `y`, `accTitle` or `accDescr` | `schema.required` |
-| A value breaks the type, pattern or range of its schema | `schema.value` |
+| A value breaks the type, pattern or range of its schema, except an `id` pattern or a pin limit ([rules](../spec/rules.md#rule-ids)) | `schema.value` |
 | A value is not in the allowed list, such as `type: bars` | `schema.enum` |
 | A top-level body property is not in the schema | `schema.unknown-property` |
 | A Mermaid construct outside the subset | `schema.diagram-subset` |

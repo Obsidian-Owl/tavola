@@ -5,7 +5,7 @@
 > - **Who:** maintainers and contributors who build, test and release Tavola tools.
 > - **Decision:** one repository with one owner role for each top-level folder. Tests run in eight layers. Three required checks, `ci-ok`, CodeQL and `dependency-review`, gate each merge through a merge queue. GitHub Actions releases only signed, attested builds from a protected tag.
 
-**Status:** current. **Read next:** [implementation](implementation.md), [pins](pins.md#7-tools), [roadmap](roadmap.md#2-exit-criteria).
+**Status:** current. **Read next:** [implementation](implementation.md), [pins](pins.md#7-tools), [roadmap](roadmap.md#22-platform-gates).
 
 ## 1. From pull request to release
 
@@ -55,7 +55,7 @@ The code repository is `github.com/Obsidian-Owl/tavola`. CODEOWNERS gives each t
 | `tools/` | Specification extractor, conformance harness, code generators, fuzz, benchmarks, release scripts, lint rules | Core lead |
 | `rfcs/`, `governance/`, `docs/`, `LICENSES/` | RFCs, governance, docs, licences | Specification editor |
 
-The repository has no `export-pptx` package and no `core-wasm/` folder. Research code, such as Javy, lives on a branch, not in `main`.
+Research code, such as Javy, lives on a branch, not in `main`.
 
 ## 3. Languages and tools
 
@@ -79,7 +79,7 @@ One `mise.toml` pins every tool and defines every task. CI runs the same tasks t
 | Node runtimes | `vscode-languageserver`, `@modelcontextprotocol/server`, `node:sqlite` with FTS5, `puppeteer-core` with Chrome for Testing `chrome-headless-shell` |
 | Wrappers and binary | The Go and Python wrappers have zero runtime dependencies. The binary holds no native addon. |
 
-The lint rules of `@tavola/core` ban I/O imports (`node:*`, `fs`, `path`, `child_process`) and network globals such as `fetch`. They also ban `eval`, `new Function`, HTML sinks (`innerHTML`, `outerHTML`, `srcdoc`) and floating promises. `packages/view` uses the same rules, except `fetch`. Only `src/frames/trusted-types.ts` may set `srcdoc`, and the security lead owns it.
+The lint rules of `@tavola/core` ban I/O imports (`node:*`, `fs`, `path`, `child_process`) and network globals such as `fetch`. They also ban `eval`, `new Function`, HTML sinks (`innerHTML`, `outerHTML`, `srcdoc`) and floating promises. `packages/view` uses the same rules, except `fetch`. Only `src/frames/trusted-types.ts` can set `srcdoc`, and the security lead owns it.
 
 ## 4. Dependencies
 
@@ -128,12 +128,12 @@ A runtime dependency is a package that ships in an npm `dependencies` field, the
 | 7 Budgets | 5 size budgets, 9 speed benchmarks | 4 min |
 | 8 Manual | One pass with each screen reader | 1 day, at each minor release |
 
-CI target: `tavola check` on a large corpus has a time budget in [pins §9](pins.md#9-time-budgets).
+CI target: `tavola check` on 1,000 files has a time budget in [pins §9](pins.md#9-time-budgets).
 
 The [pins](pins.md#121-coverage-and-mutation-score) give the coverage and mutation targets of each package, and the Stryker run rules.
 
 - Tests are hermetic. A setup file fails any test that opens a socket or calls `fetch`.
-- The conformance suite holds the expected trees. Only CLI text output may use Vitest snapshots.
+- The conformance suite holds the expected trees. Only CLI text output can use Vitest snapshots.
 
 ### 5.2 Fuzz targets
 
@@ -179,7 +179,7 @@ The label `full-matrix` runs the Firefox and WebKit jobs in the pull request. Ab
 
 | Workflow | Triggers | Jobs |
 |---|---|---|
-| `ci.yml` | `pull_request`, `merge_group`, `push` to `main` | `lint`, `unit` (six cells), `build`, then `conformance`, `browser`, `perf`, then `ci-ok` |
+| `ci.yml` | `pull_request`, `merge_group`, `push` to `main` | `lint`, `unit` (six matrix jobs), `build`, then `conformance`, `browser`, `perf`, then `ci-ok` |
 | `security.yml` | `pull_request`, `push` to `main`, weekly | CodeQL for JavaScript and TypeScript, Go, Python and Actions; `dependency-review` on pull requests |
 | `nightly.yml` | Schedule | Six binaries; wrappers on each OS; corpus; full mutation run (Sunday); Safari; rebuild check; OSV-Scanner; absolute budgets |
 | `scorecard.yml` | `push` to `main`, weekly, `branch_protection_rule` | OpenSSF Scorecard, with results to code scan alerts |
@@ -230,6 +230,8 @@ The [pins](pins.md#9-time-budgets) give the CI time targets.
 
 If SignPath Foundation rejects the project, Windows signatures use Azure Artifact Signing or an OV certificate in a cloud HSM. Open item O13 asks whether the organisation can hold the Apple and Windows identities.
 
+These steps meet the 7-day advisory rule of the [pins](pins.md#13-release-rules) for a HIGH or CRITICAL issue.
+
 | Day | Advisory step for a HIGH or CRITICAL issue | Owner |
 |---|---|---|
 | 0 | A report arrives by private vulnerability reporting, or an OSV alert names a dependency, such as Mermaid or Vega. | Security lead |
@@ -252,9 +254,9 @@ The [pins](pins.md#13-release-rules) give day 0 and the times for acknowledgemen
 | Code scan | CodeQL, oxlint security rules, `gosec`, ruff `S` rules, zizmor |
 | Vulnerability scans | Dependabot alerts; OSV-Scanner on the three lockfiles each night; govulncheck; pip-audit |
 | Secrets | Secret scanning with push protection |
-| Scorecard | OpenSSF Scorecard each week. The [milestone gates](roadmap.md#2-exit-criteria) set the target score. |
+| Scorecard | OpenSSF Scorecard each week. The [platform gates](roadmap.md#22-platform-gates) set the target score. |
 
-Users check artefacts with the commands in [implementation §3.3](implementation.md#33-install). Each milestone ends with a platform gate, which [roadmap §2](roadmap.md#2-exit-criteria) gives.
+Users check artefacts with the commands in [implementation §3.3](implementation.md#33-install). Each milestone ends with a platform gate, which [roadmap §2.2](roadmap.md#22-platform-gates) gives.
 
 ## Decisions
 
@@ -295,4 +297,4 @@ The [decision register](decision-register.md) and the [conflict log](conflict-lo
 
 - [Implementation](implementation.md): the core, packages, install and conformance classes.
 - [Pins](pins.md#1-what-this-file-holds): every version, budget and limit.
-- [Roadmap](roadmap.md#2-exit-criteria): the platform gate of each milestone.
+- [Roadmap](roadmap.md#22-platform-gates): the platform gate of each milestone.

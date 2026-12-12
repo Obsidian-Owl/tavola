@@ -3,15 +3,15 @@
 > **Summary**
 > - **What:** the overview of the Tavola v1 architecture: the 15 key decisions, the system context, the format layers and a map of the topic files.
 > - **Who:** everyone who builds, reviews or writes Tavola tools, and agents that need the design in one read.
-> - **Decision:** Tavola is Markdown with a small typed layer. The reader's browser renders the source file natively. Nothing in the file can run.
+> - **Decision:** Tavola is Markdown with a typed layer of front matter, heading ids, view markers and rich blocks. The reader's browser renders the source file natively. Nothing in the file can run.
 
 **Status:** current. **Read next:** [topic map](#5-topic-map), [decision register](decision-register.md), [glossary](../glossary.md).
 
-This file and the topic files in this folder are the design.
+This file, the topic files and `docs/spec/` are the design.
 
 ## 1. What Tavola is
 
-Tavola v1 is a Markdown file with a small typed layer on top. The browser is the primary display surface. The reader's browser receives the source file and renders it with the Tavola renderer. Nothing in the file can run. Third-party drawing engines run only in sandboxed frames. They return a scene, never HTML or SVG that the page runs.
+Tavola v1 is a Markdown file with a typed layer on top: front matter, heading ids, view markers and three built-in rich blocks. The browser is the primary display surface. The reader's browser receives the source file and renders it with the Tavola renderer. Nothing in the file can run. Third-party drawing engines run only in sandboxed frames. They return a scene, never HTML or SVG that the page runs.
 
 One file gives a doc view, a deck view, a tagged PDF and a search index. One TypeScript core, `@tavola/core`, does all text work. Go and Python call it through one native binary. A conformance suite governs every implementation.
 
@@ -23,7 +23,7 @@ The [requirements](../requirements.md) set the v1 scope:
 | Out of scope | PowerPoint and Word export (U2). No office suite shapes the format. |
 | Later | Richer layout blocks, such as grid blocks, cards, titled callouts, tabs and KPI tiles. |
 
-Why no PowerPoint: the owner kept PowerPoint export only if it set no constraint on the format. It shaped at least ten format decisions (PPT-04), so v1 has no PowerPoint export (U2, PPT-01).
+Why no PowerPoint: a PowerPoint export would constrain the format, and no format decision comes from an office suite (U2). v1 has no PowerPoint export (PPT-01), and PPT-04 replaces each PowerPoint-derived decision.
 
 ## 2. The 15 key decisions
 
@@ -35,9 +35,9 @@ The [decision register](decision-register.md) holds the full statement and statu
 | K2 | Use CommonMark, four GFM extensions, GitHub footnotes and the five GitHub alerts as v1 callouts, at the versions in [pins](pins.md#3-standards). | SYN-01 | [format](format.md#2-base-syntax) | High |
 | K3 | Put only the block name on the fence line. Put the id and the parameters in a typed YAML body. | SYN-02, SYN-04, SYN-05 | [format](format.md#4-rich-blocks) | High |
 | K4 | Ship three built-in blocks: `chart` (six types, locked Vega-Lite), `dataset` (typed CSV) and `mermaid` (a subset). | CMP-02, CMP-06, CMP-11 | [components](components.md#1-how-a-block-becomes-a-view) | Medium |
-| K5 | Give headings `<!-- id: x -->` ids, keep GitHub slugs as aliases, and cite with id, slug and a text directive quote. | SYN-06, AGT-10, AGT-11 | [search-and-citations](search-and-citations.md#4-citations) | Medium |
+| K5 | Give headings `<!-- id: x -->` ids, keep GitHub slugs as aliases, and cite with id, slug and a text directive quote. | SYN-06, AGT-10, AGT-11 | [format §7](format.md#7-ids), [search-and-citations §4](search-and-citations.md#4-citations) | Medium |
 | K6 | Start with YAML front matter. Require `tavola`, `title`, `description` and `date`. Read the version from the raw line. | SYN-07, PKG-06 | [format](format.md#6-front-matter) | High |
-| K7 | Never output raw HTML. Map four inline tags, and show each hidden carrier on request, with a label for agents. | SYN-08, SEC-04, SEC-16 | [security](security.md#8-hidden-content-and-agent-input) | High |
+| K7 | Never output raw HTML. Map four inline tags. Mark each hidden carrier, invisible characters on request, with a label for agents. | SYN-08, SEC-04, SEC-16 | [security](security.md#8-hidden-content-and-agent-input) | High |
 | K8 | Make slides from level 2 headings and notes from paragraphs. Mark exceptions with markers. Export only tagged PDF. | VIE-01 to VIE-04, VIE-15 | [views-and-deck §2](views-and-deck.md#2-slide-boundaries), [§3](views-and-deck.md#3-default-placement), [§4](views-and-deck.md#4-view-markers) | Medium |
 | K9 | Style every page from one DTCG theme file. Allow no author CSS. | VIE-10, VIE-14 | [themes-and-pdf](themes-and-pdf.md#2-theme-file) | High |
 | K10 | Build the page with DOM calls only. Run each drawing engine in a sandboxed frame. Draw its output only from a checked scene. | SEC-03, BRW-02, SEC-12, SEC-13 | [browser](browser.md#3-rules-that-the-renderer-enforces) | Medium |
@@ -45,7 +45,7 @@ The [decision register](decision-register.md) holds the full statement and statu
 | K12 | Run extensions as WebAssembly core modules with zero imports. Pin each module by SHA-256. Accept only an inert scene. | CMP-14, CMP-15, SEC-09, PKG-11 | [components](components.md#10-extensions) | High |
 | K13 | Name files `.tavola.md`, mark them with `tavola: "1.0"`, use `MAJOR.MINOR` versions, and put assets in one final comment. | PKG-01, PKG-04, PKG-06, PKG-07 | [packaging](packaging.md#1-the-file) | High |
 | K14 | Make signatures optional and separate from safety. Ship one minimal scheme on line 2 in v1. | SEC-14, SEC-15 | [security](security.md#9-signature) | Medium |
-| K15 | Build one TypeScript core, `@tavola/core`, for every tool. Ship an Agent Skill, LSP and SARIF output, a search profile and an MCP server. | PKG-18, AGT-01, AGT-08, AGT-13 | [implementation](implementation.md#2-one-core) | Medium |
+| K15 | Build one TypeScript core, `@tavola/core`, for every tool. Ship an Agent Skill, LSP and SARIF output, a search profile and an MCP server. | PKG-18, AGT-01, AGT-08, AGT-13 | [implementation](implementation.md#2-one-core), [validator §7](validator.md#7-agent-skill), [search-and-citations §6](search-and-citations.md#6-mcp-server) | Medium |
 
 ## 3. Principles
 
@@ -55,7 +55,7 @@ The [requirements](../requirements.md) define five principles. Each one sets a c
 |---|---|---|
 | P1 | Safe by construction | The file is data. No path goes from file text to script, CSS or a network request. |
 | P2 | Plain text first | Each Tavola construct is valid CommonMark. A file stays readable in an editor and on GitHub. |
-| P3 | Agents are first-class users | Agents write a small typed vocabulary, check it with the validator that every viewer uses, and cite exact passages. |
+| P3 | Agents are first-class users | Agents write three built-in blocks and the view markers, check it with the validator that every viewer uses, and cite exact passages. |
 | P4 | One source, many views | The doc view, the deck view, the PDF and the search index come from one parse of one file. |
 | P5 | Browser first | The browser renders the source file. HTML is never an export. |
 
@@ -95,12 +95,12 @@ Each layer stays useful when the layer above it is absent.
 | 1 Markdown base | The whole body | Normal Markdown display |
 | 2 Tavola layer | Fence names, YAML bodies, `> [!slide]` markers | Code blocks and block quotes with readable text |
 | 3 Rich blocks | `chart`, `dataset`, `mermaid` bodies | YAML code; GitHub draws Mermaid |
-| 4 Metadata: front matter | `---` to `---` at the top | A table on GitHub. Other CommonMark tools show a rule, a paragraph and a list. |
-| 4 Metadata: heading ids | `<!-- id: x -->` | Hidden by tools that keep HTML comments, such as GitHub. Shown as text by tools that escape HTML. |
-| 5 Assets | `<!-- tavola-assets` to `-->` | Hidden or shown as base64 text, as for ids. An embedded image shows only its alt text. |
-| 6 Signature | Line 2, a YAML comment | Hidden in the front matter table |
+| 4 Metadata: front matter | `---` to `---` at the top | [Packaging §1](packaging.md#1-the-file) |
+| 4 Metadata: heading ids | `<!-- id: x -->` | Tools that keep HTML comments, such as GitHub, hide them. Tools that escape HTML show them as text. |
+| 5 Assets | `<!-- tavola-assets` to `-->` | [Packaging §1](packaging.md#1-the-file) |
+| 6 Signature | Line 2, a YAML comment | [Packaging §1](packaging.md#1-the-file) |
 
-A file has three regions in a fixed order. The front matter comes first, with an optional signature comment on line 2. The Markdown body follows, then an optional asset section. [Packaging §1](packaging.md#1-the-file) shows the layout.
+A file has three file regions in a fixed order: front matter (with the optional signature on line 2), body and asset section. [Packaging §1](packaging.md#1-the-file) shows the layout.
 
 ### 4.3 The life of one file
 
@@ -112,7 +112,7 @@ This walk-through follows the [example file](examples/quarterly-review.tavola.md
 | 2. A person edits it | The editor shows the same diagnostics through the LSP. The person adds a `> [!slide]` marker. |
 | 3. The file travels | Any text editor shows readable text. The standalone viewer opens it offline. |
 | 4. A browser renders it | Drawing engines run in sandboxed frames and return scenes. The renderer checks and draws each scene. |
-| 5. A team publishes it | The pre-render holds the source link and its hash. The publish action fails on a stale hash. |
+| 5. A team publishes it | The pre-render holds the source link and its hash. The publish action fails when the recorded hash does not match the source. |
 | 6. An agent cites it | The indexer gives the agent view of a passage, its anchor and a citation object. |
 
 The file never runs code, fetches a resource or changes the viewer.

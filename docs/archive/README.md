@@ -22,7 +22,7 @@ The archive holds the research, the analyses and the review that led to the curr
 | [analysis/05-agent-authoring-validation-retrieval.md](analysis/05-agent-authoring-validation-retrieval.md) | Analysis WS5, decisions AGT | 11 Dec 2026 | [validator](../architecture/validator.md), [search-and-citations](../architecture/search-and-citations.md), [rule registry](../spec/rules.md) |
 | [analysis/06-packaging-governance-implementation.md](analysis/06-packaging-governance-implementation.md) | Analysis WS6, decisions PKG | 11 Dec 2026 | [packaging](../architecture/packaging.md), [implementation](../architecture/implementation.md) |
 | [analysis/07-powerpoint-export-review.md](analysis/07-powerpoint-export-review.md) | Record that removed PowerPoint export, decisions PPT | 11 Dec 2026 | [decision register](../architecture/decision-register.md) |
-| [analysis/08-browser-rendering-architecture.md](analysis/08-browser-rendering-architecture.md) | Analysis WS8, decisions BRW | 11 Dec 2026 | [browser](../architecture/browser.md) |
+| [analysis/08-browser-rendering-architecture.md](analysis/08-browser-rendering-architecture.md) | Analysis WS8, decisions BRW | 11 Dec 2026 | [browser](../architecture/browser.md), [renderer interface](../spec/renderer-api.md) |
 | [analysis/09-engineering-platform.md](analysis/09-engineering-platform.md) | Analysis WS9, decisions ENG | 12 Dec 2026 | [engineering](../architecture/engineering.md), [pins](../architecture/pins.md), [roadmap](../architecture/roadmap.md) |
 | [review.md](review.md) | Independent review, REV-01 to REV-17, and its resolution log | 11 Dec 2026 | [decision register](../architecture/decision-register.md), [conflict log](../architecture/conflict-log.md) |
 

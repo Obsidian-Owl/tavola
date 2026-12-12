@@ -15,12 +15,14 @@ Two readers use the docs: people and AI agents. Both want the answer with the le
 flowchart LR
   accTitle: Documentation layers
   accDescr: Five layers in reading order, from the L0 map to the L4 archive. Each layer points to the next one.
-  L0["L0: AGENTS.md, README.md, docs/README.md<br/>map, under 500 words"] --> L1["L1: docs/architecture/README.md<br/>overview, under 2,500 words"]
-  L1 --> L2["L2: docs/architecture/TOPIC.md<br/>one topic, under 3,500 words"]
+  L0["L0: AGENTS.md, README.md, docs/README.md<br/>map, 150 to 500 words"] --> L1["L1: docs/architecture/README.md<br/>overview, under 2,500 words"]
+  L1 --> L2["L2: docs/architecture/TOPIC.md, glossary, pins, STANDARD<br/>one topic or one lookup table"]
   L2 --> L3["L3: records and docs/spec/<br/>one row or file for each id"]
   L3 --> L4["L4: docs/archive/<br/>evidence only"]
 ```
 
+- Two more kinds of file sit beside the layers. `docs/requirements.md` is the owner's input. `docs/architecture/examples/` holds example files.
+- [Section 7](#7-budgets) gives the word budget of each layer.
 - Each layer tells the reader what is in the next layer, and where.
 - A reader stops at the first layer that answers the question.
 - The archive (L4) is evidence. It is not the current design. Current text wins over archive text.
@@ -31,7 +33,7 @@ flowchart LR
 | --- | --- | --- |
 | Relevant | State the reader and the purpose at the top. | Header block (§3) |
 | Findable | Put the summary first. Use headings that name the topic. Use tables, not long lists. | `doccheck` header and budget checks |
-| Understandable | Use short sentences, the active voice and common words. Define each term once, in the glossary. | `doccheck` STE check, reviewer |
+| Understandable | Use short sentences, the active voice and common words. Define each term once, in the glossary, or in pins for a tool. | `doccheck` STE check, reviewer |
 | Usable | End with what the reader must do or read next. | Reviewer |
 
 ## 3. Header block
@@ -127,4 +129,10 @@ tools/doccheck/run.sh
 | Ids | Each cited decision, open item, conflict and experiment id is in its record. Each experiment milestone in the roadmap matches the experiments file. |
 | Decision titles | Each topic Decisions table uses the title of the decision register or the conflict log |
 | Rules | Each rule id is in `docs/spec/rules.md`, with the same severity |
-| STE | Advisory, for L0 to L3. Review each warning, the -ing count too. Fix it, or keep it only for a technical name or a verbatim quotation. |
+| STE | Advisory, for L0 to L3. The -ing count skips the technical names that `ste_check.py` lists. Review each warning and each other -ing form. Fix it, or keep it only for a technical name or a verbatim quotation. |
+
+## 9. Read next
+
+- [Documentation index](README.md): the route to each topic file.
+- [Glossary](glossary.md): the terms to use.
+- [Pins](architecture/pins.md#7-tools): the tools that these checks name.

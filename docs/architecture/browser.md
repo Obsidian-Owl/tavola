@@ -235,7 +235,7 @@ The release folder holds `view.js` and its bundle chunks (BRW-04). [Pins](pins.m
 - A text-only document loads only `view.js`.
 - Each rich block first shows its placeholder at a fixed size ([components](components.md)).
 - The viewer precompiles all JSON Schemas, so it needs no `'unsafe-eval'`.
-- Each release pins exact Mermaid and Vega versions in `tavola-release.json` and publishes `tavola-csp.json`. A release takes a HIGH or CRITICAL security fix for Mermaid or Vega within the time in [pins](pins.md#13-release-rules).
+- Each release pins exact Mermaid and Vega versions in `tavola-release.json` and publishes `tavola-csp.json`. A release takes a HIGH or CRITICAL security fix for Mermaid or Vega under the 7-day advisory rule in [pins](pins.md#13-release-rules).
 - The parser sits behind `parse(bytes): Tree` (BRW-03). The renderer parses a large file in a Worker and shows a progress line. [Pins](pins.md#9-time-budgets) gives the size.
 
 ## 7. Interaction and presentation

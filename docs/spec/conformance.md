@@ -55,11 +55,11 @@ date: 2026-12-11
 | `requirement` | The id of the normative requirement that the case tests, in the form `R-<AREA>-<NNN>` |
 | `classes` | The conformance classes that MUST pass the case |
 | `since` | The first format version that the case applies to |
-| `input` | The file text, or a path under `conformance/files/` for exact bytes and assets |
+| `input` | One of two forms. `{"text", "fileName"}` gives the file text and its file name. `{"path"}` gives the full path of a file under `conformance/files/`, for exact bytes and assets. |
 | `expect.treeMatch` | `subset`: each member of the expected tree MUST be in the actual tree, with the same value. |
 | `expect.diagnostics` | The full list of expected diagnostics. They match on rule id, severity and start position. |
 
-The diagnostic fields are in the [validator](../architecture/validator.md) file. The Tavola tree is in the [format](../architecture/format.md) file.
+The [diagnostic object](diagnostic.md) gives the diagnostic fields, and the [tree types](tree-types.md) give the Tavola tree.
 
 ## 3. Case for the pre-render Browser Viewer profile
 
@@ -72,7 +72,7 @@ A case for the pre-render Browser Viewer profile checks the output page with Jav
   "classes": ["browser-viewer"],
   "profile": "pre-render",
   "since": "1.0",
-  "input": "files/quarterly-review.tavola.md",
+  "input": { "path": "conformance/files/quarterly-review.tavola.md" },
   "javascript": false,
   "expect": {
     "scripts": [],
@@ -96,7 +96,7 @@ A case for the pre-render Browser Viewer profile checks the output page with Jav
 | `alternateType` | The page MUST link the source with `<link rel="alternate">` and this value, the Tavola media type of [packaging](../architecture/packaging.md). |
 | `text` | Each string MUST appear in the page text with JavaScript off. |
 | `ids` | Each id MUST resolve to an element in the page. |
-| `requests` | The network requests that the page may make. An empty list means none. |
+| `requests` | The only network requests that the page MAY make. An empty list means none. |
 
 [Browser](../architecture/browser.md) gives the full pre-render rules.
 
@@ -104,6 +104,6 @@ A case for the pre-render Browser Viewer profile checks the output page with Jav
 
 | Item | Rule |
 |---|---|
-| Adapter | A small program that connects one implementation to the harness. It reads one JSON request on each line of standard input and writes one JSON response on each line of standard output. |
+| Adapter | A program that connects one implementation to the harness. It reads one JSON request on each line of standard input and writes one JSON response on each line of standard output. |
 | Run | `tavola conformance run --adapter "<command>" --classes parser,validator` |
 | Results | The harness writes `conformance/results/<implementation>/<version>.json`. The results page shows one row for each implementation and version. |

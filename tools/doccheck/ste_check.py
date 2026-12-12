@@ -7,7 +7,8 @@ Mermaid, front matter and headings):
   - paragraphs (or list items) with more than 6 sentences. A table cell of an
     L3 record or a spec file MAY hold more (STANDARD §5); each sentence still
     counts against the 25-word limit
-  - -ing word forms (review each: STE allows them only in technical names)
+  - -ing word forms (review each: STE allows them only in technical names).
+    TECH_ING lists the technical names that the count skips (STANDARD §5)
   - likely passive voice (be-verb + past participle)
 
 Usage: python3 -I tools/doccheck/ste_check.py [--max-examples N] file.md [file2.md ...]
@@ -25,6 +26,18 @@ ING_ALLOW = {
     "everything", "during", "bring", "spring", "king", "ring", "sing", "wing",
     "ceiling", "sibling", "siblings", "swing", "sting", "bling", "ping", "ming",
     "nothing", "morning", "evening", "wedding", "pudding", "lightning",
+}
+# Technical names and nouns that end in -ing (STANDARD §5). The -ing count
+# skips them and reports how many it skipped. Add a word only for a technical
+# name, such as "heading", "closing fence" or "native rendering".
+TECH_ING = {
+    "heading", "headings", "warning", "warnings", "packaging", "drawing",
+    "rendering", "mapping", "mappings", "engineering", "embedding", "meaning",
+    "meanings", "closing", "opening", "signing", "finding", "findings",
+    "encoding", "testing", "publishing", "scanning", "ranking", "clobbering",
+    "operating", "padding", "substring", "substrings", "hatchling", "sharing",
+    "cascading", "scoring", "versioning", "floating", "nesting", "phishing",
+    "trailing",
 }
 ABBREV = re.compile(r"\b(e\.g|i\.e|etc|vs|cf|approx|incl|Fig|No|Dr|Mr|Ms|St|al)\.", re.I)
 PASSIVE = re.compile(
@@ -127,6 +140,7 @@ def check(path, max_examples):
     text = open(path, encoding="utf-8").read()
     long_s, long_p, passive = [], [], []
     ing = Counter()
+    tech = 0
     total_sent, total_words = 0, 0
     record = bool(re.search(r"(^|/)docs/spec/|(decision-register|conflict-log|experiments|open-items|traceability)\.md$", path))
     for line, para, is_cell in prose_blocks(text):
@@ -142,7 +156,10 @@ def check(path, max_examples):
             for tok in w:
                 lw = tok.lower().strip(".,;:'’")
                 if lw.endswith("ing") and len(lw) > 4 and lw not in ING_ALLOW and "-" not in lw:
-                    ing[lw] += 1
+                    if lw in TECH_ING:
+                        tech += 1
+                    else:
+                        ing[lw] += 1
             if PASSIVE.search(s):
                 passive.append((line, s))
     print(f"\n=== {path}")
@@ -152,7 +169,7 @@ def check(path, max_examples):
     print(f"  sentences: {total_sent}, mean length: {total_words / total_sent:.1f} words")
     print(f"  sentences > {MAX_DESCRIPTIVE} words: {len(long_s)} ({100 * len(long_s) / total_sent:.1f}%)")
     print(f"  paragraphs/list items > {MAX_PARA_SENTENCES} sentences: {len(long_p)}")
-    print(f"  -ing forms (review; allowed only in technical names): {sum(ing.values())} total")
+    print(f"  -ing forms (review; allowed only in technical names): {sum(ing.values())} total; {tech} technical names skipped")
     if ing:
         print("    top: " + ", ".join(f"{w}×{n}" for w, n in ing.most_common(25)))
     print(f"  likely passive voice: {len(passive)}")

@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** how a file declares external data, when the renderer fetches it, how the reader gives consent, and how an organisation policy decides first.
 > - **Who:** renderer and host page developers, security owners, organisation admins and authors who use live data.
-> - **Decision:** a file only requests a declared source. It never grants itself access. Four layers decide: locked admin rules, reader choice, organisation defaults, then the document request. The design and hooks are v1. Enforcement ships in v1.1.
+> - **Decision:** a file only requests a declared source and never grants itself access. Four policy layers decide. v1 ships the design and hooks, and v1.1 adds enforcement.
 
 **Status:** current. **Read next:** [security](security.md), [browser](browser.md), [policy schema](../spec/schemas/policy.schema.json), [decision register](decision-register.md).
 
@@ -79,7 +79,7 @@ sources:
 | `max_bytes` | Optional. The largest response the renderer accepts. The default and the ceiling are in [pins](pins.md#10-resource-limits). |
 | `cache_minutes` | Optional. How long the renderer keeps validated data. The default and the ceiling are in [pins](pins.md#10-resource-limits). |
 
-- Each `blocks` entry MUST name a rich block in the same file that has `fields`. The response MUST fit those fields.
+- Each `blocks` entry MUST name a dataset, or a chart with inline `data.fields`, in the same file. The response MUST fit those fields.
 - A `source` key on a `dataset` is provenance text only. It never names a declared source.
 - An image uses a declared source when its destination equals the `url` of an `image` source exactly.
 - A remote image never loads unless an `image` source has its exact URL (C49). It shows as a box with its alt text and its network host.
@@ -143,7 +143,7 @@ The consent prompt appears on the block, never for the whole file. It shows thes
 
 ## 6. Organisation policy
 
-Organisation policy is viewer configuration, never file content. A file cannot change it. The [policy schema](../spec/schemas/policy.schema.json) defines the file.
+Organisation policy is viewer configuration, never file content. A file cannot change it. The [policy schema](../spec/schemas/policy.schema.json) defines the file. In v1 it has two sections, `external_data` and `extensions` ([C55](conflict-log.md)). A fetch proxy, private-network sources and one confirmation rule for all external links are open item [O30](open-items.md). The trust store for signature keys is open item [O24](open-items.md).
 
 ```json
 {
@@ -156,6 +156,9 @@ Organisation policy is viewer configuration, never file content. A file cannot c
       { "match": "https://tracker.example.net/", "action": "deny", "locked": true },
       { "match": "https://metrics.corp.example/", "action": "prompt", "locked": true }
     ]
+  },
+  "extensions": {
+    "default": "deny", "rules": [{ "match": "acme.", "action": "allow" }]
   }
 }
 ```
@@ -171,7 +174,8 @@ Organisation policy is viewer configuration, never file content. A file cannot c
 | `prompt` | Ask on the block each time. |
 | `locked` | An admin rule. The reader cannot override it. |
 | `default` | The action when no rule matches. |
-| Unknown keys | Viewers ignore them. |
+| Unknown keys | Viewers ignore them, so 1.x can add keys. |
+| Size | The rule count and the `match` length have limits in [pins](pins.md#10-resource-limits). |
 
 ### 6.2 Precedence
 
@@ -217,13 +221,13 @@ The same policy file can hold an `extensions` section. The installer, `tavola ex
 
 | Item | Rule |
 |---|---|
-| `match` | An exact extension name such as `acme.waterfall`, a registered prefix with a final dot such as `acme.`, or a pin digest `sha256:<64 hex>` |
+| `match` | An exact extension name such as `acme.waterfall`, a prefix with a final dot such as `acme.` or the private prefix `x.`, or a pin digest `sha256:<64 hex>` |
 | Choice between rules | A digest rule beats a name rule, and a name rule beats a prefix rule. On a tie, `deny` beats `allow`. |
 | `action` | `allow` or `deny` |
 | `locked` | As for external data |
 | `default` | `allow` or `deny`. With no `extensions` section, the action is `allow`. |
 
-A rule decides only whether a module runs. It never changes what the module can do: every module runs in the same sandbox. v1 has only these policy file rules. Publisher signatures move to 1.x, and extension trust levels wait for open item O23 (C51).
+A rule decides only whether a module runs. It never changes what the module can do: every module runs in the same sandbox ([C56](conflict-log.md)). v1 has only these policy file rules. 1.x adds publisher signatures, and open item O23 decides the extension trust levels (C51).
 
 ## 7. What v1 ships
 
