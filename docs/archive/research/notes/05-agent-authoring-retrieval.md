@@ -1,5 +1,8 @@
 # Agent authoring reliability and retrieval: making Tavola easy for agents to write, search, quote and cite
 
+**Status:** archive. This file is evidence, not the current design. Do not cite it as a rule. The current design is in [the architecture](../../../architecture/README.md). See [the archive index](../../README.md).
+
+
 State of the evidence as of 10 December 2026. "(summary only)" marks a source seen only through an abstract or search-result summary, not read in full.
 
 ## 1. Authoring reliability: which formats LLMs generate reliably, and what schemas, grammars and examples contribute
@@ -516,7 +519,7 @@ Agents read Markdown. Conversion tools that turn PDF, Office documents and web p
 - Docling is slower but richer in structure (tables, formulas, OCR) than MarkItDown, according to practitioner comparisons. Its `DoclingDocument` model feeds structure-aware chunkers (see section 3). — [Nils Durner](https://ndurner.github.io/markitdown-docling-document-parsing); [dev.to comparison](https://dev.to/dmaxdev/markitdown-vs-docling-vs-marker-pdf-to-markdown-for-llms-571o) (summary only)
 - Jina Reader returns cleaned Markdown when `r.jina.ai/` is prefixed to any URL. Firecrawl adds crawling, search and structured JSON on top of "LLM-ready markdown," rendering pages with headless Chromium. — [Simon Willison on Jina Reader](https://www.simonwillison.net/2024/Jun/16/jina-ai-reader); [Firecrawl vs Jina (vendor)](https://www.firecrawl.dev/alternatives/firecrawl-vs-jina-ai) (summary only)
 - llms.txt (Jeremy Howard, 3 September 2024): — [llmstxt.org](https://llmstxt.org/)
-  - Structure: an H1 with the project name (the only required part), a blockquote summary, and H2 sections listing `[name](url)` links with notes.
+  - Structure: an H1 with the project name (the only required part), a blockquote summary, and H2 sections listing `[name](../../../../research_notes/Tavola%20file%20format%20design%20research/url)` links with notes.
   - Each page can have a Markdown companion at the page URL with `.md` appended, discoverable via `rel="alternate" type="text/markdown"`.
   - Generators include Mintlify, GitBook, Yoast, `docusaurus-plugin-llms` and `vitepress-plugin-llms`, and Lighthouse checks for the file.
   - Documentation sites now put an llms.txt pointer at the top of each page; the fetched agentskills.io and modelcontextprotocol.io pages both begin "Fetch the complete documentation index at: …/llms.txt". — [Agent Skills spec](https://agentskills.io/specification); [MCP spec](https://modelcontextprotocol.io/specification/2025-06-18/server/resources)

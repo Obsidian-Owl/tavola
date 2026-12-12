@@ -1,5 +1,8 @@
 # Charts, data tables and diagrams as text: a comparative fact base for Tavola v1 (state as of 10 December 2026)
 
+**Status:** archive. This file is evidence, not the current design. Do not cite it as a rule. The current design is in [the architecture](../../../architecture/README.md). See [the archive index](../../README.md).
+
+
 Method note: Versions, release dates and licences come from the npm registry (`time` and `license` fields), read on 2026-12-10. Bundle sizes were measured by this researcher. I downloaded each project's distributed browser build from jsDelivr on 2026-12-10 and recorded the raw bytes and the `gzip -9` bytes. Vulnerability data comes from OSV.dev, which aggregates GitHub Security Advisories, and from NVD. I could not call the GitHub global advisory API from this session.
 
 ## Chart specification grammars: which are pure data, which are schema-described, how they handle expressions, functions and HTML, and their footprint

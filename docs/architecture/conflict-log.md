@@ -1,6 +1,6 @@
 # Tavola v1 conflict resolution log
 
-Status: part of the [architecture](README.md). Date: 12 December 2026. This log moved out of the README under review finding REV-12. It records how the integration resolved each conflict between the nine analyses, and how the [independent review](review.md) changed some resolutions. The [decision register](decision-register.md) gives the final status of each decision.
+Status: part of the [architecture](README.md). Date: 12 December 2026. This log moved out of the README under review finding REV-12. It records how the integration resolved each conflict between the nine analyses, and how the [independent review](../archive/review.md) changed some resolutions. The [decision register](decision-register.md) gives the final status of each decision.
 
 Each row gives the conflict, the options from the analyses, the resolution and the reason. A row that the review changed names the REV finding. The rule for each resolution is:
 
@@ -69,7 +69,7 @@ Each row gives the conflict, the options from the analyses, the resolution and t
 
 ## 6. Conflicts from the engineering platform analysis
 
-The integration of [09 Engineering platform](analysis/09-engineering-platform.md) (WS9) found these conflicts. [README §4.8.4](README.md#484-engineering-platform) states the result.
+The integration of [09 Engineering platform](../archive/analysis/09-engineering-platform.md) (WS9) found these conflicts. [README §4.8.4](README.md#484-engineering-platform) states the result.
 
 | ID | Conflict | Options | Resolution | Reason |
 |---|---|---|---|---|

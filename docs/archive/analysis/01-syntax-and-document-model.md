@@ -1,6 +1,9 @@
-Status: integrated into [the architecture](../README.md), revision 2. The README wins on each decision and change that it states. For detail, the sections that the README links are normative, except text marked **[Void]** or **[Changed]**.
-
 # WS1: Use name-only fenced blocks with typed YAML bodies on CommonMark 0.31.2 and GitHub syntax
+
+**Status:** archive. This file is evidence, not the current design. Do not cite it as a rule. The current design is in [the architecture](../../architecture/README.md). See [the archive index](../README.md).
+
+Former status: integrated into [the architecture](../../architecture/README.md), revision 2. The README wins on each decision and change that it states. For detail, the sections that the README links are normative, except text marked **[Void]** or **[Changed]**.
+
 
 This analysis specifies the Tavola v1 syntax and document tree. It confirms and refines the three WS1 baseline decisions. Local experiments used commonmark.js 0.31.2, markdown-it 15.0.3, micromark 4, cmark-gfm, micromark-extension-directive 4.0.0, yaml 2.9.1, github-slugger 2.0.0 and Mermaid 11.17.2.
 
@@ -339,7 +342,7 @@ This overturns one illustration in the report: `^id` markers at the end of parag
 | Diagnostic (proposed) | Level | Trigger | Fix |
 |---|---|---|---|
 | `syn.html-block` | warning | An HTML block | Convert `<p>`, `<img>`, `<a>`, `<b>`, `<i>` and `<h1>`–`<h6>` to Markdown; else delete |
-| `syn.html-inline` | warning | An inline tag outside rule 4 | `<b>` to `**`, `<i>` to `*`, `<code>` to backticks, `<a href>` to `[text](url)`, `<img>` to `![alt](src)` |
+| `syn.html-inline` | warning | An inline tag outside rule 4 | `<b>` to `**`, `<i>` to `*`, `<code>` to backticks, `<a href>` to `[text](../../architecture/analysis/url)`, `<img>` to `![alt](../../architecture/analysis/src)` |
 | `syn.html-unpaired` | warning | A rule 4 tag with no pair, or with attributes | Add the pair, or remove the tag |
 | `syn.html-comment` | info (WS4 can raise it) | A comment that is not an id comment | Delete it, or move its text into prose |
 
@@ -419,7 +422,7 @@ This overturns one illustration in the report: `^id` markers at the end of parag
 | W11 | Backtick fences of length 3, or 1 more than the longest backtick run at a line start in the body | Nested fence collisions |
 | W12 | Rich blocks: name only on the fence line; `id` first, then schema order; block-style YAML; flow style for lists of scalars | Parameter drift |
 | W13 | `*em*`, `**strong**`, `~~del~~` and `` `code` `` | Emphasis edge cases |
-| W14 | Inline links `[text](url)` and `<url>` autolinks; no reference links | Non-local references |
+| W14 | Inline links `[text](../../architecture/analysis/url)` and `<url>` autolinks; no reference links | Non-local references |
 | W15 | GFM tables with outer pipes and a delimiter row; `\|` for a pipe in a cell; `<br>` for a line break in a cell | Broken rows |
 | W16 | A hard line break as a backslash at the line end | Invisible two-space breaks |
 | W17 | No raw HTML except the four SYN-08 tags; no comments except id comments | Hidden or dropped content |
@@ -514,7 +517,7 @@ EOL             = LF / CRLF / CR
 
 ### Front matter schema (JSON Schema 2020-12)
 
-**[Changed: one schema `$id` form, set at the M0 exit (C38); see [README §4.8.4](../README.md#484-engineering-platform).]**
+**[Changed: one schema `$id` form, set at the M0 exit (C38); see [README §4.8.4](../../architecture/README.md#484-engineering-platform).]**
 
 ```json
 {
@@ -545,7 +548,7 @@ EOL             = LF / CRLF / CR
     "id": { "allOf": [ { "$ref": "#/$defs/word" }, { "maxLength": 64 }, { "not": { "enum": ["y", "n", "yes", "no", "on", "off", "true", "false", "null"] } } ] },
     "name": { "type": "string", "maxLength": 65, "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(\\.[a-z][a-z0-9]*(-[a-z0-9]+)*)?$" },
     "terms": { "type": "array", "maxItems": 20, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 80 } },
-    "when": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])(T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]+)?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9]))?$" },
+    "when": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])(T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](../../architecture/analysis/%5C%5C.%5B0-9%5D%2B)?(Z|[+-](../../architecture/analysis/%5B01%5D%5B0-9%5D%7C2%5B0-3%5D):[0-5][0-9]))?$" },
     "author": {
       "type": "object", "required": ["name"], "additionalProperties": false,
       "properties": {

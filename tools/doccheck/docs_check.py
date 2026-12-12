@@ -18,18 +18,20 @@ from urllib.parse import unquote
 # Layer of each path. The first match wins. Paths are relative to the root.
 LAYERS = [
     (r"^AGENTS\.md$", "L0"),
+    (r"^README\.md$", "L0"),
     (r"^docs/README\.md$", "L0"),
     (r"^docs/architecture/README\.md$", "L1"),
-    (r"^docs/architecture/(decision-register|conflict-log|experiments|review)\.md$", "L3"),
+    (r"^docs/architecture/(decision-register|conflict-log|experiments|open-items|traceability)\.md$", "L3"),
     (r"^docs/architecture/examples/", "EX"),
-    (r"^docs/architecture/analysis/", "L4"),
-    (r"^docs/architecture/[^/]+\.md$", "L2"),
-    (r"^docs/(STANDARD|requirements)\.md$", "L2"),
-    (r"^(research_notes|reports)/", "L4"),
+    (r"^docs/spec/", "L3"),
+    (r"^docs/archive/", "L4"),
+    (r"^docs/", "L2"),
     (r"^tools/", "TOOL"),
 ]
 BUDGET = {"L0": 500, "L1": 2500, "L2": 3500}
-NEEDS_HEADER = {"L0", "L1", "L2"}
+NEEDS_SUMMARY = {"L0", "L1", "L2"}
+NEEDS_STATUS = {"L1", "L2", "L3", "L4"}
+REQUIRED_FILES = ["AGENTS.md", "docs/README.md", "docs/glossary.md", "docs/architecture/README.md"]
 # A file may set its own layer with <!-- doc-layer: L2 --> in its first 5 lines.
 LAYER_OVERRIDE = re.compile(r"<!--\s*doc-layer:\s*(L[0-4]|EX)\s*-->")
 
@@ -134,17 +136,21 @@ def main(root):
                     if unquote(frag).lower() not in anchor_cache[dest]:
                         problems["link"].append(f"{rel}:{lineno} missing anchor: {target}")
         # Header block.
-        if layer in NEEDS_HEADER:
-            top = "\n".join(l for l in text.split("\n")[:25] if not LAYER_OVERRIDE.search(l))
-            if not re.search(r"^>\s*\*\*Summary\*\*", top, re.M):
-                problems["header"].append(f"{rel} ({layer}): no '> **Summary**' box near the top")
-            if not re.search(r"^\*\*Status:\*\*", top, re.M):
-                problems["header"].append(f"{rel} ({layer}): no '**Status:**' line near the top")
+        top = "\n".join(l for l in text.split("\n")[:25] if not LAYER_OVERRIDE.search(l))
+        if layer in NEEDS_SUMMARY and not re.search(r"^>\s*\*\*Summary\*\*", top, re.M):
+            problems["header"].append(f"{rel} ({layer}): no '> **Summary**' box near the top")
+        if layer in NEEDS_STATUS and not re.search(r"^\*\*Status:\*\*", top, re.M):
+            problems["header"].append(f"{rel} ({layer}): no '**Status:**' line near the top")
+        if layer == "L4" and not re.search(r"^\*\*Status:\*\*\s*archive", top, re.M):
+            problems["header"].append(f"{rel} (L4): Status line must start with 'archive'")
         # Budget.
         if layer in BUDGET:
             n = len(text.split())
             if n > BUDGET[layer]:
                 problems["budget"].append(f"{rel} ({layer}): {n} words, budget {BUDGET[layer]}")
+    for req in REQUIRED_FILES:
+        if not os.path.exists(os.path.join(root, req)):
+            problems["header"].append(f"{req}: required file is missing")
     failed = False
     for kind, items in problems.items():
         print(f"{kind} check: {len(items)} problem(s)")

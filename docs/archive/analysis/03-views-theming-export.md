@@ -1,6 +1,9 @@
-Status: integrated into [the architecture](../README.md), revision 2. The README wins on each decision and change that it states. For detail, the sections that the README links are normative, except text marked **[Void]** or **[Changed]**.
-
 # Make doc and deck views from headings and blockquote markers, theme them with one token file, and print to tagged PDF
+
+**Status:** archive. This file is evidence, not the current design. Do not cite it as a rule. The current design is in [the architecture](../../architecture/README.md). See [the archive index](../README.md).
+
+Former status: integrated into [the architecture](../../architecture/README.md), revision 2. The README wins on each decision and change that it states. For detail, the sections that the README links are normative, except text marked **[Void]** or **[Changed]**.
+
 
 Workstream WS3: views, theming and export. ID prefix: `VIE`.
 

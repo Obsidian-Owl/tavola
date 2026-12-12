@@ -1,5 +1,8 @@
 # Security of rich document formats: threats, safe rendering, extension sandboxing, consent, provenance and prompt injection
 
+**Status:** archive. This file is evidence, not the current design. Do not cite it as a rule. The current design is in [the architecture](../../../architecture/README.md). See [the archive index](../../README.md).
+
+
 Research notes for Tavola. State of the art as of 10 December 2026. Dates and browser-support statements are given as precisely as the sources allow; where sources conflict, both are cited.
 
 ## 1. Threat landscape: what real attacks are delivered through documents?

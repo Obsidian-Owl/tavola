@@ -1,5 +1,8 @@
 # Markdown extension syntax for named rich blocks: mechanisms, parser ecosystems, degradation and LLM-friendliness (state as of 2026-12-10)
 
+**Status:** archive. This file is evidence, not the current design. Do not cite it as a rule. The current design is in [the architecture](../../../architecture/README.md). See [the archive index](../../README.md).
+
+
 Method note: primary sources (specs, official docs, repository READMEs and changelogs) were fetched on 2026-12-10. Package versions and release dates come from the npm, PyPI, crates.io, Go module proxy, NuGet and Hackage registries on the same day. Two local experiments were run and are cited as "local test": (1) 20 extension-syntax samples rendered through commonmark.js 0.31.2 (the CommonMark JavaScript reference implementation) and through cmarkgfm 2025.10.22 (Python bindings to GitHub's cmark-gfm, GFM extensions on, default "safe" mode and `CMARK_OPT_UNSAFE`); (2) one YAML front-matter document parsed with PyYAML 6.0.4, ruamel.yaml 0.19.1, yaml 2.9.1 and js-yaml 5.6.0. GitHub.com adds post-processing (sanitizer, alerts, Mermaid/math/map renderers) on top of cmark-gfm, so cmark-gfm output approximates, but is not identical to, what github.com shows.
 
 ## 1. What mechanisms exist for named rich blocks, and how do they compare (syntax, parameters, nesting, body model, degradation, maturity, governance, adoption)?

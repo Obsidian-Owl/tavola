@@ -1,6 +1,6 @@
 # Tavola v1 decision register
 
-This register lists every decision ID from the nine analyses, with its final status after integration and after the [independent review](review.md). Revision 2, 12 December 2026. The [architecture](README.md) gives the rules and the reasons. The conflict IDs (C01 to C38) point to the [conflict resolution log](conflict-log.md). The REV IDs point to the [review resolution log](README.md#10-review-resolution-log). U6 to U12 are user decisions in [README §2.3](README.md#23-user-decisions).
+This register lists every decision ID from the nine analyses, with its final status after integration and after the [independent review](../archive/review.md). Revision 2, 12 December 2026. The [architecture](README.md) gives the rules and the reasons. The conflict IDs (C01 to C38) point to the [conflict resolution log](conflict-log.md). The REV IDs point to the [review resolution log](README.md#10-review-resolution-log). U6 to U12 are user decisions in [README §2.3](README.md#23-user-decisions).
 
 | Status | Meaning |
 |---|---|

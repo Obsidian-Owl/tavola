@@ -1,6 +1,9 @@
-Status: integrated into [the architecture](../README.md), revision 2. The README wins on each decision and change that it states. For detail, the sections that the README links are normative, except text marked **[Void]** or **[Changed]**.
-
 # Give the file no capabilities, and give third-party code no network
+
+**Status:** archive. This file is evidence, not the current design. Do not cite it as a rule. The current design is in [the architecture](../../architecture/README.md). See [the archive index](../README.md).
+
+Former status: integrated into [the architecture](../../architecture/README.md), revision 2. The README wins on each decision and change that it states. For detail, the sections that the README links are normative, except text marked **[Void]** or **[Changed]**.
+
 
 Workstream WS4, "Security and trust". ID prefix `SEC`. Date: 11 December 2026. Inputs: the requirements, the research report and research notes 01, 02, 04, 05, 06 and 07, three web lookups and two local tests.
 
@@ -638,7 +641,7 @@ stateDiagram-v2
 Content-Security-Policy: img-src 'self' blob:; frame-src https://render.tavola-viewer.example
 ```
 
-Use in a host page with the library: **[Changed: the element is `<tavola-view>` (C19), and the release folder gives `view.js` with SRI hashes (ENG-17); see [README §4.4.3](../README.md#443-browser-modes).]**
+Use in a host page with the library: **[Changed: the element is `<tavola-view>` (C19), and the release folder gives `view.js` with SRI hashes (ENG-17); see [README §4.4.3](../../architecture/README.md#443-browser-modes).]**
 
 ```html
 <script type="module" src="/vendor/tavola-render-1.0.0.js" integrity="sha384-…"></script>
@@ -749,7 +752,7 @@ function classifyLink(target: string): LinkKind {
 
 ### 6.4 External data declaration and policy
 
-Front matter schema for `sources` (WS1 owns the final key name): **[Changed: one schema `$id` form, set at the M0 exit (C38); see [README §4.8.4](../README.md#484-engineering-platform).]**
+Front matter schema for `sources` (WS1 owns the final key name): **[Changed: one schema `$id` form, set at the M0 exit (C38); see [README §4.8.4](../../architecture/README.md#484-engineering-platform).]**
 
 ```json
 {

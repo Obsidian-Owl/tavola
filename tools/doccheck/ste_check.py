@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Heuristic ASD-STE100 checker for Markdown prose.
 
-Checks the measurable STE rules on prose only (it skips code blocks, Mermaid,
-tables, front matter and headings):
+Checks the measurable STE rules on prose and table cells (it skips code blocks,
+Mermaid, front matter and headings):
   - descriptive sentences longer than 25 words
   - paragraphs (or list items) with more than 6 sentences
   - -ing word forms (review each: STE allows them only in technical names)
@@ -68,7 +68,17 @@ def prose_blocks(text):
             in_fence, fence = True, m.group(1)
             i += 1
             continue
-        if not s or s.startswith("#") or s.startswith("|") or s.startswith("<!--") or re.match(r"^[-*_]{3,}$", s):
+        if s.startswith("|"):
+            r = flush()
+            if r: out.append(r)
+            if not re.match(r"^\|?[\s:|-]+\|?$", s):  # skip separator rows
+                for cell in re.split(r"(?<!\\)\|", s.strip("|")):
+                    cell = re.sub(r"<br\s*/?>", " ", cell).strip()
+                    if len(cell.split()) > 3:
+                        out.append((i + 1, cell))
+            i += 1
+            continue
+        if not s or s.startswith("#") or s.startswith("<!--") or re.match(r"^[-*_]{3,}$", s):
             r = flush()
             if r: out.append(r)
             i += 1

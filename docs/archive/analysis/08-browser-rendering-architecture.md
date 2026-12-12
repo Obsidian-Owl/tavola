@@ -1,6 +1,9 @@
-Status: integrated into [the architecture](../README.md), revision 2. The README wins on each decision and change that it states. For detail, the sections that the README links are normative, except text marked **[Void]** or **[Changed]**.
-
 # WS8: Send the source file to the browser, render it on the client, and use the same renderer for a static pre-render
+
+**Status:** archive. This file is evidence, not the current design. Do not cite it as a rule. The current design is in [the architecture](../../architecture/README.md). See [the archive index](../README.md).
+
+Former status: integrated into [the architecture](../../architecture/README.md), revision 2. The README wins on each decision and change that it states. For detail, the sections that the README links are normative, except text marked **[Void]** or **[Changed]**.
+
 
 Workstream WS8, "Browser rendering architecture". ID prefix `BRW`. Date: 11 December 2026. Inputs: the requirements, the research report and the WS1 to WS6 analyses. Other inputs: the PowerPoint review draft, two web lookups and local experiments (section 9.1).
 
@@ -715,7 +718,7 @@ Web app manifest entry of the hosted viewer:
 }
 ```
 
-Publish action: **[Changed: use `Obsidian-Owl/tavola/publish-action` with `profile: static` (REV-11), and pin each action by full SHA (ENG-15); see [README §4.4.3](../README.md#443-browser-modes).]**
+Publish action: **[Changed: use `Obsidian-Owl/tavola/publish-action` with `profile: static` (REV-11), and pin each action by full SHA (ENG-15); see [README §4.4.3](../../architecture/README.md#443-browser-modes).]**
 
 ```yaml
 name: Publish Tavola site

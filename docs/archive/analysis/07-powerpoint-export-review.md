@@ -1,6 +1,9 @@
-Status: integrated into [the architecture](../README.md), revision 2. The README wins on each decision and change that it states. For detail, the sections that the README links are normative, except text marked **[Void]** or **[Changed]**.
-
 # Remove PowerPoint export from v1 and from the requirements
+
+**Status:** archive. This file is evidence, not the current design. Do not cite it as a rule. The current design is in [the architecture](../../architecture/README.md). See [the archive index](../README.md).
+
+Former status: integrated into [the architecture](../../architecture/README.md), revision 2. The README wins on each decision and change that it states. For detail, the sections that the README links are normative, except text marked **[Void]** or **[Changed]**.
+
 
 This record reviews one question: does PowerPoint export constrain the Tavola format? The audit found that PowerPoint shaped at least ten decisions in the research baseline and in the workstream analyses. Under the decision rule, one such decision is enough to remove PowerPoint export. The user then decided: "PowerPoint is irrelevant." This record gives the audit, the evidence, the options, the decision and the exact changes.
 

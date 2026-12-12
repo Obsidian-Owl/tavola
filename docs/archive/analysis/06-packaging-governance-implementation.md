@@ -1,6 +1,9 @@
-Status: integrated into [the architecture](../README.md), revision 2. The README wins on each decision and change that it states. For detail, the sections that the README links are normative, except text marked **[Void]** or **[Changed]**.
-
 # Package Tavola as one `.tavola.md` file with a hashed asset comment, and build one TypeScript core that a shared test suite governs
+
+**Status:** archive. This file is evidence, not the current design. Do not cite it as a rule. The current design is in [the architecture](../../architecture/README.md). See [the archive index](../README.md).
+
+Former status: integrated into [the architecture](../../architecture/README.md), revision 2. The README wins on each decision and change that it states. For detail, the sections that the README links are normative, except text marked **[Void]** or **[Changed]**.
+
 
 Workstream WS6: package format, versions, governance and implementation. ID prefix `PKG`. WS8 decides between an HTML converter and native browser render. Parts that depend on that choice have the mark **[WS8]**.
 
@@ -123,7 +126,7 @@ flowchart TB
   SUITE -.-> PY
 ```
 
-**[Changed: Go and Python wrap one native binary (REV-05), and the indexer is TypeScript, `@tavola/index` (C34); see [README §4.8.1](../README.md#481-one-core-several-hosts).]**
+**[Changed: Go and Python wrap one native binary (REV-05), and the indexer is TypeScript, `@tavola/index` (C34); see [README §4.8.1](../../architecture/README.md#481-one-core-several-hosts).]**
 
 ## Decisions
 
@@ -152,7 +155,7 @@ flowchart TB
 - Start it with the exact line `<!-- tavola-assets` and end it with the exact line `-->`.
 - For each asset, write `asset PATH MEDIA-TYPE SIZE sha256:HEX`, then base64 in lines of 64 characters. Separate entries with one empty line.
 - Put no body hash, byte offsets or line numbers in the file.
-- Link assets by relative path, for example `![Revenue trend](assets/revenue.png)`.
+- Link assets by relative path, for example `![Revenue trend](../../architecture/analysis/assets/revenue.png)`.
 
 **Consequences.** Any editor can change the body, and the file stays valid. Most libraries hide the payload, and both formatters kept it. Tools that escape raw HTML show the base64 after the body. Base64 adds 33%, and `tavola git-textconv` shortens Git diffs.
 
@@ -486,7 +489,7 @@ Reserve keys that start with `tavola` (specification) or `x-` (private use), and
 | Rust core with bindings | ✅ | ✅ | ✅ | ⚠️ Wasm download | ❌ new language | ✅ |
 | Three independent cores | ❌ parser differentials | ✅ | ⚠️ drift | ✅ | ❌ triple work | ✅ |
 
-**Decision.** Write all text semantics once in `@tavola/core`: split, detection, parse, typed tree, validation, fixes and canonical output. Use pure ES2022 with no I/O and no runtime code generation. Compile it with Javy into `tavola-core.wasm`. Go runs it on wazero and Python on wasmtime. Each host adds only files, OS integration and a native asset reader. **[Changed: Go and Python wrap one native binary, and Javy stays research with no folder (REV-05, C35); see [README §4.8.1](../README.md#481-one-core-several-hosts).]**
+**Decision.** Write all text semantics once in `@tavola/core`: split, detection, parse, typed tree, validation, fixes and canonical output. Use pure ES2022 with no I/O and no runtime code generation. Compile it with Javy into `tavola-core.wasm`. Go runs it on wazero and Python on wasmtime. Each host adds only files, OS integration and a native asset reader. **[Changed: Go and Python wrap one native binary, and Javy stays research with no folder (REV-05, C35); see [README §4.8.1](../../architecture/README.md#481-one-core-several-hosts).]**
 
 | Language | Package | Purpose |
 |---|---|---|
@@ -494,8 +497,8 @@ Reserve keys that start with `tavola` (specification) or `x-` (private use), and
 | TypeScript | `@tavola/view` | Browser delivery (PKG-19) |
 | TypeScript | `@tavola/chart`, `@tavola/diagram`, `@tavola/exthost` | Chart profile, Mermaid host, extension host |
 | TypeScript | `@tavola/export-pdf`, `@tavola/export-pptx`, `@tavola/cli`, `@tavola/lsp` | Exports, CLI, language server **[Void: user decision U2; see README §2.3.]** |
-| Go | `tavola`, `assets`, `extstore`, `cmd/tavola` | Embedded core, asset reader, OCI and Sigstore store, static CLI **[Void: one Go module wraps the binary; no `assets` or `extstore` (C35); see [README §4.8.4](../README.md#484-engineering-platform).]** |
-| Python | `tavola`, `tavola-index` | Embedded core, CLI, reference indexer and MCP server (WS5) **[Void: the indexer is TypeScript, `@tavola/index` (C34); see [README §4.8.1](../README.md#481-one-core-several-hosts).]** |
+| Go | `tavola`, `assets`, `extstore`, `cmd/tavola` | Embedded core, asset reader, OCI and Sigstore store, static CLI **[Void: one Go module wraps the binary; no `assets` or `extstore` (C35); see [README §4.8.4](../../architecture/README.md#484-engineering-platform).]** |
+| Python | `tavola`, `tavola-index` | Embedded core, CLI, reference indexer and MCP server (WS5) **[Void: the indexer is TypeScript, `@tavola/index` (C34); see [README §4.8.1](../../architecture/README.md#481-one-core-several-hosts).]** |
 
 **Consequences.** Agents get the same diagnostics from npm, PyPI and Go. Exports need Node. E-PKG-5 tests the spec with an independent Parser.
 
@@ -635,7 +638,7 @@ requires: [acme.waterfall]
 
 Revenue grew in each quarter of 2026.
 
-![Revenue trend, Q1 to Q4 2026](assets/revenue.png)
+![Revenue trend, Q1 to Q4 2026](../../architecture/analysis/assets/revenue.png)
 
 ```acme.waterfall
 title: Change in operating cost
@@ -645,7 +648,7 @@ steps:
   - {label: Staff, value: 22}
 ```
 
-![The API gateway sends requests to two services](assets/gateway.svg)
+![The API gateway sends requests to two services](../../architecture/analysis/assets/gateway.svg)
 
 <!-- tavola-assets
 asset assets/gateway.svg image/svg+xml 178 sha256:c915e035406ac8e93313aa3ffaeb332ec50ebbca7d93b81654c212c1a9264ad5
@@ -673,7 +676,7 @@ Show assets as header lines in Git diffs:
 
 ### Version line and WS6 front matter keys
 
-**[Changed: one schema `$id` form, set at the M0 exit (C38); see [README §4.8.4](../README.md#484-engineering-platform).]**
+**[Changed: one schema `$id` form, set at the M0 exit (C38); see [README §4.8.4](../../architecture/README.md#484-engineering-platform).]**
 
 ```text
 Version line regex (one top-level line in the YAML front matter):
@@ -930,7 +933,7 @@ The extracted case:
 
 ### Repository layout
 
-**[Void: the ENG-09 layout replaces this layout, with no `export-pptx`, `core-wasm/`, Go `assets` and `extstore`, or Python `tavola-index` (C35); see [README §4.8.4](../README.md#484-engineering-platform).]**
+**[Void: the ENG-09 layout replaces this layout, with no `export-pptx`, `core-wasm/`, Go `assets` and `extstore`, or Python `tavola-index` (C35); see [README §4.8.4](../../architecture/README.md#484-engineering-platform).]**
 
 ```text
 tavola/
@@ -971,7 +974,7 @@ tavola/
 | WS2 | Core blocks have no prefix. The contract WIT world is versioned, and the block schema travels in `tavola-schema`. WS2 MAY link `text/csv` assets. WS2 defines the level 2 placeholder. |
 | WS3 | PDF and PowerPoint exports embed verified assets. Views show the level 1 banner, the required-extension banner and the export confirmation. HTML status follows WS8. **[Void: user decision U2; see README §2.3.]** |
 | WS4 | Confirm the media allowlist, verify-before-show, the size limits and the folder-form file rules. The signature block follows the asset section. The installer rejects components with imports. The policy file is a joint schema. |
-| WS5 | PKG rule codes use the WS5 scheme. Indexers skip the asset section. The Agent Skill tells agents to stop at `<!-- tavola-assets`. The anchor syntax fills the IANA fragment field. The reference indexer is Python. **[Void: the indexer is TypeScript, `@tavola/index` (C34); see [README §4.8.1](../README.md#481-one-core-several-hosts).]** |
+| WS5 | PKG rule codes use the WS5 scheme. Indexers skip the asset section. The Agent Skill tells agents to stop at `<!-- tavola-assets`. The anchor syntax fills the IANA fragment field. The reference indexer is Python. **[Void: the indexer is TypeScript, `@tavola/index` (C34); see [README §4.8.1](../../architecture/README.md#481-one-core-several-hosts).]** |
 | WS8 | Choose the model by the end of M0. WS6 gives the entry points, invariants, budgets, Browser Viewer tests and the `render` signature. WS8 fills the **[WS8]** rows of PKG-19. |
 | Baseline | Kept: one file with hashed assets, `variant=tavola`, glTF-style versions. Changed: `.tavola.md`; no `minVersion`; no ZIP form; a Zipdown-compatible profile, not its container. |
 
@@ -1006,7 +1009,7 @@ I ran the PKG-01 layout test. Its scripts and outputs are in `/tmp/claude-0/s/10
 
 ## Open questions
 
-1. Which domain and GitHub organisation will the steward use? The UTI, `$id` values and package names depend on it. **[Changed: user decision U10 and C38; see [README §4.8.4](../README.md#484-engineering-platform).]**
+1. Which domain and GitHub organisation will the steward use? The UTI, `$id` values and package names depend on it. **[Changed: user decision U10 and C38; see [README §4.8.4](../../architecture/README.md#484-engineering-platform).]**
 2. Does the JDF series agreement offer OWFa 1.0 today? The only source is a 2024 secondary deck.
 3. Will WS4 let the folder form read sibling files outside a workspace that the user opened?
 4. Which WS8 model wins? The answer fills the **[WS8]** rows of PKG-19 and sets the HTML status for WS3.

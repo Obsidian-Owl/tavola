@@ -2,7 +2,7 @@
 
 Status: part of the [architecture](README.md). Date: 12 December 2026. This plan moved out of the README under review finding REV-12. The README gives each experiment's question and milestone. U10 to U12 are user decisions in [README §2.3](README.md#23-user-decisions). This file gives the source IDs, the success criteria and the effort.
 
-The integration merged 40 experiments from the analyses into 20. User decision U11 added EXP-21. The "Source IDs" column keeps the link to the method in each analysis. A REV ID marks a change from the [independent review](review.md).
+The integration merged 40 experiments from the analyses into 20. User decision U11 added EXP-21. The "Source IDs" column keeps the link to the method in each analysis. A REV ID marks a change from the [independent review](../archive/review.md).
 
 | ID | Question | Source IDs | Success criterion | Effort | Milestone |
 |---|---|---|---|---|---|
@@ -28,4 +28,4 @@ The integration merged 40 experiments from the analyses into 20. User decision U
 | EXP-20 | Do real brand palettes pass the contrast gate? | VIE X6 | 80% or more pass, or pass after one colour change | 2 days | M3 |
 | EXP-21 | Can an organisation enforce its policy in managed browsers? | U11 | In Chromium, Edge and Firefox with enterprise policies, a managed viewer build applies every locked rule; the reader cannot change one; each report shows `enforced`; the network log matches the reports | 2 weeks | v1.1 |
 
-Other analysis experiments stay with their owners. Examples are SEC-E3 (Vega in Wasm), E-PKG-5 (an independent parser from the specification text), CMP E4 (scene converter parity) and SYN E3 (core name collisions). Canonical fuel across engines (part of EXP-12 before the review) moves to 1.x with C33. The WS9 experiments X-ENG-1 to X-ENG-8 stay in [09 §8](analysis/09-engineering-platform.md#8-risks-and-validation-experiments). The ENG-20 gates in [README §8.3](README.md#83-roadmap) set when each must pass.
+Other analysis experiments stay with their owners. Examples are SEC-E3 (Vega in Wasm), E-PKG-5 (an independent parser from the specification text), CMP E4 (scene converter parity) and SYN E3 (core name collisions). Canonical fuel across engines (part of EXP-12 before the review) moves to 1.x with C33. The WS9 experiments X-ENG-1 to X-ENG-8 stay in [09 §8](../archive/analysis/09-engineering-platform.md#8-risks-and-validation-experiments). The ENG-20 gates in [README §8.3](README.md#83-roadmap) set when each must pass.

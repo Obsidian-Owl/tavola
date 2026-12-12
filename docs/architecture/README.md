@@ -1,6 +1,6 @@
 # Tavola v1 architecture
 
-Status: authoritative, revision 2. Date: 12 December 2026. This document merges the nine analyses in [`analysis/`](analysis/) into one architecture. Revision 2 applies the [independent review](review.md), the user's answers (U6 to U12) and the engineering platform analysis (WS9).
+Status: authoritative, revision 2. Date: 12 December 2026. This document merges the nine analyses in [`analysis/`](../archive/analysis/) into one architecture. Revision 2 applies the [independent review](../archive/review.md), the user's answers (U6 to U12) and the engineering platform analysis (WS9).
 
 **Precedence.** This document wins on each decision and on each change that it states. For detail, the analysis section in each "Detail" link is normative, except text marked [Void] or [Changed]. [Section 5.2](#52-normative-rules-index) lists the analysis section for each rule.
 
@@ -183,7 +183,7 @@ Each chapter gives the key rules, one diagram and the reasons. The decision tabl
 
 ### 4.1 Format and syntax
 
-Detail: [01 Syntax and document model](analysis/01-syntax-and-document-model.md), [06 Packaging](analysis/06-packaging-governance-implementation.md). Decisions: [register, SYN](decision-register.md#01-syntax-and-document-model-syn).
+Detail: [01 Syntax and document model](../archive/analysis/01-syntax-and-document-model.md), [06 Packaging](../archive/analysis/06-packaging-governance-implementation.md). Decisions: [register, SYN](decision-register.md#01-syntax-and-document-model-syn).
 
 #### 4.1.1 Tavola mode and the parse pipeline
 
@@ -278,7 +278,7 @@ Readers accept all of CommonMark. Writers follow W01 to W21 (SYN-11), so that ag
 
 ### 4.2 Components
 
-Detail: [02 Components](analysis/02-components.md). Decisions: [register, CMP](decision-register.md#02-components-cmp).
+Detail: [02 Components](../archive/analysis/02-components.md). Decisions: [register, CMP](decision-register.md#02-components-cmp).
 
 #### 4.2.1 Block flow
 
@@ -328,7 +328,7 @@ The renderer compiles the block to a locked Vega-Lite 6 profile. The profile hol
 
 **`mermaid`** holds a diagram in the Tavola subset. The header holds only `id`. The diagram MUST have `accTitle` and `accDescr`.
 
-The subset accepts `flowchart` with groups nested 3 deep at most, and `sequenceDiagram`. A check rejects `click`, `href`, `style`, `classDef`, directives, `config`, icons, images and HTML except `<br>` before Mermaid sees the text ([02 §5.4](analysis/02-components.md#54-mermaid-subset-grammar-sketch)). Limits: 150 nodes, 300 edges, 20 participants and 300 messages. `tavola check --fix` adds an absent `id` header (`machineApplicable`) and offers to remove `classDef` and `style` lines (`maybeIncorrect`).
+The subset accepts `flowchart` with groups nested 3 deep at most, and `sequenceDiagram`. A check rejects `click`, `href`, `style`, `classDef`, directives, `config`, icons, images and HTML except `<br>` before Mermaid sees the text ([02 §5.4](../archive/analysis/02-components.md#54-mermaid-subset-grammar-sketch)). Limits: 150 nodes, 300 edges, 20 participants and 300 messages. `tavola check --fix` adds an absent `id` header (`machineApplicable`) and offers to remove `classDef` and `style` lines (`maybeIncorrect`).
 
 The diagram frame converts Mermaid's SVG to a Tavola scene before it returns anything (REV-01). The renderer checks the scene and draws it like a chart. If EXP-08 finds the conversion too costly, the frame rasterises the SVG to PNG bytes instead.
 
@@ -363,7 +363,7 @@ Extension body schemas MUST have top-level `title` and `description`, so any vie
 
 ### 4.3 Views and themes
 
-Detail: [03 Views, theming and export](analysis/03-views-theming-export.md), [07 PowerPoint decision record](analysis/07-powerpoint-export-review.md). Decisions: [register, VIE](decision-register.md#03-views-theming-and-export-vie).
+Detail: [03 Views, theming and export](../archive/analysis/03-views-theming-export.md), [07 PowerPoint decision record](../archive/analysis/07-powerpoint-export-review.md). Decisions: [register, VIE](decision-register.md#03-views-theming-and-export-vie).
 
 #### 4.3.1 From one tree to two views
 
@@ -425,7 +425,7 @@ The deck canvas is 1280×720 CSS px, scaled to the screen, with a 24 px text min
 
 #### 4.3.4 Themes
 
-A theme is one `<name>.resolver.json` file in the DTCG 2025.10 Resolver format (VIE-10). It has required colour roles, `chart.category-1` to `chart.category-8`, and `font.heading` and `font.body`. Colours MAY use any DTCG colour space, with a 6-digit `hex` fallback (PPT-A02). The size ranges and the font-name pattern of [03 §5](analysis/03-views-theming-export.md) are normative, so a theme cannot hide text with tiny sizes.
+A theme is one `<name>.resolver.json` file in the DTCG 2025.10 Resolver format (VIE-10). It has required colour roles, `chart.category-1` to `chart.category-8`, and `font.heading` and `font.body`. Colours MAY use any DTCG colour space, with a 6-digit `hex` fallback (PPT-A02). The size ranges and the font-name pattern of [03 §5](../archive/analysis/03-views-theming-export.md) are normative, so a theme cannot hide text with tiny sizes.
 
 The theme compiler writes CSS custom properties, a Vega-Lite `config` and Mermaid `themeVariables` from one fixed table (VIE-11). It rejects a theme that fails a contrast rule, and the viewer then uses `tavola` (VIE-14). The viewer resolves a theme name in this order (VIE-13, REV-17):
 
@@ -450,7 +450,7 @@ PDF is the only export (U5). Headless Chromium prints the `static` pre-render of
 
 ### 4.4 Browser rendering
 
-Detail: [08 Browser rendering architecture](analysis/08-browser-rendering-architecture.md), [04 Security and trust §6.1](analysis/04-security-and-trust.md). Decisions: [register, BRW](decision-register.md#08-browser-rendering-architecture-brw).
+Detail: [08 Browser rendering architecture](../archive/analysis/08-browser-rendering-architecture.md), [04 Security and trust §6.1](../archive/analysis/04-security-and-trust.md). Decisions: [register, BRW](decision-register.md#08-browser-rendering-architecture-brw).
 
 #### 4.4.1 Key decision: native rendering
 
@@ -543,7 +543,7 @@ The deck uses the Fullscreen API. The main window opens the presenter window and
 
 ### 4.5 Security and trust
 
-Detail: [04 Security and trust](analysis/04-security-and-trust.md). Decisions: [register, SEC](decision-register.md#04-security-and-trust-sec).
+Detail: [04 Security and trust](../archive/analysis/04-security-and-trust.md). Decisions: [register, SEC](decision-register.md#04-security-and-trust-sec).
 
 #### 4.5.1 Trust boundaries
 
@@ -711,7 +711,7 @@ The core decides each source by four layers, highest first. With no rule and no 
 
 ### 4.6 Agents, validation and retrieval
 
-Detail: [05 Agent authoring, validation and retrieval](analysis/05-agent-authoring-validation-retrieval.md). Decisions: [register, AGT](decision-register.md#05-agent-authoring-validation-and-retrieval-agt).
+Detail: [05 Agent authoring, validation and retrieval](../archive/analysis/05-agent-authoring-validation-retrieval.md). Decisions: [register, AGT](decision-register.md#05-agent-authoring-validation-and-retrieval-agt).
 
 #### 4.6.1 Validator
 
@@ -741,7 +741,7 @@ Each diagnostic has a rule id, a level, a message and a location (AGT-02). The l
 
 #### 4.6.2 Fence repair
 
-In LatentMD, 38.0% of valid agent outputs had a wrong fence boundary. The validator repairs fence errors before any model round, in the six steps of [05 §6.5](analysis/05-agent-authoring-validation-retrieval.md#65-fence-repair-procedure) (AGT-06, C18). They remove a fence around the whole file, pair fences by intent, close and lengthen fences, and close open blocks at the end. Then the R5 check parses the result again. The validator offers the fix only if no fence stays open and no new diagnostic appears.
+In LatentMD, 38.0% of valid agent outputs had a wrong fence boundary. The validator repairs fence errors before any model round, in the six steps of [05 §6.5](../archive/analysis/05-agent-authoring-validation-retrieval.md#65-fence-repair-procedure) (AGT-06, C18). They remove a fence around the whole file, pair fences by intent, close and lengthen fences, and close open blocks at the end. Then the R5 check parses the result again. The validator offers the fix only if no fence stays open and no new diagnostic appears.
 
 #### 4.6.3 Agent Skill
 
@@ -789,7 +789,7 @@ The MCP server has six tools: `search`, `get`, `outline`, `resolve_citation`, `v
 
 ### 4.7 Packaging, versions and extensions
 
-Detail: [06 Packaging, governance and implementation](analysis/06-packaging-governance-implementation.md). Decisions: [register, PKG](decision-register.md#06-packaging-governance-and-implementation-pkg).
+Detail: [06 Packaging, governance and implementation](../archive/analysis/06-packaging-governance-implementation.md). Decisions: [register, PKG](decision-register.md#06-packaging-governance-and-implementation-pkg).
 
 #### 4.7.1 File, media type and assets
 
@@ -856,7 +856,7 @@ The diagram merges PKG-09 and CMP-01 (C32): an ignored data field could change w
 
 ### 4.8 Implementation and conformance
 
-Detail: [06 Packaging, governance and implementation](analysis/06-packaging-governance-implementation.md), [08 Browser rendering §5](analysis/08-browser-rendering-architecture.md), [09 Engineering platform](analysis/09-engineering-platform.md). Decisions: [register, PKG](decision-register.md#06-packaging-governance-and-implementation-pkg), [register, ENG](decision-register.md#09-engineering-platform-eng).
+Detail: [06 Packaging, governance and implementation](../archive/analysis/06-packaging-governance-implementation.md), [08 Browser rendering §5](../archive/analysis/08-browser-rendering-architecture.md), [09 Engineering platform](../archive/analysis/09-engineering-platform.md). Decisions: [register, PKG](decision-register.md#06-packaging-governance-and-implementation-pkg), [register, ENG](decision-register.md#09-engineering-platform-eng).
 
 #### 4.8.1 One core, several hosts
 
@@ -887,7 +887,7 @@ In v1 the Go and Python packages call one native `tavola` binary over JSON on st
 | `@tavola/vscode` | A thin LSP client, in M2 only if the agent tools lead accepts the scope |
 | Go `tavola`, Python `tavola` | Wrappers over the native binary, with no dependencies (ENG-07) |
 
-The parser sits behind `parse(bytes): Tree` (BRW-03), so a faster parser that passes 100% of the parser cases can replace micromark. The renderer's module interface is [08 §5.1](analysis/08-browser-rendering-architecture.md#51-module-interface-typescript): `render(element, source, options)`, with `isolation` and `idMode` options.
+The parser sits behind `parse(bytes): Tree` (BRW-03), so a faster parser that passes 100% of the parser cases can replace micromark. The renderer's module interface is [08 §5.1](../archive/analysis/08-browser-rendering-architecture.md#51-module-interface-typescript): `render(element, source, options)`, with `isolation` and `idMode` options.
 
 #### 4.8.2 Conformance classes
 
@@ -947,27 +947,27 @@ Under the precedence rule, each analysis section below is normative for detail, 
 
 | Area | Normative detail |
 |---|---|
-| Block grammar and Tavola YAML | [01 Grammar (ABNF)](analysis/01-syntax-and-document-model.md#grammar-of-the-tavola-layer-abnf) |
-| Front matter schema | [01 Front matter schema](analysis/01-syntax-and-document-model.md#front-matter-schema-json-schema-2020-12), [06 Version line](analysis/06-packaging-governance-implementation.md#version-line-and-ws6-front-matter-keys) |
-| Tree types | [01 Tree types](analysis/01-syntax-and-document-model.md#tree-types-typescript) |
-| Writer rules W01 to W20 | [01 SYN-11](analysis/01-syntax-and-document-model.md#syn-11-publish-canonical-writer-rules-that-remove-the-commonmark-hazards) |
-| Block schemas and catalogue | [02 §5.1](analysis/02-components.md#51-catalogue-entry), [02 §5.2](analysis/02-components.md#52-json-schemas) |
-| Mermaid subset | [02 §5.4](analysis/02-components.md#54-mermaid-subset-grammar-sketch), [04 §6.6](analysis/04-security-and-trust.md#66-mermaid-and-vega-locked-configuration) |
-| Scene format and extension contract | [02 §5.5](analysis/02-components.md#55-extension-contract-wit), [02 §5.6](analysis/02-components.md#56-browser-render-contract) |
-| Segmentation, placement and markers | [03 §5.2](analysis/03-views-theming-export.md#52-segmentation-normative) to [03 §5.8](analysis/03-views-theming-export.md#58-deck-model-normative-json-typescript-types) |
-| Theme file | [03 §5.11](analysis/03-views-theming-export.md#511-theme-file), [03 §5.12](analysis/03-views-theming-export.md#512-mapping-table-and-compiled-outputs) |
-| PDF export | [03 §5.13](analysis/03-views-theming-export.md#513-pdf-export) |
-| Browser modes and policies | [04 §6.1](analysis/04-security-and-trust.md#61-browser-modes-duties-host-policies-and-frame-policies), [08 §5.3](analysis/08-browser-rendering-architecture.md#53-policies-for-each-mode) |
-| Links, external data, limits | [04 §6.3](analysis/04-security-and-trust.md#63-link-rules), [04 §6.4](analysis/04-security-and-trust.md#64-external-data-declaration-and-policy), [04 §6.9](analysis/04-security-and-trust.md#69-resource-limits) |
-| Extension runtime | [04 §6.5](analysis/04-security-and-trust.md#65-extension-interface-and-runtime-limits) |
-| Hidden content and agent guidance | [04 §6.8](analysis/04-security-and-trust.md#68-hidden-content-unicode-and-agent-provenance) |
-| Signature line | [04 §6.7](analysis/04-security-and-trust.md#67-signature-line), for the v1 scheme only |
-| Validator, diagnostics and rules | [05 §6.1](analysis/05-agent-authoring-validation-retrieval.md#61-validator-stages-interfaces-exit-codes-and-speed) to [05 §6.4](analysis/05-agent-authoring-validation-retrieval.md#64-message-template-and-agent-format) |
-| Fence repair | [05 §6.5](analysis/05-agent-authoring-validation-retrieval.md#65-fence-repair-procedure) |
-| Search profile, fragments, citations | [05 §6.8](analysis/05-agent-authoring-validation-retrieval.md#68-search-profile) to [05 §6.10](analysis/05-agent-authoring-validation-retrieval.md#610-citation-object-and-re-anchor-procedure) |
-| Asset section and file layout | [06 File layout](analysis/06-packaging-governance-implementation.md#file-layout) |
-| Extension manifest and policy | [06 Extension manifest](analysis/06-packaging-governance-implementation.md#extension-manifest-and-organisation-policy) |
-| Conformance classes and cases | [06 PKG-15](analysis/06-packaging-governance-implementation.md#pkg-15-define-seven-conformance-classes-and-a-normative-language-policy), [08 §5.5](analysis/08-browser-rendering-architecture.md#55-conformance-case-for-the-pre-render-profile) |
+| Block grammar and Tavola YAML | [01 Grammar (ABNF)](../archive/analysis/01-syntax-and-document-model.md#grammar-of-the-tavola-layer-abnf) |
+| Front matter schema | [01 Front matter schema](../archive/analysis/01-syntax-and-document-model.md#front-matter-schema-json-schema-2020-12), [06 Version line](../archive/analysis/06-packaging-governance-implementation.md#version-line-and-ws6-front-matter-keys) |
+| Tree types | [01 Tree types](../archive/analysis/01-syntax-and-document-model.md#tree-types-typescript) |
+| Writer rules W01 to W20 | [01 SYN-11](../archive/analysis/01-syntax-and-document-model.md#syn-11-publish-canonical-writer-rules-that-remove-the-commonmark-hazards) |
+| Block schemas and catalogue | [02 §5.1](../archive/analysis/02-components.md#51-catalogue-entry), [02 §5.2](../archive/analysis/02-components.md#52-json-schemas) |
+| Mermaid subset | [02 §5.4](../archive/analysis/02-components.md#54-mermaid-subset-grammar-sketch), [04 §6.6](../archive/analysis/04-security-and-trust.md#66-mermaid-and-vega-locked-configuration) |
+| Scene format and extension contract | [02 §5.5](../archive/analysis/02-components.md#55-extension-contract-wit), [02 §5.6](../archive/analysis/02-components.md#56-browser-render-contract) |
+| Segmentation, placement and markers | [03 §5.2](../archive/analysis/03-views-theming-export.md#52-segmentation-normative) to [03 §5.8](../archive/analysis/03-views-theming-export.md#58-deck-model-normative-json-typescript-types) |
+| Theme file | [03 §5.11](../archive/analysis/03-views-theming-export.md#511-theme-file), [03 §5.12](../archive/analysis/03-views-theming-export.md#512-mapping-table-and-compiled-outputs) |
+| PDF export | [03 §5.13](../archive/analysis/03-views-theming-export.md#513-pdf-export) |
+| Browser modes and policies | [04 §6.1](../archive/analysis/04-security-and-trust.md#61-browser-modes-duties-host-policies-and-frame-policies), [08 §5.3](../archive/analysis/08-browser-rendering-architecture.md#53-policies-for-each-mode) |
+| Links, external data, limits | [04 §6.3](../archive/analysis/04-security-and-trust.md#63-link-rules), [04 §6.4](../archive/analysis/04-security-and-trust.md#64-external-data-declaration-and-policy), [04 §6.9](../archive/analysis/04-security-and-trust.md#69-resource-limits) |
+| Extension runtime | [04 §6.5](../archive/analysis/04-security-and-trust.md#65-extension-interface-and-runtime-limits) |
+| Hidden content and agent guidance | [04 §6.8](../archive/analysis/04-security-and-trust.md#68-hidden-content-unicode-and-agent-provenance) |
+| Signature line | [04 §6.7](../archive/analysis/04-security-and-trust.md#67-signature-line), for the v1 scheme only |
+| Validator, diagnostics and rules | [05 §6.1](../archive/analysis/05-agent-authoring-validation-retrieval.md#61-validator-stages-interfaces-exit-codes-and-speed) to [05 §6.4](../archive/analysis/05-agent-authoring-validation-retrieval.md#64-message-template-and-agent-format) |
+| Fence repair | [05 §6.5](../archive/analysis/05-agent-authoring-validation-retrieval.md#65-fence-repair-procedure) |
+| Search profile, fragments, citations | [05 §6.8](../archive/analysis/05-agent-authoring-validation-retrieval.md#68-search-profile) to [05 §6.10](../archive/analysis/05-agent-authoring-validation-retrieval.md#610-citation-object-and-re-anchor-procedure) |
+| Asset section and file layout | [06 File layout](../archive/analysis/06-packaging-governance-implementation.md#file-layout) |
+| Extension manifest and policy | [06 Extension manifest](../archive/analysis/06-packaging-governance-implementation.md#extension-manifest-and-organisation-policy) |
+| Conformance classes and cases | [06 PKG-15](../archive/analysis/06-packaging-governance-implementation.md#pkg-15-define-seven-conformance-classes-and-a-normative-language-policy), [08 §5.5](../archive/analysis/08-browser-rendering-architecture.md#55-conformance-case-for-the-pre-render-profile) |
 
 ## 6. Conflict resolution log
 
@@ -1091,7 +1091,7 @@ flowchart LR
 | v1.0 | Public review | Four weeks with no high-severity specification issue |
 | v1.1 Policy enforcement | Managed viewer build, the `enforced` status, a policy conformance profile; EXP-21 | Locked rules hold in a managed browser, and the reports show `enforced` |
 
-Each milestone exit also needs its platform gate (ENG-20). [09 §7](analysis/09-engineering-platform.md#7-v1-and-later) gives the full gates.
+Each milestone exit also needs its platform gate (ENG-20). [09 §7](../archive/analysis/09-engineering-platform.md#7-v1-and-later) gives the full gates.
 
 | Milestone | Platform gate |
 |---|---|
@@ -1132,7 +1132,7 @@ Each gap has a role and a milestone (REV-13).
 
 ## 10. Review resolution log
 
-The [independent review](review.md) of commit `90a9630` made 17 findings. Revision 2 accepts all of them and rejects none. Section 10.2 explains four changes and two choices inside REV-16.
+The [independent review](../archive/review.md) of commit `90a9630` made 17 findings. Revision 2 accepts all of them and rejects none. Section 10.2 explains four changes and two choices inside REV-16.
 
 ### 10.1 Resolutions
 

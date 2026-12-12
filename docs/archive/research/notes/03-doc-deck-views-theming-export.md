@@ -1,5 +1,8 @@
 # Doc and deck views from one source, theming, and export pipelines
 
+**Status:** archive. This file is evidence, not the current design. Do not cite it as a rule. The current design is in [the architecture](../../../architecture/README.md). See [the archive index](../../README.md).
+
+
 Scope note: state of tools as of 10 December 2026. Release dates marked "npm registry" or "PyPI" were read from the package registries' publish timestamps on that date. Findings marked "(via search snippet)" come from search-engine extracts of the cited page rather than a full fetch, because the page blocked fetching or was not fetched; treat them as slightly weaker evidence.
 
 ## 1. How do text-to-slides tools split content into slides, and decide what goes on a slide versus in speaker notes?
@@ -169,7 +172,7 @@ Right column
 ```
 
 - iA Presenter: "Presenter analyzes your slides' contents and chooses the best layout for you". It considers the number of visual blocks, the graphic type in each block, the first heading level of each block and their order. Blank lines separate content into "cells"; items in one cell stack, and separate cells sit side by side on landscape slides and stack on portrait slides. Three or more cells usually form a grid. "In general, the more you spread content across different cells in a slide, the better the layout will be." A layout picker offers 18 layouts as an override. — [iA Layouts](https://ia.net/presenter/support/visuals/layouts)
-- Deckset uses keyword hints rather than layout names: `![left alt(...)](image1.jpg)` for split slides, `![fit decorative](...)` for fitted backgrounds, `![inline 50% ...]`, and `[.column: width(3)]` for uneven columns. — [Deckset docs](https://docs.deckset.com/markdownDocumentation.html)
+- Deckset uses keyword hints rather than layout names: `![left alt(...)](../../../../research_notes/Tavola%20file%20format%20design%20research/image1.jpg)` for split slides, `![fit decorative](../../../../research_notes/Tavola%20file%20format%20design%20research/...)` for fitted backgrounds, `![inline 50% ...]`, and `[.column: width(3)]` for uneven columns. — [Deckset docs](https://docs.deckset.com/markdownDocumentation.html)
 - Obsidian Advanced Slides uses HTML-like layout components: `<split even gap="3">` and `<grid drag="width height" drop="x y">`, with percentage coordinates by default. — [Split](https://mszturc.github.io/obsidian-advanced-slides/layout/split/), [Grid](https://mszturc.github.io/obsidian-advanced-slides/layout/grid/)
 - Quarto revealjs: `::: aside` (small text at the bottom), `::: footer`, background attributes on headings (`## Slide Title {background-color="aquamarine"}`), and `background-image`, `background-video` and `background-iframe` (with `background-interactive`). — [Quarto Revealjs](https://quarto.org/docs/presentations/revealjs/)
 - remark uses slide properties (`class: center, middle`), `layout: true` template slides and `template:` inheritance. — [remark wiki](https://github.com/gnab/remark/wiki/Markdown)
@@ -401,7 +404,7 @@ For slides, the essentials are a unique title on every slide, a logical reading 
 - Puppeteer generates tagged PDFs by default (`tagged: true`, experimental). Playwright's `tagged` defaults to `false`. — [Puppeteer PDFOptions](https://pptr.dev/api/puppeteer.pdfoptions), [Playwright Page API](https://playwright.dev/docs/api/class-page)
 - Prince's PDF/UA-1 profile automatically enables tagging, and its guidance covers logical tag order and semantic accuracy. — [Prince output docs](https://princexml.com/doc/prince-output) (via search snippet)
 - Marp CLI `--pdf-outlines` adds PDF bookmarks from slide pages and Markdown headings, and Slidev `--with-toc` adds a PDF outline. These support navigation, though bookmarks alone do not make a PDF tagged. — [Marp CLI README](https://github.com/marp-team/marp-cli/blob/main/README.md), [sli.dev exporting](https://sli.dev/guide/exporting)
-- Deckset's image syntax includes an explicit `alt(...)` modifier, and `decorative` marks background images (`![left alt(Photograph accompanying the slide)](image1.jpg)`, `![decorative](image1.jpg)`). — [Deckset docs](https://docs.deckset.com/markdownDocumentation.html)
+- Deckset's image syntax includes an explicit `alt(...)` modifier, and `decorative` marks background images (`![left alt(Photograph accompanying the slide)](../../../../research_notes/Tavola%20file%20format%20design%20research/image1.jpg)`, `![decorative](../../../../research_notes/Tavola%20file%20format%20design%20research/image1.jpg)`). — [Deckset docs](https://docs.deckset.com/markdownDocumentation.html)
 
 ### Inferences
 - Tavola's heading-derived slide titles would give every slide a real title by construction, meeting PowerPoint's top accessibility recommendation. Its linear Markdown source order gives a logical reading order for free, unlike canvas tools, where reading order is insertion order unless fixed by hand.

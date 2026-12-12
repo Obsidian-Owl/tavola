@@ -1,5 +1,8 @@
 # Architecture analysis brief
 
+**Status:** archive. This file is evidence, not the current design. Do not cite it as a rule. The current design is in [the architecture](../../architecture/README.md). See [the archive index](../README.md).
+
+
 This brief tells each architecture workstream what to read, what to decide, how to write and how to check the result. All six workstreams use the same brief, so that their outputs fit together.
 
 ## 1. Purpose

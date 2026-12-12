@@ -1,8 +1,11 @@
 # Independent review of the Tavola v1 architecture
 
+**Status:** archive. This file is evidence, not the current design. Do not cite it as a rule. The current design is in [the architecture](../architecture/README.md). See [the archive index](README.md).
+
+
 Status: review of commit `90a9630`. Date: 11 December 2026. Reviewer: an independent principal architect and security reviewer, who wrote none of the reviewed documents.
 
-The review tests the [architecture](README.md), the [decision register](decision-register.md) and the [example file](examples/quarterly-review.tavola.md) against the [requirements](../requirements.md) and the three user decisions. The analyses in [`analysis/`](analysis/) served only to check claims. Section 5 lists the tests that the review ran, with the scripts and the results.
+The review tests the [architecture](../architecture/README.md), the [decision register](../architecture/decision-register.md) and the [example file](../architecture/examples/quarterly-review.tavola.md) against the [requirements](../requirements.md) and the three user decisions. The analyses in [`analysis/`](analysis/) served only to check claims. Section 5 lists the tests that the review ran, with the scripts and the results.
 
 **Terms**
 

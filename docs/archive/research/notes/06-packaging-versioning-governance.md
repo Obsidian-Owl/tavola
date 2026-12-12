@@ -1,5 +1,8 @@
 # Packaging, identification, versioning, extension and governance of open document formats
 
+**Status:** archive. This file is evidence, not the current design. Do not cite it as a rule. The current design is in [the architecture](../../../architecture/README.md). See [the archive index](../../README.md).
+
+
 *Research date: 10 December 2026. Sources were read on that date. Where a page carries its own date it is given inline. The work drew mainly on primary specifications (RFCs, IANA registries, W3C/WHATWG/OASIS/Ecma/Khronos specs) and official repositories, read directly, plus a few search-engine summaries, which are flagged where used.*
 
 ---
@@ -197,7 +200,7 @@ No single shape wins on every axis. ZIP gives compactness and binary assets but 
 - Subresource Integrity (SRI Level 2, W3C Working Draft of 20 March 2026) uses `integrity="sha384-…"` metadata with the algorithms sha256, sha384 and sha512, encoded in base64. — [SRI](https://www.w3.org/TR/sri-2/)
 - Zipdown requires that "A renderer that shows a file to a person MUST check the body's hash before showing the body, and an asset's hashes before showing that asset". It argues that "a reader that verifies hashes and a sanitizer that rewrites content do not mix", so the order is read, verify, sanitize, render. — [Zipdown §20](https://zd.treeflow.ai/spec/)
 - Zipdown forbids alternate renditions ("One figure, one asset") so that "a file cannot show different pictures to different readers by design". It also forbids unsafe asset paths: absolute paths, `..` segments and `.git` segments. — [Zipdown §11, §20](https://zd.treeflow.ai/spec/)
-- TextBundle uses plain relative references (`![](assets/example.png)`). Jupyter uses an `attachment:` scheme resolved against the cell's embedded mime-bundles. — [TextBundle spec](https://textbundle.org/spec/); [nbformat](https://nbformat.readthedocs.io/en/latest/format_description.html)
+- TextBundle uses plain relative references (`![](../../../../research_notes/Tavola%20file%20format%20design%20research/assets/example.png)`). Jupyter uses an `attachment:` scheme resolved against the cell's embedded mime-bundles. — [TextBundle spec](https://textbundle.org/spec/); [nbformat](https://nbformat.readthedocs.io/en/latest/format_description.html)
 - RFC 7763's security considerations: Markdown "interpreted as a precursor to other formats, such as HTML, carries all of the security considerations as the target formats". It recommends "a better approach is to analyze (and sanitize or block) the output markup, rather than attempting to analyze the Markdown". — [RFC 7763 §2](https://www.rfc-editor.org/rfc/rfc7763)
 
 ### Inferences

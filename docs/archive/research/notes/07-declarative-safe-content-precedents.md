@@ -1,5 +1,8 @@
 # Declarative safe-content precedents: trusted component catalogues from AMP to A2UI
 
+**Status:** archive. This file is evidence, not the current design. Do not cite it as a rule. The current design is in [the architecture](../../../architecture/README.md). See [the archive index](../../README.md).
+
+
 *Research notes for Tavola, compiled 10 December 2026.*
 
 *Conventions:*

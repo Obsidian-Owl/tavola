@@ -1,5 +1,8 @@
 # Prior art guides Tavola's design choices
 
+**Status:** archive. This file is evidence, not the current design. Do not cite it as a rule. The current design is in [the architecture](../../architecture/README.md). See [the archive index](../README.md).
+
+
 Tavola can use proven parts for almost every v1 feature, so the main design risk is in how the parts connect. Markdown fenced code blocks already show diagrams on GitHub, and Pandoc, Quarto and iA Presenter already make documents and decks from one file. A small chart vocabulary, typed CSV tables and Mermaid diagram text in a sandbox can supply the three v1 visuals. The main risks are agent fence errors, diagram library bugs, browser network leaks, difficult PowerPoint export and search tools without block addresses. For the open questions, make signatures optional, launch HTML, PDF and editable PowerPoint exports, and ship a small search tool. Agent-era interface protocols such as Google's A2UI 1.0 use the same "trusted catalogue, no code" model, but none of them is a durable file format.
 
 ## Twelve results favour proven options that carry data, not code

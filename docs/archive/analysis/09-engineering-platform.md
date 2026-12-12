@@ -1,8 +1,11 @@
-Status: integrated into [the architecture](../README.md), revision 2. The README wins on each decision and change that it states. For detail, the sections that the README links are normative, except text marked **[Void]** or **[Changed]**.
-
 # WS9: Build Tavola in one monorepo on Node 26 and TypeScript 7, gate each merge with layered tests, and release only signed, attested builds from GitHub Actions
 
-Workstream WS9, "Engineering platform". ID prefix `ENG`. Date: 12 December 2026. Inputs: [the brief](00-brief.md), [the architecture](../README.md) (§2.3, §4.4, §4.8, §8), [the decision register](../decision-register.md), analyses [04](04-security-and-trust.md), [05](05-agent-authoring-validation-retrieval.md), [06](06-packaging-governance-implementation.md) and [08](08-browser-rendering-architecture.md), and [the review](../review.md) (REV-05, REV-11, REV-13). Evidence: registry queries to npm, PyPI, the Go and Node download indexes and endoflife.date; three web lookups; and nine local experiments (section 8.1).
+**Status:** archive. This file is evidence, not the current design. Do not cite it as a rule. The current design is in [the architecture](../../architecture/README.md). See [the archive index](../README.md).
+
+Former status: integrated into [the architecture](../../architecture/README.md), revision 2. The README wins on each decision and change that it states. For detail, the sections that the README links are normative, except text marked **[Void]** or **[Changed]**.
+
+
+Workstream WS9, "Engineering platform". ID prefix `ENG`. Date: 12 December 2026. Inputs: [the brief](00-brief.md), [the architecture](../../architecture/README.md) (§2.3, §4.4, §4.8, §8), [the decision register](../../architecture/decision-register.md), analyses [04](04-security-and-trust.md), [05](05-agent-authoring-validation-retrieval.md), [06](06-packaging-governance-implementation.md) and [08](08-browser-rendering-architecture.md), and [the review](../review.md) (REV-05, REV-11, REV-13). Evidence: registry queries to npm, PyPI, the Go and Node download indexes and endoflife.date; three web lookups; and nine local experiments (section 8.1).
 
 **Fixed constraints.** CI and release use GitHub Actions. The code repository is `github.com/Obsidian-Owl/tavola` (public). Identifiers use GitHub addresses until the M1 domain decision (U10).
 
