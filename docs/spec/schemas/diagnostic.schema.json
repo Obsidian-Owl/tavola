@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://obsidian-owl.github.io/tavola/schemas/1.0/diagnostic.schema.json",
+  "title": "Tavola diagnostic",
+  "description": "One validator diagnostic. Field rules: docs/spec/diagnostic.md.",
+  "$comment": "Draft address until the M0 exit sets the project domain (U10, ENG-19). Owner: docs/architecture/validator.md.",
+  "type": "object",
+  "required": [
+    "rule",
+    "severity",
+    "message",
+    "location"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "rule": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*\\.[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 48
+    },
+    "severity": {
+      "enum": [
+        "error",
+        "warning",
+        "note"
+      ]
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "location": {
+      "$ref": "#/$defs/location"
+    },
+    "related": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "$ref": "#/$defs/related"
+      }
+    },
+    "help": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "url": {
+      "type": "string",
+      "pattern": "^https://",
+      "description": "Rule page: https://obsidian-owl.github.io/tavola/rules/<rule> until the M0 exit sets the domain."
+    },
+    "fixes": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "$ref": "#/$defs/fix"
+      }
+    },
+    "fingerprint": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    }
+  },
+  "$defs": {
+    "location": {
+      "type": "object",
+      "required": [
+        "byteStart",
+        "byteEnd",
+        "startLine",
+        "startColumn",
+        "endLine",
+        "endColumn"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "uri": {
+          "type": "string"
+        },
+        "byteStart": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "byteEnd": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "startLine": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "startColumn": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "endLine": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "endColumn": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "block": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "maxLength": 64
+        },
+        "pointer": {
+          "type": "string",
+          "pattern": "^(/([^~/]|~[01])*)*$"
+        },
+        "snippet": {
+          "type": "string",
+          "maxLength": 120
+        }
+      }
+    },
+    "related": {
+      "type": "object",
+      "required": [
+        "message",
+        "location"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "location": {
+          "$ref": "#/$defs/location"
+        }
+      }
+    },
+    "fix": {
+      "type": "object",
+      "required": [
+        "applicability",
+        "description",
+        "edits"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "applicability": {
+          "enum": [
+            "machineApplicable",
+            "maybeIncorrect",
+            "hasPlaceholders"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "edits": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/edit"
+          }
+        }
+      }
+    },
+    "edit": {
+      "type": "object",
+      "required": [
+        "byteStart",
+        "byteEnd",
+        "newText"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "byteStart": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "byteEnd": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "newText": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
