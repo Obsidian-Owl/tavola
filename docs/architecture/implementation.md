@@ -31,7 +31,7 @@ All text semantics live once, in `@tavola/core`. One parser removes the parser d
 
 | Rule | Detail |
 |---|---|
-| Scope | The core is `@tavola/core` and nothing else. It splits the file, parses it, builds the typed tree, validates, fixes, makes the agent view and writes canonical output. |
+| Scope | The core is `@tavola/core` and nothing else. It splits the file, parses it, builds the Tavola tree, validates, fixes, makes the agent view and writes canonical output. |
 | No I/O | The core is pure ES2022. It MUST NOT do I/O, and it MUST NOT generate code at run time. A lint rule enforces this ([engineering](engineering.md)). |
 | Fetches | The renderer fetches declared data, never the core ([data policy](data-policy.md)). |
 | Trusted viewer code | The core, plus the renderer's DOM builder, policy gate and fetcher ([security](security.md)) |
@@ -59,11 +59,11 @@ The Go and Python packages ship in v1 as wrappers (M1). A Go or Python core on W
 
 ### 3.2 The binary
 
-The `tavola` binary is a Node single executable application. It holds the CLI, the LSP server, the indexer, the MCP server and the PDF export. It holds no native addon.
+The native binary, `tavola`, is a Node single executable application. It holds the CLI, the LSP server, the indexer, the MCP server and the PDF export. It holds no native addon.
 
 | Item | Rule |
 |---|---|
-| Build | `node --build-sea`, for six targets: `linux-x64`, `linux-arm64`, `darwin-arm64`, `darwin-x64`, `win32-x64` and `win32-arm64` |
+| Build | `node --build-sea`, for the six targets in the [pins](pins.md) |
 | Protocol | `tavola serve --stdio` reads one JSON request on each line and writes one JSON response on each line. |
 | Request | `{"id": 7, "op": "parse", "input": {"text": "…", "fileName": "a.tavola.md"}}`. The operations are `parse`, `validate` and `fix`. |
 | Response | `{"id": 7, "ok": true, "result": {…}}`, with the same `id` |
@@ -87,7 +87,7 @@ The [pins](pins.md) give the lowest supported Node, Go and Python versions. The 
 
 | Class | What it does | Required tests |
 |---|---|---|
-| Parser | Bytes to version, typed tree and verified assets | Parser |
+| Parser | Bytes to version, Tavola tree and verified assets | Parser |
 | Producer | Canonical save, pins, preservation of unknown content | Parser, Producer |
 | Validator | Diagnostics and fixes | Parser, Validator |
 | Viewer | Doc and deck views with fallback and safety rules | Parser, Viewer |
@@ -99,7 +99,7 @@ The [pins](pins.md) give the lowest supported Node, Go and Python versions. The 
 |---|---|
 | Claim | A conformance claim MUST pass 100% of the required tests of its class, on the public results page. |
 | Browser engines | A Browser Viewer runs in the current and previous major versions of Chromium, Firefox and Safari. |
-| Browser profiles | Embedded profile, Standalone profile and Pre-render profile. One for each browser mode ([browser](browser.md)). The Pre-render profile covers `static` only in v1. |
+| Browser Viewer profiles | Embedded, standalone and pre-render: one for each browser mode ([browser](browser.md)). In v1 the pre-render Browser Viewer profile tests the `static` pre-render profile only. |
 | Extension host | A Viewer or Exporter claim states whether it includes the extension host. |
 | Exporter | The Exporter class covers tagged PDF only. |
 | Indexer | The Indexer class tests the search chunks and the agent view ([search and citations](search-and-citations.md)). |
@@ -110,11 +110,11 @@ The [pins](pins.md) give the lowest supported Node, Go and Python versions. The 
 
 ### 4.2 Cases and the suite
 
-The specification holds executable examples. A tool extracts each example into a JSON case. Hand-written cases add exact bytes, assets and attacks. The [conformance case format](../spec/conformance.md) gives the example form, the case form and the Pre-render profile case.
+The specification holds executable examples. A tool extracts each example into a JSON case. Hand-written cases add exact bytes, assets and attacks. The [conformance case format](../spec/conformance.md) gives the example form, the case form and a pre-render Browser Viewer profile case.
 
 | Rule | Detail |
 |---|---|
-| Case content | Input bytes, the expected typed tree and the expected diagnostics |
+| Case content | Input bytes, the expected Tavola tree and the expected diagnostics |
 | Tree match | Trees match as subsets. |
 | Diagnostic match | Diagnostics match on rule id, severity and start position. |
 | Adapters | Each implementation supplies an adapter that speaks JSON lines on standard I/O. Five adapters run the suite: Node, binary, Go, Python and browser. |
@@ -155,7 +155,7 @@ The suite runs in CI at four points ([engineering](engineering.md)):
 
 ### 5.1 Change process
 
-The specification moves by staged RFCs. The project releases at most two minor format versions each year.
+The specification moves by staged RFCs. The [pins](pins.md) give the number of minor format versions each year.
 
 | Stage | Name | What the RFC holds |
 |---|---|---|

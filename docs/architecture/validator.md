@@ -78,7 +78,7 @@ Each diagnostic has a rule id, a severity, a message and a location. It MAY also
 | `warning` | The file conforms, but it is probably wrong, unsafe or inaccessible. |
 | `note` | Advice. |
 
-**Configuration.** Configuration MAY raise any rule. It MAY turn off a warning or a note. It MUST NOT lower an error of the core set. The core set is every error rule in the categories `syntax`, `fence`, `meta`, `id`, `schema`, `ref`, `content`, `safety` and `limit`. The conformance suite tests each one. Only tool configuration can change a rule, never the document.
+**Configuration.** Configuration MAY raise any rule. It MAY turn off a warning or a note. It MUST NOT lower an error of the core set, which [rules](../spec/rules.md) defines and the conformance suite tests. Only tool configuration can change a rule, never the document.
 
 ## 4. Fixes
 
@@ -211,7 +211,7 @@ Agents get the agent view of the exact source bytes, never the raw bytes.
 
 ## Why this design
 
-One core means that the editor, CI, the viewer and the agent get the same result for one file. Byte offsets and JSON Pointers let an agent make an exact edit. Stable readable ids work in CI baselines and in agent prompts with no lookup. The fix levels stop silent changes of meaning. Agents most often break fence boundaries, and six fixed steps repair these with no model round. A short message template lets an agent act from the message alone. A capped repair loop limits cost, because extra model rounds add little.
+One core means that the editor, CI, the viewer and the agent get the same result for one file. Byte offsets and JSON Pointers let an agent make an exact edit. Stable readable ids work in CI baselines and agent prompts, and the fix levels stop silent changes of meaning. Agents most often break fence boundaries, and six fixed steps repair these with no model round. A short message template lets an agent act from the message alone. A capped repair loop limits cost, because extra model rounds add little.
 
 ## Read next
 

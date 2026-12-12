@@ -137,11 +137,11 @@ The reference indexer is the npm package `@tavola/index`. It runs on Node and in
 
 | Property | Rule |
 |---|---|
-| Language | TypeScript, on `@tavola/core`. Python and Go users run it through the `tavola` binary. |
+| Language | TypeScript, on `@tavola/core`. Python and Go users run it through the native binary. |
 | Index location | One SQLite file under the user cache folder (`$XDG_CACHE_HOME/tavola/`), keyed by the root path. Never inside the document folder. |
 | Keyword search | SQLite FTS5 from `node:sqlite`, with the `unicode61` tokenizer that removes diacritics |
 | Vector search | A Float32 vector column in a plain table. The indexer scores vectors in JavaScript behind a `VectorStore` interface. |
-| Scale | Up to 100,000 search chunks in v1. Above that, sqlite-vec MAY replace the JavaScript scan behind the same interface, in 1.x. |
+| Scale | The JavaScript scan has a size limit in the [pins](pins.md). Above it, sqlite-vec MAY replace the scan behind the same interface, in 1.x. |
 | Embedding model | A default model ships with the indexer. It has an open licence and a size limit, and the agent tools lead chooses it in M1 (open item O7). |
 | Embedder interface | `id`, `dimensions`, `maxTokens` and `embed(texts)`. Local models by default. A remote endpoint only by explicit configuration. |
 | Embedding runtime | It MUST NOT need a native addon, because the binary holds none. |
@@ -151,7 +151,7 @@ The reference indexer is the npm package `@tavola/index`. It runs on Node and in
 | Network | The indexer never fetches declared sources or links. |
 | Access | Read-only access to the configured roots |
 
-The index has these tables: `document`, `chunk`, `chunk_fts` (FTS5, written in the same transaction as `chunk`), `vector_cache` keyed by model and hash, one vector table for each model, and `index_meta` with the model id and dimensions. The archive file [05 §6.12](../archive/analysis/05-agent-authoring-validation-retrieval.md) holds a draft schema as evidence. Its `vec0` table is not current.
+The index has the tables `document`, `chunk`, `chunk_fts`, `vector_cache` and `index_meta`, and one vector table for each model. The indexer writes `chunk_fts` rows in the same transaction as `chunk` rows. `index_meta` records the model id and dimensions. The archive file [05 §6.12](../archive/analysis/05-agent-authoring-validation-retrieval.md) holds a draft schema as evidence. Its `vec0` table is not current.
 
 ## 6. MCP server
 

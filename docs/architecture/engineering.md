@@ -75,7 +75,7 @@ One `mise.toml` pins every tool and defines every task. CI runs the same tasks t
 | Node runtimes | `vscode-languageserver`, `@modelcontextprotocol/server`, `node:sqlite` with FTS5, `puppeteer-core` with Chrome for Testing `chrome-headless-shell` |
 | Wrappers and binary | The Go and Python wrappers have zero runtime dependencies. The binary holds no native addon. |
 
-The core lint rules ban I/O imports (`node:*`, `fs`, `path`, `child_process`), network globals such as `fetch`, `eval` and `new Function`, HTML sinks (`innerHTML`, `outerHTML`, `srcdoc`) and floating promises. `packages/view` uses the same rules, except `fetch`. Only `src/frames/trusted-types.ts` may set `srcdoc`, and the security lead owns it.
+The core lint rules ban I/O imports (`node:*`, `fs`, `path`, `child_process`) and network globals such as `fetch`. They also ban `eval`, `new Function`, HTML sinks (`innerHTML`, `outerHTML`, `srcdoc`) and floating promises. `packages/view` uses the same rules, except `fetch`. Only `src/frames/trusted-types.ts` may set `srcdoc`, and the security lead owns it.
 
 ## 4. Dependencies
 
@@ -94,8 +94,8 @@ A runtime dependency is a package that ships in an npm `dependencies` field, the
 | Pin and update rule | Detail |
 |---|---|
 | Exact pins | pnpm catalogs and three lockfiles in Git; `--frozen-lockfile` in CI |
-| Release age | pnpm and Renovate wait 7 days for each new release. A security fix skips the wait. |
-| pnpm settings | `minimumReleaseAge: 10080`, `trustPolicy: no-downgrade`, `blockExoticSubdeps: true`, `strictDepBuilds: true` |
+| Release age | pnpm and Renovate wait for each new release, as the [pins](pins.md) state. A security fix skips the wait. |
+| pnpm settings | `trustPolicy: no-downgrade`, `blockExoticSubdeps: true`, `strictDepBuilds: true` |
 | Update bot | Renovate opens update pull requests. Dependabot alerts stay on, and Dependabot pull requests stay off. |
 
 ## 5. Tests
@@ -113,16 +113,8 @@ A runtime dependency is a package that ships in an npm `dependencies` field, the
 | 7 Budgets | Size from the esbuild metafile; tinybench speed A/B test | `testing.B` | None | Each pull request and merge group |
 | 8 Manual | NVDA, VoiceOver and TalkBack | None | None | Each minor release |
 
-| Package | Lines | Branches | Mutation score |
-|---|---|---|---|
-| `@tavola/core`, `@tavola/assets`, `@tavola/schemas` | 95% | 90% | 80% at M2, 85% at M5 (Stryker) |
-| `@tavola/view`, `chart`, `diagram`, `exthost` | 85% | 80% | Not measured |
-| `cli`, `lsp`, `index`, `export-pdf` | 80% | 75% | Not measured |
-| Go wrapper | 85% | Not measured | Not measured |
-| Python wrapper | 90% | 85% | Not measured |
+The [pins](pins.md) give the coverage and mutation targets of each package, and the Stryker run rules.
 
-- A pull request MUST NOT lower the coverage of a package by more than 0.5 percentage points.
-- Stryker runs on the changed core files in each pull request, with a 10-minute limit. A full run happens each Sunday.
 - Tests are hermetic. A setup file fails any test that opens a socket or calls `fetch`.
 - The conformance suite holds the expected trees. Only CLI text output may use Vitest snapshots.
 
@@ -147,24 +139,24 @@ Each night, three fuzz targets run for 20 minutes each, in rotation, in the priv
 
 ## 6. Pull request gates
 
-A ruleset requires `ci-ok`, the CodeQL jobs and `dependency-review`. `ci-ok` fails if any job that it needs fails or is cancelled. The [pins](pins.md) give the size and speed budgets.
+A ruleset requires `ci-ok`, the CodeQL jobs and `dependency-review`. `ci-ok` fails if any job that it needs fails or stops. The [pins](pins.md) give the size and speed budgets.
 
 | Gate | Tool | Threshold | Blocks the merge |
 |---|---|---|---|
 | Lint, format, types | oxlint, Biome, `tsc`, golangci-lint, ruff, mypy, publint, knip, REUSE | No finding | Yes |
 | Workflow lint | actionlint, zizmor (`pedantic`) | No finding | Yes |
-| Unit and property tests | Vitest, `go test`, pytest, fast-check, Hypothesis | All pass; coverage rules of §5.1 | Yes |
+| Unit and property tests | Vitest, `go test`, pytest, fast-check, Hypothesis | All pass; coverage targets hold | Yes |
 | Conformance | Harness: Node, binary, Go and Python adapters | 100%; example file; each requirement has a case | Yes |
 | Browser | Playwright in Chromium | Profiles, leak matrix and sink checks pass | Yes |
 | Accessibility | axe-core on each viewer case | Zero serious or critical issues | Yes |
-| Size | esbuild metafile | Each bundle chunk at or under its budget; fail at 1 KB over | Yes |
-| Speed | A/B test against the merge base on one runner | Median of 30 samples no more than 10% slower; one automatic rerun | Yes |
+| Size | esbuild metafile | Each bundle chunk within its budget | Yes |
+| Speed | A/B test against the merge base on one runner | Within the speed regression budget | Yes |
 | Changeset | Changesets check | A changeset file, or the label `no-changeset` | Yes |
 | Code scan | CodeQL with `security-extended`; dependency review | The required jobs pass | Yes |
 | Full browser matrix | Playwright in Firefox and WebKit; visual baselines | Pass; pixel difference under 0.5% | Yes, in the merge queue |
 | First render budget | Playwright trace in Chromium | Within budget | Yes, in the merge queue |
 
-The label `full-matrix` runs the Firefox and WebKit jobs in the pull request. Absolute speed budgets run each night with a calibration factor. The specification editor records that factor in M0, from the EXP-06 benchmark.
+The label `full-matrix` runs the Firefox and WebKit jobs in the pull request. Absolute speed budgets run each night.
 
 ## 7. CI on GitHub Actions
 
@@ -197,12 +189,7 @@ The label `full-matrix` runs the Firefox and WebKit jobs in the pull request. Ab
 | Network egress is `audit` in M0, then `block` with an allow-list from M1. | harden-runner |
 | A change to `.github/` needs the security lead. | CODEOWNERS |
 
-| CI time target | Value |
-|---|---|
-| Pull request, push to `ci-ok` | 12 minutes at p90 |
-| Merge queue group | 25 minutes at p90 |
-| Night run | 90 minutes |
-| Release, tag to npm | 45 minutes, plus the notarisation wait |
+The [pins](pins.md) give the CI time targets.
 
 ## 8. Releases
 
@@ -210,10 +197,9 @@ The label `full-matrix` runs the Firefox and WebKit jobs in the pull request. Ab
 |---|---|
 | Format version | `MAJOR.MINOR`, in the file and in `@tavola/core` ([packaging](packaging.md)) |
 | Package version | One SemVer `X.Y.Z` for npm `@tavola/*`, PyPI `tavola`, the Go module, the binary, the release folder and the Agent Skill |
-| Before v1 | `0.Y.Z` from M1; `1.0.0-rc.N` in M5 (PyPI `1.0.0rcN`); `1.0.0` at v1 |
 | Changelog | Changesets writes `CHANGELOG.md` and the release notes. |
-| Train | A minor release every 6 weeks after v1. Patch releases when needed. |
-| Support | The newest minor gets all fixes. The previous minor gets security fixes for 3 months, and the previous major for 12 months. |
+| Pre-release names | npm `1.0.0-rc.1` with dist-tag `next`; PyPI `1.0.0rc1`; Go `go/v1.0.0-rc.1` |
+| Train and support | The [pins](pins.md) give the release train, the support periods and the versions before v1. |
 
 | Artefact | Channel | Identity and integrity |
 |---|---|---|
@@ -235,7 +221,7 @@ If SignPath Foundation rejects the project, Windows signatures use Azure Artifac
 | 5 to 6 | Merge to `main` and `release/X.Y`; tag the patch; two release managers approve. | Release managers |
 | 7 | Publish the advisory; update the `tavola-csp.json` hashes; list the fix in the release notes. | Security lead |
 
-The 7 days count from the advisory. `SECURITY.md` gives the scope, acknowledgement in 2 business days, the 7-day fix and 90-day coordinated disclosure.
+The [pins](pins.md) give day 0 and the times for acknowledgement and disclosure. `SECURITY.md` states them, with the scope and the supported versions.
 
 ## 9. Provenance and supply chain
 
@@ -243,18 +229,18 @@ The 7 days count from the advisory. `SECURITY.md` gives the scope, acknowledgeme
 |---|---|
 | SBOM | Syft writes SPDX and CycloneDX JSON for each binary, wheel and release folder. `actions/attest-sbom` signs them. |
 | Provenance | `actions/attest-build-provenance` for each file in `SHA256SUMS` and each wheel |
-| SLSA | Build Level 2 from the first release in M1. Build Level 3 from `1.0.0-rc.1`, in the reusable workflow `build-release.yml`. |
+| SLSA | Build Level 3 moves the build into the reusable workflow `build-release.yml`. The [pins](pins.md) give the level of each release. |
 | Reproducible builds | `SOURCE_DATE_EPOCH` from the tag commit; sorted tar names, fixed owner and `gzip -n`; fixed zip times. Each night, a new runner rebuilds the newest release and compares the unsigned SHA-256 values. |
 | Code scan | CodeQL, oxlint security rules, `gosec`, ruff `S` rules, zizmor |
 | Vulnerability scans | Dependabot alerts; OSV-Scanner on the three lockfiles each night; govulncheck; pip-audit |
 | Secrets | Secret scanning with push protection |
-| Scorecard | OpenSSF Scorecard each week: 7.5 or more at M4, 8.0 or more at M5. OpenSSF Best Practices "passing" by M5. |
+| Scorecard | OpenSSF Scorecard each week. The milestone gates set the target score. |
 
 Users check artefacts with the commands in [implementation](implementation.md).
 
 ## 10. Milestone gates
 
-Each milestone also has a platform gate. The [roadmap](roadmap.md) gives the gates. The [archive analysis 09](../archive/analysis/09-engineering-platform.md) holds the draft workflow, Renovate, CODEOWNERS and `mise.toml` files as evidence.
+Each milestone also has a platform gate. The [pins](pins.md) give the gates, and the [roadmap](roadmap.md) gives the milestones. The [archive analysis 09](../archive/analysis/09-engineering-platform.md) holds the draft workflow, Renovate, CODEOWNERS and `mise.toml` files as evidence.
 
 ## 11. Decisions
 

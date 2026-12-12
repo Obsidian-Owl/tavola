@@ -38,7 +38,7 @@ The validator reports each problem as one diagnostic object. The JSON Schema is 
 - `byteEnd` and `endColumn` are exclusive.
 - The edits of one fix use offsets in the original bytes. They do not overlap, and they apply together or not at all.
 - At most one fix in `fixes` is `machineApplicable`.
-- `fingerprint` is the first 16 hexadecimal digits of SHA-256 over four values joined with a line feed: the rule id, the block id, the JSON Pointer and the snippet. An absent value is an empty string. The fingerprint holds no line number, so it survives edits above the problem.
+- `fingerprint` is the first 16 hexadecimal digits of a SHA-256 hash. The hash input is four values, joined with a line feed: the rule id, the block id, the JSON Pointer and the snippet. An absent value is an empty string. The fingerprint holds no line number, so it survives edits above the problem.
 - `url` is `https://obsidian-owl.github.io/tavola/rules/<rule>` until the M0 exit sets the domain.
 - Safety rules set `properties["security-severity"]` on their SARIF rule entry, so GitHub shows them as security alerts.
 
@@ -121,7 +121,7 @@ description: "Revenue rose in each quarter of 2026."
 }
 ```
 
-The offsets count from byte 0 of the whole file, which starts with seven lines of front matter, a blank line, an H1, a blank line, an H2, a blank line, one paragraph and a blank line.
+The offsets count from byte 0 of the whole file. Before the dataset, the file has 14 lines: seven lines of front matter, an H1, an H2, one paragraph and four blank lines.
 
 ## Mappings
 

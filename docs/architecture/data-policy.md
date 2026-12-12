@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** how a file declares external data, when the renderer fetches it, how the reader gives consent, and how an organisation policy decides first.
 > - **Who:** renderer and host page developers, security owners, organisation admins and authors who use live data.
-> - **Decision:** a file only requests a declared source and never grants itself access. Four layers decide each source: locked admin rules, then reader choice, then organisation defaults, then the document request. v1 ships the policy design and hooks; enforcement from a managed source ships in v1.1.
+> - **Decision:** a file only requests a declared source. It never grants itself access. Four layers decide: locked admin rules, reader choice, organisation defaults, then the document request. The design and hooks are v1. Enforcement ships in v1.1.
 
 **Status:** current. **Read next:** [security](security.md), [browser](browser.md), [policy schema](../spec/schemas/policy.schema.json), [decision register](decision-register.md).
 
@@ -79,7 +79,7 @@ sources:
 - Each `blocks` entry MUST name a rich block in the same file that has `fields`. The response MUST fit those fields.
 - A `source` key on a `dataset` is provenance text only. It never names a declared source.
 - An image uses a declared source when its destination equals the `url` of an `image` source exactly.
-- A remote image with no matching `image` source never loads. It shows as a box with its alt text and its host.
+- A remote image never loads unless an `image` source has its exact URL. It shows as a box with its alt text and its host.
 - The validator reports a broken `blocks` entry, an undeclared remote image and a bad host. [Rules](../spec/rules.md) lists the rule ids.
 
 ## 4. Fetch rules
@@ -248,7 +248,7 @@ The v1 design makes enforcement possible. Enforcement adds only a managed source
 
 ## Why this design
 
-A fixed URL lets the author learn only the reader's IP address and the time. The author cannot add reader data to the request. A prompt on the block, after the static data, asks only when the reader wants live data. Readers learn to ignore prompts that appear on every open. Organisation rules remove most prompts, and admin rules stop the reader from approving a known tracker. Policy lives outside the file, so a hostile file cannot grant itself access. The four fixed layers give one decision function. Thus v1.1 adds enforcement with no format change.
+A fixed URL lets the author learn only the reader's IP address and the time. The author cannot add reader data to the request. Readers learn to ignore prompts that appear on every open. Thus a prompt appears on the block, after the static data, only when the reader asks for live data. Organisation rules remove most prompts, and admin rules stop a reader who would approve a known tracker. Policy lives outside the file, so a hostile file cannot grant itself access, and v1.1 adds enforcement with no format change.
 
 ## Read next
 

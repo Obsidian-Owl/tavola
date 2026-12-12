@@ -1,0 +1,107 @@
+# Locked engine configuration: Mermaid and Vega-Lite
+
+**Status:** current. **Owner:** [components](../architecture/components.md).
+
+The renderer sets these values. Nothing in a file can change them. The engine versions are in [pins](../architecture/pins.md). The frames that run the engines are in [browser](../architecture/browser.md).
+
+## 1. Mermaid
+
+### 1.1 Configuration
+
+The Diagram frame calls `mermaid.initialize` once, before it draws the first diagram:
+
+```js
+mermaid.initialize({
+  startOnLoad: false,
+  securityLevel: "strict",
+  htmlLabels: false,
+  flowchart: { htmlLabels: false },
+  layout: "dagre",
+  look: "classic",
+  maxTextSize: 20000,
+  maxEdges: 300,
+  suppressErrorRendering: true,
+  deterministicIds: true,
+  deterministicIDSeed: "tav",
+  theme: "base",
+  themeVariables: themeVariablesFromTheTheme,   // from the theme compiler
+  fontFamily: bodyFontFromTheTheme,             // from the theme compiler
+  secure: [
+    "secure", "securityLevel", "startOnLoad", "maxTextSize", "maxEdges",
+    "suppressErrorRendering", "htmlLabels", "flowchart", "sequence", "layout", "look",
+    "theme", "themeVariables", "themeCSS", "darkMode", "fontFamily",
+    "dompurifyConfig", "deterministicIds", "deterministicIDSeed",
+  ],
+});
+```
+
+| Key | Rule |
+|---|---|
+| `securityLevel`, `htmlLabels` | Strict, with no HTML labels. Labels are SVG text. |
+| `layout` | `dagre`. EXP-08 compares dagre with ELK on grouped diagrams. |
+| `maxTextSize`, `maxEdges` | Equal to the block limits in [components](../architecture/components.md) |
+| `deterministicIDSeed` | A fixed value. No string from the file reaches the configuration. |
+| `themeVariables`, `fontFamily` | The theme compiler writes them from the token table in [themes and PDF](../architecture/themes-and-pdf.md). `darkMode` follows the theme mode. |
+| `secure` | Lists every key above, so that no directive can change it. The subset check also rejects all directives. |
+
+### 1.2 Output
+
+After Mermaid draws, the scene converter in the Diagram frame reads the SVG and writes a scene in the [scene format](scene-format.md). Arrowheads and other markers become paths. The frame then returns only the scene. If EXP-08 finds the conversion too costly, the frame returns PNG bytes of the diagram instead. The frame never returns SVG markup.
+
+### 1.3 Version policy
+
+- The specification names a reference version of Mermaid. Each renderer release pins exact versions in `tavola-release.json`.
+- A renderer release MUST take a fix for a HIGH or CRITICAL Mermaid advisory within the time in [pins](../architecture/pins.md).
+- Diagram conformance is structural: nodes, edges, groups, labels and message order. It is not pixel exact.
+- A move to a new Mermaid major version needs a Tavola minor version and a diagram suite that passes on the new major.
+
+## 2. Vega-Lite and Vega
+
+### 2.1 The locked Vega-Lite profile
+
+The chart compiler in the renderer writes a Vega-Lite spec that uses only these parts. The renderer checks each spec against the profile before it sends the spec to the Scene frame.
+
+| Part | Allowed |
+|---|---|
+| Top level | `$schema` (`https://vega.github.io/schema/vega-lite/v6.json`, never fetched), `data.values`, `mark`, `encoding`, `layer`, `width`, `height`, `autosize`, `padding`, `description`, `config` |
+| Marks | `bar`, `line`, `area`, `point`, `arc`, `text` and `rule`, with `type`, `point`, `filled`, `innerRadius`, `outerRadius`, `padAngle`, `opacity`, `strokeWidth`, `strokeDash`, `size`, `shape`, `align`, `baseline`, `dx`, `dy` and `orient` |
+| Channels | `x`, `y`, `xOffset`, `yOffset`, `color`, `shape`, `strokeDash`, `theta`, `radius`, `text`, `order`, `detail` |
+| Channel keys | `field` (only `f0` to `f63` and `_row`); `type`; a literal `title`; `sort: null`; `stack` (`zero`, `normalize` or `null`); `scale` (`type` of `linear`, `utc`, `band` or `point`, `zero`, a literal `domain`); `axis` (`title`, `format`, `labelAngle`, `grid`, `tickCount`, `labelOverlap`); `legend` (`title`, `orient`, `direction`, or `null`); `format`; a literal `value` |
+| `config` | Written by the renderer only: `background`, `font`, `view`, `axis`, `axisX`, `axisY`, `legend`, `range.category`, `mark`, `bar`, `line`, `area`, `point`, `arc`, `text`, `locale`, `aria: true` |
+
+The profile forbids these keys and marks in every position:
+
+| Group | Forbidden |
+|---|---|
+| Data and code | `url`, named `data`, `datasets`, `transform`, `params`, `selection`, `expr`, `signal`, `labelExpr`, `condition`, `calculate`, `filter` |
+| Output and metadata | `tooltip`, `href`, `usermeta`, `$ref`, `formatType`, `customFormatTypes: true` |
+| Derived data | `bin`, `aggregate`, `timeUnit`, `impute` |
+| Views and marks | `projection`, `repeat`, `facet`, `concat`, and the `image` and `geoshape` marks |
+
+A conformance test checks that no string from the file appears in a `signal` or `expr` property of a compiled Vega spec.
+
+### 2.2 Compiler rules
+
+1. Rename each column to `f0`, `f1` and so on. Add `_row`, the index of the resolved row.
+2. Set a literal `title` on each channel, so that no axis shows `f0`.
+3. Do the filter, the fold of a `y` list, the aggregate, the sort and the pie shares in renderer code. Use `sort: null`, so that Vega-Lite never writes a sort array into an expression.
+4. Send dates as epoch milliseconds, with `scale.type: utc`.
+5. Take `config.range.category` from `chart.category-1` to `chart.category-8`, and set `config.mark.color` to `chart.category-1`.
+6. Do not use vega-embed or a tooltip handler.
+
+### 2.3 Run
+
+The Worker in the Scene frame compiles the checked Vega-Lite spec to Vega, then runs it with no expression compiler, no loader and no renderer:
+
+```js
+const vegaSpec = vegaLite.compile(lockedSpec).spec;   // lockedSpec holds the theme config
+const view = new vega.View(vega.parse(vegaSpec, null, { ast: true }), {
+  expr: vega.expressionInterpreter,   // vega-interpreter: no Function constructor
+  loader: rejectAllLoader,            // each load request fails
+  renderer: "none",
+});
+await view.runAsync();                // the View is never stored on globalThis
+postMessage({ id, ok: true, scene: JSON.stringify(toScene(view.scenegraph().root)) });
+```
+
+`toScene` writes the [scene format](scene-format.md). It keeps the `_row` value of each data mark as the scene `key`. The renderer then draws the detail, focus and "Show data" interactions from those keys.

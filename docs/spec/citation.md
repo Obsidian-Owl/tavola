@@ -49,7 +49,7 @@ Revenue rose in each quarter of 2026. The Q4 increase was the largest of the yea
 }
 ```
 
-The `conformsTo` address takes the project domain that the specification editor sets at the M0 exit ([engineering](../architecture/engineering.md)).
+The `conformsTo` address takes the project domain that the specification editor sets at the M0 exit ([implementation](../architecture/implementation.md)).
 
 ## Members
 

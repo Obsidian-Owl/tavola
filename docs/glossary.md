@@ -9,13 +9,11 @@
 
 ## 1. How to use this glossary
 
-| Part | Holds | Look here when |
-|---|---|---|
-| 2 Terms | Words with a fixed Tavola meaning | A word seems to have a special sense |
-| 3 Words with one meaning | Common words that Tavola restricts | You write "core", "chunk", "host", "profile", "engine" or "viewer" |
-| 4 Id families | Each id prefix and its home file | You see an id such as `SEC-07`, `C12`, `O14` or `M2` |
-| 5 Retired ids | Ids that the docs no longer use | You find an old id in the archive |
-| 6 Abbreviations | Each acronym, written out | You see an acronym |
+| Part | Look here when |
+|---|---|
+| 2, 3 | A word has a special Tavola sense, or is "core", "chunk", "host", "profile", "engine" or "viewer" |
+| 4, 5 | You see an id such as `SEC-07`, `C12`, `O14` or `M2`, or an old id in the archive |
+| 6 | You see an acronym |
 
 The "Home" column names the file that holds the rules. A bare file name is in `docs/architecture/`. "archive" means `docs/archive/`.
 
@@ -25,16 +23,16 @@ The "Home" column names the file that holds the rules. A bare file name is in `d
 
 | Term | Meaning | Home |
 |---|---|---|
-| Tavola file | A UTF-8 Markdown file with the suffix `.tavola.md` and the media type `text/markdown; variant=tavola` | packaging.md |
+| Tavola file | A UTF-8 Markdown file with the suffix `.tavola.md` | packaging.md |
 | Tavola mode | The parse mode for a Tavola file. Rich blocks, front matter rules and view markers apply. | format.md |
-| Plain mode | The parse mode for any other Markdown file. Fences stay code blocks, except a `mermaid` block that passes the subset check. | format.md |
-| Tavola layer | The part of the syntax that Tavola adds to Markdown: front matter, heading ids, view markers and rich blocks | format.md |
-| Tavola YAML | YAML 1.2.2 with no anchors, aliases, tags, merge keys or multiple documents. The block schema sets the type of each value. | format.md |
-| Front matter | The YAML mapping between the `---` line at byte 0 and the next `---` or `...` line | format.md |
+| Plain mode | The parse mode for other Markdown files. Fences stay code, but a checked `mermaid` block draws. | format.md |
+| Tavola layer | Front matter, heading ids, view markers and rich blocks: what Tavola adds to Markdown | format.md |
+| Tavola YAML | YAML 1.2.2 with no anchors, aliases, tags, merge keys or multiple documents | format.md |
+| Front matter | The YAML mapping that starts with `---` at byte 0 | format.md |
 | Version line | The front matter line `tavola: "MAJOR.MINOR"`. Parsers read it from the raw line. | packaging.md |
 | Format version | The `MAJOR.MINOR` version in the file. It is separate from the package version. | packaging.md |
-| Rich block | A fenced code block whose info string is exactly a block name. Its body is typed YAML or a payload. | format.md |
-| Built-in block | One of the three rich blocks that the specification defines: `chart`, `dataset` and `mermaid`. Do not write "core block". | components.md |
+| Rich block | A fenced code block whose info string is exactly a block name, with a typed YAML body or a payload | format.md |
+| Built-in block | `chart`, `dataset` or `mermaid`. Do not write "core block". | components.md |
 | Extension block | A rich block with a dotted name, such as `acme.waterfall` | components.md |
 | Heading id | An explicit id in a final `<!-- id: x -->` comment on an ATX heading line | format.md |
 | Slug | The GitHub id of a heading, from github-slugger. It is an alias when a heading id exists. | format.md |
@@ -45,11 +43,10 @@ The "Home" column names the file that holds the rules. A bare file name is in `d
 | Asset section | The final HTML comment `<!-- tavola-assets … -->` that holds every asset | packaging.md |
 | Folder form | A file that reads assets from sibling files. It waits for open item O10. | packaging.md |
 | Signature line | The optional line 2 comment `# -----BEGIN TAVOLA SIGNATURE----- …` | security.md |
-| Hidden carrier | Content that a reader can miss: an HTML comment, an invisible character, an unused definition and others | security.md |
-| Hidden-content table | The table of hidden carriers, with the action of the validator, the viewer and the agent view for each | security.md |
-| Tavola tree | The typed tree that the core makes from a file: an mdast profile with UTF-8 byte positions. Do not write "typed tree". | format.md |
+| Hidden carrier | Content that a reader can miss, such as an HTML comment or an invisible character | security.md |
+| Hidden-content table | Each hidden carrier, with what the validator, the viewer and the agent view do | security.md |
+| Tavola tree | The tree that the core makes from a file, with UTF-8 byte positions. Do not write "typed tree". | format.md |
 | Writer rules | The canonical writer rules W01 to W21. Writers follow them; readers accept all of CommonMark. | format.md |
-| Canonical output | The bytes that the canonical writer makes from a Tavola tree | format.md |
 
 ### 2.2 Display and views
 
@@ -64,13 +61,12 @@ The "Home" column names the file that holds the rules. A bare file name is in `d
 | Layout | One of eight slide arrangements: `title`, `section`, `statement`, `focus`, `split`, `columns`, `grid`, `full` | views-and-deck.md |
 | Deck-fit | Validator stage 8. It checks the slide list against the count budgets. | validator.md |
 | Page contract | The one model of both views that the renderer, the pre-render and the PDF share | views-and-deck.md |
-| Display plan | The list of what the renderer shows. Browser tests compare it across browser engines. | implementation.md |
+| Display plan | The list of what the renderer shows, which browser tests compare | implementation.md |
 | Theme | The colours and fonts of every page, from one theme file | themes-and-pdf.md |
 | Theme file | One `<name>.resolver.json` file in the DTCG Resolver format | themes-and-pdf.md |
 | Colour role | A named colour in a theme, such as `text`, `accent` or `chart.category-1` | themes-and-pdf.md |
-| Scene | An inert drawing that a drawing engine or an extension returns: six primitives, with no URLs, CSS, fonts, images or scripts | components.md |
-| Placeholder | What a block shows when it cannot display: the reason, the title, the description, some data and the source | components.md |
-| Fallback level | One of three levels of the version and extension fallback | packaging.md |
+| Scene | An inert drawing of six primitives that a drawing engine or an extension returns | components.md |
+| Placeholder | What a block shows when it cannot display, built from its source | components.md |
 
 ### 2.3 Browser, trust and safety
 
@@ -79,21 +75,21 @@ The "Home" column names the file that holds the rules. A bare file name is in `d
 | Renderer | `@tavola/view`, the browser code that turns a source file into the doc view or the deck view | browser.md |
 | Native rendering | The reader's browser gets the `.tavola.md` file, and the renderer shows it. No converter exists. | browser.md |
 | Browser mode | One of three ways in which the renderer runs: embedded mode, standalone mode and pre-rendered mode | browser.md |
-| Embedded mode | The renderer inside a third-party host page, by `<tavola-view>` or `render()`. The host page owns the policy. | browser.md |
+| Embedded mode | The renderer in a third-party host page, which owns the policy | browser.md |
 | Standalone mode | The renderer in `tavola-viewer.html` or the viewer web app. It never fetches in v1. | browser.md |
 | Pre-rendered mode | A static page that `tavola build` or the publish action writes. It has no script. | browser.md |
 | Pre-render | Static HTML that the renderer writes at build time. It is a cache, not an export. | browser.md |
 | Pre-render profile | `static` in v1: no script. The `enhanced` profile is 1.x. | browser.md |
 | Standalone viewer | `tavola-viewer.html`: one file with all bundle chunks inline | browser.md |
 | Viewer web app | The installable web app that runs standalone mode | browser.md |
-| Managed viewer build | A viewer build with an embedded organisation policy, served from the organisation's origin. It ships in v1.1. | data-policy.md |
+| Managed viewer build | A v1.1 viewer build that embeds an organisation policy | data-policy.md |
 | Diagram frame | The sandboxed `srcdoc` frame that runs Mermaid and returns a scene | browser.md |
 | Scene frame | The sandboxed `srcdoc` frame whose Worker runs Vega or an extension and returns a scene | browser.md |
-| Restricted mode | The renderer shows rich blocks as source. It applies when the host page has no `frame-src` rule, or the browser engine has not passed EXP-03. | browser.md |
-| Trust zone | One of three zones: untrusted (the file and its sources), trusted (trusted viewer code) and sandboxed (third-party code) | security.md |
-| Safety claim | The public text "Safe to open from anyone" with three promises and a "does not cover" list | security.md |
+| Restricted mode | Rich blocks show as source, because the host page has no `frame-src` rule or the browser engine fails EXP-03 | browser.md |
+| Trust zone | Untrusted (the file and its sources), trusted (trusted viewer code) or sandboxed (third-party code) | security.md |
+| Safety claim | The public text "Safe to open from anyone": three promises and a "does not cover" list | security.md |
 | Leak matrix | The EXP-03 test of each leak channel, in each browser engine and each host CSP case | security.md |
-| Leak channel | One way to send data out, such as fetch or CSS `url()`. Write "leak channel L18" in full. | security.md |
+| Leak channel | One way to send data out, such as fetch or CSS `url()` | security.md |
 | Canary host | A test host. Any request to it shows a leak. | security.md |
 | External data source | A URL that the front matter `sources` map declares, for blocks that show live data | data-policy.md |
 | Organisation policy | A `tavola_policy` JSON file that sets `allow`, `deny` or `prompt` rules for external data sources | data-policy.md |
@@ -116,8 +112,8 @@ The "Home" column names the file that holds the rules. A bare file name is in `d
 | Fence repair | The six fixed steps that repair fence errors before any model round. The SYN-R5 re-parse check gates the result. | validator.md |
 | Repair loop | At most three model rounds of repair after fence repair. Then the agent runs `--degrade`. | validator.md |
 | Agent Skill | The package that teaches an agent to write and check Tavola: instructions, schemas, examples and `tavola check` | validator.md |
-| Agent view | The text that the core gives an agent: the shown content, with each hidden carrier as a marker or a label | validator.md |
-| Provenance envelope | The wrapper around each passage for an agent. It names the document, the anchor, the signature state and any hidden content. | security.md |
+| Agent view | The shown content of a file for an agent, with each hidden carrier labelled | validator.md |
+| Provenance envelope | The wrapper of each passage for an agent: document, anchor, signature state and hidden content | security.md |
 | Search profile | The normative rules for search chunks, context lines and index text | search-and-citations.md |
 | Search chunk | One retrieval unit of a file. It never crosses a heading or a rich block. | search-and-citations.md |
 | Context line | A line from the metadata that the indexer puts before each search chunk | search-and-citations.md |
@@ -131,9 +127,9 @@ The "Home" column names the file that holds the rules. A bare file name is in `d
 
 | Term | Meaning | Home |
 |---|---|---|
-| Native binary | The `tavola` executable: a Node.js single executable application with the CLI, LSP, indexer, MCP server and PDF export | implementation.md |
+| Native binary | The `tavola` executable, a Node.js SEA with the CLI, LSP, indexer, MCP server and PDF export | implementation.md |
 | Wrapper | The Go or Python package that starts the native binary and sends JSON lines | implementation.md |
-| Release folder | The renderer files that a host page copies: `view.js`, its bundle chunks, `tavola-viewer.html`, `tavola-csp.json`, `tavola-release.json` | engineering.md |
+| Release folder | The renderer files that a host page copies, such as `view.js`, `tavola-csp.json` and `tavola-release.json` | engineering.md |
 | Extension | A WebAssembly 2.0 core module with zero imports that draws one extension block as a scene | components.md |
 | Extension pin | `VERSION sha256:HEX` for an extension in the front matter | packaging.md |
 | Conformance class | One of seven roles that an implementation can claim: Parser, Producer, Validator, Viewer, Browser Viewer, Exporter, Indexer | implementation.md |
@@ -146,17 +142,15 @@ The "Home" column names the file that holds the rules. A bare file name is in `d
 | Attestation | A Sigstore-signed statement about one artefact: SLSA provenance or an SBOM | engineering.md |
 | Trusted publishing | npm and PyPI accept a short-lived OIDC token from one named workflow, not a stored token | engineering.md |
 | Owner role | One of five roles: specification editor, core lead, renderer lead, security lead, agent tools lead | implementation.md |
-| Milestone | One of M0 to M5, v1.0 and v1.1 | roadmap.md |
 | v1.1 | The planned release after v1.0 that adds policy enforcement | roadmap.md |
 | 1.x | Any later minor release. Work marked 1.x has no date. | roadmap.md |
-| Workstream | One of the analysis teams WS1 to WS9 that wrote the archived analyses | archive |
 | Archive | `docs/archive/`: evidence only, never the current design | archive |
 
 ## 3. Words with one meaning
 
 | Write | Meaning | Do not write |
 |---|---|---|
-| core | `@tavola/core` only: pure ES2022, no I/O. It splits, parses, validates and fixes. | "core" for the renderer, the trusted code or a CPU core |
+| core | `@tavola/core` only: pure ES2022, no I/O. It splits, parses, validates and fixes. | "core" for other code |
 | trusted viewer code | The core, plus the renderer's DOM builder, policy gate and fetcher. The renderer fetches, never the core. | "viewer core" |
 | CPU core | One processor core, in a speed measurement | "core" alone |
 | bundle chunk | A JavaScript file of the release folder, such as `chart.js` | "chunk" alone |
@@ -166,24 +160,16 @@ The "Home" column names the file that holds the rules. A bare file name is in `d
 | network host | A DNS name that a request goes to | "host" alone |
 | drawing engine | Mermaid, Vega or Vega-Lite: third-party code that draws | "engine" alone |
 | browser engine | Chromium, Firefox or WebKit | "engine" alone |
-| viewer | A program that shows a file to a reader, as the Viewer conformance class defines | "viewer" for one product; name the product |
-| search profile, Vega-Lite profile, pre-render profile, policy profile | The named profile in full. The policy profile is the v1.1 conformance profile for policy enforcement. | "profile" alone |
-| Browser Viewer profile | One of three test profiles of the Browser Viewer class: embedded, standalone, pre-render | "mode" for a test profile |
+| viewer | A program that shows a file to a reader (the Viewer class) | "viewer" for one product |
+| search profile, Vega-Lite profile, pre-render profile, policy profile | The profile, named in full. The policy profile tests policy enforcement in v1.1. | "profile" alone |
+| Browser Viewer profile | A test profile of the Browser Viewer class: embedded, standalone or pre-render | "mode" |
 
 ## 4. Id families
 
 | Id | Meaning | Home |
 |---|---|---|
 | K1 to K15 | The 15 key decisions | architecture/README.md |
-| SYN-nn | Syntax and document model decisions, 01 to 12 | decision-register.md |
-| CMP-nn | Component decisions, 01 to 19 | decision-register.md |
-| VIE-nn | View, theme and export decisions, 01 to 15 | decision-register.md |
-| SEC-nn | Security and trust decisions, 01 to 19 | decision-register.md |
-| AGT-nn | Agent authoring, validation and retrieval decisions, 01 to 13 | decision-register.md |
-| PKG-nn | Packaging, governance and implementation decisions, 01 to 21 | decision-register.md |
-| PPT-nn | PowerPoint decision record, 01 to 06 | decision-register.md |
-| BRW-nn | Browser rendering decisions, 01 to 08 | decision-register.md |
-| ENG-nn | Engineering platform decisions, 01 to 20 | decision-register.md |
+| SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids: syntax (01 to 12), components (01 to 19), views (01 to 15), security (01 to 19), agents (01 to 13), packaging (01 to 21), PowerPoint record (01 to 06), browser (01 to 08), engineering (01 to 20) | decision-register.md |
 | U1 to U12 | User decisions. They override every analysis. | decision-register.md |
 | C01 to C40 | Conflicts between sources, and their resolutions | conflict-log.md |
 | EXP-01 to EXP-21 | Validation experiments | experiments.md |
@@ -203,9 +189,9 @@ The "Home" column names the file that holds the rules. A bare file name is in `d
 | BRW-A1, BRW-A2, BRW-N1, BRW-N2, BRW-H1, BRW-H2 | The six options of BRW-01: converters, native, hybrids. BRW-H2 is the chosen option. | browser.md |
 | BRW-T1 to BRW-T8 | The WS8 browser tests | archive |
 | PPT-A01 to PPT-A07 | Audit items of the PowerPoint decision record | archive |
-| SYN E1, CMP E1, VIE X1, AGT X1, SEC-E2, E-PKG-1, E-BRW-1 | Experiment ids inside the analyses. The "Source IDs" column of experiments.md cites them. | archive |
+| SYN E1, CMP E1, VIE X1, AGT X1, SEC-E2, E-PKG-1, E-BRW-1 | Experiment ids inside the analyses, cited in experiments.md | archive |
 | Criterion names | Safety, Markdown compatibility, agent reliability, experience, implementation cost, durability | pins.md |
-| Browser criterion names | Host mode security, bundle size, offline use, ease of embedding, static hosting, accessibility, behaviour with JavaScript off, agent and crawler access | archive |
+| Browser criterion names | Mode security, bundle size, offline use, ease of embedding, static hosts, accessibility, JavaScript off, agent and crawler access | archive |
 | `category.name` | Diagnostic rule ids, such as `deck.layout-unknown` | spec/rules.md |
 | `tav-` | The DOM id prefix of the renderer's fragment map in embedded mode | browser.md |
 
@@ -220,7 +206,7 @@ The "Home" column names the file that holds the rules. A bare file name is in `d
 | R1 to R5 (SYN-12 rules) | SYN-R1 to SYN-R5 | R1 to R7 are risks |
 | A1, A2, N1, N2, H1, H2 | BRW-A1 to BRW-H2 | H1 is a heading level |
 | U1 to U6 in the archived review | RQ1 to RQ6 | U1 to U12 are user decisions |
-| Q1 to Q5 | Q1 = U6, Q2 = U7, Q3 = U10, Q4 = U8, Q5 = U9 | The questions have answers |
+| Q1 to Q5 | U6, U7, U10, U8, U9, in that order | The user answered them |
 | `C-01` | `C01` | The conflict log uses `C01` |
 | `EX:n`, `REQ:n`, `README:n` | Line references in the archived review, at commit `90a9630` | Later commits moved the lines |
 

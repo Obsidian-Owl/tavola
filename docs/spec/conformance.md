@@ -2,11 +2,11 @@
 
 **Status:** current. **Owner:** [implementation](../architecture/implementation.md).
 
-This file gives the form of a specification example, a conformance case and a Pre-render profile case. The [implementation](../architecture/implementation.md) file gives the classes and the claim rules. The keywords MUST, SHOULD and MAY are normative. The values in the examples show the form only.
+This file gives the form of a specification example, a conformance case and a pre-render Browser Viewer profile case. The [implementation](../architecture/implementation.md) file gives the classes and the claim rules. The keywords MUST, SHOULD and MAY are normative. The values in the examples show the form only.
 
 ## 1. Specification example
 
-The specification source writes each executable example in an `example` fence. A line with one `.` separates the three parts: the input, the expected typed tree and the expected diagnostics.
+The specification source writes each executable example in an `example` fence. A line with one `.` separates the three parts: the input, the expected Tavola tree and the expected diagnostics.
 
 `````text
 ````example
@@ -59,11 +59,11 @@ date: 2026-12-11
 | `expect.treeMatch` | `subset`: each member of the expected tree MUST be in the actual tree, with the same value. |
 | `expect.diagnostics` | The full list of expected diagnostics. They match on rule id, severity and start position. |
 
-The diagnostic fields are in the [validator](../architecture/validator.md) file. The typed tree is in the [format](../architecture/format.md) file.
+The diagnostic fields are in the [validator](../architecture/validator.md) file. The Tavola tree is in the [format](../architecture/format.md) file.
 
-## 3. Pre-render profile case
+## 3. Pre-render Browser Viewer profile case
 
-A Browser Viewer case for the Pre-render profile checks the output page with JavaScript off. The input is [the example file](../architecture/examples/quarterly-review.tavola.md).
+A case for the pre-render Browser Viewer profile checks the output page with JavaScript off. The input is [the example file](../architecture/examples/quarterly-review.tavola.md).
 
 ```json
 {
@@ -88,7 +88,7 @@ A Browser Viewer case for the Pre-render profile checks the output page with Jav
 
 | Member | Rule |
 |---|---|
-| `scripts` | The page MUST contain no script. In v1 the Pre-render profile is `static` only. |
+| `scripts` | The page MUST contain no script. In v1 the only pre-render profile is `static`. |
 | `meta` | The page MUST record the SHA-256 of its source in `<meta name="tavola-source-sha256">`. |
 | `cspIncludes` | The `<meta>` CSP of the page MUST include each listed directive. |
 | `alternateType` | The page MUST link the source with `<link rel="alternate">` and this media type. |
