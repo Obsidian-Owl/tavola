@@ -6,7 +6,7 @@ A Tavola citation is a W3C Web Annotation `SpecificResource` with one extra memb
 
 ## Example
 
-This citation points to a sentence in the `revenue` section of [the example file](../architecture/examples/quarterly-review.tavola.md). That section gives two search chunks: lines 37 to 43, and the notes block after the chart. The quote is in the first one, so it is the target search chunk. Its index text follows the join rule of [search and citations §2.2](../architecture/search-and-citations.md#22-index-text), with no final LF:
+This citation points to a sentence in the `revenue` section of [the example file](../architecture/examples/quarterly-review.tavola.md). That section gives three search chunks: lines 37 to 43, the `revenue-by-region` chart, and the notes block after the chart. The quote is in the first one, so it is the target search chunk. Its index text follows the join rule of [search and citations §2.2](../architecture/search-and-citations.md#22-index-text), with no final LF:
 
 ```text
 Revenue grew 12% in Q4
@@ -76,7 +76,7 @@ A citation MUST carry both the id and the slug when both exist. A URL holds one 
 |---|---|
 | Quote space | The index text of the target search chunk ([search and citations](../architecture/search-and-citations.md#22-index-text)), in Unicode NFC, with each run of spaces and tabs collapsed to one space |
 | Positions | Unicode code points from 0. `end` is exclusive, as the W3C data model defines. |
-| `prefix` and `suffix` | Up to 32 code points each |
+| `prefix` and `suffix` | Up to the code point count of the quote prefix and suffix row in [pins](../architecture/pins.md#10-resource-limits) |
 | Context line | A citation MUST NOT quote the context line of a search chunk. |
 
 ## Re-anchor procedure
@@ -92,9 +92,9 @@ flowchart TD
   H -->|"yes"| X["exact: use the stored position"]
   H -->|"no"| Q{"Exact quote in the target?"}
   Q -->|"yes"| M["moved"]
-  Q -->|"no"| F{"Fuzzy match in the target, score 0.8 or more?"}
+  Q -->|"no"| F{"Fuzzy match in the target, at or over the pinned score?"}
   F -->|"yes"| C["changed"]
-  F -->|"no"| D{"Exact or fuzzy (20+ characters) quote found in the whole document?"}
+  F -->|"no"| D{"Exact quote, or long fuzzy quote, found in the whole document?"}
   T -->|"no"| D
   D -->|"yes"| R["relocated"]
   D -->|"no"| O["orphaned: show the stored quote"]
@@ -104,6 +104,6 @@ flowchart TD
 |---|---|---|
 | `exact` | The target hash did not change. | Highlight the passage. |
 | `moved` | The exact quote is in the target at a new position. `prefix` and `suffix` choose between two or more matches. | Highlight the passage. |
-| `changed` | A fuzzy match (Bitap, as diff-match-patch uses) gives a similarity of 0.8 or more. | Highlight it, and show the stored and the current text. |
-| `relocated` | The quote is not in the target, or the target is gone, but the quote is elsewhere in the document. A fuzzy match here needs a quote of 20 or more characters. | Highlight it, and label the new section. |
+| `changed` | A fuzzy match (Bitap, as diff-match-patch uses) gives a similarity at or over the fuzzy match score in [pins](../architecture/pins.md#10-resource-limits). | Highlight it, and show the stored and the current text. |
+| `relocated` | The quote is not in the target, or the target is gone, but the quote is elsewhere in the document. A fuzzy match here needs a quote at or over the fuzzy quote length in [pins](../architecture/pins.md#10-resource-limits). | Highlight it, and label the new section. |
 | `orphaned` | No match | Open the document, and show the stored quote as "not in the current version". |

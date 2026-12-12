@@ -10,7 +10,7 @@ Each search chunk has exactly one anchor. One anchor can have several search chu
 
 ```ts
 interface SearchChunk {
-  doc: string;            // path relative to the collection root
+  doc: string;            // path relative to the library root
   ord: number;            // order in the document, from 0
   kind: "meta" | "section" | "dataset" | "chart" | "mermaid" | "extension"; // an image is part of a `section` search chunk (C53)
   anchor: string;         // fragment without "#": an id, a slug, or an id with ":~:tavola-row=51-100"
