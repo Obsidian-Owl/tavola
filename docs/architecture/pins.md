@@ -124,15 +124,15 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 
 ## 8. Bundle chunk budgets
 
-| Bundle chunk | Budget (gzip) | Measured | Load rule | Id |
-|---|---|---|---|---|
-| `view.js` | 120 KB; warn above 90 KB | Not yet | First render | BRW-04, C07 |
-| `chart.js` | 300 KB | 284 KB | First chart within one viewport height | BRW-04, C07 |
-| `diagram.js` | 300 KB; 750 KB if EXP-08 chooses ELK | 261 KB, before the scene converter | First diagram within one viewport height | BRW-04, C07 |
-| `exthost.js` | 40 KB | Not yet | First extension block | BRW-04 |
-| `tavola-viewer.html` | 900 KB, all bundle chunks inline | Not yet | Standalone mode | BRW-04 |
+| Bundle chunk | Budget (gzip) | Measured | Id |
+|---|---|---|---|
+| `view.js` | 120 KB; warn above 90 KB | Not yet | BRW-04, C07 |
+| `chart.js` | 300 KB | 284 KB | BRW-04, C07 |
+| `diagram.js` | 300 KB; 750 KB if EXP-08 chooses ELK | 261 KB, before the scene converter | BRW-04, C07 |
+| `exthost.js` | 40 KB | Not yet | BRW-04 |
+| `tavola-viewer.html` | 900 KB, all bundle chunks inline | Not yet | BRW-04 |
 
-CI reads the gzip size of each bundle chunk from the esbuild metafile in each pull request. One byte over the budget fails the pull request (ENG-12).
+[browser](browser.md) gives the load rule of each bundle chunk. CI reads the gzip size of each bundle chunk from the esbuild metafile in each pull request. One byte over the budget fails the pull request (ENG-12).
 
 ## 9. Time budgets
 
@@ -160,34 +160,37 @@ The reference laptop is a mid-range 2024 laptop. The reference phone is a mid-ra
 
 ## 10. Resource limits
 
-These are the safety ceilings for every viewer (SEC-17). A block vocabulary MAY set a stricter limit, never a looser one (C23). Size and count limits are conformance tests. Time limits are backstops only, because they depend on the device.
+These are the safety ceilings for every viewer (SEC-17). [security](security.md) gives what a viewer shows when content passes a limit. A block vocabulary MAY set a stricter limit, never a looser one (C23). Size and count limits are conformance tests. Time limits are backstops only, because they depend on the device.
 
-| Item | Limit | Over the limit | Id |
-|---|---|---|---|
-| File | 32 MiB | Plain-text view; validator error | SEC-17 |
-| Body byte limit | 1 MiB until EXP-06 sets the final value (O16) | Plain-text view | SEC-17 |
-| Front matter, without line 2 | 64 KiB | File read as plain Markdown | SEC-17 |
-| Signature payload on line 2 | 64 KiB of base64url | Line 2 is a normal YAML comment, labelled `hidden: comment` | SEC-14 |
-| Block nesting (lists, block quotes) | 32 levels | Deeper content as plain text | SEC-17 |
-| Inline nesting | 32 levels | Flattened | SEC-17 |
-| YAML or JSON in a block | Depth 32; 10,000 nodes | Block placeholder | SYN-05, SEC-17 |
-| Rich blocks | 200 for each file: at most 100 charts, 50 diagrams and 50 extension blocks | Extra blocks shown as source | SEC-17 |
-| Assets | 100 for each file; 8 MiB each; 22 MiB in total, decoded | Placeholder | SEC-17, C23 |
-| Raster image | 16,384 px on each side; 40 megapixels | Placeholder | SEC-06, SEC-17 |
-| CSV dataset | 4 MiB; 100,000 rows; 200 columns; 1,000,000 cells; 10,000 characters in a cell | Block placeholder | SEC-17 |
-| CSV cells for each file | 2,000,000 | Extra datasets as source | SEC-17 |
-| Chart | 10,000 marks; 50 series | Block placeholder | SEC-17 |
-| Diagram, ceiling | 20,000 characters; 300 nodes; 500 edges | Source as code | SEC-17, C23 |
-| Diagram, `mermaid` block schema | 150 nodes; 300 edges; 20 participants; 300 messages; locked `maxEdges: 300` | Validator error; placeholder | CMP-11, CMP-12, C23 |
-| Extension module | 10 MiB | Placeholder with the reason | SEC-09 |
-| Extension call | 2 s; 64 MiB of memory; a new instance; at most 1 MiB of JSON output | Placeholder with the reason | SEC-09, C33 |
-| Scene | 1 MiB; 10,000 nodes; depth 32 | Placeholder | CMP-15, SEC-17 |
-| External sources | 10 for each file; 5 MiB response; 10 s | Static fallback | SEC-07, SEC-17 |
-| Parse time, backstop | 2 s, in a Worker or a thread with a deadline | Plain-text view | SEC-17 |
-| Display time, backstop | 3 s for each diagram; 2 s for each chart; 10 s for all blocks | Placeholder with "Try again" | SEC-17 |
-| Agent Skill core instructions | 4,500 tokens, with the tokenizers of two model families | The release fails | AGT-08, ENG-19 |
-| Reference indexer, JavaScript vector scan | 100,000 search chunks | Use sqlite-vec above this size | AGT-13, C36 |
-| Private fuzz repository | 2,000 runner minutes each month on a Free plan (O21) | Fuzz on one self-hosted runner | ENG-11 |
+| Item | Limit | Id |
+|---|---|---|
+| File | 32 MiB | SEC-17 |
+| Body byte limit | 1 MiB until EXP-06 sets the final value (O16) | SEC-17 |
+| Front matter, without line 2 | 64 KiB | SEC-17 |
+| Signature payload on line 2 | 64 KiB of base64url | SEC-14 |
+| Block nesting (lists, block quotes) | 32 levels | SEC-17 |
+| Inline nesting | 32 levels | SEC-17 |
+| YAML or JSON in a block | Depth 32; 10,000 nodes | SYN-05, SEC-17 |
+| Rich blocks | 200 for each file: at most 100 charts, 50 diagrams and 50 extension blocks | SEC-17 |
+| Assets | 100 for each file; 8 MiB each; 22 MiB in total, decoded | SEC-17, C23 |
+| Raster image | 16,384 px on each side; 40 megapixels | SEC-06, SEC-17 |
+| CSV dataset | 4 MiB; 100,000 rows; 200 columns; 1,000,000 cells; 10,000 characters in a cell | SEC-17 |
+| CSV cells for each file | 2,000,000 | SEC-17 |
+| Chart | 10,000 marks; 50 series | SEC-17 |
+| Diagram, ceiling | 20,000 characters; 300 nodes; 500 edges | SEC-17, C23 |
+| Diagram, `mermaid` block schema | 150 nodes; 300 edges; 20 participants; 300 messages; locked `maxEdges: 300` | CMP-11, CMP-12, C23 |
+| Extension module | 10 MiB | SEC-09 |
+| Extension call | 2 s; 64 MiB of memory; a new instance; at most 1 MiB of JSON output | SEC-09, C33 |
+| Scene | 1 MiB; 10,000 nodes; depth 32 | CMP-15, SEC-17 |
+| External sources | 10 for each file; fetch timeout 10 s | SEC-07, SEC-17 |
+| External source response, `max_bytes` | Default 1 MiB; ceiling 5 MiB | SEC-07 |
+| External source cache, `cache_minutes` | Default 60; ceiling 10,080 | SEC-08 |
+| Parse time, backstop | 2 s, in a Worker or a thread with a deadline | SEC-17 |
+| Display time, backstop | 3 s for each diagram; 2 s for each chart; 10 s for all blocks | SEC-17 |
+| Agent Skill core | 4,500 tokens: `SKILL.md` 2,000 and the rule card 2,500, with the tokenizers of two model families | AGT-08, ENG-19 |
+| Agent Skill parts | 1,500 tokens for each reference; 2,000 for each example; 100 for metadata; 16 KB for each schema | AGT-08 |
+| Reference indexer, JavaScript vector scan | 100,000 search chunks | AGT-13, C36 |
+| Private fuzz repository | 2,000 runner minutes each month on a Free plan (O21) | ENG-11 |
 
 ## 11. Quality targets for v1
 
@@ -218,6 +221,7 @@ These are the safety ceilings for every viewer (SEC-17). A block vocabulary MAY 
 - A pull request MUST NOT lower the line coverage of a package by more than 0.5 percentage points (ENG-10).
 - Stryker runs on the changed core files in each pull request, with a 10-minute limit. A full run happens each Sunday (ENG-10).
 - If the core mutation score stays below 70% for two weeks in M2, the M2 target covers the safety stages only (ENG-10).
+- A visual test fails at a pixel difference of 0.5% or more in any browser engine, in the pinned Playwright container (ENG-12).
 - Each property runs 100 times in each pull request, with a fixed seed in the log (ENG-11).
 - A conformance claim needs 100% of the required tests of its class (PKG-15).
 

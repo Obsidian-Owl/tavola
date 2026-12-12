@@ -37,7 +37,7 @@ A core block takes the Tavola minor version that last changed it, such as `chart
 
 Rules for change:
 
-- A minor version MAY add optional fields, enum values and block types. It MUST NOT remove a field, or change a default or a sense.
+- A minor version MAY add optional fields, enum values and block types. It MUST NOT remove a field, change a default or change what a field means.
 - A field that changes which data a block shows MUST be at the top level of the body. A field that changes only presentation MUST be under `hints`.
 - An unknown top-level field is the error `schema.unknown-property`. An unknown enum value, such as a new chart `type`, is the error `schema.enum`. In both cases the block shows its placeholder.
 - A viewer ignores unknown keys under `hints`. Tools keep unknown fields when they save a file.
@@ -59,6 +59,8 @@ A `dataset` block holds typed data. The renderer shows it as a sortable table. S
 
 **Limits.** A dataset has at most 524,288 bytes of CSV text, 10,000 records and 64 columns. A field has at most 2,000 characters, and `categories` at most 100 values. [Pins](pins.md) holds the safety ceilings for a whole file.
 
+**External data.** A source that the front matter declares MAY refresh the rows of a block with `fields`. The block first shows its static rows. [Data policy](data-policy.md) gives the rules.
+
 **Display.**
 
 - The caption is the `title`, the `description`, then "Source: …".
@@ -66,7 +68,7 @@ A `dataset` block holds typed data. The renderer shows it as a sortable table. S
 - The sort uses number value, date order, `false` before `true`, the `categories` list order, or `Intl.Collator` in the document language.
 - `number` and `integer` columns align right, with tabular figures. `numberFormat` adds group separators in the document language, and `percent` multiplies by 100. Other values show as written.
 - Hover or focus on a cell shows the first value of its row and the column title, such as "Q1 · APAC — Revenue (AUD m): 120.0". A header shows its title, type and description.
-- The doc view shows 25 rows, then "Show all 1,234 rows". "Copy as CSV" writes the canonical CSV.
+- The doc view shows 25 rows, then "Show all 1,234 rows". "Copy as CSV" copies the rows as CSV text.
 
 **Pipe tables and shared data.** A GFM pipe table is for display only, and a chart cannot use it as data. The validator offers a fix that converts it to a `dataset` block, with types that a person or agent confirms. Several charts MAY name one dataset in the same file by id. v1 has no references across files.
 

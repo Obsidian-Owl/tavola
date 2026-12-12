@@ -37,7 +37,7 @@ Each type has exactly one lexical form. The validator reports each other form as
 | `year` | `YYYY` | `26` |
 | `yearmonth` | `YYYY-MM` | `2026-3` |
 
-Each value in these forms is valid Frictionless Table Schema v2 data with the default formats. v1 has no `object`, `array`, `list`, `duration`, `geopoint`, `geojson` or `any` type.
+Each value in these forms is valid Frictionless Table Schema v2 data with the default formats. Tavola 1.0 has no `object`, `array`, `list`, `duration`, `geopoint`, `geojson` or `any` type.
 
 ## 3. Field options
 
