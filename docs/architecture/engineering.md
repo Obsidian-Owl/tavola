@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** the repository layout, languages and tools, tests, pull request gates, CI, releases and supply chain.
 > - **Who:** maintainers and contributors who build, test and release Tavola tools.
-> - **Decision:** one repository with one owner role for each top-level folder. Tests run in eight layers, and one required check, `ci-ok`, gates each merge through a merge queue. GitHub Actions releases only signed, attested builds from a protected tag.
+> - **Decision:** one repository with one owner role for each top-level folder. Tests run in eight layers. Three required checks, `ci-ok`, CodeQL and `dependency-review`, gate each merge through a merge queue. GitHub Actions releases only signed, attested builds from a protected tag.
 
 **Status:** current. **Read next:** [implementation](implementation.md), [pins](pins.md), [roadmap](roadmap.md).
 
@@ -13,7 +13,7 @@
 flowchart LR
   PR["Pull request"] --> CI["ci.yml: lint, unit, build, conformance, browser, perf"]
   PR --> SEC["security.yml: CodeQL, dependency review"]
-  CI --> OK["ci-ok: required check"]
+  CI --> OK["ci-ok: aggregate required check"]
   SEC --> OK
   OK --> MQ["Merge queue: three browser engines"]
   MQ --> MAIN["main"]
@@ -259,7 +259,7 @@ Each milestone also has a platform gate. The [pins](pins.md) give the gates, and
 | [ENG-11](decision-register.md) | Property tests in each pull request; 12 private fuzz targets each night. |
 | [ENG-12](decision-register.md) | Size, speed and accessibility gates in each pull request. |
 | [ENG-13](decision-register.md) | Run the conformance suite through five adapters. |
-| [ENG-14](decision-register.md) | Seven workflows, one required check, a merge queue and rulesets. |
+| [ENG-14](decision-register.md) | Seven workflows, one aggregate required check beside CodeQL and `dependency-review`, a merge queue and rulesets. |
 | [ENG-15](decision-register.md) | Harden each workflow with checks that fail. |
 | [ENG-16](decision-register.md) | One SemVer version for all artefacts; a 7-day advisory path. |
 | [ENG-17](decision-register.md) | Trusted publishing; signed, immutable release assets. |
@@ -270,7 +270,7 @@ Each milestone also has a platform gate. The [pins](pins.md) give the gates, and
 ## 12. Why this design
 
 - **One repository.** One pull request changes the specification, the schemas, the tests and every runtime together.
-- **One required check.** An aggregate check keeps the ruleset stable when the test matrix changes. The merge queue keeps `main` green.
+- **One aggregate check.** `ci-ok` keeps the ruleset stable when the test matrix changes. The merge queue keeps `main` green.
 - **Gates, not guidance.** Each workflow control fails a pull request when someone removes it.
 - **No stored publish tokens.** Trusted publishing leaves no token to steal, and each artefact has a public build record.
 

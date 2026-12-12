@@ -53,7 +53,7 @@ media-type     = %s"image/png" / %s"image/jpeg" / %s"image/webp" / %s"image/avif
 | R-PKG-006 | A duplicate path, a line that is not a header line or base64, or a hash mismatch makes the section invalid. A viewer MUST check the size, the SHA-256 and the magic bytes before it shows an asset. |
 | R-PKG-007 | A viewer MUST show a failed asset as a placeholder with its alt text, and show the rest of the document. |
 | R-PKG-008 | A link `assets/P` resolves only to the embedded asset with path `P`. Open item O10 decides the folder form. |
-| R-PKG-009 | Each asset MUST have at least one link from the body. An asset with no link is an error. |
+| R-PKG-009 | Each asset MUST have at least one link from the body. The front matter `theme` key counts as the link of a theme asset. An asset with no link is an error. |
 | R-PKG-010 | The SHA-256 is the hash of the decoded bytes, in lowercase hexadecimal. |
 
 An invalid section shows as text, and no asset from it shows.
@@ -73,13 +73,13 @@ SVG is not an asset type in v1. A producer MUST NOT write any other media type.
 
 ## 5. Diagnostics
 
-These rule ids are proposals for the [rule registry](rules.md).
+The [rule registry](rules.md) holds these rule ids and gives the level of each. All four are errors.
 
 | Rule id | Trigger |
 |---|---|
 | `asset.invalid` | The section breaks the grammar or R-PKG-003 to R-PKG-006. Examples: a stray line, bad base64, a bad or duplicate path, an unlisted media type, text after the section. |
 | `asset.mismatch` | The size, the SHA-256 or the magic bytes do not match the header |
-| `asset.unused` | An asset has no link from the body (R-PKG-009) |
+| `asset.unused` | An asset has no link from the body or the `theme` key (R-PKG-009) |
 | `asset.missing` | The body links `assets/P`, and the section has no entry for `P` |
 
 ## 6. Git diffs

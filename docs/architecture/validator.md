@@ -17,7 +17,7 @@ The validator is part of `@tavola/core`. It runs the eight stages in order. Each
 | 2 | Structure | Tree | Front matter fields, block names, id syntax and uniqueness, raw HTML | A block with a bad name skips stages 3 to 5 | Yes, for fallback |
 | 3 | Schema | Block bodies, front matter | Tavola YAML, the JSON Schema of the block type, the Mermaid subset | A body that fails its schema skips stages 4 and 5 | Yes, for fallback |
 | 4 | References | Typed blocks | Datasets, columns, anchors, assets, declared sources, extension pins | A broken reference skips stage 5 for that block | Yes, for fallback |
-| 5 | Content | Typed data | CSV shape, cell types, constraints, chart sense, placeholders | None | Yes, for fallback |
+| 5 | Content | Typed data | CSV shape, cell types, chart sense, placeholders | None | Yes, for fallback |
 | 6 | Safety | Raw text and tree | Unicode controls, link schemes, deceptive links, hidden content, limits | Never skipped | Yes, for fallback |
 | 7 | Accessibility | Tree and theme | Descriptions and alternative text | None | Yes, in the problem panel |
 | 8 | Deck fit | Tree and layout table | Text budgets, markers, layouts, slide titles | Runs only for deck files | Yes, in the problem panel |

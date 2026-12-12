@@ -2,7 +2,7 @@
 
 **Status:** current. **Owner:** [search and citations](../architecture/search-and-citations.md).
 
-This grammar is the fragment syntax of the media type `text/markdown; variant=tavola` ([packaging](../architecture/packaging.md)). RFC 7763 leaves fragments to each Markdown variant. The keywords MUST, SHOULD and MAY are normative.
+This grammar is the fragment syntax of the Tavola media type, which [packaging](../architecture/packaging.md) states. RFC 7763 leaves fragments to each Markdown variant. The keywords MUST, SHOULD and MAY are normative.
 
 ## Grammar
 

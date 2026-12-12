@@ -718,7 +718,7 @@ Web app manifest entry of the hosted viewer:
 }
 ```
 
-Publish action: **[Changed: use `Obsidian-Owl/tavola/publish-action` with `profile: static` (REV-11), and pin each action by full SHA (ENG-15); see [README §4.4.3](../../architecture/README.md#443-browser-modes).]**
+Publish action: **[Changed: use `Obsidian-Owl/tavola/publish-action` with `profile: static` (REV-11), and pin each action by full SHA (ENG-15); see [README §4.4.3](../../architecture/browser.md).]**
 
 ```yaml
 name: Publish Tavola site

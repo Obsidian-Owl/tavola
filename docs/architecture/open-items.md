@@ -8,7 +8,7 @@ Each open item has one owner role and one due milestone. An owner who cannot clo
 |---|---|---|---|---|
 | O1 | Which two scatter shapes do colour groups 7 and 8 use? The scene paint roles already use the theme colour roles. | Specification editor | M0 | Open |
 | O2 | Where do the `syntax.*` and `deck.*` rule ids live? | Agent tools lead | M0 | Closed by [docs/spec/rules.md](../spec/rules.md) |
-| O3 | Does a front matter key mark a file for deck-fit checks? | Specification editor | M0 | Open |
+| O3 | Does a front matter key mark a file for deck fit checks? | Specification editor | M0 | Open |
 | O4 | WebKit can run sandboxed frames on the page thread. If it does, does the renderer use restricted mode or pre-rendered diagrams? | Security lead | M2 | Open |
 | O5 | Do files with Mark of the Web get stricter defaults? | Security lead | M2 | Open |
 | O6 | Does the hosted viewer accept a `?src=` URL, and what does it show before the fetch? The fetch loads the file itself, so it is not external data. Standalone mode still never fetches data for a block (C39). | Renderer lead | M2 | Open |

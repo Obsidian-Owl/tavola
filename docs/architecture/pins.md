@@ -178,7 +178,7 @@ These are the safety ceilings for every viewer (SEC-17). [security](security.md)
 | CSV cells for each file | 2,000,000 | SEC-17 |
 | Chart | 10,000 marks; 50 series | SEC-17 |
 | Diagram, ceiling | 20,000 characters; 300 nodes; 500 edges | SEC-17, C23 |
-| Diagram, `mermaid` block schema | 150 nodes; 300 edges; 20 participants; 300 messages; locked `maxEdges: 300` | CMP-11, CMP-12, C23 |
+| Diagram, `mermaid` block schema | 20,000 characters; 150 nodes; 300 edges; 30 groups, nested 3 deep; 20 participants; 300 messages; 200 characters in a label. Locked `maxTextSize: 20000` and `maxEdges: 300`. | CMP-11, CMP-12, C23 |
 | Extension module | 10 MiB | SEC-09 |
 | Extension call | 2 s; 64 MiB of memory; a new instance; at most 1 MiB of JSON output | SEC-09, C33 |
 | Scene | 1 MiB; 10,000 nodes; depth 32 | CMP-15, SEC-17 |

@@ -39,7 +39,7 @@ mermaid.initialize({
 |---|---|
 | `securityLevel`, `htmlLabels` | Strict, with no HTML labels. Labels are SVG text. |
 | `layout` | `dagre`. EXP-08 compares dagre with ELK on grouped diagrams. |
-| `maxTextSize`, `maxEdges` | Equal to the block limits in [components](../architecture/components.md) |
+| `maxTextSize`, `maxEdges` | Equal to the `mermaid` block limits in [pins](../architecture/pins.md) |
 | `deterministicIDSeed` | A fixed value. No string from the file reaches the configuration. |
 | `themeVariables`, `fontFamily` | The theme compiler writes them from the token table in [themes and PDF](../architecture/themes-and-pdf.md). `darkMode` follows the theme mode. |
 | `secure` | Lists every key above, so that no directive can change it. The subset check also rejects all directives. |

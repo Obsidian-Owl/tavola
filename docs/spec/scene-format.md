@@ -114,7 +114,7 @@ The renderer checks each scene before it draws anything:
 3. Check the tree, each `detail` index, the counts and each numeric range.
 4. On a failure, show the block placeholder with the reason.
 
-The core adds each `content` string of an extension scene to the index text of the block. Thus a reader and an agent see the same words.
+The core adds each `content` string of an extension scene to the index text of the block ([search and citations](../architecture/search-and-citations.md)). Thus a reader and an agent see the same words.
 
 ## 4. SVG output
 

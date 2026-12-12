@@ -80,7 +80,7 @@ y: revenue
 |---|---|
 | Fence | 3 or more backticks or tildes, with 0 to 3 spaces of indent. The closing fence uses the same character, with at least the same length. |
 | Info string | The trimmed info string MUST be exactly the block name. A parser ignores other words and reports `fence.info-params`. |
-| Core name | An undotted `name-word` of 1 to 32 characters. The v1 core names are `chart`, `dataset` and `mermaid` ([components](components.md)). |
+| Built-in name | An undotted `name-word` of 1 to 32 characters. The v1 built-in names are `chart`, `dataset` and `mermaid` ([components](components.md)). |
 | Extension name | `prefix.name`, listed in the front matter key `extensions` ([packaging](packaging.md)) |
 | Mapping body | One Tavola YAML mapping. If the first non-space character is `{`, one JSON object (RFC 8259). It MUST NOT start with a `---` line. |
 | Payload body | An optional header between two `---` lines, then the payload, byte for byte. The header holds one Tavola YAML mapping or JSON object. |
@@ -88,9 +88,9 @@ y: revenue
 | Shared keys | `id`, `title` and `description` mean the same in every block. The block schema defines all other keys. |
 | Place | A rich block can stand in any block container. The canonical writer puts it at the top level. |
 
-In Tavola mode, a fence is a rich block in two cases. Its name is a core name of the declared version, or its name is a dotted name in `extensions`. Every other fence is a code block. A dotted name that `extensions` does not list gives the information diagnostic `syntax.extension-undeclared`. A core name in a plain-mode file gives the warning `syntax.mode-undeclared`, with a fix that adds the version line. In a file that declares a newer minor version, an unknown undotted name gets the level 2 placeholder.
+In Tavola mode, a fence is a rich block in two cases. Its name is a built-in name of the declared version, or its name is a dotted name in `extensions`. Every other fence is a code block. A dotted name that `extensions` does not list gives the information diagnostic `syntax.extension-undeclared`. A core name in a plain-mode file gives the warning `syntax.mode-undeclared`, with a fix that adds the version line. In a file that declares a newer minor version, an unknown undotted name gets the level 2 placeholder.
 
-**Reserved names.** Tavola reserves these names for later core blocks: `math`, `map`, `kpi`, `card`, `grid`, `tabs`, `callout`, `figure`, `embed` and `toc`. A new core name MUST NOT be a name or alias in Linguist, Shiki, Prism or highlight.js, unless the body is that language.
+**Reserved names.** Tavola reserves these names for later built-in blocks: `math`, `map`, `kpi`, `card`, `grid`, `tabs`, `callout`, `figure`, `embed` and `toc`. A new built-in name MUST NOT be a name or alias in Linguist, Shiki, Prism or highlight.js, unless the body is that language.
 
 ## 5. Tavola YAML
 
@@ -151,7 +151,7 @@ Ids let tools, links and citations find a heading or a block (SYN-06).
 
 **Namespace.** Explicit ids of headings, rich blocks and containers share one namespace in each document. A duplicate gives `id.duplicate`, and the first one wins. Slugs come next, in document order. A slug that equals an explicit id or an earlier slug takes the next free `-N` suffix. The fragment `#x` resolves to the node whose id or slug is `x`.
 
-**Paragraph comment.** An id comment at the end of a paragraph stays a comment in v1, and gives the information diagnostic `id.paragraph`.
+**Paragraph comment.** An id comment at the end of a paragraph stays a comment in v1, and gives the note `id.paragraph`.
 
 **Stability.**
 
@@ -189,7 +189,7 @@ Tavola reserves the container form `:::name[label]{attrs}` (SYN-09). The grammar
 
 ## 10. The Tavola tree
 
-The core gives one typed tree for each file (SYN-10). It is an mdast profile with UTF-8 byte positions and one JSON form. Every consumer reads this tree: the renderer, the validator, the PDF export and the indexer. The types and an example are in [tree-types](../spec/tree-types.md).
+The core gives one Tavola tree for each file (SYN-10). It is an mdast profile with UTF-8 byte positions and one JSON form. Every consumer reads this tree: the renderer, the validator, the PDF export and the indexer. The types and an example are in [tree-types](../spec/tree-types.md).
 
 ## 11. Canonical writer rules
 
@@ -229,21 +229,26 @@ Readers accept all of CommonMark. Writers follow W01 to W21 (SYN-11), so that ag
 |---|---|
 | `syntax.encoding` | The file is not valid UTF-8 |
 | `syntax.bom` | A byte order mark at byte 0 |
-| `syntax.mode-undeclared` | A core block name in a plain-mode file |
+| `syntax.mode-undeclared` | A built-in block name in a plain-mode file |
 | `syntax.extension-undeclared` | A dotted fence name that `extensions` does not list |
 | `syntax.yaml-feature` | An anchor, alias, tag, directive, extra document, `<<` or duplicate key |
 | `syntax.yaml-implicit-type` | A YAML 1.1 hazard in a string field |
 | `syntax.raw-html` | Raw HTML other than the four mapped tags, or a mapped tag with attributes or no pair |
 | `syntax.container-reserved` | A `:::` container |
-| `syntax.setext-heading`, `syntax.indented-code` | A form that W04 or W10 forbids |
+| `syntax.setext-heading` | A setext heading, which W04 forbids. It offers two fixes: a blank line before the underline, or an ATX heading. |
+| `syntax.indented-code` | Indented code, which W10 forbids |
 | `fence.info-params` | Words after the block name on the fence line |
 | `schema.body-parse` | A body that is not valid Tavola YAML or JSON |
 | `meta.version-line` | No version line in a file that is Tavola by suffix, media type or choice; a second version line; a line that breaks the grammar |
 | `meta.field-required` | A required front matter field is absent |
 | `meta.self-describing` | `topics` or `audience` is absent |
+| `meta.front-matter-missing` | A plain-mode file with no front matter |
+| `meta.unknown-key` | A front matter key that the specification does not define |
 | `id.missing`, `id.invalid`, `id.duplicate` | A rich block with no id; a bad id; two equal explicit ids |
 | `id.heading-legacy` | A final `{#id}` on a heading |
 | `id.paragraph` | An id comment at the end of a paragraph |
+| `id.removed` | An id of the base revision is gone. Runs only with `--base`. |
+| `ref.anchor-unknown` | An internal link names no id or slug |
 
 ## Decisions
 
@@ -251,7 +256,7 @@ Readers accept all of CommonMark. Writers follow W01 to W21 (SYN-11), so that ag
 |---|---|
 | [SYN-01](decision-register.md) | CommonMark 0.31.2, four GFM extensions, GitHub footnotes and the five GitHub alerts |
 | [SYN-02](decision-register.md) | Only the block name on the fence line; id and parameters in the body |
-| [SYN-03](decision-register.md) | Undotted core names and `prefix.name` extension names, active only in Tavola mode |
+| [SYN-03](decision-register.md) | Undotted built-in names and `prefix.name` extension names, active only in Tavola mode |
 | [SYN-04](decision-register.md) | Two body kinds: a mapping, or a payload with an optional `---` header |
 | [SYN-05](decision-register.md) | Tavola YAML: a strict YAML 1.2.2 subset; the schema sets types |
 | [SYN-06](decision-register.md) | Heading ids as a final comment; GitHub slugs as aliases; no paragraph ids |

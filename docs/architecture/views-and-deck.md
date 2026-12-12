@@ -53,7 +53,7 @@ Segmentation rules:
 2. A part with no items MUST NOT become a slide. Its notes join the previous part of the group. If it is the first part, its notes join the next part.
 3. Parts from thematic breaks and parts from splits share one sequence of numbers. Part k of n, with k of 2 or more, has the title "TITLE (k/n)".
 4. The deck keys on the thematic break node, in any of its three forms. The canonical writer writes `***`, because `***` cannot become a setext underline.
-5. The validator reports each setext heading (`deck.setext-heading`) with two fixes: a blank line before the underline, or an ATX heading. It applies neither fix by itself.
+5. The validator reports each setext heading with `syntax.setext-heading` ([format](format.md)).
 
 ## 3. Default placement
 
@@ -226,14 +226,14 @@ Validator stage 8, "Deck fit", reports these rules. It runs with `tavola check -
 
 | Rule id | Severity | Trigger |
 |---|---|---|
-| `deck.setext-heading` | warning | A setext heading; it offers two fixes |
 | `deck.untitled` | warning | Items before the first slide heading |
 | `deck.break-empty` | warning | A thematic break starts a part with no slide items |
 | `deck.statement-slide` | warning | A slide shows only its title, and its notes hold text |
 | `deck.split` | note | A part split into more parts |
 | `deck.long-section` | note | One heading gives more than 3 parts |
 | `deck.over-budget` | warning | An item that cannot split is over its region budget |
-| `deck.title-long` | warning / error | A title above 12 / 20 words |
+| `deck.title-long` | warning; error above 20 words | A title above 12 words |
+| `deck.title-duplicate` | warning | Two slides with the same title |
 | `deck.notes-long` | note | Notes above 450 words |
 | `deck.table-truncated` | warning | A table above 24 body rows on a slide |
 | `deck.marker-unknown` | warning | `[!name]` that is not a marker or an alert |

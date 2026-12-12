@@ -80,7 +80,8 @@ sources:
 - A `source` key on a `dataset` is provenance text only. It never names a declared source.
 - An image uses a declared source when its destination equals the `url` of an `image` source exactly.
 - A remote image never loads unless an `image` source has its exact URL. It shows as a box with its alt text and its host.
-- The validator reports a broken `blocks` entry, an undeclared remote image and a bad host. [Rules](../spec/rules.md) lists the rule ids.
+- The validator reports a broken `blocks` entry with `ref.source-block-unknown` (error), and an undeclared remote image with `ref.remote-image-undeclared` (warning).
+- A source URL with an IP literal, `localhost`, a port or a special-use name gives `safety.source-host` (error).
 
 ## 4. Fetch rules
 

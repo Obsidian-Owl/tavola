@@ -25,7 +25,7 @@ This analysis specifies the Tavola validator with its diagnostics, rules and fix
 | AGT-10 | `#id` for targets; the WICG `:~:text=` directive for quotes | Medium | Hard |
 | AGT-11 | W3C Web Annotation citations with a target hash; five re-anchor outcomes | Medium | Hard |
 | AGT-12 | Rich block ids required; section and paragraph ids written at first link; never regenerated | Medium | Hard |
-| AGT-13 | Thin TypeScript indexer on SQLite FTS5 and sqlite-vec with an MCP server **[Changed: `node:sqlite` with FTS5, and vector scores in JavaScript in place of sqlite-vec (C36); see [README §4.6.5](../../architecture/README.md#465-search-citations-and-the-reference-indexer).]** | High | Easy |
+| AGT-13 | Thin TypeScript indexer on SQLite FTS5 and sqlite-vec with an MCP server **[Changed: `node:sqlite` with FTS5, and vector scores in JavaScript in place of sqlite-vec (C36); see [README §4.6.5](../../architecture/search-and-citations.md).]** | High | Easy |
 
 ## 3. Requirements covered
 
@@ -254,7 +254,7 @@ The repair loop applies automatic fixes, then gives the model at most three roun
 
 A draft vocabulary card with all v1 blocks measures about 620 tokens.
 
-**Consequences.** Positive: agents get the vocabulary, the schemas and the feedback in one package. Negative: the bundled validator needs Node.js 20 or later in the agent sandbox. **[Changed: Node.js 24 or later (C37); see [README §4.8.4](../../architecture/README.md#484-engineering-platform).]**
+**Consequences.** Positive: agents get the vocabulary, the schemas and the feedback in one package. Negative: the bundled validator needs Node.js 20 or later in the agent sandbox. **[Changed: Node.js 24 or later (C37); see [README §4.8.4](../../architecture/engineering.md).]**
 
 **Confidence:** Medium. **Reversibility:** Easy. **Change it if:** experiment X1 shows that a fourth round adds more than 5 points of validity.
 
@@ -340,11 +340,11 @@ An editor or agent that creates a link to a section or paragraph writes its id i
 | C. A full search product with bundled models | ⚠️ | ✅ | ✅ | ✅ | ❌ about 2 GB of models | ❌ competes with qmd |
 | D. A Python indexer | ✅ | ✅ | ✅ | ✅ | ⚠️ a second parser | ✅ |
 
-**Decision.** Use option A. The indexer keeps one SQLite file in the user cache folder. It updates by file hash and chunk hash, and the embedding model is replaceable. With no model, it serves keyword search only. **[Changed: `node:sqlite` with FTS5, and vector scores in JavaScript in place of sqlite-vec (C36); see [README §4.6.5](../../architecture/README.md#465-search-citations-and-the-reference-indexer).]**
+**Decision.** Use option A. The indexer keeps one SQLite file in the user cache folder. It updates by file hash and chunk hash, and the embedding model is replaceable. With no model, it serves keyword search only. **[Changed: `node:sqlite` with FTS5, and vector scores in JavaScript in place of sqlite-vec (C36); see [README §4.6.5](../../architecture/search-and-citations.md).]**
 
 The MCP server has six tools: `search`, `get`, `outline`, `resolve_citation`, `validate` and `status`. Section 6.12 gives the schema, the tools and the result format.
 
-In a local test with 100,000 chunks of 384 dimensions on one 2.3 GHz core, the hybrid query took 56 ms. **[Changed: the JavaScript vector scan took 77.8 ms at p95 (C36); see [README §4.6.5](../../architecture/README.md#465-search-citations-and-the-reference-indexer).]**
+In a local test with 100,000 chunks of 384 dimensions on one 2.3 GHz core, the hybrid query took 56 ms. **[Changed: the JavaScript vector scan took 77.8 ms at p95 (C36); see [README §4.6.5](../../architecture/search-and-citations.md).]**
 
 **Answer to open question 3:** ship both a normative search profile with conformance tests and a thin reference indexer with an MCP server. Treat the indexer as proof that the profile works, not as a product.
 
@@ -410,7 +410,7 @@ Exit codes
 
 ### 6.2 Diagnostic object, JSON Schema, examples and mappings
 
-**[Changed: one form for schema `$id` values and rule page URLs, set at the M0 exit (C38); see [README §4.8.4](../../architecture/README.md#484-engineering-platform).]**
+**[Changed: one form for schema `$id` values and rule page URLs, set at the M0 exit (C38); see [README §4.8.4](../../architecture/engineering.md).]**
 
 ```json
 {
@@ -800,7 +800,7 @@ tavola/                             skill name: tavola (matches the folder name)
 
 The release pipeline counts tokens with the tokenizers of two model families. It fails the release if the core exceeds 4,500 tokens. The fix for an overrun is a smaller vocabulary, not a longer budget.
 
-**[Changed: the script needs Node.js 24 or later, here and in the tree above (C37); see [README §4.8.4](../../architecture/README.md#484-engineering-platform).]**
+**[Changed: the script needs Node.js 24 or later, here and in the tree above (C37); see [README §4.8.4](../../architecture/engineering.md).]**
 
 ````markdown
 ---
@@ -1143,7 +1143,7 @@ flowchart LR
 
 | Property | Specification |
 |---|---|
-| Language and distribution | TypeScript on Node.js 20 or later; npm package `@tavola/search` with the commands `index`, `query` and `serve`; MCP over standard input and output with `npx -y @tavola/search serve --root <folder>` **[Changed: Node.js 24 or later (C37), and the package is `@tavola/index` (C34); see [README §4.8.4](../../architecture/README.md#484-engineering-platform).]** |
+| Language and distribution | TypeScript on Node.js 20 or later; npm package `@tavola/search` with the commands `index`, `query` and `serve`; MCP over standard input and output with `npx -y @tavola/search serve --root <folder>` **[Changed: Node.js 24 or later (C37), and the package is `@tavola/index` (C34); see [README §4.8.4](../../architecture/engineering.md).]** |
 | Index location | One SQLite file under the user cache folder (`$XDG_CACHE_HOME/tavola/`), keyed by the root path; never inside the document folder |
 | Incremental update | Skip a file whose size, time and SHA-256 did not change. Re-chunk a changed file, and reuse a vector when its model and chunk hash match. |
 | Embedding model | An `Embedder` interface: `id`, `dimensions`, `maxTokens` and `embed(texts)`. Local ONNX models by default; a remote endpoint only by explicit configuration. The default model comes from experiment X3. |
@@ -1185,7 +1185,7 @@ CREATE VIRTUAL TABLE chunk_vec_default USING vec0(
 CREATE TABLE index_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 ```
 
-The indexer writes `chunk_fts` rows in the same transaction as `chunk` rows. It makes one `vec0` table for each model and records the model id and dimensions in `index_meta`. **[Changed: a plain table with a Float32 vector column replaces `vec0`, and the indexer scores vectors in JavaScript (C36); see [README §4.6.5](../../architecture/README.md#465-search-citations-and-the-reference-indexer).]**
+The indexer writes `chunk_fts` rows in the same transaction as `chunk` rows. It makes one `vec0` table for each model and records the model id and dimensions in `index_meta`. **[Changed: a plain table with a Float32 vector column replaces `vec0`, and the indexer scores vectors in JavaScript (C36); see [README §4.6.5](../../architecture/search-and-citations.md).]**
 
 | MCP tool | Input | Output |
 |---|---|---|
@@ -1264,7 +1264,7 @@ The quote is the sentence of the chunk text with the most query terms. It is alw
 | WS6 | One reference validator core in TypeScript; Go and Python ports pass the conformance suite of the core rules | AGT-01 changes to a WebAssembly core |
 | WS6 | A parser with exact byte positions at 1 MB/s or more. micromark 4.0.3 reached about 0.8 MB/s in a local test. | The LSP target needs a Rust parser compiled to WebAssembly |
 | WS6 | The media type registration includes the fragment grammar of Section 6.9 | Tavola links have no formal basis |
-| WS6 | A real domain; `docs.tavola.example` is a placeholder | URIs change **[Changed: one schema `$id` form, set at the M0 exit (C38); see [README §4.8.4](../../architecture/README.md#484-engineering-platform).]** |
+| WS6 | A real domain; `docs.tavola.example` is a placeholder | URIs change **[Changed: one schema `$id` form, set at the M0 exit (C38); see [README §4.8.4](../../architecture/engineering.md).]** |
 
 Two issues need a decision by other workstreams:
 
@@ -1282,7 +1282,7 @@ Two issues need a decision by other workstreams:
 | Agent Skill | Package, vocabulary card, schemas, examples, bundled script | Skills for each extension |
 | Search profile | Chunk rules, index text, context line, metadata, anchors, conformance tests | Chunker packages for LangChain, LlamaIndex and Docling |
 | Anchors and citations | `#id`, text directive, `tavola-row`, W3C citation object, re-anchor procedure | Cell and column selectors for datasets |
-| Indexer and MCP server | TypeScript tool, FTS5, sqlite-vec, six tools **[Changed: `node:sqlite` with FTS5, and vector scores in JavaScript in place of sqlite-vec (C36); see [README §4.6.5](../../architecture/README.md#465-search-citations-and-the-reference-indexer).]** | Rerankers; HTTP transport; an approximate vector index for more than 100,000 chunks |
+| Indexer and MCP server | TypeScript tool, FTS5, sqlite-vec, six tools **[Changed: `node:sqlite` with FTS5, and vector scores in JavaScript in place of sqlite-vec (C36); see [README §4.6.5](../../architecture/search-and-citations.md).]** | Rerankers; HTTP transport; an approximate vector index for more than 100,000 chunks |
 | Editor support | LSP server and a thin VS Code client | Clients for other editors |
 
 ## 9. Risks and validation experiments

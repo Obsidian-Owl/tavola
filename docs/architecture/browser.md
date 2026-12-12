@@ -128,7 +128,7 @@ v1 has one pre-render profile, `static`. It writes no script.
 
 | Rule | Detail |
 |---|---|
-| Source link | A pre-render MUST link the source with `<link rel="alternate" type="text/markdown; variant=tavola">`. |
+| Source link | A pre-render MUST link the source with `<link rel="alternate">` and the Tavola media type of [packaging](packaging.md). |
 | Source hash | A pre-render MUST record `<meta name="tavola-source-sha256">`. The publish action fails when a recorded hash does not match its source. |
 | Renderer version | A pre-render MUST record `<meta name="tavola-renderer">`, for example `@tavola/view 1.0.0`. |
 | No network at build | The build runs with request interception. It aborts every request except `data:`, `blob:` and the renderer files. It never fetches declared sources or remote images. |
@@ -198,7 +198,7 @@ Pre-rendered mode, `static` pre-render profile:
 <meta name="referrer" content="no-referrer">
 <meta name="tavola-source-sha256" content="9f2c…">
 <meta name="tavola-renderer" content="@tavola/view 1.0.0">
-<link rel="alternate" type="text/markdown; variant=tavola" href="q4.tavola.md">
+<link rel="alternate" type="text/markdown; charset=UTF-8; variant=tavola" href="q4.tavola.md">
 ```
 
 A web server that can set headers SHOULD send the same policy as an HTTP header.
@@ -219,7 +219,7 @@ The release folder holds `view.js` and its bundle chunks (BRW-04). [Pins](pins.m
 
 | Bundle chunk | Contents | Load rule |
 |---|---|---|
-| `view.js` | Core, typed tree, validator stages 1 to 6, doc and deck views, tables, scene drawer, themes | First render |
+| `view.js` | Core, Tavola tree, validator stages 1 to 6, doc and deck views, tables, scene drawer, themes | First render |
 | `chart.js` | Chart compiler, Vega-Lite, Vega, vega-interpreter, scene converter, frame document | First chart within one viewport height |
 | `diagram.js` | Mermaid flowchart and sequence subset, dagre, SVG-to-scene converter, frame document | First diagram within one viewport height |
 | `exthost.js` | Extension host | First extension block |
@@ -272,7 +272,7 @@ The Browser Viewer conformance class has three Browser Viewer profiles, one for 
 | BRW-07 | Offer five ways in, each one step. |
 | BRW-08 | Test three Browser Viewer profiles in three browser engines; the pre-render profile is `static` only in v1. |
 | SEC-02 | Use three browser modes with the same trust zones. |
-| SEC-03 | Build pages only from the typed tree, with Trusted Types and a strict CSP. |
+| SEC-03 | Build pages only from the Tavola tree, with Trusted Types and a strict CSP. |
 | SEC-12, SEC-13 | Run Mermaid and Vega in sandboxed frames, and accept only a checked scene. |
 | C39 | Standalone mode never fetches in v1. |
 | C40 | `isolation="origin"` sets the host `frame-src` to the renderer origin only. |

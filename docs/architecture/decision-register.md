@@ -35,7 +35,7 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 |---|---|---|
 | SYN-01 | Accepted | Use CommonMark 0.31.2, four GFM extensions, GitHub footnotes and the five GitHub alerts, pinned by tests. |
 | SYN-02 | Accepted | Put only the block name on the fence line; put the id and the parameters in the body. |
-| SYN-03 | Accepted | Use undotted core names and `prefix.name` extension names, active only in Tavola mode. |
+| SYN-03 | Accepted | Use undotted built-in names and `prefix.name` extension names, active only in Tavola mode. |
 | SYN-04 | Accepted | Use two body kinds: a mapping, or a payload with an optional `---` YAML header. |
 | SYN-05 | Accepted | Use Tavola YAML: YAML 1.2.2 with no anchors, aliases, tags or merge keys; the schema sets types. |
 | SYN-06 | Accepted | Write heading ids as a final `<!-- id: x -->` comment; keep GitHub slugs as aliases; give paragraphs no ids in v1. |
@@ -96,7 +96,7 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 |---|---|---|
 | SEC-01 | Accepted | Treat the file, the drawing engines, the extensions and the data sources as hostile; trust only the trusted viewer code. |
 | SEC-02 | Changed by review | Use three browser modes with the same trust zones. Drawing engines run in `srcdoc` frames with their own CSP, and the element is `<tavola-view>` (C02, C19). The host policy MUST have a `frame-src` rule, else restricted mode (REV-02). The `isolation="origin"` option sets `frame-src` to the renderer origin only (C40). In embedded mode, trust equals host trust: no signer names, and consent accepts only trusted events (REV-08). |
-| SEC-03 | Changed by integration | Build pages only from the typed tree, with Trusted Types and a strict CSP; prefix DOM ids with `tav-` only in embedded mode (C05). |
+| SEC-03 | Changed by integration | Build pages only from the Tavola tree, with Trusted Types and a strict CSP; prefix DOM ids with `tav-` only in embedded mode (C05). |
 | SEC-04 | Changed by integration | Never output raw HTML; map four tags, not five; show comments as "Hidden comment" markers (C13). |
 | SEC-05 | Accepted | Allow four link kinds: in-document `#` links, web links (`https:`, `http:`), `mailto:` links and library links. Show the real destination, and navigate only on a click. |
 | SEC-06 | Changed by review | Show embedded raster images only, after a size, hash and magic-byte check. SVG is not an asset type in v1. No `blob:` or `data:` URL for SVG, HTML or XML. Remote images only with consent (REV-01). |
@@ -199,7 +199,7 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 | ENG-11 | Accepted | Run fast-check and Hypothesis property tests in each pull request, and 12 Jazzer.js fuzz targets each night in a private fuzz repository. |
 | ENG-12 | Accepted | Enforce size budgets to the byte, speed by an A/B test against the merge base, and accessibility with axe-core, in each pull request. |
 | ENG-13 | Accepted | Run the conformance suite through five adapters; run the example file in each pull request, and the corpus in the merge queue and each night. |
-| ENG-14 | Accepted | Use seven workflows, one aggregate required check `ci-ok`, a merge queue, and rulesets for `main` and the release tags. |
+| ENG-14 | Accepted | Use seven workflows, one aggregate required check `ci-ok`, a merge queue, and rulesets for `main` and the release tags. The rulesets also require the CodeQL jobs and `dependency-review`. |
 | ENG-15 | Accepted | Harden each workflow: SHA pins that GitHub enforces, `permissions: {}` by default, no `pull_request_target`, harden-runner, and zizmor and actionlint as gates. |
 | ENG-16 | Accepted | Give all published artefacts one SemVer version, separate from the `MAJOR.MINOR` format version; use Changesets, a 6-week minor train and a 7-day advisory path. |
 | ENG-17 | Accepted | Publish to npm and PyPI by trusted publishing and to Go by tag. Ship the binary and the release folder as immutable GitHub release assets with signatures and SRI hashes. |

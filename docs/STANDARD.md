@@ -5,7 +5,7 @@
 > - **Who:** people and AI agents who write, review or read the docs.
 > - **Check:** `tools/doccheck` runs the measurable rules. Reviewers check the rest.
 
-**Status:** current. **Sources:** ISO 24495-1:2023 plain language principles, as the factory proposal applies them (branch `claude/sharp-tesla-ntrcaj`, `docs/factory/proposal.md` §5), and ASD-STE100 Simplified Technical English.
+**Status:** current. **Sources:** ISO 24495-1:2023 plain language principles, as the factory proposal applies them (branch `claude/sharp-tesla-ntrcaj`, `docs/factory/proposal.md` §5), and ASD-STE100 Simplified Technical English. **Read next:** [documentation index](README.md), [glossary](glossary.md).
 
 ## 1. Who reads these docs, and how
 
@@ -13,10 +13,10 @@ Two readers use the docs: people and AI agents. Both want the answer with the le
 
 ```mermaid
 flowchart LR
-  L0["L0: AGENTS.md and docs/README.md<br/>map, under 500 words"] --> L1["L1: architecture overview<br/>under 2,500 words"]
-  L1 --> L2["L2: one topic file<br/>under 3,500 words"]
-  L2 --> L3["L3: records<br/>decisions, conflicts, experiments"]
-  L3 --> L4["L4: archive<br/>analyses and research, evidence only"]
+  L0["L0: AGENTS.md, README.md, docs/README.md<br/>map, under 500 words"] --> L1["L1: docs/architecture/README.md<br/>overview, under 2,500 words"]
+  L1 --> L2["L2: docs/architecture/TOPIC.md<br/>one topic, under 3,500 words"]
+  L2 --> L3["L3: records and docs/spec/<br/>one row or file for each id"]
+  L3 --> L4["L4: docs/archive/<br/>evidence only"]
 ```
 
 - Each layer tells the reader what is in the next layer, and where.
@@ -48,9 +48,9 @@ Start each document with this block, under the title:
 ## 4. One fact, one place
 
 - Each fact has one home. Other documents link to that home. They do not copy the fact.
-- Decision ids (`SYN-01`, `BRW-01`), conflict ids (`C-01`), experiment ids (`EXP-01`) and review ids (`REV-01`) are stable. Do not reuse or renumber them.
-- Version pins, budgets and limits live in one table in the architecture. Other text links to that table.
-- Terms live in one glossary. Use each term with one meaning only.
+- Decision ids (`SYN-01`, `BRW-01`), conflict ids (`C01`), experiment ids (`EXP-01`) and review ids (`REV-01`) are stable. Do not reuse or renumber them.
+- Version pins, budgets and limits live in one table, [pins](architecture/pins.md). Other text links to that table.
+- Terms live in one [glossary](glossary.md). Use each term with one meaning only.
 - When a decision changes, update its home and mark the old text **[Void]** or **[Changed]** with a link.
 
 ## 5. Writing rules (ASD-STE100)
@@ -79,11 +79,12 @@ Readability scores are advisory. The test is whether a reader can find and use t
 
 | Layer | Example | Word budget |
 | --- | --- | --- |
-| L0 | `AGENTS.md`, `docs/README.md` | 500 |
+| L0 | `AGENTS.md`, `README.md`, `docs/README.md` | 500. The root `README.md`: 150. |
 | L1 | `docs/architecture/README.md` | 2,500 |
-| L2 | `docs/architecture/<topic>.md` | 3,500 |
-| L3 | decision register, conflict log, experiments, review | No limit. Use one table row or one short section for each record. |
-| L4 | `analysis/`, `research_notes/`, `reports/` | No limit. Do not edit, except the header block. |
+| L2 | `docs/architecture/<topic>.md`, `pins.md`, `roadmap.md`, `docs/glossary.md`, `docs/STANDARD.md` | 3,500 |
+| L3 records | `decision-register.md`, `conflict-log.md`, `experiments.md`, `open-items.md`, `traceability.md` | No limit. Use one table row or one short section for each record. |
+| L3 reference | `docs/spec/`: grammars, schemas, registries | No limit. One owner topic file links each spec file. |
+| L4 | `docs/archive/`: `analysis/`, `research/`, `review.md` | No limit. Do not edit, except the header block and a moved record. |
 
 ## 8. Checks
 

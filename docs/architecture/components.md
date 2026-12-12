@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** the three core rich blocks and the contract for extension blocks. It also gives the fallback, accessibility and index text rules.
 > - **Who:** authors and agents who write blocks. People who build the renderer, the validator or an extension.
-> - **Decision:** v1 has three typed core blocks: `dataset`, `chart` and `mermaid`. Each engine and each extension returns an inert scene, which the renderer checks and draws. A block that cannot display shows a placeholder with its content.
+> - **Decision:** v1 has three typed built-in blocks: `dataset`, `chart` and `mermaid`. Each engine and each extension returns an inert scene, which the renderer checks and draws. A block that cannot display shows a placeholder with its content.
 
 **Status:** current. **Read next:** [format](format.md) for the fence and the YAML rules, [browser](browser.md) for the frames, [spec](../spec/README.md) for the schemas and grammars.
 
@@ -33,7 +33,7 @@ flowchart LR
 
 Each block type has one catalogue entry, with its schema, its render output, its fallback and its limits. The catalogue is data, and viewers never fetch it. Core entries ship with the renderer. An extension carries its entry in the module. [Scene format](../spec/scene-format.md) gives the fields.
 
-A core block takes the Tavola minor version that last changed it, such as `chart` 1.0. An extension uses its own SemVer version.
+A built-in block takes the Tavola minor version that last changed it, such as `chart` 1.0. An extension uses its own SemVer version.
 
 Rules for change:
 
@@ -136,7 +136,7 @@ A `mermaid` block holds a diagram in the Tavola subset of Mermaid. [Mermaid subs
 - The core rejects each construct outside the subset, such as `click`, `style` or a directive, before Mermaid receives the text.
 - In plain mode, a `mermaid` block that passes the subset check draws as a diagram, as on GitHub.
 
-A diagram has at most 20,000 characters, 150 nodes, 300 edges and 30 groups, nested 3 deep at most. It has at most 20 participants, 300 messages and 200 characters in a label. The validator warns above 30 nodes or 40 messages, because the diagram does not fit one slide. `tavola check --fix` adds an absent `id` header (`machineApplicable`). It offers to remove `classDef` and `style` lines (`maybeIncorrect`).
+[Pins](pins.md) gives the size limits of a `mermaid` block: characters, nodes, edges, groups, participants, messages and label length. The validator warns above 30 nodes or 40 messages, because the diagram does not fit one slide. `tavola check --fix` adds an absent `id` header (`machineApplicable`). It offers to remove `classDef` and `style` lines (`maybeIncorrect`).
 
 **Output.** Mermaid runs in the Diagram frame with the locked configuration in [engine configuration](../spec/engine-config.md). The frame converts Mermaid's SVG to a scene, which the renderer checks and draws like a chart. If EXP-08 finds the conversion too costly, the frame returns PNG bytes instead. The renderer checks their magic bytes and shows them as an `<img>`. Live SVG never reaches the page.
 
@@ -187,11 +187,7 @@ The validator reports an error for each block that would show a placeholder, exc
 
 ## 9. Index text
 
-The core makes the index text of each block by fixed rules on the source. [Search and citations](search-and-citations.md) gives the rule for each block kind. For components, these rules also apply:
-
-- The long text alternative feeds the index text: the resolved table of a chart, the rows of a dataset and the outline of a diagram.
-- The index text of an extension block holds each `text` string of its scene, its accessible output and its optional `indexText`. The viewer shows the `indexText` in the "Text" panel of the block. Thus search sees nothing that a reader cannot see.
-- Each block gives at most 64 KiB of index text.
+The core makes the index text of each block by fixed rules on the source (CMP-18). [Search and citations](search-and-citations.md) is the one home of these rules, for each block kind and for extensions. The long text alternative of a block feeds its index text. The viewer shows the `indexText` of an extension in the "Text" panel of the block.
 
 ## 10. Extensions
 
@@ -210,7 +206,11 @@ The validator reports these block diagnostics, beside the general schema and lim
 
 | Check | Rule id |
 |---|---|
+| A body is not valid Tavola YAML or JSON | `schema.body-parse` |
 | A required key is absent, such as `y`, `accTitle` or `accDescr` | `schema.required` |
+| A value breaks the type, pattern or range of its schema | `schema.value` |
+| A value is not in the allowed list, such as `type: bars` | `schema.enum` |
+| A top-level body property is not in the schema | `schema.unknown-property` |
 | A Mermaid construct outside the subset | `schema.diagram-subset` |
 | `data` names no dataset in the file | `ref.dataset-unknown` |
 | A key names no column of the dataset | `ref.column-unknown` |

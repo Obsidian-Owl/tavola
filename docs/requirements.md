@@ -1,5 +1,12 @@
 # Tavola: elevator pitch and key features
 
+> **Summary**
+> - **What:** the owner's requirements for Tavola: the pitch, the users, the features, the v1 scope and the principles.
+> - **Who:** everyone who designs, builds or reviews Tavola.
+> - **Decision:** these requirements are the input to the design. The [traceability](architecture/traceability.md) file maps each one to the design.
+
+**Status:** current, owner's requirements. **Read next:** [architecture overview](architecture/README.md), [traceability](architecture/traceability.md).
+
 Dec 10, 2026 · @Daniel McCarthy
 
 ## Elevator pitch

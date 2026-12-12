@@ -2,7 +2,7 @@
 
 **Status:** current. **Owner:** [views and deck](../architecture/views-and-deck.md).
 
-The deck model is the normative output of steps 1 to 5 in [views and deck](../architecture/views-and-deck.md). The core makes it from the typed tree. The conformance suite compares it as JSON, so every implementation makes the same slide list. The topic file gives the rules; this file gives the region geometry, the split algorithm and the types.
+The deck model is the normative output of steps 1 to 5 in [views and deck](../architecture/views-and-deck.md). The core makes it from the Tavola tree. The conformance suite compares it as JSON, so every implementation makes the same slide list. The topic file gives the rules; this file gives the region geometry, the split algorithm and the types.
 
 ## 1. Region geometry
 
@@ -65,7 +65,7 @@ export type RegionName =
   | "title" | "subtitle" | "meta" | "line" | "body" | "left" | "right"
   | "col-1" | "col-2" | "col-3" | "cell-1" | "cell-2" | "cell-3" | "cell-4";
 
-/** A JSON Pointer into the typed tree, for example "/children/12". */
+/** A JSON Pointer into the Tavola tree, for example "/children/12". */
 export type NodeRef = string;
 
 export interface ItemRef {

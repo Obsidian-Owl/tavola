@@ -9,7 +9,7 @@ echo "== Structure: links, header blocks, budgets"
 python3 -I "$here/docs_check.py" "$root" || status=1
 echo "== Mermaid"
 [ -d "$here/node_modules/mermaid" ] || (cd "$here" && npm ci --silent)
-mapfile -t files < <(git ls-files '*.md')
+mapfile -t files < <(git ls-files --cached --others --exclude-standard '*.md')
 node "$here/mermaid_check.js" "${files[@]}" | tail -n 20 || status=1
 echo "== STE (advisory) for layers L0 to L2"
 mapfile -t prose < <(ls AGENTS.md docs/README.md docs/STANDARD.md docs/architecture/*.md 2>/dev/null)

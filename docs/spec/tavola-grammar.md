@@ -27,7 +27,8 @@ front-matter    = fm-open [ signature-line EOL ] yaml-text fm-close
 fm-open         = "---" *WSP EOL                      ; at byte 0, after an optional BOM
 fm-close        = ( "---" / "..." ) *WSP EOL          ; the first such line at column 1
 yaml-text       = *( text-line EOL )                  ; one Tavola YAML mapping (section 7)
-signature-line  = %s"# -----BEGIN TAVOLA " 1*text-char ; line 2 only; see signature-line.md
+signature-line  = %s"# -----BEGIN " ( %s"TAVOLA " / %s"C2PA MANIFEST" ) 1*text-char
+                                                      ; line 2 only; full grammar in signature-line.md
 
 version-line    = %s"tavola:" 1*SP version-value *SP EOL   ; one top-level line of yaml-text
 version-value   = version / DQUOTE version DQUOTE / "'" version "'"
@@ -44,10 +45,10 @@ The same version line as a regular expression:
 Rules:
 
 1. A parser MUST read the version from the raw line, never from the YAML value.
-2. The front matter MUST hold at most one top-level line that starts with `tavola:`. A second line, or a line that does not match `version-line`, gives the error `meta.version-line`.
+2. The front matter MUST hold at most one top-level line that starts with `tavola:`. A second line, or a line that does not match `version-line`, gives the warning `meta.version-line`.
 3. A file with no closing line has no front matter.
 4. `+++` TOML front matter becomes an opaque `frontmatter` node with `format: toml`. Tavola does not read it.
-5. Line 2 that matches the signature form is the signature line. [Signature line](signature-line.md) gives its full grammar. Any other line 2 is a normal YAML comment.
+5. Line 2 that matches `signature-line` is the signature line. It starts with `# -----BEGIN TAVOLA ` or `# -----BEGIN C2PA MANIFEST`. [Signature line](signature-line.md) gives its full grammar. Any other line 2 is a normal YAML comment.
 
 ## 4. Rich blocks
 
@@ -56,8 +57,8 @@ rich-open       = indent fence *WSP block-name *WSP EOL
 rich-close      = indent fence *WSP EOL               ; same character, length >= opener
 fence           = 3*"`" / 3*"~"
 indent          = 0*3SP
-block-name      = core-name / ext-name
-core-name       = name-word                           ; a core name of the declared version
+block-name      = builtin-name / ext-name
+builtin-name    = name-word                           ; a built-in name of the declared version
 ext-name        = prefix "." name-word                ; a key of front matter "extensions"; 64 characters or fewer
 prefix          = LC 1*15( LC / DIGIT )
 name-word       = word                                ; 1 to 32 characters

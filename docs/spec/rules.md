@@ -37,7 +37,7 @@ Fix: ✅ is `machineApplicable`, `maybe` is `maybeIncorrect`, `fill` is `hasPlac
 | `syntax.bom` | note | Parse | A byte order mark stands at byte 0. | — | [format](../architecture/format.md) |
 | `syntax.yaml-feature` | error | Parse | A body or the front matter has an anchor, alias, tag, merge key, directive, second document or duplicate key. | — | [format](../architecture/format.md) |
 | `syntax.yaml-implicit-type` | warning | Parse | An unquoted value in a string field is a YAML 1.1 hazard, such as `NO` or `1.10`. | ✅ quote the source text | [format](../architecture/format.md) |
-| `syntax.mode-undeclared` | warning | Structure | A plain-mode file uses a core block name, so the block stays code. | `maybe` add the version line | [format](../architecture/format.md) |
+| `syntax.mode-undeclared` | warning | Structure | A plain-mode file uses a built-in block name, so the block stays code. | `maybe` add the version line | [format](../architecture/format.md) |
 | `syntax.extension-undeclared` | note | Structure | A dotted fence name is not in `extensions`, so the block stays code. | — | [format](../architecture/format.md) |
 | `syntax.raw-html` | warning | Structure | Raw HTML, which viewers show as text, is in the body; or a mapped tag has attributes or no pair. | `maybe` convert to Markdown | [format](../architecture/format.md) |
 | `syntax.container-reserved` | warning | Structure | A `:::` container line is in the body. It has no function in v1. | — | [format](../architecture/format.md) |
@@ -51,7 +51,7 @@ Fix: ✅ is `machineApplicable`, `maybe` is `maybeIncorrect`, `fill` is `hasPlac
 | `asset.invalid` | error | Parse | The asset section breaks its grammar. Examples: a stray line, bad base64, a bad path, an unlisted media type such as SVG, or text after the section. | — | [packaging](../architecture/packaging.md) |
 | `asset.mismatch` | error | Content | The size, the SHA-256 or the magic bytes of an asset do not match its header. | — | [packaging](../architecture/packaging.md) |
 | `asset.missing` | error | References | The body links `assets/P`, and the section has no entry for `P`. | — | [packaging](../architecture/packaging.md) |
-| `asset.unused` | error | References | An asset has no link from the body. | `maybe` delete the asset | [packaging](../architecture/packaging.md) |
+| `asset.unused` | error | References | An asset has no link from the body, and is not the theme asset that the `theme` key names. | `maybe` delete the asset | [packaging](../architecture/packaging.md) |
 | `meta.version-unsupported` | error | Parse | The major version is newer than the validator supports. | — | [packaging](../architecture/packaging.md) |
 | `meta.version-line` | warning | Structure | A Tavola file has no version line, a second version line, or a version line that breaks the grammar. | `maybe` add `tavola: "1.0"` | [format](../architecture/format.md) |
 | `meta.front-matter-missing` | warning | Structure | A plain-mode file has no front matter, so search tools cannot filter it. | `fill` | [format](../architecture/format.md) |
@@ -80,7 +80,6 @@ Fix: ✅ is `machineApplicable`, `maybe` is `maybeIncorrect`, `fill` is `hasPlac
 | `content.csv-width` | error | Content | A CSV row has more or fewer cells than the header. | — | [components](../architecture/components.md) |
 | `content.csv-header` | error | Content | The `fields` keys differ from the CSV header names. | — | [components](../architecture/components.md) |
 | `content.value-type` | error | Content | A cell does not parse as its field type, such as `1,200` in a number field. | `maybe` for thousands separators | [components](../architecture/components.md) |
-| `content.constraint` | error | Content | A value breaks a Frictionless constraint: `required`, `unique`, `minimum`, `maximum` or `enum`. | — | [components](../architecture/components.md) |
 | `content.field-type` | error | Content | A chart puts a field of the wrong type on an axis, such as a string `y`. | — | [components](../architecture/components.md) |
 | `content.chart-option` | error | Content | The chart type does not allow a key, such as `sort` on a `line`. | — | [components](../architecture/components.md) |
 | `content.duplicate-point` | error | Content | Two rows have the same `x` and `series`, and the chart has no `aggregate`. | — | [components](../architecture/components.md) |
@@ -110,7 +109,7 @@ Fix: ✅ is `machineApplicable`, `maybe` is `maybeIncorrect`, `fill` is `hasPlac
 | `safety.signature-delimiter` | error | Safety | A signature delimiter string stands on a line other than line 2. | — | [security](../architecture/security.md) |
 | `safety.source-host` | error | Safety | A declared source URL has an IP literal, `localhost`, a port or a special-use name. | — | [data-policy](../architecture/data-policy.md) |
 | `limit.exceeded` | error | Any | A file, body, block, row, asset, source, YAML depth or diagram count is over its limit in [pins](../architecture/pins.md). The block shows its source as code. | — | [security](../architecture/security.md) |
-| `a11y.image-alt` | warning | Accessibility | An image has no alt text, or has its file name as the text. | `fill` | [components](../architecture/components.md) |
+| `a11y.image-alt` | warning | Accessibility | An image has no alt text, or has its file name as the text. | `fill` | [security](../architecture/security.md) |
 | `a11y.description-weak` | warning | Accessibility | A description has fewer than five words, or equals the title. | — | [components](../architecture/components.md) |
 | `deck.marker-unknown` | warning | Structure | A `[!name]` token is not a marker or a GitHub alert, so the block stays a block quote. | — | [views-and-deck](../architecture/views-and-deck.md) |
 | `deck.marker-empty` | warning | Structure | A marker block with no content stands where it has no effect: not directly after its heading, or an empty `notes-only`. | — | [views-and-deck](../architecture/views-and-deck.md) |

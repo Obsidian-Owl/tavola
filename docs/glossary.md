@@ -67,7 +67,7 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Parts 
 | Section scope | A marker block with no content. It applies to the heading before it and that section. |
 | Block scope | A marker block with content. It applies to that content only. |
 | Layout override | The marker `> [!layout NAME]`. It chooses the layout of one slide. |
-| Deck-fit | Validator stage 8: it checks the slide list against the count budgets |
+| Deck fit | Validator stage 8: it checks the slide list against the count budgets |
 | Page contract | The one model of both views that the renderer, the pre-render and the PDF share |
 | Display plan | What the renderer shows, which browser tests compare |
 | Theme file | One `<name>.resolver.json` file in the DTCG Resolver format |
@@ -109,7 +109,7 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Parts 
 | Leak matrix | The EXP-03 test of each leak channel, in each browser engine and host CSP case |
 | Leak channel | One way to send data out, such as fetch or CSS `url()` |
 | Canary host | A test network host. Any request to it shows a leak. |
-| Signature line | The optional line 2 comment `# -----BEGIN TAVOLA SIGNATURE----- …` |
+| Signature line | The optional line 2 comment `# -----BEGIN TAVOLA SIGNATURE----- …`, or the reserved `# -----BEGIN C2PA MANIFEST----- …` form |
 | Signature state | `unsigned`, `valid_trusted`, `valid_unknown`, `invalid` or `not_checked` |
 | Key fingerprint | The SHA-256 of a signer's public key, which the viewer shows |
 | Trust store | The reader's or the organisation's list of known signer keys |
@@ -126,7 +126,7 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Parts 
 | Term | Meaning |
 |---|---|
 | Validator | The core code that checks a file in eight ordered stages |
-| Validator stage | Parse, structure, schema, references, content, safety, accessibility, deck-fit |
+| Validator stage | Parse, structure, schema, references, content, safety, accessibility, deck fit |
 | Diagnostic | One finding: a rule id, a severity, a message, a location and fixes |
 | Rule id | The name of a diagnostic rule, `category.name`, such as `deck.split` |
 | Severity | `error` (the file does not conform), `warning` (probably wrong) or `note` (information) |
@@ -161,7 +161,7 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Parts 
 | Adapter | A program that connects an implementation to the conformance harness by JSON lines |
 | Merge queue | The GitHub feature that tests each pull request on the newest `main` before the merge |
 | Ruleset | A set of GitHub branch or tag protection rules |
-| Required check | A check that a ruleset needs before a merge, such as `ci-ok` |
+| Required check | A check that a ruleset needs before a merge: the aggregate check `ci-ok`, the CodeQL jobs and `dependency-review` (ENG-14) |
 | Attestation | A Sigstore-signed statement about one artefact: SLSA provenance or an SBOM |
 | Trusted publishing | npm and PyPI accept a short-lived OIDC token from one workflow, not a stored token |
 | Owner role | Specification editor, core lead, renderer lead, security lead or agent tools lead |

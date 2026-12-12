@@ -37,7 +37,7 @@ asset assets/x.png image/png 1234 sha256:…
 | Item | Rule |
 |---|---|
 | Suffix | Producers MUST save new documents as `NAME.tavola.md` (PKG-04). A `.md` file with a version line is also a Tavola document. |
-| Media type | `text/markdown; charset=UTF-8; variant=tavola` (PKG-05) |
+| Media type | `text/markdown; charset=UTF-8; variant=tavola` (PKG-05). This is the one home of the media type. |
 | Fragments | The fragment grammar of [search and citations](search-and-citations.md) |
 | IANA | The project starts the registration of the variant `tavola`. v1 does not wait for it. |
 | Apple | The exported type conforms to `net.daringfireball.markdown`. Its identifier waits for the project domain (U10). |
@@ -63,11 +63,11 @@ CTHQV8N/HIDaGkh2EkV+oI0G+vqB2vEwOBIfAEd6NUB0xZbwAAAAAElFTkSuQmCC
 | Rule | Detail |
 |---|---|
 | Place | The section starts at the last line `<!-- tavola-assets` and ends at the next line `-->`. Only empty lines MAY follow it. A final CR, space or tab on a marker line does not change the match. The writer writes none. |
-| Entry | A header line `asset PATH MEDIA-TYPE SIZE sha256:HEX`, then canonical base64 in lines of 64 characters. Any other line is an error. |
+| Entry | A header line `asset PATH MEDIA-TYPE SIZE sha256:HEX`, then canonical base64 in lines of 64 characters. Any other line, a duplicate path or an unlisted media type gives `asset.invalid` (error). |
 | Path | Starts with `assets/` and uses lowercase ASCII. Producers sort entries by path. |
 | Parser | The parser never passes the section to the Markdown parser. |
-| Link | The body links an asset by its path, such as `![Example Pty Ltd logo](assets/logo.png)`. An asset with no link from the body is an error. |
-| Check | A viewer MUST check the size, the SHA-256 and the magic bytes before it shows an asset. A failed asset shows as a placeholder with its alt text. |
+| Link | The body links an asset by its path, such as `![Example Pty Ltd logo](assets/logo.png)`. The front matter `theme` key counts as the link of a theme asset ([themes and PDF](themes-and-pdf.md)). An asset with no link gives `asset.unused` (error). A link to a path with no entry gives `asset.missing` (error). |
+| Check | A viewer MUST check the size, the SHA-256 and the magic bytes before it shows an asset. A failed asset shows as a placeholder with its alt text. The validator reports a failed check with `asset.mismatch` (error). |
 | Media types | PNG, JPEG, WebP, AVIF, GIF, CSV, JSON and plain text. SVG is not an asset type in v1. |
 | Limits | Count and size limits are in [pins](pins.md). |
 
@@ -86,7 +86,7 @@ The version line marks the file (PKG-06). The front matter holds exactly one top
 | Rule | Detail |
 |---|---|
 | Minor version | Only adds. It MUST NOT remove a feature or change the sense of current syntax. Each new property has a default that keeps the old sense (PKG-07). |
-| Major version | Only a major version removes a feature. Viewers MUST show the previous major version for five years. |
+| Major version | Only a major version removes a feature. Viewers MUST show the previous major version for five years. A major version newer than the validator supports gives `meta.version-unsupported` (error). |
 | Drafts | Drafts use `0.N`, and each draft may break the previous one. |
 | No `minVersion` | A file states one version only. |
 | Newer minor version | A viewer shows the file with a short notice. |
@@ -98,12 +98,12 @@ A reader ignores unknown content, a producer keeps it, and the validator warns b
 
 | Unknown item | Viewer | Validator, file not newer | Validator, file newer | Producer |
 |---|---|---|---|---|
-| Front matter key | Ignore; show in "Document info" | Warning, with "did you mean" | Information | Keep |
+| Front matter key | Ignore; show in "Document info" | Warning `meta.unknown-key`, with "did you mean" | Note | Keep |
 | Key that starts with `x-` | Ignore | None | None | Keep |
-| Rich block type | Level 2 | Error if no pin | Information | Keep bytes |
-| Top-level block property, outside `hints` | Level 2 | Error `schema.unknown-property` | Information | Keep |
-| Key under `hints` | Level 3 | Information | Information | Keep |
-| Enum value | Level 2 | Error | Information | Keep |
+| Rich block type | Level 2 | Error `ref.extension-unpinned` if no pin | Note | Keep bytes |
+| Top-level block property, outside `hints` | Level 2 | Error `schema.unknown-property` | Note | Keep |
+| Key under `hints` | Level 3 | Note | Note | Keep |
+| Enum value | Level 2 | Error `schema.enum` | Note | Keep |
 | Media type outside the asset list | No display | Error | Error | Keep |
 
 An ignored data field, such as a future `filter`, could change what a chart means. Thus only `hints` keys and front matter keys are ignorable ([components](components.md)). Producers SHOULD edit source ranges, so that key order and comments stay.
@@ -146,7 +146,7 @@ An extension name is `prefix.name` (PKG-10). Themes use the same naming rule ([t
 | Registry | First come, first served. The requester shows control of a domain or a GitHub organisation. Open item O11 decides who runs it. |
 | Reserved prefixes | `tavola` (ratified), `ext` (multi-vendor), `x` (private), `test`, `example` |
 | Refused prefixes | `asp`, `asn`, `cmake`, `gemfile`, `go`, `html`, `peg`, `pf`, `robotx`, `vb`: they start dotted keys in code language registries |
-| Core blocks | No prefix |
+| Built-in blocks | No prefix |
 | Life cycle | Proposal, Draft, Candidate (tests and two independent viewers), Ratified, Deprecated |
 
 ### 6.2 Pins
@@ -218,7 +218,7 @@ OCI distribution, Sigstore signatures, SLSA provenance and the Go extension stor
 | [PKG-02](decision-register.md) | A Zipdown-compatible profile, not the Zipdown container |
 | [PKG-03](decision-register.md) | The single file and the folder form; no ZIP form; embedded assets only until O10 |
 | [PKG-04](decision-register.md) | The suffix `.tavola.md` |
-| [PKG-05](decision-register.md) | The media type `text/markdown; charset=UTF-8; variant=tavola`, and system types |
+| [PKG-05](decision-register.md) | The Markdown media type with the variant `tavola`, and system types |
 | [PKG-06](decision-register.md) | The version line, read by a fixed line grammar; the writer quotes it |
 | [PKG-07](decision-register.md) | `MAJOR.MINOR` versions with no `minVersion` |
 | [PKG-08](decision-register.md) | Ignore unknown content on read, keep it on save, warn by declared version |

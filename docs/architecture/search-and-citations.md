@@ -58,8 +58,10 @@ Index text is a fixed function of the block source. The same text serves search 
 | `chart` | `Chart: <title>. <description> Type: <type>. X: <x>. Y: <y>. Data: dataset <id>.` Then the encoded columns as a Markdown table, up to 20 rows. Above 20 rows: `Rows: <n>; <y> from <min> to <max>.` |
 | `mermaid` | `Diagram: <title>. <description> Type: <type>.` Then one line for each edge: `<from label> → <to label>[: <edge label>]`. |
 | `image` | `Image: <alternative text>.` Then the title, if the image has one. |
-| `extension` | `<block name>: <title>. <description>` Then each `text` string of the block's scene, in order ([components](components.md)). |
+| `extension` | `<block name>: <title>. <description>` Then the `content` of each text node of its scene, in order. Then the tables and outline of its accessible output, then its `indexText` ([scene format](../spec/scene-format.md)). |
 | `meta` | `<title>. <description> Topics: <topics>. Audience: <audience>. Date: <date>.` |
+
+Each block gives at most 64 KiB of index text. The viewer shows all index text to the reader, so search sees nothing that a reader cannot see.
 
 ### 2.3 Context line
 
@@ -187,7 +189,7 @@ The [MCP search result](../spec/search-records.md) shows one full `search` resul
 | [AGT-12](decision-register.md) | Require rich block ids. Write heading ids when a tool first links to a section. No paragraph ids in v1. |
 | [AGT-13](decision-register.md) | Ship the search profile and `@tavola/index` with an MCP server. Bundle a default embedding model. |
 | [SYN-06](decision-register.md) | Write heading ids as a final comment, and keep GitHub slugs as aliases. |
-| [CMP-18](decision-register.md) | Make index text a fixed function of the block source. |
+| [CMP-18](decision-register.md) | Make index text a fixed function of the block source. Add the scene text of an extension to its index text. |
 | [ENG-03](decision-register.md) | Use `node:sqlite` with FTS5 and vector scores in JavaScript. Put no native addon in the binary. |
 
 ## 8. Why this design

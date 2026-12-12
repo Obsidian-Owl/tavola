@@ -79,7 +79,7 @@ A link has one of four kinds (SEC-05). Any other target becomes text.
 | A relative path with no scheme: a name that ends in `.md`, or a path that starts with `/`, `./` or `../` | Library link | The viewer resolves it inside the library root, never above it. |
 | `https:` or `http:` | Web link | Opens only on a click. |
 | `mailto:` | Mail link | Opens only on a click. |
-| Any other scheme, such as `javascript:`, `data:` or `file:`; a URL with a user name or a password; a target that does not parse | Not a link | Shown as text. |
+| Any other scheme, such as `javascript:`, `data:` or `file:`; a URL with a user name or a password; a target that does not parse | Not a link | Shown as text. The validator reports `safety.link-scheme` (error). |
 
 | Case | Viewer action |
 |---|---|
@@ -99,6 +99,7 @@ A link has one of four kinds (SEC-05). Any other target becomes text.
 | Checks first | The renderer checks the size, the SHA-256 and the magic bytes against the declared media type. Only then does it make a `blob:` URL. |
 | No SVG | SVG is not an asset type in v1. The renderer MUST NOT create a `blob:` or `data:` URL for SVG, HTML or XML bytes. |
 | Remote images | A remote image is external data. It needs a declaration and approval ([data policy](data-policy.md)). |
+| Alt text | Each image SHOULD have alt text that describes it. No alt text, or the file name as the text, gives `a11y.image-alt` (warning). |
 
 ## 5. External data
 
@@ -131,6 +132,7 @@ Trusted viewer code enforces fixed limits, with a fallback for each item (SEC-17
 - A block vocabulary MAY set a stricter limit, never a looser one.
 - Size and count limits are conformance tests. Time limits are only safety backstops, because they depend on the device.
 - The body byte limit is the main parse limit. The parse time limit is a backstop.
+- The validator reports each size or count limit with `limit.exceeded` (error).
 
 | Item | Over the limit |
 |---|---|
@@ -156,28 +158,28 @@ Trusted viewer code enforces fixed limits, with a fallback for each item (SEC-17
 
 The reader and the agent see the same content (SEC-16). This table is the one home of the hidden content rules.
 
-| Carrier | Validator | Viewer | Agent view |
+| Carrier | Validator rule and level | Viewer | Agent view |
 |---|---|---|---|
-| Tag characters U+E0000–U+E007F outside an RGI emoji tag sequence | Error | Visible marker | Marker `⟦U+E0041⟧` |
-| Bidi overrides U+202D, U+202E | Error | Isolated run and marker | Marker |
-| Bidi embeddings and isolates U+202A–U+202C, U+2066–U+2069 | Warning if unbalanced; error in code, URLs, ids | Each inline element isolated | Kept |
-| Bidi marks U+200E, U+200F, U+061C | Allowed in prose; warning in code and URLs | Normal | Kept |
-| U+200B, U+200C, U+200D, U+2060, U+FEFF after byte 0 | Warning outside scripts that need them; error in URLs, link text, ids, code and keys | Marker in "Show hidden content" mode | Marker |
-| Other default-ignorable code points, and any run of two or more | Error | Marker | Marker |
-| Variation selectors without a valid base | Error | Marker | Marker |
-| HTML comment, other than the three structural forms | Info; warning above 100 characters | Closed "Hidden comment" | Label `hidden: html-comment` |
-| YAML and Mermaid comments | Warning above 100 characters | "View source" | Label `hidden: comment` |
-| Unknown front matter keys | Warning | "Document info" | Label `hidden: not-displayed` |
-| Alt text and link titles | Warning above 250 characters | On focus and in "Show text" | Kept |
-| Link text that names another domain | Warning | Confirmation on click | Both values |
-| A word that mixes Latin with Cyrillic or Greek confusables | Warning | Normal | Kept |
-| Link reference definition with no use, or with a title | Warning | "Hidden link definition" marker | Label `hidden: link-definition` |
-| Footnote definition with no reference | Warning | Shown at the end, labelled "Unreferenced note" | Label `hidden: footnote` |
-| Asset with no link from the body | Error | Listed in "Document info" | Label `hidden: unused-asset`; not indexed |
-| `hints` values | Info | "View source" | Label `hidden: hints` |
-| A line in the asset section that is not a header line or base64 | Error | Asset section shown as text | Shown as text |
+| Tag characters U+E0000–U+E007F outside an RGI emoji tag sequence | `safety.tag-character`: error | Visible marker | Marker `⟦U+E0041⟧` |
+| Bidi overrides U+202D, U+202E | `safety.bidi-control`: error | Isolated run and marker | Marker |
+| Bidi embeddings and isolates U+202A–U+202C, U+2066–U+2069 | `safety.bidi-unbalanced`: warning; error in code, URLs, ids | Each inline element isolated | Kept |
+| Bidi marks U+200E, U+200F, U+061C | Allowed in prose. `safety.bidi-mark`: warning in code and URLs | Normal | Kept |
+| U+200B, U+200C, U+200D, U+2060, U+FEFF after byte 0 | `safety.invisible-character`: warning outside scripts that need them; error in URLs, link text, ids, code and keys | Marker in "Show hidden content" mode | Marker |
+| Other default-ignorable code points, and any run of two or more | `safety.default-ignorable`: error | Marker | Marker |
+| Variation selectors without a valid base | `safety.variation-selector`: error | Marker | Marker |
+| HTML comment, other than the three structural forms | `safety.hidden-comment`: note; warning above 100 characters | Closed "Hidden comment" | Label `hidden: html-comment` |
+| YAML and Mermaid comments | `safety.long-comment`: warning above 100 characters | "View source" | Label `hidden: comment` |
+| Unknown front matter keys | `meta.unknown-key`: warning | "Document info" | Label `hidden: not-displayed` |
+| Alt text and link titles | `safety.long-alt-text`: warning above 250 characters | On focus and in "Show text" | Kept |
+| Link text that names another domain | `safety.link-text-mismatch`: warning | Confirmation on click | Both values |
+| A word that mixes Latin with Cyrillic or Greek confusables | `safety.mixed-script`: warning | Normal | Kept |
+| Link reference definition with no use, or with a title | `safety.link-definition`: warning | "Hidden link definition" marker | Label `hidden: link-definition` |
+| Footnote definition with no reference | `safety.footnote-unused`: warning | Shown at the end, labelled "Unreferenced note" | Label `hidden: footnote` |
+| Asset with no link from the body | `asset.unused`: error | Listed in "Document info" | Label `hidden: unused-asset`; not indexed |
+| `hints` values | `safety.hints`: note | "View source" | Label `hidden: hints` |
+| A line in the asset section that is not a header line or base64 | `asset.invalid`: error | Asset section shown as text | Shown as text |
 
-The three structural comment forms are the heading id comment, the asset section and the signature line. The validator reports each carrier with a rule id from the [rule registry](../spec/rules.md).
+The three structural comment forms are the heading id comment, the asset section and the signature line. The [rule registry](../spec/rules.md) gives the fix for each rule.
 
 **Rules for agents and agent platforms.**
 
@@ -217,6 +219,7 @@ A signature is optional and separate from safety (U6, SEC-14, SEC-15). An unsign
 |---|---|
 | Place | Line 2 of the file, a YAML comment inside the front matter. Line 1 is `---`. The [signature line](../spec/signature-line.md) spec gives the exact grammar. |
 | Other line 2 | Any other line 2 is a normal YAML comment, with the label `hidden: comment`. |
+| Delimiter elsewhere | A signature delimiter on any line other than line 2 gives `safety.signature-delimiter` (error). |
 | Scheme | v1 has one scheme: Ed25519 over DSSE PAE. |
 | Coverage | The signed content is the file bytes without line 2 and its line end. Thus the signature covers the front matter, the body, each asset hash and each extension pin. |
 | C2PA | v1 reserves the label `C2PA MANIFEST` in the C2PA 2.4 Annex A.9 shape. A v1 viewer reports `not_checked` for it. |

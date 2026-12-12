@@ -2,7 +2,7 @@
 
 **Status:** current. **Owner:** [format](../architecture/format.md).
 
-The Tavola tree is the typed tree that `@tavola/core` gives for one file (SYN-10). It is an mdast profile with UTF-8 byte positions. This file gives its TypeScript types and one JSON example.
+The Tavola tree is the tree that `@tavola/core` gives for one file (SYN-10). It is an mdast profile with UTF-8 byte positions. This file gives its TypeScript types and one JSON example.
 
 ## 1. Rules
 
