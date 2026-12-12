@@ -6,16 +6,18 @@ The validator reports each problem as one diagnostic object. The JSON Schema is 
 
 ## Fields
 
+The rows "Diagnostic text lengths" and "Diagnostic list lengths" of [pins §10](../architecture/pins.md#10-resource-limits) give the length limits of these fields.
+
 | Field | Required | Content |
 |---|---|---|
-| `rule` | Yes | A rule id from the registry, `category.name`, 48 characters or fewer |
+| `rule` | Yes | A rule id of the [registry](rules.md#rule-ids) |
 | `severity` | Yes | `error`, `warning` or `note` |
-| `message` | Yes | One sentence to the message template, 300 characters or fewer |
+| `message` | Yes | One sentence to the message template |
 | `location` | Yes | The position of the problem; see below |
-| `related` | No | Up to 10 objects, each with a `message` of 200 characters or fewer and a `location` |
-| `help` | No | One imperative sentence, 300 characters or fewer |
+| `related` | No | Objects, each with a `message` and a `location` |
+| `help` | No | One imperative sentence |
 | `url` | No | The rule page |
-| `fixes` | No | Up to 5 fixes |
+| `fixes` | No | Fixes |
 | `fingerprint` | No | 16 lowercase hexadecimal digits |
 
 | `location` field | Required | Content |
@@ -25,13 +27,13 @@ The validator reports each problem as one diagnostic object. The JSON Schema is 
 | `startLine`, `startColumn`, `endLine`, `endColumn` | Yes | Lines from 1. Columns from 1, in Unicode code points. The validator converts the byte columns of the Tavola tree to code points. |
 | `block` | No | The id of the rich block |
 | `pointer` | No | A JSON Pointer into the block body |
-| `snippet` | No | The source text, 120 characters or fewer |
+| `snippet` | No | The source text |
 
 | `fixes` item field | Content |
 |---|---|
 | `applicability` | `machineApplicable`, `maybeIncorrect` or `hasPlaceholders` |
-| `description` | One sentence, 200 characters or fewer |
-| `edits` | 1 to 20 objects, each with `byteStart`, `byteEnd` and `newText` |
+| `description` | One sentence |
+| `edits` | Objects, each with `byteStart`, `byteEnd` and `newText` |
 
 ## Field rules
 
@@ -166,7 +168,7 @@ error[fence.document-wrapper] wrapped.tavola.md:1:1
 | `severity` | `severity`: error 1, warning 2, note 3 | `level`: `error`, `warning`, `note` |
 | `message` and `help` | `message`, with the help on a new line after "Help:" | `message.text`, with the help at the end |
 | `location` bytes | `range`, with 0-based lines, in the negotiated position encoding; UTF-8 when the client offers it | `region.byteOffset` and `region.byteLength` |
-| `location` lines and columns | 0-based values in `range` | `startLine`, `startColumn`, `endLine`, `endColumn`; `run.columnKind` is `unicodeCodePoints` |
+| `location` lines and columns | Not used. The `range` lines are these lines minus 1. Its characters come from the bytes (row above). | `startLine`, `startColumn`, `endLine`, `endColumn`; `run.columnKind` is `unicodeCodePoints` |
 | `location.block` and `pointer` | The `data` member | `logicalLocations[0]`: `name` is the block id; `fullyQualifiedName` is the id plus the pointer |
 | `location.snippet` | None | `region.snippet.text` |
 | `related` | `relatedInformation` | `relatedLocations` |

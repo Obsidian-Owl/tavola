@@ -6,7 +6,7 @@ The deck model is the normative output of steps 1 to 5 in [views and deck](../ar
 
 ## 1. Region geometry
 
-All values are CSS px on the 1280×720 canvas. The page style sheet scales the canvas uniformly.
+All values are CSS px on the canvas in the "Canvas" row of [pins §14](../architecture/pins.md#14-deck-budgets).
 
 | Layout | Region | x | y | w | h | Budget class |
 |---|---|---|---|---|---|---|

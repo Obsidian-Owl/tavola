@@ -6,7 +6,7 @@ The rules and their reasons are in [format](../architecture/format.md). The asse
 
 ## 1. Notation
 
-The grammar uses ABNF (RFC 5234), with RFC 7405 `%s` for case-sensitive strings. CommonMark, at the version in [pins](../architecture/pins.md#3-standards), and the GFM extensions in [format](../architecture/format.md#2-base-syntax) parse the body. This grammar adds the Tavola syntax.
+The grammar uses ABNF (RFC 5234), with RFC 7405 `%s` for case-sensitive strings. It uses the RFC 5234 core rules `CR`, `CRLF`, `DIGIT`, `DQUOTE`, `LF`, `SP`, `VCHAR` and `WSP`. CommonMark, at the version in [pins](../architecture/pins.md#3-standards), and the GFM extensions in [format](../architecture/format.md#2-base-syntax) parse the body. This grammar adds the Tavola syntax.
 
 - `tavola-file` gives only the file regions.
 - The other rules are line rules. They apply to CommonMark blocks and lines, after CommonMark removes the block container prefixes of block quotes and list items. `tavola-file` does not reach them.
@@ -23,7 +23,7 @@ asset-section   = <see assets-section.md>             ; always the last file reg
 empty-line      = EOL
 ```
 
-A file has three file regions, in this order: front matter (with the optional signature line on line 2), body and asset section. Only the body is mandatory. The file is UTF-8. A file that is not valid UTF-8 gives the error `syntax.encoding`.
+A file has three file regions, in this order: front matter (with the optional signature line on line 2), body and asset section. Only the body is mandatory in this grammar. Tavola mode also requires the front matter fields of [format §6](../architecture/format.md#6-front-matter). The file is UTF-8. A file that is not valid UTF-8 gives the error `syntax.encoding`.
 
 ## 3. Front matter and the version line
 
@@ -33,7 +33,7 @@ fm-open         = "---" *WSP EOL                      ; at byte 0, after an opti
 fm-close        = ( "---" / "..." ) *WSP [ EOL ]      ; the first such line at column 1;
                                                       ; no EOL only at the end of the file
 yaml-text       = *( text-line EOL )                  ; one Tavola YAML mapping (section 8)
-signature-candidate = %s"# -----BEGIN " ( %s"TAVOLA " / %s"C2PA MANIFEST" ) 1*text-char
+signature-candidate = %s"# -----BEGIN " ( %s"TAVOLA " / %s"C2PA MANIFEST" ) *text-char
                                                       ; line 2 only; signature-line.md decides
                                                       ; whether it is a valid signature line
 
@@ -69,7 +69,7 @@ rich-close      = indent fence *WSP [ EOL ]           ; same character, length >
 fence           = bt-fence / tl-fence
 bt-fence        = 3*"`"
 tl-fence        = 3*"~"
-bt-info-char    = %x09 / %x20-5F / %x61-7E / %x80-FF  ; text-char except "`" (CommonMark)
+bt-info-char    = %x00-09 / %x0B-0C / %x0E-5F / %x61-FF ; text-char except "`" (CommonMark)
 indent          = 0*3SP
 block-name      = builtin-name / ext-name
 builtin-name    = name-word                           ; a built-in name of the declared version
@@ -128,10 +128,12 @@ A `.class` attribute parses but has no effect. Leaf (`::name`) and inline (`:nam
 
 ```abnf
 text-line       = *text-char
-text-char       = %x09 / %x20-7E / %x80-FF            ; UTF-8 bytes
+text-char       = %x00-09 / %x0B-0C / %x0E-FF         ; every byte except CR and LF
 EOL             = CRLF / LF / CR                     ; the one line-end rule (section 1)
                                                      ; a CR that LF follows is always one CRLF
 ```
+
+A `text-char` is any byte except CR and LF. CommonMark handles the other C0 controls in the body: U+000B and U+000C are whitespace, and U+0000 becomes U+FFFD. [Security §8](../architecture/security.md#8-hidden-content-and-agent-input) gives the hidden characters that the validator reports.
 
 ## 8. Tavola YAML
 

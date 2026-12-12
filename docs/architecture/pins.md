@@ -1,7 +1,7 @@
 # Pins, budgets and limits
 
 > **Summary**
-> - **What:** the one table of external versions, tools with their purpose, size and time budgets, resource limits, coverage targets and release rules for Tavola v1.
+> - **What:** the one table of external versions, tools with their purpose, size and time budgets, resource limits, view and theme sizes, coverage targets and release rules for Tavola v1.
 > - **Who:** implementers, release managers, the security lead and reviewers.
 > - **Decision:** each value is here only. Other files name the value and link this file. Change a value here first, with its decision or conflict id.
 
@@ -276,7 +276,7 @@ Most rows are the safety ceilings for every viewer (SEC-17, C23). A row named "b
 | Response size of an external data source, `max_bytes` | Default 1 MiB; ceiling 5 MiB | SEC-07 |
 | Cache time of an external data source, `cache_minutes` | Default 60; ceiling 10,080 | SEC-08 |
 | Parse time, second check | 2 s, in a Worker or a thread with a deadline | SEC-17 |
-| Display time, second check | 3 s for each diagram; 2 s for each chart; 10 s for all blocks | SEC-17 |
+| Time to display a block, second check | 3 s for each diagram; 2 s for each chart; 10 s for all blocks | SEC-17 |
 | Skill main files | 4,500 tokens: the `SKILL.md` body 2,000 and `references/vocabulary-card.md` 2,500, counted with the tokenisers of two language model families | AGT-08 |
 | Agent Skill files | 1,500 tokens for each reference; 2,000 for each example; 100 for metadata; 16 KiB for each schema | AGT-08 |
 | Reference indexer, JavaScript vector scan | 100,000 search chunks | AGT-13, C36 |

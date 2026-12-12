@@ -190,6 +190,8 @@ The label `full-matrix` runs the Firefox and WebKit jobs in the pull request. Th
 | `release.yml` | Push of a tag `v*` | Builds, signatures, publication |
 | `pages.yml` | `push` to `main` for `docs/`, `schemas/`, `conformance/results/` | Builds and deploys GitHub Pages |
 
+The release managers are the GitHub team that creates release tags and approves the jobs of the `release-signing` environment.
+
 | Ruleset option | Rule |
 |---|---|
 | Pull request | One approval; CODEOWNERS review; the ruleset dismisses stale approvals; another person approves the last push; each conversation needs a resolution |

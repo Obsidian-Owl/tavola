@@ -76,7 +76,7 @@ A citation MUST carry both the id and the slug when both exist. A URL holds one 
 |---|---|
 | Quote space | The index text of the target search chunk ([search and citations](../architecture/search-and-citations.md#22-index-text)), in Unicode NFC, with each run of spaces and tabs collapsed to one space |
 | Positions | Unicode code points from 0. `end` is exclusive, as the W3C data model defines. |
-| `prefix` and `suffix` | Up to the code point count of the quote prefix and suffix row in [pins](../architecture/pins.md#10-resource-limits) |
+| `prefix` and `suffix` | Each up to the length in the "Quote prefix and suffix" row of [pins](../architecture/pins.md#10-resource-limits) |
 | Context line | A citation MUST NOT quote the context line of a search chunk. |
 
 ## Re-anchor procedure
