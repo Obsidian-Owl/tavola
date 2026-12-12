@@ -19,7 +19,7 @@ The `csv` text is RFC 4180 CSV with these rules:
 | Quoted fields | Can hold commas, quotes and line breaks |
 | Unquoted fields | The parser removes spaces and tabs at both ends. |
 | Absent value | An empty field. It is the only absent value. A `string` column has no separate empty string. |
-| Header names | Not empty, unique, within the length limit in [pins](../architecture/pins.md#10-resource-limits), and with no control characters (`content.csv-header`). They SHOULD match `^[A-Za-z_][A-Za-z0-9_]*$`. |
+| Header names | Not empty, unique, within the length limit in [pins](../architecture/pins.md#10-resource-limits), and with no control characters (`content.csv-header`). A `fields` key that breaks this rule gives only `content.csv-header`, not `schema.value` ([one problem, one id](rules.md#rule-ids)). They SHOULD match `^[A-Za-z_][A-Za-z0-9_]*$`. |
 | Column order | The header row sets it. The order of the `fields` keys has no effect. |
 
 ## 2. Field types

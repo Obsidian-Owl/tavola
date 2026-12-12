@@ -390,7 +390,7 @@
                   "properties": {
                     "value": {
                       "type": "number",
-                      "minimum": 24,
+                      "minimum": 36,
                       "maximum": 72
                     },
                     "unit": {

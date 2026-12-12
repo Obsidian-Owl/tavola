@@ -49,7 +49,7 @@ The block always shows its static data first. Live data replaces it only after a
 
 - The fetcher and the policy gate belong to the renderer, in trusted viewer code. `@tavola/core` has no I/O, so it MUST NOT fetch (C44).
 - [Browser §5.1](browser.md#51-directives-for-each-browser-mode) gives the CSP of the public standalone viewer, which has no `connect-src`. Live data that the reader approves in it is open item O14, for 1.x.
-- No code path goes from a URL in the file to `fetch`, except an approved declared data source.
+- No code path goes from a URL in the file to `fetch`, except a declared data source with approval.
 
 ## 3. Declare a data source
 
@@ -123,7 +123,7 @@ The consent prompt appears on the block, never for the whole file. It shows thes
 - the purpose, labelled "The author says";
 - what the request sends: the reader's IP address and the time.
 
-The prompt does not show the signer state (C59).
+The prompt does not show the signature state (C59).
 
 | Reader answer | Effect |
 |---|---|

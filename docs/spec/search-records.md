@@ -6,7 +6,7 @@ These types are the output of the search profile and of the MCP `search` tool. T
 
 ## Search chunk record
 
-Each search chunk has exactly one anchor.
+Each search chunk has exactly one anchor. One anchor can have several search chunks: a long section, or a section with a rich block between two runs of prose. `ord` tells them apart. A citation targets the search chunk that holds its quote ([citation object](citation.md#members-of-the-citation-object)).
 
 ```ts
 interface SearchChunk {

@@ -133,8 +133,8 @@ A citation is a W3C Web Annotation `SpecificResource` with a `tavola` member. A 
 | Rule | Detail |
 |---|---|
 | Both fragments | A citation MUST carry the explicit id and the heading slug when both exist. Each link uses one of them. |
-| Target hash | A citation MUST store the search chunk hash of its target. The hash shows a change. It is not an identity. |
-| Quote | The quote MUST be an exact substring of the target's index text. |
+| Target hash | A citation MUST store the hash of its target search chunk: the search chunk of the anchor that holds the quote. The hash shows a change. It is not an identity. |
+| Quote | The quote MUST be an exact substring of the index text of the target search chunk. |
 | Re-anchor | A resolver MUST report one of five outcomes: `exact`, `moved`, `changed`, `relocated` or `orphaned`. An orphaned citation still shows its stored quote. |
 | Ids at first link | An editor or agent that links to a section, and may edit the file, SHOULD write the heading id into the file. |
 | Read-only tools | A tool that cannot edit the file cites by slug, quote and hash. |

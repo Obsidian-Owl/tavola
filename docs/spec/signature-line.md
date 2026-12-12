@@ -2,7 +2,7 @@
 
 **Status:** current. **Purpose:** the exact grammar of the optional signature line, and the one v1 scheme, Ed25519 over DSSE. **Owner:** [security](../architecture/security.md).
 
-The [security](../architecture/security.md#9-signature) file owns the rules for trust, display and the five verification states.
+The [security](../architecture/security.md#9-signature) file owns the rules for trust, display and the five signature states.
 
 ## 1. Grammar
 
@@ -10,9 +10,9 @@ ABNF (RFC 5234). `ALPHA`, `DIGIT` and `SP` come from RFC 5234 Appendix B.1.
 
 ```abnf
 signature-line = "# " ( tavola-block / c2pa-block )        ; line 2 only, without its line end; line 1 is "---"
-tavola-block   = %s"-----BEGIN TAVOLA SIGNATURE-----" SP payload SP %s"-----END TAVOLA SIGNATURE-----"
-c2pa-block     = %s"-----BEGIN C2PA MANIFEST-----" SP payload SP %s"-----END C2PA MANIFEST-----"
-payload        = 1*65536b64url-char                         ; at most 64 KiB
+tavola-block   = %s"-----BEGIN TAVOLA SIGNATURE-----" SP sig-payload SP %s"-----END TAVOLA SIGNATURE-----"
+c2pa-block     = %s"-----BEGIN C2PA MANIFEST-----" SP sig-payload SP %s"-----END C2PA MANIFEST-----"
+sig-payload    = 1*65536b64url-char                         ; at most 64 KiB
 b64url-char    = ALPHA / DIGIT / "-" / "_"                  ; base64url, RFC 4648 section 5, no padding
 ```
 

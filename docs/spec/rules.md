@@ -42,6 +42,8 @@ The conformance set is every `error` rule in a category marked Yes. The error fo
 | A run of two or more code points of `safety.invisible-character` or `safety.default-ignorable` | `safety.default-ignorable` | `safety.invisible-character` |
 | A tag character, bidi control, bidi mark or variation selector | The rule of its own row | `safety.default-ignorable` |
 | A second `layout` marker block on one slide | `deck.layout-duplicate` | `deck.layout-position` |
+| A `fields` key that is empty or longer than the CSV header name length in [pins](../architecture/pins.md#10-resource-limits) | `content.csv-header`. This schema failure skips no stage. | `schema.value` |
+| A YAML string value that holds a fill marker and fails its schema, such as `date: "{{fill: date}}"` | `content.fill-marker`. This schema failure skips no stage. | The schema rule of that value, such as `schema.value` |
 
 The schemas keep their patterns and limits for editors. The JSON Schemas also require the keys below. These rules report an absent key, never `schema.required`:
 
@@ -150,7 +152,7 @@ Severity is `error`, `warning` or `note`; the [validator](../architecture/valida
 | Rule id | Severity | Stage | Trigger | Fix | Home |
 |---|---|---|---|---|---|
 | `content.csv-width` | error | Content | A CSV record has more or fewer fields than the header. An empty line also breaks the width. | — | [dataset CSV](dataset-csv.md#1-dialect) |
-| `content.csv-header` | error | Content | The `fields` keys differ from the CSV header names, or a header name is empty, over 64 characters, a duplicate or holds a control character. | — | [dataset CSV](dataset-csv.md#1-dialect) |
+| `content.csv-header` | error | Content | The `fields` keys differ from the CSV header names, or a header name is empty, longer than the CSV header name length in [pins](../architecture/pins.md#10-resource-limits), a duplicate or holds a control character. | — | [dataset CSV](dataset-csv.md#1-dialect) |
 | `content.value-type` | error | Content | A cell does not match the one lexical form of its field type in [dataset CSV](dataset-csv.md#2-field-types), such as `1,200` in a `number` field. Or a cell is not in the `categories` list of its field. The validator never guesses. | `maybeIncorrect` for thousands separators | [dataset CSV](dataset-csv.md#2-field-types) |
 | `content.field-type` | error | Content | A chart puts a field on an axis that does not allow its type in that chart type, such as a `string` `y`. The swapped pair is not valid either. | — | [components](../architecture/components.md#4-the-chart-block) |
 | `content.chart-option` | error | Content | A key stands where its context does not allow it. The chart type does not allow it, such as `sort` on a `line` or `stack: false` on an `area`. Or `series` stands with a `y` list. Or a `numberFormat` stands on a field that is not `number` or `integer`. | — | [components](../architecture/components.md#4-the-chart-block) |
@@ -162,7 +164,7 @@ Severity is `error`, `warning` or `note`; the [validator](../architecture/valida
 | `content.percent-scale` | warning | Content | A `percent` column holds a value above the percent-scale threshold in [pins](../architecture/pins.md#10-resource-limits). | — | [components](../architecture/components.md#4-the-chart-block) |
 | `content.diagram-near-duplicate` | warning | Content | Two node ids of one diagram differ only in letter case or in one character. | `maybeIncorrect` | [components](../architecture/components.md#5-the-mermaid-block) |
 | `content.pipe-table` | note | Content | A GFM pipe table holds data: in one of its columns, every body table cell matches the `number` form of [dataset-csv](dataset-csv.md#2-field-types). A pipe table is for display only, so a chart cannot use it as data. | `maybeIncorrect` convert it to a `dataset` block, with types that a person or agent confirms | [components](../architecture/components.md#3-the-dataset-block) |
-| `content.fill-marker` | error | Content | A `{{fill: …}}` fill marker is still in the file. | — | [validator](../architecture/validator.md#4-fixes) |
+| `content.fill-marker` | error | Content | A `{{fill: …}}` fill marker is still in the file: in Markdown text, or in a YAML string value after the YAML parses. | — | [validator](../architecture/validator.md#4-fixes) |
 
 ### Safety rules
 

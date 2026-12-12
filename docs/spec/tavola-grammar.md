@@ -83,9 +83,9 @@ LC              = %x61-7A                             ; a-z
 
 rich-body       = mapping-body / payload-body         ; the block type sets the body kind
 mapping-body    = yaml-text / json-body               ; json-body when the first non-space is "{"
-payload-body    = [ header ] payload
+payload-body    = [ header ] payload-text
 header          = "---" EOL ( yaml-text / json-body ) "---" EOL
-payload         = *( text-line EOL )                  ; kept byte for byte
+payload-text    = *( text-line EOL )                  ; kept byte for byte
 json-body       = json-text EOL
 json-text       = <RFC 8259 JSON-text (section 2) whose value is an object>
 ```

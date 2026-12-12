@@ -79,7 +79,7 @@ export interface ItemRef {
 
 export interface SlideCell {
   kind: "text" | "visual";
-  header?: NodeRef;              // the heading at slide level + 1 that opens the cell
+  header?: NodeRef;              // the cell heading: the heading at slide level + 1 that opens the cell
   items: ItemRef[];
   region: RegionName;
 }

@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** how one Tavola file becomes a doc view and a deck view: slide boundaries, placement, view markers, layouts, canvas and overflow.
 > - **Who:** renderer and validator implementers, authors, and agents that write decks.
-> - **Decision:** a heading at the slide level starts a slide, and paragraphs go to the speaker notes. Block-quote markers mark exceptions. `@tavola/core` uses count budgets, so every implementation gets the same slide list.
+> - **Decision:** a heading at the slide level starts a slide; paragraphs go to the speaker notes. Block-quote markers mark exceptions. Count budgets in `@tavola/core` give every implementation the same slide list.
 
 **Status:** current. **Read next:** [themes and PDF](themes-and-pdf.md), [deck model types](../spec/deck-model.md), [validator](validator.md).
 
@@ -44,7 +44,7 @@ Let L be the slide level. The `slide-level` key under `deck` in the front matter
 | 3 | Blocks before the first heading of heading level L or less | Join the title group. Paragraphs go to its notes. Slide items make a continuation slide part with the document title, and `deck.untitled` reports them. |
 | 4 | Heading at level L | Starts a content slide. The heading text is the slide title. |
 | 5 | Heading above the slide level (heading level less than L) | Starts a section slide, with the layout `section`, if no slide item follows it before the next heading. Otherwise it starts a content slide. |
-| 6 | Heading at level L + 1 | Starts a slide cell, and becomes its header (§5). |
+| 6 | Heading at level L + 1 | Starts a slide cell, and becomes its cell heading (§5). |
 | 7 | Heading deeper than L + 1 | Becomes a bold text item. |
 | 8 | Top-level thematic break: `---`, `***` or `___` | Ends the current slide part, and starts a continuation slide part of the same slide group. |
 | 9 | A slide part over its budget | The core splits the slide part between slide items, list items or table rows (§6). |
@@ -152,8 +152,8 @@ The three drivers give the 12% growth. This paragraph goes to the notes.
 
 Cell rules:
 
-1. If a slide part has headers (headings at heading level L + 1), each header opens a cell. Slide items before the first header form cells by rule 2.
-2. With no header, each run of consecutive text items forms one cell. Each visual forms its own cell.
+1. If a slide part has cell headings (headings at heading level L + 1), each cell heading opens a cell. Slide items before the first cell heading form cells by rule 2.
+2. With no cell heading, each run of consecutive text items forms one cell. Each visual forms its own cell.
 3. A cell that holds a visual has the kind `visual`. Any other cell has the kind `text`.
 
 The core chooses the layout with this table. The first row that matches wins.
@@ -164,7 +164,7 @@ The core chooses the layout with this table. The first row that matches wins.
 | 2 | A layout override is present, and the layout holds the cells | The override |
 | 3 | A heading above the slide level, and no cells | `section` |
 | 4 | No cells | `statement` |
-| 5 | One cell of the kind `text`, with no list and no header, of 25 words or fewer | `statement` |
+| 5 | One cell of the kind `text`, with no list and no cell heading, within the statement word limit in [pins](pins.md#14-deck-budgets) | `statement` |
 | 6 | One cell | `focus` |
 | 7 | Two cells | `split` |
 | 8 | Three cells | `columns` |
@@ -180,7 +180,7 @@ The core chooses the layout with this table. The first row that matches wins.
 | `split` | Text 1/3 and visual 2/3, or equal widths for two cells of one kind | 2 | title, left, right |
 | `columns` | Three equal cells | 3 | title, col-1, col-2, col-3 |
 | `grid` | Four cells in two rows | 4 | title, cell-1 to cell-4 |
-| `full` | One visual in a 1280×576 px body ([deck model](../spec/deck-model.md#1-region-geometry)); override only | 1 visual | title band, body |
+| `full` | One visual in a body of the full canvas width ([deck model](../spec/deck-model.md#1-region-geometry)); override only | 1 visual | title band, body |
 
 The order for screen readers follows the source order, not the region order. A slide that shows only its title, because all its prose went to the notes, gives `deck.statement-slide`.
 
@@ -188,7 +188,7 @@ The order for screen readers follows the source order, not the region order. A s
 
 ## 6. Canvas and overflow
 
-The deck canvas is 1280×720 CSS px (16:9). The page style sheet scales it uniformly to the screen with CSS `transform: scale()`, and leaves empty bands where the screen is not 16:9. Count budgets in the core decide each split, so the slide list does not depend on font metrics.
+The deck canvas has a fixed size in CSS px and a 16:9 ratio ([deck model](../spec/deck-model.md#1-region-geometry)). The page style sheet scales it uniformly to the screen with CSS `transform: scale()`, and leaves empty bands where the screen is not 16:9. Count budgets in the core decide each split, so the slide list does not depend on font metrics.
 
 Each layout has fixed slide regions on the canvas. The [deck model](../spec/deck-model.md#1-region-geometry) gives the position, size and budget class of each slide region.
 
@@ -239,7 +239,7 @@ Two [validator](validator.md#1-stages) stages report the [`deck` rules](../spec/
 | Narrow screens | Below 600 px of viewport width, slides show as a vertical list, with the notes under each slide. A control opens the doc view. |
 | Motion | No slide transitions in v1. The absence of transitions also meets `prefers-reduced-motion`. |
 | Position | [Browser](browser.md#7-interaction-and-presentation) gives the URL fragment of each slide, so a citation link opens the right slide. |
-| Browser print | One slide on each 1280×720 px page. A notes option prints one slide and its notes on each A4 or Letter page. |
+| Browser print | One slide on each page of the canvas size. A notes option prints one slide and its notes on each A4 or Letter page. |
 
 ## Decisions
 

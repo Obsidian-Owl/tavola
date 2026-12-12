@@ -2,14 +2,14 @@
 
 > **Summary**
 > - **What:** the v1 milestones M0 to M5, the release steps v1.0 and v1.1, the exit criteria for each step, and the main risks.
-> - **Who:** the project lead, the five role leads, reviewers and implementers who plan work.
+> - **Who:** the project lead, the specification editor, the four leads, reviewers and implementers who plan work.
 > - **Decision:** the plan tests the format first, because the format is the hardest thing to change after release. v1.0 ships after 48 weeks. Policy enforcement follows in v1.1.
 
 **Status:** current. **Read next:** [pins](pins.md#12-quality-gates), [experiments](experiments.md), [open-items](open-items.md), [glossary](../glossary.md).
 
 ## 1. Milestones
 
-The steps run in order. The diagram shows the experiments whose results an exit criterion needs (§2). The table gives the content of each step.
+The steps run in order. The diagram shows the experiments whose results an exit criterion needs (§2). The table gives the content of each step. [Experiments](experiments.md#1-product-experiments) gives the milestone of each experiment.
 
 ```mermaid
 flowchart LR
@@ -25,16 +25,16 @@ flowchart LR
   E21["EXP-21: managed viewer build"] -.-> V11
 ```
 
-| Step | Weeks (total) | Content | Experiments |
-|---|---|---|---|
-| M0 Experiments, draft 0.1 | 8 (8) | Decide O10. Reserve the npm and PyPI names. | EXP-06 first; then EXP-01, EXP-02, EXP-08, EXP-18, EXP-19 |
-| M1 Core and suite | 8 (16) | `@tavola/core`, the conformance harness and the native binary with Go and Python wrappers. Choose the default embedding model. | EXP-03 in Chromium; EXP-12 |
-| M2 Renderer and validator | 10 (26) | `@tavola/view` doc view, frames, standalone viewer and entry points. Validator, LSP and Agent Skill. Policy schema, policy gate and decision report (U11). | EXP-03 in Firefox and WebKit; EXP-04, EXP-07, EXP-11 |
-| M3 Deck, PDF, pre-rendered mode | 7 (33) | Deck view and presenter window. PDF export. Pre-rendered mode output and the publish action. The viewer web app. | EXP-09, EXP-10, EXP-15, EXP-20 |
-| M4 Search, extensions, signature | 5 (38) | The indexer and the MCP server. Local extension install. The signature verifier. | EXP-05, EXP-13, EXP-17 |
-| M5 Release candidate | 6 (44) | Security review, governance texts and `1.0.0-rc` | EXP-14, EXP-16 |
-| v1.0 Public review | 4 (48) | Public review of the specification and the release candidate | None |
-| v1.1 Policy enforcement | 6 (54) | The managed viewer build, the `enforced` status and the policy profile | EXP-21, on the managed viewer build |
+| Step | Weeks (total) | Content |
+|---|---|---|
+| M0 Experiments, draft 0.1 | 8 (8) | Decide O10. Reserve the npm and PyPI names. |
+| M1 Core and suite | 8 (16) | `@tavola/core`, the conformance harness and the native binary with Go and Python wrappers. Choose the default embedding model. |
+| M2 Renderer and validator | 10 (26) | `@tavola/view` doc view, frames, standalone viewer and entry points. Validator, LSP and Agent Skill. Policy schema, policy gate and decision report (U11). |
+| M3 Deck, PDF, pre-rendered mode | 7 (33) | Deck view and presenter window. PDF export. Pre-rendered mode output and the publish action. The viewer web app. |
+| M4 Search, extensions, signature | 5 (38) | The indexer and the MCP server. Local extension install. The signature verifier. |
+| M5 Release candidate | 6 (44) | Security review, governance texts and `1.0.0-rc` |
+| v1.0 Public review | 4 (48) | Public review of the specification and the release candidate |
+| v1.1 Policy enforcement | 6 (54) | The managed viewer build, the `enforced` status and the policy profile |
 
 ## 2. Exit criteria and platform gates
 
@@ -89,7 +89,7 @@ The plan assumes five to six engineers. v1 shows the decision report for a polic
 |---|---|---|---|---|
 | RK1 | Firefox or WebKit does not apply a `srcdoc` frame's CSP to its Workers, or lets WebRTC out. Or a host page has no `frame-src` rule. | A Diagram frame or Scene frame can reach the network. | The safety claim covers a browser engine only after the leak test. The renderer uses restricted mode in a host page without `frame-src`. | EXP-03 |
 | RK2 | The TypeScript parser misses the EXP-06 parse budget for tables or on the reference phone. | First render misses its budget in [pins §9](pins.md#9-time-budgets). One file shows on one device and fails on another. | A parser interface, a Worker above the Worker size of [pins §9](pins.md#9-time-budgets) and a body byte limit for the slowest device. A Rust parser can replace the TypeScript parser. | EXP-06 |
-| RK3 | Agents write the chart words, ids or markers wrongly. | Agent files miss the validity target in [pins §11](pins.md#11-quality-targets-for-v1). | Three built-in blocks and four view markers, schemas, fence repair, the Agent Skill and the [author warnings](validator.md#7-agent-skill). | EXP-01 |
+| RK3 | Agents write the chart words, ids or markers wrongly. | Agent files miss the validity target in [pins §11](pins.md#11-quality-targets-for-v1). | Three built-in blocks and four view markers, schemas, fence repair, the Agent Skill with its [syntax traps](validator.md#7-agent-skill). | EXP-01 |
 | RK4 | Dagre lays out grouped flowcharts worse than ELK, or the scene converter loses a node, edge or label. | Diagrams fail the EXP-08 criterion. | ELK within the `diagram.js` bundle chunk budget in [pins §8](pins.md#8-bundle-chunk-budgets). A PNG from the Diagram frame. | EXP-08 |
 | RK5 | Markdown tools show the id comments or the asset payload. | Readers of plain tools see comment text. Tools that escape HTML show the most. | Comment forms that 5 of 7 parser set-ups hide. A list of the tools that escape HTML. | EXP-02 |
 | RK6 | Mermaid or Vega publish more security advisories. | A defect in Mermaid or Vega runs in a frame. | A subset pre-check, a locked configuration, frames, the scene check and the 7-day advisory rule. | EXP-03, the leak suite each night |

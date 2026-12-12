@@ -61,7 +61,7 @@ export function render(
 | `policy` | The organisation policy in embedded mode ([data policy §6.3](../architecture/data-policy.md#63-where-the-policy-comes-from)). With no policy, no rule matches, so each declared data source gets `prompt` ([data policy §6.2](../architecture/data-policy.md#62-precedence)). |
 | `isolation` | `frames`, `frame` or `origin` ([browser §4.3](../architecture/browser.md#43-isolation-options)). The default is `frames`. |
 | `rendererOrigin` | An `https:` web origin. `isolation: "origin"` needs it. |
-| `idMode` | The form of the DOM ids. The browser mode sets it (C05): embedded mode always uses `prefixed`, with the `tav-` prefix. The standalone viewer and the pre-render build pass `plain`, which keeps the author ids. |
+| `idMode` | The form of the DOM ids. The browser mode sets it (C05): embedded mode always uses `prefixed`, with the `tav-` prefix, and ignores this option. The standalone viewer and the pre-render build pass `plain`, which keeps the author ids. |
 | `slide` | The heading id of the first slide to show. The deck view only. |
 | `onDiagnostics` | The renderer calls it with the diagnostics of the validator stages that it runs. |
 | `onLink` | The renderer calls it on a click on a link, after the link rules of [security §3](../architecture/security.md#3-links). A return value of `false` cancels the navigation. The callback cannot open a target that the link rules block. |

@@ -30,7 +30,7 @@ flowchart TB
   FILE --> CORE
   CORE --> DOM
   CORE -->|"checked diagram text"| DF
-  CORE -->|"locked spec or canonical JSON"| SF
+  CORE -->|"checked chart data or canonical JSON"| SF
   DF -->|"scene, checked"| DOM
   SF -->|"scene, checked"| DOM
   GATE -->|"approval"| FETCH
@@ -70,6 +70,31 @@ Each publication of the claim MUST also list what it does not cover:
 | The host page of an embedded view | In embedded mode, the host page owns the policy and can read the document. |
 
 **When the claim applies.** A conformant Tavola viewer passes the security tests of the conformance suite. Tavola makes the claim for a browser engine only after that browser engine passes the EXP-03 leak test. In embedded mode, the host page also needs a `frame-src` rule. Otherwise the renderer shows rich blocks as source ([restricted mode](browser.md#44-restricted-mode)).
+
+### 2.1 Leak channels
+
+This table is the home of the leak channel ids LC1 to LC18. The [EXP-03](experiments.md#1-product-experiments) leak test probes each channel, and the Safety target of [pins §11](pins.md#11-quality-targets-for-v1) names them.
+
+| Id | Channel |
+|---|---|
+| LC1 | Fetch family: `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `WebTransport`, `sendBeacon` |
+| LC2 | Peer connections: `RTCPeerConnection` to a canary host, and its DNS queries |
+| LC3 | Navigation of the frame or the top page: `location`, `target=_top`, meta refresh, form submission |
+| LC4 | New windows: `window.open`, `target=_blank` |
+| LC5 | Prefetch: `<link>` with `prefetch`, `preload`, `preconnect`, `dns-prefetch` or `modulepreload`; speculation rules |
+| LC6 | Implicit DNS prefetch of link targets |
+| LC7 | CSS: `url()`, `@import`, `@font-face`, `image-set()`, cursors, masks, SVG filters |
+| LC8 | Media and embedded elements: `img`, `srcset`, `video` poster, `audio`, `track`, `object`, `embed`, SVG `image`, `use`, `feImage` |
+| LC9 | Fonts: `FontFace` with a URL |
+| LC10 | Scripts and workers: `import()`, `importScripts`, a Worker from a URL, `SharedWorker`, a service worker, worklets |
+| LC11 | Policy inheritance: `about:blank`, `srcdoc`, `blob:` and `data:` child frames, workers, closed windows, removed frames |
+| LC12 | Hyperlink audit: `<a ping>` |
+| LC13 | Reports: CSP violation reports and the `Reporting` API |
+| LC14 | Storage: cookies, `localStorage`, `indexedDB`, the Cache API, `BroadcastChannel` |
+| LC15 | Device and permission APIs: clipboard write, notifications, geolocation, payment, USB access, downloads |
+| LC16 | Timers and isolation: `SharedArrayBuffer`, `performance.now()` resolution, a busy loop in a frame against input in the page |
+| LC17 | SVG as an image: an external `href`, fonts and `@import` inside the image |
+| LC18 | An image as a document: the reader opens an image that the renderer shows, by the context menu or by a drag |
 
 ## 3. Links
 

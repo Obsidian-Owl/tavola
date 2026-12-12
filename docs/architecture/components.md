@@ -88,10 +88,10 @@ csv: |
 **Display.**
 
 - The caption is the `title`, the `description`, then "Source: …".
-- Each header is a sort button with `aria-sort`. Presses cycle from low to high, high to low, and file order. The sort is stable, and absent values go last.
+- Each column header is a sort button with `aria-sort`. Presses cycle from low to high, high to low, and file order. The sort is stable, and absent values go last.
 - The sort uses number value, date order, `false` before `true`, the `categories` list order, or `Intl.Collator` in the document language.
 - `number` and `integer` columns align right, with tabular figures. `numberFormat` adds group separators in the document language, and `percent` multiplies by 100. Other values show as written.
-- Hover or focus on a table cell shows the first value of its row, the column title and the cell value. An example is "Q1 — Revenue (AUD m): 402.5". A header shows its title, type and description.
+- Hover or focus on a table cell shows the first value of its row, the column title and the cell value. An example is "Q1 — Revenue (AUD m): 402.5". A column header shows its title, type and description.
 - The doc view shows the first rows, up to the doc view limit in [pins](pins.md#10-resource-limits), then "Show all 1,234 rows". "Copy as CSV" copies the rows as CSV text.
 - "Copy as CSV" and CSV downloads put `'` before a table cell that starts with `=`, `+`, `-`, `@`, a tab or a carriage return. A spreadsheet then reads the cell as text, not as a formula.
 
@@ -112,12 +112,12 @@ A `chart` block draws one chart from typed data. Schema: [chart.schema.json](../
 | `y` | Required, except with `aggregate: count`. One value column, or a list of 1–8 value columns |
 | `series` | Optional. The column that splits marks into colour groups. Not with a `y` list (`content.chart-option`) |
 | `aggregate` | Optional: `sum`, `mean`, `median`, `min`, `max` or `count` |
-| `stack` | Optional: `true`, `false` or `percent`. Default `false` for `bar` and `true` for `area` |
+| `stack` | Optional: `true`, `false` or `percent`. `bar` and `area` only. Default `false` for `bar` and `true` for `area` |
 | `horizontal` | Optional, `bar` only: categories on the vertical axis |
 | `sort` | Optional: `data` (default), `ascending` or `descending`, by value. `bar`, `pie` and `donut` only |
 | `xTitle`, `yTitle` | Optional. Default: the column `title` |
 | `numberFormat` | Optional: as in [dataset CSV](../spec/dataset-csv.md#3-field-options) |
-| `labels` | Optional value labels. Default `true` for `pie` and `donut`, else `false` |
+| `labels` | Optional value labels. `bar`, `line`, `pie` and `donut` only. Default `true` for `pie` and `donut`, else `false` |
 | `zero` | Optional, default `true`. Only `line` and `scatter` can set `false`. |
 | `hints` | Holds presentation hints |
 
@@ -126,8 +126,8 @@ A `chart` block draws one chart from typed data. Schema: [chart.schema.json](../
 | Type | `x` types | `y` types | Rules |
 |---|---|---|---|
 | `bar` | `string`, `integer`, `year`, `yearmonth`, `date`, as categories | `number`, `integer` | MAY use `stack`, `horizontal`, `sort` and `labels` |
-| `line` | `date`, `datetime`, `yearmonth`, `year`, `integer`, `number`, `string` | `number`, `integer` | A point marks each value. Direct labels mark the line ends. |
-| `area` | As `line` | `number`, `integer` | `stack: true` or `percent`. `stack: false` is an error; use `line`. |
+| `line` | `date`, `datetime`, `yearmonth`, `year`, `integer`, `number`, `string` | `number`, `integer` | A point marks each value. Direct labels mark the line ends. MAY use `labels`. No `stack` (C63). |
+| `area` | As `line` | `number`, `integer` | `stack: true` or `percent`. `stack: false` is an error; use `line`. No `labels` (C63). |
 | `scatter` | `number`, `integer`, `date`, `datetime`, `year` | `number`, `integer` | No `aggregate`, `stack`, `sort` or `labels` |
 | `pie`, `donut` | `string` | `number`, `integer` | 2–6 slices. Values are 0 or more, and the sum is more than 0 (`content.pie-data`). No `series`, `stack` or `y` list. The renderer computes the shares. |
 
@@ -168,7 +168,9 @@ A `mermaid` block holds a diagram in the Tavola subset of Mermaid. [Mermaid subs
 
 [Pins](pins.md#10-resource-limits) gives the size limits of a `mermaid` block: characters, nodes, edges, groups, participants, messages and label length. With `--profile deck`, the validator warns (`deck.diagram-size`) when a diagram is over the slide diagram limit in [pins](pins.md#14-deck-budgets), because it does not fit one slide. [Mermaid subset](../spec/mermaid-subset.md#2-rejected-constructs) gives the fixes of `tavola check --fix`.
 
-**Output.** Mermaid runs in the Diagram frame with its [locked configuration](../spec/engine-config.md#11-configuration). In v1 the frame converts Mermaid's SVG to a scene, which the renderer checks and draws like a chart. If the scene loses a node, edge or label of the Mermaid SVG in the [EXP-08](experiments.md#1-product-experiments) test set, the frame returns PNG bytes instead. The renderer then checks their magic bytes and shows them as an `<img>`. Live SVG never reaches the page.
+**Output.** Mermaid runs in the Diagram frame with its [locked configuration](../spec/engine-config.md#11-configuration). In v1 the frame converts Mermaid's SVG to a scene, which the renderer checks and draws like a chart. Live SVG never reaches the page.
+
+**PNG fallback.** If [EXP-08](experiments.md#1-product-experiments) finds the conversion to a scene too costly ([O17](open-items.md)) or lossy, the frame returns PNG bytes for all diagrams. Lossy means that the scene loses a node, edge or label of the Mermaid SVG in the EXP-08 test set. The renderer then checks the magic bytes of the PNG and shows it as an `<img>`.
 
 **Outline.** `@tavola/core` builds a text outline of the diagram ([mermaid subset](../spec/mermaid-subset.md#4-outline)). The outline is the long text alternative, and the index text includes it.
 
@@ -186,9 +188,9 @@ Each block type has one render path. The page holds no code of the chart engine 
 Rules:
 
 - The renderer writes SVG elements only from a checked scene, with the attribute allow-list in [scene format](../spec/scene-format.md). [Browser](browser.md) bans each HTML sink.
-- Before its chart or diagram engine loads, each block shows its title, description and "Show data" or "Show text" control at a fixed size. The page then does not shift.
+- Before its chart or diagram engine loads, each block shows its title, description and "Show data" or "Show text" control at a set size. The page then does not shift.
 - The renderer loads the chart or diagram engine only for the first block that needs it, by the load rules in [browser](browser.md). A document with no charts and no diagrams loads neither.
-- The renderer draws a fixed number of blocks at the same time ([pins](pins.md#10-resource-limits)). Print, PDF and deck preparation draw all blocks first.
+- The renderer draws a set number of blocks at the same time ([pins](pins.md#10-resource-limits)). Print, PDF and deck preparation draw all blocks first.
 
 ## 7. Placeholder
 
@@ -220,7 +222,7 @@ Two different objects have the name `accessible`. The `accessible` output belong
 
 ## 9. Index text
 
-`@tavola/core` makes the index text of each block by fixed rules (CMP-18). For an extension block, the indexer runs the pinned module and takes the text of its scene (C48). [Search and citations](search-and-citations.md#22-index-text) is the one home of these rules, and its [extension section](search-and-citations.md#23-index-text-of-an-extension-block) gives the module rule. The index text of a block includes its long text alternative. The viewer shows the `indexText` of an extension in the "Text" panel of the block.
+`@tavola/core` makes the index text of each block by deterministic rules (CMP-18). For an extension block, the indexer runs the pinned module and takes the text of its scene (C48). [Search and citations](search-and-citations.md#22-index-text) is the one home of these rules, and its [extension section](search-and-citations.md#23-index-text-of-an-extension-block) gives the module rule. The index text of a block includes its long text alternative. The viewer shows the `indexText` of an extension in the "Text" panel of the block.
 
 ## 10. Extensions
 
@@ -230,7 +232,7 @@ An extension adds a block type with a dotted name, such as `acme.waterfall`. It 
 - The result is a scene, an `accessible` output and an optional `indexText`. The `accessible` output has a title, a description and at least one table or outline.
 - An extension body schema MUST have top-level `title` and `description` strings, so that any viewer can build the placeholder. It SHOULD use `data` for a dataset reference.
 - The validator checks the body against the extension schema. It never runs the module. The indexer runs it to get the index text (section 9).
-- On one Wasm runtime, the same module and the same request MUST give the same result bytes. Two different Wasm runtimes MAY give different bytes.
+- On one Wasm runtime, the same module and the same request MUST give the same result bytes. Two different Wasm runtimes MAY give different bytes. A WebAssembly core module runs deterministically in every Wasm runtime, except for NaN bit patterns and resource limits. So the `content` string of each scene text node MUST NOT depend on them, and it is the same in every runtime (C48).
 
 [Security](security.md) gives the runtime limits. [Packaging](packaging.md) gives the names, the pins and the installation.
 

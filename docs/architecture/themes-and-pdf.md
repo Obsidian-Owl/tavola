@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** the theme file, the theme compiler, theme names, and the PDF export.
 > - **Who:** theme authors, renderer and exporter implementers, and security reviewers.
-> - **Decision:** a theme is one DTCG resolver file of typed design tokens, and a file carries no CSS. PDF is the only export: headless Chrome for Testing prints the `static` pre-render, tagged, with no script or network.
+> - **Decision:** a theme is one DTCG resolver file of design tokens; a Tavola file holds no CSS. PDF is the only export: headless Chrome for Testing prints the tagged `static` pre-render, with no script or network.
 
 **Status:** current. **Read next:** [views and deck](views-and-deck.md), [theme schema](../spec/schemas/theme.schema.json), [browser](browser.md).
 
@@ -40,7 +40,7 @@ A theme is data. The renderer has one versioned style sheet, and the theme only 
 | 5 | Design tokens MUST use only the types `color`, `dimension`, `fontFamily` and `number`. |
 | 6 | A colour MAY use any DTCG colour space. It MUST have a 6-digit `hex` fallback, and no `alpha` or an `alpha` of 1. |
 | 7 | For `srgb`, each colour channel times 255, rounded, MUST equal the related `hex` byte. |
-| 8 | Dimensions MUST use `px`. Ranges: `size.doc-base` 14–24, `size.deck-*` 24–72, `size.space-unit` 4–16. |
+| 8 | Dimensions MUST use `px`. Ranges: `size.doc-base` 14–24, `size.deck-title` 36–72, the other `size.deck-*` design tokens 24–72, `size.space-unit` 4–16. So no deck size is below its text minimum in [pins §14](pins.md#14-deck-budgets). |
 | 9 | Font names MUST match `^[A-Za-z0-9 -]{1,64}$`. |
 | 10 | Tavola reads only `org.tavola.theme` in `$extensions` of the base set, and ignores other keys. Its one key, `themeVersion`, is the theme version in SemVer. |
 | 11 | After the `light` context resolves, the theme MUST have the eight colour roles below, `chart.category-1` to `chart.category-8`, `font.heading` and `font.body`. |
@@ -72,7 +72,8 @@ The contrast gate uses the `hex` value of each colour. A pair below its minimum 
 | `color.link-visited` | `{color.link}` |
 | `color.highlight` (a cited passage that a retrieval link opens) | 25% `accent` mixed into `background`, in sRGB |
 | `font.mono` | `["Consolas", "Menlo", "monospace"]` |
-| `size.doc-base`, `size.deck-title`, `size.deck-body`, `size.deck-min`, `size.space-unit` | 18, 48, 32, 24, 8 px |
+| `size.doc-base`, `size.space-unit` | 18, 8 px |
+| `size.deck-title`, `size.deck-body`, `size.deck-min` | The Title default, the Body default and the text minimum in [pins §14](pins.md#14-deck-budgets) |
 | `layout.doc-measure` (number, in `ch`) | 70 |
 | `chart.sequential-low` / `-high` | `{color.surface}` / `{chart.category-1}` |
 | `chart.diverging-low` / `-mid` / `-high` | `{chart.category-2}` / `{color.surface}` / `{chart.category-1}` |
@@ -89,7 +90,7 @@ The front matter key `theme` names the theme ([format](format.md)). The value is
 | Name form | Example | Defined by |
 |---|---|---|
 | No dot | `tavola`, `tavola-contrast` | Built-in themes, which every viewer ships |
-| `prefix.name` | `acme.brand` | The prefix owner, as for extensions ([packaging](packaging.md#61-names)) |
+| `prefix.name` | `acme.brand` | The holder of the prefix, as for extensions ([packaging](packaging.md#61-names)) |
 | `x-` name | `x-brand` | Private; the only form that a theme asset in the file can use |
 
 The viewer resolves a theme name in this order:
@@ -130,7 +131,7 @@ The theme compiler writes three outputs from one fixed table (VIE-11). No output
 
 Compiler rules:
 
-- CSS custom properties get an `srgb` colour as its `hex` value, and a colour in another colour space in the CSS notation of that space. Vega-Lite and Mermaid always get the `hex` value.
+- CSS custom properties get the `hex` value of an `srgb` colour, and a colour in another colour space in the CSS notation of that space. Vega-Lite and Mermaid always get the `hex` value.
 - Each colour role becomes a `light-dark()` pair. The page follows `prefers-color-scheme`, and the reader can choose light or dark (VIE-12).
 - After a change of colour scheme, the renderer draws charts and diagrams again with the config of the new context.
 - Print and PDF use the light colour scheme in v1.
@@ -185,7 +186,7 @@ PDF is the only export (U5). Tavola has no PowerPoint, Word or HTML export (U1, 
 
 | Output | Pages |
 |---|---|
-| Deck PDF | One 1280×720 px page for each slide: `@page { size: 1280px 720px; margin: 0 }`. A long table follows the [overflow table](views-and-deck.md#6-canvas-and-overflow). |
+| Deck PDF | One page of the [canvas size](../spec/deck-model.md#1-region-geometry) for each slide, with no margin. A long table follows the [overflow table](views-and-deck.md#6-canvas-and-overflow). |
 | Deck PDF, notes variant | One slide and its notes on each A4 or Letter page |
 | Doc PDF | A4 or Letter pages with a 20 mm margin and the print rules of the doc view ([views and deck](views-and-deck.md#8-page-contract-doc-view-and-deck-view)). PDF bookmarks come from the headings. |
 

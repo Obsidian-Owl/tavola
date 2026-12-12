@@ -28,12 +28,12 @@
 | Tavola mode | The parse mode for a Tavola file. Rich blocks, front matter rules and view markers apply. |
 | Plain mode | The parse mode for other Markdown files. Fences stay code, but a checked `mermaid` block draws. |
 | Format layer | One of the six byte layers of a file, from the Markdown base to the signature ([overview §4.2](architecture/README.md#42-format-layers)) |
-| Tavola layer | Front matter, heading ids, view markers and rich blocks: what Tavola adds to Markdown |
+| Tavola layer | Everything Tavola adds to CommonMark: front matter, heading ids, view markers and rich blocks. Not a format layer. |
 | Tavola YAML | A safe subset of [YAML](architecture/pins.md#3-standards) ([format §5](architecture/format.md#5-tavola-yaml)) |
 | Front matter | The YAML mapping that starts with `---` at byte 0 |
-| Version line | The front matter line `tavola: MAJOR.MINOR`, which parsers read from the raw line ([grammar §3](spec/tavola-grammar.md#3-front-matter-and-the-version-line)). |
+| Version line | The front matter line `tavola:` that declares the format version ([packaging §4](architecture/packaging.md#4-versions)) |
 | Format version | The `MAJOR.MINOR` version in the file, separate from the package version |
-| Rich block | A fenced code block whose info string is exactly a block name |
+| Rich block | A fenced code block that a Tavola-mode parser reads as typed data: its first info-string word is a built-in or listed extension block name ([format §4](architecture/format.md#4-rich-blocks)) |
 | Mapping body | A rich block body that is one Tavola YAML mapping or one JSON object |
 | Payload body | A rich block body with an optional payload header, then the payload byte for byte |
 | Payload header | The Tavola YAML mapping between two `---` lines at the start of a payload body |
@@ -76,7 +76,7 @@
 | Section scope | A marker block with no content. It applies to the heading before it and to its section. |
 | Block scope | A marker block with content. It applies to that content only. |
 | Layout override | A marker block with the marker token `[!layout NAME]`. It chooses the layout of one slide. |
-| Budget class | A size class of a slide region: Full, Half, Narrow or Grid cell. It sets the count budgets of the region ([pins §14](architecture/pins.md#14-deck-budgets)). |
+| Budget class | A size class of a slide region: Full, Half, Narrow, Grid cell or Title limit. It sets the count budgets of the region ([pins §14](architecture/pins.md#14-deck-budgets)). |
 | Accent rule | A line in the `accent` colour role that marks a block or a slide |
 | "Document info" | The viewer panel of the front matter fields that the page does not show, unused assets and the decision report |
 | Deck fit | Validator stage 8: the slide list against the count budgets |
@@ -97,7 +97,7 @@
 | Canonical JSON | JSON in the RFC 8785 form |
 | Determinism rule | An extension module gives the same bytes for the same request. |
 | Scene source | Code that returns a scene: the chart engine, the diagram frame or an extension module |
-| Scene | An inert drawing of six primitives that a drawing engine or an extension returns |
+| Scene | An inert drawing of six shapes that a drawing engine or an extension returns |
 | Placeholder | What a block shows when it cannot display, built from its source |
 | Fill marker | A `{{fill: …}}` text from a `hasPlaceholders` fix, for a person to complete. Not a placeholder. |
 
@@ -138,7 +138,7 @@
 | Organisation policy | A `tavola_policy` file of `allow`, `deny` and `prompt` rules for external data sources and extensions |
 | Locked rule | A policy rule with `locked: true`, which the reader cannot change |
 | Policy layer | One of the four ordered rule sets of the policy gate: admin rules, reader choice, organisation defaults, the request of the file |
-| Decision report | The record of each policy decision ([data policy §6.4](architecture/data-policy.md#64-decision-report)). It holds the policy id and hash, the policy source (`origin`), the data source and URL, the rule, the policy layer, the action and enforcement. |
+| Decision report | The record of each policy decision ([data policy §6.4](architecture/data-policy.md#64-decision-report)) |
 | Policy gate | The renderer code that applies the policy layers before any fetch. Not "decision function". |
 
 ### 2.4 Agents, validation and search ([validator](architecture/validator.md), [search-and-citations](architecture/search-and-citations.md))
@@ -159,7 +159,7 @@
 | Repair loop | The language model rounds of repair after fence repair, up to a [limit](architecture/pins.md#10-resource-limits). Then the agent runs `--degrade`. |
 | Agent Skill | The package that teaches an agent to write and check Tavola |
 | Agent Skills format | The open folder format of a Skill: `SKILL.md`, then `references/`, `assets/` and `scripts/` ([validator §7](architecture/validator.md#7-agent-skill)) |
-| Author warning | A diagnostic for one of the five syntax traps that lead agents and authors to errors ([validator §7](architecture/validator.md#7-agent-skill)) |
+| Syntax trap | One of five syntax traps that agents fall into; four have a rule id ([validator §7](architecture/validator.md#7-agent-skill)) |
 | Agent view | The text form of a file for an agent: what a reader sees, with a label on each hidden carrier |
 | Provenance envelope | The wrapper of each passage for an agent: file, anchor, signature state and hidden content |
 | Search profile | The normative rules for search chunks, context lines and index text |
@@ -198,7 +198,7 @@
 | Conformant | Passes every required test of its conformance class |
 | Reference laptop, reference phone | The devices of the time budgets ([pins §9](architecture/pins.md#9-time-budgets)) |
 | Rebuild check | The nightly CI check that rebuilds the newest release and compares the unsigned SHA-256 values ([engineering §9](architecture/engineering.md#9-provenance-and-supply-chain)) |
-| HIGH finding | A security finding or advisory of HIGH or CRITICAL severity |
+| HIGH finding | A security finding or advisory rated HIGH or CRITICAL |
 | 7-day advisory rule | The deadline of a patch for a HIGH or CRITICAL finding ([pins §13](architecture/pins.md#13-release-rules)) |
 | Release candidate | A `1.0.0-rc.N` release of milestone M5 ([pins §13](architecture/pins.md#13-release-rules)) |
 | Merge queue | The GitHub feature that tests each pull request on the newest `main` before the merge |
@@ -272,7 +272,7 @@
 | K1 to K15 | The 15 key decisions | [overview §2](architecture/README.md#2-the-15-key-decisions) |
 | SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids by area: syntax, blocks, views, security, agents, packaging, PowerPoint, browser, engineering | [decision register](architecture/decision-register.md) |
 | U1 to U14 | Owner decisions. They override every other decision. | [decision register](architecture/decision-register.md#owner-decisions-u) |
-| C01 to C61 | Conflicts between earlier decisions, and their resolutions | [conflict log](architecture/conflict-log.md) |
+| C01 to C63 | Conflicts between earlier decisions, and their resolutions | [conflict log](architecture/conflict-log.md) |
 | EXP-01 to EXP-21 | Validation experiments | [experiments](architecture/experiments.md#1-product-experiments) |
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |
 | O1 to O31 | Open items, each with an owner role and a due milestone | [open items](architecture/open-items.md) |
@@ -283,9 +283,9 @@
 | W01 to W21 | Canonical writer rules | [format §11](architecture/format.md#11-canonical-writer-rules) |
 | SYN-R1 to SYN-R5 | The fence rules of SYN-12. SYN-R5 is the re-parse check that gates fence repair. | [conflict log](architecture/conflict-log.md), C18 |
 | F1 to F12 | Fuzz targets | [engineering](architecture/engineering.md#52-fuzz-targets) |
-| LC1 to LC18 | Leak channels of the EXP-03 leak test | [experiments](architecture/experiments.md#1-product-experiments), EXP-03 |
+| LC1 to LC18 | Leak channels of the EXP-03 leak test | [security §2.1](architecture/security.md#21-leak-channels) |
 | L0 to L4 | Documentation layers: map, overview, topic file, record, archive | [STANDARD](STANDARD.md#1-who-reads-these-docs-and-how) |
-| BRW-A1, BRW-A2, BRW-N1, BRW-N2, BRW-H1, BRW-H2 | The six options of BRW-01. BRW-H2 is the chosen option. | [browser](architecture/browser.md) |
+| BRW-A1, BRW-A2, BRW-N1, BRW-N2, BRW-H1, BRW-H2 | The six options of BRW-01. BRW-H2 is the chosen option. | [browser, option table](architecture/browser.md#why-this-design) |
 | Criterion names | The names of the v1 quality targets, such as "Safety" | [pins §11](architecture/pins.md#11-quality-targets-for-v1) |
 | `category.name` | Diagnostic rule ids, such as `deck.split` | [rule registry](spec/rules.md) |
 | `tav-` | The DOM id prefix of the renderer's fragment map in embedded mode | [browser](architecture/browser.md) |
@@ -301,7 +301,7 @@
 | ARIA | WAI-ARIA, the W3C attributes that give roles and names to assistive technology |
 | ASCII | The 7-bit US character set |
 | ATX heading | A Markdown heading that starts with `#` |
-| AVIF, GIF, JPEG, PNG | Raster image formats |
+| AVIF, GIF, JPEG, PNG, WebP | Raster image formats |
 | BCP 14, BCP 47 | IETF best current practice: requirement keywords; language tags |
 | Bidi | Bidirectional text. Bidi controls are invisible characters that change the display order. |
 | BM25 | A keyword ranking function |

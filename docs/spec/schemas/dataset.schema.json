@@ -3,7 +3,7 @@
   "$id": "https://obsidian-owl.github.io/tavola/schemas/1.0/dataset.schema.json",
   "$comment": "Draft address until the M0 exit sets the project domain (U10, ENG-19). Owner: docs/architecture/components.md.",
   "title": "Tavola dataset block body, version 1.0",
-  "description": "Body of a dataset block. The validator also applies the cross-field rules in docs/architecture/components.md. The schema uses anyOf only, never oneOf, not or if. The validator reports a failure of the id pattern only as id.invalid, and a failure of a resource limit from pins only as limit.exceeded (docs/spec/rules.md). A text over its field length in pins gives schema.value, or content.csv-header for a header name.",
+  "description": "Body of a dataset block. The validator also applies the cross-field rules in docs/architecture/components.md. The schema uses anyOf only, never oneOf, not or if. The validator reports a failure of the id pattern only as id.invalid, and a failure of a resource limit from pins only as limit.exceeded (docs/spec/rules.md). A text over its field length in pins gives schema.value. A fields key that fails propertyNames (the header name rule) gives only content.csv-header, never schema.value, and the validator does not skip stage 5 for it.",
   "type": "object",
   "additionalProperties": false,
   "required": ["id", "title", "fields", "csv"],
@@ -42,7 +42,7 @@
       "maxProperties": 64,
       "propertyNames": { "type": "string", "minLength": 1, "maxLength": 64 },
       "additionalProperties": { "anyOf": [{ "$ref": "#/$defs/type" }, { "$ref": "#/$defs/field" }] },
-      "description": "One key for each CSV header name, in any order."
+      "description": "One key for each CSV header name, in any order. A key that fails propertyNames gives content.csv-header only."
     },
     "type": {
       "enum": ["string", "number", "integer", "boolean", "date", "datetime", "time", "year", "yearmonth"]

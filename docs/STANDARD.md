@@ -56,7 +56,9 @@ The L1 and L2 header looks like this:
 **Status:** current | superseded by [link]. **Read next:** [link], [link].
 ```
 
-An L0 file uses the same Summary box and a Status line. It MAY add Read next. The header check needs the three labels **What:**, **Who:** and **Decision:** in each Summary box. The Decision line has 200 characters or fewer; link text counts, and link targets do not.
+An L0 file uses the same Summary box and a Status line. It MAY add Read next. An L1 or L2 Status line MAY add a label, such as **Based on:**.
+
+The header check needs the three labels **What:**, **Who:** and **Decision:** in each Summary box. The Decision line has 200 characters or fewer after the **Decision:** label. Link text counts. Link targets and backticks do not count. The header check measures the length.
 
 In the L3 header, **Owner:** names the role or the topic file that maintains the file. Everywhere else, "owner" alone means the project owner ([glossary §3](glossary.md#3-words-with-one-meaning)).
 
@@ -66,7 +68,7 @@ In the L3 header, **Owner:** names the role or the topic file that maintains the
 
 | Fact | Home |
 | --- | --- |
-| Version pins, tools, budgets, limits and diagnostic thresholds | [Pins](architecture/pins.md#1-what-this-file-holds). Each tool and library has one row there, with its name, version and purpose. That row defines it. |
+| Version pins, tools, product budgets, limits and diagnostic thresholds. [Section 7](#7-budgets) holds the word budgets of the docs. | [Pins](architecture/pins.md#1-what-this-file-holds). Each tool and library has one row there, with its name, version and purpose. That row defines it. |
 | Terms, acronyms and technical concepts | [Glossary](glossary.md). Each acronym and technical concept in L1 and L2 has a row. Tools are not in the glossary. |
 | Rule ids, their triggers and severities | [Rule registry](spec/rules.md) |
 | Decisions and their titles | [Decision register](architecture/decision-register.md) |
@@ -120,7 +122,7 @@ Readability scores are advisory. The test is whether a reader can find and use t
 | L3 reference | `docs/spec/`: grammars, schemas, registries | No limit. The topic file that owns a spec file links it. |
 | L4 | `docs/archive/`: `analysis/`, `research/`, `review.md` | No limit. Do not edit, except the header block and a moved record. |
 
-A word is a token with a letter or a digit. Table pipes, list marks and fence lines do not count.
+A word is a string of characters with a letter or a digit. Table pipes, list marks and fence lines do not count.
 
 ## 8. Checks
 
@@ -134,7 +136,7 @@ tools/doccheck/run.sh
 | --- | --- |
 | Mermaid | 0 failures. Each diagram outside the archive has `accTitle` and `accDescr`. |
 | Links | 0 broken links or anchors. 0 links to `docs/archive/` from L1, L2 or `docs/spec/`. The anchor advice lists each link to pins with no section anchor. |
-| Header | A pass for each layer, as §3 says |
+| Header | A pass for each layer, as §3 says, and 200 characters or fewer in each Decision line |
 | Budget | A pass for layers L0 to L2, and for the character budget of the L0 index |
 | Ids | Each cited decision, open item, conflict and experiment id is in its record. Each experiment milestone in the roadmap matches the experiments file. |
 | Decision titles | Each topic Decisions table uses the title of the decision register or the conflict log |

@@ -15,7 +15,7 @@ A change passes three required checks and a merge queue. A protected tag then st
 flowchart LR
   accTitle: From pull request to release
   accDescr: A pull request runs the ci and security workflows. Three required checks gate the merge, ci-ok from ci.yml and the CodeQL and dependency-review jobs from security.yml. The merge queue then runs three browser engines. A protected tag starts the signed release.
-  PR["Pull request"] --> CI["ci.yml: lint, unit, build, conformance, browser, perf"]
+  PR["Pull request"] --> CI["ci.yml: lint, unit, build, conformance, browser, performance"]
   PR --> SEC["security.yml: CodeQL, dependency-review"]
   CI --> OK["ci-ok: aggregate check"]
   OK -->|"required check"| MQ["Merge queue: three browser engines"]
@@ -189,7 +189,7 @@ The label `full-matrix` runs the Firefox and WebKit jobs in the pull request. Th
 
 | Ruleset option | Rule |
 |---|---|
-| Pull request | One approval; code owner review; the ruleset dismisses stale approvals; another person approves the last push; each conversation needs a resolution |
+| Pull request | One approval; CODEOWNERS review; the ruleset dismisses stale approvals; another person approves the last push; each conversation needs a resolution |
 | Merge queue | Squash merge; up to 5 pull requests in a group; 5 minutes maximum wait; 45-minute check timeout |
 | History of `main` | Linear; signed commits; no force push; no deletion |
 | Bypass | None. Release managers have no bypass. |
@@ -210,9 +210,11 @@ The [pins](pins.md#9-time-budgets) give the CI time targets.
 
 ## 8. Releases
 
+[§1](#1-from-pull-request-to-release) shows the release flow, [§7](#7-ci-on-github-actions) gives the protected tag and the signing environment, and [§9](#9-provenance-and-supply-chain) gives the SBOM and provenance.
+
 | Rule | Detail |
 |---|---|
-| Format version | `MAJOR.MINOR`, in the file and in `@tavola/core` ([packaging](packaging.md)) |
+| Format version | `MAJOR.MINOR`, in the file and in `@tavola/core` ([packaging §4](packaging.md#4-versions)) |
 | Package version | One SemVer `X.Y.Z` for npm `@tavola/*`, PyPI `tavola`, the Go module, the binary, the release folder and the Agent Skill |
 | Changelog | Changesets writes `CHANGELOG.md` and the release notes. |
 | Pre-release names | npm `1.0.0-rc.1` with dist-tag `next`; PyPI `1.0.0rc1`; Go `go/v1.0.0-rc.1` |
@@ -235,8 +237,8 @@ These steps meet the 7-day advisory rule of the [pins](pins.md#13-release-rules)
 | Day | Advisory step for a HIGH or CRITICAL issue | Owner role |
 |---|---|---|
 | 0 | Day 0, as the [7-day advisory rule](pins.md#13-release-rules) defines it | Security lead |
-| 0 to 2 | Triage with [CVSS](pins.md#3-standards); open a draft GitHub security advisory; request a CVE. | Security lead |
-| 2 to 5 | Write the patch in the private fork of the advisory; add a conformance case or a leak test. | Code owner of the folder |
+| 0 to 2 | Triage with [CVSS](pins.md#3-standards); open a draft security advisory on GitHub; request a CVE. | Security lead |
+| 2 to 5 | Write the patch in the private fork of the advisory; add a conformance case or a leak test. | CODEOWNERS reviewer of the folder |
 | 5 to 6 | Merge to `main` and `release/X.Y`; tag the patch; two release managers approve. | Release managers |
 | 7 | Publish the advisory; update the `tavola-csp.json` hashes; list the patch in the release notes. | Security lead |
 

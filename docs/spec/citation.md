@@ -6,7 +6,7 @@ A Tavola citation is a W3C Web Annotation `SpecificResource` with one extra memb
 
 ## Example
 
-This citation points to a sentence in the `revenue` section of [the example file](../architecture/examples/quarterly-review.tavola.md). The index text of that section is:
+This citation points to a sentence in the `revenue` section of [the example file](../architecture/examples/quarterly-review.tavola.md). That section gives two search chunks: lines 37 to 43, and the notes block after the chart. The quote is in the first one, so it is the target search chunk. Its index text is:
 
 ```text
 Revenue grew 12% in Q4
@@ -53,6 +53,8 @@ The `conformsTo` value is the draft address of the fragment grammar until the M0
 
 ## Members of the citation object
 
+One anchor can have several search chunks, such as a long section, or a section with a rich block inside it. The target search chunk of a citation is the search chunk of its anchor that holds the quote.
+
 | Member | Rule |
 |---|---|
 | `source` | The address of the cited file |
@@ -61,8 +63,8 @@ The `conformsTo` value is the draft address of the fragment grammar until the M0
 | `tavola.link` | One link in the [fragment grammar](fragment.md), with the target and a `text` directive |
 | `tavola.id` | The explicit id of the target, if it has one |
 | `tavola.slug` | The heading slug of a section target. A rich block target has no slug. |
-| `tavola.targetKind` | The search chunk kind of the target, for example `section` or `chart` |
-| `tavola.targetHash` | The search chunk hash of the target when the tool made the citation |
+| `tavola.targetKind` | The kind of the target search chunk, for example `section` or `chart` |
+| `tavola.targetHash` | The hash of the target search chunk when the tool made the citation |
 | `tavola.docUpdated` | The `updated` front matter field, else the file time |
 | `tavola.moduleDigest` | Only for an extension block target: `sha256:` and the 64 hex digits of the module that made the index text ([search and citations](../architecture/search-and-citations.md#23-index-text-of-an-extension-block)) |
 
@@ -72,14 +74,14 @@ A citation MUST carry both the id and the slug when both exist. A URL holds one 
 
 | Rule | Detail |
 |---|---|
-| Quote space | The index text of the target ([search and citations](../architecture/search-and-citations.md)), in Unicode NFC, with each run of spaces and tabs collapsed to one space |
+| Quote space | The index text of the target search chunk ([search and citations](../architecture/search-and-citations.md#22-index-text)), in Unicode NFC, with each run of spaces and tabs collapsed to one space |
 | Positions | Unicode code points from 0. `end` is exclusive, as the W3C data model defines. |
 | `prefix` and `suffix` | Up to 32 code points each |
 | Context line | A citation MUST NOT quote the context line of a search chunk. |
 
 ## Re-anchor procedure
 
-A tool that resolves a stored citation MUST follow this procedure and report one of five outcomes.
+A tool that resolves a stored citation MUST follow this procedure and report one of five outcomes. "The target" is the set of search chunks of the stored anchor, in order. The hash test passes when one of them has the stored hash, and the stored position applies to that search chunk.
 
 ```mermaid
 flowchart TD

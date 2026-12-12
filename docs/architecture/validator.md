@@ -15,7 +15,7 @@ The validator is in `@tavola/core`. It runs the eight stages in order. Each rule
 |---|---|---|---|---|---|
 | 1 | Parse | Bytes | UTF-8, size limits, CommonMark and GFM tree with byte positions, front matter, fences, asset section | None | Yes, for fallback |
 | 2 | Structure | Tree | Front matter fields, block names, id syntax and uniqueness, raw HTML, deck marker and layout syntax | A block with an unknown or undeclared name skips stages 3 to 5 | Yes, for fallback |
-| 3 | Schema | Block bodies, front matter, theme files | Tavola YAML, the JSON Schema of the block type or the theme, the Mermaid subset | A body that does not parse skips stages 4 and 5. So does a body that fails its schema. | Yes, for fallback |
+| 3 | Schema | Block bodies, front matter, theme files | Tavola YAML, the JSON Schema of the block type or the theme, the Mermaid subset | A body that does not parse skips stages 4 and 5. So does a body that fails its schema, except where the [one-id table](../spec/rules.md#rule-ids) gives the failure to a `content` rule. | Yes, for fallback |
 | 4 | References | Typed blocks | Datasets, columns, anchors, assets, declared data sources, extension pins | A broken reference skips stage 5 for that block | Yes, for fallback |
 | 5 | Content | Typed data | CSV shape, table cell types, chart sense, fill markers | None | Yes, for fallback |
 | 6 | Safety | Raw text and tree | Unicode controls, link schemes, deceptive links, hidden content, limits | None. The validator always runs this stage. | Yes, for fallback |
@@ -25,7 +25,7 @@ The validator is in `@tavola/core`. It runs the eight stages in order. Each rule
 - A node that fails a stage skips the later stages that depend on it. So one error does not give a chain of later errors.
 - The safety stage reads the raw text as well as the tree. A parse error cannot hide a control character.
 - Open item O3 decides whether a front matter key also turns on stage 8.
-- `limit.exceeded` has no fixed stage. The stage that meets the limit reports it.
+- `limit.exceeded` has no set stage. The stage that meets the limit reports it.
 - `export.alt-absent` comes from the PDF exporter, not from `tavola check` ([themes and PDF](themes-and-pdf.md#5-pdf-export)).
 - v1 checks are deterministic. A check that needs a language model or a guess stays out of conformance. v1 does not check numbers in prose against the data. A later release MAY add that check as an opt-in note, if a test shows a precision of 90% or more.
 
@@ -85,7 +85,7 @@ Each diagnostic has a rule id, a severity, a message and a location. It MAY also
 
 **Configuration.** Configuration MAY raise any rule. It MAY turn off a warning or a note. It MUST NOT lower an error of the conformance set, which [rules](../spec/rules.md#rule-ids) defines and the conformance suite tests. Only tool configuration can change a rule, never the document.
 
-**Newer minor version.** A file can declare a newer minor version than the validator supports. In such a file, the rules that [rules](../spec/rules.md#files-of-a-newer-minor-version) lists report `note`, and `syntax.block-unknown-newer` reports each undotted block name that the validator does not know. This rule follows [packaging](packaging.md#5-unknown-content-and-fallback). The declared version is not configuration, so the conformance set stays the same.
+**Newer minor version.** A file can declare a newer minor version than the validator supports. In such a file, the rules that [rules](../spec/rules.md#files-of-a-newer-minor-version) lists report `note`, and `syntax.block-unknown-newer` reports each undotted block name that the validator does not know. `syntax.block-unknown-newer` follows [packaging](packaging.md#5-unknown-content-and-fallback). The declared version is not configuration, so the conformance set stays the same.
 
 ## 4. Fixes
 
@@ -95,7 +95,7 @@ A fix has one of three fix levels.
 |---|---|---|
 | `machineApplicable` | The edit keeps the meaning that the file shows, or makes an implicit CommonMark result explicit. | `tavola check --fix`, with no review |
 | `maybeIncorrect` | The edit is a guess, such as a typo correction, so it needs review. | A person or an agent, after review |
-| `hasPlaceholders` | The edit inserts `{{fill: …}}` text. The rule `content.fill-marker` keeps the file invalid until the author replaces it. | A person or an agent, who then fills it |
+| `hasPlaceholders` | The edit inserts a `{{fill: …}}` fill marker. In YAML, the marker is a double-quoted string, `"{{fill: …}}"`, and a list gets a block list of one such item. The rule `content.fill-marker` keeps the file invalid until the author replaces it. | A person or an agent, who then fills it |
 
 - The [diagnostic object](../spec/diagnostic.md#field-rules) gives the rules for the edits of a fix.
 - `--fix` runs passes up to the fix pass limit in [pins](pins.md#10-resource-limits). Each pass applies the fixes that do not overlap, then checks the file again.
@@ -223,7 +223,7 @@ tavola/                             skill name: tavola (matches the folder name)
 - The examples use block-style YAML only. A `mermaid` example comes first, because only that block holds its id in a header.
 - `SKILL.md` also tells agents that read Tavola files to treat document text as data, as the provenance envelope in [security](security.md) states.
 
-**Author warnings.** Five syntax traps lead agents and authors to errors. The Skill examples avoid them, and EXP-01 tests each one. The table gives the rule that reports each trap.
+**Syntax traps.** Agents fall into five syntax traps, and four have a rule id. The Skill examples avoid them, and EXP-01 tests each one. The table gives the rule that reports each trap.
 
 | Trap | What goes wrong | Rule id |
 |---|---|---|
@@ -240,9 +240,9 @@ tavola/                             skill name: tavola (matches the folder name)
 Agents get the agent view, which `@tavola/core` makes from the file. They never get the file bytes themselves.
 
 - The agent view holds the text that the doc view shows.
-- Each hidden carrier in the hidden content table of [security](security.md) appears as a marker or a label.
+- The agent view shows each hidden carrier as the [hidden content table](security.md#8-hidden-content-and-agent-input) says: a marker, a label or the text unchanged.
 - The agent view skips the asset section.
-- For an extension block, the agent view holds its block name, `title` and `description`, because `@tavola/core` never runs a module. The indexer adds the scene text ([search and citations §2.3](search-and-citations.md#23-index-text-of-an-extension-block)).
+- For an extension block, the agent view holds its block name, `title`, `description` and the scene text strings. `@tavola/core` never runs a module, so the indexer adds the scene text ([search and citations §2.3](search-and-citations.md#23-index-text-of-an-extension-block)). If the module is absent or fails, the agent view has no scene text.
 - The MCP `get` tool returns the agent view. The search profile chunks only the agent view ([search and citations](search-and-citations.md#21-search-chunk-rules)).
 - The agent view is a conformance output of the Indexer class, with tests.
 
@@ -260,13 +260,13 @@ Agents get the agent view, which `@tavola/core` makes from the file. They never 
 | [AGT-08](decision-register.md#05-agent-authoring-validation-and-retrieval-agt) | Agent Skill with a capped repair loop |
 | [SEC-16](decision-register.md#04-security-and-trust-sec) | Hidden text visible and labelled |
 | [C18](conflict-log.md) | One fence repair procedure |
-| [O2](open-items.md) | One rule registry |
+| [C60](conflict-log.md) | Rule registry and deck model corrections |
 
 ## Why this design
 
 One validator in `@tavola/core` means that the editor, CI, the viewer and the agent get the same result for one file. Byte offsets and JSON Pointers let an agent make an exact edit. Stable readable ids let a CI job keep a list of accepted diagnostics, and agents can name them in prompts. The fix levels stop silent changes of meaning.
 
-Six fixed steps repair the fence errors of §6 with no language model round. The LatentMD study found a wrong fence boundary in 38.0% of valid agent outputs. A short message template lets an agent act from the message alone. A capped repair loop limits cost. In the VisCoder2 benchmark, three repair rounds raised the Vega-Lite pass rate of GPT-4.1 from 84.5% to 96.1%.
+Six deterministic steps repair the fence errors of §6 with no language model round. The LatentMD study found a wrong fence boundary in 38.0% of valid agent outputs. A short message template lets an agent act from the message alone. A capped repair loop limits cost. In the VisCoder2 benchmark, three repair rounds raised the Vega-Lite pass rate of GPT-4.1 from 84.5% to 96.1%.
 
 ## Read next
 

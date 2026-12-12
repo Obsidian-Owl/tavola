@@ -59,7 +59,7 @@ v1 ships the packages below. All of them share one version number ([engineering 
 | Go module `github.com/Obsidian-Owl/tavola/go` | Go | A wrapper over the binary, with no runtime dependencies |
 | Python package `tavola` | Python | A wrapper over the binary, with no runtime dependencies |
 
-The Go and Python packages ship in v1 as wrappers, built in M1 (U14). A WebAssembly build of `@tavola/core` for Go and Python (Javy) is a research item, not a v1 package. [C08](conflict-log.md) gives the speed results.
+The Go and Python packages ship in v1 as wrappers, built in M1 (U14). A WebAssembly build of `@tavola/core` for Go and Python (Javy) is a research topic, not a v1 package. [C08](conflict-log.md) gives the speed results.
 
 ### 3.2 The binary
 

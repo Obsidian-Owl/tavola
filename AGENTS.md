@@ -18,7 +18,7 @@
 ## Rules for agents
 
 - **Current docs win.** L1, L2 and `docs/spec/` are the design.
-- **Never take a rule from `docs/archive/`.** It holds superseded text. Records (L3) MAY link it as evidence for history. `.ignore` hides it from ripgrep. Use `rg --no-ignore PATTERN docs/archive` only to audit history.
+- **Never take a rule from `docs/archive/`.** It holds superseded text. L3 records, not `docs/spec/`, MAY link it as evidence for history. `.ignore` hides it from ripgrep. Use `rg --no-ignore PATTERN docs/archive` only to audit history.
 - **One fact, one place.** Link to the home of a fact. Do not copy it. [STANDARD §4](docs/STANDARD.md#4-one-fact-one-place) lists the homes.
 - **Ids are stable.** Never reuse or renumber a current id. The [archive index](docs/archive/README.md) lists retired id families.
 

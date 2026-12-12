@@ -14,7 +14,9 @@ Checks every Markdown file in the repository (except node_modules and .git):
       because link targets cost characters but not words.
   - archive: L1 files, L2 files and docs/spec/ files do not link docs/archive/
       (docs/STANDARD.md section 4)
-  - summary box (L0 to L2): the lines **What:**, **Who:** and **Decision:**
+  - summary box (L0 to L2): the lines **What:**, **Who:** and **Decision:**.
+      The text after the **Decision:** label has 200 characters or fewer.
+      Link targets and backticks do not count; link text counts.
   - anchor advice (no failure): a link to pins.md with no section anchor
 
 Usage: python3 -I tools/doccheck/docs_check.py [repo_root]
@@ -49,6 +51,8 @@ NEEDS_SUMMARY = {"L0", "L1", "L2"}
 NEEDS_STATUS = {"L0", "L1", "L2", "L3", "L4"}
 NEEDS_READ_NEXT = {"L1", "L2"}
 SUMMARY_LINES = ("> - **What:**", "> - **Who:**", "> - **Decision:**")
+DECISION_LINE = re.compile(r"^>\s*-\s*\*\*Decision:\*\*(.*)$")
+DECISION_MAX = 200  # characters after the label (docs/STANDARD.md section 3)
 L3_LINE = re.compile(r"^\*\*Status:\*\*.*\*\*Purpose:\*\*.*\*\*Owner:\*\*")
 REQUIRED_FILES = ["AGENTS.md", "docs/README.md", "docs/glossary.md", "docs/architecture/README.md"]
 # A file may set its own layer with <!-- doc-layer: L2 --> in its first 5 lines.
@@ -67,6 +71,29 @@ def layer_of(rel, text):
         if re.search(pat, rel):
             return layer
     return "L2"
+
+
+def decision_length(top):
+    """Characters of the Decision line after its label, or None if there is none.
+
+    A continuation line of the same box item (a '>' line that does not start a new
+    item) belongs to the Decision line. Link targets and backticks do not count.
+    """
+    lines = top.split("\n")
+    for i, line in enumerate(lines):
+        m = DECISION_LINE.match(line)
+        if not m:
+            continue
+        parts = [m.group(1)]
+        for nxt in lines[i + 1:]:
+            if not nxt.startswith(">") or re.match(r"^>\s*-\s", nxt) or not nxt[1:].strip():
+                break
+            parts.append(nxt[1:])
+        value = " ".join(p.strip() for p in parts).strip()
+        value = re.sub(r"(?<!!)\[([^\]]*)\]\([^)]*\)", r"\1", value)
+        value = value.replace("`", "")
+        return len(value)
+    return None
 
 
 def strip_code(text):
@@ -187,6 +214,12 @@ def main(root):
             for label in SUMMARY_LINES:
                 if not re.search("^" + re.escape(label), top, re.M):
                     problems["header"].append(f"{rel} ({layer}): the Summary box has no '{label}' line")
+        if layer in NEEDS_SUMMARY:
+            n_dec = decision_length(top)
+            if n_dec is not None and n_dec > DECISION_MAX:
+                problems["header"].append(
+                    f"{rel} ({layer}): the Decision line has {n_dec} characters after the label, "
+                    f"limit {DECISION_MAX} (STANDARD §3)")
         if layer in NEEDS_READ_NEXT and not re.search(r"\*\*Read next:\*\*", top):
             problems["header"].append(f"{rel} ({layer}): no '**Read next:**' near the top")
         if layer == "L3":

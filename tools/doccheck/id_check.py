@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Check that every decision, U, O, C, EXP, X-ENG and REV id cited in current docs exists in its record file."""
+"""Id checks for the current docs.
+
+- Each decision, U, O, C, EXP and X-ENG id cited in current docs exists in its record file.
+- Each experiment step that the roadmap names is in the Milestone column of experiments.md.
+- Each topic Decisions table uses the register or conflict log title.
+- Each register row X cites each conflict record that says "Changes X".
+"""
 import re, sys, pathlib
 root = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else '.')
 A = root/'docs/architecture'
@@ -34,7 +40,9 @@ for p in sorted(files):
 print(f'decisions {len(dec)}, open {len(opn)}, conflicts {len(con)}, experiments {len(exp)}; unknown refs {bad}')
 
 # Experiment milestones: the Milestone column of experiments.md is the home.
-# Each experiment that the roadmap names must sit in the same milestone there.
+# The roadmap MAY name an experiment for a step: in a table row of that step, or
+# in the gate diagram as an edge `E01["EXP-01: …"] -.-> M0`. Each step that the
+# roadmap names for an experiment must be in its Milestone column.
 def expand(text):
     ids = set(re.findall(r'\b(?:EXP-\d\d|X-ENG-\d)\b', text))
     for a, b in re.findall(r'X-ENG-(\d) to X-ENG-(\d)', text):
@@ -46,17 +54,23 @@ for line in (A/'experiments.md').read_text().splitlines():
     if m:
         home[m.group(1)] = set(re.findall(r'M\d|v1\.\d', m.group(2)))
 road = {}
-for line in (A/'roadmap.md').read_text().splitlines():
+road_text = (A/'roadmap.md').read_text()
+for line in road_text.splitlines():
     m = re.match(r'\|\s*(M\d|v1\.\d)\b[^|]*\|(.*)\|\s*$', line)
     if m:
         for i in expand(m.group(2)):
             road.setdefault(i, set()).add(m.group(1))
+    e = re.match(r'\s*\w+\["((?:EXP-\d\d|X-ENG-\d))[^"]*"\]\s*-\.->\s*(M\d|V1\d)\b', line)
+    if e:
+        step = e.group(2) if e.group(2).startswith('M') else 'v1.' + e.group(2)[2]
+        road.setdefault(e.group(1), set()).add(step)
 mism = 0
-for i, ms in sorted(home.items()):
-    if i.startswith('EXP-') and i not in road:
-        mism += 1; print(f'milestone  {i:8} not in the roadmap; experiments.md says {", ".join(sorted(ms))}')
-    elif i in road and road[i] != ms:
-        mism += 1; print(f'milestone  {i:8} roadmap {", ".join(sorted(road[i]))}; experiments.md {", ".join(sorted(ms))}')
+for i, steps in sorted(road.items()):
+    if i not in home:
+        continue  # the unknown-id check above reports it
+    extra = steps - home[i]
+    if extra:
+        mism += 1; print(f'milestone  {i:8} roadmap {", ".join(sorted(extra))}; experiments.md {", ".join(sorted(home[i]))}')
 print(f'experiment milestones checked: {len(home)}; mismatches {mism}')
 
 # Decision titles (E11): each topic Decisions table uses the register or conflict log title.
@@ -85,4 +99,20 @@ for p in sorted(A.glob('*.md')):
         elif title.get(ids[0]) != cells[1]:
             tbad += 1; print(f'title      {where} {ids[0]} "{cells[1]}" should be "{title.get(ids[0])}"')
 print(f'decision titles: mismatches {tbad}')
-sys.exit(1 if bad or mism or tbad else 0)
+# Record citations: when a conflict record says "Changes X" for a decision id X,
+# the register row of X cites that record.
+reg_rows = {}
+for line in (A/'decision-register.md').read_text().splitlines():
+    m = re.match(r'\|\s*((?:SYN|CMP|VIE|SEC|AGT|PKG|PPT|BRW|ENG)-\d\d)\s*\|', line)
+    if m: reg_rows[m.group(1)] = line
+cbad = 0
+for line in (A/'conflict-log.md').read_text().splitlines():
+    m = re.match(r'\|\s*(C\d\d)\s*\|', line)
+    if not m: continue
+    cid = m.group(1)
+    for phrase in re.findall(r'\b[Cc]hanges ([^.|]*)', line):
+        for did in re.findall(r'\b(?:SYN|CMP|VIE|SEC|AGT|PKG|PPT|BRW|ENG)-\d\d\b', phrase):
+            if not re.search(r'(?<![\w-])' + cid + r'(?!\d)', reg_rows.get(did, '')):
+                cbad += 1; print(f'citation   {cid} changes {did}, but the register row of {did} does not cite {cid}')
+print(f'record citations: missing {cbad}')
+sys.exit(1 if bad or mism or tbad or cbad else 0)

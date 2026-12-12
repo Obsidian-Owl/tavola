@@ -1,6 +1,6 @@
 # Locked configuration of Mermaid and Vega-Lite
 
-**Status:** current. **Purpose:** the fixed settings of the diagram engine (Mermaid) and the locked Vega-Lite profile of the chart engine (Vega). **Owner:** [components](../architecture/components.md).
+**Status:** current. **Purpose:** the locked settings of the diagram engine (Mermaid) and the locked Vega-Lite profile of the chart engine (Vega). **Owner:** [components](../architecture/components.md).
 
 The renderer sets these values. Nothing in a file can change them. The versions of Mermaid, Vega-Lite and Vega are in [pins](../architecture/pins.md#5-drawing-engines). The frames that run them are in [browser](../architecture/browser.md).
 
@@ -40,7 +40,7 @@ mermaid.initialize({
 | `securityLevel`, `htmlLabels` | Strict, with no HTML labels. Labels are SVG text. |
 | `layout` | `dagre`. EXP-08 compares dagre with ELK on grouped diagrams. |
 | `maxTextSize`, `maxEdges` | The values of the locked Mermaid configuration row in [pins](../architecture/pins.md#10-resource-limits) |
-| `deterministicIDSeed` | A fixed value. No string from the file reaches the configuration. |
+| `deterministicIDSeed` | A constant value. No string from the file reaches the configuration. |
 | `themeVariables`, `fontFamily` | The theme compiler writes them from the design token table in [themes and PDF](../architecture/themes-and-pdf.md). `darkMode` follows the colour scheme of the theme. |
 | `secure` | Lists every key above, so that no directive can change it. The subset check also rejects all directives. |
 

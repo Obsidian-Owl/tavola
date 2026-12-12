@@ -12,7 +12,7 @@
 ```mermaid
 flowchart LR
   accTitle: Frames and data flow in the browser
-  accDescr: Mermaid runs in the Diagram frame, and Vega or a Wasm extension in the Scene frame. Both return scene data to the view. The Diagram frame can return PNG bytes instead (EXP-08).
+  accDescr: Mermaid runs in the Diagram frame, and Vega or a Wasm extension in the Scene frame. Both return scene data to the view. If EXP-08 finds the scene conversion too costly or lossy, the Diagram frame returns PNG bytes for all diagrams.
   subgraph host["Host page: CSP with a frame-src rule"]
     EL["tavola-view element"] --> SR["Open shadow root: typed DOM and theme"]
   end
@@ -23,14 +23,14 @@ flowchart LR
     WK["Worker: Vega or a Wasm extension"]
   end
   SR -->|"checked diagram text"| MM
-  MM -->|"scene data, or PNG bytes (EXP-08)"| SR
+  MM -->|"scene data, or PNG bytes for all diagrams (EXP-08)"| SR
   SR -->|"locked spec or request"| WK
   WK -->|"scene data"| SR
   SR --> SVG["SVG built from the checked scene"]
   SR --> IMG["img from a blob URL: raster assets only"]
 ```
 
-Trusted viewer code runs in the page. Third-party code (Mermaid, Vega and Wasm extensions) runs only in the Diagram frame and the Scene frame. It returns scene data or PNG bytes, never HTML or SVG that the page runs. [Security §1](security.md#1-trust-boundaries) gives the trust zones.
+Trusted viewer code runs in the page. Third-party code (Mermaid, Vega and Wasm extensions) runs only in the Diagram frame and the Scene frame. It returns scene data or PNG bytes, never HTML or SVG that the page runs. [Components §5](components.md#5-the-mermaid-block) gives when the Diagram frame returns PNG bytes. [Security §1](security.md#1-trust-boundaries) gives the trust zones.
 
 ## 2. Native rendering
 
@@ -52,7 +52,7 @@ The renderer enforces these rules in every browser mode. It does not depend on t
 | No network in frames | Each frame page has its own `<meta>` CSP with `default-src 'none'` (§5.1, §5.2). |
 | No frame navigation | The host page policy MUST have a `frame-src` rule that allows no attacker network host. Without it, the renderer uses restricted mode (§4.4). |
 | No active images | The renderer makes a `blob:` URL only for checked raster bytes ([security §4](security.md#4-images)). |
-| No fetch that the file names | Only an approved declared data source in embedded mode reaches `fetch` ([data policy §2](data-policy.md#2-who-fetches)). |
+| No fetch that the file names | Only a declared data source with approval reaches `fetch`, and only in embedded mode ([data policy §2](data-policy.md#2-who-fetches)). |
 | No navigation without a click | Frames have no `allow-top-navigation`, `allow-popups` or `allow-same-origin`. The link handler applies the link rules in [security](security.md). |
 | Trusted Types | The renderer assigns `srcdoc` only through the Trusted Types policy `tavola-frame`. Frame pages are build artefacts, never file content. |
 | No DOM clobbering | Renderer code makes no named-property lookups, such as `window.revenue`. A lint rule checks this. |
@@ -63,9 +63,9 @@ The renderer enforces these rules in every browser mode. It does not depend on t
 
 ## 4. Browser modes
 
-| Browser mode | DOM ids | Policy owner | External data in v1 |
+| Browser mode | DOM ids | Policy source | External data in v1 |
 |---|---|---|---|
-| Embedded mode | `tav-` prefix | The host page | Approved declared sources only ([data policy §2](data-policy.md#2-who-fetches)) |
+| Embedded mode | `tav-` prefix | The host page | Declared data sources with approval only ([data policy §2](data-policy.md#2-who-fetches)) |
 | Standalone mode | Author ids | The viewer | Never fetches |
 | Pre-rendered mode | Author ids | The web server, plus the `<meta>` CSP that the build writes | Never fetches |
 
@@ -136,7 +136,7 @@ v1 has one pre-render profile, `static`. It writes no script.
 | Source link | A pre-render MUST link the source with `<link rel="alternate">` and the Tavola media type of [packaging](packaging.md). |
 | Source hash | A pre-render MUST record `<meta name="tavola-source-sha256">`. The publish action fails when a recorded hash does not match its source. |
 | Renderer version | A pre-render MUST record `<meta name="tavola-renderer">`, for example `@tavola/view 1.0.0`. |
-| No network at build | The build runs with request interception. It aborts every request except `data:`, `blob:` and the renderer files. It never fetches declared sources or remote images. |
+| No network at build | The build runs with request interception. It aborts every request except `data:`, `blob:` and the renderer files. It never fetches declared data sources or remote images. |
 | No secrets | The publish action MUST NOT run on `pull_request_target` events. It gets no secrets. |
 | Page content | Text and tables come from the typed DOM of the renderer. The build writes that DOM as HTML and escapes all file text. Charts, diagrams and extension output become inline SVG from the checked scene. |
 | No signature badge | The page shows no "signed" badge, because any HTML page can copy a badge. Readers check a signature on the source. |
@@ -164,7 +164,7 @@ The renderer does not depend on the host page CSP for its own rules (§3). The p
 
 "None" means that the policy omits the directive, so `default-src 'none'` applies. A `srcdoc` frame inherits the host page policy as well as its own. Thus a strict host page MUST allow the frame script hashes as well, and `'wasm-unsafe-eval'` for extension blocks.
 
-A managed viewer build (v1.1) is the one standalone policy with a `connect-src` directive. It lists exactly the web origins that the organisation's locked policy approves, fixed at build time ([data policy §6.3](data-policy.md#63-where-the-policy-comes-from)).
+A managed viewer build (v1.1) is the one standalone policy with a `connect-src` directive. It lists exactly the web origins that the organisation's locked policy approves, set at build time ([data policy §6.3](data-policy.md#63-where-the-policy-comes-from)).
 
 ### 5.2 Release files and headers
 
@@ -226,7 +226,7 @@ The release folder holds `view.js` and its bundle chunks (BRW-04). [Pins](pins.m
 
 | Bundle chunk | Contents | Load rule |
 |---|---|---|
-| `view.js` | `@tavola/core`, Tavola tree, validator stages 1 to 8, doc and deck views, tables, scene-to-SVG code, themes | First render |
+| `view.js` | `@tavola/core`, Tavola tree, validator stages 1 to 6, doc and deck views, tables, scene-to-SVG code, themes | First render |
 | `chart.js` | The compiler from a `chart` block to the locked Vega-Lite profile; Vega-Lite, Vega, vega-interpreter, Vega-to-scene code, frame page | First chart within one viewport height |
 | `diagram.js` | Mermaid flowchart and sequence subset, dagre, scene converter, frame page | First diagram within one viewport height |
 | `exthost.js` | Extension host | First extension block |
@@ -235,6 +235,7 @@ The release folder holds `view.js` and its bundle chunks (BRW-04). [Pins](pins.m
 - The renderer imports bundle chunks relative to `import.meta.url`. A file can never name a bundle chunk.
 - `chart.js` and `diagram.js` are JavaScript modules that export their frame page as a string. The host page needs no `connect-src` for the frame page.
 - A text-only document loads only `view.js`.
+- `view.js` holds validator stages 1 to 6, which give the fallback decisions. Validator stages 7 and 8 load only when the reader opens the problem panel ([validator §1](validator.md#1-stages)).
 - Each rich block first shows its placeholder at a fixed size ([components](components.md)).
 - The viewer precompiles all JSON Schemas, so it needs no `'unsafe-eval'`.
 - Each release pins exact Mermaid and Vega versions in `tavola-release.json` and publishes `tavola-csp.json`. A release takes the patch for a HIGH or CRITICAL advisory in Mermaid or Vega under the 7-day advisory rule in [pins](pins.md#13-release-rules).
@@ -297,13 +298,13 @@ The leak matrix uses three host page CSPs: "none", "lax" (`default-src *`) and "
 - **A `frame-src` rule in the host page.** A frame CSP cannot stop a navigation of the frame itself. Only the host page policy can.
 - **A pre-render as a cache.** It serves crawlers and readers with JavaScript off, and the source link keeps the source as the authority.
 
-| Option | Who parses the hostile file | Safe for files from anyone | Offline and email | Crawlers with no JavaScript | Cost |
-|---|---|---|---|---|---|
-| Converter at build | The publisher's build machine | Only for files that the publisher trusts | No: an HTML attachment | Yes | 10 to 14 person-weeks |
-| Converter on a server | A shared server | No: hostile files run on the server | No | Yes | A service to run |
-| Converter output plus a client script | The publisher, then the browser | No: the HTML is the authority | No | Yes | Two code paths that can give different output |
-| Native rendering only | The reader's browser, in frames | Yes | Yes | No | 14 to 18 person-weeks |
-| **Native rendering plus a same-code pre-render (chosen)** | The reader's browser | Yes | Yes | Yes | Native rendering only, plus 3 to 4 person-weeks |
+| Id | Option | Who parses the hostile file | Safe for files from anyone | Offline and email | Crawlers with no JavaScript | Cost |
+|---|---|---|---|---|---|---|
+| BRW-A1 | Converter at build | The publisher's build machine | Only for files that the publisher trusts | No: an HTML attachment | Yes | 10 to 14 person-weeks |
+| BRW-A2 | Converter on a server | A shared server | No: hostile files run on the server | No | Yes | A service to run |
+| BRW-H1 | Converter output plus a client script | The publisher, then the browser | No: the HTML is the authority | No | Yes | Two code paths that can give different output |
+| BRW-N1, BRW-N2 | Native rendering only: a renderer library in the page (BRW-N1), or a standalone viewer (BRW-N2) | The reader's browser, in frames | Yes | Yes | No | 14 to 18 person-weeks |
+| BRW-H2 | **Native rendering plus a same-code pre-render (chosen)** | The reader's browser | Yes | Yes | Yes | Native rendering only, plus 3 to 4 person-weeks |
 
 The [roadmap](roadmap.md#4-native-rendering-check-u3) gives the native rendering check (U3) of this choice.
 

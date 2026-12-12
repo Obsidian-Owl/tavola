@@ -2,13 +2,13 @@
 
 **Status:** current. **Purpose:** the final status and title of each of the 133 decision ids, and the owner decisions U1 to U14. **Owner:** specification editor.
 
-This register lists every decision id from the nine analyses, with its final status, and the fourteen owner decisions. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C61) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
+This register lists every decision id from the nine analyses, with its final status, and the fourteen owner decisions. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C63) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
 
 | Status | Meaning |
 |---|---|
 | Accepted | The decision stands as the analysis wrote it. The statement MAY add detail from the analysis that holds the decision. |
 | Changed by integration | The decision stands with the change in the "Final statement" column. The restructure moved PKG-06, PKG-08 and PKG-09 to this status from Accepted, because their statements carry the integration changes of C28 and C32. |
-| Changed by review | The decision stands with a change from the review, an owner decision or the restructure (C39 to C61), and any earlier integration change. The statement names the REV, U or C id. The restructure also corrected C37 in place, and its **[Changed]** note gives the reason. |
+| Changed by review | The decision stands with a change from the review, an owner decision or the restructure (C39 to C63), and any earlier integration change. The statement names the REV, U or C id. The restructure also corrected C37 in place, and its **[Changed]** note gives the reason. |
 | Superseded | Another decision replaces it. The column names the replacement. |
 | Rejected | The integration does not adopt the whole decision. |
 | Withdrawn | v1 drops one part of a decision. The table at the end names the part. |
@@ -19,14 +19,14 @@ This register lists every decision id from the nine analyses, with its final sta
 |---|---|---|---|---|---|---|
 | 01 SYN | 12 | 8 | 1 | 2 | 1 | 0 |
 | 02 CMP | 19 | 9 | 3 | 7 | 0 | 0 |
-| 03 VIE | 15 | 8 | 3 | 4 | 0 | 0 |
+| 03 VIE | 15 | 8 | 2 | 5 | 0 | 0 |
 | 04 SEC | 19 | 4 | 3 | 12 | 0 | 0 |
 | 05 AGT | 13 | 7 | 2 | 4 | 0 | 0 |
 | 06 PKG | 21 | 6 | 4 | 11 | 0 | 0 |
 | 07 PPT | 6 | 6 | 0 | 0 | 0 | 0 |
 | 08 BRW | 8 | 6 | 0 | 2 | 0 | 0 |
 | 09 ENG | 20 | 19 | 0 | 1 | 0 | 0 |
-| **Total** | **133** | **73** | **16** | **43** | **1** | **0** |
+| **Total** | **133** | **73** | **15** | **44** | **1** | **0** |
 
 Eleven parts of decisions are withdrawn, superseded or wait for an open item. v1 defers nine to 1.x. The end of this register lists them, after the owner decisions.
 
@@ -86,7 +86,7 @@ Eleven parts of decisions are withdrawn, superseded or wait for an open item. v1
 | VIE-07 | One page contract for each view | Changed by integration | Specify both views as a view model and one page contract, for native rendering only; the converter column is void (C22). |
 | VIE-08 | Responsive doc view with a contents list | Accepted | Show the doc view as one responsive column with a contents list and print rules. |
 | VIE-09 | The deck presents in the browser | Accepted | Present the deck in the browser with keyboard control, fullscreen and a presenter window. |
-| VIE-10 | One DTCG theme file, view roles, 8 colours | Changed by integration | Store a theme as one DTCG 2025.10 resolver file with view roles and 8 chart colours. Any DTCG colour space, with a required `hex` fallback (PPT-A02). |
+| VIE-10 | One DTCG theme file, view roles, 8 colours | Changed by review | Store a theme as one DTCG 2025.10 resolver file with view roles and 8 chart colours. Any DTCG colour space, with a required `hex` fallback (PPT-A02). A theme sets `size.deck-title` from 36 to 72 px and each other `size.deck-*` design token from 24 to 72 px (C61). |
 | VIE-11 | One fixed table compiles the tokens | Accepted | Compile tokens through one fixed table to CSS, Vega-Lite and Mermaid. |
 | VIE-12 | The dark colour scheme is a `mode` modifier | Accepted | Express the dark colour scheme as a `mode` modifier with `light-dark()` pairs. |
 | VIE-13 | Front matter names the theme, never fetched | Changed by review | Name the theme in front matter and never fetch it; names are `name` or `prefix.name` (C24). Forced, then installed themes win; a file theme needs an `x-` name (REV-17). |
@@ -103,8 +103,8 @@ Eleven parts of decisions are withdrawn, superseded or wait for an open item. v1
 | SEC-04 | No raw HTML; comments as markers | Changed by integration | Never output raw HTML; map four tags, not five; show comments as "Hidden comment" markers (C13). |
 | SEC-05 | Four link kinds; navigate only on click | Accepted | Allow four link kinds: in-document `#` links, web links (`https:`, `http:`), `mailto:` links and library links. Show the real destination, and navigate only on a click. |
 | SEC-06 | Checked raster images; remote images need consent | Changed by review | Show embedded raster images only, after a size, hash and magic-byte check. SVG is not an asset type in v1. No `blob:` or `data:` URL for SVG, HTML or XML. Remote images load only with consent, and only from a declared `image` data source (REV-01, C49). |
-| SEC-07 | Exact declared HTTPS `GET` sources | Changed by review | Declare external data sources as exact HTTPS GET URLs. The renderer fetches them; the core does no I/O (C44). Each declaration names its blocks in a `blocks` list (C25). The prompt shows the full URL. Private Network Access covers names that resolve to private addresses (REV-17). The public standalone viewer never fetches in v1. A v1.1 managed viewer build fetches only from the origins that its locked policy approves (C39). A data source has no `refresh` key: after approval, it loads on open (C50). |
-| SEC-08 | Static data first; four policy layers | Changed by review | Show the static fallback first. The renderer decides each data source by four policy layers (C44): locked admin rules, reader choice, organisation defaults, then the document request. Organisation policy may pre-approve with no prompt. v1 ships the `tavola_policy` schema with `locked`, one policy gate and a decision report. Enforcement from a managed policy file follows in v1.1 (U11). In v1, policy applies in embedded mode only, because the public standalone viewer never fetches. In v1.1, a managed viewer build applies the locked policy (C39). The policy file keeps the `rules` shape (C55). |
+| SEC-07 | Exact declared HTTPS `GET` sources | Changed by review | Declare external data sources as exact HTTPS GET URLs. The renderer fetches them; the core does no I/O (C44). Each declaration names its blocks in a `blocks` list (C25). The prompt shows the full URL. Private Network Access covers names that resolve to private addresses (REV-17). The public standalone viewer never fetches in v1. A v1.1 managed viewer build fetches only from the origins that its locked policy approves (C39). A data source has no `refresh` key: after approval, it loads on open (C50). A data source name is a Tavola id (C59). |
+| SEC-08 | Static data first; four policy layers | Changed by review | Show the static fallback first. The renderer decides each data source by four policy layers (C44): locked admin rules, reader choice, organisation defaults, then the document request. Organisation policy may pre-approve with no prompt. v1 ships the `tavola_policy` schema with `locked`, one policy gate and a decision report. Enforcement from a managed policy file follows in v1.1 (U11). In v1, policy applies in embedded mode only, because the public standalone viewer never fetches. In v1.1, a managed viewer build applies the locked policy (C39). The policy file keeps the `rules` shape (C55). The consent prompt does not show the signature state (C59). |
 | SEC-09 | Pinned Wasm extensions within call limits | Changed by review | Run extensions as Wasm 2.0 core modules with zero imports, within the extension call limits of [pins](pins.md#10-resource-limits). Pin the published module, and check the pin before any transform. Canonical fuel moves to 1.x (C33, REV-06). |
 | SEC-10 | Extension Wasm in an opaque-origin frame | Changed by review | Run the Wasm in a Worker inside an opaque-origin frame in browsers, and in the native `tavola` binary elsewhere (REV-05). The four CSPs that C41 lists add `'wasm-unsafe-eval'` (C41). |
 | SEC-11 | Only pinned extensions run | Accepted | Run only pinned extensions; trust decides whether code runs, never what it can do. |
@@ -113,7 +113,7 @@ Eleven parts of decisions are withdrawn, superseded or wait for an open item. v1
 | SEC-14 | One optional signature line | Changed by review | Put one optional signature comment on line 2, with a strict grammar. It holds the labels, then base64url only, at most 64 KiB. In v1, one scheme ships: Ed25519 over DSSE PAE. It also reserves the `C2PA MANIFEST` label in the C2PA A.9 shape. SSH, JWS and C2PA verification move to 1.x (C10, REV-03, REV-11, U6). |
 | SEC-15 | Five verification states in the toolbar | Changed by review | Show five verification states in the viewer's own toolbar; a signature never changes safety; embedded mode shows no signer names (REV-08). |
 | SEC-16 | Hidden text visible and labelled | Changed by review | Mark each hidden carrier; show invisible characters on request. Label hidden text for agents, with the hidden-content table of [security](security.md). Agents get the agent view, never raw bytes (REV-03, REV-15). |
-| SEC-17 | Fixed resource limits, with a fallback | Changed by review | Enforce fixed limits, with a fallback for each block; vocabularies can be stricter (C23). A body byte limit replaces the 2 s parse limit, which stays as a backstop; assets total at most 22 MiB (REV-05, REV-16). |
+| SEC-17 | Fixed resource limits, with a fallback | Changed by review | Enforce fixed limits, with a fallback for each block; vocabularies can be stricter (C23). A body byte limit replaces the 2 s parse limit, which stays as a backstop; assets total at most 22 MiB (REV-05, REV-16). A block over a limit shows its source as code or its placeholder, as the limit sets (C58). |
 | SEC-18 | Static PDF export: no scripts, no network | Changed by integration | Make the PDF export static: no scripts, no network, no formulas. The PowerPoint row is void (C21). |
 | SEC-19 | The safety claim and its limits | Changed by review | Publish three promises and a "does not cover" list. Give the claim to a browser only after the leak test. Promise 3 covers the viewer's own controls. Promise 2 adds that locked organisation rules come first. The list adds pre-rendered pages and the host page in embedded mode (REV-07, REV-08, REV-17, U11). |
 
@@ -227,7 +227,7 @@ These decisions override every analysis. "Question" names the question that each
 | U7 | Search profile and a reference indexer | Search ships both a search profile and a thin reference indexer with an MCP server. | Q2, RQ2; requirements, open question 3 | [search-and-citations](search-and-citations.md); AGT-09, AGT-13 |
 | U8 | GitHub alerts are v1 callouts | The five GitHub alerts are v1 callouts. | Q4 | [format](format.md), [views-and-deck](views-and-deck.md); SYN-01; C12 |
 | U9 | Chromium print is enough for PDF | The doc PDF needs no section titles in page headers and no page-numbered contents. Chromium print is enough. | Q5 | [themes-and-pdf](themes-and-pdf.md); VIE-15; C30 |
-| U10 | GitHub addresses until the editor sets the domain | Use `github.com/Obsidian-Owl/tavola` addresses for schema `$id` values, rule pages and package paths until M0 ends. Decide the domain before M1 publishes schemas. Reserve the npm and PyPI names in M0. | Q3 | [implementation](implementation.md), [engineering](engineering.md); PKG-20, ENG-19; C38; O15 |
+| U10 | GitHub addresses until the editor sets the domain | Use `github.com/Obsidian-Owl/tavola` addresses for schema `$id` values, rule pages and package paths until M0 ends. Decide the domain before M1 publishes schemas. Reserve the npm and PyPI names in M0. | Q3 | GitHub addresses: the github.com repository and its GitHub Pages site (PKG-20). [implementation](implementation.md), [engineering](engineering.md); ENG-19; C38; O15 |
 | U11 | Policy design in v1, enforcement in v1.1 | Organisation policy may pre-approve a data source, with no prompt. Admins can also enforce allow, deny or prompt rules that readers cannot override. Enforcement can ship after v1, but v1 must make it possible. | RQ4 | [data-policy](data-policy.md); SEC-08; EXP-21. See C39, U13. |
 | U12 | Layout override in v1, no grid block | The author layout override `> [!layout NAME]` is in v1. It chooses one of the eight slide layouts and adds no grid block. | RQ5 | [views-and-deck](views-and-deck.md); VIE-05; EXP-09 |
 | U13 | Public standalone viewer fetches no data in v1 | Accept C39 for v1. The public standalone viewer does not fetch live data in v1. Embedded mode fetches approved data sources in v1. The managed viewer build fetches admin-approved origins in v1.1. Live data in the public standalone viewer is O14 (1.x). | C39; owner answer of 12 December 2026 | [data-policy](data-policy.md), [browser](browser.md); SEC-07, SEC-08; C39; O14 |

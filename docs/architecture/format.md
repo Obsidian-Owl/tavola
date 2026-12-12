@@ -9,7 +9,7 @@
 
 ## 1. The parse pipeline
 
-`@tavola/core` reads a file in one pass. Each step adds a format layer, and each format layer stays useful when the next one is absent.
+`@tavola/core` reads a file in one pass. Each [format layer](README.md#42-format-layers) stays useful when the format layers above it are absent.
 
 ```mermaid
 flowchart LR
@@ -32,7 +32,7 @@ flowchart LR
 
 ## 2. Base syntax
 
-A parser reads any Markdown file as a [Tavola document](../glossary.md#2-terms), in Tavola mode or in plain mode (section 3). The base syntax is CommonMark, at the version in [pins](pins.md#3-standards), with four GFM extensions, GitHub footnotes and the five GitHub alerts (SYN-01).
+A parser reads any Markdown file as a [Tavola document](../glossary.md#3-words-with-one-meaning), in Tavola mode or in plain mode (section 3). The base syntax is CommonMark, at the version in [pins](pins.md#3-standards), with four GFM extensions, GitHub footnotes and the five GitHub alerts (SYN-01).
 
 | Feature | In v1 | Defined by |
 |---|---|---|
@@ -51,7 +51,7 @@ Callouts with custom titles, icons or tones are "Later" layout blocks. No specif
 
 A file is in Tavola mode when one of these conditions is true, in this order (PKG-06):
 
-1. The front matter has one top-level version line, such as `tavola: "1.0"`. The value is `MAJOR.MINOR` or `MAJOR`, quoted or not ([tavola-grammar](../spec/tavola-grammar.md#3-front-matter-and-the-version-line)).
+1. The front matter has a top-level version line, such as `tavola: "1.0"` ([packaging §4](packaging.md#4-versions)).
 2. The suffix is `.tavola.md`, the media type has `variant=tavola`, or the user chooses Tavola mode. The validator then reports the absent version line (`meta.version-line`).
 
 | Entry | Tavola mode | Plain mode |
@@ -117,7 +117,7 @@ The schema is [front-matter.schema.json](../spec/schemas/front-matter.schema.jso
 
 | Field | Type | Required | Rule |
 |---|---|---|---|
-| `tavola` | `MAJOR.MINOR` or `MAJOR` | Yes | The parser reads it from the raw line ([packaging](packaging.md#4-versions)). The writer quotes it: `tavola: "1.0"`. |
+| `tavola` | Version | Yes | The version line ([packaging §4](packaging.md#4-versions)) |
 | `id` | Tavola id or absolute URI | No | Stable document identity, such as `urn:uuid:…` |
 | `title` | String | Yes | Equals the H1 text (W05) |
 | `description` | String | Yes | One to three sentences |
@@ -137,7 +137,7 @@ Rules:
 
 1. In Tavola mode, an absent `title`, `description` or `date` gives the error `meta.field-required`. An absent version line gives `meta.version-line`. In plain mode, a file with no front matter gives the warning `meta.front-matter-missing`.
 2. The rule `meta.self-describing` warns when `topics` or `audience` is absent.
-3. The specification owns keys that start with `tavola`. Keys that start with `x-` are private. A dotted key, such as `acme.review-state`, belongs to the prefix owner.
+3. The specification owns keys that start with `tavola`. Keys that start with `x-` are private. A dotted key, such as `acme.review-state`, belongs to the prefix holder.
 4. Producer-class tools keep unknown keys, at the top level and under `deck`. The validator reports an unknown key as `meta.unknown-key`. [Packaging](packaging.md#5-unknown-content-and-fallback) gives the diagnostics for unknown content.
 5. `+++` TOML front matter is an opaque node. Tavola does not read it.
 6. The doc view shows `description` under the H1, and the title slide shows it too. A "Document info" panel shows every other field, unknown keys included.
