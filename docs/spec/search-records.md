@@ -12,7 +12,7 @@ Each search chunk has exactly one anchor.
 interface SearchChunk {
   doc: string;            // path relative to the collection root
   ord: number;            // order in the document, from 0
-  kind: "meta" | "section" | "dataset" | "chart" | "mermaid" | "extension"; // an image is part of a section chunk
+  kind: "meta" | "section" | "dataset" | "chart" | "mermaid" | "extension"; // an image is part of a section chunk (C53)
   anchor: string;         // fragment without "#": an id, a slug, or an id with ":~:tavola-row=51-100"
   anchorSource: "id" | "slug";
   slug?: string;          // the heading slug of a section chunk, also when the anchor is an explicit id

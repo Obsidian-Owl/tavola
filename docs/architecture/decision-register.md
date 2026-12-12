@@ -2,13 +2,13 @@
 
 **Status:** current. **Purpose:** the final status and title of each of the 133 decision ids, and the owner decisions U1 to U14. **Owner:** specification editor.
 
-This register lists every decision id from the nine analyses, with its final status, and the fourteen owner decisions. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C52) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
+This register lists every decision id from the nine analyses, with its final status, and the fourteen owner decisions. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C54) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
 
 | Status | Meaning |
 |---|---|
 | Accepted | The decision stands as the analysis wrote it. |
 | Changed by integration | The decision stands with the change in the "Final statement" column. |
-| Changed by review | The decision stands with a change from the review, an owner decision or the restructure (C39 to C52), and any earlier integration change. The statement names the REV, U or C id. The restructure also corrected C37 in place, and its **[Changed]** note gives the reason. |
+| Changed by review | The decision stands with a change from the review, an owner decision or the restructure (C39 to C54), and any earlier integration change. The statement names the REV, U or C id. The restructure also corrected C37 in place, and its **[Changed]** note gives the reason. |
 | Superseded | Another decision replaces it. The column names the replacement. |
 | Rejected | The integration does not adopt the whole decision. |
 | Withdrawn | v1 drops one part of a decision. The table at the end names the part. |
@@ -28,7 +28,7 @@ This register lists every decision id from the nine analyses, with its final sta
 | 09 ENG | 20 | 19 | 0 | 1 | 0 | 0 |
 | **Total** | **133** | **76** | **13** | **43** | **1** | **0** |
 
-Some parts of decisions are withdrawn or deferred to 1.x. The end of this register lists them, after the user decisions.
+Some parts of decisions are withdrawn or deferred to 1.x. The end of this register lists them, after the owner decisions.
 
 ## 01 Syntax and document model (SYN)
 
@@ -68,7 +68,7 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 | CMP-15 | One inert scene format | Changed by integration | Use one inert scene format for charts and extensions; paint uses the VIE-10 colour roles (C26). |
 | CMP-16 | A placeholder with the block content | Accepted | Show a placeholder with title, description, data and source for each block that cannot display. |
 | CMP-17 | Short and long text alternatives | Changed by integration | Require short and long text alternatives and no colour-only meaning; at most 8 colour groups from `chart.category-1` to `chart.category-8` (C26). |
-| CMP-18 | Index text from fixed rules and pinned modules | Changed by review | Make index text a fixed function of the block source. For an extension block, the indexer runs the pinned module under the determinism rule and takes the scene `text` strings. The citation records the module digest. A missing or failed module gives the block `description`. Validators never run modules (REV-17, C48). |
+| CMP-18 | Index text from fixed rules and pinned modules | Changed by review | Make index text a fixed function of the block source. For an extension block, the indexer runs the pinned module under the determinism rule and takes the scene `text` strings. The citation records the module digest. An absent or failed module gives the block `description`. Validators never run modules (REV-17, C48). |
 | CMP-19 | One render path for each component | Changed by review | Make the browser the primary display. The diagram frame converts Mermaid output to a checked scene (or PNG). Vega runs in a Worker inside the scene frame, and BRW-04 budgets apply (C03, C04, C07, REV-01). |
 
 ## 03 Views, theming and export (VIE)
@@ -79,7 +79,7 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 | VIE-02 | A thematic break starts a continuation slide | Accepted | Make a top-level thematic break start a continuation slide; the writer uses `***` (C11). |
 | VIE-03 | Structure on slides, paragraphs in notes | Accepted | Put structure on slides, and send paragraphs to speaker notes. |
 | VIE-04 | Four view markers, one registry with alerts | Changed by review | Mark view exceptions with `[!slide]`, `[!slide-only]`, `[!notes-only]` and `[!doc-only]`, in one registry with the GitHub alerts (C12). A section-scope marker stands after its heading with only blank lines between them (REV-14). |
-| VIE-05 | Eight layouts from the cells, with override | Changed by review | Choose one of eight Tavola layouts from the slide cells by default. `[!layout NAME]` overrides with one of the same eight, adds no grid block, and falls back to the automatic layout when it cannot hold the cells. Rules: `deck.layout-unknown`, `deck.layout-duplicate`, `deck.layout-position` and `deck.layout-mismatch` (U12). |
+| VIE-05 | Eight layouts from the cells, with override | Changed by review | Choose one of eight Tavola layouts from the slide cells by default. `[!layout NAME]` overrides with one of the same eight, adds no grid block, and falls back to the automatic layout when it cannot hold the cells. Rules: `deck.layout-unknown`, `deck.layout-duplicate`, `deck.layout-position` and `deck.layout-mismatch` (U12, C54). |
 | VIE-06 | Fixed canvas, count budgets, fixed splits | Changed by integration | Use a 1280×720 px canvas, count budgets, a 24 px minimum and deterministic splits. Deck tables scroll and sort; only deck PDF cuts rows (C27). |
 | VIE-07 | One page contract for each view | Changed by integration | Specify both views as a view model and one page contract, for native rendering only; the converter column is void (C22). |
 | VIE-08 | Responsive doc view with a contents list | Accepted | Show the doc view as one responsive column with a contents list and print rules. |
@@ -103,7 +103,7 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 | SEC-06 | Checked raster images; remote images need consent | Changed by review | Show embedded raster images only, after a size, hash and magic-byte check. SVG is not an asset type in v1. No `blob:` or `data:` URL for SVG, HTML or XML. Remote images load only with consent, and only from a declared `image` source (REV-01, C49). |
 | SEC-07 | Exact declared HTTPS `GET` sources | Changed by review | Declare external sources as exact HTTPS GET URLs. The renderer fetches them; the core does no I/O (C44). Each declaration names its blocks in a `blocks` list (C25). The prompt shows the full URL. Private Network Access covers names that resolve to private addresses (REV-17). The public standalone viewer never fetches in v1. A v1.1 managed viewer build fetches only from the origins that its locked policy approves (C39). |
 | SEC-08 | Static data first; four policy layers | Changed by review | Show the static fallback first. The renderer decides each source by four layers (C44): locked admin rules, reader choice, organisation defaults, then the document request. Organisation policy may pre-approve with no prompt. v1 ships the `tavola_policy` schema with `locked`, one decision function and a policy report. Enforcement from a managed source follows in v1.1 (U11). In v1, policy applies in embedded mode only, because the public standalone viewer never fetches. In v1.1, a managed viewer build applies the locked policy (C39). |
-| SEC-09 | Pinned Wasm extensions within call limits | Changed by review | Run extensions as Wasm 2.0 core modules with zero imports, within the extension call limits of [pins](pins.md). Pin the published module, and check the pin before any transform. Canonical fuel moves to 1.x (C33, REV-06). |
+| SEC-09 | Pinned Wasm extensions within call limits | Changed by review | Run extensions as Wasm 2.0 core modules with zero imports, within the extension call limits of [pins](pins.md#10-resource-limits). Pin the published module, and check the pin before any transform. Canonical fuel moves to 1.x (C33, REV-06). |
 | SEC-10 | Extension Wasm in an opaque-origin frame | Changed by review | Run the Wasm in a Worker inside an opaque-origin frame in browsers, and in the native `tavola` binary elsewhere (REV-05). The four CSPs that C41 lists add `'wasm-unsafe-eval'` (C41). |
 | SEC-11 | Only pinned extensions run | Accepted | Run only pinned extensions; trust decides whether code runs, never what it can do. |
 | SEC-12 | Mermaid in an opaque-origin frame | Changed by review | Run pinned Mermaid in an opaque-origin frame. The frame converts its SVG to a checked scene, or to PNG. The two-level pin policy and dagre apply (C06, REV-01). |
@@ -127,7 +127,7 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 | AGT-06 | Six-step fence repair, then a re-parse check | Changed by integration | Repair fence errors in six deterministic steps, then gate the result with the SYN-R5 re-parse check (C18). |
 | AGT-07 | Deterministic reference, type and data checks | Accepted | Check references, types and data shape in v1; keep heuristic prose checks out of conformance. |
 | AGT-08 | Agent Skill with a capped repair loop | Changed by review | Ship an Agent Skill with main files of 4,500 tokens or fewer and a capped repair loop. Put a `mermaid` example first, use block-style YAML, and include the agent guidance of [security](security.md) (REV-14, REV-15). |
-| AGT-09 | Chunk the agent view, with a context line | Changed by review | Chunk the agent view at headings and around rich blocks, with a context line from metadata; use the WS1 field names (C14, REV-15). |
+| AGT-09 | Chunk the agent view, with a context line | Changed by review | Chunk the agent view at headings and around rich blocks, with a context line from metadata; use the WS1 field names (C14, REV-15, C53). |
 | AGT-10 | Address by `#id`, quotes by text directive | Changed by review | Address sections and blocks with `#id`, and quotes with the WICG text directive; no paragraph ids; "HTML export" means the pre-render (C17, C22). Citations carry both the explicit id and the slug (REV-09). |
 | AGT-11 | Web Annotation citations with a target hash | Accepted | Store citations as W3C Web Annotation selectors with a target hash; re-anchor with five outcomes. |
 | AGT-12 | Rich block ids; heading ids at first link | Changed by integration | Require rich block ids; write heading ids when a tool first links to a section; no paragraph ids in v1 (C17). |
@@ -199,14 +199,14 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 | ENG-10 | Eight test layers with coverage targets | Accepted | Test in eight layers with Vitest 5, Playwright Test 1.66, `go test` and pytest. Require 95% line coverage for the core, and a core mutation score of 80% at M2 and 85% at M5. |
 | ENG-11 | Property tests per pull request; nightly fuzz rotation | Accepted | Run fast-check and Hypothesis property tests in each pull request, and 12 Jazzer.js fuzz targets in a private fuzz repository, three each night in rotation. |
 | ENG-12 | Size, speed and accessibility gates | Accepted | Enforce size budgets to the byte, speed by an A/B test against the merge base, and accessibility with axe-core, in each pull request. |
-| ENG-13 | Conformance suite through five adapters | Accepted | Run the conformance suite through five adapters; run the example file in each pull request, and the corpus in the merge queue, each night and in each pull request that changes `packages/core`. |
+| ENG-13 | Conformance suite through five adapters | Accepted | Run the conformance suite through five adapters. Run the example file in each pull request. Run the corpus in the merge queue, each night and in each pull request that changes `packages/core`. |
 | ENG-14 | Seven workflows, three required checks, merge queue | Changed by review | Use seven workflows, one aggregate check `ci-ok`, a merge queue, and rulesets for `main` and the release tags. The rulesets require three checks: `ci-ok`, the CodeQL jobs and `dependency-review` (C45). |
 | ENG-15 | Harden workflows with checks that fail | Accepted | Harden each workflow: SHA pins that GitHub enforces, `permissions: {}` by default, no `pull_request_target`, harden-runner, and zizmor and actionlint as gates. |
 | ENG-16 | One SemVer version; 7-day advisory path | Accepted | Give all published artefacts one SemVer version, separate from the `MAJOR.MINOR` format version; use Changesets, a 6-week minor train and a 7-day advisory path. |
 | ENG-17 | Trusted publishing; signed, immutable releases | Accepted | Publish to npm and PyPI by trusted publishing and to Go by tag. Ship the binary and the release folder as immutable GitHub release assets with signatures and SRI hashes. |
 | ENG-18 | SBOMs, provenance, SLSA, reproducible builds | Accepted | Attach SBOMs and SLSA provenance to each artefact. Reach SLSA Build Level 3 by M5. Prove reproducible builds each night. Run CodeQL, Scorecard and secret scanning. |
 | ENG-19 | Stable addresses for published artefacts | Accepted | Publish the conformance suite as a versioned archive and a read-only mirror. Publish the schemas on GitHub Pages, with one `$id` form set at the M0 exit. Publish the Agent Skill as an attested zip (C38). |
-| ENG-20 | One platform gate for each milestone | Accepted | Apply one platform quality gate at the end of each milestone, M0 to v1.1 ([pins](pins.md)). |
+| ENG-20 | One platform gate for each milestone | Accepted | Apply one platform quality gate at the end of each milestone, M0 to v1.1 ([roadmap §2.2](roadmap.md#22-platform-gates)). |
 
 ## Owner decisions (U)
 

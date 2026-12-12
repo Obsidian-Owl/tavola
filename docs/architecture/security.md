@@ -253,14 +253,15 @@ The [decision register](decision-register.md) holds each record.
 | [SEC-01](decision-register.md#04-security-and-trust-sec) | Trust only trusted viewer code |
 | [SEC-04](decision-register.md#04-security-and-trust-sec) | No raw HTML; comments as markers |
 | [SEC-05](decision-register.md#04-security-and-trust-sec) | Four link kinds; navigate only on click |
-| [SEC-06](decision-register.md#04-security-and-trust-sec) | Embedded raster images only, checked first |
-| [SEC-09](decision-register.md#04-security-and-trust-sec), [SEC-10](decision-register.md#04-security-and-trust-sec) | Wasm 2.0 extensions with zero imports |
+| [SEC-06](decision-register.md#04-security-and-trust-sec) | Checked raster images; remote images need consent |
+| [SEC-09](decision-register.md#04-security-and-trust-sec) | Pinned Wasm extensions within call limits |
+| [SEC-10](decision-register.md#04-security-and-trust-sec) | Extension Wasm in an opaque-origin frame |
 | [SEC-11](decision-register.md#04-security-and-trust-sec) | Only pinned extensions run |
 | [SEC-14](decision-register.md#04-security-and-trust-sec) | One optional signature line |
 | [SEC-15](decision-register.md#04-security-and-trust-sec) | Five verification states in the toolbar |
 | [SEC-16](decision-register.md#04-security-and-trust-sec) | Hidden text visible and labelled |
-| [SEC-17](decision-register.md#04-security-and-trust-sec) | Fixed limits, with a fallback each |
-| [SEC-19](decision-register.md#04-security-and-trust-sec) | Three promises and a "does not cover" list |
+| [SEC-17](decision-register.md#04-security-and-trust-sec) | Fixed resource limits, with a fallback |
+| [SEC-19](decision-register.md#04-security-and-trust-sec) | The safety claim and its limits |
 | [U6](decision-register.md#owner-decisions-u) | Optional signatures, separate from safety |
 | [C44](conflict-log.md) | The renderer fetches, never `@tavola/core` |
 

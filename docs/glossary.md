@@ -9,7 +9,14 @@
 
 ## 1. How to use this glossary
 
-Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4 gives the current id families. Part 5 gives abbreviations and units, and part 6 gives technical words. A tool or library is not here: its row in [pins §6 and §7](architecture/pins.md#7-tools) gives its version and its purpose. The [archive index](archive/README.md) lists retired ids, and the REV, RQ and WS ids that records cite.
+| Part | Holds |
+|---|---|
+| [2](#2-terms) | Tavola terms, by topic |
+| [3](#3-words-with-one-meaning) | Common words with one fixed meaning |
+| [4](#4-id-families) | Current id families. The [archive index](archive/README.md) lists retired ids, and the REV, RQ and WS ids that records cite. |
+| [5](#5-abbreviations-and-units) | Abbreviations and units |
+| [6](#6-technical-words) | Technical words and concepts |
+| [Pins §6 and §7](architecture/pins.md#7-tools) | Each tool and library, with its version and its purpose. This glossary does not list them. |
 
 ## 2. Terms
 
@@ -40,7 +47,7 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4
 | Asset section | The final HTML comment `<!-- tavola-assets … -->` that holds every asset |
 | Folder form | A file that reads assets from sibling files. v1 does not support it, and it waits for open item O10 (C52). |
 | Optional extension | A key of `extensions` that `requires` does not list. An absent module gives its blocks a placeholder and no error ([packaging §5](architecture/packaging.md#5-unknown-content-and-fallback)). |
-| Pin | An exact reference: `VERSION sha256:HEX` for an extension, or an exact version in [pins](architecture/pins.md) |
+| Pin | An exact reference: `VERSION sha256:HEX` for an extension, or an exact version in [pins](architecture/pins.md#1-what-this-file-holds) |
 | Fallback level | 1: plain Markdown under the safety rules. 2: a placeholder. 3: ignore an unknown `hints` key. |
 | Tavola tree | The tree that the core makes from a file, with UTF-8 byte positions. Do not write "typed tree". |
 | Canonical writer | The writer that follows W01 to W21. Readers accept all of CommonMark. |
@@ -187,7 +194,7 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4
 | Write | Meaning | Do not write |
 |---|---|---|
 | owner | The project owner, who sets the requirements and the owner decisions U1 to U14 | "user" for the owner |
-| user | A person who uses Tavola or its tools | "user" for the project owner |
+| user | A person who uses Tavola or its tools | "owner" for such a person |
 | core | `@tavola/core` only: pure ES2022, no I/O. It splits, parses, validates and fixes. The terms "WebAssembly core module" and "CPU core" are the only other uses. | "core" for other code, such as "core block" or "core name" |
 | built-in | A block, block name, theme or catalogue entry that ships with Tavola | "core" |
 | WebAssembly core module | A WebAssembly 2.0 module, not a WebAssembly component | "core" alone |
@@ -223,7 +230,7 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4
 | K1 to K15 | The 15 key decisions | [overview §2](architecture/README.md#2-the-15-key-decisions) |
 | SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids by area: syntax, components, views, security, agents, packaging, PowerPoint, browser, engineering | [decision register](architecture/decision-register.md) |
 | U1 to U14 | Owner decisions. They override every other decision. | [decision register](architecture/decision-register.md#owner-decisions-u) |
-| C01 to C52 | Conflicts between sources, and their resolutions | [conflict log](architecture/conflict-log.md) |
+| C01 to C54 | Conflicts between sources, and their resolutions | [conflict log](architecture/conflict-log.md) |
 | EXP-01 to EXP-21 | Validation experiments | [experiments](architecture/experiments.md#1-product-experiments) |
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |
 | O1 to O29 | Open items, each with an owner role and a due milestone | [open items](architecture/open-items.md) |
@@ -356,6 +363,7 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4
 | `Intl.Collator` | The JavaScript API that sorts text by language rules |
 | JSON Pointer | An RFC 6901 path into a JSON or YAML body, such as `/y` |
 | LatentMD | A study of agent Markdown output: 38.0% of valid outputs had a wrong fence boundary |
+| lazy continuation | A line with no `>` mark that CommonMark joins to the paragraph above it in a block quote |
 | `light-dark()` | The CSS function that picks one of two colours by the colour scheme |
 | magic bytes | The first bytes of a file, which identify its format |
 | mdast | The Markdown syntax tree format of the unified project |

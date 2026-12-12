@@ -4,7 +4,9 @@
 Checks the measurable STE rules on prose and table cells (it skips code blocks,
 Mermaid, front matter and headings):
   - descriptive sentences longer than 25 words
-  - paragraphs (or list items) with more than 6 sentences
+  - paragraphs (or list items) with more than 6 sentences. A table cell of an
+    L3 record or a spec file MAY hold more (STANDARD §5); each sentence still
+    counts against the 25-word limit
   - -ing word forms (review each: STE allows them only in technical names)
   - likely passive voice (be-verb + past participle)
 
@@ -32,7 +34,7 @@ PASSIVE = re.compile(
 
 
 def prose_blocks(text):
-    """Yield (start_line, paragraph_text) for prose paragraphs and list items."""
+    """Return (start_line, paragraph_text, is_cell) for prose paragraphs, list items and table cells."""
     lines = text.split("\n")
     i = 0
     # Skip front matter.
@@ -47,7 +49,7 @@ def prose_blocks(text):
     def flush():
         nonlocal para
         if para:
-            yield_val = (para_start, " ".join(para))
+            yield_val = (para_start, " ".join(para), False)
             para = []
             return yield_val
         return None
@@ -75,7 +77,7 @@ def prose_blocks(text):
                 for cell in re.split(r"(?<!\\)\|", s.strip("|")):
                     cell = re.sub(r"<br\s*/?>", " ", cell).strip()
                     if len(cell.split()) > 3:
-                        out.append((i + 1, cell))
+                        out.append((i + 1, cell, True))
             i += 1
             continue
         if not s or s.startswith("#") or s.startswith("<!--") or re.match(r"^[-*_]{3,}$", s):
@@ -126,9 +128,10 @@ def check(path, max_examples):
     long_s, long_p, passive = [], [], []
     ing = Counter()
     total_sent, total_words = 0, 0
-    for line, para in prose_blocks(text):
+    record = bool(re.search(r"(^|/)docs/spec/|(decision-register|conflict-log|experiments|open-items|traceability)\.md$", path))
+    for line, para, is_cell in prose_blocks(text):
         sents = sentences(clean(para))
-        if len(sents) > MAX_PARA_SENTENCES:
+        if len(sents) > MAX_PARA_SENTENCES and not (is_cell and record):
             long_p.append((line, len(sents)))
         for s in sents:
             w = words(s)

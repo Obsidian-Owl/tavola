@@ -2,7 +2,7 @@
 
 **Status:** current. **Purpose:** each requirement (16 features, 6 users, 5 principles, the v1 scope and the open questions) mapped to its design and proof. **Owner:** specification editor.
 
-This file maps each item in the [requirements](../requirements.md) to the topic file that holds the design, the decisions that meet it and the proof. The [decision-register](decision-register.md) defines each decision id, and its U table says where each user decision applies. The [experiments](experiments.md) file defines each experiment. "Met" means that the design meets the item if its proof passes.
+This file maps each item in the [requirements](../requirements.md) to the topic file that holds the design, the decisions that meet it and the proof. The [decision-register](decision-register.md) defines each decision id, and its U table says where each owner decision applies. The [experiments](experiments.md) file defines each experiment. "Met" means that the design meets the item if its proof passes.
 
 ## 1. Features
 
@@ -20,10 +20,10 @@ The requirements list 16 features in five groups.
 | Visuals | Consistent look | [themes-and-pdf](themes-and-pdf.md) | VIE-10 to VIE-14 | EXP-20 | Met |
 | Knowledge | Searchable by meaning | [search-and-citations](search-and-citations.md) | AGT-09, AGT-13, CMP-18 | EXP-05 | Met when the default model ships (O7). Until then, partly met. |
 | Knowledge | Precise citations | [search-and-citations](search-and-citations.md) | SYN-06, AGT-10 to AGT-12 | EXP-15, EXP-17 | Met |
-| Knowledge | Self-describing | [format](format.md), [search-and-citations](search-and-citations.md) | SYN-07, AGT-09 | EXP-05 | Partly met. The format requires only `date`. A missing `topics` or `audience` gives a warning (O18). |
+| Knowledge | Self-describing | [format](format.md), [search-and-citations](search-and-citations.md) | SYN-07, AGT-09 | EXP-05 | Partly met. Of the three fields that the requirement names (topic, audience and date), Tavola mode requires only `date`. An absent `topics` or `audience` gives a warning (O18). |
 | Safety | Safe to open from anyone | [security](security.md), [browser](browser.md) | SEC-01 to SEC-06, SEC-16, SEC-19, BRW-02 | EXP-03 (18 channels) | Met |
-| Safety | Self-contained by default | [security](security.md), [data-policy](data-policy.md), [packaging](packaging.md) | SEC-07, SEC-08, PKG-01, PKG-03, BRW-04 | EXP-03, EXP-04 | Met. A remote image also needs a `sources` entry. |
-| Safety | Organisation control | [data-policy](data-policy.md) | SEC-08, U11 | v1: the M2 policy decision report test. v1.1: EXP-21. | Met in v1 as decision reports. Enforcement ships in v1.1. |
+| Safety | Self-contained by default | [security](security.md), [data-policy](data-policy.md), [packaging](packaging.md) | SEC-07, SEC-08, PKG-01, PKG-03, BRW-04; C39, C49, U13 | EXP-03, EXP-04 | Met. A remote image also needs a `sources` entry (C49). In v1, only embedded mode fetches an approved source; the public standalone viewer never fetches (C39, U13). |
+| Safety | Organisation control | [data-policy](data-policy.md) | SEC-08, U11, U13 | v1: the M2 policy decision report test. v1.1: EXP-21. | Met in v1 as decision reports. Enforcement ships in v1.1. |
 | Extending | New components, same safety | [components](components.md), [security](security.md) | CMP-14, CMP-15, SEC-09 to SEC-11, PKG-10 to PKG-12 | EXP-12 | Met |
 | Extending | Graceful fallback | [packaging](packaging.md), [components](components.md) | CMP-16, PKG-08, PKG-09 | EXP-11 | Met |
 

@@ -209,8 +209,8 @@ The [MCP search result](../spec/search-records.md) shows one full `search` resul
 | [AGT-12](decision-register.md#05-agent-authoring-validation-and-retrieval-agt) | Rich block ids; heading ids at first link |
 | [AGT-13](decision-register.md#05-agent-authoring-validation-and-retrieval-agt) | Search profile, reference indexer and MCP server |
 | [SYN-06](decision-register.md#01-syntax-and-document-model-syn) | Heading id comments; GitHub slugs as aliases |
-| [CMP-18](decision-register.md#02-components-cmp) | Index text is a fixed function |
-| [ENG-03](decision-register.md#09-engineering-platform-eng) | `node:sqlite` FTS5, vector scores in JavaScript |
+| [CMP-18](decision-register.md#02-components-cmp) | Index text from fixed rules and pinned modules |
+| [ENG-03](decision-register.md#09-engineering-platform-eng) | Small libraries; no native addon |
 | [C48](conflict-log.md) | Extension index text from the pinned module |
 
 ## Why this design

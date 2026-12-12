@@ -245,11 +245,11 @@ The [decision register](decision-register.md) and the [conflict log](conflict-lo
 
 | Id | Title |
 |---|---|
-| [SEC-06](decision-register.md#04-security-and-trust-sec) | Remote images need consent |
+| [SEC-06](decision-register.md#04-security-and-trust-sec) | Checked raster images; remote images need consent |
 | [SEC-07](decision-register.md#04-security-and-trust-sec) | Exact declared HTTPS `GET` sources |
 | [SEC-08](decision-register.md#04-security-and-trust-sec) | Static data first; four policy layers |
-| [SEC-11](decision-register.md#04-security-and-trust-sec) | Trust decides whether code runs |
-| [SEC-19](decision-register.md#04-security-and-trust-sec) | Nothing loads without approval |
+| [SEC-11](decision-register.md#04-security-and-trust-sec) | Only pinned extensions run |
+| [SEC-19](decision-register.md#04-security-and-trust-sec) | The safety claim and its limits |
 | [PKG-13](decision-register.md#06-packaging-governance-and-implementation-pkg) | Organisation policy for extensions |
 | [C25](conflict-log.md) | Dataset `source` is provenance text only |
 | [C39](conflict-log.md) | Public standalone viewer never fetches in v1 |

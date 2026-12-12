@@ -31,11 +31,13 @@ deck:
 This review covers the fourth quarter of 2026 for Example Pty Ltd. It compares revenue and closed deals in three regions, and it asks the board to approve the 2027 forecast.
 
 > [!NOTE]
+>
 > The Q4 figures are unaudited. The final audit will close on 30 January 2027.
 
 ## Revenue grew 12% in Q4 <!-- id: revenue -->
 
 > [!slide]
+>
 > Q4 revenue was AUD 387.5 million, 12% above Q3.
 
 Revenue rose in each quarter of 2026. The Q4 increase was the largest of the year, and APAC gave more than half of it.
@@ -54,6 +56,7 @@ yTitle: Revenue (AUD m)
 ```
 
 > [!notes-only]
+>
 > Say that the APAC figure includes the two new reseller contracts from October.
 
 ## APAC gave almost half of Q4 revenue <!-- id: region-share -->
@@ -101,6 +104,7 @@ The average deal size stayed near AUD 8.5 million. Thus the growth came from mor
 ***
 
 > [!slide]
+>
 > - Pipeline for Q1 2027: 52 qualified deals
 > - Win rate in Q4: 31%, up from 27% in Q3
 > - Two new resellers in APAC
@@ -131,11 +135,13 @@ flowchart LR
 ```
 
 > [!slide-only]
+>
 > Board decision: 12 February 2027
 
 The finance team will send the draft forecast to the CFO on 20 January 2027. The board will decide at its meeting on 12 February 2027.
 
 > [!IMPORTANT]
+>
 > The board must approve the forecast before the APAC hiring plan can start.
 
 ## Data by quarter and region <!-- id: data -->

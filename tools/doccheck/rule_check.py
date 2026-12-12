@@ -14,7 +14,7 @@ for line in rules.read_text().splitlines():
         for m in idre.finditer(line): aliases.add(m.group(1))
         continue
     m = re.match(r'\|\s*`([a-z0-9.\-]+)`\s*\|\s*([^|]+?)\s*\|.*\|\s*\[([^\]]+)\]\(([^)]+)\)\s*\|\s*$', line)
-    if m: reg[m.group(1)] = (m.group(2).split(';')[0].strip(), m.group(4).split('/')[-1])
+    if m: reg[m.group(1)] = (m.group(2).split(';')[0].strip(), m.group(4).split('#')[0].split('/')[-1])
 files = [p for p in (root/'docs').rglob('*.md') if 'archive' not in p.parts and p.name not in ('rules.md', 'conflict-log.md')]
 files += [root/'AGENTS.md', root/'README.md']
 files += list((root/'docs/spec/schemas').glob('*.json')) if (root/'docs/spec/schemas').exists() else []

@@ -283,7 +283,8 @@ The leak matrix uses three host page CSPs: "none", "lax" (`default-src *`) and "
 | [PKG-19](decision-register.md#06-packaging-governance-and-implementation-pkg) | Native renderer in one package |
 | [SEC-02](decision-register.md#04-security-and-trust-sec) | Three browser modes, same trust zones |
 | [SEC-03](decision-register.md#04-security-and-trust-sec) | Typed DOM, Trusted Types, strict CSP |
-| [SEC-12](decision-register.md#04-security-and-trust-sec), [SEC-13](decision-register.md#04-security-and-trust-sec) | Mermaid and Vega in frames; checked scene |
+| [SEC-12](decision-register.md#04-security-and-trust-sec) | Mermaid in an opaque-origin frame |
+| [SEC-13](decision-register.md#04-security-and-trust-sec) | Vega in a sandboxed Worker |
 | [C39](conflict-log.md) | Public standalone viewer never fetches in v1 |
 | [C40](conflict-log.md) | Origin isolation limits `frame-src` |
 

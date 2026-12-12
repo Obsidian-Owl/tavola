@@ -13,7 +13,7 @@
 |---|---|---|
 | [Overview](architecture/README.md) | L1 | Key decisions: [§2](architecture/README.md#2-the-15-key-decisions). Why no PowerPoint: [§1](architecture/README.md#1-what-tavola-is). |
 | [format](architecture/format.md) | L2 | Write a file: [§4](architecture/format.md#4-rich-blocks), [§6](architecture/format.md#6-front-matter), [minimal file](spec/conformance.md#1-specification-example), [example](architecture/examples/quarterly-review.tavola.md). Raw HTML: [§8](architecture/format.md#8-raw-html-and-comments). |
-| [packaging](architecture/packaging.md) | L2 | Assets: [§3](architecture/packaging.md#3-asset-section). Missing extension: [§5](architecture/packaging.md#5-unknown-content-and-fallback). |
+| [packaging](architecture/packaging.md) | L2 | Assets: [§3](architecture/packaging.md#3-asset-section). Absent extension: [§5](architecture/packaging.md#5-unknown-content-and-fallback). |
 | [components](architecture/components.md) | L2 | Chart syntax: [§4](architecture/components.md#4-the-chart-block). Mermaid isolation: [§6](architecture/components.md#6-render-paths-in-the-browser). |
 | [views-and-deck](architecture/views-and-deck.md) | L2 | Slide start: [§2](architecture/views-and-deck.md#2-slide-boundaries). Speaker notes: [§3](architecture/views-and-deck.md#3-default-placement), [§4](architecture/views-and-deck.md#4-view-markers). |
 | [themes-and-pdf](architecture/themes-and-pdf.md) | L2 | Theme file: [§2](architecture/themes-and-pdf.md#2-theme-file). PDF: [§5](architecture/themes-and-pdf.md#5-pdf-export). |
@@ -35,7 +35,7 @@
 | File | Layer | Content |
 |---|---|---|
 | [decision-register](architecture/decision-register.md) | L3 | Decision ids and titles; owner decisions U1 to U14 |
-| [conflict-log](architecture/conflict-log.md) | L3 | Conflicts C01 to C52 |
+| [conflict-log](architecture/conflict-log.md) | L3 | Conflicts C01 to C54 |
 | [experiments](architecture/experiments.md) | L3 | EXP-01 to EXP-21, X-ENG-1 to X-ENG-8 |
 | [open-items](architecture/open-items.md) | L3 | Open items O1 to O29 |
 | [traceability](architecture/traceability.md) | L3 | Requirement to proof |

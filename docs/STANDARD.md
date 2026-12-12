@@ -62,7 +62,7 @@ An L0 file uses the same Summary box and a Status line. It MAY add Read next. Th
 
 - Each fact has one home. Other documents link to that home. They do not copy the fact.
 - Decision ids (`SYN-01`, `BRW-01`), conflict ids (`C01`), experiment ids (`EXP-01`) and review ids (`REV-01`) are stable. Do not reuse or renumber them.
-- Version pins, budgets and limits live in one table, [pins](architecture/pins.md). Other text links to that table.
+- Version pins, budgets and limits live in one table, [pins](architecture/pins.md#1-what-this-file-holds). Other text links to that table.
 - Terms live in one [glossary](glossary.md). Use each term with one meaning only. Each acronym and technical concept in L1 and L2 has a glossary row.
 - Each tool and library has one row in [pins](architecture/pins.md#7-tools), with its name, version and purpose. That row defines it. The glossary does not list tools.
 - L1 files, L2 files and `docs/spec/` files do not link `docs/archive/` and do not cite REV ids. L3 records MAY cite REV ids and link the archive as history. Never take a rule from the archive.

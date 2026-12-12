@@ -243,8 +243,8 @@ Agents get the agent view, which `@tavola/core` makes from the file. They never 
 | [AGT-06](decision-register.md#05-agent-authoring-validation-and-retrieval-agt) | Six-step fence repair, then a re-parse check |
 | [AGT-07](decision-register.md#05-agent-authoring-validation-and-retrieval-agt) | Deterministic reference, type and data checks |
 | [AGT-08](decision-register.md#05-agent-authoring-validation-and-retrieval-agt) | Agent Skill with a capped repair loop |
-| [SYN-12](decision-register.md#01-syntax-and-document-model-syn) | Superseded; its re-parse check stays |
-| [SEC-16](decision-register.md#04-security-and-trust-sec) | Agents get the agent view, never raw bytes |
+| [SYN-12](decision-register.md#01-syntax-and-document-model-syn) | Fence repair rules, replaced by AGT-06 |
+| [SEC-16](decision-register.md#04-security-and-trust-sec) | Hidden text visible and labelled |
 | [C18](conflict-log.md) | One fence repair procedure |
 | [O2](open-items.md) | One rule registry |
 

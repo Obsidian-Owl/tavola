@@ -267,13 +267,13 @@ The [decision register](decision-register.md#01-syntax-and-document-model-syn) h
 | [SYN-03](decision-register.md#01-syntax-and-document-model-syn) | Built-in names and dotted extension names |
 | [SYN-04](decision-register.md#01-syntax-and-document-model-syn) | Two body kinds: mapping and payload |
 | [SYN-05](decision-register.md#01-syntax-and-document-model-syn) | Tavola YAML, a strict YAML subset |
-| [SYN-06](decision-register.md#01-syntax-and-document-model-syn) | Heading id comments and GitHub slugs |
+| [SYN-06](decision-register.md#01-syntax-and-document-model-syn) | Heading id comments; GitHub slugs as aliases |
 | [SYN-07](decision-register.md#01-syntax-and-document-model-syn) | YAML front matter with four required fields |
 | [SYN-08](decision-register.md#01-syntax-and-document-model-syn) | Raw HTML shows as text |
 | [SYN-09](decision-register.md#01-syntax-and-document-model-syn) | Reserved `:::` containers |
 | [SYN-10](decision-register.md#01-syntax-and-document-model-syn) | The Tavola tree |
 | [SYN-11](decision-register.md#01-syntax-and-document-model-syn) | Writer rules W01 to W21 |
-| [PKG-06](decision-register.md#06-packaging-governance-and-implementation-pkg) | The version line turns on Tavola mode |
+| [PKG-06](decision-register.md#06-packaging-governance-and-implementation-pkg) | A version line read from the raw line |
 
 ## Why this design
 

@@ -221,16 +221,19 @@ Browser print in a viewer is a convenience, not an export. Tavola does not test 
 
 | Id | Title |
 |---|---|
-| [VIE-10](decision-register.md#03-views-theming-and-export-vie) | One DTCG resolver file, view roles, 8 chart colours |
+| [VIE-10](decision-register.md#03-views-theming-and-export-vie) | One DTCG theme file, view roles, 8 colours |
 | [VIE-11](decision-register.md#03-views-theming-and-export-vie) | One fixed table compiles the tokens |
 | [VIE-12](decision-register.md#03-views-theming-and-export-vie) | Dark mode is a `mode` modifier |
 | [VIE-13](decision-register.md#03-views-theming-and-export-vie) | Front matter names the theme, never fetched |
 | [VIE-14](decision-register.md#03-views-theming-and-export-vie) | No author CSS, and a contrast gate |
 | [VIE-15](decision-register.md#03-views-theming-and-export-vie) | Tagged PDF from the `static` pre-render |
 | [SEC-18](decision-register.md#04-security-and-trust-sec) | Static PDF export: no scripts, no network |
-| [PPT-01](decision-register.md#07-powerpoint-decision-record-ppt), [PPT-03](decision-register.md#07-powerpoint-decision-record-ppt) | No PowerPoint export; PDF is the only export |
-| [U4](decision-register.md#owner-decisions-u), [U5](decision-register.md#owner-decisions-u), [U9](decision-register.md#owner-decisions-u) | No office colour slots; PDF only; browser print |
-| [PPT-02](decision-register.md#07-powerpoint-decision-record-ppt) | The browser renderer is the surface to read, present and share |
+| [PPT-01](decision-register.md#07-powerpoint-decision-record-ppt) | No PowerPoint export in v1 |
+| [PPT-03](decision-register.md#07-powerpoint-decision-record-ppt) | Tagged PDF is the only export |
+| [U4](decision-register.md#owner-decisions-u) | Themes not limited to Office slots |
+| [U5](decision-register.md#owner-decisions-u) | PDF is the only launch export |
+| [U9](decision-register.md#owner-decisions-u) | Chromium print is enough for PDF |
+| [PPT-02](decision-register.md#07-powerpoint-decision-record-ppt) | The browser renderer is the main surface |
 | [PPT-04](decision-register.md#07-powerpoint-decision-record-ppt) | Replace each PowerPoint-derived decision |
 | [PPT-06](decision-register.md#07-powerpoint-decision-record-ppt) | No PowerPoint converter in v1 |
 

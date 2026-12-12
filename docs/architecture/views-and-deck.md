@@ -104,7 +104,7 @@ marker-line   = marker-token *( ws marker-token )
 marker-token  = "[!" view-name "]" / "[!layout" SP layout-name "]"
 view-name     = "slide" / "slide-only" / "notes-only" / "doc-only"
 layout-name   = 1*( ALPHA / DIGIT / "-" )
-              ; one of the eight layouts of §5, else deck.layout-unknown
+              ; any name parses; not one of the eight layouts of §5 gives deck.layout-unknown (C54)
 ws            = 1*( SP / HTAB / EOL )
 ```
 
@@ -293,7 +293,7 @@ Two [validator](validator.md#1-stages) stages report these rules. Stage 2, Struc
 | [VIE-07](decision-register.md#03-views-theming-and-export-vie) | One page contract for each view |
 | [VIE-08](decision-register.md#03-views-theming-and-export-vie) | Responsive doc view with a contents list |
 | [VIE-09](decision-register.md#03-views-theming-and-export-vie) | The deck presents in the browser |
-| [BRW-06](decision-register.md#08-browser-rendering-architecture-brw) | Main window controls the presenter window |
+| [BRW-06](decision-register.md#08-browser-rendering-architecture-brw) | Fullscreen deck and presenter window |
 | [U12](decision-register.md#owner-decisions-u) | Layout override in v1, no grid block |
 
 ## Why this design

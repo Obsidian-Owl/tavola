@@ -27,7 +27,7 @@ Why no PowerPoint: the owner kept PowerPoint export only if it set no constraint
 
 ## 2. The 15 key decisions
 
-The [decision register](decision-register.md) holds the full statement and status of each id. Confidence is the rating, High or Medium, of the evidence for the main ids.
+The [decision register](decision-register.md) holds the full statement and status of each id. Confidence is the grade, High or Medium, of the evidence for the main ids.
 
 | # | Decision | Main ids | Topic file | Confidence |
 |---|---|---|---|---|

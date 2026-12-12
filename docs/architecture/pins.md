@@ -128,6 +128,7 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | Property tests | fast-check, Hypothesis | 4.11.0, 6.173.2 | Property tests for TypeScript and for Python | ENG-11 |
 | Fuzz | Jazzer.js | 4.0.0 | Fuzz tests for JavaScript | ENG-11 |
 | Differential parser test | commonmark.js | 0.31.2 | CommonMark reference parser in JavaScript | ENG-11 |
+| Differential YAML test | `yaml` | 2.9.1 | JavaScript YAML parser, a reference for fuzz target F3 | ENG-11 |
 | Mutation | Stryker, Vitest runner | 10.1.1 | Mutation tests | ENG-10 |
 | Benchmarks | tinybench | 6.2.5 | JavaScript micro-benchmarks | ENG-10 |
 | Go | golangci-lint | 2.16.0 | Runs the Go linters govet, staticcheck, errcheck, gosec, revive | ENG-07 |
@@ -171,6 +172,8 @@ The docs name these tools and services. This file holds no version for them.
 | Linguist, Shiki, Prism, highlight.js | Code highlighters that read the fence info string |
 | qmd | Local Markdown search tool with an MCP server |
 | Turborepo | Monorepo build cache |
+| ruamel.yaml, goccy/go-yaml, PyYAML | Python and Go YAML parsers, references for fuzz target F3 |
+| js-yaml, go-yaml | Generic YAML tools that EXP-18 tests |
 
 ## 8. Bundle chunk budgets
 
@@ -310,12 +313,12 @@ These are the safety ceilings for every viewer (SEC-17). [security](security.md)
 | [C23](conflict-log.md) | SEC-17 is the ceiling; vocabularies are stricter |
 | [C37](conflict-log.md) | One Node.js range |
 | [SEC-17](decision-register.md#04-security-and-trust-sec) | Fixed resource limits, with a fallback |
-| [ENG-01](decision-register.md#09-engineering-platform-eng) | Runtimes and their support |
-| [ENG-05](decision-register.md#09-engineering-platform-eng) | Exact pins and the 7-day wait |
-| [ENG-10](decision-register.md#09-engineering-platform-eng) | Test layers, coverage and mutation targets |
+| [ENG-01](decision-register.md#09-engineering-platform-eng) | Runtimes and their supported ranges |
+| [ENG-05](decision-register.md#09-engineering-platform-eng) | Dependency checklist, exact pins, 7-day wait |
+| [ENG-10](decision-register.md#09-engineering-platform-eng) | Eight test layers with coverage targets |
 | [ENG-12](decision-register.md#09-engineering-platform-eng) | Size, speed and accessibility gates |
-| [ENG-16](decision-register.md#09-engineering-platform-eng) | Package versions and advisories |
-| [ENG-20](decision-register.md#09-engineering-platform-eng) | A platform gate for each milestone |
+| [ENG-16](decision-register.md#09-engineering-platform-eng) | One SemVer version; 7-day advisory path |
+| [ENG-20](decision-register.md#09-engineering-platform-eng) | One platform gate for each milestone |
 
 ## Why this design
 

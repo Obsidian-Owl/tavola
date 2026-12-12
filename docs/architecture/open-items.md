@@ -21,7 +21,7 @@ Each open item has one owner role and one due milestone. An owner who cannot clo
 | O13 | Which legal entity holds the Apple and Windows code-signing identities and the Apple developer account (ENG-17, X-ENG-2)? | Specification editor | M0 | Open |
 | O14 | How can the public standalone viewer show reader-approved live data in 1.x? In v1 it never fetches, and an external data block shows static data and a note (C39). The v1.1 managed viewer build does not wait for this item. | Security lead | 1.x | Open |
 | O15 | Which domain holds the schema `$id` values, rule pages and package paths (U10)? | Specification editor | M0 exit | Open |
-| O16 | What is the body byte limit? EXP-06 measures it, and [pins](pins.md) holds 1 MiB until then. | Core lead | M0 | Open |
+| O16 | What is the body byte limit? EXP-06 measures it, and [pins](pins.md#10-resource-limits) holds 1 MiB until then. | Core lead | M0 | Open |
 | O17 | Does EXP-08 choose dagre or ELK, and a scene or a PNG for diagrams? What layout cost is too high? | Renderer lead | M0 | Open |
 | O18 | Must Tavola mode require `topics` and `audience`? Until then, the self-describing requirement is only partly met. | Specification editor | M0 | Open |
 | O19 | Does the owner confirm two decisions that have no U row? First, Go and Python wrappers ship in v1, built in M1 (REV-05). Second, the safety claim in embedded mode needs a host page `frame-src` rule, else restricted mode (REV-08). Does the owner also confirm C39? | Owner | M0 | Closed by [U13 and U14](decision-register.md#owner-decisions-u). REV-08 stands as decided. |
