@@ -127,7 +127,7 @@ jobs:
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           version: ${{ env.MISE_VERSION }}
-          install_args: aqua:rhysd/actionlint pipx:zizmor
+          install_args: python aqua:rhysd/actionlint pipx:zizmor
       - name: actionlint and zizmor
         env:
           GH_TOKEN: ${{ github.token }}
