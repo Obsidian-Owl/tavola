@@ -1,8 +1,8 @@
 # Tavola v1 decision register
 
-**Status:** current. **Purpose:** the final status and title of each of the 133 decision ids, and the owner decisions U1 to U14. **Owner:** specification editor.
+**Status:** current. **Purpose:** the final status and title of each of the 133 decision ids, and the owner decisions U1 to U23. **Owner:** specification editor.
 
-This register lists every decision id from the nine analyses, with its final status, and the fourteen owner decisions. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C68) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
+This register lists every decision id from the nine analyses, with its final status, and the 23 owner decisions. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C70) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
 
 To find one row, search for `^| SEC-07 |`.
 
@@ -251,6 +251,7 @@ These decisions override every analysis. "Question" names the question that each
 | U20 | Glossary budget of 6,500 words | Raise the glossary word budget from 5,500 to 6,500 for the factory terms. | Glossary budget question; owner answer of 12 December 2026 | [STANDARD §7](../STANDARD.md#7-budgets) |
 | U21 | Review standard tailored for the factory | Tailor the review roles to the factory. The first architecture did not design a software factory. | Approver question; owner answer of 12 December 2026 | [factory §9](../factory/README.md#9-reviews); ENG-25 |
 | U22 | End-to-end and integration tests prove features | End-to-end (Playwright) and integration tests are critical. Unit tests guard regressions but prove little on their own. | Factory brief, 11 December 2026 | [factory §5](../factory/README.md#5-proof-by-tests); ENG-23 |
+| U23 | Pins budget of 5,500 words | Raise the pins word budget from 5,000 to 5,500 for the factory tool versions. | Pins budget question; owner answer of 12 December 2026 | [STANDARD §7](../STANDARD.md#7-budgets) |
 
 U14 confirms the REV-05 answer to RQ3: Go and Python wrappers over one native binary ship in v1, built in M1. No U row answers RQ6. REV-08 decides it: the safety claim holds in embedded mode only with a `frame-src` rule in the host page, else restricted mode. It stands as decided. U13 and U14 close open item O19.
 
