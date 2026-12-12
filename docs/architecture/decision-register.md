@@ -2,7 +2,7 @@
 
 **Status:** current. **Purpose:** the final status and title of each of the 133 decision ids, and the owner decisions U1 to U14. **Owner:** specification editor.
 
-This register lists every decision id from the nine analyses, with its final status, and the fourteen owner decisions. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C65) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
+This register lists every decision id from the nine analyses, with its final status, and the fourteen owner decisions. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C65) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family. To find one row, search for `^| SEC-07 |`.
 
 | Status | Meaning |
 |---|---|

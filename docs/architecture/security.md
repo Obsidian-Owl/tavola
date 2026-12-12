@@ -12,7 +12,7 @@
 ```mermaid
 flowchart TB
   accTitle: Trust boundaries
-  accDescr: Trusted viewer code trusts nothing from the file. It parses, checks and draws the file. Mermaid, Vega and extensions run sandboxed and return only checked scenes.
+  accDescr: Trusted viewer code trusts nothing from the file. It parses, checks and draws the file. Mermaid, Vega and extensions run sandboxed and return only scenes, which trusted viewer code checks.
   subgraph untrusted["Untrusted: everything from the file"]
     FILE["Source file: text, data, assets"]
     SRCD["Declared data sources"]
@@ -94,7 +94,7 @@ This table is the home of the leak channel ids LC1 to LC18. The [EXP-03](experim
 | LC15 | Device and permission APIs: clipboard write, notifications, geolocation, payment, USB access, downloads |
 | LC16 | Timers and isolation: `SharedArrayBuffer`, `performance.now()` resolution, a busy loop in a frame against input in the page |
 | LC17 | SVG as an image: an external `href`, fonts and `@import` inside the image |
-| LC18 | An image as a document: the reader opens an image that the renderer shows, by the context menu or by a drag |
+| LC18 | An image opened on its own: the reader opens an image that the renderer shows, by the context menu or by a drag |
 
 ## 3. Links
 
@@ -159,7 +159,7 @@ Trusted viewer code enforces fixed limits, with a fallback for each limit (SEC-1
 - The schema of a block type MAY set a stricter limit, never a looser one (C23).
 - Size and count limits are conformance tests. Time limits are only a second check, because they depend on the device.
 - The body byte limit is the main parse limit. The parse time limit is a second check.
-- The validator reports each size or count limit only with `limit.exceeded` (error), never with a schema rule as well.
+- A value over a limit gives `limit.exceeded` (error) and the fallback in the table below. The [one-id table](../spec/rules.md#rule-ids) gives the cases that a schema rule reports instead, such as a field length.
 - The table below is the one home of what a block over a limit shows (C58). Other files link it. [Components](components.md#7-placeholder) gives the placeholder.
 - An invalid body or an unknown property is not a limit. [Components](components.md) gives its fallback.
 
@@ -214,7 +214,7 @@ The [rule registry](../spec/rules.md#registry) gives the trigger, the severity a
 
 **Marker form.** A marker names the hidden code point as `⟦U+XXXX⟧`, for example `⟦U+E0041⟧`. The viewer and the agent view use this one form. This section is its home.
 
-**Show hidden content.** The viewer's own toolbar has a "Show hidden content" switch. It is off by default. When it is on, the viewer shows a marker for each character of the `safety.invisible-character` row. The other markers show at all times. In embedded mode, the host page owns the toolbar, so it decides whether to offer the switch.
+**Show hidden content.** The viewer's own toolbar has a "Show hidden content" switch. It is off by default. When it is on, the viewer shows a marker for each character of the `safety.invisible-character` row. The other markers, such as those of tag characters and bidi overrides, show at all times. In embedded mode, the host page owns the toolbar, so it decides whether to offer the switch.
 
 **Rules for agents and agent platforms.**
 
@@ -283,7 +283,7 @@ The [decision register](decision-register.md) holds each record.
 | [SEC-10](decision-register.md#04-security-and-trust-sec) | Extension Wasm in an opaque-origin frame |
 | [SEC-11](decision-register.md#04-security-and-trust-sec) | Only pinned extensions run |
 | [SEC-14](decision-register.md#04-security-and-trust-sec) | One optional signature line |
-| [SEC-15](decision-register.md#04-security-and-trust-sec) | Five verification states in the toolbar |
+| [SEC-15](decision-register.md#04-security-and-trust-sec) | Five signature states in the toolbar |
 | [SEC-16](decision-register.md#04-security-and-trust-sec) | Hidden text visible and labelled |
 | [SEC-17](decision-register.md#04-security-and-trust-sec) | Fixed resource limits, with a fallback |
 | [SEC-19](decision-register.md#04-security-and-trust-sec) | The safety claim and its limits |

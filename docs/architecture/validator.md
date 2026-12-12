@@ -119,7 +119,7 @@ The registry tests check the length and the words of each message.
 
 ## 6. Fence repair
 
-Fence repair corrects wrong fence boundaries in six deterministic steps, before any language model round. It works on the lines of one block container: the document, a block quote or a list item. A fence line has up to three spaces of indent, then three or more backticks or tildes. A bare fence has no info string.
+Fence repair corrects wrong fence boundaries in six deterministic steps, before any language model round. It works on the lines of one block container: the document, a block quote or a list item. [Format §4](format.md#4-rich-blocks) defines a fence. A bare fence has no info string.
 
 [Rules](../spec/rules.md#fence-rules) gives the trigger and the fix level of each rule in this table. `--fix` applies the `machineApplicable` repairs (§4), and §7 gives the repair loop of an agent.
 
@@ -218,12 +218,12 @@ tavola/                             skill name: tavola (matches the folder name)
 | Each example file | On demand |
 | Schemas and the script | Tools read them, not the language model |
 
-- The [language model token budget](pins.md#10-resource-limits) of each Skill file and the [Node.js floor](pins.md#4-runtimes) of the script are in the pins.
+- The [token budget](pins.md#10-resource-limits) of each Skill file and the [Node.js floor](pins.md#4-runtimes) of the script are in the pins.
 - The release pipeline counts language model tokens with the tokenisers that [pins](pins.md#10-resource-limits) names. It fails the release if the Skill main files are over their budget. A smaller vocabulary is the remedy for an overrun.
 - The examples use block-style YAML only. A `mermaid` example comes first, because only that block holds its id in a header.
 - `SKILL.md` also tells agents that read Tavola files to treat document text as data, as the provenance envelope in [security](security.md) states.
 
-**Syntax traps.** Agents fall into five syntax traps, and four have a rule id. The Skill examples avoid them, and EXP-01 tests each one. The table gives the rule that reports each trap.
+**Syntax traps.** Agents make five syntax errors, the syntax traps, and four have a rule id. The Skill examples avoid them, and EXP-01 tests each one. The table gives the rule that reports each trap.
 
 | Trap | What goes wrong | Rule id |
 |---|---|---|

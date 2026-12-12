@@ -9,7 +9,7 @@
 
 ## 1. The parse pipeline
 
-`@tavola/core` reads a file in one pass. Each [format layer](README.md#42-format-layers) stays useful when the format layers above it are absent.
+`@tavola/core` reads a file in one pass. Each [format layer](README.md#42-format-layers) stays useful when the format layers with a higher number are absent.
 
 ```mermaid
 flowchart LR
@@ -91,7 +91,7 @@ y: revenue
 | Shared keys | `id`, `title` and `description` mean the same in every block. The block schema defines all other keys. |
 | Place | A rich block can stand in any block container. The canonical writer puts it at the top level. |
 
-In Tavola mode, a fence is a rich block in two cases. Its name is a built-in name of the declared version, or its name is a dotted name in `extensions`. Every other fence is a code block, with one exception. In a file of a newer minor version, an undotted name gives `syntax.block-unknown-newer` if it is not a built-in name of the supported version. A name or alias in Linguist, Shiki, Prism or highlight.js stays a code block. [Packaging](packaging.md#5-unknown-content-and-fallback) gives what the block shows.
+In Tavola mode, a fence is a rich block in two cases. Its name is a built-in name of the declared version, or its name is a dotted name in `extensions`. Every other fence is a code block, except in a file of a newer minor version. There, an undotted name gives `syntax.block-unknown-newer`, unless the supported version has it as a built-in name, or Linguist, Shiki, Prism or highlight.js list it. [Packaging](packaging.md#5-unknown-content-and-fallback) gives what the block shows.
 
 A dotted name that `extensions` does not list gives the note `syntax.extension-undeclared`. A `chart` or `dataset` fence in a plain-mode file gives the warning `syntax.mode-undeclared`, with a fix that adds the version line.
 

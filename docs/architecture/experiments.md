@@ -49,4 +49,4 @@ The engineering platform adds eight experiments. Each one must pass before its m
 
 ## 3. Experiments not in this plan
 
-Six analysis experiments have no slot yet. They are SEC-E3 (Vega in Wasm), E-PKG-5 (an independent parser from the specification text) and CMP E4 (scene converter parity for charts; EXP-08 tests only the diagram scene converter). They are also SYN E3 (built-in name collisions) and AGT X6 (prose numbers against the data). The sixth is E-PKG-3 (OS types of a name such as `a.tavola.md`). Open item O22 decides whether each one runs. Canonical fuel across Wasm runtimes moves to 1.x with C33.
+Six analysis experiments have no slot yet, and open item O22 decides whether each one runs. They are SEC-E3 (Vega in Wasm), E-PKG-5 (an independent parser from the specification text) and CMP E4 (scene converter parity for charts). They are also SYN E3 (built-in name collisions) and AGT X6 (prose numbers against the data). The sixth is E-PKG-3 (OS types of a name such as `a.tavola.md`). EXP-08 tests only the diagram scene converter, not CMP E4. Canonical fuel across Wasm runtimes moves to 1.x with C33.

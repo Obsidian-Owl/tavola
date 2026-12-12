@@ -4,7 +4,8 @@
 - Each decision, U, O, C, EXP and X-ENG id cited in current docs exists in its record file.
 - Each experiment step that the roadmap names is in the Milestone column of experiments.md.
 - Each topic Decisions table uses the register or conflict log title.
-- Each register row X cites each conflict record that says "Changes X".
+- Each id in the Changes column of a conflict record cites that record: in its register row
+  for a decision or U id, in its conflict row for a C id.
 """
 import re, sys, pathlib
 root = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else '.')
@@ -99,20 +100,35 @@ for p in sorted(A.glob('*.md')):
         elif title.get(ids[0]) != cells[1]:
             tbad += 1; print(f'title      {where} {ids[0]} "{cells[1]}" should be "{title.get(ids[0])}"')
 print(f'decision titles: mismatches {tbad}')
-# Record citations: when a conflict record says "Changes X" for a decision id X,
-# the register row of X cites that record.
-reg_rows = {}
+# Record citations: the Changes column of the conflict log names each decision id,
+# U id or conflict id that a record changed, or "None". The register row of each
+# decision or U id cites the record, and so does the conflict row of each C id.
+def cells(line):
+    return [c.strip() for c in re.split(r'(?<!\\)\|', line.strip().strip('|'))]
+did_rx = r'(?:SYN|CMP|VIE|SEC|AGT|PKG|PPT|BRW|ENG)-\d\d|U\d{1,2}|C\d\d'
+reg_rows, con_rows = {}, {}
 for line in (A/'decision-register.md').read_text().splitlines():
-    m = re.match(r'\|\s*((?:SYN|CMP|VIE|SEC|AGT|PKG|PPT|BRW|ENG)-\d\d)\s*\|', line)
+    m = re.match(r'\|\s*((?:SYN|CMP|VIE|SEC|AGT|PKG|PPT|BRW|ENG)-\d\d|U\d{1,2})\s*\|', line)
     if m: reg_rows[m.group(1)] = line
+col = None
 cbad = 0
 for line in (A/'conflict-log.md').read_text().splitlines():
+    if line.startswith('| ID |') and 'Changes' in line:
+        col = cells(line).index('Changes')
     m = re.match(r'\|\s*(C\d\d)\s*\|', line)
-    if not m: continue
-    cid = m.group(1)
-    for phrase in re.findall(r'\b[Cc]hanges ([^.|]*)', line):
-        for did in re.findall(r'\b(?:SYN|CMP|VIE|SEC|AGT|PKG|PPT|BRW|ENG)-\d\d\b', phrase):
-            if not re.search(r'(?<![\w-])' + cid + r'(?!\d)', reg_rows.get(did, '')):
-                cbad += 1; print(f'citation   {cid} changes {did}, but the register row of {did} does not cite {cid}')
-print(f'record citations: missing {cbad}')
+    if m: con_rows[m.group(1)] = line
+for cid, line in sorted(con_rows.items()):
+    c = cells(line)
+    if col is None or len(c) <= col:
+        cbad += 1; print(f'changes    {cid} has no Changes cell'); continue
+    ids = re.findall(r'(?<![\w-])(' + did_rx + r')(?![\w-])', c[col])
+    if not ids and c[col] != 'None':
+        cbad += 1; print(f'changes    {cid} Changes cell "{c[col]}" names no id and is not "None"')
+    for did in ids:
+        is_c = re.fullmatch(r'C\d\d', did) is not None
+        row = con_rows.get(did, '') if is_c else reg_rows.get(did, '')
+        home = 'conflict' if is_c else 'register'
+        if not re.search(r'(?<![\w-])' + cid + r'(?!\d)', row):
+            cbad += 1; print(f'citation   {cid} changes {did}, but the {home} row of {did} does not cite {cid}')
+print(f'record citations: conflicts {len(con_rows)}, missing {cbad}')
 sys.exit(1 if bad or mism or tbad or cbad else 0)

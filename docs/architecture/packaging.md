@@ -9,7 +9,7 @@
 
 ## 1. File layout
 
-A file has three file regions, in this order: front matter, body and asset section. The optional signature line is line 2 of the front matter. Only the body is mandatory.
+A file has three file regions, in this order: front matter, body and asset section. The optional signature line is line 2 of the file. Only the body is mandatory.
 
 ```text
 ---                                   line 1: front matter opens
@@ -28,7 +28,7 @@ asset assets/x.png image/png 1234 sha256:…
 | File region | Defined in | Without a Tavola viewer |
 |---|---|---|
 | Front matter | [format](format.md) | A front matter table on GitHub. A CommonMark tool with no front matter support shows the fields as text after a rule. The closing `---` gives a second rule, or makes the last line a heading. |
-| Signature line, line 2 of the front matter | [security](security.md), [signature line](../spec/signature-line.md) | The front matter table on GitHub does not show it. |
+| Signature line, line 2 of the file | [security](security.md), [signature line](../spec/signature-line.md) | The front matter table on GitHub does not show it. |
 | Body | [format](format.md) | Normal Markdown display. An embedded image shows only its alt text, or a broken image. |
 | Asset section | This file and the [asset section spec](../spec/assets-section.md) | Tools that keep HTML comments, such as GitHub, hide it. Tools that escape HTML show it as base64 text. |
 
@@ -129,9 +129,8 @@ flowchart TD
 | 1 | Document | Unsupported major version | Plain Markdown under Tavola safety rules, with a banner |
 | 2 | Block | Unknown type, absent optional extension, pin mismatch, schema failure | The placeholder of [components](components.md#7-placeholder) |
 | 3 | Key | An unknown key under `hints`, or an unknown front matter key | Ignore it, keep it on save |
-| Banner | Document | A name in `requires` with no installed module | Fallback level 2 for its blocks, a banner, and a confirmation before export |
 
-An extension is optional when `requires` does not list it. A block over a resource limit is not a fallback level. [Security](security.md#7-resource-limits) gives what it shows.
+A name in `requires` with no installed module gives fallback level 2 for its blocks, a banner on the document and a confirmation before export. An absent [optional extension](../glossary.md#21-format-and-packaging-format-packaging) gives fallback level 2 only. A block over a resource limit is not a fallback level. [Security](security.md#7-resource-limits) gives what it shows.
 
 ## 6. Extensions
 

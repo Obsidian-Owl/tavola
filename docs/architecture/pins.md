@@ -237,7 +237,7 @@ The reference laptop and the reference phone are 2024 devices. Open item O20 nam
 | Pull request to `ci-ok` | 12 minutes at the 90th percentile | CI | X-ENG-4 | ENG-14 |
 | Merge queue group | 25 minutes at the 90th percentile | CI | Merge queue | ENG-14 |
 | CI check, 1,000 files of 20 KiB | 15 s | Four CPU cores | Nightly | AGT-01 |
-| Test layer in a pull request | Unit 90 s; property and differential 60 s; conformance 3 minutes; CodeQL 4 minutes; browser 8 minutes for each browser engine; budgets 4 minutes; Stryker mutation run 10 minutes | CI | Each pull request | ENG-14 |
+| Test layer in a pull request | Unit 90 s; property and differential 60 s; conformance 3 minutes; CodeQL 4 minutes. Browser 8 minutes for each browser engine; budgets 4 minutes; Stryker mutation run 10 minutes. | CI | Each pull request | ENG-14 |
 | Merge queue | Up to 5 pull requests in a group; 5 minutes maximum wait; 45-minute check timeout | CI | Merge queue | ENG-14 |
 | Nightly fuzz rotation | Three of the 12 fuzz targets, 20 minutes each | CI | Nightly | ENG-11 |
 | Nightly workflow | 90 minutes | CI | Nightly | ENG-14 |

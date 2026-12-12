@@ -2,7 +2,7 @@
 
 **Status:** current. **Purpose:** each conflict between the analyses, the review and the restructure, C01 to C65, with its title, the decisions that it changed, its resolution and its reason. **Owner:** specification editor.
 
-This log records each conflict between the analyses, the [independent review](../archive/review.md) and the documentation restructure, and its resolution. The [decision register](decision-register.md) gives the final status of each decision. The [glossary](../glossary.md) defines the ids.
+This log records each conflict between the analyses, the [independent review](../archive/review.md) and the documentation restructure, and its resolution. The [decision register](decision-register.md) gives the final status of each decision. The [glossary](../glossary.md) defines the ids. To find one row, search for `^| C55 |`.
 
 Each row gives a short title, the decisions that it changed, the conflict, the options, the resolution and the reason. The Changes column names each decision id, owner decision or conflict record that the resolution changed, or "None". "(detail)" means that the change leaves the main statement of the decision as it was. The Resolution column states the current answer. A **[Changed]** note in the Reason column records an earlier answer and the REV finding or step that replaced it. The rules for each resolution are:
 

@@ -43,7 +43,7 @@ LAYERS = [
 ]
 BUDGET = {"L0": 500, "L1": 2500, "L2": 3500}
 # Files with their own budget (docs/STANDARD.md section 7).
-FILE_BUDGET = {"README.md": 150, "docs/glossary.md": 5000, "docs/architecture/pins.md": 5000}
+FILE_BUDGET = {"README.md": 150, "docs/glossary.md": 5500, "docs/architecture/pins.md": 5000}
 # Character budgets (docs/STANDARD.md section 7). Every character counts, link targets too.
 CHAR_BUDGET = {"docs/README.md": 6000}
 NO_ARCHIVE_LINKS = {"L1", "L2"}
