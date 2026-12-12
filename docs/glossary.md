@@ -137,7 +137,7 @@ Homes: [browser](architecture/browser.md), [security](architecture/security.md),
 | Hidden carrier | Content that a reader can miss, such as an HTML comment |
 | Hidden-content table | Each hidden carrier, with what the validator, the viewer and the agent view do |
 | Invisible character | One of the five code points of `safety.invisible-character`: U+200B, U+200C, U+200D, U+2060 or U+FEFF ([rules](spec/rules.md#safety-rules)) |
-| View source | The viewer control that shows the file source as text. YAML and Mermaid comments and `hints` values show only there ([security §8](architecture/security.md#8-hidden-content-and-agent-input)). |
+| View source | The viewer control that shows the whole file source as text, with comments and `hints` values ([security §8](architecture/security.md#8-hidden-content-and-agent-input)). Not the "Show source" disclosure of a placeholder. |
 | Plain-text view | The file source as plain text, with no Markdown parse, over a file limit ([security §7](architecture/security.md#7-resource-limits)) |
 | Show text | The control of a chart, diagram or extension block that opens its long text alternative |
 | Show hidden content | The viewer switch that shows a marker for each invisible character ([security §8](architecture/security.md#8-hidden-content-and-agent-input)) |
@@ -182,7 +182,7 @@ Homes: [validator](architecture/validator.md), [search-and-citations](architectu
 | Agent Skills format | The open folder format of a Skill: `SKILL.md`, then `references/`, `assets/` and `scripts/` ([validator §7](architecture/validator.md#7-agent-skill)) |
 | Syntax trap | One of the five syntax errors that agents make most; four have a rule id ([validator §7](architecture/validator.md#7-agent-skill)) |
 | Retrieval agent | An agent that finds, quotes and cites passages from a library of files |
-| Agent view | The text form of a file for an agent: the text of the doc view, with each hidden carrier in the form that the [hidden-content table](architecture/security.md#8-hidden-content-and-agent-input) gives |
+| Agent view | The text form of a file for an agent: the text of the doc view. The [hidden-content table](architecture/security.md#8-hidden-content-and-agent-input) gives the form of each hidden carrier. |
 | Provenance envelope | The wrapper of each passage for an agent: file, anchor, signature state and hidden content |
 | Search profile | The normative rules for search chunks, context lines and index text |
 | Language model | An LLM that writes or repairs a file for an agent |

@@ -191,7 +191,9 @@ def main(root):
             if line.startswith("#"):
                 section = line.lstrip("#").strip()
             # A heading may name a whole topic file, and a Read next line or section lists files.
-            exempt = line.startswith("#") or section.endswith("Read next") or "**Read next:**" in line
+            # A glossary "Homes:" line names the topic files of its section.
+            exempt = line.startswith("#") or section.endswith("Read next") or "**Read next:**" in line \
+                or line.startswith("Homes: ")
             for target in LINK.findall(line):
                 if re.match(r"^[a-z][a-z0-9+.-]*:", target, re.I):
                     continue  # http:, mailto: and other schemes
