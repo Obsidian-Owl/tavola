@@ -57,7 +57,8 @@ Each feature is written as what a user gets, not how it is built.
 ### Safety (security owners and readers)
 
 - **Safe to open from anyone.** Nothing in a document can run code, so opening an unknown file carries no more risk than opening a text file.
-- **Self-contained by default.** A document reaches nothing outside itself; any external data source must be declared and approved by the reader.
+- **Self-contained by default.** A document reaches nothing outside itself; any external data source must be declared, and approved by the reader or by the reader's organisation.
+- **Organisation control.** Organisation admins can set data-source policy that readers cannot override: allow, deny, or require a reader prompt. Enforcement can come after v1, but the v1 design must make it possible.
 
 ### Extending (extension builders)
 
