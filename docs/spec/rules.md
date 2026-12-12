@@ -1,6 +1,6 @@
 # Diagnostic rule registry
 
-**Status:** current. **Owner:** [validator](../architecture/validator.md).
+**Status:** current. **Purpose:** the one list of validator rule ids, with severity, stage, problem, fix and home. **Owner:** [validator](../architecture/validator.md).
 
 This file is the only list of validator rule ids. `tavola rules` prints it, and the SARIF rules, the rule pages and the Agent Skill rule card come from it. The [validator](../architecture/validator.md) gives the severity meanings, the fix levels and the configuration rules. The [diagnostic object](diagnostic.md) gives the output form.
 
@@ -8,7 +8,7 @@ This file is the only list of validator rule ids. `tavola rules` prints it, and 
 
 A rule id has the form `category.name`. It matches `^[a-z][a-z0-9]*\.[a-z0-9]+(-[a-z0-9]+)*$` and has 48 characters or fewer. An id is never reused. A renamed rule keeps its old id as a permanent alias. A rule from an extension schema uses the category of the base rule, and its message adds the extension name.
 
-| Category | Problems | In the core set |
+| Category | Problems | In the conformance set |
 |---|---|---|
 | `syntax` | Encoding, Tavola YAML, raw HTML, Markdown forms | Yes |
 | `asset` | The asset section and its links | Yes |
@@ -17,7 +17,7 @@ A rule id has the form `category.name`. It matches `^[a-z][a-z0-9]*\.[a-z0-9]+(-
 | `id` | Heading and block ids | Yes |
 | `schema` | Block bodies against their JSON Schema, and the Mermaid subset | Yes |
 | `ref` | Names that point to datasets, columns, anchors, sources and extensions | Yes |
-| `content` | Data shape, cell types, chart sense, placeholders | Yes |
+| `content` | Data shape, cell types, chart sense, fill markers | Yes |
 | `safety` | Hidden content, Unicode controls, links, source network hosts, signature delimiters | Yes |
 | `limit` | Resource limits | Yes |
 | `a11y` | Text alternatives and descriptions | No |
@@ -25,18 +25,18 @@ A rule id has the form `category.name`. It matches `^[a-z][a-z0-9]*\.[a-z0-9]+(-
 | `theme` | Theme names and theme files | No |
 | `export` | PDF export | No |
 
-The core set is every `error` rule in a core category. The conformance suite tests each one, and configuration MUST NOT lower it.
+The conformance set is every `error` rule in a category marked Yes. The conformance suite tests each one, and configuration MUST NOT lower it.
 
 ## Registry
 
-Fix: ✅ is `machineApplicable`, `maybe` is `maybeIncorrect`, `fill` is `hasPlaceholders`, and — is no fix. Home is the topic file that owns the rule.
+Fix: ✅ is `machineApplicable`, `maybe` is `maybeIncorrect`, `fill` is `hasPlaceholders`, and — is no fix. Home is the file that owns the rule. Stage is one of the eight [validator stages](../architecture/validator.md#1-stages). `Any` and `Export` are the two exceptions that the validator names.
 
 | Rule id | Severity | Stage | Problem | Fix | Home |
 |---|---|---|---|---|---|
 | `syntax.encoding` | error | Parse | The file is not valid UTF-8. | — | [format](../architecture/format.md) |
 | `syntax.bom` | note | Parse | A byte order mark stands at byte 0. | — | [format](../architecture/format.md) |
 | `syntax.yaml-feature` | error | Parse | A body or the front matter has an anchor, alias, tag, merge key, directive, second document or duplicate key. | — | [format](../architecture/format.md) |
-| `syntax.yaml-implicit-type` | warning | Parse | An unquoted value in a string field is a YAML 1.1 hazard, such as `NO` or `1.10`. | ✅ quote the source text | [format](../architecture/format.md) |
+| `syntax.yaml-implicit-type` | warning | Schema | An unquoted value in a string field is a YAML 1.1 hazard, such as `NO` or `1.10`. | ✅ quote the source text | [format](../architecture/format.md) |
 | `syntax.mode-undeclared` | warning | Structure | A plain-mode file uses a built-in block name, so the block stays code. | `maybe` add the version line | [format](../architecture/format.md) |
 | `syntax.extension-undeclared` | note | Structure | A dotted fence name is not in `extensions`, so the block stays code. | — | [format](../architecture/format.md) |
 | `syntax.raw-html` | warning | Structure | Raw HTML, which viewers show as text, is in the body; or a mapped tag has attributes or no pair. | `maybe` convert to Markdown | [format](../architecture/format.md) |
@@ -47,17 +47,17 @@ Fix: ✅ is `machineApplicable`, `maybe` is `maybeIncorrect`, `fill` is `hasPlac
 | `fence.unclosed` | error | Parse | A fence has no closing fence. | ✅ at the end of the file; else `maybe` | [validator](../architecture/validator.md) |
 | `fence.length-collision` | error | Parse | A nested fence of the same character closes the outer block early. | ✅ lengthen the outer pair | [validator](../architecture/validator.md) |
 | `fence.premature-close` | error | Parse | A stray closing fence follows a Markdown example. | `maybe` | [validator](../architecture/validator.md) |
-| `fence.info-params` | error | Parse | Text follows the block name on a fence line. | `maybe` move it into the body | [format](../architecture/format.md) |
-| `asset.invalid` | error | Parse | The asset section breaks its grammar. Examples: a stray line, bad base64, a bad path, an unlisted media type such as SVG, or text after the section. | — | [packaging](../architecture/packaging.md) |
-| `asset.mismatch` | error | Content | The size, the SHA-256 or the magic bytes of an asset do not match its header. | — | [packaging](../architecture/packaging.md) |
+| `fence.info-params` | warning | Parse | Text follows the block name on a fence line. | `maybe` move it into the body | [format](../architecture/format.md) |
+| `asset.invalid` | error | Parse | The asset section breaks its grammar, such as a stray line, bad base64, a bad path, an unlisted media type or text after the section. The whole section fails, and shows as an ordinary HTML comment. | — | [assets section](assets-section.md) |
+| `asset.mismatch` | error | Parse | The size, the SHA-256 or the magic bytes of one asset do not match its header. Only that asset fails, and each block that uses it shows its placeholder. | — | [assets section](assets-section.md) |
 | `asset.missing` | error | References | The body links `assets/P`, and the section has no entry for `P`. | — | [packaging](../architecture/packaging.md) |
 | `asset.unused` | error | References | An asset has no link from the body, and is not the theme asset that the `theme` key names. | `maybe` delete the asset | [packaging](../architecture/packaging.md) |
 | `meta.version-unsupported` | error | Parse | The major version is newer than the validator supports. | — | [packaging](../architecture/packaging.md) |
 | `meta.version-line` | warning | Structure | A Tavola file has no version line, a second version line, or a version line that breaks the grammar. | `maybe` add `tavola: "1.0"` | [format](../architecture/format.md) |
 | `meta.front-matter-missing` | warning | Structure | A plain-mode file has no front matter, so search tools cannot filter it. | `fill` | [format](../architecture/format.md) |
-| `meta.field-required` | error | Structure | A file in Tavola mode has no `tavola`, `title`, `description` or `date`. | `fill` | [format](../architecture/format.md) |
+| `meta.field-required` | error | Structure | A file in Tavola mode has no `title`, `description` or `date`. `meta.version-line` covers an absent version line. | `fill` | [format](../architecture/format.md) |
 | `meta.self-describing` | warning | Structure | The front matter has no `topics` or no `audience`. | `fill` | [format](../architecture/format.md) |
-| `meta.unknown-key` | warning | Structure | The front matter has a key that the specification does not define. | `maybe` nearest key | [format](../architecture/format.md) |
+| `meta.unknown-key` | warning | Structure | The front matter has a key that the specification does not define, at the top level or under `deck`. | `maybe` nearest key | [format](../architecture/format.md) |
 | `id.missing` | error | Structure | A rich block has no `id`. | ✅ derive it from the title, or add the `mermaid` header | [format](../architecture/format.md) |
 | `id.invalid` | error | Structure | An id breaks the id form, or is a YAML word such as `no`. | `maybe` | [format](../architecture/format.md) |
 | `id.duplicate` | error; warning when an id equals the slug of another heading | Structure | Two targets have the same id. | `maybe` | [format](../architecture/format.md) |
@@ -89,7 +89,7 @@ Fix: ✅ is `machineApplicable`, `maybe` is `maybeIncorrect`, `fill` is `hasPlac
 | `content.pie-small-slice` | warning | Content | A `pie` or `donut` slice is less than 3% of the total. | — | [components](../architecture/components.md) |
 | `content.percent-scale` | warning | Content | A `percent` column holds a value above 1.5. | — | [components](../architecture/components.md) |
 | `content.diagram-near-duplicate` | warning | Content | Two diagram node ids differ only in case or one character. | `maybe` | [components](../architecture/components.md) |
-| `content.fill-marker` | error | Content | A `{{fill: …}}` placeholder is still in the file. | — | [validator](../architecture/validator.md) |
+| `content.fill-marker` | error | Content | A `{{fill: …}}` fill marker is still in the file. | — | [validator](../architecture/validator.md) |
 | `safety.tag-character` | error | Safety | A Unicode tag character stands outside an RGI emoji tag sequence. | ✅ remove it | [security](../architecture/security.md) |
 | `safety.bidi-control` | error | Safety | A bidi override, U+202D or U+202E, is in the text. | `maybe` remove it | [security](../architecture/security.md) |
 | `safety.bidi-unbalanced` | warning; error in code, URLs and ids | Safety | A bidi embedding or isolate, U+202A to U+202C or U+2066 to U+2069, has no pair. | — | [security](../architecture/security.md) |
@@ -97,7 +97,7 @@ Fix: ✅ is `machineApplicable`, `maybe` is `maybeIncorrect`, `fill` is `hasPlac
 | `safety.invisible-character` | warning; error in URLs, link text, ids, code and keys | Safety | U+200B, U+200C, U+200D, U+2060 or U+FEFF after byte 0 stands outside a script that needs it. | `maybe` remove it | [security](../architecture/security.md) |
 | `safety.default-ignorable` | error | Safety | Another default-ignorable code point, or a run of two or more, is in the text. | `maybe` remove it | [security](../architecture/security.md) |
 | `safety.variation-selector` | error | Safety | A variation selector has no valid base. | `maybe` remove it | [security](../architecture/security.md) |
-| `safety.hidden-comment` | note; warning above 100 characters | Safety | An HTML comment is not one of the three structural forms. | `maybe` delete it | [security](../architecture/security.md) |
+| `safety.hidden-comment` | note; warning above 100 characters | Safety | An HTML comment is not a heading id comment or the asset section. | `maybe` delete it | [security](../architecture/security.md) |
 | `safety.long-comment` | warning | Safety | A YAML or Mermaid comment is longer than 100 characters. | — | [security](../architecture/security.md) |
 | `safety.long-alt-text` | warning | Safety | Alt text or a link title is longer than 250 characters. | — | [security](../architecture/security.md) |
 | `safety.link-scheme` | error | Safety | A link uses a scheme other than `https`, `http` or `mailto`, or has a user name. | — | [security](../architecture/security.md) |
@@ -112,21 +112,21 @@ Fix: ✅ is `machineApplicable`, `maybe` is `maybeIncorrect`, `fill` is `hasPlac
 | `a11y.image-alt` | warning | Accessibility | An image has no alt text, or has its file name as the text. | `fill` | [security](../architecture/security.md) |
 | `a11y.description-weak` | warning | Accessibility | A description has fewer than five words, or equals the title. | — | [components](../architecture/components.md) |
 | `deck.marker-unknown` | warning | Structure | A `[!name]` token is not a marker or a GitHub alert, so the block stays a block quote. | — | [views-and-deck](../architecture/views-and-deck.md) |
-| `deck.marker-empty` | warning | Structure | A marker block with no content stands where it has no effect: not directly after its heading, or an empty `notes-only`. | — | [views-and-deck](../architecture/views-and-deck.md) |
+| `deck.marker-empty` | warning | Structure | An empty marker block, other than `layout`, stands where it has no effect: not directly after its heading, or an empty `notes-only`. | — | [views-and-deck](../architecture/views-and-deck.md) |
 | `deck.marker-duplicate` | error | Structure | A marker block holds two view markers, or two `layout` markers. | — | [views-and-deck](../architecture/views-and-deck.md) |
 | `deck.marker-nested` | error | Structure | A marker block is inside a marker block. | — | [views-and-deck](../architecture/views-and-deck.md) |
 | `deck.marker-heading` | error | Structure | A marker block holds a heading. | — | [views-and-deck](../architecture/views-and-deck.md) |
 | `deck.marker-lazy` | note | Structure | A marker block has a lazy continuation line. | — | [views-and-deck](../architecture/views-and-deck.md) |
 | `deck.layout-unknown` | error | Structure | `[!layout NAME]` names none of the eight layouts. | `maybe` nearest name | [views-and-deck](../architecture/views-and-deck.md) |
-| `deck.layout-duplicate` | error | Structure | One slide has a second layout override. | — | [views-and-deck](../architecture/views-and-deck.md) |
+| `deck.layout-duplicate` | error | Structure | One slide has a second layout override, in another marker block. | — | [views-and-deck](../architecture/views-and-deck.md) |
 | `deck.layout-position` | warning | Structure | A layout override does not stand directly after the slide heading. | — | [views-and-deck](../architecture/views-and-deck.md) |
 | `deck.layout-mismatch` | warning | Deck fit | The chosen layout cannot hold the cells, so the slide keeps its automatic layout. | — | [views-and-deck](../architecture/views-and-deck.md) |
 | `deck.untitled` | warning | Deck fit | Items stand before the first slide heading. | — | [views-and-deck](../architecture/views-and-deck.md) |
 | `deck.title-long` | warning; error above 20 words | Deck fit | A slide title has more than 12 words. | — | [views-and-deck](../architecture/views-and-deck.md) |
 | `deck.title-duplicate` | warning | Deck fit | Two slides have the same title. | — | [views-and-deck](../architecture/views-and-deck.md) |
 | `deck.over-budget` | warning | Deck fit | An item that cannot split is over the budget of its region. | — | [views-and-deck](../architecture/views-and-deck.md) |
-| `deck.split` | note | Deck fit | A part splits into more slides. | — | [views-and-deck](../architecture/views-and-deck.md) |
-| `deck.long-section` | note | Deck fit | One heading gives more than 3 slides. | — | [views-and-deck](../architecture/views-and-deck.md) |
+| `deck.split` | note | Deck fit | A part splits into more parts. | — | [views-and-deck](../architecture/views-and-deck.md) |
+| `deck.long-section` | note | Deck fit | One heading gives more than 3 parts. | — | [views-and-deck](../architecture/views-and-deck.md) |
 | `deck.table-truncated` | warning | Deck fit | A table on a slide has more than 24 body rows. | — | [views-and-deck](../architecture/views-and-deck.md) |
 | `deck.notes-long` | note | Deck fit | The speaker notes of a slide have more than 450 words. | — | [views-and-deck](../architecture/views-and-deck.md) |
 | `deck.diagram-size` | warning | Deck fit | A diagram has more than 30 nodes or 40 messages. | — | [components](../architecture/components.md) |
@@ -136,11 +136,11 @@ Fix: ✅ is `machineApplicable`, `maybe` is `maybeIncorrect`, `fill` is `hasPlac
 | `theme.required-token` | error | Schema | A theme file has no value for a required token. | — | [themes-and-pdf](../architecture/themes-and-pdf.md) |
 | `theme.value` | error | Schema | A token value in a theme file breaks a type or range rule. | — | [themes-and-pdf](../architecture/themes-and-pdf.md) |
 | `theme.contrast` | error | Content | A colour pair in a theme file is below its contrast minimum, so the viewer uses `tavola`. | — | [themes-and-pdf](../architecture/themes-and-pdf.md) |
-| `export.alt-absent` | error | PDF export | An image, chart or diagram has no text alternative, so the export stops. | — | [themes-and-pdf](../architecture/themes-and-pdf.md) |
+| `export.alt-absent` | error | Export | An image, chart or diagram has no text alternative, so the export stops. | — | [themes-and-pdf](../architecture/themes-and-pdf.md) |
 
 ## Other names
 
-The analyses and some requirement ids name these rules in other ways. Those names are not rule ids. This table maps each to its registry id.
+Older drafts and the asset rules name these rules in other ways. Those names are not rule ids. This table maps each to its registry id.
 
 | Name in the analyses | Registry id |
 |---|---|
@@ -161,7 +161,7 @@ The analyses and some requirement ids name these rules in other ways. Those name
 | `syn.id-missing`, `syn.id-invalid`, `syn.id-duplicate` | `id.missing`, `id.invalid`, `id.duplicate` |
 | `syn.heading-id-legacy` | `id.heading-legacy` |
 | `deck.text-budget`, `deck.blocks-per-slide` | `deck.over-budget` |
-| R-PKG-006 (stray line, bad base64, bad path) | `asset.invalid` |
+| R-PKG-006 (the grammar of the asset section) | `asset.invalid` |
 | R-PKG-009 | `asset.unused` |
-| R-PKG-010 (hash of the decoded bytes) | `asset.mismatch` |
+| R-PKG-007, R-PKG-010 (the size, hash and magic bytes of one asset) | `asset.mismatch` |
 | `a11y.contrast` | `theme.contrast` |

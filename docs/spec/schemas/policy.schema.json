@@ -1,8 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://obsidian-owl.github.io/tavola/schemas/1.0/policy.schema.json",
+  "$comment": "Draft address until the M0 exit sets the project domain (U10, ENG-19). Owner: docs/architecture/data-policy.md.",
   "title": "Tavola organisation policy",
-  "description": "Viewer configuration, never file content. Owner: docs/architecture/data-policy.md. Viewers ignore unknown keys.",
+  "description": "Viewer configuration, never file content. Viewers ignore unknown keys.",
   "type": "object",
   "required": ["tavola_policy", "id"],
   "properties": {
@@ -66,8 +67,8 @@
         "match": {
           "type": "string",
           "maxLength": 72,
-          "pattern": "^(sha256:[0-9a-f]{64}|[a-z][a-z0-9]*(-[a-z0-9]+)*\\.([a-z][a-z0-9]*(-[a-z0-9]+)*)?)$",
-          "description": "An exact extension name (acme.waterfall), a registered prefix with a final dot (acme.), or a pin digest (sha256:<64 hex>)."
+          "pattern": "^(sha256:[0-9a-f]{64}|[a-z][a-z0-9]{1,15}\\.([a-z][a-z0-9]*(-[a-z0-9]+)*)?)$",
+          "description": "An exact extension name (acme.waterfall), a registered prefix with a final dot (acme.), or a pin digest (sha256:<64 hex>). A prefix has 2 to 16 lowercase letters and digits, as in docs/spec/tavola-grammar.md."
         },
         "action": { "$ref": "#/$defs/extensionAction" },
         "locked": { "type": "boolean", "default": false }

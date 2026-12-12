@@ -27,10 +27,10 @@ asset assets/x.png image/png 1234 sha256:…
 
 | Region | Owner | Without a Tavola viewer |
 |---|---|---|
-| Front matter | [format](format.md) | A front matter table on GitHub |
+| Front matter | [format](format.md) | A front matter table on GitHub. A CommonMark tool with no front matter support shows a rule, a paragraph and a list. |
 | Signature line | [security](security.md), [signature line](../spec/signature-line.md) | Hidden in the front matter table |
-| Body | [format](format.md) | Normal Markdown display |
-| Asset section | This file and [assets-section](../spec/assets-section.md) | Hidden where HTML passes; base64 text where a tool escapes HTML |
+| Body | [format](format.md) | Normal Markdown display. An embedded image shows only its alt text, or a broken image. |
+| Asset section | This file and [assets-section](../spec/assets-section.md) | Hidden by tools that keep HTML comments, such as GitHub. Shown as base64 text by tools that escape HTML. |
 
 ## 2. Suffix, media type and system types
 
@@ -40,7 +40,7 @@ asset assets/x.png image/png 1234 sha256:…
 | Media type | `text/markdown; charset=UTF-8; variant=tavola` (PKG-05). This is the one home of the media type. |
 | Fragments | The fragment grammar of [search and citations](search-and-citations.md) |
 | IANA | The project starts the registration of the variant `tavola`. v1 does not wait for it. |
-| Apple | The exported type conforms to `net.daringfireball.markdown`. Its identifier waits for the project domain (U10). |
+| Apple | The exported type conforms to `net.daringfireball.markdown`, the system type for Markdown. Its identifier waits for the project domain (U10). |
 | Windows | `Tavola.Document.1` under `.md\OpenWithProgids` |
 | Linux | `text/x-tavola`, a subclass of `text/markdown`, with the glob `*.tavola.md` |
 | VS Code | The language id stays `markdown`. The Tavola extension starts on the suffix or the version line. |
@@ -62,31 +62,33 @@ CTHQV8N/HIDaGkh2EkV+oI0G+vqB2vEwOBIfAEd6NUB0xZbwAAAAAElFTkSuQmCC
 
 | Rule | Detail |
 |---|---|
-| Place | The section starts at the last line `<!-- tavola-assets` and ends at the next line `-->`. Only empty lines MAY follow it. A final CR, space or tab on a marker line does not change the match. The writer writes none. |
-| Entry | A header line `asset PATH MEDIA-TYPE SIZE sha256:HEX`, then canonical base64 in lines of 64 characters. Any other line, a duplicate path or an unlisted media type gives `asset.invalid` (error). |
+| Place | The last region. It starts at the last line `<!-- tavola-assets` and ends at the next line `-->`. Only empty lines MAY follow it. |
+| Entry | A header line `asset PATH MEDIA-TYPE SIZE sha256:HEX`, then canonical base64 in lines of 64 characters. |
 | Path | Starts with `assets/` and uses lowercase ASCII. Producers sort entries by path. |
 | Parser | The parser never passes the section to the Markdown parser. |
-| Link | The body links an asset by its path, such as `![Example Pty Ltd logo](assets/logo.png)`. The front matter `theme` key counts as the link of a theme asset ([themes and PDF](themes-and-pdf.md)). An asset with no link gives `asset.unused` (error). A link to a path with no entry gives `asset.missing` (error). |
-| Check | A viewer MUST check the size, the SHA-256 and the magic bytes before it shows an asset. A failed asset shows as a placeholder with its alt text. The validator reports a failed check with `asset.mismatch` (error). |
+| Link | The body links an asset by its path: `![Example Pty Ltd logo](assets/logo.png)`. The `theme` key links a theme asset ([themes and PDF](themes-and-pdf.md)). |
+| Link errors | An asset with no link gives `asset.unused` (error). A link to a path with no entry gives `asset.missing` (error). |
+| Failures | A grammar failure invalidates the whole section. A size or SHA-256 mismatch fails only that asset. [Assets-section](../spec/assets-section.md#3-rules) gives each result. |
 | Media types | PNG, JPEG, WebP, AVIF, GIF, CSV, JSON and plain text. SVG is not an asset type in v1. |
 | Limits | Count and size limits are in [pins](pins.md). |
 
-[Assets-section](../spec/assets-section.md) gives the exact grammar, the path rules, the magic bytes and the diagnostics. The file holds no body hash, byte offsets or line numbers, so any editor can change the body and the file stays valid.
+[Assets-section](../spec/assets-section.md) gives the exact grammar, the path rules, the checks, the magic bytes and the diagnostics. The file holds no body hash, byte offsets or line numbers, so any editor can change the body and the file stays valid.
 
 **Git.** `tavola git-textconv` shows each asset as its header line in Git diffs.
 
-**Folder form.** The register keeps a folder form: a `.tavola.md` file with an `assets/` folder beside it (PKG-03). Until open item O10 closes, a link `assets/P` resolves only to the embedded asset. `tavola pack` embeds linked files into the asset section. `tavola unpack` writes only into a new, empty folder and follows no links. v1 has no ZIP form.
+**Folder form.** v1 supports the single file only (PKG-03). A folder form, a `.tavola.md` file with an `assets/` folder beside it, waits for open item O10. Until then, a link `assets/P` resolves only to the embedded asset. `tavola pack` embeds linked files into the asset section. `tavola unpack` writes only into a new, empty folder and follows no links. v1 has no ZIP form.
 
-**Zipdown.** Tavola keeps the Zipdown asset model, but not the Zipdown container (PKG-02). `tavola convert --to zipdown` and `--from zipdown` keep the body bytes and the asset hashes. A converted file declares `zd-markdown-flavor: tavola`.
+**Zipdown.** Tavola keeps the asset model of the Zipdown format, but not the Zipdown container (PKG-02). `tavola convert --to zipdown` and `--from zipdown` keep the body bytes and the asset hashes. A converted file declares `zd-markdown-flavor: tavola`.
 
 ## 4. Versions
 
-The version line marks the file (PKG-06). The front matter holds exactly one top-level line `tavola: MAJOR.MINOR`. Parsers read it from the raw line, never from the YAML value, because YAML reads `1.10` as 1.1. Quoted forms and `tavola: 1` are valid. The canonical writer quotes the value: `tavola: "1.0"`. The grammar and the regular expression are in [tavola-grammar](../spec/tavola-grammar.md).
+The version line marks the file (PKG-06). The front matter holds exactly one top-level line `tavola: MAJOR.MINOR`, or `tavola: MAJOR`. Parsers read it from the raw line, never from the YAML value, because YAML reads `1.10` as 1.1. Quoted forms and `tavola: 1` are valid. The canonical writer quotes the value: `tavola: "1.0"`. The grammar and the regular expression are in [tavola-grammar](../spec/tavola-grammar.md).
 
 | Rule | Detail |
 |---|---|
-| Minor version | Only adds. It MUST NOT remove a feature or change the sense of current syntax. Each new property has a default that keeps the old sense (PKG-07). |
-| Major version | Only a major version removes a feature. Viewers MUST show the previous major version for five years. A major version newer than the validator supports gives `meta.version-unsupported` (error). |
+| Minor version | Only adds. It MUST NOT remove or change a feature. A new property has a default that keeps the old meaning (PKG-07). |
+| Major version | Only a major version removes a feature. Viewers MUST show the previous major version for the period in [pins](pins.md#13-release-rules). |
+| Newer major version | The validator gives `meta.version-unsupported` (error). The viewer uses fallback level 1. |
 | Drafts | Drafts use `0.N`, and each draft may break the previous one. |
 | No `minVersion` | A file states one version only. |
 | Newer minor version | A viewer shows the file with a short notice. |
@@ -112,26 +114,30 @@ A viewer chooses a fallback level for each file and each block (PKG-09):
 
 ```mermaid
 flowchart TD
+  accTitle: Fallback levels
+  accDescr: The viewer checks the major version, then the required extensions, then each block and its fields, and picks a fallback level.
   O["Viewer opens a file"] --> M{"Major version supported?"}
-  M -->|"no"| L1["Level 1: plain Markdown under Tavola safety rules, with a banner"]
+  M -->|"no"| LV1["Level 1: plain Markdown under Tavola safety rules, with a banner"]
   M -->|"yes"| R{"Required extensions installed?"}
   R -->|"no"| BN["Document banner; export needs confirmation"]
   R -->|"yes"| K{"Block type known and valid?"}
   BN --> K
-  K -->|"no"| L2["Level 2: placeholder with fallback content and source"]
+  K -->|"no"| LV2["Level 2: placeholder with fallback content and source"]
   K -->|"yes"| P{"Unknown top-level field?"}
-  P -->|"only under hints"| L3["Level 3: ignore it, keep it on save"]
-  P -->|"other"| L2
+  P -->|"only under hints"| LV3["Level 3: ignore it, keep it on save"]
+  P -->|"other"| LV2
   P -->|"none"| D["Draw the block"]
-  L3 --> D
+  LV3 --> D
 ```
 
 | Level | Scope | Cause | Result |
 |---|---|---|---|
 | 1 | Document | Unsupported major version | Plain Markdown under Tavola safety rules, with a banner |
-| 2 | Block | Unknown type, absent extension, pin mismatch, schema failure | The placeholder of [components](components.md) |
+| 2 | Block | Unknown type, absent extension, pin mismatch, schema failure | The placeholder of [components](components.md#7-placeholder) |
 | 3 | Property | An unknown key under `hints` | Ignore it, keep it on save |
 | Banner | Document | A name in `requires` with no installed module | Level 2 for its blocks, a banner, and a confirmation before export |
+
+A block over a resource limit is not a fallback level. [Security](security.md#7-resource-limits) gives what it shows.
 
 ## 6. Extensions
 
@@ -143,8 +149,8 @@ An extension name is `prefix.name` (PKG-10). Themes use the same naming rule ([t
 |---|---|
 | Prefix | `[a-z][a-z0-9]{1,15}` |
 | Name | `[a-z][a-z0-9]*(-[a-z0-9]+)*`; the full name has 64 characters or fewer |
-| Registry | First come, first served. The requester shows control of a domain or a GitHub organisation. Open item O11 decides who runs it. |
-| Reserved prefixes | `tavola` (ratified), `ext` (multi-vendor), `x` (private), `test`, `example` |
+| Registry | The first valid request gets the prefix. The requester shows control of a domain or a GitHub organisation. Open item O11 decides who runs it. |
+| Reserved prefixes | `tavola` (ratified), `ext` (multi-vendor), `test`, `example`. A private theme uses an `x-` name ([themes and PDF](themes-and-pdf.md#3-theme-names-and-resolution)). |
 | Refused prefixes | `asp`, `asn`, `cmake`, `gemfile`, `go`, `html`, `peg`, `pf`, `robotx`, `vb`: they start dotted keys in code language registries |
 | Built-in blocks | No prefix |
 | Life cycle | Proposal, Draft, Candidate (tests and two independent viewers), Ratified, Deprecated |
@@ -179,7 +185,7 @@ A pin names the exact bytes of an extension, so no update can change what a docu
 | Install | `tavola ext install` takes a local `.wasm` file. It checks the pin, zero imports, the manifest and the policy. |
 | Run | The viewer loads the module by its pinned digest, with no network. |
 | Validate | Validators read the `tavola-schema` section. They never run the module. |
-| Policy | Trust levels and the organisation policy apply ([data policy](data-policy.md)). |
+| Policy | In v1, only the extension rules of the organisation policy apply ([data policy](data-policy.md#65-extension-rules)). Trust levels wait for open item O23. |
 
 The manifest of the extension above:
 
@@ -205,32 +211,35 @@ OCI distribution, Sigstore signatures, SLSA provenance and the Go extension stor
 |---|---|
 | Version line | `tavola: "1.0"`, quoted |
 | Pins | The full pin, with the hash |
-| Asset section | One empty line before it. Entries sorted by path, one empty line between entries. LF only, with no space, tab or CR at a line end. Base64 in lines of 64 characters. |
+| Asset section | One empty line before it. Entries sorted by path, with one empty line between entries. |
+| Asset lines | LF only, with no space, tab or CR at a line end. Base64 in lines of 64 characters. |
 | Unknown content | Keep it, in place |
 
 [Format](format.md) gives W01 to W21 for the rest of the file.
 
 ## Decisions
 
-| Id | Decision |
+The [decision register](decision-register.md#06-packaging-governance-and-implementation-pkg) holds the record of each decision.
+
+| Id | Title |
 |---|---|
-| [PKG-01](decision-register.md) | Assets in one final HTML comment, with a header line for each asset |
-| [PKG-02](decision-register.md) | A Zipdown-compatible profile, not the Zipdown container |
-| [PKG-03](decision-register.md) | The single file and the folder form; no ZIP form; embedded assets only until O10 |
-| [PKG-04](decision-register.md) | The suffix `.tavola.md` |
-| [PKG-05](decision-register.md) | The Markdown media type with the variant `tavola`, and system types |
-| [PKG-06](decision-register.md) | The version line, read by a fixed line grammar; the writer quotes it |
-| [PKG-07](decision-register.md) | `MAJOR.MINOR` versions with no `minVersion` |
-| [PKG-08](decision-register.md) | Ignore unknown content on read, keep it on save, warn by declared version |
-| [PKG-09](decision-register.md) | Three fallback levels and a banner for absent required extensions |
-| [PKG-10](decision-register.md) | Extension names `prefix.name` with a registered prefix |
-| [PKG-11](decision-register.md) | Pins with an exact version and the SHA-256 of the module, and a `requires` list |
-| [PKG-12](decision-register.md) | One WebAssembly 2.0 core module for each extension; local install by pin |
-| [PKG-13](decision-register.md) | Trust levels and an organisation policy for extensions |
+| [PKG-01](decision-register.md#06-packaging-governance-and-implementation-pkg) | Assets in one final HTML comment |
+| [PKG-02](decision-register.md#06-packaging-governance-and-implementation-pkg) | Zipdown asset model, not its container |
+| [PKG-03](decision-register.md#06-packaging-governance-and-implementation-pkg) | One file; folder form waits for O10 |
+| [PKG-04](decision-register.md#06-packaging-governance-and-implementation-pkg) | The suffix `.tavola.md` |
+| [PKG-05](decision-register.md#06-packaging-governance-and-implementation-pkg) | Media type variant and system types |
+| [PKG-06](decision-register.md#06-packaging-governance-and-implementation-pkg) | A version line read from the raw line |
+| [PKG-07](decision-register.md#06-packaging-governance-and-implementation-pkg) | `MAJOR.MINOR` versions with no `minVersion` |
+| [PKG-08](decision-register.md#06-packaging-governance-and-implementation-pkg) | Ignore, keep and warn on unknown content |
+| [PKG-09](decision-register.md#06-packaging-governance-and-implementation-pkg) | Three fallback levels and a banner |
+| [PKG-10](decision-register.md#06-packaging-governance-and-implementation-pkg) | Extension names `prefix.name` |
+| [PKG-11](decision-register.md#06-packaging-governance-and-implementation-pkg) | Exact pins with a SHA-256 |
+| [PKG-12](decision-register.md#06-packaging-governance-and-implementation-pkg) | One WebAssembly core module for each extension |
+| [PKG-13](decision-register.md#06-packaging-governance-and-implementation-pkg) | Organisation policy for extensions |
 
 ## Why this design
 
-- **One text file.** A `.tavola.md` file passes mail filters, diffs in Git and opens in any editor. Of six tested asset layouts, the final HTML comment hid the payload in most parsers, and both tested formatters kept it.
+- **One text file.** A `.tavola.md` file passes mail filters, diffs in Git and opens in any editor. The tests covered six asset layouts in 12 library set-ups. The final HTML comment showed the payload in only 2 of 12, and both tested formatters kept it.
 - **A raw version line.** Every tested YAML parser read `1.10` as 1.1. One line grammar gives the same version in every runtime.
 - **Visible fallback.** An old viewer never hides a new block without a sign, so a minor version can add blocks safely.
 - **Exact pins.** A document names the exact bytes of each extension, so a new release cannot replace a pinned extension.

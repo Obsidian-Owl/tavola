@@ -1,6 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://obsidian-owl.github.io/tavola/schemas/1.0/dataset.schema.json",
+  "$comment": "Draft address until the M0 exit sets the project domain (U10, ENG-19). Owner: docs/architecture/components.md.",
   "title": "Tavola dataset block body, version 1.0",
   "description": "Body of a dataset block. The validator also applies the cross-field rules in docs/architecture/components.md. The schema uses anyOf only, never oneOf, not or if.",
   "type": "object",
@@ -22,7 +23,7 @@
       "minLength": 1,
       "maxLength": 64,
       "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
-      "description": "A Tavola id: a lowercase ASCII letter, then letters, digits and single hyphens."
+      "description": "A Tavola id: a lowercase ASCII letter, then letters, digits and single hyphens. This schema does not use not, so the validator rejects y, n, yes, no, on, off, true, false and null with id.invalid."
     },
     "source": { "type": "string", "minLength": 1, "maxLength": 200, "description": "Provenance text only. Never a URL that a viewer fetches." },
     "inline": {

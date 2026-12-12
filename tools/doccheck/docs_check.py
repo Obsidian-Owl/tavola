@@ -3,7 +3,11 @@
 
 Checks every Markdown file in the repository (except node_modules and .git):
   - links: each relative link resolves to a file, and each #anchor to a heading
-  - header: layers L0 to L2 start with the summary box and a Status line
+  - header: the header rule of docs/STANDARD.md section 3, for each layer:
+      L0      summary box and Status line
+      L1, L2  summary box, Status line and Read next
+      L3      title, then one line: **Status:** ... **Purpose:** ... **Owner:** ...
+      L4      Status line that starts with "archive"
   - budget: layers L0 to L2 stay inside their word budgets
 
 Usage: python3 -I tools/doccheck/docs_check.py [repo_root]
@@ -29,8 +33,12 @@ LAYERS = [
     (r"^tools/", "TOOL"),
 ]
 BUDGET = {"L0": 500, "L1": 2500, "L2": 3500}
+# Files with their own budget (docs/STANDARD.md section 7).
+FILE_BUDGET = {"README.md": 150, "docs/glossary.md": 5000, "docs/architecture/pins.md": 5000}
 NEEDS_SUMMARY = {"L0", "L1", "L2"}
-NEEDS_STATUS = {"L1", "L2", "L3", "L4"}
+NEEDS_STATUS = {"L0", "L1", "L2", "L3", "L4"}
+NEEDS_READ_NEXT = {"L1", "L2"}
+L3_LINE = re.compile(r"^\*\*Status:\*\*.*\*\*Purpose:\*\*.*\*\*Owner:\*\*")
 REQUIRED_FILES = ["AGENTS.md", "docs/README.md", "docs/glossary.md", "docs/architecture/README.md"]
 # A file may set its own layer with <!-- doc-layer: L2 --> in its first 5 lines.
 LAYER_OVERRIDE = re.compile(r"<!--\s*doc-layer:\s*(L[0-4]|EX)\s*-->")
@@ -141,13 +149,22 @@ def main(root):
             problems["header"].append(f"{rel} ({layer}): no '> **Summary**' box near the top")
         if layer in NEEDS_STATUS and not re.search(r"^\*\*Status:\*\*", top, re.M):
             problems["header"].append(f"{rel} ({layer}): no '**Status:**' line near the top")
+        if layer in NEEDS_READ_NEXT and not re.search(r"\*\*Read next:\*\*", top):
+            problems["header"].append(f"{rel} ({layer}): no '**Read next:**' near the top")
+        if layer == "L3":
+            lines = [l for l in text.split("\n") if l.strip() and not LAYER_OVERRIDE.search(l)]
+            if len(lines) < 2 or not lines[0].startswith("# ") or not L3_LINE.match(lines[1]):
+                problems["header"].append(
+                    f"{rel} (L3): the line after the title must be "
+                    "'**Status:** ... **Purpose:** ... **Owner:** ...'")
         if layer == "L4" and not re.search(r"^\*\*Status:\*\*\s*archive", top, re.M):
             problems["header"].append(f"{rel} (L4): Status line must start with 'archive'")
         # Budget.
-        if layer in BUDGET:
+        limit = FILE_BUDGET.get(rel, BUDGET.get(layer))
+        if limit:
             n = len(text.split())
-            if n > BUDGET[layer]:
-                problems["budget"].append(f"{rel} ({layer}): {n} words, budget {BUDGET[layer]}")
+            if n > limit:
+                problems["budget"].append(f"{rel} ({layer}): {n} words, budget {limit}")
     for req in REQUIRED_FILES:
         if not os.path.exists(os.path.join(root, req)):
             problems["header"].append(f"{req}: required file is missing")

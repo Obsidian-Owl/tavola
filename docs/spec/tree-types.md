@@ -1,8 +1,8 @@
 # Tavola tree types
 
-**Status:** current. **Owner:** [format](../architecture/format.md).
+**Status:** current. **Purpose:** the TypeScript types of the Tavola tree and one JSON example. **Owner:** [format](../architecture/format.md).
 
-The Tavola tree is the tree that `@tavola/core` gives for one file (SYN-10). It is an mdast profile with UTF-8 byte positions. This file gives its TypeScript types and one JSON example.
+The Tavola tree is the tree that `@tavola/core` gives for one file (SYN-10). It uses the mdast node types, with UTF-8 byte positions.
 
 ## 1. Rules
 
@@ -18,7 +18,7 @@ The Tavola tree is the tree that `@tavola/core` gives for one file (SYN-10). It 
 ## 2. Types
 
 ```ts
-// Tavola tree 1.0: an mdast profile. Offsets count UTF-8 bytes from byte 0.
+// Tavola tree 1.0: mdast node types. Offsets count UTF-8 bytes from byte 0.
 interface Point { line: number; column: number; offset: number } // line and column start at 1
 interface Position { start: Point; end: Point }                   // end is exclusive
 interface Node { type: string; position: Position }
@@ -58,7 +58,9 @@ interface RichBlock extends Node {
   payload?: string;                    // payload kind only
   fence: { char: "`" | "~"; length: number };
   bodyPosition: Position;
-  status: "ok" | "invalid" | "unsupported"; // invalid: shown as code; unsupported: placeholder
+  status: "ok" | "invalid" | "unsupported"; // ok: the body parses and matches its schema;
+                                       // invalid: it does not; unsupported: no catalogue entry or module.
+                                       // components.md §7 and security.md §7 give what the viewer shows.
 }
 interface Code extends Node { type: "code"; lang?: string; meta?: string; value: string }
 interface Alert extends Parent { type: "alert"; kind: "note" | "tip" | "important" | "warning" | "caution" }
@@ -81,7 +83,7 @@ The heading id comment, the asset section and the signature line do not become `
 
 ## 3. JSON example
 
-This input is 181 bytes long. It shows the tree only. It is not a complete valid file: it has no H1 and no `sales-2026` dataset.
+This input is 286 bytes long. It shows the tree only. It is not a complete valid file: it has no H1 and no `sales-2026` dataset. The chart body matches its schema, so its `status` is `ok`.
 
 ````markdown
 ---
@@ -96,7 +98,11 @@ date: 2026-12-11
 ```chart
 id: revenue-2026
 type: bar
+title: Revenue by quarter, 2026
+description: Revenue rose in each quarter of 2026.
 data: sales-2026
+x: quarter
+y: revenue
 ```
 ````
 
@@ -105,7 +111,7 @@ For ASCII input, line and column values equal byte values.
 ```json
 {
   "type": "root", "mode": "tavola", "version": "1.0",
-  "position": { "start": { "line": 1, "column": 1, "offset": 0 }, "end": { "line": 15, "column": 1, "offset": 181 } },
+  "position": { "start": { "line": 1, "column": 1, "offset": 0 }, "end": { "line": 19, "column": 1, "offset": 286 } },
   "children": [
     {
       "type": "frontmatter", "format": "yaml",
@@ -123,11 +129,14 @@ For ASCII input, line and column values equal byte values.
     },
     {
       "type": "richBlock", "name": "chart", "kind": "mapping", "id": "revenue-2026", "status": "ok",
-      "value": "id: revenue-2026\ntype: bar\ndata: sales-2026",
-      "params": { "id": "revenue-2026", "type": "bar", "data": "sales-2026" },
+      "value": "id: revenue-2026\ntype: bar\ntitle: Revenue by quarter, 2026\ndescription: Revenue rose in each quarter of 2026.\ndata: sales-2026\nx: quarter\ny: revenue",
+      "params": {
+        "id": "revenue-2026", "type": "bar", "title": "Revenue by quarter, 2026",
+        "description": "Revenue rose in each quarter of 2026.", "data": "sales-2026", "x": "quarter", "y": "revenue"
+      },
       "fence": { "char": "`", "length": 3 },
-      "bodyPosition": { "start": { "line": 11, "column": 1, "offset": 133 }, "end": { "line": 13, "column": 17, "offset": 176 } },
-      "position": { "start": { "line": 10, "column": 1, "offset": 124 }, "end": { "line": 14, "column": 4, "offset": 180 } }
+      "bodyPosition": { "start": { "line": 11, "column": 1, "offset": 133 }, "end": { "line": 17, "column": 11, "offset": 281 } },
+      "position": { "start": { "line": 10, "column": 1, "offset": 124 }, "end": { "line": 18, "column": 4, "offset": 285 } }
     }
   ]
 }

@@ -1,7 +1,7 @@
 # Glossary
 
 > **Summary**
-> - **What:** every Tavola term, id family and abbreviation, with one meaning each.
+> - **What:** every Tavola term, current id family, abbreviation and tool name, with one meaning each.
 > - **Who:** people and AI agents who read or write the Tavola docs.
 > - **Decision / result:** use each term only with the meaning here. Other files use these terms and do not define them.
 
@@ -9,7 +9,7 @@
 
 ## 1. How to use this glossary
 
-Part 2 gives terms, and part 3 gives common words with one fixed meaning. Parts 4 and 5 give id families and retired ids. Part 6 gives abbreviations. Each heading in part 2 links the topic files that hold the rules for its terms.
+Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4 gives the current id families. Part 5 gives abbreviations and units, and part 6 gives tools and technical words. Each heading in part 2 links the topic files that hold the rules for its terms. The [archive index](archive/README.md) lists retired id families and ids used only in the archive.
 
 ## 2. Terms
 
@@ -61,14 +61,15 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Parts 
 | Cell | A group of items that a layout places in one region |
 | Region | A fixed area of the slide canvas |
 | Layout | One of eight slide arrangements: `title`, `section`, `statement`, `focus`, `split`, `columns`, `grid`, `full` |
-| View marker | A marker that sets where content shows: `slide`, `slide-only`, `notes-only`, `doc-only` or `layout` |
+| View marker | A marker that sets where content shows: `slide`, `slide-only`, `notes-only` or `doc-only` |
+| Layout marker | The `[!layout NAME]` marker token. A marker block with it is a layout override. |
 | Marker token | `[!name]` or `[!layout NAME]` at the start of a block quote |
 | Marker block | A block quote whose first paragraph starts with a marker token |
 | Section scope | A marker block with no content. It applies to the heading before it and that section. |
 | Block scope | A marker block with content. It applies to that content only. |
 | Layout override | The marker `> [!layout NAME]`. It chooses the layout of one slide. |
 | Deck fit | Validator stage 8: the slide list against the count budgets |
-| Page contract | The one model of both views that the renderer, the pre-render and the PDF share |
+| Page contract | For each view: the DOM structure, ARIA roles, style sheet and theme properties that the renderer, the pre-render and the PDF share |
 | Display plan | What the renderer shows, which browser tests compare |
 | Theme file | One `<name>.resolver.json` file in the DTCG Resolver format |
 | Theme compiler | The code that turns a theme file into CSS, a Vega-Lite `config` and Mermaid `themeVariables` |
@@ -84,6 +85,7 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Parts 
 | Canonical JSON | JSON in the RFC 8785 form |
 | Scene | An inert drawing of six primitives that a drawing engine or an extension returns |
 | Placeholder | What a block shows when it cannot display, built from its source |
+| Fill marker | A `{{fill: …}}` text that a `hasPlaceholders` fix writes for a person to complete. Do not call it a placeholder. |
 
 ### 2.3 Browser, trust and data ([browser](architecture/browser.md), [security](architecture/security.md), [data-policy](architecture/data-policy.md))
 
@@ -93,20 +95,21 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Parts 
 | Native rendering | The browser gets the `.tavola.md` file, and the renderer shows it. No converter exists. |
 | Browser mode | Embedded mode, standalone mode or pre-rendered mode |
 | Embedded mode | The renderer in a third-party host page, which owns the policy |
-| Standalone mode | The renderer in `tavola-viewer.html` or the viewer web app. It never fetches in v1. |
+| Standalone mode | The renderer in `tavola-viewer.html`, the viewer web app or a managed viewer build |
+| Public viewer | The standalone viewer and the viewer web app that anyone can get. Its CSP has no `connect-src`, and it never fetches in v1. |
 | Pre-rendered mode | A static page that `tavola build` or the publish action writes, with no script |
 | Pre-render | Static HTML that the renderer writes at build time: a cache, not an export |
 | Standalone viewer | `tavola-viewer.html`: one file with all bundle chunks inline |
 | Viewer web app | The installable web app that runs standalone mode |
-| Managed viewer build | A v1.1 viewer build that embeds an organisation policy |
+| Managed viewer build | A v1.1 standalone viewer that Tavola generates for one organisation, with its locked policy. Its CSP `connect-src` lists exactly the origins that the policy approves, fixed at build time. |
 | Diagram frame | The sandboxed `srcdoc` frame that runs Mermaid and returns a scene |
 | Scene frame | The sandboxed `srcdoc` frame whose Worker runs Vega or an extension and returns a scene |
-| Restricted mode | Rich blocks show as source: the host page has no `frame-src` rule, or the browser engine fails EXP-03 |
+| Restricted mode | Rich blocks show as source. Four cases cause it: no host page `frame-src` rule, a failed start-up probe, a cross-origin isolated page, or a browser engine that has not passed EXP-03 ([browser](architecture/browser.md#44-restricted-mode)). |
 | Trust zone | Untrusted (the file and its sources), trusted (trusted viewer code) or sandboxed (third-party code) |
 | Safety claim | The public text "Safe to open from anyone": three promises and a "does not cover" list |
 | Hidden carrier | Content that a reader can miss, such as an HTML comment or an invisible character |
 | Hidden-content table | Each hidden carrier, with what the validator, the viewer and the agent view do |
-| Leak matrix | The EXP-03 test of each leak channel, in each browser engine and host page CSP case |
+| Leak matrix | The EXP-03 test of each leak channel LC1 to LC18, in each browser engine and host page CSP case |
 | Leak channel | One way to send data out, such as fetch or CSS `url()` |
 | Canary host | A test network host. Any request to it shows a leak. |
 | Signature line | The optional line 2 comment `# -----BEGIN TAVOLA SIGNATURE----- …`, or the reserved `C2PA MANIFEST` form |
@@ -161,19 +164,22 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Parts 
 | Adapter | A program that connects an implementation to the conformance harness by JSON lines |
 | Merge queue | The GitHub feature that tests each pull request on the newest `main` before the merge |
 | Ruleset | A set of GitHub branch or tag protection rules |
-| Required check | A check that a ruleset needs before a merge: `ci-ok`, CodeQL or `dependency-review` (ENG-14) |
+| Required check | A check that a ruleset needs before a merge: `ci-ok`, CodeQL or `dependency-review` (ENG-14, C45) |
 | Attestation | A Sigstore-signed statement about one artefact: SLSA provenance or an SBOM |
 | Trusted publishing | npm and PyPI accept a short-lived OIDC token from one workflow, not a stored token |
 | Owner role | Specification editor, core lead, renderer lead, security lead or agent tools lead |
 | v1.1 | The planned release after v1.0 that adds policy enforcement |
-| 1.x | Any later minor release. Work marked 1.x has no date. |
-| Archive | `docs/archive/`: evidence only, never the current design |
+| 1.x | Any minor release after v1.0, v1.1 included. Work marked 1.x, with no version, has no date. |
+| Archive | `docs/archive/`: evidence only. Never take a rule from it. |
 
 ## 3. Words with one meaning
 
 | Write | Meaning | Do not write |
 |---|---|---|
-| core | `@tavola/core` only: pure ES2022, no I/O. It splits, parses, validates and fixes. | "core" for other code |
+| core | `@tavola/core` only: pure ES2022, no I/O. It splits, parses, validates and fixes. The terms "core set", "WebAssembly core module" and "CPU core" are the only other uses. | "core" for other code, such as "core block" or "core name" |
+| built-in | A block, block name, theme or catalogue entry that ships with Tavola | "core" |
+| WebAssembly core module | A WebAssembly 2.0 module, not a WebAssembly component | "core" alone |
+| Skill main files | The `SKILL.md` body and `references/vocabulary-card.md`, which an agent always loads | "Skill core" |
 | trusted viewer code | The core, plus the renderer's DOM builder, policy gate and fetcher. Only the renderer fetches. | "viewer core" |
 | CPU core | One processor core, in a speed measurement | "core" alone |
 | bundle chunk | A JavaScript file of the release folder, such as `chart.js` | "chunk" alone |
@@ -182,94 +188,201 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Parts 
 | runtime | Node.js, Go or Python, where Tavola code runs | "host" for a language |
 | network host | A DNS name that a request goes to | "host" alone |
 | drawing engine | Mermaid, Vega or Vega-Lite: third-party code that draws | "engine" alone |
+| chart engine (Vega) | Vega, which draws a compiled `chart` block | "engine" alone |
+| diagram engine (Mermaid) | Mermaid, which lays out a `mermaid` block | "engine" alone |
 | browser engine | Chromium, Firefox or WebKit | "engine" alone |
+| Wasm runtime | Code that runs an extension module, such as a browser engine, wazero or Wasmtime | "engine" alone |
+| JavaScript runtime | V8 or QuickJS | "engine" alone |
 | viewer | A program that shows a file to a reader (the Viewer class) | "viewer" for one product |
-| search profile, Vega-Lite profile, pre-render profile, policy profile | The profile, named in full. The policy profile is a v1.1 test profile. | "profile" alone |
+| search profile | The normative rules for search chunks and index text | "profile" alone |
+| locked Vega-Lite profile | The Vega-Lite subset that a `chart` block compiles to | "profile" alone |
+| pre-render profile | What a pre-render writes. v1 has one: `static`, with no script. | "profile" alone |
 | Browser Viewer profile | A test profile of the Browser Viewer class: embedded, standalone or pre-render | "mode" |
+| policy profile | A v1.1 test profile for policy enforcement | "profile" alone |
+| mdast profile | The Tavola tree as a restricted form of mdast | "profile" alone |
+| Zipdown-compatible profile | The rules that let `tavola convert` turn a Tavola file into a Zipdown file and back | "profile" alone |
+| deck profile | The validator option `--profile deck`, which runs stage 8 | "profile" alone |
+
 
 ## 4. Id families
 
+These are the current id families. The [archive index](archive/README.md) lists the REV, RQ and WS ids that records cite as history, and the retired id families.
+
 | Id | Meaning | Home |
 |---|---|---|
-| K1 to K15 | The 15 key decisions | architecture/README.md |
-| SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids of the nine analyses: syntax, components, views, security, agents, packaging, PowerPoint, browser, engineering | decision-register.md |
-| U1 to U12 | User decisions. They override every analysis. | decision-register.md |
-| C01 to C43 | Conflicts between sources, and their resolutions | conflict-log.md |
-| EXP-01 to EXP-21 | Validation experiments | experiments.md |
-| X-ENG-1 to X-ENG-8 | Engineering platform experiments | experiments.md |
-| O1 to O29 | Open items, each with an owner role and a due milestone | open-items.md |
-| R1 to R7 | Main risks | roadmap.md |
-| `R-<AREA>-<NNN>` | Requirement ids: one for each BCP 14 requirement of the specification, such as `R-PKG-001` | implementation.md |
-| M0 to M5 | Milestones before v1.0. Never a browser mode. | roadmap.md |
-| P1 to P5 | The five principles | requirements.md |
-| W01 to W21 | Canonical writer rules | format.md |
-| SYN-R1 to SYN-R5 | The SYN-12 fence rules. SYN-R5 is the re-parse check that gates fence repair. | validator.md |
-| F1 to F12 | Fuzz targets | engineering.md |
-| L1 to L18 | Leak channels. Write "leak channel L18". | security.md |
-| L0 to L4 | Documentation layers: map, overview, topic file, record, archive | STANDARD.md |
-| REV-01 to REV-17 | Findings of the independent review | archive/review.md |
-| RQ1 to RQ6 | The review's questions to the user. The register maps each to its answer. | decision-register.md |
-| WS1 to WS9 | Workstreams that wrote analyses 01 to 06, 08 and 09 | archive |
-| BRW-A1, BRW-A2, BRW-N1, BRW-N2, BRW-H1, BRW-H2 | The six options of BRW-01. BRW-H2 is the chosen option. | browser.md |
-| BRW-T1 to BRW-T8 | The WS8 browser tests | archive |
-| PPT-A01 to PPT-A07 | Audit items of the PowerPoint decision record | archive |
-| SYN E1, CMP E1, VIE X1, AGT X1, SEC-E2, E-PKG-1, E-BRW-1 | Experiment ids inside the analyses, cited in experiments.md | archive |
-| Criterion names | Safety, Markdown compatibility, agent reliability, experience, implementation cost, durability | pins.md |
-| `category.name` | Diagnostic rule ids, such as `deck.split` | spec/rules.md |
-| `tav-` | The DOM id prefix of the renderer's fragment map in embedded mode | browser.md |
+| K1 to K15 | The 15 key decisions | [overview §2](architecture/README.md#2-the-15-key-decisions) |
+| SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids of the nine analyses: syntax, components, views, security, agents, packaging, PowerPoint, browser, engineering | [decision register](architecture/decision-register.md) |
+| U1 to U12 | User decisions. They override every analysis. | [decision register](architecture/decision-register.md#user-decisions-u) |
+| C01 to C45 | Conflicts between sources, and their resolutions | [conflict log](architecture/conflict-log.md) |
+| EXP-01 to EXP-21 | Validation experiments | [experiments](architecture/experiments.md#1-product-experiments) |
+| X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |
+| O1 to O29 | Open items, each with an owner role and a due milestone | [open items](architecture/open-items.md) |
+| RK1 to RK7 | Main risks | [roadmap](architecture/roadmap.md) |
+| `R-<AREA>-<NNN>` | Requirement ids: one for each BCP 14 requirement of the specification, such as `R-PKG-001` | [implementation](architecture/implementation.md) |
+| M0 to M5 | Milestones before v1.0. Never a browser mode. | [roadmap](architecture/roadmap.md#1-milestones) |
+| P1 to P5 | The five principles | [requirements](requirements.md) |
+| W01 to W21 | Canonical writer rules | [format](architecture/format.md) |
+| SYN-R1 to SYN-R5 | The fence rules of SYN-12. SYN-R5 is the re-parse check that gates fence repair. | [conflict log](architecture/conflict-log.md), C18 |
+| F1 to F12 | Fuzz targets | [engineering](architecture/engineering.md#52-fuzz-targets) |
+| LC1 to LC18 | Leak channels of the EXP-03 leak test. Write "leak channel LC18". | [experiments](architecture/experiments.md#1-product-experiments), EXP-03 |
+| L0 to L4 | Documentation layers: map, overview, topic file, record, archive | [STANDARD](STANDARD.md#1-who-reads-these-docs-and-how) |
+| BRW-A1, BRW-A2, BRW-N1, BRW-N2, BRW-H1, BRW-H2 | The six options of BRW-01. BRW-H2 is the chosen option. | [browser](architecture/browser.md) |
+| Criterion names | Safety, Markdown compatibility, agent reliability, experience, implementation cost, bundle size, accessibility, behaviour with JavaScript off, agent and crawler access | [pins §11](architecture/pins.md#11-quality-targets-for-v1) |
+| `category.name` | Diagnostic rule ids, such as `deck.split` | [rule registry](spec/rules.md) |
+| `tav-` | The DOM id prefix of the renderer's fragment map in embedded mode | [browser](architecture/browser.md) |
 
-## 5. Retired ids
-
-- M1, M2, M3 for browser modes → Embedded mode, standalone mode, pre-rendered mode
-- C1 to C6 (criteria) → The criterion name, such as "safety"
-- B1 to B8 (WS8 browser criteria) → The criterion name, such as "bundle size"
-- P1 to P8 (WS8 tests) → BRW-T1 to BRW-T8
-- R1 to R5 (SYN-12 rules) → SYN-R1 to SYN-R5
-- A1, A2, N1, N2, H1, H2 → BRW-A1 to BRW-H2
-- U1 to U6 in the archived review → RQ1 to RQ6
-- Q1 to Q5 → U6, U7, U10, U8, U9, in that order
-- `C-01` → `C01`
-- `EX:n`, `REQ:n`, `README:n` → Line references in the archived review, at commit `90a9630`
-
-## 6. Abbreviations
+## 5. Abbreviations and units
 
 - ABI: Application binary interface
-- ABNF: Augmented Backus–Naur form
+- ABNF, EBNF: Augmented and Extended Backus–Naur form: notations for grammars
+- AI: Artificial intelligence
+- API: Application programming interface
+- ARIA: WAI-ARIA, the W3C attributes that give roles and names to assistive technology
+- ASCII: The 7-bit US character set
 - ATX heading: A Markdown heading that starts with `#`
+- AVIF, GIF, JPEG, PNG: Raster image formats
 - BCP 14, BCP 47: IETF best current practice: requirement keywords; language tags
+- BM25: A keyword ranking function. SQLite FTS5 uses it.
 - C2PA: Coalition for Content Provenance and Authenticity
+- CC BY 4.0, CC0: Creative Commons licences: attribution; public domain
+- CDATA: An XML section of text that the parser does not read as markup
+- CDN: Content delivery network: servers that deliver files from many places
 - CI: Continuous integration
 - CISO: Chief information security officer
+- CLA: Contributor licence agreement
+- CLI: Command-line interface: the `tavola` command
+- CORS: Cross-Origin Resource Sharing: the HTTP rules for reads from another origin
+- CPU: Central processing unit
+- CR, LF, CRLF: Line-end characters: carriage return, line feed, and the pair
 - CSP: Content Security Policy
+- CSS, CSSOM: Cascading Style Sheets, and its object model in the browser
+- CSV: Comma-separated values
+- CVE: Common Vulnerabilities and Exposures: the public id of a vulnerability
 - CVSS: Common Vulnerability Scoring System
+- DCO: Developer Certificate of Origin: a sign-off line in each commit
+- DNS: Domain Name System
 - DOM: Document Object Model
 - DSSE: Dead Simple Signing Envelope
-- PAE: Pre-authentication encoding: the DSSE byte form that a signature covers
 - DTCG: W3C Design Tokens Community Group
 - ELK: Eclipse Layout Kernel
 - FTS5: SQLite full-text search, version 5
+- GC: Garbage collection. WebAssembly GC is a proposal that Tavola does not allow.
 - GFM: GitHub Flavored Markdown
+- HSM: Hardware security module: a device that holds a signing key
+- HTML: HyperText Markup Language
+- HTTP, HTTPS: Hypertext Transfer Protocol, and its encrypted form
 - IANA: Internet Assigned Numbers Authority
+- IETF: Internet Engineering Task Force
+- IP address: Internet Protocol address
+- ISO: International Organization for Standardization
 - JDF: Joint Development Foundation
-- JSONL: JSON lines: one JSON value on each line
+- JIT: Just-in-time compilation of code while it runs
+- JSON, JSONL: JavaScript Object Notation; JSON lines, one JSON value on each line
 - JWS: JSON Web Signature
+- KiB, MiB: 1,024 bytes; 1,048,576 bytes. Every byte budget uses these units.
 - KPI: Key performance indicator
 - LLM: Large language model
 - LSP: Language Server Protocol
 - LTS: Long-term support
 - MCP: Model Context Protocol
+- MIT, ISC, BSD, Apache-2.0, MPL, GPL, LGPL, AGPL, SSPL: Software licences. [Engineering](architecture/engineering.md) says which ones a dependency may use.
+- NFC: Unicode Normalization Form C
+- NVDA, VoiceOver, TalkBack: Screen readers on Windows, Apple systems and Android
 - OCI: Open Container Initiative
 - OIDC: OpenID Connect
+- OS: Operating system
 - OSV: Open Source Vulnerabilities database
+- OV certificate: An organisation-validated code-signing certificate
 - OWFa: Open Web Foundation Agreement
+- PAE: Pre-authentication encoding: the DSSE byte form that a signature covers
+- PDF, PDF/UA, PDF/A: Portable Document Format; its ISO profiles for accessibility and for archives
+- PEP: Python Enhancement Proposal, such as PEP 740 for attestations
+- REUSE: A specification for licence and copyright data in each file
+- RFC: An IETF Request for Comments; in [implementation](architecture/implementation.md), a Tavola change proposal
 - RGI: Recommended for general interchange (Unicode emoji)
+- RRF: Reciprocal rank fusion: one ranking made from a keyword list and a vector list
 - SARIF: Static Analysis Results Interchange Format
 - SBOM: Software bill of materials
+- SC: A WCAG success criterion, such as SC 1.4.3
 - SEA: Node.js single executable application
+- SHA-256: A 256-bit cryptographic hash function
+- SIMD: Single instruction, multiple data. Relaxed SIMD is a WebAssembly feature that Tavola does not allow.
 - SLSA: Supply-chain Levels for Software Artifacts
+- SPDX: Software Package Data Exchange: licence ids and an SBOM format
 - SRI: Subresource Integrity
+- SSH: Secure Shell. Its keys can also sign files.
 - STE: ASD-STE100 Simplified Technical English
+- SVG: Scalable Vector Graphics
+- TOML: Tom's Obvious Minimal Language, a configuration file format
+- URI, URL, URN: Uniform resource identifier, locator and name
+- UTF-8: The Unicode encoding of every Tavola file
+- UTS: Unicode Technical Standard, such as UTS #39 for confusable characters
+- W3C: World Wide Web Consortium
+- WCAG: Web Content Accessibility Guidelines
 - WICG: W3C Web Incubator Community Group
 - WIT: WebAssembly Interface Type language
 - Wasm: WebAssembly
+- XFA: XML Forms Architecture: PDF forms that can run script
+- XML: Extensible Markup Language
+- YAML: YAML Ain't Markup Language
+- ZIP: An archive file format
 - 95th percentile: The value that 95% of samples do not pass. Do not write "p95".
+
+## 6. Tools and technical words
+
+| Name | What it is |
+|---|---|
+| actionlint, zizmor | Checkers of GitHub Actions workflow files |
+| axe-core | An accessibility test library |
+| Biome | A code formatter |
+| c2patool | The C2PA command-line tool that reads manifests |
+| Changesets | A tool that records package changes and writes the changelog |
+| Chrome for Testing | Fixed Chrome builds for tests. `chrome-headless-shell` prints the PDF. |
+| CodeQL | The GitHub code scanner |
+| CODEOWNERS | The GitHub file that names the reviewers of each folder |
+| commonmark.js | The CommonMark reference parser in JavaScript |
+| confusable | A character that looks like another character (UTS #39) |
+| dagre | The default Mermaid layout algorithm |
+| esbuild | A JavaScript bundler |
+| fast-check, Hypothesis | Property test libraries for TypeScript and Python |
+| first paint | The first time that the browser draws the page |
+| Frictionless v2 | Frictionless Data Table Schema v2: field types for tables |
+| GitHub Pages | The GitHub static site host |
+| harden-runner | A GitHub Action that watches the network of a CI job |
+| Jazzer.js | A fuzz test tool for JavaScript |
+| Javy | A tool that runs JavaScript in Wasm through QuickJS. Research only in v1. |
+| Linguist, Shiki, Prism, highlight.js | Code highlighters that read the language from the fence info string |
+| mdast | The Markdown syntax tree format of the unified project |
+| Mermaid | The diagram engine of the `mermaid` block |
+| micromark | The CommonMark parser library that `@tavola/core` uses |
+| mise | A tool that pins tool versions and runs tasks |
+| `net.daringfireball.markdown` | The Apple uniform type identifier for Markdown |
+| notarytool, SmartScreen, SignPath | Apple notarisation, the Windows download check, and a free Windows code-signing service |
+| Nu validator | The W3C HTML checker |
+| Open VSX | An open registry of VS Code extensions |
+| OpenSSF Scorecard | A score of the security practice of a repository |
+| OSV-Scanner | A scanner of dependencies against the OSV database |
+| oxlint | A JavaScript and TypeScript linter |
+| parser differential | Two parsers that read the same bytes in different ways |
+| Playwright Test | A browser test tool for Chromium, Firefox and WebKit |
+| pnpm | A JavaScript package manager with workspaces |
+| Private Network Access | A browser rule: a public page needs permission to reach a private address |
+| puppeteer-core | A library that controls Chrome. The PDF export uses it. |
+| punycode | The ASCII form of an internationalised domain name, which starts with `xn--` |
+| QuickJS, V8 | JavaScript runtimes: a small interpreter, and the runtime of Chromium and Node.js |
+| registrable domain | The domain under a public suffix, such as `example.com.au` |
+| Renovate | A bot that proposes dependency updates |
+| Sigstore | A public service that signs artefacts with short-lived keys |
+| sqlite-vec | A SQLite extension for vector search |
+| Stryker | A mutation test tool |
+| Syft | A tool that writes an SBOM |
+| Trusted Types | A browser API that blocks strings in HTML sinks |
+| Turborepo | A build cache for monorepos |
+| Vega, Vega-Lite | The chart engine, and the chart grammar that a `chart` block compiles to |
+| vega-interpreter | A Vega expression interpreter with no `eval` |
+| veraPDF | A PDF/A and PDF/UA checker |
+| Vitest | A TypeScript unit test tool |
+| VS Code | Visual Studio Code, a code editor |
+| wazero, Wasmtime | Wasm runtimes for Go and for Rust. A Wasmtime epoch is its time-slice interrupt. |
+| WIT world | The WIT description of the imports and exports of a Wasm component |
+| Zipdown | A Markdown format with embedded assets. Tavola keeps its asset model, not its container. |

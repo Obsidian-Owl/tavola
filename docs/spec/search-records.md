@@ -1,6 +1,6 @@
 # Search chunk record and MCP search result
 
-**Status:** current. **Owner:** [search and citations](../architecture/search-and-citations.md).
+**Status:** current. **Purpose:** the search chunk record and the result type of the MCP `search` tool. **Owner:** [search and citations](../architecture/search-and-citations.md).
 
 These types are the output of the search profile and of the MCP `search` tool. The Indexer conformance class tests the search chunk records ([implementation](../architecture/implementation.md)).
 
@@ -29,6 +29,30 @@ interface SearchChunk {
 
 ## MCP `search` result
 
+The `outputSchema` of the `search` tool is the JSON Schema form of `SearchResult`.
+
+```ts
+interface SearchResult {
+  query: string;
+  mode: "hybrid" | "keyword" | "semantic";
+  model?: string;         // the embedding model id, if a model ran
+  results: SearchHit[];
+}
+
+interface SearchHit {
+  rank: number;           // from 1
+  score: number;          // the fused score; compare scores only inside one result
+  document: { path: string; title: string; date?: string };
+  kind: SearchChunk["kind"];
+  anchor: string;         // as in SearchChunk
+  link: string;           // a link in the fragment grammar, with a text directive
+  headingPath: string[];
+  quote: string;          // an exact substring of the index text
+  lines: [number, number]; // first and last source line of the search chunk, from 1
+  citation: object;       // the citation object
+}
+```
+
 This result is for a query over a folder that holds [the example file](../architecture/examples/quarterly-review.tavola.md). Each MCP tool returns `structuredContent` that matches its `outputSchema`. It also returns a short text form for clients with no structured output. The provenance envelope that wraps each result is in [security](../architecture/security.md). The values of `score` and `model` show the form only.
 
 ```json
@@ -54,7 +78,7 @@ This result is for a query over a folder that holds [the example file](../archit
         "selector": [
           {
             "type": "FragmentSelector",
-            "conformsTo": "https://<domain>/spec/1.0/fragment",
+            "conformsTo": "https://obsidian-owl.github.io/tavola/spec/1.0/fragment",
             "value": "revenue",
             "refinedBy": {
               "type": "TextQuoteSelector",

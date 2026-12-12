@@ -1,8 +1,8 @@
 # Conformance case format
 
-**Status:** current. **Owner:** [implementation](../architecture/implementation.md).
+**Status:** current. **Purpose:** the form of a specification example, a conformance case and a case for the pre-render Browser Viewer profile. **Owner:** [implementation](../architecture/implementation.md).
 
-This file gives the form of a specification example, a conformance case and a pre-render Browser Viewer profile case. The [implementation](../architecture/implementation.md) file gives the classes and the claim rules. The keywords MUST, SHOULD and MAY are normative. The values in the examples show the form only.
+The [implementation](../architecture/implementation.md#4-conformance) file gives the classes and the claim rules. The keywords MUST, SHOULD and MAY are normative. The values in the examples show the form only. The requirement ids `R-SYN-007` and `R-BRW-008` are illustrative: no requirement has these ids yet.
 
 ## 1. Specification example
 
@@ -61,7 +61,7 @@ date: 2026-12-11
 
 The diagnostic fields are in the [validator](../architecture/validator.md) file. The Tavola tree is in the [format](../architecture/format.md) file.
 
-## 3. Pre-render Browser Viewer profile case
+## 3. Case for the pre-render Browser Viewer profile
 
 A case for the pre-render Browser Viewer profile checks the output page with JavaScript off. The input is [the example file](../architecture/examples/quarterly-review.tavola.md).
 
@@ -88,6 +88,8 @@ A case for the pre-render Browser Viewer profile checks the output page with Jav
 
 | Member | Rule |
 |---|---|
+| `profile` | The Browser Viewer profile: `embedded`, `standalone` or `pre-render` |
+| `javascript` | `false`: the harness loads the page with JavaScript off. |
 | `scripts` | The page MUST contain no script. In v1 the only pre-render profile is `static`. |
 | `meta` | The page MUST record the SHA-256 of its source and the renderer version in these `<meta>` elements. |
 | `cspIncludes` | The `<meta>` CSP of the page MUST include each listed directive. |

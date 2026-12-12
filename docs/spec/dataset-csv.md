@@ -1,8 +1,8 @@
 # Dataset CSV dialect and field types
 
-**Status:** current. **Owner:** [components](../architecture/components.md).
+**Status:** current. **Purpose:** the CSV dialect of the `csv` key and the lexical form of each field type. **Owner:** [components](../architecture/components.md).
 
-This file gives the CSV dialect of the `csv` key and the lexical form of each field type. It applies to `dataset` blocks and to inline chart data. The block limits are in [components](../architecture/components.md).
+These rules apply to `dataset` blocks and to inline chart data. The block limits are in [pins](../architecture/pins.md#10-resource-limits).
 
 ## 1. Dialect
 

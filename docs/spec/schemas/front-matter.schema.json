@@ -86,8 +86,9 @@
       "pattern": "^([a-z][a-z0-9]{1,15}\\.)?[a-z][a-z0-9]*(-[a-z0-9]+)*$"
     },
     "deck": {
+      "description": "Deck settings. Producers keep unknown keys here; the validator warns with meta.unknown-key.",
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "properties": {
         "slide-level": {
           "description": "The heading level that starts content slides (VIE-01).",
@@ -140,6 +141,7 @@
           "$ref": "#/$defs/word"
         },
         {
+          "type": "string",
           "maxLength": 64
         },
         {
@@ -214,8 +216,9 @@
       "properties": {
         "url": {
           "type": "string",
+          "description": "An exact HTTPS URL. The rule safety.source-host checks the host (docs/architecture/data-policy.md).",
           "maxLength": 2048,
-          "pattern": "^https://[A-Za-z0-9.-]+\\.[A-Za-z]{2,}(/[^\\s#]*)?$"
+          "pattern": "^https://[^\\s#]+$"
         },
         "format": {
           "enum": [
@@ -247,7 +250,8 @@
         "cache_minutes": {
           "description": "How long the renderer keeps validated data. Default and ceiling: pins.",
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 10080
         }
       },
       "anyOf": [
@@ -258,7 +262,8 @@
                 "csv",
                 "json"
               ]
-            }
+            },
+            "blocks": true
           },
           "required": [
             "blocks"

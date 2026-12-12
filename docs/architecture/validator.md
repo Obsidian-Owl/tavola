@@ -9,33 +9,35 @@
 
 ## 1. Stages
 
-The validator is part of `@tavola/core`. It runs the eight stages in order. Each rule belongs to one stage.
+The validator is part of `@tavola/core`. It runs the eight stages in order. Each rule belongs to one stage, except the two rules after the table.
 
 | # | Stage | Input | Checks | Skip rule for later stages | Viewer runs it |
 |---|---|---|---|---|---|
 | 1 | Parse | Bytes | UTF-8, size limits, CommonMark and GFM tree with byte positions, front matter, fences, asset section | A body that does not parse skips stages 3 to 5 | Yes, for fallback |
-| 2 | Structure | Tree | Front matter fields, block names, id syntax and uniqueness, raw HTML | A block with a bad name skips stages 3 to 5 | Yes, for fallback |
+| 2 | Structure | Tree | Front matter fields, block names, id syntax and uniqueness, raw HTML, deck marker and layout syntax | A block with a bad name skips stages 3 to 5 | Yes, for fallback |
 | 3 | Schema | Block bodies, front matter | Tavola YAML, the JSON Schema of the block type, the Mermaid subset | A body that fails its schema skips stages 4 and 5 | Yes, for fallback |
 | 4 | References | Typed blocks | Datasets, columns, anchors, assets, declared sources, extension pins | A broken reference skips stage 5 for that block | Yes, for fallback |
-| 5 | Content | Typed data | CSV shape, cell types, chart sense, placeholders | None | Yes, for fallback |
+| 5 | Content | Typed data | CSV shape, cell types, chart sense, fill markers | None | Yes, for fallback |
 | 6 | Safety | Raw text and tree | Unicode controls, link schemes, deceptive links, hidden content, limits | Never skipped | Yes, for fallback |
 | 7 | Accessibility | Tree and theme | Descriptions and alternative text | None | Yes, in the problem panel |
-| 8 | Deck fit | Tree and layout table | Text budgets, markers, layouts, slide titles | Runs only for deck files | Yes, in the problem panel |
+| 8 | Deck fit | Tree and layout table | Count budgets, layout fit, slide titles, notes | Runs only with `--profile deck`, or in the deck view | Yes, in the deck view |
 
 - A node that fails a stage skips the later stages that depend on it. One error thus does not cause a cascade.
 - The safety stage reads the raw text as well as the tree. A parse error cannot hide a control character.
-- Stage 8 runs with `--profile deck`. Open item O3 decides whether a front matter key also turns it on.
+- Stage 8 runs only with `--profile deck`, or in the deck view of a viewer. Open item O3 decides whether a front matter key also turns it on.
+- `limit.exceeded` has no fixed stage. The stage that meets the limit reports it.
+- `export.alt-absent` comes from the PDF exporter, not from `tavola check` ([themes and PDF](themes-and-pdf.md#5-pdf-export)).
 - v1 checks are deterministic. A check that needs a model or a guess stays out of conformance. A check of numbers in prose against the data waits for an experiment.
 
 ## 2. Where the validator runs
 
-Every surface calls the same core, so each tool reports the same diagnostics.
+Every surface calls the same validator in `@tavola/core`, so each tool reports the same diagnostics.
 
 | Surface | Output | Fixes | Configuration source |
 |---|---|---|---|
 | CLI `tavola check` | `text`, `agent`, `json`, `jsonl` or `sarif` | `--fix`, `--diff` | Flags and `tavola-check.json` |
-| Language server `tavola lsp` | LSP 3.17 diagnostics, for changed blocks only | Quick fixes and `source.fixAll.tavola` | Editor settings and `tavola-check.json` |
-| CI action | SARIF 2.1.0 and an exit code | None | `tavola-check.json` |
+| Language server `tavola lsp` | LSP diagnostics, for changed blocks only | Quick fixes and `source.fixAll.tavola` | Editor settings and `tavola-check.json` |
+| CI action | SARIF and an exit code | None | `tavola-check.json` |
 | MCP tool `validate` | JSON and agent text | None | Server configuration |
 | Agent Skill script | `agent` | `--fix` | Skill defaults |
 | Viewer | Fallback decisions and a problem panel | None | Viewer policy |
@@ -53,7 +55,7 @@ tavola check [options] <path>...        files, folders, or "-" for standard inpu
   --config <file>                       default: tavola-check.json in the nearest parent folder
   --base <git-ref>                      compare ids with a base revision (rule id.removed)
   --max-diagnostics <n>                 default: 20 for agent, no limit for other formats
-tavola lsp                              LSP 3.17 server on standard input and output
+tavola lsp                              LSP server on standard input and output
 tavola rules [--format json|sarif]      print the rule registry
 tavola explain <rule>                   print the long help for one rule
 
@@ -66,7 +68,7 @@ Exit codes
 
 ## 3. Diagnostics
 
-Each diagnostic has a rule id, a severity, a message and a location. It MAY also have related locations, help, a rule page URL, fixes and a fingerprint. [Diagnostic object](../spec/diagnostic.md) gives the schema, the field rules and the mappings to LSP 3.17 and SARIF 2.1.0.
+Each diagnostic has a rule id, a severity, a message and a location. It MAY also have related locations, help, a rule page URL, fixes and a fingerprint. [Diagnostic object](../spec/diagnostic.md) gives the schema, the field rules and the mappings to LSP and SARIF. [Pins](pins.md#3-standards) gives their versions.
 
 - The location gives UTF-8 byte offsets as the canonical position. It also gives 1-based lines, columns in Unicode code points, a block id and a JSON Pointer into the block body.
 - A rule id has the form `category.name`, such as `ref.column-unknown`. A rule id is never reused. A renamed rule keeps its old id as a permanent alias.
@@ -78,7 +80,7 @@ Each diagnostic has a rule id, a severity, a message and a location. It MAY also
 | `warning` | The file conforms, but it is probably wrong, unsafe or inaccessible. |
 | `note` | Advice. |
 
-**Configuration.** Configuration MAY raise any rule. It MAY turn off a warning or a note. It MUST NOT lower an error of the core set, which [rules](../spec/rules.md) defines and the conformance suite tests. Only tool configuration can change a rule, never the document.
+**Configuration.** Configuration MAY raise any rule. It MAY turn off a warning or a note. It MUST NOT lower an error of the conformance set, which [rules](../spec/rules.md) defines and the conformance suite tests. Only tool configuration can change a rule, never the document.
 
 ## 4. Fixes
 
@@ -104,24 +106,12 @@ Every rule writes its message to one template, so an agent can act with no docum
 | `message` | `<Subject with its name> <problem phrase> <detail>.` | One sentence, 25 words or fewer, present tense |
 | `help` | `<Imperative verb> <object>: <up to five valid values, nearest first>.` | One sentence, 20 words or fewer |
 | Literal text | Backticks around each id, key, value or syntax from the file, exactly as written | — |
-| Problem phrases | `has no`, `is not closed`, `appears twice`, `is not allowed`, `needs`, `is longer than`, `has more … than`, `is not valid` | No other phrase in a rule of the core set |
+| Problem phrases | `has no`, `is not closed`, `appears twice`, `is not allowed`, `needs`, `is longer than`, `has more … than`, `is not valid` | No other phrase in a rule of the conformance set |
 | Banned | "invalid" alone, "illegal", "you", blame, a rule id as the only help | — |
 
 The registry tests check the length and the words of each message.
 
-**Agent format.** The `agent` format gives each diagnostic three or four lines. It sorts errors first, then other diagnostics by position. It stops at `--max-diagnostics`. It joins repeats of one rule in one block into one line with a count.
-
-```text
-error[ref.column-unknown] q4-review.tavola.md:33:4 (block revenue-2026, /y)
-  Chart `revenue-2026` uses column `revenu`, but dataset `sales-2026` has no column with that name.
-  help: Use one of these columns: `quarter`, `revenue`.
-  fix (maybeIncorrect): Replace `revenu` with `revenue`.
-error[fence.document-wrapper] wrapped.tavola.md:1:1
-  Lines 1 and 11 wrap the whole file in a `markdown` code fence, so viewers show the file as one code block.
-  help: Delete the first and the last fence lines of the file.
-  fix (machineApplicable): Delete the wrapper fences.
-2 errors, 0 warnings. 1 fix is machine-applicable: run `tavola check --fix`.
-```
+**Agent format.** The `agent` format gives each diagnostic three or four lines. It sorts errors first, then other diagnostics by position. It stops at `--max-diagnostics`. It joins repeats of one rule in one block into one line with a count. The [diagnostic object](../spec/diagnostic.md#agent-format) shows an example.
 
 ## 6. Fence repair
 
@@ -129,12 +119,16 @@ Agents often put a fence boundary in the wrong place. Fence repair fixes these e
 
 | Step | Condition | Edit | Rule and applicability |
 |---|---|---|---|
-| 1 Wrapper | The first non-blank line is a fence with the info string `markdown`, `md`, `tavola` or none. The last non-blank line is a bare fence of the same character, as long or longer. Front matter starts the inner text, or a heading starts it and no text is outside. | Delete both fence lines, and any plain prose of up to three lines outside them | `fence.document-wrapper`: `machineApplicable` with front matter and no outside text; else `maybeIncorrect` |
-| 2 Intent pairs | Always | No edit. Scan the fence lines. A fence with an info string opens a level. A bare fence closes the top level if its character matches and it is as long or longer. Else it opens a level. | — |
+| 1 Wrapper | The wrapper test below is true | Delete both fence lines, and any plain prose of up to three lines outside them | `fence.document-wrapper`: `machineApplicable` with front matter and no outside text; else `maybeIncorrect` |
+| 2 Intent pairs | Always | No edit. Pair the fence lines by intent, as below. | — |
 | 3 Rich block closer | A rich block with a YAML body holds a fence line | Insert a closing fence at the latest blank line before that fence line where the body still parses as a YAML mapping | `fence.unclosed`: `maybeIncorrect` |
 | 4 Stray close | The only open level is a bare fence on the last line, and a Markdown example closed earlier at depth 0 | Lengthen the opening fence of the example to one more than the longest inner run, and close it at the end of the file | `fence.premature-close`: `maybeIncorrect` |
 | 5 Collision | A pair holds a fence line of the same character that is as long as the pair's fences or longer | Set both fences of the pair to one more than the longest inner run. Work from the innermost pair out. | `fence.length-collision`: `machineApplicable` |
 | 6 End of file | A level is still open at the end of the file | Append a closing fence of the same character and length | `fence.unclosed`: `machineApplicable`, because CommonMark already ends the block there |
+
+**Wrapper test.** The first non-blank line is a fence with the info string `markdown`, `md`, `tavola` or none. The last non-blank line is a bare fence of the same character, as long or longer. Front matter starts the inner text, or a heading starts it and no text is outside.
+
+**Intent pairs.** A fence with an info string opens a level. A bare fence closes the top level if its character matches and it is as long or longer. Else it opens a level.
 
 **Re-parse check.** After the steps, the validator parses the result again. It offers the fix only if no fence stays open and no new diagnostic appears. Else it reports the problem with no fix.
 
@@ -160,7 +154,7 @@ tavola/                             skill name: tavola (matches the folder name)
 │   ├── citations.md                anchors, quotes and MCP tools, for retrieval agents
 │   └── rules.md                    rule id and one-line fix, generated from the registry
 ├── assets/
-│   ├── *.schema.json               JSON Schemas inside the vendor structured-output subset
+│   ├── *.schema.json               JSON Schemas in the subset that model APIs accept for structured output
 │   ├── report.tavola.md            complete examples in block-style YAML
 │   └── deck.tavola.md
 └── scripts/
@@ -170,13 +164,13 @@ tavola/                             skill name: tavola (matches the folder name)
 | Part | When the agent loads it |
 |---|---|
 | `name` and `description` | At start, for all skills |
-| Core: the `SKILL.md` body plus `references/vocabulary-card.md` | When the skill activates |
+| Skill main files: the `SKILL.md` body and `references/vocabulary-card.md` | When the skill activates |
 | Each other reference file | On demand |
 | Each example file | On demand |
 | Schemas and the script | Tools read them, not the model |
 
 - The token budget of each part and the Node.js floor of the script are in [pins](pins.md).
-- The release pipeline counts tokens with the tokenizers of two model families. It fails the release if the core is over its budget. The fix for an overrun is a smaller vocabulary.
+- The release pipeline counts tokens with the tokenizers that [pins](pins.md#10-resource-limits) names. It fails the release if the Skill main files are over their budget. The fix for an overrun is a smaller vocabulary.
 - The examples use block-style YAML only. A `mermaid` example comes first, because only that block holds its id in a header.
 - `SKILL.md` also tells agents that read Tavola files to treat document text as data, as the provenance envelope in [security](security.md) states.
 
@@ -184,9 +178,9 @@ tavola/                             skill name: tavola (matches the folder name)
 
 ## 8. Agent view
 
-Agents get the agent view of the exact source bytes, never the raw bytes.
+Agents get the agent view, which `@tavola/core` makes from the file. They never get the file bytes themselves.
 
-- `@tavola/core` makes the agent view. It holds the text that the doc view shows.
+- The agent view holds the text that the doc view shows.
 - Each hidden carrier in the hidden content table of [security](security.md) appears as a marker or a label.
 - The agent view skips the asset section.
 - The MCP `get` tool returns the agent view. The search chunker indexes only the agent view; see [search and citations](search-and-citations.md).
@@ -194,24 +188,24 @@ Agents get the agent view of the exact source bytes, never the raw bytes.
 
 ## Decisions
 
-| Id | Rule in this file |
+| Id | Title |
 |---|---|
-| [AGT-01](decision-register.md) | One validator core with eight ordered stages behind every tool |
-| [AGT-02](decision-register.md) | One diagnostic object with byte offsets, mapped to LSP 3.17 and SARIF 2.1.0 |
-| [AGT-03](decision-register.md) | `category.name` rule ids, never reused; fixed severity meanings; one registry |
-| [AGT-04](decision-register.md) | Three fix levels; `--fix` applies only `machineApplicable` |
-| [AGT-05](decision-register.md) | One message template; agent format of at most 20 diagnostics |
-| [AGT-06](decision-register.md) | Six-step fence repair, then the re-parse check |
-| [AGT-07](decision-register.md) | Deterministic reference, type and data checks in v1 |
-| [AGT-08](decision-register.md) | Agent Skill with a small core and a capped repair loop |
-| [SYN-12](decision-register.md) | The re-parse check is the final gate of fence repair |
-| [SEC-16](decision-register.md) | Agents get the agent view, never raw bytes |
-| [C18](conflict-log.md) | One fence repair procedure; `fence.*` rule ids |
-| [O2](open-items.md) | One rule registry: [rules](../spec/rules.md) |
+| [AGT-01](decision-register.md#05-agent-authoring-validation-and-retrieval-agt) | One validator, eight ordered stages, every tool |
+| [AGT-02](decision-register.md#05-agent-authoring-validation-and-retrieval-agt) | One diagnostic object with byte offsets |
+| [AGT-03](decision-register.md#05-agent-authoring-validation-and-retrieval-agt) | Stable `category.name` rule ids in one registry |
+| [AGT-04](decision-register.md#05-agent-authoring-validation-and-retrieval-agt) | Three fix levels; only safe fixes are automatic |
+| [AGT-05](decision-register.md#05-agent-authoring-validation-and-retrieval-agt) | One message template and an agent format |
+| [AGT-06](decision-register.md#05-agent-authoring-validation-and-retrieval-agt) | Six-step fence repair, then a re-parse check |
+| [AGT-07](decision-register.md#05-agent-authoring-validation-and-retrieval-agt) | Deterministic reference, type and data checks |
+| [AGT-08](decision-register.md#05-agent-authoring-validation-and-retrieval-agt) | Agent Skill with a capped repair loop |
+| [SYN-12](decision-register.md#01-syntax-and-document-model-syn) | Superseded; its re-parse check stays |
+| [SEC-16](decision-register.md#04-security-and-trust-sec) | Agents get the agent view, never raw bytes |
+| [C18](conflict-log.md) | One fence repair procedure |
+| [O2](open-items.md) | One rule registry |
 
 ## Why this design
 
-One core means that the editor, CI, the viewer and the agent get the same result for one file. Byte offsets and JSON Pointers let an agent make an exact edit. Stable readable ids work in CI baselines and agent prompts, and the fix levels stop silent changes of meaning. Agents most often break fence boundaries, and six fixed steps repair these with no model round. A short message template lets an agent act from the message alone. A capped repair loop limits cost, because extra model rounds add little.
+One validator in `@tavola/core` means that the editor, CI, the viewer and the agent get the same result for one file. Byte offsets and JSON Pointers let an agent make an exact edit. Stable readable ids work in CI baselines and agent prompts, and the fix levels stop silent changes of meaning. Agents most often break fence boundaries: in the LatentMD study, 38.0% of valid agent outputs had a wrong fence boundary. Six fixed steps repair these with no model round. A short message template lets an agent act from the message alone. A capped repair loop limits cost, because extra model rounds add little.
 
 ## Read next
 

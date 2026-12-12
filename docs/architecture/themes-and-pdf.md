@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** the theme file, the theme compiler, theme names, and the PDF export.
 > - **Who:** theme authors, renderer and exporter implementers, and security reviewers.
-> - **Decision:** a theme is one DTCG 2025.10 resolver file of typed tokens, and a file carries no CSS. PDF is the only export: headless Chromium prints the `static` pre-render, tagged, with no script and no network.
+> - **Decision:** a theme is one DTCG resolver file of typed tokens, and a file carries no CSS. PDF is the only export: headless Chrome for Testing prints the `static` pre-render, tagged, with no script and no network.
 
 **Status:** current. **Read next:** [views and deck](views-and-deck.md), [theme schema](../spec/schemas/theme.schema.json), [browser](browser.md).
 
@@ -23,7 +23,7 @@ flowchart LR
   VL --> PG
   MM --> PG
   PG --> PR["static pre-render"]
-  PR --> HC["Headless Chromium print, JavaScript off"]
+  PR --> HC["Headless Chrome for Testing print, JavaScript off"]
   HC --> PDF["Tagged PDF"]
 ```
 
@@ -33,15 +33,17 @@ A theme is data. The renderer has one versioned style sheet, and the theme only 
 
 | # | Rule |
 |---|---|
-| 1 | A theme MUST be one DTCG 2025.10 resolver document, named `<theme name>.resolver.json`. The [theme schema](../spec/schemas/theme.schema.json) checks its shape. |
-| 2 | It MUST have one set, `base`, and one modifier, `mode`. The `mode` contexts are `light` (the default) and an optional `dark`. `resolutionOrder` MUST be the base set, then the modifier. |
-| 3 | Tavola resolves aliases after it applies the mode context. |
-| 4 | Tokens MUST use only the types `color`, `dimension`, `fontFamily`, `fontWeight` and `number`. |
-| 5 | A colour MAY use any DTCG colour space. It MUST have a 6-digit `hex` fallback, and no `alpha` or an `alpha` of 1. For `srgb`, each component times 255, rounded, MUST equal the related `hex` byte. |
-| 6 | Dimensions MUST use `px`. Ranges: `size.doc-base` 14–24, `size.deck-*` 24–72, `size.space-unit` 4–16. |
-| 7 | Font names MUST match `^[A-Za-z0-9 -]{1,64}$`, except the generic names `serif`, `sans-serif` and `monospace`. |
-| 8 | Tavola reads only `org.tavola.theme` in `$extensions`, and ignores other keys. |
-| 9 | After the `light` context resolves, the theme MUST have the eight colour roles below, `chart.category-1` to `chart.category-8`, `font.heading` and `font.body`. |
+| 1 | A theme MUST be one DTCG resolver document, at the version in [pins](pins.md#3-standards), named `<theme name>.resolver.json`. The [theme schema](../spec/schemas/theme.schema.json) checks its shape. |
+| 2 | It MUST have one set, `base`, and one modifier, `mode`. `resolutionOrder` MUST be the base set, then the modifier. |
+| 3 | The `mode` contexts are `light`, the default, and an optional `dark`. |
+| 4 | Tavola resolves aliases after it applies the mode context. |
+| 5 | Tokens MUST use only the types `color`, `dimension`, `fontFamily` and `number`. |
+| 6 | A colour MAY use any DTCG colour space. It MUST have a 6-digit `hex` fallback, and no `alpha` or an `alpha` of 1. |
+| 7 | For `srgb`, each component times 255, rounded, MUST equal the related `hex` byte. |
+| 8 | Dimensions MUST use `px`. Ranges: `size.doc-base` 14–24, `size.deck-*` 24–72, `size.space-unit` 4–16. |
+| 9 | Font names MUST match `^[A-Za-z0-9 -]{1,64}$`, except the generic names `serif`, `sans-serif` and `monospace`. |
+| 10 | Tavola reads only `org.tavola.theme` in `$extensions` of the base set, and ignores other keys. Its one key, `themeVersion`, is the theme version in SemVer. |
+| 11 | After the `light` context resolves, the theme MUST have the eight colour roles below, `chart.category-1` to `chart.category-8`, `font.heading` and `font.body`. |
 
 | Colour role | View need |
 |---|---|
@@ -53,7 +55,7 @@ A theme is data. The renderer has one versioned style sheet, and the theme only 
 | `accent` | Accent rule of `[!slide]` blocks, section slides, current contents entry |
 | `link` | Links |
 | `focus` | Keyboard focus ring |
-| `chart.category-1` to `-8` | Categorical series in charts, and pie slices in diagrams |
+| `chart.category-1` to `-8` | Categorical series in charts |
 
 | Contrast pair, in each context | Minimum | Source |
 |---|---|---|
@@ -112,14 +114,14 @@ The theme compiler writes three outputs from one fixed table (VIE-11). No output
 | `color.link` / `link-visited` | `--tav-color-link` / `-link-visited` | — | — |
 | `color.focus` | `--tav-color-focus` | — | — |
 | `color.highlight` | `--tav-color-highlight` | — | — |
-| `chart.category-1` to `-8` | `--tav-chart-category-1` to `-8` | `range.category` | `pie1` to `pie8` |
+| `chart.category-1` to `-8` | `--tav-chart-category-1` to `-8` | `range.category` | — |
 | `chart.sequential-*` | — | `range.ramp`, `range.heatmap` | — |
 | `chart.diverging-*` | — | `range.diverging` | — |
 | `diagram.node-fill` | — | — | `primaryColor`, `mainBkg`, `actorBkg`, `noteBkgColor` |
 | `diagram.node-stroke` | — | — | `primaryBorderColor`, `nodeBorder`, `actorBorder` |
 | `diagram.node-text` | — | — | `primaryTextColor`, `nodeTextColor`, `actorTextColor`, `noteTextColor` |
-| `diagram.edge` | — | — | `lineColor`, `defaultLinkColor`, `signalColor`, `actorLineColor`, `archEdgeColor` |
-| `diagram.group-fill` / `group-stroke` | — | — | `clusterBkg` / `clusterBorder`, `archGroupBorderColor` |
+| `diagram.edge` | — | — | `lineColor`, `defaultLinkColor`, `signalColor`, `actorLineColor` |
+| `diagram.group-fill` / `group-stroke` | — | — | `clusterBkg` / `clusterBorder` |
 | `font.heading` | `--tav-font-heading` | `title.font` | — |
 | `font.body` | `--tav-font-body` | `font` | `fontFamily` |
 | `font.mono` | `--tav-font-mono` | — | — |
@@ -133,7 +135,7 @@ Compiler rules:
 - After a mode change, the renderer draws charts and diagrams again with the config of the new context.
 - Print and PDF use light mode in v1.
 - Mermaid gets `theme: "base"`, `useGradient: false` and every colour variable in the table.
-- Vega-Lite gets a full `config` object with the 8 categorical colours.
+- Vega-Lite gets a full `config` object with the 8 categorical colours. The locked Vega-Lite profile allows each `config` key in this table ([locked configuration](../spec/engine-config.md#2-vega-lite)).
 - An extension gets the resolved tokens as data, never as CSS. Scene paint uses the colour role names ([components](components.md)). Open item O1 adds scatter shapes for colour groups 7 and 8.
 
 Outputs for the example theme in the [theme schema](../spec/schemas/theme.schema.json), shortened. First the CSS custom properties, then the Vega-Lite `config` for the light context:
@@ -177,23 +179,24 @@ Outputs for the example theme in the [theme schema](../spec/schemas/theme.schema
 
 ## 5. PDF export
 
-PDF is the only export (U5). Tavola has no PowerPoint, Word or HTML export (U1, U2). The exporter is `@tavola/export-pdf`, which the CLI runs on Node. Puppeteer drives a pinned headless Chrome ([pins](pins.md)).
+PDF is the only export (U5). Tavola has no PowerPoint, Word or HTML export (U1, U2). The exporter is `@tavola/export-pdf`, which the CLI runs on Node. Puppeteer drives a pinned headless Chrome for Testing ([pins](pins.md#5-drawing-engines)).
 
 | Step | Rule |
 |---|---|
 | 1 | Check the file. The document title and alt text for every image, chart and diagram MUST be present, or the export stops with `export.alt-absent` (error). |
-| 2 | Make the `static` pre-render of the chosen view with the renderer ([browser](browser.md)). Each chart and diagram is inline SVG, drawn from its checked scene. A block with external data shows its static data; the export never fetches. |
-| 3 | Load the page in headless Chromium with JavaScript off. Request interception aborts every request except `data:`, `blob:` and the renderer files. |
-| 4 | Apply the print style sheet of the view, in light mode. |
-| 5 | Call `page.pdf()` with `tagged: true`, `outline: true`, `printBackground: true` and `preferCSSPageSize: true`. |
+| 2 | Make the `static` pre-render of the chosen view with the renderer ([browser](browser.md)). Each chart and diagram is inline SVG, drawn from its checked scene. |
+| 3 | A block with external data shows its static data. The export never fetches. |
+| 4 | Load the page in headless Chrome for Testing with JavaScript off. Request interception aborts every request except `data:`, `blob:` and the renderer files. |
+| 5 | Apply the print style sheet of the view, in light mode. |
+| 6 | Call `page.pdf()` with `tagged: true`, `outline: true`, `printBackground: true` and `preferCSSPageSize: true`. |
 
 | Output | Pages |
 |---|---|
-| Deck PDF | One 1280×720 px page for each slide: `@page { size: 1280px 720px; margin: 0 }`. A table above 24 body rows shows rows 1 to 8 and a line with the count of the other rows. |
+| Deck PDF | One 1280×720 px page for each slide: `@page { size: 1280px 720px; margin: 0 }`. A long table follows the [overflow table](views-and-deck.md#6-canvas-and-overflow). |
 | Deck PDF, notes variant | One slide and its notes on each A4 or Letter page |
 | Doc PDF | A4 or Letter pages with a 20 mm margin and the doc view print rules ([views and deck](views-and-deck.md)). PDF bookmarks come from the headings. |
 
-The doc PDF has no section titles in page headers and no page-numbered contents. Chromium print is enough (U9).
+The doc PDF has no section titles in page headers and no page-numbered contents. Browser print is enough (U9).
 
 The PDF MUST NOT contain JavaScript, `OpenAction`, `Launch`, `GoToR`, `SubmitForm`, embedded files, XFA or forms. URI actions use only the link schemes that [security](security.md) allows. The PDF uses only the theme fonts.
 
@@ -214,23 +217,23 @@ Browser print in a viewer is a convenience, not an export. Some browsers do not 
 
 ## 6. Decisions
 
-| Id | Decision |
+| Id | Title |
 |---|---|
-| [VIE-10](decision-register.md) | A theme is one DTCG 2025.10 resolver file, with view roles and 8 chart colours. |
-| [VIE-11](decision-register.md) | One fixed table compiles tokens to CSS, Vega-Lite and Mermaid. |
-| [VIE-12](decision-register.md) | Dark mode is a `mode` modifier with `light-dark()` pairs. |
-| [VIE-13](decision-register.md) | Front matter names the theme; the viewer never fetches it. |
-| [VIE-14](decision-register.md) | No author CSS; styles come from typed tokens; a contrast gate. |
-| [VIE-15](decision-register.md) | Tagged PDF from the `static` pre-render in headless Chromium. |
-| [SEC-18](decision-register.md) | The PDF export is static: no scripts, no network. |
-| [PPT-01](decision-register.md), [PPT-03](decision-register.md) | No PowerPoint export; tagged PDF is the only export. |
-| [U4](decision-register.md), [U5](decision-register.md), [U9](decision-register.md) | No office colour slots; PDF only; Chromium print is enough. |
+| [VIE-10](decision-register.md#03-views-theming-and-export-vie) | One DTCG resolver file, view roles, 8 chart colours |
+| [VIE-11](decision-register.md#03-views-theming-and-export-vie) | One fixed table compiles the tokens |
+| [VIE-12](decision-register.md#03-views-theming-and-export-vie) | Dark mode is a `mode` modifier |
+| [VIE-13](decision-register.md#03-views-theming-and-export-vie) | Front matter names the theme, never fetched |
+| [VIE-14](decision-register.md#03-views-theming-and-export-vie) | No author CSS, and a contrast gate |
+| [VIE-15](decision-register.md#03-views-theming-and-export-vie) | Tagged PDF from the `static` pre-render |
+| [SEC-18](decision-register.md#04-security-and-trust-sec) | Static PDF export: no scripts, no network |
+| [PPT-01](decision-register.md#07-powerpoint-decision-record-ppt), [PPT-03](decision-register.md#07-powerpoint-decision-record-ppt) | No PowerPoint export; PDF is the only export |
+| [U4](decision-register.md#user-decisions-u), [U5](decision-register.md#user-decisions-u), [U9](decision-register.md#user-decisions-u) | No office colour slots; PDF only; browser print |
 
 ## 7. Why this design
 
 - **Themes are data.** CSS alone can leak data from a page, so no CSS from a file reaches the page. Typed tokens also keep text, charts and diagrams in one brand.
 - **DTCG resolver format.** It is an open, stable specification, and design tools can edit it. One file holds both modes.
-- **Chromium prints the views.** Screen and paper share one page contract and one code path. A second layout engine would drift from the views.
+- **The browser prints the views.** Screen and paper share one page contract and one code path. A second layout program would drift from the views.
 
 ## Read next
 

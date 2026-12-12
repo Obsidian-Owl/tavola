@@ -9,19 +9,21 @@
 
 ## 1. How a source loads
 
-The renderer decides each declared source with the flow below. Only embedded mode reaches the policy layers in v1.
+The renderer decides each declared source with the flow below. In v1, only embedded mode reaches the policy layers. In v1.1, a managed viewer build reaches them too (§6.3).
 
 ```mermaid
 flowchart TD
+  accTitle: How the renderer decides a declared source
+  accDescr: Outside embedded mode the block shows static data. In embedded mode, locked admin rules, then reader choice, then organisation rules decide. Live data shows only after approval and every check.
   A["Block or image uses a declared source"] --> M{"Embedded mode?"}
   M -->|"no"| S["Static data and a note"]
-  M -->|"yes"| L1{"Locked admin rule matches?"}
-  L1 -->|"no"| L2{"Reader choice for this source?"}
-  L2 -->|"no"| L3{"Organisation rule or default?"}
-  L3 -->|"no"| P["Action: prompt"]
-  L1 -->|"yes"| ACT{"Action"}
-  L2 -->|"yes"| ACT
-  L3 -->|"yes"| ACT
+  M -->|"yes"| Y1{"Locked admin rule matches?"}
+  Y1 -->|"no"| Y2{"Reader choice for this source?"}
+  Y2 -->|"no"| Y3{"Organisation rule or default?"}
+  Y3 -->|"no"| P["Action: prompt"]
+  Y1 -->|"yes"| ACT{"Action"}
+  Y2 -->|"yes"| ACT
+  Y3 -->|"yes"| ACT
   P --> ACT
   ACT -->|"deny"| B["Static data and a 'Blocked' note"]
   ACT -->|"prompt"| Q{"Reader approves on the block?"}
@@ -40,12 +42,13 @@ The block always shows its static data first. Live data replaces it only after a
 | Component | Fetches a declared source? |
 |---|---|
 | Renderer in embedded mode | Yes, after approval, through its fetcher |
-| Renderer in standalone mode | No in v1. The block shows its static data and the note "Live data is off in this viewer". |
+| Public standalone viewer | No in v1. The block shows its static data and the note "Live data is off in this viewer". |
+| Managed viewer build (v1.1) | Yes, from the origins that its locked policy approves, after the policy layers (§6.3) |
 | Pre-rendered page, PDF export | No. They show the static data. |
 | `@tavola/core`, validator, indexer, MCP server, agent view | No. They use the static data. |
 
-- The fetcher is part of the trusted viewer code. `@tavola/core` has no I/O, so it MUST NOT fetch.
-- Standalone mode keeps its content security policy (CSP) `default-src 'none'` with no `connect-src`. Live data in standalone mode is open item O14.
+- The fetcher and the decision function are part of the renderer, in trusted viewer code. `@tavola/core` has no I/O, so it MUST NOT fetch (C44).
+- The public standalone viewer keeps its CSP `default-src 'none'` with no `connect-src` ([browser §5](browser.md#5-content-security-policies)). Reader-approved live data in it is open item O14, for 1.x.
 - No code path goes from a URL in the file to `fetch`, except an approved declared source.
 
 ## 3. Declare a source
@@ -97,9 +100,9 @@ The renderer's fetcher sends one request for each approved source.
 | Mode | `mode: "cors"` |
 | `Accept` header | `text/csv`, `application/json`, or the five raster image types |
 | Time limit | The fetch time limit in [pins](pins.md) |
-| Host check | Reject IP literals, `localhost`, explicit ports and the names `.local`, `.internal`, `.lan` and `.home.arpa` |
+| Network host check | Reject IP literals, `localhost`, explicit ports and the names `.local`, `.internal`, `.lan` and `.home.arpa` |
 
-A public name can resolve to a private address. The host check cannot see this in a browser. Private Network Access covers that case where the browser has it.
+A public name can resolve to a private address. The network host check cannot see this in a browser. Private Network Access covers that case where the browser has it.
 
 The renderer checks each response before it shows any value:
 
@@ -185,10 +188,12 @@ The renderer decides each source by four layers, highest first. The first layer 
 
 | Mode | v1 | v1.1 |
 |---|---|---|
-| Embedded mode | The host page's `policy` option. Enforcement equals host trust. The host page's CSP `connect-src` is a backstop. | The same |
-| Standalone mode | None. It never fetches. | A managed viewer build: the organisation embeds its policy and serves the viewer from its own origin. Live data in this mode depends on O14. |
+| Embedded mode | The host page's `policy` option. The host page decides trust. The host page's CSP `connect-src` is a second check. | The same |
+| Standalone mode | None. The public viewer never fetches. | A managed viewer build (below) |
 | Pre-rendered mode | None. A `static` page never fetches. | None |
-| Managed browsers | Browser URL block and allow lists as a backstop | The browser force-installs the managed viewer build and blocks other viewer origins. |
+| Managed browsers | Browser URL block and allow lists as a second check | The browser force-installs the managed viewer build and blocks other viewer origins. |
+
+**Managed viewer build (v1.1).** Each managed viewer build serves one organisation and holds its policy. The organisation serves it from its own origin. Its CSP `connect-src` lists exactly the origins that the locked policy approves, fixed at build time. EXP-21 tests it.
 
 ### 6.4 Decision report
 
@@ -218,7 +223,7 @@ The same policy file can hold an `extensions` section. The installer, `tavola ex
 | `locked` | As for external data |
 | `default` | `allow` or `deny`. With no `extensions` section, the action is `allow`. |
 
-A rule decides only whether a module runs. It never changes what the module can do: every module runs in the same sandbox. Publisher signatures and trust levels that rest on them move to 1.x.
+A rule decides only whether a module runs. It never changes what the module can do: every module runs in the same sandbox. v1 has only these policy file rules. Publisher signatures move to 1.x, and extension trust levels wait for open item O23.
 
 ## 7. What v1 ships
 
@@ -229,27 +234,31 @@ A rule decides only whether a module runs. It never changes what the module can 
 | Decision report and `onPolicyDecision` | Yes | Adds the `enforced` value |
 | Settings store keyed by rule | Yes | Same |
 | Managed source for locked rules | No | Yes |
-| Policy conformance tests in managed browsers (EXP-21) | No | Yes |
+| Managed viewer build, with a build-time `connect-src` | No | Yes |
+| Policy conformance tests of the managed viewer build (EXP-21) | No | Yes |
 
-The v1 design makes enforcement possible. Enforcement adds only a managed source and the `enforced` value.
+The v1 design makes enforcement possible. Enforcement adds only the managed viewer build, a managed source and the `enforced` value.
 
 ## Decisions
 
-| Id | Rule in this file |
+The [decision register](decision-register.md) and the [conflict log](conflict-log.md) hold each record.
+
+| Id | Title |
 |---|---|
-| [SEC-06](decision-register.md) | Remote images are external data and need consent |
-| [SEC-07](decision-register.md) | Exact HTTPS `GET` sources, declared in front matter, with a `blocks` list |
-| [SEC-08](decision-register.md) | Static data first; four policy layers; v1 hooks, v1.1 enforcement |
-| [SEC-11](decision-register.md) | Trust decides whether code runs, never what it can do |
-| [SEC-19](decision-register.md) | Promise 2: nothing loads without approval; locked rules come first |
-| [PKG-13](decision-register.md) | Organisation policy applies to extensions; signatures move to 1.x |
-| [C25](conflict-log.md) | `source` on a dataset is provenance text; `blocks` links a declaration |
-| [C39](conflict-log.md) | Standalone mode never fetches in v1 |
-| [U11](decision-register.md) | Organisation pre-approval and admin rules; enforcement after v1 |
+| [SEC-06](decision-register.md#04-security-and-trust-sec) | Remote images need consent |
+| [SEC-07](decision-register.md#04-security-and-trust-sec) | Exact declared HTTPS `GET` sources |
+| [SEC-08](decision-register.md#04-security-and-trust-sec) | Static data first; four policy layers |
+| [SEC-11](decision-register.md#04-security-and-trust-sec) | Trust decides whether code runs |
+| [SEC-19](decision-register.md#04-security-and-trust-sec) | Nothing loads without approval |
+| [PKG-13](decision-register.md#06-packaging-governance-and-implementation-pkg) | Organisation policy for extensions |
+| [C25](conflict-log.md) | Dataset `source` is provenance text only |
+| [C39](conflict-log.md) | Public standalone viewer never fetches in v1 |
+| [C44](conflict-log.md) | The renderer fetches, never `@tavola/core` |
+| [U11](decision-register.md#user-decisions-u) | Policy design in v1, enforcement in v1.1 |
 
 ## Why this design
 
-A fixed URL lets the author learn only the reader's IP address and the time. The author cannot add reader data to the request. Readers learn to ignore prompts that appear on every open. Thus a prompt appears on the block, after the static data, only when the reader asks for live data. Organisation rules remove most prompts, and admin rules stop a reader who would approve a known tracker. Policy lives outside the file, so a hostile file cannot grant itself access, and v1.1 adds enforcement with no format change.
+A fixed URL lets the author learn only the reader's IP address and the time. The author cannot add reader data to the request. Readers learn to ignore prompts that appear on every open. Thus a prompt appears on the block, after the static data, only when the reader asks for live data. Organisation rules remove prompts for approved sources, and admin rules stop a reader who would approve a known tracker. Policy lives outside the file, so a hostile file cannot grant itself access, and v1.1 adds enforcement with no format change.
 
 ## Read next
 

@@ -2,7 +2,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://obsidian-owl.github.io/tavola/schemas/1.0/diagnostic.schema.json",
   "title": "Tavola diagnostic",
-  "description": "One validator diagnostic. Owner: docs/architecture/validator.md. Field rules: docs/spec/diagnostic.md.",
+  "description": "One validator diagnostic. Field rules: docs/spec/diagnostic.md.",
+  "$comment": "Draft address until the M0 exit sets the project domain (U10, ENG-19). Owner: docs/architecture/validator.md.",
   "type": "object",
   "required": [
     "rule",

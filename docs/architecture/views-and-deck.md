@@ -29,7 +29,7 @@ flowchart LR
   PC --> RV["Renderer: doc view, deck view, presenter window"]
 ```
 
-The core runs steps 1 to 5. They are normative, so every implementation makes the same slide list. Step 5 gives the [deck model](../spec/deck-model.md), which the conformance suite compares. The renderer then shrinks text within fixed limits (§6).
+`@tavola/core` runs steps 1 to 5. They are normative, so every implementation makes the same slide list. Step 5 gives the [deck model](../spec/deck-model.md), which the conformance suite compares. The renderer then shrinks text within fixed limits (§6).
 
 ## 2. Slide boundaries
 
@@ -37,7 +37,7 @@ Let L be the slide level. The front matter key `deck.slide-level` sets it ([form
 
 | # | Source | Deck result |
 |---|---|---|
-| 1 | Front matter `title` | The title slide, with the layout `title`. In a file with no front matter, a level 1 heading that is the first block gives the title. |
+| 1 | Front matter `title` | The title slide, with the layout `title`. With no front matter, a level 1 heading that is the first block gives the title. |
 | 2 | The first level 1 heading, if it repeats the title | Joins the title slide. |
 | 3 | Blocks before the first heading of level L or less | Join the title group. Paragraphs go to its notes. Items make a continuation part with the document title, and `deck.untitled` warns. |
 | 4 | Heading at level L | Starts a content slide. The heading text is the slide title. |
@@ -53,7 +53,10 @@ Segmentation rules:
 2. A part with no items MUST NOT become a slide. Its notes join the previous part of the group. If it is the first part, its notes join the next part.
 3. Parts from thematic breaks and parts from splits share one sequence of numbers. Part k of n, with k of 2 or more, has the title "TITLE (k/n)".
 4. The deck keys on the thematic break node, in any of its three forms. The canonical writer writes `***`, because `***` cannot become a setext underline.
-5. The validator reports each setext heading with `syntax.setext-heading` ([format](format.md)).
+5. Row 2 comes before row 5. The blocks after a title-joined heading belong to the title group, as row 3 states.
+6. The validator reports each setext heading with `syntax.setext-heading` ([format](format.md)).
+
+The [deck model](../spec/deck-model.md#5-slide-list-of-the-example-file) gives the slide list of the example file.
 
 ## 3. Default placement
 
@@ -92,7 +95,7 @@ A marker block is a block quote whose first paragraph starts with a marker token
 
 The doc view shows `slide-only` and `notes-only` content in a closed disclosure, so no content is invisible. Plain Markdown tools show a marker block as a block quote that starts with "[!slide]", so all text stays visible.
 
-Marker grammar (ABNF, RFC 5234). The strings match without regard to letter case.
+Marker grammar (ABNF, RFC 5234). The strings match without regard to letter case. `EOL` comes from [tavola-grammar §7](../spec/tavola-grammar.md#7-common-rules).
 
 ```abnf
 marker-line   = marker-token *( ws marker-token )
@@ -100,7 +103,7 @@ marker-token  = "[!" view-name "]" / "[!layout" SP layout-name "]"
 view-name     = "slide" / "slide-only" / "notes-only" / "doc-only"
 layout-name   = "title" / "section" / "statement" / "focus"
               / "split" / "columns" / "grid" / "full"
-ws            = 1*( SP / HTAB / line-ending )
+ws            = 1*( SP / HTAB / EOL )
 ```
 
 | # | Rule | Diagnostic |
@@ -108,15 +111,15 @@ ws            = 1*( SP / HTAB / line-ending )
 | 1 | A marker block MUST be a block quote whose first paragraph text starts with a `marker-line`, after backslash-escape processing. So `\[!slide]` also works. | — |
 | 2 | A marker block MUST hold at most one view marker and at most one `layout` marker. | `deck.marker-duplicate` |
 | 3 | Text after the `marker-line` in the first paragraph is content. The other blocks of the block quote are content. | — |
-| 4 | Block scope: a marker with content applies to all the content of its block quote. A block-scope marker wins over a section-scope marker for its own blocks. | — |
-| 5 | Section scope: a marker block with no content applies to the heading before it. It also applies to all blocks up to the next heading of the same or a higher level. It MUST be the first block after the heading. Only blank lines MAY stand between them. | — |
-| 6 | A marker block with no content in any other position has no effect. An empty `notes-only` block has no effect in any position. | `deck.marker-empty` |
+| 4 | Block scope: a marker with content applies to all the content of its block quote. It wins over a section-scope marker for its own blocks. | — |
+| 5 | Section scope: an empty marker block applies to its heading, and to the blocks up to the next heading of that level or higher. | — |
+| 6 | An empty marker block MUST directly follow its heading, with only blank lines between. Elsewhere, and for `notes-only`, it has no effect. | `deck.marker-empty`, except for `layout` (rule 7) |
 | 7 | A `layout` marker MUST have section scope. | `deck.layout-position` |
 | 8 | Marker blocks MUST NOT nest, and MUST NOT contain headings. | `deck.marker-nested`, `deck.marker-heading` |
 | 9 | A `[!name]` token with any other name is not a marker, and the block stays a block quote. The five GitHub alert names follow [format](format.md). | `deck.marker-unknown` |
-| 10 | A lazy continuation line can join a marker block. Writers SHOULD put each marker token on its own line, and a blank line after each marker block. | `deck.marker-lazy` |
+| 10 | A lazy continuation line can join a marker block. Writers SHOULD put each token on its own line, with a blank line after the block. | `deck.marker-lazy` |
 
-Example of section scope, block scope and the layout override:
+Example of section scope, block scope and the layout override. The headings below are part of the example.
 
 ````markdown
 ## Three drivers explain the growth
@@ -185,7 +188,7 @@ The deck canvas is 1280×720 CSS px (16:9). The page style sheet scales it unifo
 
 Each layout has fixed regions on the canvas. The [deck model](../spec/deck-model.md) gives the position and size of each region in px.
 
-Count budgets (normative). A region gets the column for its width.
+Count budgets (normative). The [deck model](../spec/deck-model.md) gives the budget class of each region.
 
 | Budget | Full (1184 px) | Half (576 px) | Narrow (376–384 px) | Grid cell (576×240 px) |
 |---|---|---|---|---|
@@ -216,74 +219,79 @@ Split rules (normative):
 
 | Overflow case | Rule |
 |---|---|
-| Paragraph, code block or visual over its budget | Never split. It stays on its slide, and `deck.over-budget` warns. |
-| Table with more than 24 body rows | Never split. The deck view shows the full table, with scroll and sort. Deck PDF shows rows 1 to 8 and the localised line "N more rows in the document". `deck.table-truncated` warns. The validator suggests `[!doc-only]` or a chart. |
+| Paragraph, code block, image or rich block over its budget | Never split. It stays on its slide, and `deck.over-budget` warns. |
+| Table with more than 24 body rows | Never split. The deck view shows the full table, with scroll and sort. `deck.table-truncated` warns, and suggests `[!doc-only]` or a chart. |
+| The same table in deck PDF | Rows 1 to 8, then the localised line "N more rows in the document" |
 | A part splits | `deck.split` (note). If one heading gives more than 3 parts, `deck.long-section` (note). |
 
 ## 7. Deck diagnostics
 
-Validator stage 8, "Deck fit", reports these rules. It runs with `tavola check --profile deck` ([validator](validator.md)). Open item O3 decides whether a front matter key also turns it on.
+Two [validator](validator.md#1-stages) stages report these rules. Stage 2, Structure, always checks the marker and layout syntax. Stage 8, Deck fit, checks the fit. It runs only with `tavola check --profile deck`, or in the deck view. Open item O3 decides whether a front matter key also turns it on.
 
-| Rule id | Severity | Trigger |
-|---|---|---|
-| `deck.untitled` | warning | Items before the first slide heading |
-| `deck.break-empty` | warning | A thematic break starts a part with no slide items |
-| `deck.statement-slide` | warning | A slide shows only its title, and its notes hold text |
-| `deck.split` | note | A part split into more parts |
-| `deck.long-section` | note | One heading gives more than 3 parts |
-| `deck.over-budget` | warning | An item that cannot split is over its region budget |
-| `deck.title-long` | warning; error above 20 words | A title above 12 words |
-| `deck.title-duplicate` | warning | Two slides with the same title |
-| `deck.notes-long` | note | Notes above 450 words |
-| `deck.table-truncated` | warning | A table above 24 body rows on a slide |
-| `deck.marker-unknown` | warning | `[!name]` that is not a marker or an alert |
-| `deck.marker-empty` | warning | A marker block with no content in a position where it has no effect |
-| `deck.marker-duplicate` | error | Two view markers, or two `layout` markers, in one marker block |
-| `deck.marker-nested` | error | A marker block inside a marker block |
-| `deck.marker-heading` | error | A heading inside a marker block |
-| `deck.marker-lazy` | note | A lazy continuation line inside a marker block |
-| `deck.layout-unknown` | error | `[!layout NAME]` with a name that is not one of the eight |
-| `deck.layout-duplicate` | error | A second layout override on one slide |
-| `deck.layout-position` | warning | A layout override that is not directly after the slide heading |
-| `deck.layout-mismatch` | warning | An override that cannot hold the cells |
+| Rule id | Stage | Severity | Trigger |
+|---|---|---|---|
+| `deck.untitled` | 8 | warning | Items before the first slide heading |
+| `deck.break-empty` | 8 | warning | A thematic break starts a part with no slide items |
+| `deck.statement-slide` | 8 | warning | A slide shows only its title, and its notes hold text |
+| `deck.split` | 8 | note | A part split into more parts |
+| `deck.long-section` | 8 | note | One heading gives more than 3 parts |
+| `deck.over-budget` | 8 | warning | An item that cannot split is over its region budget |
+| `deck.title-long` | 8 | warning; error above 20 words | A title above 12 words |
+| `deck.title-duplicate` | 8 | warning | Two slides with the same title |
+| `deck.notes-long` | 8 | note | Notes above 450 words |
+| `deck.table-truncated` | 8 | warning | A table above 24 body rows on a slide |
+| `deck.marker-unknown` | 2 | warning | `[!name]` that is not a marker or an alert |
+| `deck.marker-empty` | 2 | warning | An empty marker block, other than `layout`, where it has no effect |
+| `deck.marker-duplicate` | 2 | error | Two view markers, or two `layout` markers, in one marker block |
+| `deck.marker-nested` | 2 | error | A marker block inside a marker block |
+| `deck.marker-heading` | 2 | error | A heading inside a marker block |
+| `deck.marker-lazy` | 2 | note | A lazy continuation line inside a marker block |
+| `deck.layout-unknown` | 2 | error | `[!layout NAME]` with a name that is not one of the eight |
+| `deck.layout-duplicate` | 2 | error | A second layout override on one slide, in another marker block |
+| `deck.layout-position` | 2 | warning | A layout override that is not directly after the slide heading |
+| `deck.layout-mismatch` | 8 | warning | An override that cannot hold the cells |
 
 ## 8. Page contract, doc view and deck view
 
-The core gives a doc model and a [deck model](../spec/deck-model.md). Each view has one page contract: the DOM structure and ARIA roles, one versioned style sheet, and the theme custom properties ([themes and PDF](themes-and-pdf.md)). All interaction is renderer code, and a file never carries a script ([browser](browser.md)). With JavaScript off, a `static` pre-render shows the doc view, with `<details>` for data and notes.
+`@tavola/core` gives a doc model and a [deck model](../spec/deck-model.md). Each view has one page contract: the DOM structure and ARIA roles, one versioned style sheet, and the theme custom properties ([themes and PDF](themes-and-pdf.md)). All interaction is renderer code, and a file never carries a script ([browser](browser.md)). With JavaScript off, a `static` pre-render shows the doc view, with `<details>` for data and notes.
 
 | Doc view rule | Value |
 |---|---|
 | Column | One column. Measure from `layout.doc-measure`, default `70ch`. Base size 18 px, or 16 px below 600 px of viewport width. |
 | Widths | Below 600 px, 600 to 1199 px, and 1200 px or more |
-| Contents list | Level 1 to 3 headings of the doc view, with no `slide-only` section. A sticky side panel of 280 px at 1200 px or more; a disclosure at the top below that. It marks the current section. |
+| Contents list | Level 1 to 3 headings of the doc view, with no `slide-only` section. It marks the current section. |
+| Contents place | A sticky side panel of 280 px at 1200 px or more; a disclosure at the top below that |
 | Wide content | Charts, diagrams and tables use up to 960 px when the screen has space. A wide table scrolls in a container that takes keyboard focus. |
 | Chart data | A closed disclosure with the data table |
-| Print | Light mode, with no contents panel or controls. No break after a heading or inside a figure or table row. The address prints after each external link, and the page number at the bottom centre. |
+| Print | Light mode, with no contents panel or controls. The page number prints at the bottom centre. |
+| Print breaks and links | No break after a heading or inside a figure or table row. The address prints after each external link. |
 
 | Deck view rule | Value |
 |---|---|
-| Slide semantics | Each slide has `role="group"`, `aria-roledescription="slide"` and the label "Slide k of n: TITLE". A polite live region announces each slide change, and focus moves to the slide title. |
-| Presenter window | Current slide, next slide, notes with full format and a size control, elapsed time and slide number. Without a second window, the same window shows the presenter layout. Keys, fullscreen and window control are in [browser](browser.md). |
+| Slide semantics | Each slide has `role="group"`, `aria-roledescription="slide"` and the label "Slide k of n: TITLE". |
+| Slide change | A polite live region announces the change, and focus moves to the slide title. |
+| Presenter window | Current slide, next slide, notes with full format and a size control, elapsed time and slide number |
+| One window only | The same window shows the presenter layout. [Browser](browser.md) gives the keys, fullscreen and window control. |
 | Narrow screens | Below 600 px of viewport width, slides show as a vertical list, with the notes under each slide. A control opens the doc view. |
 | Motion | No slide transitions in v1. This also meets `prefers-reduced-motion`. |
 | Position | The URL fragment holds the id of the slide heading, so a citation link opens the right slide ([search and citations](search-and-citations.md)). |
-| Browser print | One slide on each 1280×720 px page. A notes option prints one slide and its notes on each A4 or Letter page. The export is in [themes and PDF](themes-and-pdf.md). |
+| Browser print | One slide on each 1280×720 px page. A notes option prints one slide and its notes on each A4 or Letter page. |
 
 ## 9. Decisions
 
-| Id | Decision |
+| Id | Title |
 |---|---|
-| [VIE-01](decision-register.md) | Slides start at the slide level, 2 by default. |
-| [VIE-02](decision-register.md) | A thematic break starts a continuation slide. |
-| [VIE-03](decision-register.md) | Structure on slides; paragraphs in the notes. |
-| [VIE-04](decision-register.md) | Four view markers, in one registry with the alerts. |
-| [VIE-05](decision-register.md) | Eight layouts from the cells, with an override. |
-| [VIE-06](decision-register.md) | Fixed canvas, count budgets, 24 px minimum, fixed splits. |
-| [VIE-07](decision-register.md) | A view model and one page contract for each view. |
-| [VIE-08](decision-register.md) | A responsive doc view with a contents list. |
-| [VIE-09](decision-register.md) | The deck presents in the browser. |
-| [BRW-06](decision-register.md) | The main window controls the presenter window. |
-| [U12](decision-register.md) | The layout override is in v1, with no grid block. |
+| [VIE-01](decision-register.md#03-views-theming-and-export-vie) | Slides start at the slide level |
+| [VIE-02](decision-register.md#03-views-theming-and-export-vie) | A thematic break starts a continuation slide |
+| [VIE-03](decision-register.md#03-views-theming-and-export-vie) | Structure on slides, paragraphs in notes |
+| [VIE-04](decision-register.md#03-views-theming-and-export-vie) | Four view markers, one registry with alerts |
+| [VIE-05](decision-register.md#03-views-theming-and-export-vie) | Eight layouts from the cells, with override |
+| [VIE-06](decision-register.md#03-views-theming-and-export-vie) | Fixed canvas, count budgets, fixed splits |
+| [VIE-07](decision-register.md#03-views-theming-and-export-vie) | One page contract for each view |
+| [VIE-08](decision-register.md#03-views-theming-and-export-vie) | Responsive doc view with a contents list |
+| [VIE-09](decision-register.md#03-views-theming-and-export-vie) | The deck presents in the browser |
+| [BRW-06](decision-register.md#08-browser-rendering-architecture-brw) | Main window controls the presenter window |
+| [U12](decision-register.md#user-decisions-u) | Layout override in v1, no grid block |
 
 ## 10. Why this design
 

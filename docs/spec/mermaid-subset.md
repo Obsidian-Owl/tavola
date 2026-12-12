@@ -1,8 +1,8 @@
 # Mermaid subset 1.0
 
-**Status:** current. **Owner:** [components](../architecture/components.md).
+**Status:** current. **Purpose:** the Tavola subset of Mermaid for the `mermaid` block: accepted and rejected constructs, grammar and outline. **Owner:** [components](../architecture/components.md).
 
-This file defines the Tavola subset of Mermaid for the `mermaid` block. The core holds the only subset parser. It checks the diagram text and builds the outline before Mermaid receives any text. The block limits and the diagnostics are in [components](../architecture/components.md). The Mermaid configuration is in [engine configuration](engine-config.md).
+`@tavola/core` holds the only subset parser. It checks the diagram text and builds the outline before Mermaid receives any text. The block limits are in [pins](../architecture/pins.md#10-resource-limits). The diagnostics are in [components](../architecture/components.md#11-validator-checks). The Mermaid configuration is in [locked configuration](engine-config.md#1-mermaid).
 
 ## 1. Accepted constructs
 
@@ -27,7 +27,7 @@ The core rejects each of these before Mermaid sees the text. Each gives the diag
 |---|---|
 | A first statement other than `flowchart`, `graph` or `sequenceDiagram`, such as `architecture-beta`, `C4Context`, `block`, `pie` or `xychart` | A small parser surface |
 | A front matter key other than `id`, such as `config` or `title`; a `%%{…}%%` directive | Configuration from the file |
-| `classDef`, `class`, `:::`, `style`, `linkStyle`; a `box` or `rect` with a colour | Author colours and CSS injection |
+| `classDef`, `class`, `:::`, `style`, `linkStyle`, `rect`; a `box` with a colour | Author colours and CSS injection |
 | `click`, `href`, `call`, `link`, `links`, `properties`, `details` | Links and callbacks |
 | `img:`, `icon:`, participant `@{…}` types, `animate`, edge ids | Images, icons and other features outside the subset |
 | An HTML tag other than `<br>`; KaTeX `$$`; Markdown strings in backticks | HTML and other markup in labels |
@@ -38,7 +38,7 @@ The subset allows `%%` comments. [Security](../architecture/security.md) reports
 
 ## 3. Grammar
 
-The grammar uses ISO 14977 EBNF. Each statement is one line. The parser ignores spaces and tabs at the start and end of a line, and empty lines. `NL` is LF or CR LF. `SP` is one or more spaces or tabs.
+The grammar uses ISO 14977 EBNF. Each statement is one line. The parser ignores spaces and tabs at the start and end of a line, and empty lines. The lexical rules at the end define `NL`, `SP`, `char`, `digit`, `letter` and `lower`.
 
 ```ebnf
 diagram       = [ header ] , ( flowchart | sequence ) ;
@@ -100,6 +100,13 @@ node-id       = id-char , { id-char | "-" } ;     (* not a keyword *)
 actor-id      = id-char , { id-char } ;
 id-char       = letter | digit | "_" ;
 text-char     = char - ( "<" | "$" | "`" ) | "<br>" | "<br/>" | entity ;
+NL            = ? EOL of tavola-grammar.md section 7: LF, CR LF or CR ? ;
+SP            = ( " " | TAB ) , { " " | TAB } ;
+TAB           = ? U+0009 ? ;
+char          = ? any Unicode scalar value except LF and CR ? ;
+digit         = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
+letter        = lower | ? an ASCII capital letter, A to Z ? ;
+lower         = ? an ASCII small letter, a to z ? ;
 ```
 
 Rules that the grammar does not show:

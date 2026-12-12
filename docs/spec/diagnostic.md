@@ -1,8 +1,8 @@
 # Diagnostic object
 
-**Status:** current. **Owner:** [validator](../architecture/validator.md).
+**Status:** current. **Purpose:** the diagnostic object, its JSON form, a worked example and the LSP and SARIF mappings. **Owner:** [validator](../architecture/validator.md).
 
-The validator reports each problem as one diagnostic object. The JSON Schema is [diagnostic.schema.json](schemas/diagnostic.schema.json). It uses no `oneOf`, `not` or recursion, so it stays inside the subset that vendor structured outputs accept. The rule ids are in the [rule registry](rules.md).
+The validator reports each problem as one diagnostic object. The JSON Schema is [diagnostic.schema.json](schemas/diagnostic.schema.json). It uses no `oneOf`, `not` or recursion, so it stays inside the subset that model APIs accept for structured output. The rule ids are in the [rule registry](rules.md).
 
 ## Fields
 
@@ -22,7 +22,7 @@ The validator reports each problem as one diagnostic object. The JSON Schema is 
 |---|---|---|
 | `uri` | No | The file |
 | `byteStart`, `byteEnd` | Yes | UTF-8 byte offsets. The canonical position. |
-| `startLine`, `startColumn`, `endLine`, `endColumn` | Yes | Lines from 1. Columns from 1, in Unicode code points. |
+| `startLine`, `startColumn`, `endLine`, `endColumn` | Yes | Lines from 1. Columns from 1, in Unicode code points. The validator converts the byte columns of the Tavola tree to code points. |
 | `block` | No | The id of the rich block |
 | `pointer` | No | A JSON Pointer into the block body |
 | `snippet` | No | The source text, 120 characters or fewer |
@@ -122,6 +122,22 @@ description: "Revenue rose in each quarter of 2026."
 ```
 
 The offsets count from byte 0 of the whole file. Before the dataset, the file has 14 lines: seven lines of front matter, an H1, an H2, one paragraph and four blank lines.
+
+## Agent format
+
+The `agent` format of `tavola check` writes each diagnostic in three or four lines. Lines and columns count from 1, as in the `location` object. This output holds the example diagnostic above and one fence diagnostic from a second file.
+
+```text
+error[ref.column-unknown] q4-review.tavola.md:34:4 (block revenue-2026, /y)
+  Chart `revenue-2026` uses column `revenu`, but dataset `sales-2026` has no column with that name.
+  help: Use one of these columns: `quarter`, `revenue`.
+  fix (maybeIncorrect): Replace `revenu` with `revenue`.
+error[fence.document-wrapper] wrapped.tavola.md:1:1
+  Lines 1 and 11 wrap the whole file in a `markdown` code fence, so viewers show the file as one code block.
+  help: Delete the first and the last fence lines of the file.
+  fix (machineApplicable): Delete the wrapper fences.
+2 errors, 0 warnings. 1 fix is machine-applicable: run `tavola check --fix`.
+```
 
 ## Mappings
 

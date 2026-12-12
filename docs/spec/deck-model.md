@@ -1,28 +1,28 @@
 # Deck model
 
-**Status:** current. **Owner:** [views and deck](../architecture/views-and-deck.md).
+**Status:** current. **Purpose:** the region geometry, the split algorithm and the output types of the deck model. **Owner:** [views and deck](../architecture/views-and-deck.md).
 
-The deck model is the normative output of steps 1 to 5 in [views and deck](../architecture/views-and-deck.md). The core makes it from the Tavola tree. The conformance suite compares it as JSON, so every implementation makes the same slide list. The topic file gives the rules; this file gives the region geometry, the split algorithm and the types.
+The deck model is the normative output of steps 1 to 5 in [views and deck](../architecture/views-and-deck.md). `@tavola/core` makes it from the Tavola tree. The conformance suite compares it as JSON, so every implementation makes the same slide list. The topic file gives the rules; this file gives the region geometry, the split algorithm and the types.
 
 ## 1. Region geometry
 
 All values are CSS px on the 1280×720 canvas. The page style sheet scales the canvas uniformly.
 
-| Layout | Region | x | y | w | h |
-|---|---|---|---|---|---|
-| `focus`, `split`, `columns`, `grid` | title | 48 | 40 | 1184 | 96 |
-| `title` | title / subtitle / meta | 96 | 200 / 380 / 480 | 1088 | 160 / 80 / 64 |
-| `section` | title | 96 | 260 | 1088 | 200 |
-| `statement` | title / line | 96 | 220 / 400 | 1088 | 160 / 120 |
-| `focus` | body | 48 | 160 | 1184 | 512 |
-| `split`, text and visual | left / right | 48 / 464 | 160 | 384 / 768 | 512 |
-| `split`, two of one kind | left / right | 48 / 656 | 160 | 576 | 512 |
-| `columns` | col-1 / col-2 / col-3 | 48 / 452 / 856 | 160 | 376 | 512 |
-| `grid` | cell-1, cell-2 / cell-3, cell-4 | 48, 656 | 160 / 432 | 576 | 240 |
-| `full` | title band / body | 48 / 0 | 24 / 96 | 1184 / 1280 | 64 / 624 |
-| All except `title` | footer (slide number) | 1136 | 680 | 96 | 24 |
+| Layout | Region | x | y | w | h | Budget class |
+|---|---|---|---|---|---|---|
+| `focus`, `split`, `columns`, `grid` | title | 48 | 40 | 1184 | 96 | Title limit |
+| `title` | title / subtitle / meta | 96 | 200 / 380 / 480 | 1088 | 160 / 80 / 64 | Title limit |
+| `section` | title | 96 | 260 | 1088 | 200 | Title limit |
+| `statement` | title / line | 96 | 220 / 400 | 1088 | 160 / 120 | Title limit / full |
+| `focus` | body | 48 | 160 | 1184 | 512 | Full |
+| `split`, text and visual | left / right | 48 / 464 | 160 | 384 / 768 | 512 | Narrow / full |
+| `split`, two of one kind | left / right | 48 / 656 | 160 | 576 | 512 | Half |
+| `columns` | col-1 / col-2 / col-3 | 48 / 452 / 856 | 160 | 376 | 512 | Narrow |
+| `grid` | cell-1, cell-2 / cell-3, cell-4 | 48, 656 | 160 / 432 | 576 | 240 | Grid cell |
+| `full` | title band / body | 48 / 0 | 24 / 96 | 1184 / 1280 | 64 / 576 | Title limit / full |
+| All except `title` | footer (slide number) | 1136 | 680 | 96 | 24 | None |
 
-A region takes the count budget of its width class. The classes are full (1184 px), half (576 px), narrow (376 to 384 px) and grid cell (576×240 px). The budget table is in the topic file.
+Each region takes the count budget of its class. The [count budget table](../architecture/views-and-deck.md#6-canvas-and-overflow) gives the full, half, narrow and grid cell budgets. "Title limit" means the slide title limit in the same topic file section. No region overlaps the footer.
 
 ## 2. Split algorithm (normative)
 
@@ -52,7 +52,7 @@ fits(part) = the layout table does not give "split the part",
              and each region is within its budget
 ```
 
-A table with more than 24 body rows never splits. The deck view shows it in full, with scroll and sort. Deck PDF shows rows 1 to 8 and the localised line "N more rows in the document".
+A table with more than 24 body rows never splits. The [overflow table](../architecture/views-and-deck.md#6-canvas-and-overflow) says how the deck view and deck PDF show it.
 
 ## 3. Types (TypeScript)
 
@@ -104,7 +104,7 @@ export interface DeckModel {
 
 ## 4. Example (JSON)
 
-One content slide with a text cell and a chart, after a section slide.
+Slide 3 of [the example file](../architecture/examples/quarterly-review.tavola.md): one content slide with a text cell and a chart. Node pointers count the front matter node as `/children/0`.
 
 ```json
 {
@@ -114,7 +114,7 @@ One content slide with a text cell and a chart, after a section slide.
   "theme": "tavola",
   "slides": [
     {
-      "index": 2,
+      "index": 3,
       "title": "Revenue grew 12% in Q4",
       "anchor": "revenue",
       "part": { "k": 1, "n": 1 },
@@ -122,9 +122,9 @@ One content slide with a text cell and a chart, after a section slide.
       "layoutSource": "auto",
       "cells": [
         { "kind": "text", "items": [{ "node": "/children/6" }], "region": "left" },
-        { "kind": "visual", "items": [{ "node": "/children/7" }], "region": "right" }
+        { "kind": "visual", "items": [{ "node": "/children/8" }], "region": "right" }
       ],
-      "notes": ["/children/8"],
+      "notes": ["/children/7", "/children/9"],
       "diagnostics": []
     }
   ]
@@ -132,3 +132,19 @@ One content slide with a text cell and a chart, after a section slide.
 ```
 
 The example shows one slide only. A full deck model lists every slide, from index 1.
+
+## 5. Slide list of the example file
+
+The slide rules of the topic file give this deck for [the example file](../architecture/examples/quarterly-review.tavola.md). The conformance suite holds the full deck model.
+
+| Index | Title | Layout | Cells | Notes | Diagnostics |
+|---|---|---|---|---|---|
+| 1 | Q4 2026 quarterly review | `title` | None | None | None |
+| 2 | Q4 2026 quarterly review (2/2) | `focus` | The logo image | The first paragraph and the `[!NOTE]` alert | `deck.untitled` |
+| 3 | Revenue grew 12% in Q4 | `split` | The `[!slide]` text and the `revenue-by-region` chart | The paragraph and the `[!notes-only]` block | None |
+| 4 | APAC gave almost half of Q4 revenue | `full`, override | The `region-share-q4` chart | The paragraph | None |
+| 5 | Closed deals rose in every quarter | `focus` | The `deals-by-quarter` chart | The paragraph | None |
+| 6 | Closed deals rose in every quarter (2/2) | `focus` | The `[!slide]` list, after the thematic break | The paragraph | None |
+| 7 | The board approves the 2027 forecast in February | `split` | The `approval-flow` diagram and the `[!slide-only]` text | The paragraph and the `[!IMPORTANT]` alert | None |
+
+The H1 repeats the front matter title, so it joins the title slide. The logo image after it is an item of the title group, so it makes part 2. The section "Data by quarter and region" has a `[!doc-only]` marker, so it gives no slide.

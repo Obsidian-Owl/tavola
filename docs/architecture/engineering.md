@@ -11,6 +11,8 @@
 
 ```mermaid
 flowchart LR
+  accTitle: From pull request to release
+  accDescr: A pull request runs the ci and security workflows and the ci-ok check. The merge queue then runs three browser engines. A protected tag starts the signed release.
   PR["Pull request"] --> CI["ci.yml: lint, unit, build, conformance, browser, perf"]
   PR --> SEC["security.yml: CodeQL, dependency review"]
   CI --> OK["ci-ok: aggregate required check"]
@@ -106,12 +108,27 @@ A runtime dependency is a package that ships in an npm `dependencies` field, the
 |---|---|---|---|---|
 | 1 Unit | Vitest; browser mode for DOM units in `@tavola/view` | `go test -race -shuffle=on` | pytest | Each pull request |
 | 2 Property and differential | fast-check; micromark against commonmark.js on the CommonMark and GFM examples | Fuzz seeds as unit tests | Hypothesis | Each pull request; more runs each night |
-| 3 Conformance | `tools/conformance` harness ([implementation](implementation.md)) | Adapter `go/cmd/tavola-conformance-adapter` | Adapter `python -m tavola.conformance_adapter` | Each pull request; all adapters in the merge queue |
+| 3 Conformance | `tools/conformance` harness | Adapter `go/cmd/tavola-conformance-adapter` | Adapter `python -m tavola.conformance_adapter` | [Implementation §4.2](implementation.md#42-cases-and-the-suite) gives where each adapter runs. |
 | 4 Security | Jazzer.js fuzz targets; sink lint; CodeQL | `go test -fuzz` | Hypothesis | Lint and CodeQL in each pull request; fuzz each night |
-| 5 Browser | Playwright Test in three browser engines, three profiles, leak matrix | None | None | Chromium in each pull request; Firefox and WebKit in the merge queue; Safari each night |
+| 5 Browser | Playwright Test in three browser engines, three Browser Viewer profiles, leak matrix | None | None | Chromium in each pull request; Firefox and WebKit in the merge queue; Safari each night |
 | 6 Visual and accessibility | Playwright screenshots; `@axe-core/playwright` | None | None | With layer 5 |
 | 7 Budgets | Size from the esbuild metafile; tinybench speed A/B test | `testing.B` | None | Each pull request and merge group |
 | 8 Manual | NVDA, VoiceOver and TalkBack | None | None | Each minor release |
+
+Each layer has a size target for v1 and a time target in a pull request.
+
+| Layer | Count at v1 (target) | Time in a pull request |
+|---|---|---|
+| 1 Unit | 2,500 tests | 90 s |
+| 2 Property and differential | 120 properties, 100 runs each; 10,000 runs each night | 60 s |
+| 3 Conformance | 1,200 cases, the example file, 50 corpus files | 3 min |
+| 4 Security | 12 fuzz targets; lint and CodeQL | 4 min for CodeQL |
+| 5 Browser | Display, leak and sink cases in three Browser Viewer profiles | 8 min for each browser engine |
+| 6 Visual and accessibility | 150 screenshots; axe-core on each viewer case | Inside layer 5 |
+| 7 Budgets | 5 size budgets, 9 speed benchmarks | 4 min |
+| 8 Manual | One pass with each screen reader | 1 day, at each minor release |
+
+CI target: `tavola check` on 1,000 files of 20 KiB takes 15 s or less on four cores.
 
 The [pins](pins.md) give the coverage and mutation targets of each package, and the Stryker run rules.
 
@@ -120,7 +137,7 @@ The [pins](pins.md) give the coverage and mutation targets of each package, and 
 
 ### 5.2 Fuzz targets
 
-Each night, three fuzz targets run for 20 minutes each, in rotation, in the private repository `Obsidian-Owl/tavola-fuzz`. A crash opens a private issue and a draft advisory. After the fix, the security lead adds the minimal input to `conformance/cases/`.
+Each night, three of the 12 fuzz targets run for 20 minutes each, in rotation, in the private repository `Obsidian-Owl/tavola-fuzz`. A crash opens a private issue and a draft advisory. After the fix, the security lead adds the minimal input to `conformance/cases/`.
 
 | # | Target | Oracle |
 |---|---|---|
@@ -139,14 +156,14 @@ Each night, three fuzz targets run for 20 minutes each, in rotation, in the priv
 
 ## 6. Pull request gates
 
-A ruleset requires `ci-ok`, the CodeQL jobs and `dependency-review`. `ci-ok` fails if any job that it needs fails or stops. The [pins](pins.md) give the size and speed budgets.
+A ruleset requires three checks: `ci-ok`, the CodeQL jobs and `dependency-review` ([C45](conflict-log.md)). `ci-ok` fails if any job that it needs fails or stops. The [pins](pins.md) give the size and speed budgets.
 
 | Gate | Tool | Threshold | Blocks the merge |
 |---|---|---|---|
 | Lint, format, types | oxlint, Biome, `tsc`, golangci-lint, ruff, mypy, publint, knip, REUSE | No finding | Yes |
 | Workflow lint | actionlint, zizmor (`pedantic`) | No finding | Yes |
 | Unit and property tests | Vitest, `go test`, pytest, fast-check, Hypothesis | All pass; coverage targets hold | Yes |
-| Conformance | Harness: Node, binary, Go and Python adapters | 100%; example file; each requirement has a case | Yes |
+| Conformance | Harness: Node, binary, Go and Python adapters; the browser adapter runs in the Browser gate | 100%; example file; each requirement has a case | Yes |
 | Browser | Playwright in Chromium | Profiles, leak matrix and sink checks pass | Yes |
 | Accessibility | axe-core on each viewer case | Zero serious or critical issues | Yes |
 | Size | esbuild metafile | Each bundle chunk within its budget | Yes |
@@ -215,7 +232,7 @@ If SignPath Foundation rejects the project, Windows signatures use Azure Artifac
 
 | Day | Advisory step for a HIGH or CRITICAL issue | Owner |
 |---|---|---|
-| 0 | A report arrives by private vulnerability reporting, or an OSV alert names an engine. | Security lead |
+| 0 | A report arrives by private vulnerability reporting, or an OSV alert names a dependency, such as Mermaid or Vega. | Security lead |
 | 0 to 2 | Triage with CVSS 4.0; open a draft GitHub security advisory; request a CVE. | Security lead |
 | 2 to 5 | Fix in the private fork of the advisory; add a conformance case or a leak test. | Folder owner |
 | 5 to 6 | Merge to `main` and `release/X.Y`; tag the patch; two release managers approve. | Release managers |
@@ -240,37 +257,40 @@ Users check artefacts with the commands in [implementation](implementation.md).
 
 ## 10. Milestone gates
 
-Each milestone also has a platform gate. The [pins](pins.md) give the gates, and the [roadmap](roadmap.md) gives the milestones. The [archive analysis 09](../archive/analysis/09-engineering-platform.md) holds the draft workflow, Renovate, CODEOWNERS and `mise.toml` files as evidence.
+Each milestone also has a platform gate. The [pins](pins.md) give the gates, and the [roadmap](roadmap.md) gives the milestones.
 
 ## 11. Decisions
 
-| Id | Decision |
+The [decision register](decision-register.md) and the [conflict log](conflict-log.md) hold each record.
+
+| Id | Title |
 |---|---|
-| [ENG-01](decision-register.md) | Build on one Node LTS line, TypeScript, Go and Python; target ES2022. |
-| [ENG-02](decision-register.md) | Limit the core to micromark, an in-house YAML parser and precompiled ajv. |
-| [ENG-03](decision-register.md) | Use small libraries for LSP, MCP, search and PDF; no native addon. |
-| [ENG-04](decision-register.md) | Build the binary for six targets; ship it in wheels; Go installs it by hash. |
-| [ENG-05](decision-register.md) | Admit dependencies by checklist; pin exactly; wait 7 days. |
-| [ENG-06](decision-register.md) | Use pnpm, `tsc`, esbuild, oxlint and Biome. |
-| [ENG-07](decision-register.md) | Give the wrappers zero runtime dependencies. |
-| [ENG-08](decision-register.md) | Pin all tools and tasks in one `mise.toml`. |
-| [ENG-09](decision-register.md) | One repository, one owner role for each top-level folder. |
-| [ENG-10](decision-register.md) | Eight test layers; coverage and mutation targets for the core. |
-| [ENG-11](decision-register.md) | Property tests in each pull request; 12 private fuzz targets each night. |
-| [ENG-12](decision-register.md) | Size, speed and accessibility gates in each pull request. |
-| [ENG-13](decision-register.md) | Run the conformance suite through five adapters. |
-| [ENG-14](decision-register.md) | Seven workflows, one aggregate required check beside CodeQL and `dependency-review`, a merge queue and rulesets. |
-| [ENG-15](decision-register.md) | Harden each workflow with checks that fail. |
-| [ENG-16](decision-register.md) | One SemVer version for all artefacts; a 7-day advisory path. |
-| [ENG-17](decision-register.md) | Trusted publishing; signed, immutable release assets. |
-| [ENG-18](decision-register.md) | SBOMs, provenance, SLSA Build Level 3 by M5, reproducible builds. |
-| [ENG-19](decision-register.md) | Stable addresses for the suite, the schemas and the Agent Skill. |
-| [ENG-20](decision-register.md) | One platform gate at the end of each milestone. |
+| [ENG-01](decision-register.md#09-engineering-platform-eng) | One Node LTS line, TypeScript, Go and Python |
+| [ENG-02](decision-register.md#09-engineering-platform-eng) | Core limited to micromark, in-house YAML, precompiled ajv |
+| [ENG-03](decision-register.md#09-engineering-platform-eng) | Small libraries; no native addon |
+| [ENG-04](decision-register.md#09-engineering-platform-eng) | Six binary targets; wheels; Go installs by hash |
+| [ENG-05](decision-register.md#09-engineering-platform-eng) | Dependency checklist, exact pins, 7-day wait |
+| [ENG-06](decision-register.md#09-engineering-platform-eng) | pnpm, `tsc`, esbuild, oxlint and Biome |
+| [ENG-07](decision-register.md#09-engineering-platform-eng) | Wrappers with zero runtime dependencies |
+| [ENG-08](decision-register.md#09-engineering-platform-eng) | One `mise.toml` for tools and tasks |
+| [ENG-09](decision-register.md#09-engineering-platform-eng) | One repository, one owner role per folder |
+| [ENG-10](decision-register.md#09-engineering-platform-eng) | Eight test layers with coverage targets |
+| [ENG-11](decision-register.md#09-engineering-platform-eng) | Property tests per pull request; nightly fuzz rotation |
+| [ENG-12](decision-register.md#09-engineering-platform-eng) | Size, speed and accessibility gates |
+| [ENG-13](decision-register.md#09-engineering-platform-eng) | Conformance suite through five adapters |
+| [ENG-14](decision-register.md#09-engineering-platform-eng) | Seven workflows, three required checks, merge queue |
+| [ENG-15](decision-register.md#09-engineering-platform-eng) | Harden workflows with checks that fail |
+| [ENG-16](decision-register.md#09-engineering-platform-eng) | One SemVer version; 7-day advisory path |
+| [ENG-17](decision-register.md#09-engineering-platform-eng) | Trusted publishing; signed, immutable releases |
+| [ENG-18](decision-register.md#09-engineering-platform-eng) | SBOMs, provenance, SLSA, reproducible builds |
+| [ENG-19](decision-register.md#09-engineering-platform-eng) | Stable addresses for published artefacts |
+| [ENG-20](decision-register.md#09-engineering-platform-eng) | One platform gate for each milestone |
+| [C45](conflict-log.md) | Three required checks, not one |
 
 ## 12. Why this design
 
 - **One repository.** One pull request changes the specification, the schemas, the tests and every runtime together.
-- **One aggregate check.** `ci-ok` keeps the ruleset stable when the test matrix changes. The merge queue keeps `main` green.
+- **One aggregate check.** `ci-ok` keeps the ruleset stable when the test matrix changes. The merge queue keeps every test on `main` passing.
 - **Gates, not guidance.** Each workflow control fails a pull request when someone removes it.
 - **No stored publish tokens.** Trusted publishing leaves no token to steal, and each artefact has a public build record.
 

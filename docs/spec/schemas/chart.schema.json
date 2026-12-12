@@ -1,6 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://obsidian-owl.github.io/tavola/schemas/1.0/chart.schema.json",
+  "$comment": "Draft address until the M0 exit sets the project domain (U10, ENG-19). Owner: docs/architecture/components.md.",
   "title": "Tavola chart block body, version 1.0",
   "description": "Body of a chart block. The validator also applies the cross-field rules in docs/architecture/components.md, for example y is required unless aggregate is count. The schema uses anyOf only, never oneOf, not or if.",
   "type": "object",

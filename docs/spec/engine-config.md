@@ -1,8 +1,8 @@
-# Locked engine configuration: Mermaid and Vega-Lite
+# Locked configuration of Mermaid and Vega-Lite
 
-**Status:** current. **Owner:** [components](../architecture/components.md).
+**Status:** current. **Purpose:** the fixed settings of the diagram engine (Mermaid) and the locked Vega-Lite profile of the chart engine (Vega). **Owner:** [components](../architecture/components.md).
 
-The renderer sets these values. Nothing in a file can change them. The engine versions are in [pins](../architecture/pins.md). The frames that run the engines are in [browser](../architecture/browser.md).
+The renderer sets these values. Nothing in a file can change them. The versions of Mermaid, Vega-Lite and Vega are in [pins](../architecture/pins.md#5-drawing-engines). The frames that run them are in [browser](../architecture/browser.md).
 
 ## 1. Mermaid
 
@@ -39,7 +39,7 @@ mermaid.initialize({
 |---|---|
 | `securityLevel`, `htmlLabels` | Strict, with no HTML labels. Labels are SVG text. |
 | `layout` | `dagre`. EXP-08 compares dagre with ELK on grouped diagrams. |
-| `maxTextSize`, `maxEdges` | Equal to the `mermaid` block limits in [pins](../architecture/pins.md) |
+| `maxTextSize`, `maxEdges` | Equal to the `mermaid` block limits in [pins](../architecture/pins.md#10-resource-limits) |
 | `deterministicIDSeed` | A fixed value. No string from the file reaches the configuration. |
 | `themeVariables`, `fontFamily` | The theme compiler writes them from the token table in [themes and PDF](../architecture/themes-and-pdf.md). `darkMode` follows the theme mode. |
 | `secure` | Lists every key above, so that no directive can change it. The subset check also rejects all directives. |
@@ -59,17 +59,21 @@ After Mermaid draws, the scene converter in the Diagram frame reads the SVG and 
 
 ### 2.1 The locked Vega-Lite profile
 
-The chart compiler in the renderer writes a Vega-Lite spec that uses only these parts. The renderer checks each spec against the profile before it sends the spec to the Scene frame.
+The chart compiler in the renderer writes a Vega-Lite spec that uses only these parts. The renderer checks each spec against the locked Vega-Lite profile before it sends the spec to the Scene frame.
 
 | Part | Allowed |
 |---|---|
 | Top level | `$schema` (`https://vega.github.io/schema/vega-lite/v6.json`, never fetched), `data.values`, `mark`, `encoding`, `layer`, `width`, `height`, `autosize`, `padding`, `description`, `config` |
 | Marks | `bar`, `line`, `area`, `point`, `arc`, `text` and `rule`, with `type`, `point`, `filled`, `innerRadius`, `outerRadius`, `padAngle`, `opacity`, `strokeWidth`, `strokeDash`, `size`, `shape`, `align`, `baseline`, `dx`, `dy` and `orient` |
 | Channels | `x`, `y`, `xOffset`, `yOffset`, `color`, `shape`, `strokeDash`, `theta`, `radius`, `text`, `order`, `detail` |
-| Channel keys | `field` (only `f0` to `f63` and `_row`); `type`; a literal `title`; `sort: null`; `stack` (`zero`, `normalize` or `null`); `scale` (`type` of `linear`, `utc`, `band` or `point`, `zero`, a literal `domain`); `axis` (`title`, `format`, `labelAngle`, `grid`, `tickCount`, `labelOverlap`); `legend` (`title`, `orient`, `direction`, or `null`); `format`; a literal `value` |
-| `config` | Written by the renderer only: `background`, `font`, `view`, `axis`, `axisX`, `axisY`, `legend`, `range.category`, `mark`, `bar`, `line`, `area`, `point`, `arc`, `text`, `locale`, `aria: true` |
+| Channel keys | `field` (only `f0` to `f63` and `_row`); `type`; a literal `title`; `sort: null`; `format`; a literal `value` |
+| Channel `stack` | `zero`, `normalize` or `null` |
+| Channel `scale` | `type` (`linear`, `utc`, `band` or `point`), `zero`, a literal `domain` |
+| Channel `axis` | `title`, `format`, `labelAngle`, `grid`, `tickCount`, `labelOverlap` |
+| Channel `legend` | `title`, `orient`, `direction`, or `null` |
+| `config` | The renderer alone writes these keys. `background`, `font`, `title`, `view`, `axis`, `axisX`, `axisY`, `legend`, `range.category`, `range.ramp`, `range.heatmap`, `range.diverging`, `mark`, `bar`, `line`, `area`, `point`, `arc`, `text`, `locale`, `aria: true`. The theme compiler writes some of these keys ([themes and PDF](../architecture/themes-and-pdf.md#4-theme-compiler)). |
 
-The profile forbids these keys and marks in every position:
+The locked Vega-Lite profile forbids these keys and marks in every position:
 
 | Group | Forbidden |
 |---|---|

@@ -13,7 +13,7 @@
 |---|---|---|
 | 3, 11 | Standards; v1 quality targets | Specification editor |
 | 4, 6, 7, 9, 12 | Runtimes; libraries; tools; time budgets; quality gates | Core lead |
-| 5, 8 | Engines; bundle chunk budgets | Renderer lead |
+| 5, 8 | Drawing engines; bundle chunk budgets | Renderer lead |
 | 10, 13 | Resource limits; release rules | Security lead |
 
 ## 2. Rules
@@ -63,23 +63,23 @@
 | TypeScript | 7.0.2 | Declarations work with TypeScript 5.9 or later. A smoke project checks TypeScript 6.0.3. | ENG-01 |
 | Go | 1.27.5 (`toolchain go1.27.5`) | `go 1.26` or later in `go.mod` | ENG-01, ENG-07 |
 | Python | 3.15.3 | 3.11 or later (`requires-python = ">=3.11"`) | ENG-01 |
-| Browsers | Not applicable | Current and previous major of Chromium, Firefox and Safari | ENG-01, BRW-08 |
+| Browsers | Not applicable | Current and previous major of Chromium browsers, Firefox and Safari (WebKit) | ENG-01, BRW-08 |
 | Native binary targets | `linux-x64`, `linux-arm64` (glibc 2.28 or later), `darwin-arm64`, `darwin-x64`, `win32-x64`, `win32-arm64` | musl builds in 1.x | ENG-04 |
 
 Tavola supports each runtime line until its end of life. The binary moves to a new Node.js LTS line within 3 months after that line becomes Active LTS (ENG-01).
 
-## 5. Engines
+## 5. Drawing engines
 
-| Engine | Reference version | Bundle chunk | Id |
+| Drawing engine | Reference version | Bundle chunk | Id |
 |---|---|---|---|
 | Mermaid | 12.4.1, `flowchart` and `sequenceDiagram` only, `layout: "dagre"` | `diagram.js` | C06, CMP-12, SEC-12 |
 | Vega | 6.4.2 | `chart.js` | C06, SEC-13 |
 | Vega-Lite | 6.5.0, locked Vega-Lite 6 profile | `chart.js` | C06, CMP-04 |
 | vega-interpreter | 2.3.2 (no `'unsafe-eval'`) | `chart.js` | C06 |
-| Headless browser for PDF and pre-render | Chrome for Testing `chrome-headless-shell`. Its version and SHA-256 are in `tavola-release.json`. | None | ENG-03 |
+| Headless browser for PDF and pre-render (not a drawing engine) | Chrome for Testing `chrome-headless-shell`. Its version and SHA-256 are in `tavola-release.json`. | None | ENG-03 |
 
-- The specification names the reference versions. Each renderer release MUST pin exact engine versions in `tavola-release.json` (C06).
-- Conformance for engine output is structural, not pixel exact (C06).
+- The specification names the reference versions. Each renderer release MUST pin exact drawing engine versions in `tavola-release.json` (C06).
+- Conformance for drawing engine output is structural, not pixel exact (C06).
 - A new Mermaid major version needs a Tavola minor version and a diagram suite that passes (C06).
 
 ## 6. Libraries
@@ -126,11 +126,11 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 
 | Bundle chunk | Budget (gzip) | Measured | Id |
 |---|---|---|---|
-| `view.js` | 120 KB; warn above 90 KB | Not yet | BRW-04, C07 |
-| `chart.js` | 300 KB | 284 KB | BRW-04, C07 |
-| `diagram.js` | 300 KB; 750 KB if EXP-08 chooses ELK | 261 KB, before the scene converter | BRW-04, C07 |
-| `exthost.js` | 40 KB | Not yet | BRW-04 |
-| `tavola-viewer.html` | 900 KB, all bundle chunks inline | Not yet | BRW-04 |
+| `view.js` | 120 KiB; warn above 90 KiB | Not yet | BRW-04, C07 |
+| `chart.js` | 300 KiB | 284 KiB | BRW-04, C07 |
+| `diagram.js` | 300 KiB; 750 KiB if EXP-08 chooses ELK | 261 KiB, before the scene converter | BRW-04, C07 |
+| `exthost.js` | 40 KiB | Not yet | BRW-04 |
+| `tavola-viewer.html` | 900 KiB, all bundle chunks inline | Not yet | BRW-04 |
 
 [browser](browser.md) gives the load rule of each bundle chunk. CI reads the gzip size of each bundle chunk from the esbuild metafile in each pull request. One byte over the budget fails the pull request (ENG-12).
 
@@ -140,27 +140,39 @@ The reference laptop is a mid-range 2024 laptop. The reference phone is a mid-ra
 
 | Measure | Budget | Device | Proof | Id |
 |---|---|---|---|---|
-| Core parse, one 50 KB file | 150 ms | Reference laptop | EXP-06; nightly | C08, ENG-12 |
-| CLI check, one 20 KB file | 50 ms | Reference laptop | Nightly | AGT-01, ENG-12 |
-| CLI check, one 100 KB file | 250 ms | Reference laptop | Nightly | AGT-01 |
-| LSP check after an edit, file up to 1 MB | 100 ms at the 95th percentile | Reference laptop | EXP-06; nightly | AGT-01, ENG-12 |
+| Core parse, one 50 KiB file | 150 ms | Reference laptop | EXP-06; nightly | C08, ENG-12 |
+| CLI check, one 20 KiB file | 50 ms | Reference laptop | Nightly | AGT-01, ENG-12 |
+| CLI check, one 100 KiB file | 250 ms | Reference laptop | Nightly | AGT-01 |
+| LSP check after an edit, file up to 1 MiB | 100 ms at the 95th percentile | Reference laptop | EXP-06; nightly | AGT-01, ENG-12 |
 | Native binary, one check request, start-up included | 250 ms at the 95th percentile | Reference laptop | EXP-06 | ENG-04 |
 | Native binary cold start | 100 ms (measured 32 ms) | CI runner | Nightly | ENG-04, ENG-12 |
-| First render, 50 KB of prose and 50 KB of tables | 150 ms | Reference laptop, Chromium | Merge queue | BRW-08, ENG-12 |
+| First render, 50 KiB of prose and 50 KiB of tables | 150 ms | Reference laptop, Chromium | Merge queue | BRW-08, ENG-12 |
 | First render, same files | 400 ms | 4 times CPU throttle | Merge queue | BRW-08, ENG-12 |
 | First screen of a long report | Less than 2 s | Reference phone | EXP-07 | BRW-04 |
 | Indexer query, 100,000 search chunks | 200 ms at the 95th percentile | One CPU core | Nightly | AGT-13, C36 |
 | Parse at the body byte limit | Less than 2 s | Slowest supported device | EXP-06 | SEC-17 |
-| Parse in a Worker | Above 256 KB of input | All | Unit tests | C08 |
+| Parse in a Worker | Above 256 KiB of input | All | Unit tests | C08 |
 | Speed regression | Median of 30 samples at most 10% slower than the merge base; one automatic rerun | CI runner | Each pull request | ENG-12 |
 | Pull request to `ci-ok` | 12 minutes at the 90th percentile | CI | X-ENG-4 | ENG-14 |
 | Merge queue group | 25 minutes at the 90th percentile | CI | Merge queue | ENG-14 |
+| CI check, 1,000 files of 20 KiB | 15 s | Four CPU cores | Nightly | AGT-01 |
 | Nightly workflow | 90 minutes | CI | Nightly | ENG-14 |
 | Release, tag to npm | 45 minutes, plus the notarisation wait | CI | Release | ENG-14 |
 
+Each test layer of [engineering](engineering.md#51-test-layers) has a target at v1 (ENG-10):
+
+| Test layer | Size at v1 | Time in a pull request |
+|---|---|---|
+| 1 Unit | 2,500 tests | 90 s |
+| 2 Property and differential | 120 properties, 100 runs each; 10,000 runs each night | 60 s |
+| 3 Conformance | 1,200 cases, the example file, 50 corpus files | 3 minutes |
+| 4 Security | 12 fuzz targets; lint and CodeQL | 4 minutes for CodeQL |
+| 5 Browser | Display, leak and sink cases | 8 minutes for each browser engine |
+| 7 Budgets | 5 size budgets, 9 speed benchmarks | 4 minutes |
+
 ## 10. Resource limits
 
-These are the safety ceilings for every viewer (SEC-17). [security](security.md) gives what a viewer shows when content passes a limit. A block vocabulary MAY set a stricter limit, never a looser one (C23). Size and count limits are conformance tests. Time limits are backstops only, because they depend on the device.
+These are the safety ceilings for every viewer (SEC-17). [security](security.md) gives what a viewer shows when content passes a limit. A block vocabulary MAY set a stricter limit, never a looser one (C23). Size and count limits are conformance tests. Time limits are only a second check, because they depend on the device.
 
 | Item | Limit | Id |
 |---|---|---|
@@ -176,19 +188,23 @@ These are the safety ceilings for every viewer (SEC-17). [security](security.md)
 | Raster image | 16,384 px on each side; 40 megapixels | SEC-06, SEC-17 |
 | CSV dataset | 4 MiB; 100,000 rows; 200 columns; 1,000,000 cells; 10,000 characters in a cell | SEC-17 |
 | CSV cells for each file | 2,000,000 | SEC-17 |
+| Dataset, `dataset` block schema | 512 KiB of CSV text; 10,000 records; 64 columns; 2,000 characters in a field; 100 `categories` values | CMP-07, C23 |
 | Chart | 10,000 marks; 50 series | SEC-17 |
 | Diagram, ceiling | 20,000 characters; 300 nodes; 500 edges | SEC-17, C23 |
-| Diagram, `mermaid` block schema | 20,000 characters; 150 nodes; 300 edges; 30 groups, nested 3 deep; 20 participants; 300 messages; 200 characters in a label. Locked `maxTextSize: 20000` and `maxEdges: 300`. | CMP-11, CMP-12, C23 |
+| Diagram, `mermaid` block schema | 20,000 characters; 150 nodes; 300 edges; 30 groups, nested 3 deep; 20 participants; 300 messages; 200 characters in a label | CMP-11, C23 |
+| Diagram, locked Mermaid configuration | `maxTextSize: 20000`; `maxEdges: 300` | CMP-12, C23 |
 | Extension module | 10 MiB | SEC-09 |
 | Extension call | 2 s; 64 MiB of memory; a new instance; at most 1 MiB of JSON output | SEC-09, C33 |
-| Scene | 1 MiB; 10,000 nodes; depth 32 | CMP-15, SEC-17 |
+| Scene | 1 MiB; 10,000 nodes; depth 32; 200,000 path commands; 100,000 text characters | CMP-15, SEC-17 |
+| Index text | 64 KiB for each block | CMP-18 |
+| Blocks that draw at the same time | 4. Print, PDF and deck preparation draw all blocks first. | CMP-19 |
 | External sources | 10 for each file; fetch timeout 10 s | SEC-07, SEC-17 |
 | External source response, `max_bytes` | Default 1 MiB; ceiling 5 MiB | SEC-07 |
 | External source cache, `cache_minutes` | Default 60; ceiling 10,080 | SEC-08 |
-| Parse time, backstop | 2 s, in a Worker or a thread with a deadline | SEC-17 |
-| Display time, backstop | 3 s for each diagram; 2 s for each chart; 10 s for all blocks | SEC-17 |
-| Agent Skill core | 4,500 tokens: `SKILL.md` 2,000 and the rule card 2,500, with the tokenizers of two model families | AGT-08, ENG-19 |
-| Agent Skill parts | 1,500 tokens for each reference; 2,000 for each example; 100 for metadata; 16 KB for each schema | AGT-08 |
+| Parse time, second check | 2 s, in a Worker or a thread with a deadline | SEC-17 |
+| Display time, second check | 3 s for each diagram; 2 s for each chart; 10 s for all blocks | SEC-17 |
+| Skill main files | 4,500 tokens: the `SKILL.md` body 2,000 and `references/vocabulary-card.md` 2,500, counted with the tokenizers of two model families | AGT-08, ENG-19 |
+| Agent Skill parts | 1,500 tokens for each reference; 2,000 for each example; 100 for metadata; 16 KiB for each schema | AGT-08 |
 | Reference indexer, JavaScript vector scan | 100,000 search chunks | AGT-13, C36 |
 | Private fuzz repository | 2,000 runner minutes each month on a Free plan (O21) | ENG-11 |
 
@@ -196,7 +212,7 @@ These are the safety ceilings for every viewer (SEC-17). [security](security.md)
 
 | Criterion | Target in v1 | Proof |
 |---|---|---|
-| Safety | No canary request from any engine frame or image in each supported browser engine, for 18 leak channels | EXP-03 |
+| Safety | No canary request from a Diagram frame, a Scene frame or an image in each supported browser engine, for leak channels LC1 to LC18 | EXP-03 |
 | Markdown compatibility | GitHub, GitLab, VS Code and Obsidian hide id comments and the asset section | EXP-02 |
 | Agent reliability | 95% or more of agent files valid before repair. 99% or more valid after the repair loop. | EXP-01 |
 | Experience | 80% of slides need no edit | EXP-09 |
@@ -229,12 +245,18 @@ These are the safety ceilings for every viewer (SEC-17). [security](security.md)
 
 | Milestone | Platform gate |
 |---|---|
-| M0 | Rulesets, the merge queue and `ci-ok` exist. Lint, SHA pins, zizmor and actionlint run as required checks. harden-runner runs in `audit` mode. The project holds the npm scope `@tavola` and the PyPI name `tavola`. The EXP-06 harness gives the calibration factor. |
-| M1 | Core coverage meets section 12.1, and CI records the mutation score. Fuzz targets F1 to F4 run each night, with no open crash for 7 days. Six binary targets build. `0.1.0` ships with SLSA Build Level 2, SBOMs and harden-runner in `block` mode. `SECURITY.md` and the advisory path exist (O12). X-ENG-1 to X-ENG-3 pass. |
-| M2 | Firefox and WebKit run in the merge queue. Size budget and axe-core gates apply. The core mutation score is 80%. macOS and Windows binaries carry signatures, and Apple notarises them. The nightly reproducibility check and the LSP speed budget pass. `0.5.0` ships. |
-| M3 | Visual baselines exist in three browser engines. Tests of the pre-render Browser Viewer profile and PDF checks (EXP-10) pass. The first render budget runs in the merge queue. `0.7.0` ships. |
-| M4 | All 12 fuzz targets run. The indexer speed budget and all seven conformance classes run in CI. Scorecard is 7.5 or more. `0.9.0` ships. |
-| M5 | SLSA Build Level 3 applies. Scorecard is 8.0 or more, with the OpenSSF Best Practices badge. The core mutation score is 85%. No HIGH finding from CodeQL or OSV is open. An outside implementer runs the published suite, and `1.0.0-rc.1` ships. |
+| M0 | Rulesets, the merge queue and `ci-ok` exist. Lint, SHA pins, zizmor and actionlint run as required checks. harden-runner runs in `audit` mode. |
+| M0 | The project holds the npm scope `@tavola` and the PyPI name `tavola`. The EXP-06 harness gives the calibration factor. |
+| M1 | Core coverage meets section 12.1, and CI records the mutation score. Fuzz targets F1 to F4 are in the nightly rotation, with no open crash for 7 days. |
+| M1 | Six binary targets build. `0.1.0` ships with SLSA Build Level 2, SBOMs and harden-runner in `block` mode. |
+| M1 | `SECURITY.md` and the advisory path exist (O12). X-ENG-1 to X-ENG-3 pass. |
+| M2 | Firefox and WebKit run in the merge queue. Size budget and axe-core gates apply. The core mutation score is 80%. |
+| M2 | Apple notarises the signed macOS binaries, and the Windows binaries carry signatures. The nightly reproducibility check and the LSP speed budget pass. `0.5.0` ships. |
+| M3 | Visual baselines exist in three browser engines. The pre-render Browser Viewer profile tests and the PDF checks (EXP-10) pass. |
+| M3 | The first render budget runs in the merge queue. `0.7.0` ships. |
+| M4 | All 12 fuzz targets are in the nightly rotation. The indexer speed budget and all seven conformance classes run in CI. Scorecard is 7.5 or more. `0.9.0` ships. |
+| M5 | SLSA Build Level 3 applies. Scorecard is 8.0 or more, with the OpenSSF Best Practices badge. The core mutation score is 85%. |
+| M5 | No HIGH finding from CodeQL or OSV is open. An outside implementer runs the published suite, and `1.0.0-rc.1` ships. |
 | v1.0 | `1.0.0` ships after four weeks of release candidates with no HIGH issue. Unsigned artefacts reproduce 100%. |
 | v1.1 | The policy profile runs in CI. The managed viewer build has a signature and an attestation. |
 
@@ -260,16 +282,20 @@ These are the safety ceilings for every viewer (SEC-17). [security](security.md)
 | Id | Decision |
 |---|---|
 | [C06](conflict-log.md) | Reference engine versions; exact pins in each release |
-| [C07](conflict-log.md), [C23](conflict-log.md) | Measured bundle chunk budgets; SEC-17 is the ceiling |
+| [C07](conflict-log.md) | Measured bundle chunk budgets |
+| [C23](conflict-log.md) | SEC-17 is the ceiling; vocabularies are stricter |
 | [C37](conflict-log.md) | One Node.js range |
-| [SEC-17](decision-register.md) | Fixed limits, with a fallback |
-| [ENG-01](decision-register.md), [ENG-05](decision-register.md) | Runtimes; exact pins and the 7-day wait |
-| [ENG-10](decision-register.md), [ENG-12](decision-register.md) | Coverage, mutation, size and speed gates |
-| [ENG-16](decision-register.md), [ENG-20](decision-register.md) | Versions and advisories; milestone gates |
+| [SEC-17](decision-register.md#04-security-and-trust-sec) | Fixed resource limits, with a fallback |
+| [ENG-01](decision-register.md#09-engineering-platform-eng) | Runtimes and their support |
+| [ENG-05](decision-register.md#09-engineering-platform-eng) | Exact pins and the 7-day wait |
+| [ENG-10](decision-register.md#09-engineering-platform-eng) | Test layers, coverage and mutation targets |
+| [ENG-12](decision-register.md#09-engineering-platform-eng) | Size, speed and accessibility gates |
+| [ENG-16](decision-register.md#09-engineering-platform-eng) | Package versions and advisories |
+| [ENG-20](decision-register.md#09-engineering-platform-eng) | A platform gate for each milestone |
 
 ## Why this design
 
-One table stops drift: a value with one home cannot differ between files. Exact pins make each display and each build reproducible. The 7-day wait lets the public find a malicious release before Tavola takes it. A security fix skips the wait, so the safety claim holds. Budgets are byte-exact and checked in each pull request, so a regression fails the change that causes it. Time limits stay backstops, because speed depends on the device and counts do not.
+Each value has one home, so two files cannot give two values. Exact pins make each display and each build reproducible. The 7-day wait lets the public find a malicious release before Tavola takes it. A security fix skips the wait, so the safety claim holds. Budgets are byte-exact and checked in each pull request, so a regression fails the change that causes it. Time limits stay backstops, because speed depends on the device and counts do not.
 
 ## Read next
 

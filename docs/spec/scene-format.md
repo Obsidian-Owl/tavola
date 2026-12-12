@@ -1,14 +1,14 @@
 # Tavola scene 1.0 and the extension contract
 
-**Status:** current. **Owner:** [components](../architecture/components.md).
+**Status:** current. **Purpose:** the scene format, the scene check, the SVG output, the catalogue entry and the extension contract. **Owner:** [components](../architecture/components.md).
 
-A scene is the only form in which drawn output reaches the page. It is a flat list of shapes and text, with no code, URLs, CSS, fonts or images. This file gives the scene format, the checks and SVG output of the renderer, the catalogue entry, and the contract for extensions.
+A scene is the only form in which drawn output reaches the page. It is a flat list of shapes and text, with no code, URLs, CSS, fonts or images.
 
 ## 1. Producers
 
 | Producer | Where it runs | Input |
 |---|---|---|
-| Chart | Vega in a Worker in the Scene frame | A locked Vega-Lite spec ([engine configuration](engine-config.md)) |
+| Chart | Vega in a Worker in the Scene frame | A locked Vega-Lite spec ([locked configuration](engine-config.md)) |
 | Diagram | Mermaid and the scene converter in the Diagram frame | Diagram text that passed the [subset check](mermaid-subset.md) |
 | Extension | A Wasm core module in a Worker in the Scene frame | A render request (§6) |
 
@@ -85,7 +85,7 @@ interface Detail { title: string; lines: { label: string; value: string }[] }
 | Numbers | Finite. Coordinates are from −100,000 to 100,000. |
 | Stroke | Width 0–20. A dash pattern has 4 numbers or fewer. |
 | Text | `content` has 500 characters or fewer. `size` is 6–96 px. `angle` is −90° to 90°. The renderer clips text at `maxWidth`. |
-| Counts | 10,000 nodes, 200,000 path commands and 100,000 text characters at most. [Pins](../architecture/pins.md) gives the byte and depth limits. |
+| Counts | [Pins](../architecture/pins.md#10-resource-limits) gives the limits on nodes, path commands, text characters, bytes and depth. |
 | Interaction | `key` names the data row of a mark. `detail` points to the hover text. `focusOrder` sets the keyboard order. |
 | Accessibility | `object` marks a group, and `symbol` marks a data mark. The root is a `graphics-document`. |
 | Not in a scene | Gradients, patterns, images, fonts, filters, CSS, URLs, links and scripts |
@@ -114,7 +114,7 @@ The renderer checks each scene before it draws anything:
 3. Check the tree, each `detail` index, the counts and each numeric range.
 4. On a failure, show the block placeholder with the reason.
 
-The core adds each `content` string of an extension scene to the index text of the block ([search and citations](../architecture/search-and-citations.md)). Thus a reader and an agent see the same words.
+`@tavola/core` adds each `content` string of an extension scene to the index text of the block ([search and citations](../architecture/search-and-citations.md)). Thus a reader and an agent see the same words.
 
 ## 4. SVG output
 
@@ -133,15 +133,15 @@ The renderer builds SVG with `createElementNS`, and sets text only with `textCon
 
 ## 5. Catalogue entry
 
-Each block type has one catalogue entry. Core entries ship with the renderer. An extension carries its entry and its body schema in the module ([packaging](../architecture/packaging.md)).
+Each block type has one catalogue entry. Built-in entries ship with the renderer. An extension carries its entry and its body schema in the module ([packaging](../architecture/packaging.md)).
 
 ```ts
 interface CatalogueEntry {
   name: string;            // "chart", "dataset", "mermaid", or "acme.waterfall"
-  version: string;         // core: the Tavola minor, such as "1.0"; extension: SemVer, such as "1.2.0"
-  status: "core" | "extension";
+  version: string;         // built-in: the Tavola minor, such as "1.0"; extension: SemVer, such as "2.1.0"
+  status: "built-in" | "extension";
   body: { syntax: "yaml" | "mermaid-subset"; schema?: string; grammar?: string };
-                           // schema: "https://<domain>/schemas/1.0/chart.schema.json"
+                           // schema: "https://obsidian-owl.github.io/tavola/schemas/1.0/chart.schema.json"
   datasetRefs: string[];   // JSON Pointers to dataset ids, such as ["/data"]
   render: {
     output: "scene" | "table";
@@ -238,4 +238,4 @@ interface RenderError {
 - `accessible` MUST hold at least one table or one outline item. It is the long text alternative of the block.
 - The renderer shows a `RenderError` message in the placeholder status line: "The block has an error: …".
 - The viewer shows `indexText` in the "Text" panel of the block, so search sees nothing that a reader cannot see.
-- Tavola does not require the same output bytes from two different Wasm engines.
+- [Components](../architecture/components.md#10-extensions) gives the rule on the same result bytes for the same request.

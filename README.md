@@ -1,11 +1,13 @@
 # Tavola
 
 > **Summary**
-> - **What:** the design of Tavola, an open document format for the agent era.
-> - **Who:** anyone who wants to read or review the design.
+> - **What:** the design of Tavola, an open document format that people and AI agents read and write.
+> - **Who:** a person or agent who reads or reviews the design.
 > - **Decision:** this repository holds design documents only. It has no code yet.
 
-Tavola reads and writes like Markdown, and it looks like a modern web page or slide deck. Nothing in a Tavola file can run, so a file from anyone is safe to open. Agents write it reliably, and people read it as a doc or present it as a deck.
+**Status:** current. **Read next:** [docs/README.md](docs/README.md).
+
+Tavola reads and writes like Markdown. A reader sees a web page or a slide deck. Nothing in a Tavola file can run, so a file from anyone is safe to open.
 
 | Start here | For |
 |---|---|

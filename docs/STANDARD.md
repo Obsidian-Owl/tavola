@@ -3,9 +3,9 @@
 > **Summary**
 > - **What:** the rules for every document in this repository.
 > - **Who:** people and AI agents who write, review or read the docs.
-> - **Check:** `tools/doccheck` runs the measurable rules. Reviewers check the rest.
+> - **Decision / result:** write every document to these rules. `tools/doccheck` checks the measurable rules. Reviewers check the rest.
 
-**Status:** current. **Sources:** ISO 24495-1:2023 plain language principles, as the factory proposal applies them (branch `claude/sharp-tesla-ntrcaj`, `docs/factory/proposal.md` §5), and ASD-STE100 Simplified Technical English. **Read next:** [documentation index](README.md), [glossary](glossary.md).
+**Status:** current. **Sources:** ISO 24495-1:2023 (plain language) and ASD-STE100 (Simplified Technical English). **Read next:** [documentation index](README.md), [glossary](glossary.md).
 
 ## 1. Who reads these docs, and how
 
@@ -34,7 +34,16 @@ flowchart LR
 
 ## 3. Header block
 
-Start each document with this block, under the title:
+Start each document with the header of its layer, under the title.
+
+| Layer | Header |
+| --- | --- |
+| L0 | Summary box and Status line |
+| L1, L2 | Summary box, then one line with Status and Read next |
+| L3 records and `docs/spec/` files | One line: `**Status:** current. **Purpose:** …. **Owner:** …` |
+| L4 | Status line that starts with "archive" |
+
+The L1 and L2 header looks like this:
 
 ```markdown
 > **Summary**
@@ -42,15 +51,20 @@ Start each document with this block, under the title:
 > - **Who:** the reader.
 > - **Decision / result:** the main point, in one or two lines.
 
-**Status:** current | superseded by [link] | archive. **Read next:** [link], [link].
+**Status:** current | superseded by [link]. **Read next:** [link], [link].
 ```
+
+An L0 file uses the same Summary box and a Status line. It MAY add Read next.
 
 ## 4. One fact, one place
 
 - Each fact has one home. Other documents link to that home. They do not copy the fact.
 - Decision ids (`SYN-01`, `BRW-01`), conflict ids (`C01`), experiment ids (`EXP-01`) and review ids (`REV-01`) are stable. Do not reuse or renumber them.
 - Version pins, budgets and limits live in one table, [pins](architecture/pins.md). Other text links to that table.
-- Terms live in one [glossary](glossary.md). Use each term with one meaning only.
+- Terms live in one [glossary](glossary.md). Use each term with one meaning only. Each acronym and tool name in L1 and L2 has a glossary row.
+- L1 files, L2 files and `docs/spec/` files do not link `docs/archive/` and do not cite REV ids. L3 records MAY cite REV ids and link the archive as history. Never take a rule from the archive.
+- The decision register and the conflict log MAY quote the value that a decision chose. The pins table holds the current value, and it wins.
+- Link to the section that answers, with its heading anchor, not only to the file.
 - When a decision changes, update its home and mark the old text **[Void]** or **[Changed]** with a link.
 
 ## 5. Writing rules (ASD-STE100)
@@ -69,7 +83,7 @@ Readability scores are advisory. The test is whether a reader can find and use t
 
 ## 6. Visual and specific
 
-- Use a Mermaid diagram where it explains more than prose. Keep a diagram to about 15 nodes.
+- Use a Mermaid diagram where it explains more than prose. Keep a diagram to 15 nodes or fewer.
 - Put a label in double quotes if it contains spaces or punctuation.
 - Use tables for options, criteria, fields, rules and pins.
 - Give exact names, versions, numbers and limits.
@@ -81,7 +95,10 @@ Readability scores are advisory. The test is whether a reader can find and use t
 | --- | --- | --- |
 | L0 | `AGENTS.md`, `README.md`, `docs/README.md` | 500. The root `README.md`: 150. |
 | L1 | `docs/architecture/README.md` | 2,500 |
-| L2 | `docs/architecture/<topic>.md`, `pins.md`, `roadmap.md`, `docs/glossary.md`, `docs/STANDARD.md` | 3,500 |
+| L2 | `docs/architecture/<topic>.md`, `roadmap.md`, `docs/STANDARD.md` | 3,500 |
+| L2 lookup | `docs/glossary.md` and `pins.md`: one table row for each term or value, read one row at a time | 5,000 |
+| Input | `docs/requirements.md`: the owner's requirements, with the L2 header | 3,500 |
+| Example | `docs/architecture/examples/`: Tavola files that pass the conformance suite | No limit. No header block. |
 | L3 records | `decision-register.md`, `conflict-log.md`, `experiments.md`, `open-items.md`, `traceability.md` | No limit. Use one table row or one short section for each record. |
 | L3 reference | `docs/spec/`: grammars, schemas, registries | No limit. One owner topic file links each spec file. |
 | L4 | `docs/archive/`: `analysis/`, `research/`, `review.md` | No limit. Do not edit, except the header block and a moved record. |
@@ -96,7 +113,8 @@ tools/doccheck/run.sh
 
 - The Mermaid check must report 0 failures.
 - The link check must report 0 broken links or anchors.
-- The header and budget checks must pass for layers L0 to L2.
+- The header check must pass for each layer, as §3 says.
+- The budget check must pass for layers L0 to L2.
 - The id check must find each cited decision, open item, conflict and experiment id in its record.
 - The rule check must find each rule id in `docs/spec/rules.md`, with the same severity.
 - Review each STE warning. Fix it, or keep it only for a technical name or a verbatim quotation.

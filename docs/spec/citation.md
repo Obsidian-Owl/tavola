@@ -1,6 +1,6 @@
 # Citation object and re-anchor procedure
 
-**Status:** current. **Owner:** [search and citations](../architecture/search-and-citations.md).
+**Status:** current. **Purpose:** the citation object, its selector rules and the re-anchor procedure. **Owner:** [search and citations](../architecture/search-and-citations.md).
 
 A Tavola citation is a W3C Web Annotation `SpecificResource` with one extra member, `tavola`. Generic W3C tools ignore that member. The keywords MUST, SHOULD and MAY are normative.
 
@@ -22,7 +22,7 @@ Revenue rose in each quarter of 2026. The Q4 increase was the largest of the yea
   "selector": [
     {
       "type": "FragmentSelector",
-      "conformsTo": "https://<domain>/spec/1.0/fragment",
+      "conformsTo": "https://obsidian-owl.github.io/tavola/spec/1.0/fragment",
       "value": "revenue",
       "refinedBy": {
         "type": "TextQuoteSelector",
@@ -33,7 +33,7 @@ Revenue rose in each quarter of 2026. The Q4 increase was the largest of the yea
     },
     {
       "type": "FragmentSelector",
-      "conformsTo": "https://<domain>/spec/1.0/fragment",
+      "conformsTo": "https://obsidian-owl.github.io/tavola/spec/1.0/fragment",
       "value": "revenue",
       "refinedBy": { "type": "TextPositionSelector", "start": 71, "end": 108 }
     }
@@ -49,7 +49,7 @@ Revenue rose in each quarter of 2026. The Q4 increase was the largest of the yea
 }
 ```
 
-The `conformsTo` address takes the project domain that the specification editor sets at the M0 exit ([implementation](../architecture/implementation.md)).
+The `conformsTo` value is a draft address until the M0 exit sets the project domain ([implementation](../architecture/implementation.md)).
 
 ## Members
 

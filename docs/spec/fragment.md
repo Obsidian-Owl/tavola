@@ -1,6 +1,6 @@
 # Fragment grammar
 
-**Status:** current. **Owner:** [search and citations](../architecture/search-and-citations.md).
+**Status:** current. **Purpose:** the fragment syntax of a Tavola link and its resolution steps. **Owner:** [search and citations](../architecture/search-and-citations.md).
 
 This grammar is the fragment syntax of the Tavola media type, which [packaging](../architecture/packaging.md) states. RFC 7763 leaves fragments to each Markdown variant. The keywords MUST, SHOULD and MAY are normative.
 

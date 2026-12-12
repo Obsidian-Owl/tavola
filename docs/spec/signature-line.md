@@ -1,21 +1,22 @@
 # Signature line
 
-**Status:** current. **Owner:** [security](../architecture/security.md).
+**Status:** current. **Purpose:** the exact grammar of the optional signature line, and the one v1 scheme, Ed25519 over DSSE. **Owner:** [security](../architecture/security.md).
 
-This file gives the exact grammar of the optional signature line and the one v1 scheme: Ed25519 over DSSE. The [security](../architecture/security.md) file owns the rules for trust, display and the five verification states.
+The [security](../architecture/security.md#9-signature) file owns the rules for trust, display and the five verification states.
 
 ## 1. Grammar
 
-ABNF (RFC 5234). `ALPHA`, `DIGIT` and `SP` are the RFC 5234 core rules.
+ABNF (RFC 5234). `ALPHA`, `DIGIT` and `SP` are the RFC 5234 core rules. `EOL` is the one line-end rule of [Tavola grammar §7](tavola-grammar.md#7-common-rules).
 
 ```abnf
-signature-line = "# " ( tavola-block / c2pa-block ) eol    ; line 2 only; line 1 is "---"
+signature-line = "# " ( tavola-block / c2pa-block ) EOL    ; line 2 only; line 1 is "---"
 tavola-block   = %s"-----BEGIN TAVOLA SIGNATURE-----" SP payload SP %s"-----END TAVOLA SIGNATURE-----"
 c2pa-block     = %s"-----BEGIN C2PA MANIFEST-----" SP payload SP %s"-----END C2PA MANIFEST-----"
 payload        = 1*65536b64url-char                         ; at most 64 KiB
 b64url-char    = ALPHA / DIGIT / "-" / "_"                  ; base64url, RFC 4648 section 5, no padding
-eol            = %x0A / %x0D.0A
 ```
+
+This grammar decides whether line 2 is a signature line. The `signature-candidate` rule of the Tavola grammar only finds the lines to test.
 
 | Rule | Detail |
 |---|---|
