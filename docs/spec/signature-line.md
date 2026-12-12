@@ -6,17 +6,17 @@ The [security](../architecture/security.md#9-signature) file owns the rules for 
 
 ## 1. Grammar
 
-ABNF (RFC 5234). `ALPHA`, `DIGIT` and `SP` are the RFC 5234 core rules. `EOL` is the one line-end rule of [Tavola grammar §7](tavola-grammar.md#7-common-rules).
+ABNF (RFC 5234). `ALPHA`, `DIGIT` and `SP` are the RFC 5234 core rules.
 
 ```abnf
-signature-line = "# " ( tavola-block / c2pa-block ) EOL    ; line 2 only; line 1 is "---"
+signature-line = "# " ( tavola-block / c2pa-block )        ; line 2 only, without its line end; line 1 is "---"
 tavola-block   = %s"-----BEGIN TAVOLA SIGNATURE-----" SP payload SP %s"-----END TAVOLA SIGNATURE-----"
 c2pa-block     = %s"-----BEGIN C2PA MANIFEST-----" SP payload SP %s"-----END C2PA MANIFEST-----"
 payload        = 1*65536b64url-char                         ; at most 64 KiB
 b64url-char    = ALPHA / DIGIT / "-" / "_"                  ; base64url, RFC 4648 section 5, no padding
 ```
 
-This grammar decides whether line 2 is a signature line. The `signature-candidate` rule of the Tavola grammar only finds the lines to test.
+Line 2 ends with `EOL`, the one line-end rule of [Tavola grammar §7](tavola-grammar.md#7-common-rules). The `front-matter` rule there adds it, so `signature-line` does not include it. This grammar decides whether line 2 is a signature line. The `signature-candidate` rule of the Tavola grammar only finds the lines to test.
 
 | Rule | Detail |
 |---|---|

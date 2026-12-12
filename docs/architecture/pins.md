@@ -188,7 +188,7 @@ These are the safety ceilings for every viewer (SEC-17). [security](security.md)
 | Raster image | 16,384 px on each side; 40 megapixels | SEC-06, SEC-17 |
 | CSV dataset | 4 MiB; 100,000 rows; 200 columns; 1,000,000 cells; 10,000 characters in a cell | SEC-17 |
 | CSV cells for each file | 2,000,000 | SEC-17 |
-| Dataset, `dataset` block schema | 512 KiB of CSV text; 10,000 records; 64 columns; 2,000 characters in a field; 100 `categories` values | CMP-07, C23 |
+| Dataset, `dataset` block schema | 512 KiB of CSV text; 10,000 records; 64 columns; 2,000 characters in a field; 100 `categories` values | CMP-06, CMP-07, C23 |
 | Chart | 10,000 marks; 50 series | SEC-17 |
 | Diagram, ceiling | 20,000 characters; 300 nodes; 500 edges | SEC-17, C23 |
 | Diagram, `mermaid` block schema | 20,000 characters; 150 nodes; 300 edges; 30 groups, nested 3 deep; 20 participants; 300 messages; 200 characters in a label | CMP-11, C23 |

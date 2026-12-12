@@ -38,7 +38,7 @@ Trusted viewer code runs in the page. Third-party code (Mermaid, Vega and Wasm e
 |---|---|
 | The source file is the document | People share the `.tavola.md` file. The renderer in the reader's browser is the only code that turns it into a view (BRW-01). |
 | No converter | Tavola has no converter, no server-side rendering and no HTML export. |
-| Pre-render is a cache | A publisher MAY pre-render HTML with the same renderer release, in headless Chromium. The cache serves the first display, readers with JavaScript off and crawlers. |
+| Pre-render is a cache | A publisher MAY pre-render HTML with the same renderer release, in headless Chrome for Testing. The cache serves the first display, readers with JavaScript off and crawlers. |
 | The source stays the authority | Each pre-render links its source and records its SHA-256 (§4.6). Agents read the source, not the HTML. |
 
 ## 3. Rules that the renderer enforces

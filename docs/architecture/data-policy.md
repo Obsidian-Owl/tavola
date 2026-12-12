@@ -84,7 +84,7 @@ sources:
 - An image uses a declared source when its destination equals the `url` of an `image` source exactly.
 - A remote image never loads unless an `image` source has its exact URL. It shows as a box with its alt text and its network host.
 - The validator reports a broken `blocks` entry with `ref.source-block-unknown` (error), and an undeclared remote image with `ref.remote-image-undeclared` (warning).
-- A source URL with an IP literal, `localhost`, a port or a special-use name gives `safety.source-host` (error).
+- A source URL with an IP literal, `localhost`, a port or a special-use name gives `safety.source-host` (error). The schema checks only the `https:` form, so this rule owns every network host check.
 
 ## 4. Fetch rules
 

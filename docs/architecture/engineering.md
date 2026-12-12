@@ -39,10 +39,10 @@ The code repository is `github.com/Obsidian-Owl/tavola`. CODEOWNERS gives each t
 | `spec/` | Specification as Tavola files, `registry/`, `iana/` | Specification editor |
 | `schemas/` | JSON Schemas 2020-12, the one source for all runtimes | Specification editor |
 | `conformance/cases/`, `files/`, `results/` | JSON cases (CC0), exact input bytes, results for each implementation | Core lead |
-| `conformance/browser/` | Playwright specs: profiles, leak matrix, visual tests, axe-core | Renderer lead |
+| `conformance/browser/` | Playwright specs: Browser Viewer profiles, leak matrix, visual tests, axe-core | Renderer lead |
 | `conformance/corpus/` | 50 or more real documents | Agent tools lead |
 | `examples/` | `quarterly-review.tavola.md`, the must-pass case | Specification editor |
-| `packages/core`, `assets`, `schemas`, `cli` | TypeScript workspace: core packages and CLI | Core lead |
+| `packages/core`, `assets`, `schemas`, `cli` | TypeScript workspace: `@tavola/core`, its asset and schema packages, and the CLI | Core lead |
 | `packages/view`, `chart`, `diagram`, `exthost`, `export-pdf` | TypeScript workspace: renderer packages | Renderer lead |
 | `packages/lsp`, `index`, `vscode` | TypeScript workspace: agent tools | Agent tools lead |
 | `go/` | Go module: `tavola`, `cmd/tavola-install`, `internal/proto` | Core lead |
@@ -77,7 +77,7 @@ One `mise.toml` pins every tool and defines every task. CI runs the same tasks t
 | Node runtimes | `vscode-languageserver`, `@modelcontextprotocol/server`, `node:sqlite` with FTS5, `puppeteer-core` with Chrome for Testing `chrome-headless-shell` |
 | Wrappers and binary | The Go and Python wrappers have zero runtime dependencies. The binary holds no native addon. |
 
-The core lint rules ban I/O imports (`node:*`, `fs`, `path`, `child_process`) and network globals such as `fetch`. They also ban `eval`, `new Function`, HTML sinks (`innerHTML`, `outerHTML`, `srcdoc`) and floating promises. `packages/view` uses the same rules, except `fetch`. Only `src/frames/trusted-types.ts` may set `srcdoc`, and the security lead owns it.
+The lint rules of `@tavola/core` ban I/O imports (`node:*`, `fs`, `path`, `child_process`) and network globals such as `fetch`. They also ban `eval`, `new Function`, HTML sinks (`innerHTML`, `outerHTML`, `srcdoc`) and floating promises. `packages/view` uses the same rules, except `fetch`. Only `src/frames/trusted-types.ts` may set `srcdoc`, and the security lead owns it.
 
 ## 4. Dependencies
 
@@ -164,7 +164,7 @@ A ruleset requires three checks: `ci-ok`, the CodeQL jobs and `dependency-review
 | Workflow lint | actionlint, zizmor (`pedantic`) | No finding | Yes |
 | Unit and property tests | Vitest, `go test`, pytest, fast-check, Hypothesis | All pass; coverage targets hold | Yes |
 | Conformance | Harness: Node, binary, Go and Python adapters; the browser adapter runs in the Browser gate | 100%; example file; each requirement has a case | Yes |
-| Browser | Playwright in Chromium | Profiles, leak matrix and sink checks pass | Yes |
+| Browser | Playwright in Chromium | Browser Viewer profiles, leak matrix and sink checks pass | Yes |
 | Accessibility | axe-core on each viewer case | Zero serious or critical issues | Yes |
 | Size | esbuild metafile | Each bundle chunk within its budget | Yes |
 | Speed | A/B test against the merge base on one runner | Within the speed regression budget | Yes |

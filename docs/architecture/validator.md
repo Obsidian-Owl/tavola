@@ -205,7 +205,9 @@ Agents get the agent view, which `@tavola/core` makes from the file. They never 
 
 ## Why this design
 
-One validator in `@tavola/core` means that the editor, CI, the viewer and the agent get the same result for one file. Byte offsets and JSON Pointers let an agent make an exact edit. Stable readable ids work in CI baselines and agent prompts, and the fix levels stop silent changes of meaning. Agents most often break fence boundaries: in the LatentMD study, 38.0% of valid agent outputs had a wrong fence boundary. Six fixed steps repair these with no model round. A short message template lets an agent act from the message alone. A capped repair loop limits cost, because extra model rounds add little.
+One validator in `@tavola/core` means that the editor, CI, the viewer and the agent get the same result for one file. Byte offsets and JSON Pointers let an agent make an exact edit. Stable readable ids work in CI baselines and agent prompts, and the fix levels stop silent changes of meaning.
+
+Agents most often break fence boundaries: in the LatentMD study, 38.0% of valid agent outputs had a wrong fence boundary. Six fixed steps repair these with no model round. A short message template lets an agent act from the message alone. A capped repair loop limits cost, because extra model rounds add little.
 
 ## Read next
 

@@ -9,7 +9,7 @@
 
 ## 1. How to use this glossary
 
-Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4 gives the current id families. Part 5 gives abbreviations and units, and part 6 gives tools and technical words. Each heading in part 2 links the topic files that hold the rules for its terms. The [archive index](archive/README.md) lists retired id families and ids used only in the archive.
+Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4 gives the current id families. Part 5 gives abbreviations and units, and part 6 gives tools and technical words. The [archive index](archive/README.md) lists retired ids, and the REV, RQ and WS ids that records cite.
 
 ## 2. Terms
 
@@ -38,7 +38,7 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4
 | Asset | A raster image or data file, embedded as base64 with its size and SHA-256 |
 | Asset section | The final HTML comment `<!-- tavola-assets … -->` that holds every asset |
 | Folder form | A file that reads assets from sibling files. It waits for open item O10. |
-| Pin | An exact reference: `VERSION sha256:HEX` for an extension in the front matter, or an exact dependency version in [pins](architecture/pins.md) |
+| Pin | An exact reference: `VERSION sha256:HEX` for an extension, or an exact version in [pins](architecture/pins.md) |
 | Fallback level | 1: plain Markdown under the safety rules. 2: a placeholder. 3: ignore an unknown `hints` key. |
 | Tavola tree | The tree that the core makes from a file, with UTF-8 byte positions. Do not write "typed tree". |
 | Canonical writer | The writer that follows W01 to W21. Readers accept all of CommonMark. |
@@ -57,6 +57,7 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4
 | Text item | A list, a block quote, a code block or a deep heading on a slide |
 | Visual | An image, a GFM table or a rich block on a slide |
 | Notes | The speaker notes of a part: its paragraphs and alerts |
+| Title group | The title slide and the blocks before the first slide heading |
 | Title, section, content, statement, continuation slide | Slide kinds: the document title; a higher heading alone; a heading at level L; one short claim; the next part of a group |
 | Cell | A group of items that a layout places in one region |
 | Region | A fixed area of the slide canvas |
@@ -133,7 +134,7 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4
 | Diagnostic | One finding: a rule id, a severity, a message, a location and fixes |
 | Rule id | The name of a diagnostic rule, `category.name`, such as `deck.split` |
 | Severity | `error` (the file does not conform), `warning` (probably wrong) or `note` (information) |
-| Core set | The rules that configuration can never lower, which the conformance suite tests |
+| Conformance set | Every `error` rule in a category that the [rule registry](spec/rules.md) marks Yes. Configuration never lowers it, and the conformance suite tests it. Do not write "core set". |
 | Fix level | `machineApplicable` (`--fix` applies it), `maybeIncorrect` or `hasPlaceholders` (a person checks or completes it) |
 | Fence repair | Six deterministic steps that repair fence errors before any model round. The SYN-R5 re-parse check gates them. |
 | Repair loop | At most three model rounds of repair after fence repair. Then the agent runs `--degrade`. |
@@ -176,7 +177,7 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4
 
 | Write | Meaning | Do not write |
 |---|---|---|
-| core | `@tavola/core` only: pure ES2022, no I/O. It splits, parses, validates and fixes. The terms "core set", "WebAssembly core module" and "CPU core" are the only other uses. | "core" for other code, such as "core block" or "core name" |
+| core | `@tavola/core` only: pure ES2022, no I/O. It splits, parses, validates and fixes. The terms "WebAssembly core module" and "CPU core" are the only other uses. | "core" for other code, such as "core block" or "core name" |
 | built-in | A block, block name, theme or catalogue entry that ships with Tavola | "core" |
 | WebAssembly core module | A WebAssembly 2.0 module, not a WebAssembly component | "core" alone |
 | Skill main files | The `SKILL.md` body and `references/vocabulary-card.md`, which an agent always loads | "Skill core" |
@@ -201,12 +202,10 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Part 4
 | policy profile | A v1.1 test profile for policy enforcement | "profile" alone |
 | mdast profile | The Tavola tree as a restricted form of mdast | "profile" alone |
 | Zipdown-compatible profile | The rules that let `tavola convert` turn a Tavola file into a Zipdown file and back | "profile" alone |
-| deck profile | The validator option `--profile deck`, which runs stage 8 | "profile" alone |
+| deck profile | The validator option `--profile deck`. Stage 8 runs with it, or in the deck view of a viewer. | "profile" alone |
 
 
 ## 4. Id families
-
-These are the current id families. The [archive index](archive/README.md) lists the REV, RQ and WS ids that records cite as history, and the retired id families.
 
 | Id | Meaning | Home |
 |---|---|---|
@@ -274,18 +273,18 @@ These are the current id families. The [archive index](archive/README.md) lists 
 - IANA: Internet Assigned Numbers Authority
 - IETF: Internet Engineering Task Force
 - IP address: Internet Protocol address
-- ISO: International Organization for Standardization
+- ISO: International Organization for Standardization. ISO 8601 gives date forms, and ISO 4217 gives currency codes.
 - JDF: Joint Development Foundation
 - JIT: Just-in-time compilation of code while it runs
 - JSON, JSONL: JavaScript Object Notation; JSON lines, one JSON value on each line
 - JWS: JSON Web Signature
-- KiB, MiB: 1,024 bytes; 1,048,576 bytes. Every byte budget uses these units.
+- KiB, MiB: 1,024 bytes; 1,048,576 bytes. Byte budgets use these units.
 - KPI: Key performance indicator
 - LLM: Large language model
 - LSP: Language Server Protocol
 - LTS: Long-term support
 - MCP: Model Context Protocol
-- MIT, ISC, BSD, Apache-2.0, MPL, GPL, LGPL, AGPL, SSPL: Software licences. [Engineering](architecture/engineering.md) says which ones a dependency may use.
+- MIT, ISC, BSD, Apache-2.0, MPL, GPL, LGPL, AGPL, SSPL: Software licences
 - NFC: Unicode Normalization Form C
 - NVDA, VoiceOver, TalkBack: Screen readers on Windows, Apple systems and Android
 - OCI: Open Container Initiative
@@ -305,6 +304,7 @@ These are the current id families. The [archive index](archive/README.md) lists 
 - SBOM: Software bill of materials
 - SC: A WCAG success criterion, such as SC 1.4.3
 - SEA: Node.js single executable application
+- SemVer: Semantic Versioning, the package version form in [pins](architecture/pins.md#3-standards)
 - SHA-256: A 256-bit cryptographic hash function
 - SIMD: Single instruction, multiple data. Relaxed SIMD is a WebAssembly feature that Tavola does not allow.
 - SLSA: Supply-chain Levels for Software Artifacts
@@ -337,7 +337,7 @@ These are the current id families. The [archive index](archive/README.md) lists 
 | Biome | A code formatter |
 | c2patool | The C2PA command-line tool that reads manifests |
 | Changesets | A tool that records package changes and writes the changelog |
-| Chrome for Testing | Fixed Chrome builds for tests. `chrome-headless-shell` prints the PDF. |
+| Chrome for Testing | Fixed Chrome builds. `chrome-headless-shell` prints the PDF. |
 | CodeQL | The GitHub code scanner |
 | CODEOWNERS | The GitHub file that names the reviewers of each folder |
 | commonmark.js | The CommonMark reference parser in JavaScript |
@@ -347,17 +347,21 @@ These are the current id families. The [archive index](archive/README.md) lists 
 | fast-check, Hypothesis | Property test libraries for TypeScript and Python |
 | first paint | The first time that the browser draws the page |
 | Frictionless v2 | Frictionless Data Table Schema v2: field types for tables |
+| github-slugger | The library that makes GitHub heading slugs |
+| `Intl.Collator` | The JavaScript API that sorts text by language rules |
+| JSON Pointer | An RFC 6901 path into a JSON or YAML body, such as `/y` |
+| LatentMD | A study of agent Markdown output. 38.0% of valid outputs had a wrong fence boundary. |
 | GitHub Pages | The GitHub static site host |
 | harden-runner | A GitHub Action that watches the network of a CI job |
 | Jazzer.js | A fuzz test tool for JavaScript |
-| Javy | A tool that runs JavaScript in Wasm through QuickJS. Research only in v1. |
+| Javy | A tool that runs JavaScript in Wasm through QuickJS. Research only. |
 | Linguist, Shiki, Prism, highlight.js | Code highlighters that read the language from the fence info string |
 | mdast | The Markdown syntax tree format of the unified project |
 | Mermaid | The diagram engine of the `mermaid` block |
 | micromark | The CommonMark parser library that `@tavola/core` uses |
 | mise | A tool that pins tool versions and runs tasks |
 | `net.daringfireball.markdown` | The Apple uniform type identifier for Markdown |
-| notarytool, SmartScreen, SignPath | Apple notarisation, the Windows download check, and a free Windows code-signing service |
+| notarytool, SmartScreen, SignPath | Apple notarisation; the Windows download check; a Windows code-signing service |
 | Nu validator | The W3C HTML checker |
 | Open VSX | An open registry of VS Code extensions |
 | OpenSSF Scorecard | A score of the security practice of a repository |
@@ -368,6 +372,7 @@ These are the current id families. The [archive index](archive/README.md) lists 
 | pnpm | A JavaScript package manager with workspaces |
 | Private Network Access | A browser rule: a public page needs permission to reach a private address |
 | puppeteer-core | A library that controls Chrome. The PDF export uses it. |
+| qmd | A local Markdown search tool with an MCP server |
 | punycode | The ASCII form of an internationalised domain name, which starts with `xn--` |
 | QuickJS, V8 | JavaScript runtimes: a small interpreter, and the runtime of Chromium and Node.js |
 | registrable domain | The domain under a public suffix, such as `example.com.au` |

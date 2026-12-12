@@ -135,7 +135,7 @@ Compiler rules:
 - After a mode change, the renderer draws charts and diagrams again with the config of the new context.
 - Print and PDF use light mode in v1.
 - Mermaid gets `theme: "base"`, `useGradient: false` and every colour variable in the table.
-- Vega-Lite gets a full `config` object with the 8 categorical colours. The locked Vega-Lite profile allows each `config` key in this table ([locked configuration](../spec/engine-config.md#2-vega-lite)).
+- Vega-Lite gets a full `config` object with the 8 categorical colours. The locked Vega-Lite profile allows each `config` key in this table ([locked configuration](../spec/engine-config.md#2-vega-lite-and-vega)).
 - An extension gets the resolved tokens as data, never as CSS. Scene paint uses the colour role names ([components](components.md)). Open item O1 adds scatter shapes for colour groups 7 and 8.
 
 Outputs for the example theme in the [theme schema](../spec/schemas/theme.schema.json), shortened. First the CSS custom properties, then the Vega-Lite `config` for the light context:
