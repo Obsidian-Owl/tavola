@@ -9,7 +9,7 @@
 
 ## 1. The parse pipeline
 
-`@tavola/core` reads a file in one pass. Each [format layer](README.md#42-format-layers) stays useful when the format layers with a higher number are absent.
+`@tavola/core` reads a file in one pass. [Overview §4.2](README.md#42-format-layers) gives the format layers.
 
 ```mermaid
 flowchart LR

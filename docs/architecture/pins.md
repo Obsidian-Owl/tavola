@@ -149,9 +149,9 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | Python | pip-audit | 2.10.1 | Checks Python dependencies for known vulnerabilities | ENG-07 |
 | Workflow checks | actionlint | 1.7.12 | Checks GitHub Actions workflow files | ENG-15 |
 | Workflow checks | zizmor | 1.33.1 | Finds security faults in GitHub Actions workflows | ENG-15 |
-| Workflow checks | `step-security/harden-runner` | Commit SHA (§13) | Watches and limits the network of a CI job. Tag v2.24.0. | ENG-15 |
+| Workflow checks | `step-security/harden-runner` | Commit SHA (§13) | Watches and limits the network of a CI job. Major version 2. | ENG-15 |
 | Supply chain | Syft | 1.57.2 | Writes SBOMs | ENG-18 |
-| Supply chain | `actions/attest-build-provenance` | Commit SHA (§13) | Signs SLSA provenance attestations. Tag v4.2.2. | ENG-18 |
+| Supply chain | `actions/attest-build-provenance` | Commit SHA (§13) | Signs SLSA provenance attestations. Major version 4. | ENG-18 |
 | Supply chain | `actions/dependency-review-action` | Commit SHA (§13) | Blocks a pull request that adds a vulnerable or banned dependency | ENG-14 |
 | Supply chain | `actions/attest-sbom` | Commit SHA (§13) | Signs SBOM attestations | ENG-18 |
 | Supply chain | OSV-Scanner | 2.7.1 | Checks dependencies against the OSV database | ENG-18 |

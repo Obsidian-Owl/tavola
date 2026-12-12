@@ -162,6 +162,6 @@ The slide rules of the topic file give this deck for [the example file](../archi
 | 4 | APAC gave almost half of Q4 revenue | `full`, override | The `region-share-q4` chart | The paragraph | None |
 | 5 | Closed deals rose in every quarter | `focus` | The `deals-by-quarter` chart | The paragraph | None |
 | 6 | Closed deals rose in every quarter (2/2) | `focus` | The `[!slide]` list, after the thematic break | The paragraph | None |
-| 7 | The board approves the 2027 forecast in February | `split` | The `approval-flow` diagram and the `[!slide-only]` text | The paragraph and the `[!IMPORTANT]` alert | None |
+| 7 | The board approves the 2027 forecast in February | `split` | The `approval-flow` diagram (`right`) and the `[!slide-only]` text (`left`) | The paragraph and the `[!IMPORTANT]` alert | None |
 
 The H1 repeats the front matter title, so it joins the title slide. The logo image after it is a slide item of the title group, so it makes slide part 2 with the document title. The H1 stands before the logo, so `deck.untitled` does not apply ([segmentation rule 6](../architecture/views-and-deck.md#2-slide-boundaries)). The deck profile gives no diagnostic for the example file. The section "Data by quarter and region" has a `[!doc-only]` marker, so it gives no slide.

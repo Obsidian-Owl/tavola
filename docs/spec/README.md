@@ -33,6 +33,6 @@ This folder holds the normative reference: grammars, types, schemas and registri
 | [extension-manifest.schema.json](schemas/extension-manifest.schema.json) | Extension manifest | [packaging](../architecture/packaging.md) |
 | [chart.schema.json](schemas/chart.schema.json) | Body of a `chart` block | [components](../architecture/components.md) |
 | [dataset.schema.json](schemas/dataset.schema.json) | Body of a `dataset` block | [components](../architecture/components.md) |
-| [theme.schema.json](schemas/theme.schema.json) | Theme file, one DTCG resolver document | [themes-and-pdf](../architecture/themes-and-pdf.md) |
+| [theme.schema.json](schemas/theme.schema.json) | Theme file, one DTCG resolver file | [themes-and-pdf](../architecture/themes-and-pdf.md) |
 | [policy.schema.json](schemas/policy.schema.json) | Organisation policy, a viewer configuration | [data-policy](../architecture/data-policy.md) |
 | [diagnostic.schema.json](schemas/diagnostic.schema.json) | One validator diagnostic | [validator](../architecture/validator.md) |

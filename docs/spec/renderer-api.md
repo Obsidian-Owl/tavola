@@ -47,7 +47,7 @@ export declare function render(
 |---|---|
 | `Root` | The root node of the Tavola tree ([tree types](tree-types.md)) |
 | `Diagnostic` | One diagnostic object ([diagnostic object](diagnostic.md)) |
-| `ThemeFile` | One theme file, in the DTCG resolver format ([theme schema](schemas/theme.schema.json)) |
+| `ThemeFile` | One theme file, one DTCG resolver file ([theme schema](schemas/theme.schema.json)) |
 | `OrganisationPolicy` | One organisation policy ([policy schema](schemas/policy.schema.json)) |
 | `PolicyDecision` | One decision report, the `decision` definition of the [policy schema](schemas/policy.schema.json) |
 | `ClassifiedLink` | The link target and its link kind: in-document, library, web or mail ([security §3](../architecture/security.md#3-links)) |
