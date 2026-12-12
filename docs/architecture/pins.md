@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** the one table of external versions, tools with their purpose, size and time budgets, resource limits, coverage targets and release rules for Tavola v1.
 > - **Who:** implementers, release managers, the security lead and reviewers.
-> - **Decision:** each value is here only. Other files name the item and link this file. Change a value here first, with its decision or conflict id.
+> - **Decision:** each value is here only. Other files name the value and link this file. Change a value here first, with its decision or conflict id.
 
 **Status:** current. **Read next:** [engineering](engineering.md), [roadmap](roadmap.md#2-exit-criteria-and-platform-gates), [security](security.md), [glossary](../glossary.md).
 
@@ -13,7 +13,7 @@
 |---|---|---|
 | 3, 11 | Standards; v1 quality targets | Specification editor |
 | 4, 6, 7, 9, 12 | Runtimes; libraries; tools; time budgets; coverage targets | Core lead |
-| 5, 8, 14 | Drawing engines; bundle chunk budgets; deck budgets | Renderer lead |
+| 5, 8, 14, 15 | Drawing engines; bundle chunk budgets; deck budgets; view and theme sizes | Renderer lead |
 | 10, 13 | Resource limits; release rules | Security lead |
 
 Byte budgets and measured sizes use KiB and MiB ([glossary](../glossary.md#5-abbreviations-and-units)). C64 gives the reason.
@@ -23,8 +23,8 @@ Byte budgets and measured sizes use KiB and MiB ([glossary](../glossary.md#5-abb
 - Each release MUST pin every dependency, tool and action to an exact version (ENG-05).
 - "Build version" is the version that CI and the release build use. "Supported" is the range that users MAY run.
 - A value in this file changes only with a decision id or a conflict id in its "Id" column.
-- A topic file MUST NOT copy a value from this file. It names the item and links the section of this file.
-- Each library and tool has one row here, with its version and its purpose. This row defines it. The [glossary](../glossary.md) holds concepts only.
+- A topic file MUST NOT copy a value from this file. It names the value and links the section of this file.
+- Each library and tool has one row here, with its version and its purpose. This row defines it. The [glossary](../glossary.md#2-terms) holds concepts only.
 
 ## 3. Standards
 
@@ -84,7 +84,7 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | Vega-Lite | 6.5.0, locked Vega-Lite 6 profile | Chart grammar that a `chart` block compiles to | `chart.js` | C06, CMP-04 |
 | vega-interpreter | 2.3.2 (no `'unsafe-eval'`) | Runs Vega expressions with no `eval` | `chart.js` | C06 |
 
-- The specification names the reference versions. Each renderer release MUST pin exact drawing engine versions in `tavola-release.json` (C06).
+- The specification names the reference versions. Each renderer release MUST pin the exact version of each drawing engine in `tavola-release.json` (C06).
 - Conformance for drawing engine output is structural, not pixel exact (C06).
 - A new Mermaid major version needs a Tavola minor version and a diagram suite that passes (C06).
 
@@ -101,7 +101,7 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | `@tavola/index` | sqlite-vec, only above 100,000 search chunks | 0.1.9 | SQLite extension for vector search | C36 |
 | `@tavola/export-pdf` | `puppeteer-core` | 26.1.0 | Controls headless Chrome for the PDF export | ENG-03 |
 | `@tavola/index` | `onnxruntime-web`, chosen with the embedding model (O7) | 1.31.1 | Runs the embedding model | AGT-13, O7 |
-| Reference only, not a dependency | `github-slugger` | 2.0.0 | Defines the GitHub heading slug algorithm that Tavola follows | SYN-06 |
+| Reference only, not a dependency | `github-slugger` | 2.0.0 | Defines the slug algorithm of GitHub headings, which Tavola follows | SYN-06 |
 
 `@tavola/core` has no other runtime dependency. The Go and Python wrappers have none (ENG-02, ENG-07).
 
@@ -188,7 +188,7 @@ The docs name these tools and services. A Tavola release pins none of them. `too
 | Open VSX | None | Open registry of VS Code extensions |
 | VS Code Marketplace | None | Microsoft registry of VS Code extensions |
 | Linguist, Shiki, Prism, highlight.js | None | Code highlighters that read the fence info string |
-| qmd | None | Local Markdown search tool with an MCP server |
+| qmd | None | Search tool for local Markdown files, with an MCP server |
 | Turborepo | None | Monorepo build cache |
 | ruamel.yaml, goccy/go-yaml, PyYAML | None | Python and Go YAML parsers, references for fuzz target F3 |
 | js-yaml, go-yaml | None | Generic YAML tools that EXP-18 tests |
@@ -213,7 +213,7 @@ The docs name these tools and services. A Tavola release pins none of them. `too
 | `exthost.js` | 40 KiB | None | BRW-04, C64 |
 | `tavola-viewer.html` | 900 KiB, all bundle chunks inline | None | BRW-04, C64 |
 
-[browser](browser.md) gives the load rule of each bundle chunk. CI reads the gzip size of each bundle chunk from the esbuild metafile in each pull request. One byte over the budget fails the pull request (ENG-12).
+[Browser §6](browser.md#6-bundle-chunks) gives the load rule of each bundle chunk. CI reads the gzip size of each bundle chunk from the esbuild metafile in each pull request. One byte over the budget fails the pull request (ENG-12).
 
 ## 9. Time budgets
 
@@ -222,13 +222,13 @@ The reference laptop and the reference phone are 2024 devices. Open item O20 nam
 | Measure | Budget | Device | Proof | Id |
 |---|---|---|---|---|
 | Core parse, one 50 KiB file | 150 ms | Reference laptop | EXP-06; nightly | C08, C64, ENG-12 |
-| CLI check, one 20 KiB file | 50 ms | Reference laptop | Nightly | AGT-01, ENG-12 |
-| CLI check, one 100 KiB file | 250 ms | Reference laptop | Nightly | AGT-01 |
-| LSP check after an edit, file up to 1 MiB | 100 ms at the 95th percentile | Reference laptop | EXP-06; nightly | AGT-01, ENG-12 |
+| CLI check, one 20 KiB file | 50 ms | Reference laptop | Nightly | AGT-01, ENG-12, C64 |
+| CLI check, one 100 KiB file | 250 ms | Reference laptop | Nightly | AGT-01, C64 |
+| LSP check after an edit, file up to 1 MiB | 100 ms at the 95th percentile | Reference laptop | EXP-06; nightly | AGT-01, ENG-12, C64 |
 | Native binary, one check request, start-up included | 250 ms at the 95th percentile | Reference laptop | EXP-06 | ENG-04 |
 | Native binary cold start | 100 ms (measured 32 ms) | CI runner | Nightly | ENG-04, ENG-12 |
-| First render, 50 KiB of prose and 50 KiB of tables | 150 ms | Reference laptop, Chromium | Merge queue | BRW-08, ENG-12 |
-| First render, same files | 400 ms | 4 times CPU throttle | Merge queue | BRW-08, ENG-12 |
+| First render, 50 KiB of prose and 50 KiB of tables | 150 ms | Reference laptop, Chromium | Merge queue | BRW-08, ENG-12, C64 |
+| First render, same files | 400 ms | 4 times CPU throttle | Merge queue | BRW-08, ENG-12, C64 |
 | First screen of a long report | Less than 2 s | Reference phone | EXP-07 | BRW-04 |
 | Indexer query, 100,000 search chunks | 200 ms at the 95th percentile | One CPU core | Nightly | AGT-13, C36 |
 | Parse at the body byte limit | Less than 2 s | Slowest supported device | EXP-06 | SEC-17 |
@@ -236,7 +236,7 @@ The reference laptop and the reference phone are 2024 devices. Open item O20 nam
 | Speed regression | Median of 30 samples at most 10% slower than the merge base; one automatic rerun | CI runner | Each pull request | ENG-12 |
 | Pull request to `ci-ok` | 12 minutes at the 90th percentile | CI | X-ENG-4 | ENG-14 |
 | Merge queue group | 25 minutes at the 90th percentile | CI | Merge queue | ENG-14 |
-| CI check, 1,000 files of 20 KiB | 15 s | Four CPU cores | Nightly | AGT-01 |
+| CI check, 1,000 files of 20 KiB | 15 s | Four CPU cores | Nightly | AGT-01, C64 |
 | Test layer in a pull request | Unit 90 s; property and differential 60 s; conformance 3 minutes; CodeQL 4 minutes. Browser 8 minutes for each browser engine; budgets 4 minutes; Stryker mutation run 10 minutes. | CI | Each pull request | ENG-14 |
 | Merge queue | Up to 5 pull requests in a group; 5 minutes maximum wait; 45-minute check timeout | CI | Merge queue | ENG-14 |
 | Nightly fuzz rotation | Three of the 12 fuzz targets, 20 minutes each | CI | Nightly | ENG-11 |
@@ -245,7 +245,7 @@ The reference laptop and the reference phone are 2024 devices. Open item O20 nam
 
 ## 10. Resource limits
 
-Most rows are the safety ceilings for every viewer (SEC-17, C23). A row named "block schema" gives the stricter limit of one block schema (C23). The [one-id table](../spec/rules.md#rule-ids) gives the rule that each limit reports. [Security §7](security.md#7-resource-limits) gives the rules of these limits, and what a viewer shows when content passes one.
+Most rows are the safety ceilings for every viewer (SEC-17, C23). A row named "block schema" gives the stricter limit of one block schema (C23). The "One problem, one id" table of [rule ids](../spec/rules.md#rule-ids) gives the rule that each limit reports. [Security §7](security.md#7-resource-limits) gives the rules of these limits, and what a viewer shows when content passes one.
 
 | Entry | Limit | Id |
 |---|---|---|
@@ -273,8 +273,8 @@ Most rows are the safety ceilings for every viewer (SEC-17, C23). A row named "b
 | Organisation policy file | 1,000 rules in each of `external_data` and `extensions`. A data `match` has at most 2,048 characters, and an extension `match` 71. The `id` has at most 64. | SEC-08 |
 | Blocks that draw at the same time | 4 | CMP-19 |
 | External data sources | 10 for each file; fetch timeout 10 s | SEC-07, SEC-17 |
-| External data source response, `max_bytes` | Default 1 MiB; ceiling 5 MiB | SEC-07 |
-| External data source cache, `cache_minutes` | Default 60; ceiling 10,080 | SEC-08 |
+| Response size of an external data source, `max_bytes` | Default 1 MiB; ceiling 5 MiB | SEC-07 |
+| Cache time of an external data source, `cache_minutes` | Default 60; ceiling 10,080 | SEC-08 |
 | Parse time, second check | 2 s, in a Worker or a thread with a deadline | SEC-17 |
 | Display time, second check | 3 s for each diagram; 2 s for each chart; 10 s for all blocks | SEC-17 |
 | Skill main files | 4,500 tokens: the `SKILL.md` body 2,000 and `references/vocabulary-card.md` 2,500, counted with the tokenisers of two language model families | AGT-08 |
@@ -289,7 +289,7 @@ Most rows are the safety ceilings for every viewer (SEC-17, C23). A row named "b
 | Alt text limit | 250 characters for alt text or a link title (`safety.long-alt-text`) | SEC-16 |
 | Description minimum | 5 words (`a11y.description-weak`) | CMP-17 |
 
-Field lengths are schema limits, not safety ceilings. A field length counts characters or list items. A value outside one gives the rule in the Rule column, not `limit.exceeded`.
+Field lengths are schema limits, not safety ceilings. A field length counts characters or list entries. A value outside one gives the rule in the Rule column, not `limit.exceeded`.
 
 | Field | Length | Rule | Id |
 |---|---|---|---|
@@ -299,11 +299,11 @@ Field lengths are schema limits, not safety ceilings. A field length counts char
 | Front matter `id` | At most 2,048 | `schema.value` | SYN-07 |
 | Front matter `title` | 1 to 200 | `schema.value` | SYN-07 |
 | Front matter `description` | 1 to 500 | `schema.value` | SYN-07 |
-| Front matter `topics`, `audience` | At most 20 items, each 1 to 80 | `schema.value` | SYN-07 |
+| Front matter `topics`, `audience` | At most 20 list entries, each 1 to 80 | `schema.value` | SYN-07 |
 | Front matter author `name` | 1 to 120 | `schema.value` | SYN-07 |
 | Front matter `theme` | At most 64 | `schema.value` | SYN-07 |
 | Extension manifest `title`, `description` | 1 to 200; 1 to 500 | `schema.value` | PKG-10 |
-| Extension manifest `datasetRefs` | At most 16 items | `schema.value` | PKG-10 |
+| Extension manifest `datasetRefs` | At most 16 list entries | `schema.value` | PKG-10 |
 | Chart `title` | 1 to 120 | `schema.value` | CMP-02 |
 | Chart `description` | 1 to 500 | `schema.value` | CMP-02 |
 | Chart `xTitle`, `yTitle` | 1 to 80 | `schema.value` | CMP-02 |
@@ -325,7 +325,7 @@ Tools and views also stop at these counts. No rule id reports them.
 | Fix passes | `tavola check --fix` runs at most 10 passes | AGT-04 |
 | Agent diagnostics | The `agent` format stops after 20 diagnostics by default (`--max-diagnostics`) | AGT-05 |
 | Repair rounds | At most 3 language model rounds in the repair loop | AGT-08 |
-| Doc view table rows | The doc view shows the first 25 rows of a dataset table, then "Show all" | CMP-08 |
+| Rows of a table in the doc view | The doc view shows the first 25 rows of a dataset table, then "Show all" | CMP-08 |
 | Placeholder rows | A placeholder shows at most 10 rows of its data, then "Show all" | CMP-16 |
 | Swipe distance | A horizontal swipe of 50 px or more on a touch screen changes the slide | BRW-06 |
 
@@ -340,11 +340,16 @@ Diagnostic messages and search use these limits.
 | Word limit of a search chunk | A `section` search chunk or a paragraph over 400 words splits | AGT-09 |
 | Row group size | A dataset of more than 50 rows splits into search chunks of 50 rows | AGT-09 |
 | Row limit of chart index text | Chart index text holds the encoded columns up to 20 rows; above that, one summary line | CMP-18 |
-| Summary length | The `description` in a context line is cut at 160 characters, at a word boundary | AGT-09 |
-| Context line length | The whole context line is cut at 400 characters | AGT-09 |
+| Summary length | The indexer cuts the `description` in a context line at 160 characters, at a word boundary | AGT-09 |
+| Context line length | The indexer cuts the whole context line at 400 characters | AGT-09 |
 | Query counts and RRF constant | BM25 top 50 and vector top 50, fused by RRF with k = 60 | AGT-13 |
 | MCP `search` `limit` | 1 to 50, default 10 | AGT-13 |
 | MCP `get` `maxBytes` | Default 16,384 | AGT-13 |
+| Fuzzy match score | The `changed` re-anchor outcome needs a Bitap similarity of 0.8 or more | AGT-11 |
+| Fuzzy quote length | A fuzzy match outside the target (`relocated`) needs a quote of 20 or more characters | AGT-11 |
+| Quote prefix and suffix | Up to 32 code points each, in a citation | AGT-11 |
+| Diagnostic text lengths | `message` and `help`: 300 characters. A `related` `message` and a fix `description`: 200. `snippet`: 120. | AGT-05 |
+| Diagnostic list lengths | Up to 10 `related` objects and up to 5 fixes. Each fix has 1 to 20 edits. | AGT-05 |
 
 ## 11. Quality targets for v1
 
@@ -396,7 +401,7 @@ Diagnostic messages and search use these limits.
 | Minor release train | One package minor release every 6 weeks after v1.0 | ENG-16 |
 | Package support | Newest minor: all patches. Previous minor: security patches for 3 months. Previous major: security patches for 12 months. | ENG-16 |
 | Format minor versions | At most two each year | PKG-17 |
-| Format major support | Viewers MUST show the previous format major version for five years | PKG-07 |
+| Format major support | Viewers MUST show files of the previous major version of the format for five years | PKG-07 |
 | Published schema | A published schema file never changes | ENG-19, C38 |
 | SLSA level | Build Level 2 from `0.1.0`; Build Level 3 from `1.0.0-rc.1` | ENG-18 |
 
@@ -424,6 +429,7 @@ Diagnostic messages and search use these limits.
 
 | Slide limit | Value | Id |
 |---|---|---|
+| Canvas | 1280×720 CSS px. The page style sheet scales it uniformly. | VIE-06 |
 | Slide cells on a slide | 4 | VIE-05 |
 | Statement word limit | One `text` slide cell of 25 words or fewer, with no list and no cell heading, gets the `statement` layout | VIE-05 |
 | Slide title | 12 words (`deck.title-long`, warning) | VIE-06 |
@@ -442,6 +448,26 @@ Diagnostic messages and search use these limits.
 | Footer | 16 px | None | 16 px | VIE-06 |
 
 The text minimum is 24 px, 1/30 of the canvas height. Only the footer is smaller.
+
+## 15. View and theme sizes
+
+The doc view uses these widths ([views and deck §8](views-and-deck.md#8-page-contract-doc-view-and-deck-view)).
+
+| Entry | Value | Id |
+|---|---|---|
+| Doc view widths | Three widths of the viewport: below 600 px, 600 to 1199 px, and 1200 px or more | VIE-08 |
+| Narrow base size | 16 px below 600 px of viewport width | VIE-08 |
+| Contents side panel | 280 px, at 1200 px of viewport width or more | VIE-08 |
+| Wide content | Charts, diagrams and tables use up to 960 px | VIE-08 |
+
+A theme sets its `size.*` design tokens in px within these ranges ([themes and PDF §2](themes-and-pdf.md#2-theme-file)). So no deck size is below its text minimum in [§14](#14-deck-budgets).
+
+| Design token | Range | Id |
+|---|---|---|
+| `size.doc-base` | 14 to 24 px | VIE-10 |
+| `size.deck-title` | 36 to 72 px | VIE-10, C61 |
+| Other `size.deck-*` design tokens | 24 to 72 px | VIE-10, C61 |
+| `size.space-unit` | 4 to 16 px | VIE-10 |
 
 ## Decisions
 

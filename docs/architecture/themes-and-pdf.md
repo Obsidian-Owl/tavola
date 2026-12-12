@@ -40,7 +40,7 @@ A theme is data. The renderer has one versioned style sheet, and the theme only 
 | 5 | Design tokens MUST use only the types `color`, `dimension`, `fontFamily` and `number`. |
 | 6 | A colour MAY use any DTCG colour space. It MUST have a 6-digit `hex` fallback, and no `alpha` or an `alpha` of 1. |
 | 7 | For `srgb`, each colour channel times 255, rounded, MUST equal the related `hex` byte. |
-| 8 | Dimensions MUST use `px`. Ranges: `size.doc-base` 14–24, `size.deck-title` 36–72, the other `size.deck-*` design tokens 24–72, `size.space-unit` 4–16. So no deck size is below its text minimum in [pins §14](pins.md#14-deck-budgets). |
+| 8 | Dimensions MUST use `px`. Each `size.*` design token MUST be within its range in [pins §15](pins.md#15-view-and-theme-sizes). So no deck size is below its text minimum in [pins §14](pins.md#14-deck-budgets). |
 | 9 | Font names MUST match `^[A-Za-z0-9 -]{1,64}$`. |
 | 10 | Tavola reads only `org.tavola.theme` in `$extensions` of the base set, and ignores other keys. Its one key, `themeVersion`, is the theme version in SemVer. |
 | 11 | After the `light` context resolves, the theme MUST have the eight colour roles below, `chart.category-1` to `chart.category-8`, `font.heading` and `font.body`. |
@@ -83,11 +83,11 @@ Validator stage 3, Schema, reports all three, so `view.js` makes this choice at 
 | `diagram.edge`, `group-fill`, `group-stroke` | `{color.text-muted}`, `{color.background}`, `{color.border}` |
 | The `dark` context | None: the theme uses the light colour scheme only, with `color-scheme: light` |
 
-The roles come from the needs of the two views. No role comes from the colour model of an office suite (U4). A chart uses at most the 8 colour groups `chart.category-1` to `chart.category-8` ([components](components.md)).
+The roles come from the needs of the two views. No role comes from the colour model of an office suite (U4). A chart uses at most the 8 colour groups `chart.category-1` to `chart.category-8` ([components §4](components.md#4-the-chart-block)).
 
 ## 3. Theme names and resolution
 
-The front matter key `theme` names the theme ([format](format.md)). The value is `name` or `prefix.name`, never a URL. The viewer never fetches a theme.
+The front matter key `theme` names the theme ([format §6](format.md#6-front-matter)). The value is `name` or `prefix.name`, never a URL. The viewer never fetches a theme.
 
 | Name form | Example | Defined by |
 |---|---|---|
@@ -139,7 +139,7 @@ Compiler rules:
 - Print and PDF use the light colour scheme in v1.
 - Mermaid gets `theme: "base"`, `useGradient: false` and every colour variable in the table.
 - Vega-Lite gets a full `config` object with the 8 categorical colours. The locked Vega-Lite configuration allows each `config` key in this table ([locked configuration](../spec/engine-config.md#2-vega-lite-and-vega)).
-- An extension gets the resolved design tokens as data, never as CSS. Scene paint uses the colour role names ([components](components.md)). Open item O1 adds scatter shapes for colour groups 7 and 8.
+- An extension gets the resolved design tokens as data, never as CSS. Scene paint uses the colour role names ([scene format §2](../spec/scene-format.md#2-scene-types)). Open item O1 adds scatter shapes for colour groups 7 and 8.
 
 Outputs for the example theme in the [theme schema](../spec/schemas/theme.schema.json), shortened. First the CSS custom properties, then the Vega-Lite `config` for the light context:
 
@@ -175,12 +175,12 @@ Outputs for the example theme in the [theme schema](../spec/schemas/theme.schema
 
 ## 5. PDF export
 
-PDF is the only export (U5). Tavola has no PowerPoint, Word or HTML export (U1, U2). The exporter is `@tavola/export-pdf`, which the [`tavola pdf` command](implementation.md#32-the-binary) runs on Node. Puppeteer drives a pinned headless Chrome for Testing ([pins](pins.md#71-pinned-tools)).
+PDF is the only export (U5). Tavola has no PowerPoint, Word or HTML export (U1, U2). The exporter is `@tavola/export-pdf`, which the `tavola pdf` command (§5.1) runs on Node. Puppeteer drives a pinned headless Chrome for Testing ([pins](pins.md#71-pinned-tools)).
 
 | Step | Rule |
 |---|---|
 | 1 | Check the file. The document title and alt text for every image, chart and diagram MUST be present, or the export stops with `export.alt-absent`. |
-| 2 | Make the `static` pre-render of the chosen view with the renderer ([browser](browser.md)). Each chart and diagram is inline SVG, drawn from its checked scene. |
+| 2 | Make the `static` pre-render of the chosen view with the renderer ([browser §4.6](browser.md#46-pre-rendered-mode)). Each chart and diagram is inline SVG, drawn from its checked scene. |
 | 3 | A block with external data shows its static data. The export never fetches. |
 | 4 | Load the page in headless Chrome for Testing with JavaScript off. Request interception aborts every request except `data:`, `blob:` and the renderer files. |
 | 5 | Apply the print style sheet of the view, in the light colour scheme. |
@@ -194,7 +194,7 @@ PDF is the only export (U5). Tavola has no PowerPoint, Word or HTML export (U1, 
 
 The doc PDF has no section titles in page headers and no page-numbered contents. The owner accepts Chromium print for the doc PDF (U9).
 
-The PDF MUST NOT contain JavaScript, `OpenAction`, `Launch`, `GoToR`, `SubmitForm`, embedded files, XFA or forms. URI actions use only the link schemes that [security](security.md) allows. The PDF uses only the theme fonts.
+The PDF MUST NOT contain JavaScript, `OpenAction`, `Launch`, `GoToR`, `SubmitForm`, embedded files, XFA or forms. URI actions use only the link schemes that [security §3](security.md#3-links) allows. The PDF uses only the theme fonts.
 
 ```ts
 export interface PdfExportOptions {
@@ -209,7 +209,22 @@ export interface PdfExporter {
 }
 ```
 
-Browser print in a viewer is a convenience, not an export. Tavola does not test the tags of a PDF that browser print makes. EXP-10 checks the exported PDF with veraPDF ([experiments](experiments.md)). Full PDF/UA-1 conformance, PDF/A and a PDF in the dark colour scheme are not in v1.
+Browser print in a viewer is a convenience, not an export. Tavola does not test the tags of a PDF that browser print makes. EXP-10 checks the exported PDF with veraPDF ([experiments](experiments.md#1-product-experiments)). Full PDF/UA-1 conformance, PDF/A and a PDF in the dark colour scheme are not in v1.
+
+### 5.1 The `tavola pdf` command
+
+`tavola pdf FILE` runs `exportPdf` on one file. Its options map to `PdfExportOptions` and the `theme` argument.
+
+| Option | Maps to | Rule |
+|---|---|---|
+| `--view deck` or `--view doc` | `view` | Required |
+| `--deck-variant slides` or `--deck-variant notes` | `deckVariant` | Deck only. Without it, the deck PDF has one slide on each page. |
+| `--paper a4` or `--paper letter` | `paper` | The doc PDF and the deck notes variant only |
+| `--theme NAME` | `theme` | A theme name, resolved as in §3. Without it, the front matter `theme`. |
+| `-o FILE` | — | The path of the PDF file |
+| `--chrome PATH` | — | Use a local Chrome in place of the pinned Chrome for Testing. |
+
+The binary holds no Chrome (ENG-03). `tavola browser install` downloads the `chrome-headless-shell` build that `tavola-release.json` names, and checks its SHA-256 ([pins §7.1](pins.md#71-pinned-tools)). Run it once before the first `tavola pdf` or `tavola build`. A Python or Go wrapper install needs the same step. [Implementation §3.5](implementation.md#35-export-a-pdf-from-python-or-go) gives a call from Python or Go.
 
 ## Decisions
 

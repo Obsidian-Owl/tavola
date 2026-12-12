@@ -2,7 +2,7 @@
 
 **Status:** current. **Purpose:** the module interface of the renderer `@tavola/view`: the `render` function, its options and the view object that it returns. **Owner:** [browser](../architecture/browser.md).
 
-The [browser](../architecture/browser.md) file owns the browser modes, the isolation options and the rules that the renderer enforces. This file gives the exact TypeScript form. The keywords MUST, SHOULD and MAY are normative.
+The [browser](../architecture/browser.md) file owns the browser modes, the isolation options and the rules that the renderer applies. This file gives the exact TypeScript form. The keywords MUST, SHOULD and MAY are normative.
 
 ## 1. Module interface
 

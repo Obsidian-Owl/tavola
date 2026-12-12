@@ -11,9 +11,9 @@
 
 A Tavola v1 file is Markdown with the Tavola layer: front matter, heading ids, view markers and rich blocks, three of them built in. The browser is the main place where a reader sees a file. The reader's browser receives the source file and renders it with the Tavola renderer. Nothing in the file can run. Third-party drawing engines run only in sandboxed frames. They return a scene, or a PNG for a diagram, never HTML or SVG that the page runs.
 
-One file gives a doc view, a deck view, a tagged PDF and a search index. One TypeScript core, `@tavola/core`, does all text work. Go and Python call it through one native binary. A conformance suite tests every implementation.
+One file gives a doc view, a deck view, a tagged PDF and the search chunks of the indexer. One TypeScript core, `@tavola/core`, does all text work. Go and Python call it through one native binary. A conformance suite tests every implementation.
 
-The [requirements](../requirements.md) set the v1 scope:
+The [requirements](../requirements.md#v1-scope) set the v1 scope:
 
 | Scope | Content |
 |---|---|
@@ -33,7 +33,7 @@ The [decision register](decision-register.md) holds the full statement and statu
 | K4 | Ship three built-in blocks: `chart` (six types, locked Vega-Lite), `dataset` (typed CSV) and `mermaid` (a subset). | CMP-02, CMP-06, CMP-11 | [components](components.md#1-how-a-block-becomes-a-view) | Medium |
 | K5 | Give headings `<!-- id: x -->` ids, keep GitHub slugs as aliases, and cite with id, slug and a text directive quote. | SYN-06, AGT-10, AGT-11 | [format §7](format.md#7-ids), [search-and-citations §4](search-and-citations.md#4-citations) | Medium |
 | K6 | Start with YAML front matter. Require `tavola`, `title`, `description` and `date`. Mark the format version with the [version line](packaging.md#4-versions). | SYN-07, PKG-06 | [format](format.md#6-front-matter) | High |
-| K7 | Never output raw HTML. Map four inline tags. Handle each hidden carrier as the [hidden-content table](security.md#8-hidden-content-and-agent-input) shows: a marker, an isolate, or view source only. The five invisible characters show only when the reader turns on "Show hidden content". The agent view labels each carrier that the table marks. | SYN-08, SEC-04, SEC-16 | [security](security.md#8-hidden-content-and-agent-input) | High |
+| K7 | Never output raw HTML. Map four inline tags. Show each hidden carrier in the viewer and in the agent view as the [hidden-content table](security.md#8-hidden-content-and-agent-input) says. The five invisible characters show only when the reader turns on "Show hidden content". | SYN-08, SEC-04, SEC-16 | [security](security.md#8-hidden-content-and-agent-input) | High |
 | K8 | Make slides from slide-level headings (level 2 by default) and notes from paragraphs. Mark exceptions with markers. Export only tagged PDF. | VIE-01 to VIE-04, VIE-15 | [views-and-deck §2](views-and-deck.md#2-slide-boundaries), [§3](views-and-deck.md#3-default-placement), [§4](views-and-deck.md#4-view-markers) | Medium |
 | K9 | Style every page from one DTCG theme file. Allow no author CSS. | VIE-10, VIE-14 | [themes-and-pdf](themes-and-pdf.md#2-theme-file) | High |
 | K10 | Build the page with DOM calls only. Run each drawing engine in a sandboxed frame. Draw its output only from a checked scene, or a PNG for a diagram ([components §5](components.md#5-the-mermaid-block)). | SEC-03, BRW-02, SEC-12, SEC-13 | [browser](browser.md#3-rules-that-the-renderer-applies) | Medium |
@@ -45,14 +45,14 @@ The [decision register](decision-register.md) holds the full statement and statu
 
 ## 3. Principles
 
-The [requirements](../requirements.md) define five principles. Each one sets a constraint on the architecture.
+The [requirements](../requirements.md#v1-scope) define five principles. Each one sets a constraint on the architecture.
 
 | # | Principle | Effect on the architecture |
 |---|---|---|
 | P1 | Safe by construction | The file is data. No path goes from file text to script, CSS or a network request. |
 | P2 | Plain text first | Each Tavola construct is valid CommonMark. A file stays readable in an editor and on GitHub. |
 | P3 | Agents are first-class users | Agents write three built-in blocks and the view markers. They check the file with the validator that every viewer uses, and cite exact passages. |
-| P4 | One source, many views | The doc view, the deck view, the PDF and the search index come from one parse of one file. |
+| P4 | One source, many views | The doc view, the deck view, the PDF and the search chunks come from one parse of one file. |
 | P5 | Browser first | The browser renders the source file. HTML is never an export. |
 
 ## 4. System context and format
@@ -80,7 +80,7 @@ flowchart LR
   SRC["Declared data source"] -.->|"only after approval"| R
 ```
 
-Only the renderer can reach a data source, and only after approval. The core, the pre-render, the indexer and the validator never fetch. The renderer runs in the reader's browser in embedded mode and standalone mode. In pre-rendered mode, it runs at build time and the page has no script. [Browser](browser.md) gives the policy of each browser mode.
+Only the renderer can reach a data source, and only after approval. The core, the pre-render, the indexer and the validator never fetch. The renderer runs in the reader's browser in embedded mode and standalone mode. In pre-rendered mode, it runs at build time and the page has no script. [Browser §4](browser.md#4-browser-modes-and-restricted-mode) gives the policy of each browser mode.
 
 ### 4.2 Format layers
 

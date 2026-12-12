@@ -9,7 +9,7 @@
 
 ## 1. File layout
 
-A file has three file regions, in this order: front matter, body and asset section. The optional signature line is line 2 of the file. Only the body is mandatory.
+A file has three file regions, in this order: front matter, body and asset section. The optional signature line is line 2 of the file. In plain mode, only the body is mandatory. In Tavola mode, the front matter and its required fields are mandatory too ([format §6](format.md#6-front-matter)).
 
 ```text
 ---                                   line 1: front matter opens
@@ -27,9 +27,9 @@ asset assets/x.png image/png 1234 sha256:…
 
 | File region | Defined in | Without a Tavola viewer |
 |---|---|---|
-| Front matter | [format](format.md) | A front matter table on GitHub. A CommonMark tool with no front matter support shows the fields as text after a rule. The closing `---` gives a second rule, or makes the last line a heading. |
-| Signature line, line 2 of the file | [security](security.md), [signature line](../spec/signature-line.md) | The front matter table on GitHub does not show it. |
-| Body | [format](format.md) | Normal Markdown display. An embedded image shows only its alt text, or a broken image. |
+| Front matter | [format §6](format.md#6-front-matter) | A front matter table on GitHub. A CommonMark tool with no front matter support shows the fields as text after a rule. The closing `---` gives a second rule, or makes the last line a heading. |
+| Signature line, line 2 of the file | [security §9](security.md#9-signature), [signature line](../spec/signature-line.md) | The front matter table on GitHub does not show it. |
+| Body | [format §2](format.md#2-base-syntax) and [§4](format.md#4-rich-blocks) | Normal Markdown display. An embedded image shows only its alt text, or a broken image. |
 | Asset section | This file and the [asset section spec](../spec/assets-section.md) | Tools that keep HTML comments, such as GitHub, hide it. Tools that escape HTML show it as base64 text. |
 
 ## 2. Suffix, media type and system types
@@ -38,7 +38,7 @@ asset assets/x.png image/png 1234 sha256:…
 |---|---|
 | Suffix | Producer-class tools MUST save new documents as `NAME.tavola.md` (PKG-04). A Markdown file with the suffix `.md` and a version line is also in Tavola mode ([format](format.md#3-tavola-mode)). |
 | Media type | `text/markdown; charset=UTF-8; variant=tavola` (PKG-05). This is the one home of the media type. |
-| Fragments | The fragment grammar of [search and citations](search-and-citations.md) |
+| Fragments | The fragment grammar of [search and citations §3](search-and-citations.md#3-fragments) |
 | IANA | The project registers the variant `tavola`. v1 does not depend on the registration. |
 | Apple | The exported type conforms to `net.daringfireball.markdown`, the system type for Markdown. Its identifier needs the project domain (U10). |
 | Windows | `Tavola.Document.1` under `.md\OpenWithProgids` |
@@ -58,7 +58,7 @@ The asset section is the last file region (PKG-01). It is one HTML comment that 
 | Entry | A header line `asset PATH MEDIA-TYPE SIZE sha256:HEX`, then canonical base64 in lines of 64 characters. |
 | Path | Starts with `assets/` and uses lowercase ASCII. Producer-class tools sort entries by path. |
 | Parser | The parser never passes the section to the Markdown parser. |
-| Link | The body links an asset by its path, such as `assets/logo.png` in an image link. The `theme` key links a theme asset ([themes and PDF](themes-and-pdf.md)). |
+| Link | The body links an asset by its path, such as `assets/logo.png` in an image link. The `theme` key links a theme asset ([themes and PDF §3](themes-and-pdf.md#3-theme-names-and-resolution)). |
 | Link errors | An asset with no link gives `asset.unused` (error). A link to a path with no entry gives `asset.missing` (error). |
 | Failures | A grammar failure, or a size or SHA-256 mismatch, makes the whole section invalid. The viewer then shows the section as text. The [asset section spec](../spec/assets-section.md#3-asset-section-rules) gives each result. |
 | Media types | PNG, JPEG, WebP, AVIF, GIF, CSV, JSON and plain text. SVG is not an asset type in v1. |
@@ -70,7 +70,7 @@ The [asset section spec](../spec/assets-section.md) gives the exact grammar, the
 
 **Folder form.** v1 supports the single file only (PKG-03, C52). Open item O10 decides a folder form: a `.tavola.md` file with an `assets/` folder beside it. If O10 closes "yes", the folder form enters the format in 1.x. In v1, a link `assets/P` resolves only to the embedded asset. `tavola pack` embeds linked files into the asset section. `tavola unpack` writes only into a new, empty folder and follows no links. v1 has no ZIP form.
 
-**Zipdown.** Tavola keeps the Zipdown asset paths and hashes, but not the ZIP container of Zipdown (PKG-02). `tavola convert --to zipdown` and `--from zipdown` keep the body bytes and the asset hashes. A converted file declares `zd-markdown-flavor: tavola`.
+**Zipdown.** Tavola keeps the Zipdown asset paths and hashes, but not the ZIP container of Zipdown (PKG-02). `tavola convert --to zipdown` and `--from zipdown` keep the body bytes and the asset hashes. A converted file declares `zd-markdown-flavor: tavola`. A Zipdown conversion repackages the same source with no loss, so it is not an export in the sense of U5.
 
 ## 4. Versions
 
@@ -84,17 +84,18 @@ The version line marks the file (PKG-06). The front matter SHOULD hold at most o
 | Drafts | Drafts use `0.N`, and each draft can break the previous one. |
 | No `minVersion` | A file states one version only. |
 | Newer minor version | A viewer shows the file with a one-line notice. [Section 5](#5-unknown-content-and-fallback) gives what unknown content shows, and the rules that report `note`. |
-| Software versions | The packages use SemVer, separate from the format version ([engineering](engineering.md)). |
+| Software versions | The packages use SemVer, separate from the format version ([engineering §8](engineering.md#8-releases)). |
 
 ## 5. Unknown content and fallback
 
-A viewer ignores unknown content, a Producer-class tool keeps it, and the validator reports it by declared version (PKG-08). The [rule registry](../spec/rules.md#registry) gives each trigger and severity. In a [file that declares a newer minor version](../spec/rules.md#files-of-a-newer-minor-version), each rule in the column "Validator, file newer" reports `note`, except `asset.invalid`.
+A viewer shows unknown content at the fallback level in the table below, a Producer-class tool keeps it, and the validator reports it by declared version (PKG-08). The [rule registry](../spec/rules.md#registry) gives each trigger and severity. In a [file that declares a newer minor version](../spec/rules.md#files-of-a-newer-minor-version), each rule in the column "Validator, file newer" reports `note`, except `asset.invalid`.
 
 | Unknown content | Viewer | Validator, file not newer | Validator, file newer | Producer-class tool |
 |---|---|---|---|---|
 | Front matter key | Fallback level 3; show in "Document info" | `meta.unknown-key` (warning), with "did you mean" | `meta.unknown-key` | Keep |
 | Key that starts with `x-` | Ignore | None | None | Keep |
 | Dotted block name that `extensions` does not list | Code block | `syntax.extension-undeclared` (note) | `syntax.extension-undeclared` | Keep bytes |
+| Undotted block name that is not built in, in a file that is not newer | Code block ([format §4](format.md#4-rich-blocks)) | None | Does not apply | Keep bytes |
 | Undotted block name in a file of a newer minor version. The name is not a built-in name of the supported version, nor a name or alias in Linguist, Shiki, Prism or highlight.js. | Fallback level 2 | Does not apply | `syntax.block-unknown-newer` | Keep bytes |
 | Rich block type that `extensions` lists | Fallback level 2 | `ref.extension-unpinned` (error) if no pin | `ref.extension-unpinned` | Keep bytes |
 | Top-level block property, outside `hints` | Fallback level 2 | `schema.unknown-property` (error) | `schema.unknown-property` | Keep |
@@ -102,7 +103,7 @@ A viewer ignores unknown content, a Producer-class tool keeps it, and the valida
 | Enum value | Fallback level 2 | `schema.enum` (error) | `schema.enum` | Keep |
 | Media type outside the asset list | No display | `asset.invalid` (error) | `asset.invalid` (error) | Keep |
 
-An ignored data field, such as a future `filter`, could change what a chart means. Thus only `hints` keys and front matter keys are ignorable ([components](components.md)). Producer-class tools SHOULD edit source ranges, so that key order and comments stay.
+An ignored data field, such as a future `filter`, could change what a chart means. Thus only `hints` keys and front matter keys are ignorable ([components §2](components.md#2-catalogue-entries-and-versions)). Producer-class tools SHOULD edit source ranges, so that key order and comments stay.
 
 A viewer chooses a fallback level for each file and each block (PKG-09):
 
@@ -174,7 +175,7 @@ A pin names the exact bytes of an extension, so no update can change what a docu
 
 | Step | Rule |
 |---|---|
-| Package | One [WebAssembly](pins.md#3-standards) core module for each extension (PKG-12). [Components](components.md) gives the `block-renderer` contract and the scene. |
+| Package | One [WebAssembly](pins.md#3-standards) core module for each extension (PKG-12). [Components §10](components.md#10-extensions) gives the `block-renderer` contract and the scene. |
 | Custom sections | `tavola-manifest`: JSON that matches [extension-manifest.schema.json](../spec/schemas/extension-manifest.schema.json). Its `catalogue` object is the [catalogue entry](../spec/scene-format.md#5-catalogue-entry) of the block type. `tavola-schema`: the [JSON Schema](pins.md#3-standards) of the block body, with top-level `title` and `description`. |
 | Install | `tavola ext install` takes a local `.wasm` file. It checks the pin, zero imports, the extension manifest and the policy. |
 | Run | The viewer loads the module by its pinned digest, with no network. |
@@ -224,7 +225,7 @@ For extensions, 1.x adds OCI distribution, Sigstore signatures, SLSA provenance 
 | Asset lines | LF only, with no space, tab or CR at a line end. Base64 in lines of 64 characters. |
 | Unknown content | Keep it, in place |
 
-[Format](format.md) gives W01 to W21 for the rest of the file.
+[Format §11](format.md#11-canonical-writer-rules) gives W01 to W21 for the rest of the file.
 
 ## Decisions
 

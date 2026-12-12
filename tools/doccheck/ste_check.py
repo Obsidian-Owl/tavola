@@ -45,7 +45,7 @@ TECH_ING = {
 TECH_PHRASES = re.compile(r"Chrome for Testing|Trusted publishing|Cross-Origin Resource Sharing|secret scanning|running headers?|programming interface|processing unit|browsing context|processing instruction", re.I)
 ABBREV = re.compile(r"\b(e\.g|i\.e|etc|vs|cf|approx|incl|Fig|No|Dr|Mr|Ms|St|al)\.", re.I)
 PARTICIPLE = (r"(\w+ed|built|made|shown|known|given|done|written|run|set|kept|held|seen|taken|"
-              r"found|read|sent|split|drawn|chosen|left|put|meant|met|frozen|hidden|begun|thrown)")
+              r"found|read|sent|split|drawn|chosen|left|put|meant|met|frozen|hidden|begun|thrown|cut|withdrawn|broken)")
 PASSIVE = re.compile(
     r"\b(is|are|was|were|be|been|being|gets|got)\s+((not|never|only|also|always|still|then|now|first)\s+)?"
     r"(\w+ly\s+)?" + PARTICIPLE + r"\b",
@@ -61,7 +61,7 @@ NOT_REDUCED = {
     "accepted", "changed", "closed", "superseded", "rejected", "withdrawn", "deferred", "designed",
     "embedded", "signed", "unsigned", "required", "supported", "fixed", "limited", "nested",
     "mixed", "based", "named", "quoted", "related", "trusted", "untrusted", "locked",
-    "sandboxed", "need", "seed", "speed", "feed", "red", "bed", "shed", "read", "set", "run",
+    "sandboxed", "cut", "need", "seed", "speed", "feed", "red", "bed", "shed", "read", "set", "run",
     "put", "left", "split", "hundred", "kindred", "sacred",
 }
 MERMAID_LABEL = re.compile(r'"([^"]+)"|\|([^|]+)\||^\s*acc(?:Title|Descr):\s*(.*)$')

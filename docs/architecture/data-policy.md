@@ -26,7 +26,7 @@ flowchart TD
   Y3 -->|"yes"| ACT
   P --> ACT
   ACT -->|"deny"| B["Static data or image box, and a 'Blocked' note"]
-  ACT -->|"prompt"| Q{"Reader approves on the block or image?"}
+  ACT -->|"prompt"| Q{"Reader uses Load live data, then approves?"}
   ACT -->|"allow"| F["Renderer fetches the exact URL"]
   Q -->|"no"| S
   Q -->|"yes"| F
@@ -82,7 +82,7 @@ sources:
 - Each `blocks` entry MUST name a dataset, or a chart with inline `data.fields`, in the same file. The response MUST fit those fields.
 - A `source` key on a `dataset` is provenance text only. It never names a data source.
 - An image uses a data source when its destination equals the `url` of an `image` data source exactly.
-- A remote image never loads unless an `image` data source has its exact URL (C49). Until it loads, it shows its image box: a box with its alt text and its network host.
+- A remote image never loads unless an `image` data source has its exact URL (C49). Until it loads, it shows its [image box](../glossary.md#23-browser-trust-and-data-browser-security-data-policy).
 - The validator reports a broken `blocks` entry with `ref.source-block-unknown` (error), and an undeclared remote image with `ref.remote-image-undeclared` (warning).
 - A data source URL that fails the network host check gives [`safety.source-host`](../spec/rules.md#safety-rules) (error). That rule is the one home of the check. The schema checks only the `https:` form.
 
@@ -116,7 +116,7 @@ If a check fails, the block keeps its static data and shows a note. The renderer
 
 ## 5. Consent
 
-The consent prompt appears on the block, or on the image box of an image, never for the whole file. It shows these four facts:
+When the action is `prompt`, the block shows its static data, or the image its image box, and a "Load live data" control. The consent prompt appears only after the reader uses that control. It appears on the block or the image box, never for the whole file. It shows these four facts:
 
 - the full URL, with its path and query, so the reader can see a per-reader token;
 - the network host;
@@ -132,7 +132,7 @@ The prompt does not show the signature state (C59).
 | Cancel | Keep the static data. |
 
 - The document key of a signed file is the signer key plus the front matter `id`. For an unsigned file, it is the SHA-256 of the file. An edit to an unsigned file thus asks again.
-- The prompt offers no "always for this network host" answer. A network host could then follow the reader across documents. Only a policy rule can allow a network host.
+- The prompt offers no "always for this network host" answer. A network host could then follow the reader across files. Only a policy rule can allow a network host.
 - A locked `prompt` rule offers no "remember" answer.
 - In embedded mode, consent controls accept only events with `isTrusted` true.
 
@@ -174,7 +174,7 @@ Organisation policy is viewer configuration, never file content. A file cannot c
 | Choice between rules | Within one policy layer (§6.2), the longest match wins. On a tie, `deny` beats `prompt`, and `prompt` beats `allow`. |
 | `allow` | Fetch with no prompt. |
 | `deny` | Block with no prompt. |
-| `prompt` | Ask on the block each time. |
+| `prompt` | Ask on the block each time the reader asks for live data. |
 | `locked` | An admin rule. The reader cannot override it. |
 | `default` | The action when no rule matches. |
 | Unknown keys | Viewers ignore them, so 1.x can add keys. |
@@ -196,7 +196,7 @@ The policy gate decides each data source by four policy layers, highest first. T
 | Where the viewer runs | v1 | v1.1 |
 |---|---|---|
 | Embedded mode | The host page's `policy` option. The host page decides trust. The host page's CSP `connect-src` is a second check. | The same |
-| Standalone mode | None. The public viewer never fetches. | A managed viewer build (below) |
+| Standalone mode | None. The public standalone viewer never fetches. | A managed viewer build (below) |
 | Pre-rendered mode | None. A `static` page never fetches. | None |
 | A browser that the organisation manages | The block and allow lists of the browser, as a second check | The browser force-installs the managed viewer build and blocks other viewer web origins. |
 

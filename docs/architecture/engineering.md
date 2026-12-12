@@ -33,7 +33,7 @@ A release starts only from a protected tag. No release job reads a cache or any 
 
 ## 2. Repository layout
 
-The code repository is `github.com/Obsidian-Owl/tavola`. CODEOWNERS gives each top-level folder one owner role ([implementation](implementation.md)). The `.github/` lines come last, so the security lead wins there.
+The code repository is `github.com/Obsidian-Owl/tavola`. CODEOWNERS gives each top-level folder one owner role ([implementation §5.3](implementation.md#53-roles)). The `.github/` lines come last, so the security lead wins there.
 
 | Folder | Content | Owner role |
 |---|---|---|

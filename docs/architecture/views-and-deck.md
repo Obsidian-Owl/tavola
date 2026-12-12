@@ -7,7 +7,7 @@
 
 **Status:** current. **Read next:** [themes and PDF](themes-and-pdf.md), [deck model types](../spec/deck-model.md), [validator](validator.md).
 
-The [glossary](../glossary.md) defines the deck terms: slide level, slide group, slide part, slide item, text item, visual and notes. It also defines slide cell, slide region, budget class, marker token and marker block. In this file, "cell" means a slide cell and "region" means a slide region.
+The [glossary](../glossary.md#22-views-and-themes-views-and-deck-themes-and-pdf) defines the deck terms: slide level, slide group, slide part, slide item, text item, visual and notes. It also defines slide cell, slide region, budget class, marker token and marker block. In this file, "cell" means a slide cell and "region" means a slide region.
 
 ## 1. From one tree to two views
 
@@ -31,7 +31,7 @@ flowchart LR
   PC --> RV["Renderer: doc view, deck view, presenter window"]
 ```
 
-`@tavola/core` runs steps 1 to 5. They are normative, so every implementation makes the same slide list. Step 5 gives the [deck model](../spec/deck-model.md), which the conformance suite compares. The renderer then shrinks text within fixed limits (§6).
+`@tavola/core` runs steps 1 to 5. They are normative, so every implementation makes the same slide list. Step 5 gives the [deck model](../spec/deck-model.md#3-types-typescript), which the conformance suite compares. The renderer then shrinks text within fixed limits (§6).
 
 ## 2. Slide boundaries
 
@@ -98,7 +98,7 @@ A marker block is a block quote whose first paragraph starts with a marker token
 
 The doc view shows `slide-only` and `notes-only` content in a closed disclosure, so no content is invisible. Plain Markdown tools show a marker block as a block quote that starts with "[!slide]", so all text stays visible.
 
-Marker grammar (ABNF, RFC 5234). The strings match without regard to letter case. `ALPHA` and `DIGIT` come from RFC 5234. `EOL` comes from [tavola-grammar §7](../spec/tavola-grammar.md#7-common-rules).
+Marker grammar (ABNF, RFC 5234). The strings match without regard to letter case. `ALPHA`, `DIGIT`, `SP` and `HTAB` come from RFC 5234. `EOL` comes from [tavola-grammar §7](../spec/tavola-grammar.md#7-common-rules).
 
 ```abnf
 marker-line   = marker-token *( ws marker-token )
@@ -198,7 +198,7 @@ Split rules (normative):
 
 1. Split a slide part only between slide items, list items or table rows, never inside a slide item. The [deck model](../spec/deck-model.md#2-split-algorithm-normative) gives the exact split algorithm.
 2. Keep slide items in source order. Each new slide part keeps the slide title, with the "(k/n)" suffix of §2.
-3. Move each notes block to the slide part that holds the nearest slide item before it, or else to slide part 1.
+3. Move each notes block to the slide part of the nearest slide item before it. With no such slide item, move it to slide part 1.
 
 | Overflow case | Rule |
 |---|---|
@@ -213,19 +213,19 @@ Split rules (normative):
 Two [validator](validator.md#1-stages) stages report the [`deck` rules](../spec/rules.md#deck-rules). The registry gives the trigger, severity and fix of each rule.
 
 - Stage 2, Structure, always checks the marker and layout syntax: `deck.marker-unknown`, `deck.marker-empty`, `deck.marker-duplicate`, `deck.marker-nested`, `deck.marker-heading`, `deck.marker-lazy`, `deck.layout-unknown`, `deck.layout-duplicate` and `deck.layout-position`.
-- Stage 8, Deck fit, runs only with the deck profile or in the deck view. It checks `deck.layout-mismatch`, `deck.untitled`, `deck.break-empty`, `deck.title-long`, `deck.title-duplicate`, `deck.over-budget`, `deck.split`, `deck.long-section`, `deck.table-truncated`, `deck.notes-long`, `deck.diagram-size` and `deck.statement-slide`.
+- Stage 8, Deck fit, runs only as [validator §1](validator.md#1-stages) gives. It checks `deck.layout-mismatch`, `deck.untitled`, `deck.break-empty`, `deck.title-long`, `deck.title-duplicate`, `deck.over-budget`, `deck.split`, `deck.long-section`, `deck.table-truncated`, `deck.notes-long`, `deck.diagram-size` and `deck.statement-slide`.
 
 ## 8. Page contract, doc view and deck view
 
-`@tavola/core` gives a doc model and a [deck model](../spec/deck-model.md). Each view has one page contract: the DOM structure and ARIA roles, one versioned style sheet, and the [CSS custom properties](themes-and-pdf.md#4-theme-compiler) of the theme. All interaction is renderer code, and a file never carries a script ([browser](browser.md)). With JavaScript off, a `static` pre-render shows the doc view, with `<details>` for data and notes.
+`@tavola/core` gives a doc model and a [deck model](../spec/deck-model.md#3-types-typescript). Each view has one page contract: the DOM structure and ARIA roles, one versioned style sheet, and the [CSS custom properties](themes-and-pdf.md#4-theme-compiler) of the theme. All interaction is renderer code, and a file never carries a script ([browser §3](browser.md#3-rules-that-the-renderer-applies)). With JavaScript off, a `static` pre-render shows the doc view, with `<details>` for data and notes.
 
 | Doc view rule | Value |
 |---|---|
-| Column | One column. Measure from `layout.doc-measure`. Base size from `size.doc-base` ([themes and PDF](themes-and-pdf.md#2-theme-file)), or 16 px below 600 px of viewport width. |
-| Widths | Below 600 px, 600 to 1199 px, and 1200 px or more |
+| Column | One column. Measure from `layout.doc-measure`. Base size from `size.doc-base` ([themes and PDF](themes-and-pdf.md#2-theme-file)), or the narrow base size in [pins §15](pins.md#15-view-and-theme-sizes) on a narrow screen. |
+| Widths | Narrow, medium and wide, at the doc view widths in [pins §15](pins.md#15-view-and-theme-sizes) |
 | Contents list | Level 1 to 3 headings of the doc view, with no `slide-only` section. It marks the current section. |
-| Contents place | A sticky side panel of 280 px at 1200 px or more; a disclosure at the top below that |
-| Wide content | Charts, diagrams and tables use up to 960 px when the screen has space. A wide table scrolls in a scroll container that takes keyboard focus. |
+| Contents place | A sticky side panel on a wide screen; a disclosure at the top on other screens. [Pins §15](pins.md#15-view-and-theme-sizes) gives the panel width. |
+| Wide content | Charts, diagrams and tables use up to the wide content width in [pins §15](pins.md#15-view-and-theme-sizes) when the screen has space. A wide table scrolls in a scroll container that takes keyboard focus. |
 | Chart data | A closed disclosure with the data table |
 | Print | The light colour scheme, with no contents panel or controls. The page number prints at the bottom centre. |
 | Print breaks and links | No break after a heading or inside a figure or table row. The address prints after each external link. |
@@ -236,7 +236,7 @@ Two [validator](validator.md#1-stages) stages report the [`deck` rules](../spec/
 | Slide change | A polite ARIA live region announces the change, and focus moves to the slide title. |
 | Presenter window | Current slide, next slide, notes with full format and a size control, elapsed time and slide number |
 | Second window blocked | [Browser](browser.md#7-interaction-and-presentation) gives the one-window fallback, the keys, fullscreen and window control. |
-| Narrow screens | Below 600 px of viewport width, slides show as a vertical list, with the notes under each slide. A control opens the doc view. |
+| Narrow screens | On a narrow screen ([pins §15](pins.md#15-view-and-theme-sizes)), slides show as a vertical list, with the notes under each slide. A control opens the doc view. |
 | Motion | No slide transitions in v1. The absence of transitions also meets `prefers-reduced-motion`. |
 | Position | [Browser](browser.md#7-interaction-and-presentation) gives the URL fragment of each slide, so a citation link opens the right slide. |
 | Browser print | One slide on each page of the canvas size. A notes option prints one slide and its notes on each A4 or Letter page. |

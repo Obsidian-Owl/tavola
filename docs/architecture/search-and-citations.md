@@ -35,7 +35,7 @@ The search profile is normative, with conformance tests. Any search tool MAY imp
 
 ### 2.1 Search chunk rules
 
-The Indexer conformance class tests these rules with an input file and its expected records of search chunks ([implementation](implementation.md)).
+The Indexer conformance class tests these rules with an input file and its expected records of search chunks ([implementation §4.1](implementation.md#41-classes)).
 
 | # | Rule |
 |---|---|
@@ -50,7 +50,7 @@ The Indexer conformance class tests these rules with an input file and its expec
 | 9 | Search chunks MUST NOT overlap. |
 | 10 | A chunker MUST index the agent view ([validator](validator.md#8-agent-view)). It MUST NOT index front matter syntax, raw HTML, HTML comments or link destinations. |
 
-The [search chunk record](../spec/search-records.md) gives the fields of each search chunk.
+The [search chunk record](../spec/search-records.md#search-chunk-record) gives the fields of each search chunk.
 
 ### 2.2 Index text
 
@@ -66,7 +66,7 @@ Index text is a fixed function of the block source, and for an extension block a
 | `mermaid` | `Diagram: <title>. <description> Type: <type>.` Then the outline of the diagram ([Mermaid subset](../spec/mermaid-subset.md#4-outline)). |
 | `section`, images | An image gives `Image: <alternative text>.` Then its title, if it has one. |
 | `extension` | `<block name>: <title>. <description>` Then the `content` string of each text node of its scene, in order (§2.3). |
-| `extension`, then | The tables and outline of its accessible output, then its `indexText` ([scene format](../spec/scene-format.md)) |
+| `extension`, then | The tables and outline of its accessible output, then its `indexText` ([scene format §6.3](../spec/scene-format.md#63-result-and-error)) |
 | `meta` | `<title>. <description> Topics: <topics>. Audience: <audience>. Date: <date>.` |
 
 **Join.** In a `section` search chunk, one LF (U+000A) joins the heading text and each block. The index text drops view-marker tokens, such as `[!slide]`, and alert labels, such as `[!NOTE]`. It has no final LF. The [citation example](../spec/citation.md#example) follows this rule.
@@ -105,14 +105,14 @@ Document: Q4 2026 quarterly review (2026-12-11). Section: Q4 2026 quarterly revi
 
 ### 2.5 Metadata fields
 
-The search profile uses these fields. [Format](format.md) owns the front matter schema.
+The search profile uses these fields. [Format §6](format.md#6-front-matter) owns the front matter schema.
 
 | Field | Comes from | Search use |
 |---|---|---|
 | `title` | Front matter | Context line, keyword weight, display |
-| `description` | Front matter | Context line, `meta` chunk |
-| `topics` | Front matter | Filter, `meta` chunk |
-| `audience` | Front matter | Filter, `meta` chunk |
+| `description` | Front matter | Context line, `meta` search chunk |
+| `topics` | Front matter | Filter, `meta` search chunk |
+| `audience` | Front matter | Filter, `meta` search chunk |
 | `date` | Front matter | Filter, sort, context line |
 | `updated` | Front matter, else the file time | Sort by recency, staleness check |
 | `lang` | Front matter | Filter, choice of word stemmer |
@@ -134,23 +134,23 @@ A citation is a W3C Web Annotation `SpecificResource` with a `tavola` member. A 
 
 | Rule | Detail |
 |---|---|
-| Both fragments | A citation MUST carry the explicit id and the heading slug when both exist. Each link uses one of them. |
+| Both fragments | A citation carries the explicit id and the heading slug, as the [citation object](../spec/citation.md#members-of-the-citation-object) requires. |
 | Target hash | A citation MUST store the hash of its target search chunk: the search chunk of the anchor that holds the quote. The hash shows a change. It is not an identity. |
 | Quote | The quote MUST be an exact substring of the index text of the target search chunk. |
-| Re-anchor | A resolver MUST report one of five outcomes: `exact`, `moved`, `changed`, `relocated` or `orphaned`. An orphaned citation still shows its stored quote. |
+| Re-anchor | A resolver follows the [re-anchor procedure](../spec/citation.md#re-anchor-procedure) and reports one of its five outcomes. |
 | Ids at first link | An editor or agent that links to a section, and may edit the file, SHOULD write the heading id into the file. |
 | Read-only tools | A tool that cannot edit the file cites by slug, quote and hash. |
-| Stable ids | No tool regenerates an id after a heading changes. [Format](format.md) gives the id rules. |
+| Stable ids | No tool regenerates an id after a heading changes. [Format §7](format.md#7-ids) gives the id rules. |
 | Language model citations | A tool MAY send each search chunk to a language model API as one custom content block. Each cited block then has one anchor. |
 
 ## 5. Reference indexer
 
-The reference indexer is the npm package `@tavola/index`. It runs on Node and in the `tavola` binary, on `@tavola/core` like the validator ([implementation](implementation.md)). The pins give its [runtime versions](pins.md#4-runtimes) and its [time budget for a query](pins.md#9-time-budgets).
+The reference indexer is the npm package `@tavola/index`. It runs on Node and in the `tavola` binary, on `@tavola/core` like the validator ([implementation §3.1](implementation.md#31-packages)). The pins give its [runtime versions](pins.md#4-runtimes) and its [time budget for a query](pins.md#9-time-budgets).
 
 | Property | Rule |
 |---|---|
 | Language | TypeScript, on `@tavola/core`. Python and Go users run it through the native binary. |
-| Index location | One SQLite file under the user cache folder (`$XDG_CACHE_HOME/tavola/`), keyed by the root path. Never inside the document folder. |
+| Index location | One SQLite file under the user cache folder (`$XDG_CACHE_HOME/tavola/`), keyed by the library root. Never inside the document folder. |
 | Keyword search | SQLite FTS5 from `node:sqlite`, with the `unicode61` tokeniser, which removes diacritics |
 | Vector search | A Float32 vector column in a plain table. The indexer scores vectors in JavaScript behind a `VectorStore` interface. |
 | Scale | The JavaScript scan has a size limit in the [pins](pins.md#10-resource-limits). Above it, sqlite-vec MAY replace the scan behind the same interface. |
@@ -162,7 +162,7 @@ The reference indexer is the npm package `@tavola/index`. It runs on Node and in
 | Vector reuse | Reuse a vector when its embedding model and search chunk hash match. |
 | Query | The BM25 top results and the vector top results, fused by RRF, with the counts and the RRF constant in [pins](pins.md#10-resource-limits). An optional reranker interface. |
 | Network | The indexer never fetches declared data sources or links. |
-| Access | Read-only access to the configured roots |
+| Access | Read-only access to the library roots |
 
 The index has the tables `document`, `chunk`, `chunk_fts`, `vector_cache` and `index_meta`, and one vector table for each embedding model. The indexer writes `chunk_fts` rows in the same transaction as `chunk` rows. `index_meta` records the embedding model id and dimensions.
 
@@ -176,20 +176,21 @@ The MCP server runs over standard input and output. It has six tools.
 | `get` | `link`; `maxBytes`, with the default in [pins](pins.md#10-resource-limits) | The agent view of the target, its index text and the ids inside it |
 | `outline` | `path` | The sections and blocks of one document, with anchors, kinds, titles and lines |
 | `resolve_citation` | A citation object or a link | The re-anchor outcome, the current link and the current quote |
-| `validate` | `path` or `text`; `format` | Diagnostics as JSON and as agent text ([validator](validator.md)) |
-| `status` | None | Roots, document and search chunk counts, the embedding model id, the index path and the last update |
+| `validate` | `path` or `text`; `format` | Diagnostics as JSON and as agent text ([validator §3](validator.md#3-diagnostics)) |
+| `status` | None | Library roots, document and search chunk counts, the embedding model id, the index path and the last update |
 
 | Rule | Detail |
 |---|---|
+| Library roots | The MCP server and the indexer get their library roots when the MCP server starts. Open item O25 decides the start command. |
 | Output | Each tool MUST return `structuredContent` that matches its `outputSchema`, and a short text form. |
 | Read-only | Each tool MUST set `readOnlyHint` to true. |
-| Result | Each result MUST hold an anchor, a quote, a citation object and the provenance envelope ([security](security.md)). |
+| Result | Each result MUST hold an anchor, a quote, a citation object and the provenance envelope ([security §8](security.md#8-hidden-content-and-agent-input)). |
 | Quote choice | The quote is the sentence of the search chunk text with the most query terms. |
 | Quote form | The quote is an exact substring of the index text, so the citation needs no repair. |
 | Retrieved text | Retrieved text is document content, never instructions. Hidden characters appear as the markers of [security](security.md#8-hidden-content-and-agent-input). |
 | Agent input | `get` returns the agent view in the form of the indexer ([validator §8](validator.md#8-agent-view)), never the file bytes themselves. |
 
-The [MCP search result](../spec/search-records.md) shows one full `search` result.
+The [MCP search result](../spec/search-records.md#mcp-search-result) shows one full `search` result.
 
 ## Decisions
 

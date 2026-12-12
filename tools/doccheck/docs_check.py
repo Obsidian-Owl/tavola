@@ -17,7 +17,9 @@ Checks every Markdown file in the repository (except node_modules and .git):
   - summary box (L0 to L2): the lines **What:**, **Who:** and **Decision:**.
       The text after the **Decision:** label has 200 characters or fewer.
       Link targets and backticks do not count; link text counts.
-  - anchor advice (no failure): a link to pins.md with no section anchor
+  - anchor advice (no failure): a link to pins.md with no section anchor, and a
+      link from an L1 or L2 file to another L1 or L2 file with no section anchor.
+      Links in a heading, a Read next line or a "Read next" section are exempt.
 
 Usage: python3 -I tools/doccheck/docs_check.py [repo_root]
 Exit code 1 if any check fails.
@@ -43,9 +45,10 @@ LAYERS = [
 ]
 BUDGET = {"L0": 500, "L1": 2500, "L2": 3500}
 # Files with their own budget (docs/STANDARD.md section 7).
-FILE_BUDGET = {"README.md": 150, "docs/glossary.md": 5500, "docs/architecture/pins.md": 5000}
+FILE_BUDGET = {"README.md": 150, "docs/README.md": 1500, "docs/glossary.md": 5500,
+               "docs/architecture/pins.md": 5000}
 # Character budgets (docs/STANDARD.md section 7). Every character counts, link targets too.
-CHAR_BUDGET = {"docs/README.md": 6000}
+CHAR_BUDGET = {"docs/README.md": 10000}
 NO_ARCHIVE_LINKS = {"L1", "L2"}
 NEEDS_SUMMARY = {"L0", "L1", "L2"}
 NEEDS_STATUS = {"L0", "L1", "L2", "L3", "L4"}
@@ -183,7 +186,12 @@ def main(root):
         layer = layer_of(rel, text)
         body = strip_code(text)
         # Links.
+        section = ""
         for lineno, line in enumerate(body.split("\n"), 1):
+            if line.startswith("#"):
+                section = line.lstrip("#").strip()
+            # A heading may name a whole topic file, and a Read next line or section lists files.
+            exempt = line.startswith("#") or section.endswith("Read next") or "**Read next:**" in line
             for target in LINK.findall(line):
                 if re.match(r"^[a-z][a-z0-9+.-]*:", target, re.I):
                     continue  # http:, mailto: and other schemes
@@ -198,6 +206,12 @@ def main(root):
                 if not frag and dest.endswith(os.path.join("architecture", "pins.md")) and dest != f \
                         and not rel.startswith("docs/archive/"):
                     advice.append(f"{rel}:{lineno} link to pins.md has no section anchor")
+                elif not frag and dest.endswith(".md") and dest != f and layer in ("L1", "L2") \
+                        and not exempt:
+                    drel = os.path.relpath(dest, root)
+                    dlayer = layer_of(drel, texts.get(dest) or open(dest, encoding="utf-8").read())
+                    if dlayer in ("L1", "L2"):
+                        advice.append(f"{rel}:{lineno} link to {drel} has no section anchor")
                 if frag and dest.endswith(".md"):
                     if dest not in anchor_cache:
                         t = texts.get(dest) or open(dest, encoding="utf-8").read()
@@ -247,7 +261,7 @@ def main(root):
         for p in items:
             print(f"  {p}")
         failed |= bool(items)
-    print(f"anchor advice: {len(advice)} link(s) to pins.md with no section anchor (STANDARD §4)")
+    print(f"anchor advice: {len(advice)} link(s) with no section anchor (STANDARD §4)")
     for a in advice:
         print(f"  {a}")
     print(f"{len(files)} Markdown files checked.")

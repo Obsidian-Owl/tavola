@@ -69,7 +69,7 @@ In the L3 header, **Owner:** names the role or the topic file that maintains the
 | Fact | Home |
 | --- | --- |
 | Version pins, tools, product budgets, limits and diagnostic thresholds. [Section 7](#7-budgets) holds the word budgets of the docs. | [Pins](architecture/pins.md#1-what-this-file-holds). Each tool and library has one row there, with its name, version and purpose. That row defines it. |
-| Terms, acronyms and technical concepts | [Glossary](glossary.md). Each acronym and technical concept in L1 and L2 has a row. Tools are not in the glossary. |
+| Terms, acronyms and technical concepts | [Glossary](glossary.md#1-how-to-use-this-glossary). Each acronym and technical concept in L1 and L2 has a row. Tools are not in the glossary. |
 | Rule ids, their triggers and severities | [Rule registry](spec/rules.md) |
 | Decisions and their titles | [Decision register](architecture/decision-register.md) |
 | Conflicts between earlier decisions, and their resolutions | [Conflict log](architecture/conflict-log.md) |
@@ -112,7 +112,7 @@ Readability scores are advisory. The test is whether a reader can find and use t
 
 | Layer | Example | Word budget |
 | --- | --- | --- |
-| L0 | `AGENTS.md`, `README.md`, `docs/README.md` | 500. The root `README.md`: 150. The L0 index `docs/README.md` also has 6,000 characters or fewer, link targets included. |
+| L0 | `AGENTS.md`, `README.md`, `docs/README.md` | `AGENTS.md`: 500. The root `README.md`: 150. The L0 index `docs/README.md`: 1,500, and 10,000 characters or fewer, link targets included, because it routes each common question to its section. |
 | L1 | `docs/architecture/README.md` | 2,500 |
 | L2 | `docs/architecture/<topic>.md`, `docs/STANDARD.md` | 3,500 |
 | L2 lookup | `docs/glossary.md` and `docs/architecture/pins.md`: one table row for each term or value, read one row at a time | Pins: 5,000. The glossary: 5,500, because each L1 and L2 concept needs a row, and agents look up one row, not the whole file. |
@@ -135,7 +135,7 @@ tools/doccheck/run.sh
 | Check | Must report |
 | --- | --- |
 | Mermaid | 0 failures. Each diagram outside the archive has `accTitle` and `accDescr`. |
-| Links | 0 broken links or anchors. 0 links to `docs/archive/` from L1, L2 or `docs/spec/`. The anchor advice lists each link to pins with no section anchor. |
+| Links | 0 broken links or anchors. 0 links to `docs/archive/` from L1, L2 or `docs/spec/`. The anchor advice lists each link with no section anchor: to pins, or from an L1 or L2 file to another L1 or L2 file. |
 | Header | A pass for each layer, as §3 says, and 200 characters or fewer in each Decision line |
 | Budget | A pass for layers L0 to L2, and for the character budget of the L0 index |
 | Ids | Each cited decision, open item, conflict and experiment id is in its record. Each experiment milestone in the roadmap matches the experiments file. Each id in the Changes column of the conflict log cites that conflict record, in its register row or its conflict row. |

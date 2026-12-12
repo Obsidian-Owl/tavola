@@ -41,7 +41,7 @@ Rules for change:
 
 - A minor version MAY add optional fields, enum values and block types. It MUST NOT remove a field, change a default or change what a field means.
 - A new field that changes which data a block shows MUST be at the top level of the body. A new field that only changes presentation, so that a viewer can ignore it, MUST be under `hints`. The presentation fields of version 1.0, such as `sort`, stay at the top level.
-- An unknown top-level field is the error `schema.unknown-property`. An unknown enum value, such as a new chart `type`, is the error `schema.enum`. In both cases the block shows its placeholder.
+- An unknown top-level field gives `schema.unknown-property`. An unknown enum value, such as a new chart `type`, gives `schema.enum`. In both cases the block shows its placeholder.
 - A viewer ignores unknown keys under `hints`. Tools keep unknown fields when they save a file.
 
 A body without a required key, such as `y`, `accTitle` or `accDescr`, gives `schema.required`. A value that breaks the type, pattern or range of its schema gives `schema.value`.
@@ -79,11 +79,11 @@ csv: |
 ```
 ````
 
-**CSV and types.** The `csv` text follows the strict RFC 4180 dialect in [dataset CSV](../spec/dataset-csv.md). The nine field types are `string`, `number`, `integer`, `boolean`, `date`, `datetime`, `time`, `year` and `yearmonth`. Each type has one lexical form. Thus the validator rejects `1,200`, `12%`, `NaN`, `007` as an integer, and dates in a form other than ISO 8601.
+**CSV and types.** The `csv` text follows the strict RFC 4180 dialect in [dataset CSV](../spec/dataset-csv.md#1-dialect). The nine field types are `string`, `number`, `integer`, `boolean`, `date`, `datetime`, `time`, `year` and `yearmonth`. Each type has one lexical form. Thus the validator rejects `1,200`, `12%`, `NaN`, `007` as an integer, and dates in a form other than ISO 8601.
 
 **Limits.** [Pins](pins.md#10-resource-limits) gives the limits of a `dataset` block, the length of each text key included, and the safety ceilings for a whole file.
 
-**External data.** A data source that the front matter declares MAY refresh the rows of a block with `fields`. The block first shows its static rows. [Data policy](data-policy.md) gives the rules.
+**External data.** A data source that the front matter declares MAY refresh the rows of a block with `fields`. The block first shows its static rows. [Data policy §3](data-policy.md#3-declare-a-data-source) gives the rules.
 
 **Display.**
 
@@ -139,7 +139,9 @@ Rules for all types:
 - Without `aggregate`, two rows with the same `x` and `series` are an error for `bar`, `line`, `area`, `pie` and `donut` (`content.duplicate-point`).
 - The validator warns when a pie or donut slice is below the small-slice share (`content.pie-small-slice`). It also warns when a `percent` column holds a value above the percent-scale threshold (`content.percent-scale`). [Pins](pins.md#10-resource-limits) gives both values.
 
-**Compile.** The renderer does all data work, then compiles the block to the locked Vega-Lite profile ([locked configuration](../spec/engine-config.md#21-the-locked-vega-lite-profile)). The spec holds data only as `values`, with columns renamed `f0`, `f1` and so on. It has no expressions, parameters, transforms or URLs. The profile sets `aria: false`, so Vega writes no ARIA text (C65). A conformance test checks that no string from the file reaches a `signal` or `expr` property.
+**Compile.** The renderer does all data work, then compiles the block to the locked Vega-Lite profile ([locked configuration](../spec/engine-config.md#21-the-locked-vega-lite-profile)). The spec holds data only as `values`, with columns renamed `f0`, `f1` and so on. It has no expressions, parameters, transforms or URLs.
+
+**No file string in an expression.** The profile sets `aria: false`, so Vega writes no ARIA text (C65). Each unit spec has an `order` channel on `_row`, so Vega-Lite writes no colour domain into an expression ([compiler rule 8](../spec/engine-config.md#22-compiler-rules), C66). A conformance test checks that no string from the file reaches a `signal` or `expr` property.
 
 **Interactions.** The renderer draws all chart interaction from the row key on each mark. A file cannot add behaviour.
 
@@ -157,7 +159,7 @@ v1 has no zoom, pan, brush, legend filter or animation.
 
 ## 5. The `mermaid` block
 
-A `mermaid` block holds a diagram in the Tavola subset of Mermaid. [Mermaid subset](../spec/mermaid-subset.md) gives the grammar and the rejected constructs.
+A `mermaid` block holds a diagram in the Tavola subset of Mermaid. The [Mermaid subset](../spec/mermaid-subset.md#3-grammar) gives the grammar, and its [§2](../spec/mermaid-subset.md#2-rejected-constructs) gives the rejected constructs.
 
 - The block starts with a `---` header that holds only `id`. The `mermaid` block is the only block that keeps its id outside a YAML body.
 - The diagram type is `flowchart` (with `graph` as an alias) or `sequenceDiagram`.
@@ -170,7 +172,7 @@ A `mermaid` block holds a diagram in the Tavola subset of Mermaid. [Mermaid subs
 
 **Output.** Mermaid runs in the Diagram frame with its [locked configuration](../spec/engine-config.md#11-configuration). In v1 the frame converts Mermaid's SVG to a scene, which the renderer checks and draws like a chart. Live SVG never reaches the page.
 
-**PNG fallback.** If [EXP-08](experiments.md#1-product-experiments) finds the conversion to a scene too costly ([O17](open-items.md)) or lossy, the frame returns PNG bytes for all diagrams. Lossy means that the scene loses a node, edge or label of the Mermaid SVG in the EXP-08 test set. The renderer then checks the magic bytes of the PNG and shows it as an `<img>`.
+**PNG fallback.** [EXP-08](experiments.md#1-product-experiments) tests the conversion to a scene. If it is lossy, or over the cost limit of open item [O17](open-items.md), the frame returns PNG bytes for all diagrams. Lossy means that the scene loses a node, edge or label of the Mermaid SVG in the EXP-08 test set. The renderer then checks the magic bytes of the PNG and shows it as an `<img>`.
 
 **Outline.** `@tavola/core` builds a text outline of the diagram ([mermaid subset](../spec/mermaid-subset.md#4-outline)). The outline is the long text alternative, and the index text includes it.
 
@@ -187,14 +189,14 @@ Each block type has one render path. The page holds no code of the chart engine 
 
 Rules:
 
-- The renderer writes SVG elements only from a checked scene, with the attribute allow-list in [scene format](../spec/scene-format.md). [Browser](browser.md) bans each HTML sink.
+- The renderer writes SVG elements only from a checked scene, with the attribute allow-list in [scene format §4](../spec/scene-format.md#4-svg-output). [Browser §3](browser.md#3-rules-that-the-renderer-applies) bans each HTML sink.
 - Before its chart or diagram engine loads, each block shows its title, description and "Show data" or "Show text" control at a set size. The page then does not shift.
-- The renderer loads the chart or diagram engine only for the first block that needs it, by the load rules in [browser](browser.md). A document with no charts and no diagrams loads neither.
+- The renderer loads the chart or diagram engine only for the first block that needs it, by the load rules in [browser §6](browser.md#6-bundle-chunks). A document with no charts and no diagrams loads neither.
 - The renderer draws a set number of blocks at the same time ([pins](pins.md#10-resource-limits)). Print, PDF and deck preparation draw all blocks first.
 
 ## 7. Placeholder
 
-A block that cannot display shows a placeholder. The renderer builds it from the source only. It never runs a drawing engine or an extension module for it, and never fetches anything.
+A block that cannot display shows a placeholder, except a block over a resource limit ([security §7](security.md#7-resource-limits)). The renderer builds it from the source only. It never runs a drawing engine or an extension module for it, and never fetches anything.
 
 1. A status line, such as "The viewer cannot show this chart", and one reason, such as "Your organisation's policy blocks this extension".
 2. The title and the description: the top-level `title` and `description` of a YAML or JSON body, or `accTitle` and `accDescr` of a diagram. Else the block name.
@@ -202,7 +204,7 @@ A block that cannot display shows a placeholder. The renderer builds it from the
 4. For a diagram, the outline, if `@tavola/core` can parse the diagram.
 5. A closed disclosure, "Show source (acme.waterfall 2.1.0)", with the body as preformatted text.
 
-The validator reports an error for each block that would show a placeholder, except a block of an optional extension ([packaging](packaging.md#5-unknown-content-and-fallback)). [Security](security.md#7-resource-limits) gives what a block over a resource limit shows.
+The [rule registry](../spec/rules.md#registry) gives the severity of each rule that makes a block show its placeholder. In a file of a newer minor version, some of these rules report `note` ([rules](../spec/rules.md#files-of-a-newer-minor-version)). [Packaging §5](packaging.md#5-unknown-content-and-fallback) gives the fallback of each kind of unknown content.
 
 ## 8. Accessibility
 
@@ -226,7 +228,7 @@ Two different objects have the name `accessible`. The `accessible` output belong
 
 ## 10. Extensions
 
-An extension adds a block type with a dotted name, such as `acme.waterfall`. It is a [WebAssembly](pins.md#3-standards) core module with zero imports and one `render` function. The function takes a request string and returns a result string. [Scene format](../spec/scene-format.md) gives the WIT world, the request, the result and the scene.
+An extension adds a block type with a dotted name, such as `acme.waterfall`. It is a [WebAssembly](pins.md#3-standards) core module with zero imports and one `render` function. The function takes a request string and returns a result string. [Scene format §6](../spec/scene-format.md#6-extension-contract) gives the WIT world, the request and the result, and its [§2](../spec/scene-format.md#2-scene-types) gives the scene.
 
 - The request holds the block body as canonical JSON, the datasets that the body names, the theme and the view.
 - The result is a scene, an `accessible` output and an optional `indexText`. The `accessible` output has a title, a description and at least one table or outline.
@@ -234,7 +236,7 @@ An extension adds a block type with a dotted name, such as `acme.waterfall`. It 
 - The validator checks the body against the extension schema. It never runs the module. The indexer runs it to get the index text (section 9).
 - On one Wasm runtime, the same module and the same request MUST give the same result bytes. Two different Wasm runtimes MAY give different bytes. A WebAssembly core module runs deterministically in every Wasm runtime, except for NaN bit patterns and resource limits. So the `content` string of each scene text node MUST NOT depend on them, and it is the same in every runtime (C48).
 
-[Security](security.md) gives the runtime limits. [Packaging](packaging.md) gives the names, the pins and the installation.
+[Security §6](security.md#6-extension-runtime) gives the runtime limits. [Packaging §6](packaging.md#6-extensions) gives the names, the pins and the installation.
 
 ## 11. Validator checks
 

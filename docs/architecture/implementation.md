@@ -38,9 +38,9 @@ All text semantics live once, in `@tavola/core`. Two parsers can read one file i
 | Scope | The core is `@tavola/core` only. It splits and parses the file, builds the Tavola tree, validates, fixes, makes the agent view and writes canonical output. |
 | No I/O | The core is pure [ECMAScript](pins.md#3-standards). It MUST NOT do I/O or generate code at run time. A lint rule checks this ([engineering §3](engineering.md#3-languages-and-tools)). |
 | Fetches | The renderer fetches declared data, never the core ([data policy §2](data-policy.md#2-who-fetches)). |
-| Trust | The core belongs to trusted viewer code. [Security](security.md) gives the trust zones. |
+| Trust | The core belongs to trusted viewer code. [Security §1](security.md#1-trust-boundaries) gives the trust zones. |
 | Parser interface | Code calls the parser through `parse(bytes): Tree`. A faster parser MAY replace micromark if it passes 100% of the Parser cases. |
-| Renderer interface | `render(element, source, options)` ([renderer interface](../spec/renderer-api.md)). The browser mode sets the DOM id form. |
+| Renderer interface | `render(element, source, options)` ([renderer interface §1](../spec/renderer-api.md#1-module-interface)). The browser mode sets the DOM id form. |
 | Hashes | SHA-256 comes from Web Crypto, `crypto.subtle.digest`, in every runtime. |
 
 ## 3. Runtimes and packages
@@ -80,7 +80,7 @@ This table lists every `tavola` command. The linked section owns the rules of ea
 |---|---|---|
 | `tavola check` | Validate files and report diagnostics | [Validator §2](validator.md#2-where-the-validator-runs) |
 | `tavola lsp` | Language server on standard I/O | [Validator §2](validator.md#2-where-the-validator-runs) |
-| `tavola rules` | Print the rule registry | [Rules](../spec/rules.md) |
+| `tavola rules` | Print the rule registry | [Rules](../spec/rules.md#registry) |
 | `tavola explain <rule>` | Print the long help for one rule | [Validator §2](validator.md#2-where-the-validator-runs) |
 | `tavola ext install` | Check and install a local extension module | [Packaging §6.3](packaging.md#63-module-manifest-and-installation) |
 | `tavola version` | Print the version; `--json` for the wrappers | This section |
@@ -89,13 +89,14 @@ This table lists every `tavola` command. The linked section owns the rules of ea
 | `tavola pack`, `tavola unpack` | Embed linked files; write assets into a new folder | [Packaging §3](packaging.md#3-asset-section) |
 | `tavola convert` | Convert to and from Zipdown | [Packaging §3](packaging.md#3-asset-section) |
 | `tavola build` | Validate a folder and pre-render each file | [Browser §4.1](browser.md#41-five-ways-in), [§4.6](browser.md#46-pre-rendered-mode) |
-| `tavola pdf` | Export a file as tagged PDF | [Themes and PDF §5](themes-and-pdf.md#5-pdf-export) |
+| `tavola pdf` | Export a file as tagged PDF | [Themes and PDF §5.1](themes-and-pdf.md#51-the-tavola-pdf-command) |
+| `tavola browser install` | Download the pinned Chrome for Testing for PDF and pre-render | [Themes and PDF §5.1](themes-and-pdf.md#51-the-tavola-pdf-command) |
 | `tavola conformance run` | Run the conformance suite through an adapter | [Conformance cases §4](../spec/conformance.md#4-adapters-and-results) |
 | MCP server: the command is open item [O25](open-items.md) | Serve the six MCP tools on standard I/O | [Search and citations §6](search-and-citations.md#6-mcp-server) |
 
 ### 3.3 Install
 
-| User | Install | Binary | Integrity |
+| Runtime | Install | Binary | Integrity |
 |---|---|---|---|
 | Node | `npm install @tavola/cli`, or a library package such as `@tavola/core` | None. Node runs the packages. | npm provenance; check with `npm audit signatures` |
 | Python | `pip install tavola` | Inside the wheel for the platform, at `tavola/_bin/tavola` | PyPI attestations. The project publishes no source distribution, because it has no use without the binary. |
@@ -104,9 +105,11 @@ This table lists every `tavola` command. The linked section owns the rules of ea
 
 The [pins](pins.md#4-runtimes) give the lowest supported Node, Go and Python versions. The browser renderer has its own install paths ([browser §4.1](browser.md#41-five-ways-in)).
 
+The binary holds no Chrome. Run `tavola browser install` before the first `tavola pdf` or `tavola build` ([themes and PDF §5.1](themes-and-pdf.md#51-the-tavola-pdf-command)).
+
 ### 3.4 Validate a file from Python or Go
 
-A Python or Go program can run the `tavola` binary and read its JSON report. `tavola check --format json` writes the report envelope of the [diagnostic object](../spec/diagnostic.md) spec. [Validator §2](validator.md#2-where-the-validator-runs) gives the exit codes.
+A Python or Go program can run the `tavola` binary and read its JSON report. `tavola check --format json` writes the report envelope of the [diagnostic object](../spec/diagnostic.md#field-rules) spec. [Validator §2](validator.md#2-where-the-validator-runs) gives the exit codes.
 
 **In CI.** Install the binary as in §3.3, then run `tavola check --format sarif <path>`. A non-zero exit code fails the job.
 
@@ -136,6 +139,21 @@ if err := json.Unmarshal(out, &report); err != nil {
 }
 ```
 
+### 3.5 Export a PDF from Python or Go
+
+The wrapper protocol has no PDF operation. A program runs `tavola pdf` as a command, after `tavola browser install` (§3.3). [Themes and PDF §5.1](themes-and-pdf.md#51-the-tavola-pdf-command) gives the options.
+
+```python
+import subprocess
+
+subprocess.run(
+    ["tavola", "pdf", "--view", "doc", "-o", "q4-review.pdf", "q4-review.tavola.md"],
+    check=True,
+)
+```
+
+A Go program runs the same arguments with `exec.Command`.
+
 ## 4. Conformance
 
 ### 4.1 Classes
@@ -157,7 +175,7 @@ if err := json.Unmarshal(out, &report); err != nil {
 | Browser Viewer profiles | One for each browser mode ([browser §8](browser.md#8-tests-for-each-browser-mode)). In v1, the Browser Viewer profile for pre-rendered mode tests only the `static` pre-render profile. |
 | Extension host | A Viewer or Exporter claim states whether it includes the extension host. |
 | Exporter | The Exporter class covers tagged PDF only. |
-| Indexer | The Indexer class tests the search chunks and the agent view ([search and citations](search-and-citations.md)). |
+| Indexer | The Indexer class tests the search chunks ([search and citations §2](search-and-citations.md#2-search-profile)) and the agent view ([validator §8](validator.md#8-agent-view)). |
 | Browser tests | They check observable output only: the display plan, the accessibility tree, the network log and CSP reports. |
 | Browser failures | A browser test fails on any request outside the base URL, any CSP or Trusted Types violation, or a bundle chunk above its budget. |
 | Static output | A pre-rendered page MUST contain no script. |
@@ -166,7 +184,7 @@ if err := json.Unmarshal(out, &report); err != nil {
 
 ### 4.2 Cases and the suite
 
-The specification holds executable examples. A tool extracts each example into a JSON case. Hand-written cases add exact bytes, assets and attacks. The [conformance case format](../spec/conformance.md) gives the example form, the case form and a case for the Browser Viewer profile of pre-rendered mode.
+The specification holds executable examples. A tool extracts each example into a JSON case. Hand-written cases add exact bytes, assets and attacks. The conformance case format gives the [example form](../spec/conformance.md#1-specification-example), the [case form](../spec/conformance.md#2-conformance-case) and a [case](../spec/conformance.md#3-browser-cases) for the Browser Viewer profile of pre-rendered mode.
 
 | Rule | Detail |
 |---|---|
@@ -195,7 +213,7 @@ The suite runs in CI at four points ([engineering §7](engineering.md#7-ci-on-gi
 | Keywords | Normative text uses the BCP 14 keywords, in capitals only. |
 | Requirement ids | Each normative requirement has an id of the form `R-<AREA>-<NNN>`, for example `R-PKG-003`. |
 | Coverage | CI fails when a requirement has no case. |
-| Style | The specification uses ASD-STE100 ([documentation standard](../STANDARD.md)). |
+| Style | The specification uses ASD-STE100 ([documentation standard §5](../STANDARD.md#5-rules-for-sentences-asd-ste100)). |
 
 ### 4.4 Published addresses
 
@@ -203,10 +221,10 @@ The suite runs in CI at four points ([engineering §7](engineering.md#7-ci-on-gi
 |---|---|---|
 | Conformance suite | Release asset `tavola-conformance-1.0.N.tar.gz`; read-only mirror `Obsidian-Owl/tavola-conformance` | `N` counts suite revisions for format 1.0. CC0. |
 | Schemas | `https://<domain>/schemas/1.0/<name>.schema.json`, on GitHub Pages | The specification editor sets the domain at the M0 exit. Until then, drafts use `https://obsidian-owl.github.io/tavola/schemas/1.0/`. A published file never changes. |
-| Rule pages | `https://obsidian-owl.github.io/tavola/rules/<rule-id>` until the domain decision | One page for each rule id ([validator](validator.md)) |
+| Rule pages | `https://obsidian-owl.github.io/tavola/rules/<rule-id>` until the domain decision | One page for each rule id ([validator §3](validator.md#3-diagnostics)) |
 | Agent Skill | Release asset `tavola-skill-X.Y.Z.zip`, with provenance | The release fails if the Skill main files, `SKILL.md` and `references/vocabulary-card.md`, pass their token budget ([pins](pins.md#10-resource-limits)). |
 | Results page | `https://obsidian-owl.github.io/tavola/conformance/` until the domain decision | One row for each implementation and version |
-| Fragment grammar | `https://obsidian-owl.github.io/tavola/spec/1.0/fragment` until open item O26 closes | The `conformsTo` value of a [citation](../spec/citation.md) |
+| Fragment grammar | `https://obsidian-owl.github.io/tavola/spec/1.0/fragment` until open item O26 closes | The `conformsTo` value of a [citation](../spec/citation.md#example) |
 
 ## 5. Governance
 

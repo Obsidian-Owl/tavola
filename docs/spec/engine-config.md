@@ -71,6 +71,7 @@ The chart compiler in the renderer writes a Vega-Lite spec that uses only these 
 | Channel `scale` | `type` (`linear`, `utc`, `band` or `point`), `zero`, a literal `domain` |
 | Channel `axis` | `title`, `format`, `labelAngle`, `grid`, `tickCount`, `labelOverlap` |
 | Channel `legend` | `title`, `orient`, `direction`, or `null` |
+| Channel `order` | Required in each unit spec, which is the top-level spec or one layer: `{"field": "_row", "type": "quantitative"}` (C66) |
 | `config` | The renderer alone writes these keys. `background`, `font`, `title`, `view`, `axis`, `axisX`, `axisY`, `legend`, `range.category`, `range.ramp`, `range.heatmap`, `range.diverging`, `mark`, `bar`, `line`, `area`, `point`, `arc`, `text`, `locale`, `aria: false` (C65). [Themes and PDF](../architecture/themes-and-pdf.md#4-theme-compiler) gives the keys that the theme compiler writes. |
 
 The locked Vega-Lite profile forbids these keys and marks in every position:
@@ -82,17 +83,21 @@ The locked Vega-Lite profile forbids these keys and marks in every position:
 | Derived data | `bin`, `aggregate`, `timeUnit`, `impute` |
 | Views and marks | `projection`, `repeat`, `facet`, `concat`, and the `image` and `geoshape` marks |
 
-A conformance test checks that no string from the file appears in a `signal` or `expr` property of a compiled Vega spec. With `aria: true`, Vega-Lite would copy each channel title into the ARIA `description` signal of a mark. Thus the profile sets `aria: false` (C65).
+A [conformance](conformance.md#3-browser-cases) test checks that no string from the file appears in a `signal` or `expr` property of a compiled Vega spec. Two profile rules keep file strings out of these properties:
+
+- With `aria: true`, Vega-Lite copies each channel title into the ARIA `description` signal of a mark. Thus the profile sets `aria: false` (C65).
+- A unit spec with a literal `color` domain and no `order` channel makes Vega-Lite write that domain into an `expr`. Stacked marks and `xOffset` do this. Thus each unit spec has an `order` channel on `_row` (C66).
 
 ### 2.2 Compiler rules
 
-1. Rename each column to `f0`, `f1` and so on. Add `_row`, the 0-based index of the resolved row.
+1. Rename each column to `f0`, `f1` and so on. Write the resolved rows in `x` order, then in series order. Add `_row`, the 0-based index of each row in that order.
 2. Set a literal `title` on each channel, so that no axis shows `f0`.
 3. Do the filter, the fold of a `y` list, the aggregate, the sort and the pie shares in renderer code. Use `sort: null`, so that Vega-Lite never writes a sort array into an expression.
 4. Send dates as epoch milliseconds, with `scale.type: utc`.
 5. Take `config.range.category` from `chart.category-1` to `chart.category-8`, and set `config.mark.color` to `chart.category-1`.
 6. Do not use vega-embed or a tooltip handler.
 7. Set `config.aria: false`. `toScene` writes a `details` entry for each data mark, and the renderer writes the `role` and `aria-label` of the mark from it ([scene format §2](scene-format.md#2-scene-types)).
+8. Set `order: {"field": "_row", "type": "quantitative"}` in each unit spec. The stack order and the line order then follow the rows, and the colour domain stays out of every expression (C66).
 
 ### 2.3 Vega run in the Worker
 

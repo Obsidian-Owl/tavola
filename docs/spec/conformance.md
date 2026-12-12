@@ -132,6 +132,7 @@ The suite also holds these browser cases:
 | Case | Rule |
 |---|---|
 | Scene frame without `'unsafe-eval'` | The harness loads the example file in each browser engine. The CSP of the Scene frame has no `'unsafe-eval'` ([browser §5.1](../architecture/browser.md#51-directives-for-each-browser-mode)). Each chart MUST draw, with no CSP violation. A Scene frame that builds a Vega view with no `expr` option fails this case. |
+| No file string in a chart expression | The harness compiles each chart of the chart test set to a Vega spec. The set holds a stacked bar and a pie, each with a literal colour domain, and every chart type. A string from the file MUST NOT appear in a `signal` or `expr` property ([engine config §2.1](engine-config.md#21-the-locked-vega-lite-profile), C66). |
 
 ## 4. Adapters and results
 

@@ -6,6 +6,8 @@ This file gives the question, the analysis ids, the success criterion, the effor
 
 The analyses proposed 46 experiments. This plan merges 40 of them into 20, and §3 lists the other six. Owner decision U11 adds EXP-21. The "Analysis ids" column names the analysis experiments that each one replaces. A REV id names the review finding that changed it.
 
+The security analysis uses two id forms. "SEC experiment 3" and "SEC experiment 4" are its numbered experiments, which share the numbers of the research experiments. SEC-E2 to SEC-E5 are the experiments of its other table ([analysis 04 §9](../archive/analysis/04-security-and-trust.md#9-risks-and-validation-experiments)).
+
 ## 1. Product experiments
 
 | ID | Question | Analysis ids | Success criterion | Effort | Milestone |

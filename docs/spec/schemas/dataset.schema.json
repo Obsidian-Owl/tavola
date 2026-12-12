@@ -3,7 +3,7 @@
   "$id": "https://obsidian-owl.github.io/tavola/schemas/1.0/dataset.schema.json",
   "$comment": "Draft address until the M0 exit sets the project domain (U10, ENG-19). Owner: docs/architecture/components.md.",
   "title": "Tavola dataset block body, version 1.0",
-  "description": "Body of a dataset block. The validator also applies the cross-field rules in docs/architecture/components.md. The schema uses anyOf only, never oneOf, not or if. The validator reports a failure of the id pattern only as id.invalid, and a failure of a resource limit from pins only as limit.exceeded (docs/spec/rules.md). A text or list over its field length in pins (docs/architecture/pins.md section 10), such as a categories list of more than 100 values, gives schema.value. A fields key that fails propertyNames (the header name rule) gives only content.csv-header, never schema.value, and the validator does not skip stage 5 for it.",
+  "description": "Body of a dataset block. The validator also applies the cross-field rules in docs/architecture/components.md section 3 and docs/spec/dataset-csv.md section 3. The schema uses anyOf only, never oneOf, not or if. The validator reports a failure of the id pattern only as id.invalid, and a failure of a resource limit from pins only as limit.exceeded (docs/spec/rules.md). A text or list over its field length in pins (docs/architecture/pins.md section 10), such as a categories list of more than 100 values, gives schema.value. A fields key that fails propertyNames (the header name rule) gives only content.csv-header, never schema.value, and the validator does not skip stage 5 for it.",
   "type": "object",
   "additionalProperties": false,
   "required": ["id", "title", "fields", "csv"],
@@ -72,7 +72,12 @@
         "style": { "enum": ["number", "percent", "currency"] },
         "decimals": { "type": "integer", "minimum": 0, "maximum": 6 },
         "currency": { "type": "string", "pattern": "^[A-Z]{3}$", "description": "ISO 4217 code." }
-      }
+      },
+      "anyOf": [
+        { "properties": { "currency": true }, "required": ["currency"] },
+        { "properties": { "style": { "enum": ["number", "percent"] } } }
+      ],
+      "description": "style currency requires currency (docs/spec/dataset-csv.md section 3). The validator reports a failure of this anyOf as schema.required."
     },
     "csv": {
       "type": "string",
