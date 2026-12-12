@@ -221,7 +221,7 @@ The same policy file can hold an `extensions` section. The installer, `tavola ex
 
 | Item | Rule |
 |---|---|
-| `match` | An exact extension name such as `acme.waterfall`, a prefix with a final dot such as `acme.` or the private prefix `x.`, or a pin digest `sha256:<64 hex>` |
+| `match` | An exact extension name such as `acme.waterfall`, a prefix with a final dot such as `acme.` or `x.`, or a pin digest `sha256:<64 hex>`. `x` is the private prefix. |
 | Choice between rules | A digest rule beats a name rule, and a name rule beats a prefix rule. On a tie, `deny` beats `allow`. |
 | `action` | `allow` or `deny` |
 | `locked` | As for external data |

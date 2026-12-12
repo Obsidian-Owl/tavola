@@ -9,7 +9,7 @@
 
 ## 1. Who reads these docs, and how
 
-Two readers use the docs: people and AI agents. Both want the answer with the least reading.
+Two readers use the docs: people and AI agents. Both want the answer from the fewest words.
 
 ```mermaid
 flowchart LR
@@ -82,7 +82,7 @@ An L0 file uses the same Summary box and a Status line. It MAY add Read next. Th
 - Do not use -ing verb forms, except in technical names.
 - Do not use noun clusters of more than three words.
 - Do not use idioms, metaphors or vague words such as "many" or "significant".
-- Use Australian English spelling.
+- Spell words in Australian English.
 - Use RFC 2119 keywords (MUST, SHOULD, MAY) in capitals only in normative text.
 
 Readability scores are advisory. The test is whether a reader can find and use the answer.

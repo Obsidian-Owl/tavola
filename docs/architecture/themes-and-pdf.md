@@ -183,7 +183,7 @@ Outputs for the example theme in the [theme schema](../spec/schemas/theme.schema
 
 ## 5. PDF export
 
-PDF is the only export (U5). Tavola has no PowerPoint, Word or HTML export (U1, U2). The exporter is `@tavola/export-pdf`, which the CLI runs on Node. Puppeteer drives a pinned headless Chrome for Testing ([pins](pins.md#71-pinned-tools)).
+PDF is the only export (U5). Tavola has no PowerPoint, Word or HTML export (U1, U2). The exporter is `@tavola/export-pdf`, which the [`tavola pdf` command](implementation.md#32-the-binary) runs on Node. Puppeteer drives a pinned headless Chrome for Testing ([pins](pins.md#71-pinned-tools)).
 
 | Step | Rule |
 |---|---|

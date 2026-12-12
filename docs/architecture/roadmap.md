@@ -90,7 +90,7 @@ The plan assumes five to six engineers. v1 shows the decision report for a polic
 | RK4 | Dagre lays out grouped flowcharts worse than ELK, or the scene converter loses a node, edge or label. | Diagrams fail the EXP-08 criterion. | ELK within the `diagram.js` bundle chunk budget in [pins §8](pins.md#8-bundle-chunk-budgets). A PNG from the Diagram frame. | EXP-08 |
 | RK5 | Markdown tools show the id comments or the asset payload. | Readers of plain tools see comment text. Tools that escape HTML show the most. | Comment forms that 5 of 7 parser set-ups hide. A list of the tools that escape HTML. | EXP-02 |
 | RK6 | Mermaid or Vega publish more security advisories. | A defect in Mermaid or Vega runs in a frame. | A subset pre-check, a locked configuration, frames, the scene check and the 7-day advisory rule. | EXP-03, the leak suite each night |
-| RK7 | Readers approve every data prompt. | Tracking can occur after approval. | Organisation policy before prompts, the full URL and static data first. | EXP-04 |
+| RK7 | Readers approve every data prompt. | After approval, the author learns the reader's IP address and the time. | Organisation policy before prompts, the full URL and static data first. | EXP-04 |
 
 ## 4. Native rendering check (U3)
 

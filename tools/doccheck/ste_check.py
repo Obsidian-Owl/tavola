@@ -37,7 +37,7 @@ TECH_ING = {
     "encoding", "testing", "publishing", "scanning", "ranking", "clobbering",
     "operating", "padding", "substring", "substrings", "hatchling", "sharing",
     "cascading", "scoring", "versioning", "floating", "nesting", "phishing",
-    "trailing",
+    "trailing", "lowering",
 }
 ABBREV = re.compile(r"\b(e\.g|i\.e|etc|vs|cf|approx|incl|Fig|No|Dr|Mr|Ms|St|al)\.", re.I)
 PASSIVE = re.compile(

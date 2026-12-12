@@ -279,7 +279,7 @@ The [decision register](decision-register.md) and the [conflict log](conflict-lo
 | [ENG-13](decision-register.md#09-engineering-platform-eng) | Conformance suite through five adapters |
 | [ENG-14](decision-register.md#09-engineering-platform-eng) | Seven workflows, three required checks, merge queue |
 | [ENG-15](decision-register.md#09-engineering-platform-eng) | Harden workflows with checks that fail |
-| [ENG-16](decision-register.md#09-engineering-platform-eng) | One SemVer version; 7-day advisory path |
+| [ENG-16](decision-register.md#09-engineering-platform-eng) | One SemVer version; 7-day advisory rule |
 | [ENG-17](decision-register.md#09-engineering-platform-eng) | Trusted publishing; signed, immutable releases |
 | [ENG-18](decision-register.md#09-engineering-platform-eng) | SBOMs, provenance, SLSA, reproducible builds |
 | [ENG-19](decision-register.md#09-engineering-platform-eng) | Stable addresses for published artefacts |

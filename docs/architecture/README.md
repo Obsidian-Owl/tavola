@@ -23,7 +23,7 @@ The [requirements](../requirements.md) set the v1 scope:
 | Out of scope | PowerPoint and Word export (U2). No office suite shapes the format. |
 | Later | Richer layout blocks, such as grid blocks, cards, titled callouts, tabs and KPI tiles. |
 
-Why no PowerPoint: a PowerPoint export would constrain the format, and no format decision comes from an office suite (U2). v1 has no PowerPoint export (PPT-01), and PPT-04 replaces each PowerPoint-derived decision.
+Why no PowerPoint: a PowerPoint export would constrain the format. No format decision comes from an office suite (U2). v1 has no PowerPoint export (PPT-01). PPT-04 replaces each PowerPoint-derived decision.
 
 ## 2. The 15 key decisions
 

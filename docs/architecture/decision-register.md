@@ -2,13 +2,13 @@
 
 **Status:** current. **Purpose:** the final status and title of each of the 133 decision ids, and the owner decisions U1 to U14. **Owner:** specification editor.
 
-This register lists every decision id from the nine analyses, with its final status, and the fourteen owner decisions. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C56) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
+This register lists every decision id from the nine analyses, with its final status, and the fourteen owner decisions. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C57) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
 
 | Status | Meaning |
 |---|---|
 | Accepted | The decision stands as the analysis wrote it. The statement MAY add detail from the analysis that holds the decision. |
 | Changed by integration | The decision stands with the change in the "Final statement" column. |
-| Changed by review | The decision stands with a change from the review, an owner decision or the restructure (C39 to C56), and any earlier integration change. The statement names the REV, U or C id. The restructure also corrected C37 in place, and its **[Changed]** note gives the reason. |
+| Changed by review | The decision stands with a change from the review, an owner decision or the restructure (C39 to C57), and any earlier integration change. The statement names the REV, U or C id. The restructure also corrected C37 in place, and its **[Changed]** note gives the reason. |
 | Superseded | Another decision replaces it. The column names the replacement. |
 | Rejected | The integration does not adopt the whole decision. |
 | Withdrawn | v1 drops one part of a decision. The table at the end names the part. |
@@ -153,7 +153,7 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 | PKG-14 | Executable examples extracted into a JSON suite | Accepted | Write executable specification examples, and extract them into a JSON suite. |
 | PKG-15 | Seven conformance classes and a language policy | Changed by review | Define seven conformance classes; Exporter covers PDF only, Browser Viewer has the three BRW-08 profiles, and Indexer tests the agent view (C21, REV-15). The example file is a must-pass case (REV-04). |
 | PKG-16 | Open licences and a trademark policy | Accepted | Use CC BY 4.0, Apache-2.0, CC0, OWFa 1.0 and a published trademark policy. |
-| PKG-17 | Staged RFCs; a foundation after v1 | Changed by review | Decide by staged RFCs, with at most two format minor versions each year, and move to a JDF project after v1; the move does not gate v1 (REV-11). |
+| PKG-17 | Staged RFCs; a foundation after v1 | Changed by review | Decide by staged RFCs, with at most two format minor versions each year. Move to a JDF project after v1; the move does not gate v1 (REV-11). |
 | PKG-18 | One TypeScript core; wrappers call one binary | Changed by review | Build one TypeScript core. Go and Python wrap one native `tavola` binary (a Node single executable application) over JSON on standard I/O; Javy stays research. No `export-pptx`; the indexer stays TypeScript, `@tavola/index` (C08, C21, C31, C34, REV-05). |
 | PKG-19 | Native renderer in one package | Changed by integration | Deliver the native renderer through one package with BRW-07 entry points, BRW-04 budgets and an open shadow root (C07, C19, C20). |
 | PKG-20 | One monorepo with a suite mirror | Changed by review | Use one monorepo at `github.com/Obsidian-Owl/tavola`, with a read-only suite mirror at `Obsidian-Owl/tavola-conformance`. Its GitHub addresses, and its GitHub Pages site for schemas (C38), serve schema `$id` values, rule pages and package paths until M0 ends. The project domain is an M0 exit criterion. The project reserves the npm and PyPI names in M0 (U10). ENG-09 gives the folder layout (C35). |

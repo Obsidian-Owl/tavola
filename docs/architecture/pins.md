@@ -5,7 +5,7 @@
 > - **Who:** implementers, release managers, the security lead and reviewers.
 > - **Decision:** each value lives here only. Other files name the item and link this file. Change a value here first, with its decision or conflict id.
 
-**Status:** current. **Read next:** [engineering](engineering.md), [roadmap](roadmap.md#2-exit-criteria), [security](security.md), [glossary](../glossary.md).
+**Status:** current. **Read next:** [engineering](engineering.md), [roadmap](roadmap.md#2-exit-criteria-and-platform-gates), [security](security.md), [glossary](../glossary.md).
 
 ## 1. What this file holds
 
@@ -91,7 +91,7 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | `@tavola/core` | `micromark` | 4.0.3 | CommonMark parser | ENG-02 |
 | `@tavola/core` | `micromark-extension-gfm` | 3.0.0 | GFM syntax for micromark | ENG-02 |
 | `@tavola/schemas` (build time only) | ajv, standalone mode | 8.20.0 | Compiles JSON Schema validators at build time | ENG-02 |
-| `@tavola/lsp` | `vscode-languageserver`, `vscode-languageserver-textdocument` | 11.0.2, 1.0.16 | Language server framework and its text model | ENG-03 |
+| `@tavola/lsp` | `vscode-languageserver`, `vscode-languageserver-textdocument` | 11.0.2, 1.0.16 | Language server framework and its text document library | ENG-03 |
 | `@tavola/index` | `@modelcontextprotocol/server` | 2.5.0 | MCP server framework | ENG-03 |
 | `@tavola/index` | `node:sqlite` with FTS5 (SQLite 3.54.1 in Node.js 26) | Built in | Full-text search store | ENG-03, C36 |
 | `@tavola/index` | sqlite-vec, only above 100,000 search chunks | 0.1.9 | SQLite extension for vector search | C36 |
@@ -242,7 +242,7 @@ These are the safety ceilings for every viewer (SEC-17). [security](security.md)
 | Rich blocks | 200 for each file: at most 100 charts, 50 diagrams and 50 extension blocks | SEC-17 |
 | Assets | 100 for each file; 8 MiB each; 22 MiB in total, decoded | SEC-17, C23 |
 | Raster image | 16,384 px on each side; 40 megapixels | SEC-06, SEC-17 |
-| CSV dataset | 4 MiB; 100,000 rows; 200 columns; 1,000,000 cells; 10,000 characters in a cell | SEC-17 |
+| CSV dataset | 4 MiB; 100,000 rows; 200 columns; 1,000,000 cells; 10,000 characters in a table cell | SEC-17 |
 | CSV cells for each file | 2,000,000 | SEC-17 |
 | Dataset, `dataset` block schema | 512 KiB of CSV text; 10,000 records; 64 columns; 2,000 characters in a field; 100 `categories` values | CMP-06, CMP-07, C23 |
 | Chart | 10,000 marks; 50 series | SEC-17 |
@@ -253,14 +253,14 @@ These are the safety ceilings for every viewer (SEC-17). [security](security.md)
 | Extension call | 2 s; 64 MiB of memory; a new instance; at most 1 MiB of JSON output | SEC-09, C33 |
 | Scene | 1 MiB; 10,000 nodes; depth 32; 200,000 path commands; 100,000 text characters | CMP-15, SEC-17 |
 | Index text | 64 KiB for each block | CMP-18 |
-| Organisation policy file | 1,000 rules in each of `external_data` and `extensions`; a `match` of 2,048 characters for data and 72 for extensions; an `id` of 64 characters | SEC-08 |
+| Organisation policy file | 1,000 rules in each of `external_data` and `extensions`. A data `match` has at most 2,048 characters, and an extension `match` 72. The `id` has at most 64. | SEC-08 |
 | Blocks that draw at the same time | 4. Print, PDF and deck preparation draw all blocks first. | CMP-19 |
 | External sources | 10 for each file; fetch timeout 10 s | SEC-07, SEC-17 |
 | External source response, `max_bytes` | Default 1 MiB; ceiling 5 MiB | SEC-07 |
 | External source cache, `cache_minutes` | Default 60; ceiling 10,080 | SEC-08 |
 | Parse time, second check | 2 s, in a Worker or a thread with a deadline | SEC-17 |
 | Display time, second check | 3 s for each diagram; 2 s for each chart; 10 s for all blocks | SEC-17 |
-| Skill main files | 4,500 tokens: the `SKILL.md` body 2,000 and `references/vocabulary-card.md` 2,500, counted with the tokenisers of two model families | AGT-08, ENG-19 |
+| Skill main files | 4,500 tokens: the `SKILL.md` body 2,000 and `references/vocabulary-card.md` 2,500, counted with the tokenisers of two language model families | AGT-08, ENG-19 |
 | Agent Skill parts | 1,500 tokens for each reference; 2,000 for each example; 100 for metadata; 16 KiB for each schema | AGT-08 |
 | Reference indexer, JavaScript vector scan | 100,000 search chunks | AGT-13, C36 |
 | Private fuzz repository | 2,000 runner minutes each month on a Free plan (O21) | ENG-11 |
@@ -300,7 +300,7 @@ These are the safety ceilings for every viewer (SEC-17). [security](security.md)
 
 ### 12.2 Milestone gates
 
-[Roadmap §2.2](roadmap.md#22-platform-gates) is the one home of the platform gate of each milestone (ENG-20). [Roadmap §2.1](roadmap.md#21-exit-criteria) gives the exit criteria.
+[Roadmap §2.2](roadmap.md#22-platform-gates) is the one home of the platform gate of each milestone (ENG-20). [Roadmap §2.1](roadmap.md#21-milestone-exit-criteria) gives the exit criteria.
 
 ## 13. Release rules
 
@@ -326,10 +326,10 @@ These are the safety ceilings for every viewer (SEC-17). [security](security.md)
 | Budget class | Width | Slide regions |
 |---|---|---|
 | Full | 1184 px | `focus` body. Also the `statement` line (1088 px), the visual of a text-and-visual `split` (768 px) and the `full` body (1280 px). |
-| Half | 576 px | `split` with two cells of one kind |
-| Narrow | 376–384 px | The text cell of a text-and-visual `split`; `columns` cells |
-| Grid cell | 576×240 px | `grid` cells |
-| Title limit | Not applicable | Each title region: the slide title limit below |
+| Half | 576 px | `split` with two slide cells of one kind |
+| Narrow | 376–384 px | The text slide cell of a text-and-visual `split`; `columns` slide cells |
+| Grid cell | 576×240 px | `grid` slide cells |
+| Title limit | Not applicable | Each title slide region: the slide title limit below |
 
 | Count budget | Full | Half | Narrow | Grid cell | Id |
 |---|---|---|---|---|---|
@@ -343,7 +343,7 @@ These are the safety ceilings for every viewer (SEC-17). [security](security.md)
 
 | Slide limit | Value | Id |
 |---|---|---|
-| Cells on a slide | 4 | VIE-05 |
+| Slide cells on a slide | 4 | VIE-05 |
 | Slide title | 12 words | VIE-06 |
 | Speaker notes | 450 words | VIE-06 |
 | Table on a slide | 24 body rows. A longer table never splits; the deck view scrolls it. | VIE-06, C27 |
@@ -383,5 +383,5 @@ Each value has one home, so two files cannot give two values. Exact pins make ea
 ## Read next
 
 - [engineering](engineering.md): the process that applies these values.
-- [roadmap](roadmap.md#2-exit-criteria): the milestones, their exit criteria and their platform gates.
+- [roadmap](roadmap.md#2-exit-criteria-and-platform-gates): the milestones, their exit criteria and their platform gates.
 - [open-items](open-items.md): O16, O20 and O21 can change values here.

@@ -155,7 +155,7 @@
 | Provenance envelope | The wrapper of each passage for an agent: document, anchor, signature state and hidden content |
 | Search profile | The normative rules for search chunks, context lines and index text |
 | Language model | An LLM that writes or repairs a file for an agent |
-| Embedding model | A model that turns text into vectors for search. The indexer default waits for O7. |
+| Embedding model | A neural network that turns text into vectors for search. The indexer default waits for O7. |
 | Search chunk | One retrieval unit. It never crosses a heading or a rich block. |
 | Context line | A line from the metadata before each search chunk |
 | Index text | The text of a block that search uses ([search §2.2](architecture/search-and-citations.md#22-index-text)) |
@@ -246,7 +246,7 @@
 | K1 to K15 | The 15 key decisions | [overview §2](architecture/README.md#2-the-15-key-decisions) |
 | SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids by area: syntax, components, views, security, agents, packaging, PowerPoint, browser, engineering | [decision register](architecture/decision-register.md) |
 | U1 to U14 | Owner decisions. They override every other decision. | [decision register](architecture/decision-register.md#owner-decisions-u) |
-| C01 to C56 | Conflicts between sources, and their resolutions | [conflict log](architecture/conflict-log.md) |
+| C01 to C57 | Conflicts between sources, and their resolutions | [conflict log](architecture/conflict-log.md) |
 | EXP-01 to EXP-21 | Validation experiments | [experiments](architecture/experiments.md#1-product-experiments) |
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |
 | O1 to O30 | Open items, each with an owner role and a due milestone | [open items](architecture/open-items.md) |

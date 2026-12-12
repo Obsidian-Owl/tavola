@@ -243,7 +243,7 @@ A signature is optional and separate from safety (U6, SEC-14, SEC-15). An unsign
 | `unsigned` | The file has no signature line. | "Unsigned", in a neutral style | Normal |
 | `valid_trusted` | The signature is valid, and a trust store holds the key. | "Signed by" and the name from the trust store. Details: the fingerprint, the scheme and the claimed time. | Normal |
 | `valid_unknown` | The signature is valid, and no trust store holds the key. | "Signed by an unknown key" and the fingerprint. The action "Trust this key…" asks the reader to type a name. | Normal |
-| `invalid` | A check failed: the signature, the content hash or an asset hash. | Banner: "This file changed after someone signed it, or the signature is damaged. The viewer shows it as unsigned." | As unsigned |
+| `invalid` | A check failed: the signature, the content hash or an asset hash. | Banner: "This file changed after someone signed it, or the signature is not valid. The viewer shows it as unsigned." | As unsigned |
 | `not_checked` | The viewer cannot check this signature, for example a `C2PA MANIFEST` line or an unknown format. | "Signature not checked:" and the reason | As unsigned |
 
 ## Decisions
