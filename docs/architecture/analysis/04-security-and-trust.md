@@ -1,4 +1,4 @@
-Status: integrated into ../README.md. Where this analysis and the README differ, the README wins.
+Status: integrated into [the architecture](../README.md), revision 2. The README wins on each decision and change that it states. For detail, the sections that the README links are normative, except text marked **[Void]** or **[Changed]**.
 
 # Give the file no capabilities, and give third-party code no network
 
@@ -25,7 +25,7 @@ Workstream WS4, "Security and trust". ID prefix `SEC`. Date: 11 December 2026. I
 | SEC-15 | Show five verification states in the viewer frame only. Take signer names from the trust store. A signature never changes safety. | High | Easy |
 | SEC-16 | Make each hidden-text carrier visible on request. Reject tag characters and bidi overrides. Give agents a labelled view and provenance. | Medium | Easy |
 | SEC-17 | Enforce fixed limits on size, depth, counts and time, with a fallback for each block. | High | Easy |
-| SEC-18 | Make PDF and PowerPoint exports static: no scripts, no network, and no spreadsheet formulas. HTML is a display mode, not an export. | High | Easy |
+| SEC-18 | Make PDF and PowerPoint exports static: no scripts, no network, and no spreadsheet formulas. HTML is a display mode, not an export. | High | Easy **[Void: user decision U2; see README §2.3.]** |
 | SEC-19 | Publish three promises and a "does not cover" list. Claim "no network" for a browser only after experiment 3 passes. | High | Hard |
 
 Changes to the baseline:
@@ -47,7 +47,7 @@ Changes to the baseline:
 | Feature: Graceful fallback | SEC-08 (static fallback), SEC-11 (placeholder), SEC-17 (fallback for each block) |
 | Feature: Check before sharing | SEC-14, SEC-16, SEC-17 (validator rules) |
 | Feature: Charts with sorting and hover detail | SEC-13 (the core draws hover from its own data) |
-| Feature: Doc and deck, exports (PDF, PowerPoint) | SEC-02 (M3 static pages), SEC-18 |
+| Feature: Doc and deck, exports (PDF, PowerPoint) | SEC-02 (M3 static pages), SEC-18 **[Void: user decision U2; see README §2.3.]** |
 | Feature: Consistent look | SEC-03 (themes only, contrast check) |
 | Feature: Precise citations | SEC-16 (provenance and anchors in agent results) |
 | User: Readers | SEC-05, SEC-06, SEC-08, SEC-15, SEC-19 |
@@ -578,14 +578,14 @@ stateDiagram-v2
 
 **Confidence:** High. **Reversibility:** Easy. Raise limits in minor versions only. **Change if:** a corpus shows that real files exceed the limits.
 
-### SEC-18: Make PDF and PowerPoint exports static, with no scripts, no network and no formulas
+### SEC-18: Make PDF and PowerPoint exports static, with no scripts, no network and no formulas **[Void: user decision U2; see README §2.3.]**
 
 **Context.** An export opens in another application with that application's rules. Office remote templates started Follina (Report: File format features that fetch data, run code or restyle content became attack paths). The user decided that HTML is not an export: static HTML is display mode M3 (SEC-02). WS3 owns the export pipelines.
 
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
 | A. Exports with active content (PDF JavaScript, macros) | ❌ | ✅ | ✅ | ⚠️ | ✅ | ⚠️ |
-| B. Static PDF and PowerPoint under the rules in section 6.10 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| B. Static PDF and PowerPoint under the rules in section 6.10 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ **[Void: user decision U2; see README §2.3.]** |
 
 **Decision.** Option B. The PDF print pipeline loads the M3 static page in headless Chromium, with JavaScript off and all network requests blocked.
 
@@ -1046,7 +1046,7 @@ Size and count limits are conformance tests. Time limits are only safety backsto
 | Export | Rules |
 |---|---|
 | PDF | No JavaScript, `OpenAction`, `Launch`, `GoToR`, `SubmitForm`, embedded files, XFA or forms. URI actions only for allowed schemes. Theme fonts only. |
-| PowerPoint | `.pptx` only. No macros, OLE objects, ActiveX or remote templates. External relationships only for allowed hyperlinks. Chart workbooks hold values: a text cell that starts with `=`, `+`, `-` or `@` stays text. |
+| PowerPoint | `.pptx` only. No macros, OLE objects, ActiveX or remote templates. External relationships only for allowed hyperlinks. Chart workbooks hold values: a text cell that starts with `=`, `+`, `-` or `@` stays text. **[Void: user decision U2; see README §2.3.]** |
 | CSV download | Prefix a cell that starts with `=`, `+`, `-`, `@`, tab or carriage return with `'`. |
 | All | Static fallback for live blocks, unless the reader asks for live values; then add the host and the fetch time. |
 
@@ -1109,7 +1109,7 @@ Disagreements with the report: the report's trust diagram returns renderer SVG t
 | Wasm 2.0 core modules with zero imports and canonical fuel | QuickJS in Wasm for JavaScript authors |
 | Mermaid in frames; Vega headless in a Worker | Vega in Wasm on all hosts (if SEC-E3 passes); a safer diagram engine |
 | Minimal signature profile and C2PA verification through a C2PA library | Trusted timestamps, more than one signature, agent delegation claims |
-| Static PDF and PowerPoint exports; M3 static pages with an optional first-party script | More interaction in M3 pages after a security review |
+| Static PDF and PowerPoint exports; M3 static pages with an optional first-party script | More interaction in M3 pages after a security review **[Void: user decision U2; see README §2.3.]** |
 | Leak matrix for Chromium, Firefox and WebKit | The CSP `webrtc` directive, when browsers ship it |
 
 ## 9. Risks and validation experiments

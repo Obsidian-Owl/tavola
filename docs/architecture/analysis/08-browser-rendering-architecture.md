@@ -1,4 +1,4 @@
-Status: integrated into ../README.md. Where this analysis and the README differ, the README wins.
+Status: integrated into [the architecture](../README.md), revision 2. The README wins on each decision and change that it states. For detail, the sections that the README links are normative, except text marked **[Void]** or **[Changed]**.
 
 # WS8: Send the source file to the browser, render it on the client, and use the same renderer for a static pre-render
 

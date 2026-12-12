@@ -1,4 +1,4 @@
-Status: integrated into ../README.md. Where this analysis and the README differ, the README wins.
+Status: integrated into [the architecture](../README.md), revision 2. The README wins on each decision and change that it states. For detail, the sections that the README links are normative, except text marked **[Void]** or **[Changed]**.
 
 # Use three typed core blocks and one inert scene contract for all visual components
 
@@ -172,7 +172,7 @@ sequenceDiagram
 | `zero` | Optional, default `true`. Only `line` and `scatter` can set `false` |
 | `hints` | Reserved for presentation hints (CMP-01) |
 
-`x` always names the domain column and `y` always names the values. This rule keeps one meaning for each name across all six types and the PowerPoint export. The validator recognises the Vega-Lite habit of swapped fields. It gives the fix: swap `x` and `y`, and set `horizontal: true`.
+`x` always names the domain column and `y` always names the values. This rule keeps one meaning for each name across all six types and the PowerPoint export. The validator recognises the Vega-Lite habit of swapped fields. It gives the fix: swap `x` and `y`, and set `horizontal: true`. **[Void: user decision U2; see README §2.3.]**
 
 **Consequences.** Positive: an agent writes 6–10 short lines, and the validator checks each column name and type. Negative: Tavola owns a vocabulary that has no benchmark data yet.
 
@@ -187,7 +187,7 @@ But part-to-whole charts are a common report need, and Slack, Adaptive Cards, Pp
 | Option | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|
 | A. Four cartesian types only | ✅ | ✅ | ✅ | ❌ no part-to-whole chart | ✅ | ✅ |
-| B. Six types, pie and donut with hard rules | ✅ | ✅ | ⚠️ misuse, checked by rules | ✅ | ✅ native in PowerPoint | ✅ |
+| B. Six types, pie and donut with hard rules | ✅ | ✅ | ⚠️ misuse, checked by rules | ✅ | ✅ native in PowerPoint | ✅ **[Void: user decision U2; see README §2.3.]** |
 | C. Six types with no extra rules | ✅ | ✅ | ❌ misuse not checked | ⚠️ unreadable pies | ✅ | ✅ |
 
 **Decision.** Option B. Types and rules:
@@ -200,7 +200,7 @@ But part-to-whole charts are a common report need, and Slack, Adaptive Cards, Pp
 | `scatter` | number, integer, date, datetime, year | number, integer | No `aggregate`, `stack`, `sort` or `labels` |
 | `pie`, `donut` | string | number, integer | 2–6 slices; values ≥ 0; sum > 0; no `series`, `stack` or `y` list; the viewer computes the percentages |
 
-For all types: at most 6 colour groups. Without `aggregate`, two rows with the same `x` and `series` are an error for `bar`, `line`, `area`, `pie` and `donut`. The validator warns when a pie slice is below 3% of the total.
+For all types: at most 6 colour groups. Without `aggregate`, two rows with the same `x` and `series` are an error for `bar`, `line`, `area`, `pie` and `donut`. The validator warns when a pie slice is below 3% of the total. **[Changed: 8 colour groups and the VIE-10 roles (C26).]**
 
 **Consequences.** Positive: authors get the part-to-whole chart that they expect, and the rules block the known misuse. Negative: a seven-slice pie is an error. The fix is a bar chart or an "Other" row.
 
@@ -241,12 +241,12 @@ Compiler rules:
 2. Set a literal `title` on each channel. In the test, Vega-Lite showed `f0` and `f1` as axis titles when the compiler omitted them.
 3. Do filter, fold (`y` lists), aggregation, sort and pie percentages in host code. Use `sort: null`, so that Vega-Lite never writes a sort array into an expression.
 4. Send dates as epoch milliseconds with `scale.type: utc`. In the test, month labels stayed correct under `TZ=America/Los_Angeles`.
-5. Set `config.mark.color` to `accent1`. Without it, a single-series line used the Vega default `#4c78a8`.
+5. Set `config.mark.color` to `accent1`. Without it, a single-series line used the Vega default `#4c78a8`. **[Changed: 8 colour groups and the VIE-10 roles (C26).]**
 6. Parse with `{ast: true}`. Run the View with `expressionInterpreter`, a loader that rejects each URL, `renderer: 'none'`, and no tooltip handler. Do not use vega-embed. Keep the View off `window`.
 
 Reference pins for Tavola 1.0: Vega-Lite 6.5.0, Vega 6.4.0, vega-interpreter 2.3.2. The chart semantics live in the Tavola specification, so another renderer conforms if it gives the same resolved data and marks (E4).
 
-**Consequences.** Positive: no document string reaches expression source, and the same resolved table feeds PowerPoint. Negative: Vega still runs, so WS4 must isolate it.
+**Consequences.** Positive: no document string reaches expression source, and the same resolved table feeds PowerPoint. Negative: Vega still runs, so WS4 must isolate it. **[Void: user decision U2; see README §2.3.]**
 
 **Confidence** High. **Reversibility** Easy. **Change it if** a new Vega advisory reaches the interpreter path with literal data only.
 
@@ -462,7 +462,7 @@ Version policy:
 - A Tavola minor version can move to a new Mermaid major only after the suite passes on the new major.
 - CI parses each valid subset example with the pinned Mermaid.
 
-Theme map. WS3 owns the tokens. The Office slot is in brackets.
+Theme map. WS3 owns the tokens. The Office slot is in brackets. **[Changed: 8 colour groups and the VIE-10 roles (C26).]**
 
 | Mermaid variable | Theme role |
 |---|---|
@@ -542,7 +542,7 @@ WS4 owns the runtime, fuel, memory and time limits. WS6 owns names, pins and dis
 |---|---|
 | Nodes | `group`, `rect`, `circle`, `line`, `path`, `text`, in a flat list. `parent` is the index of an earlier group, so the list is always a tree. |
 | Paths | Structured commands: `move-to`, `line-to`, `cubic-to`, `quad-to`, `arc-to`, `close`. No path strings. |
-| Paint | `none`, a colour role (`text`, `background`, `surface`, `line`, `accent1`–`accent6`), or RGBA. No gradients, images, fonts, filters, CSS or URLs. |
+| Paint | `none`, a colour role (`text`, `background`, `surface`, `line`, `accent1`–`accent6`), or RGBA. No gradients, images, fonts, filters, CSS or URLs. **[Changed: 8 colour groups and the VIE-10 roles (C26).]** |
 | Stroke | Paint, width 0–20, dash pattern of up to 4 numbers |
 | Text | Content up to 500 characters; font role; size 6–96 px; weight; anchor; baseline; angle −90° to 90°; optional `max-width` |
 | Interaction | `key` (data key), `detail` (index into `details`), `focus-order` |
@@ -600,14 +600,14 @@ The validator reports an error for each block that would show a placeholder, exc
 |---|---|
 | Short alternative | Chart `title` and `description`; dataset `title` as `<caption>`; Mermaid `accTitle` and `accDescr`; extension `accessible.title` and `description`. All are required. |
 | Long alternative | Chart: the resolved table ("Show data"). Diagram: the outline. Extension: `accessible.tables` or `outline`. |
-| Colour groups | At most 6, from `accent1`–`accent6` in order |
+| Colour groups | At most 6, from `accent1`–`accent6` in order **[Changed: 8 colour groups and the VIE-10 roles (C26).]** |
 | Contrast | Each accent ≥ 3:1 against the background; chart text ≥ 4.5:1. WS3 and WS5 check the theme. |
 | Boundaries | A 1 px stroke in the background colour between stack segments and slices |
 | Not colour alone | A text legend for 2 or more groups; end labels on line series; a different shape for each scatter series (circle, square, triangle, diamond, cross, triangle-down); direct labels on pie and donut; legend order equals stack order |
 | Structure | ARIA graphics roles; `aria-roledescription` such as "bar chart"; marks labelled with their detail text |
 | Motion | No animation in v1 |
 
-**Consequences.** Positive: each chart has a data table for screen readers, which PowerPoint charts lack (Note 03 §7). Negative: the six-group limit rejects some charts.
+**Consequences.** Positive: each chart has a data table for screen readers, which PowerPoint charts lack (Note 03 §7). Negative: the six-group limit rejects some charts. **[Void: user decision U2; see README §2.3.]**
 
 **Confidence** High. **Reversibility** Easy. **Change it if** E5 shows that readers cannot tell series apart.
 
@@ -702,12 +702,12 @@ interface CatalogueEntry {
   index: string;                   // name of the CMP-18 rule
   fallback: { title: string; description: string; data?: string }; // JSON Pointers or Mermaid keywords
   limits: Record<string, number>;
-  export: { html: "svg" | "table"; pdf: "vector" | "tagged-table"; pptx: "native-chart" | "native-table" | "picture" };
+  export: { html: "svg" | "table"; pdf: "vector" | "tagged-table"; pptx: "native-chart" | "native-table" | "picture" };  // [Void: pptx and html hints, user decisions U1 and U2]
   hints: string[];                 // ignorable presentation keys; empty in 1.0
 }
 ```
 
-Export hints for WS3: `bar` maps to a clustered, stacked or percent-stacked column or bar chart. `line` maps to line, `area` to stacked area and `scatter` to XY scatter. `pie` maps to pie and `donut` to doughnut. Colours follow `accent1`–`accent6`. `numberFormat` maps to an OOXML number format, for example `{style: percent, decimals: 1}` to `0.0%`.
+Export hints for WS3: `bar` maps to a clustered, stacked or percent-stacked column or bar chart. `line` maps to line, `area` to stacked area and `scatter` to XY scatter. `pie` maps to pie and `donut` to doughnut. Colours follow `accent1`–`accent6`. `numberFormat` maps to an OOXML number format, for example `{style: percent, decimals: 1}` to `0.0%`. **[Void: user decision U2; see README §2.3.]**
 
 ### 5.2 JSON Schemas
 
@@ -1002,7 +1002,7 @@ The full grammar, with each shape form, arrow and block keyword from the CMP-11 
 package tavola:component@1.0.0;
 
 interface types {
-  enum color-role { text, background, surface, line, accent1, accent2, accent3, accent4, accent5, accent6 }
+  enum color-role { text, background, surface, line, accent1, accent2, accent3, accent4, accent5, accent6 }  // [Changed: VIE-10 roles (C26)]
   record rgba { r: u8, g: u8, b: u8, a: u8 }
   variant paint { none, role(color-role), color(rgba) }
 
@@ -1158,10 +1158,10 @@ Page budget for Tavola 1.0, measured by E7:
 | WS1 | YAML bodies use a YAML 1.2 core-schema subset, so `true` and `false` are the only booleans. |
 | WS1 | **Issue:** the id syntax must also work for Mermaid bodies. I assume `id:` in YAML bodies and a Mermaid front matter with only `id`. Mermaid 12.4.1 accepted that front matter. |
 | WS1 | Fence repair: a CSV line that starts with three backticks would close the block. The writer must use a longer outer fence. |
-| WS3 | Theme roles `text`, `background`, `surface`, `line` and `accent1`–`accent6` map to the Office slots dk1, lt1, lt2, dk2 and accent1–6. WS3 supplies light and dark values and font metrics. |
-| WS3 | Exports use the CMP-01 export hints. Diagrams are pictures in PowerPoint, with the outline as alt text. |
+| WS3 | Theme roles `text`, `background`, `surface`, `line` and `accent1`–`accent6` map to the Office slots dk1, lt1, lt2, dk2 and accent1–6. WS3 supplies light and dark values and font metrics. **[Void: user decision U2; see README §2.3.]** |
+| WS3 | Exports use the CMP-01 export hints. Diagrams are pictures in PowerPoint, with the outline as alt text. **[Void: user decision U2; see README §2.3.]** |
 | WS4 | CMP-19 proposes the isolation: Vega and extensions in workers, Mermaid in one render frame and one display frame for each diagram. WS4 owns the final CSP, Trusted Types and leak tests. |
-| WS3 | Because the browser is the primary display, the doc view and the deck view use the CMP-19 paths. PDF and PowerPoint start from the same scenes and tables. |
+| WS3 | Because the browser is the primary display, the doc view and the deck view use the CMP-19 paths. PDF and PowerPoint start from the same scenes and tables. **[Void: user decision U2; see README §2.3.]** |
 | WS4 | **Issue:** proposed document caps: 100 charts, 50 diagrams (GitLab precedent), 50 datasets, 2 MiB of dataset text. |
 | WS4 | **Issue:** the rule "search sees nothing that the reader cannot see" covers `display: none` datasets and extension `index-text`. WS4 should add it to the hidden content rules. |
 | WS5 | WS5 assigns rule ids to the checks in §5.2, owns the search profile, and adds the schemas to the Agent Skill. |
@@ -1196,4 +1196,4 @@ Main risks: no agent data exists for the custom chart vocabulary (E1). Mermaid a
 
 1. Where does the block id go for Mermaid bodies? WS1 must decide (§6).
 2. Do readers need a value filter in v1, or can it wait for v1.1? E1 and author feedback will decide.
-3. Should a theme define more than six categorical colours for dense charts? WS3 must decide when it maps themes to PowerPoint.
+3. Should a theme define more than six categorical colours for dense charts? WS3 must decide when it maps themes to PowerPoint. **[Void: user decision U2; see README §2.3.]**

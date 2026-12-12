@@ -1,4 +1,4 @@
-Status: integrated into ../README.md. Where this analysis and the README differ, the README wins.
+Status: integrated into [the architecture](../README.md), revision 2. The README wins on each decision and change that it states. For detail, the sections that the README links are normative, except text marked **[Void]** or **[Changed]**.
 
 # Check every file with one validator core, and cite every search result by anchor and quote
 
@@ -285,7 +285,7 @@ A prototype chunker showed that a heading-only chunk can occur, so the profile d
 
 **Decision.** Use option A. A target is an explicit id first, then a heading slug. A quote uses the text directive syntax after `:~:`.
 
-A dataset row range uses the directive `tavola-row`, which browsers ignore. In an HTML export, a browser highlights the quote, or it scrolls to the id. Section 6.9 gives the grammar.
+A dataset row range uses the directive `tavola-row`, which browsers ignore. In an HTML export, a browser highlights the quote, or it scrolls to the id. Section 6.9 gives the grammar. **[Changed: "HTML export" means the `static` pre-render (C22).]**
 
 **Consequences.** Positive: one link form works in each surface. Negative: a link to a slug breaks when a heading changes, so tools write explicit ids (AGT-12) and store quotes (AGT-11).
 
@@ -1261,7 +1261,7 @@ The quote is the sentence of the chunk text with the most query terms. It is alw
 
 Two issues need a decision by other workstreams:
 
-1. WS4's display rule says "Never turn author ids into page ids". A static HTML export has no scripts, so it cannot map `#revenue-2026` to a prefixed element id. WS3 and WS4 should allow unprefixed ids in static exports, where no script can misuse them.
+1. WS4's display rule says "Never turn author ids into page ids". A static HTML export has no scripts, so it cannot map `#revenue-2026` to a prefixed element id. WS3 and WS4 should allow unprefixed ids in static exports, where no script can misuse them. **[Changed: "HTML export" means the `static` pre-render (C22).]**
 2. WS4 decides whether the doc view omits HTML comments or shows them as text. If it shows them, `safety.hidden-comment` becomes a note, and the index text includes the comments.
 
 ## 8. v1 and later
@@ -1294,7 +1294,7 @@ Six risks are main: wrong fence repairs, ports that disagree, whole-file rewrite
 ## 10. Open questions
 
 1. Which heading id syntax will WS1 choose? It sets how much text a section id adds in plain viewers.
-2. Will WS3 and WS4 allow unprefixed element ids in static HTML exports, so that `#id` links work there with no script?
+2. Will WS3 and WS4 allow unprefixed element ids in static HTML exports, so that `#id` links work there with no script? **[Changed: "HTML export" means the `static` pre-render (C22).]**
 3. Which local embedding model is the default for the indexer? Experiment X3 will choose among EmbeddingGemma-300M, bge-small-en-v1.5 and potion-multilingual-128M by quality, size and licence.
 4. Can a prose-number check reach useful precision? Experiment X6 will tell.
 5. Which domain will host the rule pages and the `conformsTo` URIs? WS6 governance decides.

@@ -1,4 +1,4 @@
-Status: integrated into ../README.md. Where this analysis and the README differ, the README wins.
+Status: integrated into [the architecture](../README.md), revision 2. The README wins on each decision and change that it states. For detail, the sections that the README links are normative, except text marked **[Void]** or **[Changed]**.
 
 # Make doc and deck views from headings and blockquote markers, theme them with one token file, and print to tagged PDF
 
@@ -835,7 +835,7 @@ Rules:
 1. A theme MUST be one DTCG 2025.10 resolver document, named `<theme name>.resolver.json`.
 2. It MUST have one set, `base`, and one modifier, `mode`, with the context `light` and optionally `dark`. `resolutionOrder` MUST be the base set, then the modifier.
 3. Tavola resolves aliases after it applies the mode context.
-4. Each colour MUST use `colorSpace: "srgb"`, MUST have `hex`, and MUST have no `alpha` or an `alpha` of 1. Each component times 255, rounded, MUST equal the related `hex` byte.
+4. Each colour MUST use `colorSpace: "srgb"`, MUST have `hex`, and MUST have no `alpha` or an `alpha` of 1. Each component times 255, rounded, MUST equal the related `hex` byte. **[Changed: any DTCG colour space, with a required `hex` fallback (PPT-A02).]**
 5. Dimensions MUST use `px`. Ranges: `size.doc-base` 14–24, `size.deck-*` 16–72, `size.space-unit` 4–16.
 6. Font names MUST match `^[A-Za-z0-9 -]{1,64}$`, except the generic names `serif`, `sans-serif` and `monospace`.
 7. Tavola ignores other `$extensions` keys and reads only `org.tavola.theme`.

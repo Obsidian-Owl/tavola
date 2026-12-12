@@ -1,4 +1,4 @@
-Status: integrated into ../README.md. Where this analysis and the README differ, the README wins.
+Status: integrated into [the architecture](../README.md), revision 2. The README wins on each decision and change that it states. For detail, the sections that the README links are normative, except text marked **[Void]** or **[Changed]**.
 
 # Package Tavola as one `.tavola.md` file with a hashed asset comment, and build one TypeScript core that a shared test suite governs
 
@@ -424,7 +424,7 @@ Reserve keys that start with `tavola` (specification) or `x-` (private use), and
 | Validator | Diagnostics and fixes (WS5) | Parser, Validator |
 | Viewer | Doc and deck views with fallback and safety rules | Parser, Viewer |
 | Browser Viewer | A Viewer in current Chromium, Firefox and Safari and their previous majors | Parser, Viewer, Browser |
-| Exporter | PDF or PowerPoint | Parser, Exporter |
+| Exporter | PDF or PowerPoint | Parser, Exporter **[Void: user decision U2; see README §2.3.]** |
 | Indexer | Search chunks and anchors (WS5) | Parser, Indexer |
 
 - Viewer and Exporter have a Core profile and an Extended profile with the WS4 extension host.
@@ -491,7 +491,7 @@ Reserve keys that start with `tavola` (specification) or `x-` (private use), and
 | TypeScript | `@tavola/core`, `@tavola/assets`, `@tavola/schemas` | Parser, validator, fixes, Producer, asset section, schemas |
 | TypeScript | `@tavola/view` | Browser delivery (PKG-19) |
 | TypeScript | `@tavola/chart`, `@tavola/diagram`, `@tavola/exthost` | Chart profile, Mermaid host, extension host |
-| TypeScript | `@tavola/export-pdf`, `@tavola/export-pptx`, `@tavola/cli`, `@tavola/lsp` | Exports, CLI, language server |
+| TypeScript | `@tavola/export-pdf`, `@tavola/export-pptx`, `@tavola/cli`, `@tavola/lsp` | Exports, CLI, language server **[Void: user decision U2; see README §2.3.]** |
 | Go | `tavola`, `assets`, `extstore`, `cmd/tavola` | Embedded core, asset reader, OCI and Sigstore store, static CLI |
 | Python | `tavola`, `tavola-index` | Embedded core, CLI, reference indexer and MCP server (WS5) |
 
@@ -573,7 +573,7 @@ Show each lazy block as its placeholder first. Load all chunks before print. Fir
 | M0 Experiments, draft 0.1 | 8 | Research experiments 1 and 2; E-PKG-1 to E-PKG-4, E-PKG-6 | Name clear; WS8 model chosen; draft 0.1 fixes fences, ids, suffix, version line, assets and fallback; 150 examples |
 | M1 Core and suite | 8 | Core Parser, harness, Go and Python hosts; research experiment 3 | 100% of 400 Parser cases on Node, Chromium, Go and Python; IANA template sent |
 | M2 Browser viewer, validator | 10 | `@tavola/view` doc view; WS5 rules, LSP, Agent Skill; research experiment 4; E-PKG-8 | Browser tests 100% in three engines; budgets met; consent study done; spec 0.5 |
-| M3 Deck, exports, extensions, search | 12 | Deck, PDF, PowerPoint, extension store, indexer; research experiment 5; E-PKG-5, E-PKG-7 | All seven classes in CI; two signed sample extensions; spec 0.9 frozen |
+| M3 Deck, exports, extensions, search | 12 | Deck, PDF, PowerPoint, extension store, indexer; research experiment 5; E-PKG-5, E-PKG-7 | All seven classes in CI; two signed sample extensions; spec 0.9 frozen **[Void: user decision U2; see README §2.3.]** |
 | M4 Release candidate | 6 | Security review, governance texts, `1.0.0-rc` | No open high-severity finding; one external implementer runs the suite |
 | v1.0 | 4 | Public review | Four weeks with no high-severity spec issue |
 
@@ -944,7 +944,7 @@ tavola/
 │   ├── corpus/              Fifty or more real documents
 │   └── results/             Published results for each implementation
 ├── packages/
-│   ├── ts/                  core, assets, schemas, view, chart, diagram, exthost, export-pdf, export-pptx, cli, lsp, vscode
+│   ├── ts/                  core, assets, schemas, view, chart, diagram, exthost, export-pdf, export-pptx, cli, lsp, vscode   [export-pptx: void]
 │   ├── go/                  tavola, assets, extstore, cmd/tavola
 │   └── py/                  tavola, tavola-index
 ├── core-wasm/               esbuild and Javy build of @tavola/core, with checksum
@@ -963,7 +963,7 @@ tavola/
 |---|---|
 | WS1 | Front matter is YAML. Reserve keys with prefix `tavola` or `x-`, and dotted keys. Fence names accept `prefix.name`. The typed tree has a JSON schema with positions. mdformat without its plugin broke front matter in my test. |
 | WS2 | Core blocks have no prefix. The contract WIT world is versioned, and the block schema travels in `tavola-schema`. WS2 MAY link `text/csv` assets. WS2 defines the level 2 placeholder. |
-| WS3 | PDF and PowerPoint exports embed verified assets. Views show the level 1 banner, the required-extension banner and the export confirmation. HTML status follows WS8. |
+| WS3 | PDF and PowerPoint exports embed verified assets. Views show the level 1 banner, the required-extension banner and the export confirmation. HTML status follows WS8. **[Void: user decision U2; see README §2.3.]** |
 | WS4 | Confirm the media allowlist, verify-before-show, the size limits and the folder-form file rules. The signature block follows the asset section. The installer rejects components with imports. The policy file is a joint schema. |
 | WS5 | PKG rule codes use the WS5 scheme. Indexers skip the asset section. The Agent Skill tells agents to stop at `<!-- tavola-assets`. The anchor syntax fills the IANA fragment field. The reference indexer is Python. |
 | WS8 | Choose the model by the end of M0. WS6 gives the entry points, invariants, budgets, Browser Viewer tests and the `render` signature. WS8 fills the **[WS8]** rows of PKG-19. |

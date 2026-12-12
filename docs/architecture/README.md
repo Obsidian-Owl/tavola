@@ -2,7 +2,7 @@
 
 Status: authoritative, revision 2. Date: 12 December 2026. This document merges the eight analyses in [`analysis/`](analysis/) into one architecture. Revision 2 applies the [independent review](review.md) and the user's answers in the [requirements](../requirements.md).
 
-**Precedence.** This document wins on each decision and on each change that it states. For detail, the analysis section in each "Detail" link is normative, except text that the analysis marks as void. [Section 5.2](#52-normative-rules-index) lists the analysis section for each rule.
+**Precedence.** This document wins on each decision and on each change that it states. For detail, the analysis section in each "Detail" link is normative, except text marked [Void] or [Changed]. [Section 5.2](#52-normative-rules-index) lists the analysis section for each rule.
 
 Companion files: the [decision register](decision-register.md), the [conflict log](conflict-log.md) (C01 to C33), the [experiments](experiments.md) (EXP-01 to EXP-20) and the [example file](examples/quarterly-review.tavola.md), a must-pass conformance case.
 
@@ -752,9 +752,9 @@ The asset section is the last region of a file (PKG-01, C10):
 
 ```text
 <!-- tavola-assets
-asset assets/logo.png image/png 70 sha256:4977…e1581
-iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhf
-DwAChwGA60e6kgAAAABJRU5ErkJggg==
+asset assets/logo.png image/png 96 sha256:f2461ebe…5536d0d3e
+iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAJ0lEQVR42mOQt8og
+CTHQV8N/HIDaGkh2EkV+oI0G+vqB2vEwOBIfAEd6NUB0xZbwAAAAAElFTkSuQmCC
 -->
 ```
 
@@ -877,7 +877,7 @@ The register has 113 decision IDs, so it is a separate file: [decision-register.
 
 ### 5.2 Normative rules index
 
-Under the precedence rule, each analysis section below is normative for detail, except text marked void. Where this document states a rule, this document wins.
+Under the precedence rule, each analysis section below is normative for detail, except text marked [Void] or [Changed]. Where this document states a rule, this document wins.
 
 | Area | This document | Normative detail |
 |---|---|---|
