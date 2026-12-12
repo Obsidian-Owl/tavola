@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** how one Tavola file becomes a doc view and a deck view: slide boundaries, placement, view markers, layouts, canvas and overflow.
 > - **Who:** renderer and validator implementers, authors, and agents that write decks.
-> - **Decision:** a heading at the slide level starts a slide, and paragraphs go to the speaker notes. Block-quote markers mark exceptions. Count budgets in the core set one slide list for every implementation.
+> - **Decision:** a heading at the slide level starts a slide, and paragraphs go to the speaker notes. Block-quote markers mark exceptions. `@tavola/core` uses count budgets, so every implementation gets the same slide list.
 
 **Status:** current. **Read next:** [themes and PDF](themes-and-pdf.md), [deck model types](../spec/deck-model.md), [validator](validator.md).
 
@@ -44,7 +44,7 @@ Let L be the slide level. The `slide-level` key under `deck` in the front matter
 | 3 | Blocks before the first heading of heading level L or less | Join the title group. Paragraphs go to its notes. Slide items make a continuation slide part with the document title, and `deck.untitled` reports them. |
 | 4 | Heading at level L | Starts a content slide. The heading text is the slide title. |
 | 5 | Heading above the slide level (heading level less than L) | Starts a section slide, with the layout `section`, if no slide item follows it before the next heading. Otherwise it starts a content slide. |
-| 6 | Heading at level L + 1 | Starts a cell, and becomes the cell header (§5). |
+| 6 | Heading at level L + 1 | Starts a slide cell, and becomes its header (§5). |
 | 7 | Heading deeper than L + 1 | Becomes a bold text item. |
 | 8 | Top-level thematic break: `---`, `***` or `___` | Ends the current slide part, and starts a continuation slide part of the same slide group. |
 | 9 | A slide part over its budget | The core splits the slide part between slide items, list items or table rows (§6). |
@@ -56,7 +56,7 @@ Segmentation rules:
 3. Slide parts from thematic breaks and from splits share one sequence of numbers. Slide part k of n, with k of 2 or more, has the title "TITLE (k/n)".
 4. The deck uses the thematic break node, in any of its three forms. The canonical writer writes `***`, because `***` cannot become a setext underline.
 5. Two slides with the same title give `deck.title-duplicate`.
-6. Row 2 comes before row 5. The blocks after a title-joined heading belong to the title group, as row 3 states.
+6. Row 2 of the boundary table applies before row 5, so a level 1 heading that repeats the title starts no section slide. The blocks after it join the title group, and their slide items make a continuation slide part with the document title. A heading stands before them, so `deck.untitled` does not report them.
 7. The validator reports each setext heading with `syntax.setext-heading` ([format](format.md#11-canonical-writer-rules)).
 
 The [deck model](../spec/deck-model.md#5-slide-list-of-the-example-file) gives the slide list of the example file.
@@ -120,7 +120,7 @@ ws            = 1*( SP / HTAB / EOL )
 | 7 | A `layout` marker SHOULD have section scope: an empty marker block directly after the slide heading. A slide MUST have at most one `layout` marker block. | `deck.layout-position`; a second block gives `deck.layout-duplicate` |
 | 8 | Marker blocks MUST NOT nest, and MUST NOT contain headings. | `deck.marker-nested`, `deck.marker-heading` |
 | 9 | A `[!name]` token with any other name is not a marker, and the block stays a block quote. The five GitHub alert names follow [format](format.md#2-base-syntax). | `deck.marker-unknown` |
-| 10 | A lazy continuation line can join a marker block. Writers SHOULD put the token line alone in the first paragraph: `> [!slide]`, then `>`, then the content. A blank line follows the block. | `deck.marker-lazy` |
+| 10 | A lazy continuation line can join a marker block. Writers SHOULD put the marker token line alone in the first paragraph: `> [!slide]`, then `>`, then the content. A blank line follows the block. | `deck.marker-lazy` |
 
 Example of section scope, block scope and the layout override:
 
@@ -153,7 +153,7 @@ The three drivers give the 12% growth. This paragraph goes to the notes.
 Cell rules:
 
 1. If a slide part has headers (headings at heading level L + 1), each header opens a cell. Slide items before the first header form cells by rule 2.
-2. With no header, each run of consecutive text items forms one text cell. Each visual forms one visual cell.
+2. With no header, each run of consecutive text items forms one cell. Each visual forms its own cell.
 3. A cell that holds a visual has the kind `visual`. Any other cell has the kind `text`.
 
 The core chooses the layout with this table. The first row that matches wins.
@@ -164,7 +164,7 @@ The core chooses the layout with this table. The first row that matches wins.
 | 2 | A layout override is present, and the layout holds the cells | The override |
 | 3 | A heading above the slide level, and no cells | `section` |
 | 4 | No cells | `statement` |
-| 5 | One text cell with no list and no header, of 25 words or fewer | `statement` |
+| 5 | One cell of the kind `text`, with no list and no header, of 25 words or fewer | `statement` |
 | 6 | One cell | `focus` |
 | 7 | Two cells | `split` |
 | 8 | Three cells | `columns` |
@@ -175,7 +175,7 @@ The core chooses the layout with this table. The first row that matches wins.
 |---|---|---|---|
 | `title` | Document title slide | None: the title slide only | title, subtitle, meta |
 | `section` | Divider for a section of the document | None | title |
-| `statement` | One claim, with an optional short line | None, or one text cell as in row 5 | title, line |
+| `statement` | One claim, with an optional short line | None, or one cell as in row 5 | title, line |
 | `focus` | One cell fills the body | 1 | title, body |
 | `split` | Text 1/3 and visual 2/3, or equal widths for two cells of one kind | 2 | title, left, right |
 | `columns` | Three equal cells | 3 | title, col-1, col-2, col-3 |
@@ -217,7 +217,7 @@ Two [validator](validator.md#1-stages) stages report the [`deck` rules](../spec/
 
 ## 8. Page contract, doc view and deck view
 
-`@tavola/core` gives a doc model and a [deck model](../spec/deck-model.md). Each view has one page contract: the DOM structure and ARIA roles, one versioned style sheet, and the theme custom properties ([themes and PDF](themes-and-pdf.md)). All interaction is renderer code, and a file never carries a script ([browser](browser.md)). With JavaScript off, a `static` pre-render shows the doc view, with `<details>` for data and notes.
+`@tavola/core` gives a doc model and a [deck model](../spec/deck-model.md). Each view has one page contract: the DOM structure and ARIA roles, one versioned style sheet, and the CSS custom properties of the theme ([themes and PDF](themes-and-pdf.md#4-theme-compiler)). All interaction is renderer code, and a file never carries a script ([browser](browser.md)). With JavaScript off, a `static` pre-render shows the doc view, with `<details>` for data and notes.
 
 | Doc view rule | Value |
 |---|---|
@@ -225,7 +225,7 @@ Two [validator](validator.md#1-stages) stages report the [`deck` rules](../spec/
 | Widths | Below 600 px, 600 to 1199 px, and 1200 px or more |
 | Contents list | Level 1 to 3 headings of the doc view, with no `slide-only` section. It marks the current section. |
 | Contents place | A sticky side panel of 280 px at 1200 px or more; a disclosure at the top below that |
-| Wide content | Charts, diagrams and tables use up to 960 px when the screen has space. A wide table scrolls in a container that takes keyboard focus. |
+| Wide content | Charts, diagrams and tables use up to 960 px when the screen has space. A wide table scrolls in a scroll container that takes keyboard focus. |
 | Chart data | A closed disclosure with the data table |
 | Print | The light colour scheme, with no contents panel or controls. The page number prints at the bottom centre. |
 | Print breaks and links | No break after a heading or inside a figure or table row. The address prints after each external link. |
@@ -266,6 +266,6 @@ Two [validator](validator.md#1-stages) stages report the [`deck` rules](../spec/
 
 ## Read next
 
-- [Themes and PDF](themes-and-pdf.md): theme tokens and the PDF export.
+- [Themes and PDF](themes-and-pdf.md): design tokens and the PDF export.
 - [Deck model types](../spec/deck-model.md): regions, the split algorithm and the output types.
 - [Validator](validator.md): how the `deck.*` rules reach authors and agents.

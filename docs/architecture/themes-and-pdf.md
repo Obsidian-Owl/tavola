@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** the theme file, the theme compiler, theme names, and the PDF export.
 > - **Who:** theme authors, renderer and exporter implementers, and security reviewers.
-> - **Decision:** a theme is one DTCG resolver file of typed tokens, and a file carries no CSS. PDF is the only export: headless Chrome for Testing prints the `static` pre-render, tagged, with no script or network.
+> - **Decision:** a theme is one DTCG resolver file of typed design tokens, and a file carries no CSS. PDF is the only export: headless Chrome for Testing prints the `static` pre-render, tagged, with no script or network.
 
 **Status:** current. **Read next:** [views and deck](views-and-deck.md), [theme schema](../spec/schemas/theme.schema.json), [browser](browser.md).
 
@@ -12,7 +12,7 @@
 ```mermaid
 flowchart LR
   accTitle: From theme file to page and PDF
-  accDescr: A theme file that passes its checks resolves to light and dark contexts, else the built-in theme applies. The theme compiler writes CSS, Vega-Lite and Mermaid values for the renderer page, which headless Chrome prints to tagged PDF.
+  accDescr: A theme file that passes its checks resolves to light and dark contexts, else the built-in theme applies. The theme compiler writes CSS, Vega-Lite and Mermaid values for the renderer page, which the PDF export prints.
   TF["Theme file: name.resolver.json"] --> CK{"Types, ranges and contrast pass?"}
   CK -->|"no"| BI["Built-in theme tavola"]
   CK -->|"yes"| RL["Resolve light and dark contexts"]
@@ -24,9 +24,7 @@ flowchart LR
   CSS --> PG["Renderer page: doc view or deck view"]
   VL --> PG
   MM --> PG
-  PG --> PR["static pre-render"]
-  PR --> HC["Headless Chrome for Testing print, JavaScript off"]
-  HC --> PDF["Tagged PDF"]
+  PG --> PDF["PDF export (section 5)"]
 ```
 
 A theme is data. The renderer has one versioned style sheet, and the theme only sets typed values in it. The same page then serves the screen and the PDF.
@@ -39,11 +37,11 @@ A theme is data. The renderer has one versioned style sheet, and the theme only 
 | 2 | It MUST have one set, `base`, and one modifier, `mode`. `resolutionOrder` MUST be the base set, then the modifier. |
 | 3 | The `mode` contexts are `light`, the default, and an optional `dark`. |
 | 4 | Tavola resolves aliases after it applies the `mode` context. |
-| 5 | Tokens MUST use only the types `color`, `dimension`, `fontFamily` and `number`. |
+| 5 | Design tokens MUST use only the types `color`, `dimension`, `fontFamily` and `number`. |
 | 6 | A colour MAY use any DTCG colour space. It MUST have a 6-digit `hex` fallback, and no `alpha` or an `alpha` of 1. |
-| 7 | For `srgb`, each component times 255, rounded, MUST equal the related `hex` byte. |
+| 7 | For `srgb`, each colour channel times 255, rounded, MUST equal the related `hex` byte. |
 | 8 | Dimensions MUST use `px`. Ranges: `size.doc-base` 14–24, `size.deck-*` 24–72, `size.space-unit` 4–16. |
-| 9 | Font names MUST match `^[A-Za-z0-9 -]{1,64}$`, except the generic names `serif`, `sans-serif` and `monospace`. |
+| 9 | Font names MUST match `^[A-Za-z0-9 -]{1,64}$`. |
 | 10 | Tavola reads only `org.tavola.theme` in `$extensions` of the base set, and ignores other keys. Its one key, `themeVersion`, is the theme version in SemVer. |
 | 11 | After the `light` context resolves, the theme MUST have the eight colour roles below, `chart.category-1` to `chart.category-8`, `font.heading` and `font.body`. |
 
@@ -59,17 +57,17 @@ A theme is data. The renderer has one versioned style sheet, and the theme only 
 | `focus` | Keyboard focus ring |
 | `chart.category-1` to `-8` | Categorical series in charts |
 
-| Contrast pair, in each context | Minimum | Standard |
+| Contrast pair, in each context | Minimum | [WCAG](pins.md#3-standards) success criterion |
 |---|---|---|
-| `text` on `background`, on `surface` and on `highlight` | 4.5:1 | WCAG 2.2 SC 1.4.3 |
-| `text-muted`, `link`, `link-visited` on `background` | 4.5:1 | WCAG 2.2 SC 1.4.3 |
-| `accent`, `focus`, `border` on `background` | 3:1 | WCAG 2.2 SC 1.4.11 |
-| `chart.category-1` to `-8` on `background` and on `surface` | 3:1 | WCAG 2.2 SC 1.4.11 |
-| `diagram.node-text` on `diagram.node-fill` | 4.5:1 | WCAG 2.2 SC 1.4.3 |
+| `text` on `background`, on `surface` and on `highlight` | 4.5:1 | 1.4.3 |
+| `text-muted`, `link`, `link-visited` on `background` | 4.5:1 | 1.4.3 |
+| `accent`, `focus`, `border` on `background` | 3:1 | 1.4.11 |
+| `chart.category-1` to `-8` on `background` and on `surface` | 3:1 | 1.4.11 |
+| `diagram.node-text` on `diagram.node-fill` | 4.5:1 | 1.4.3 |
 
-The contrast gate uses the `hex` value of each colour. A pair below its minimum gives `theme.contrast`. A value that breaks rules 5 to 9 gives `theme.value`, and an absent token of rule 11 gives `theme.required-token`. Each is an error, and the viewer then uses the built-in `tavola` theme (VIE-14). The registry gives the [`theme` rules](../spec/rules.md#theme-rules).
+The contrast gate uses the `hex` value of each colour. A pair below its minimum gives `theme.contrast`. A theme file that breaks its schema or rules 1 to 3 or 5 to 9 gives `theme.value`, and an absent token of rule 11 gives `theme.required-token`. Each is an error, and the viewer then uses the built-in `tavola` theme (VIE-14). The registry gives the [`theme` rules](../spec/rules.md#theme-rules).
 
-| Optional token | Default |
+| Optional design token | Default |
 |---|---|
 | `color.link-visited` | `{color.link}` |
 | `color.highlight` (a cited passage that a retrieval link opens) | 25% `accent` mixed into `background`, in sRGB |
@@ -105,7 +103,7 @@ The viewer resolves a theme name in this order:
 
 The theme compiler writes three outputs from one fixed table (VIE-11). No output depends on a library default.
 
-| Token | CSS custom property | Vega-Lite `config` | Mermaid `themeVariables` |
+| Design token | CSS custom property | Vega-Lite `config` | Mermaid `themeVariables` |
 |---|---|---|---|
 | `color.text` | `--tav-color-text` | `title.color`, `axis.titleColor`, `legend.titleColor` | `textColor`, `titleColor` |
 | `color.text-muted` | `--tav-color-text-muted` | `axis.labelColor`, `axis.domainColor`, `axis.tickColor`, `legend.labelColor` | through `diagram.edge` |
@@ -137,8 +135,8 @@ Compiler rules:
 - After a change of colour scheme, the renderer draws charts and diagrams again with the config of the new context.
 - Print and PDF use the light colour scheme in v1.
 - Mermaid gets `theme: "base"`, `useGradient: false` and every colour variable in the table.
-- Vega-Lite gets a full `config` object with the 8 categorical colours. The locked Vega-Lite profile allows each `config` key in this table ([locked configuration](../spec/engine-config.md#2-vega-lite-and-vega)).
-- An extension gets the resolved tokens as data, never as CSS. Scene paint uses the colour role names ([components](components.md)). Open item O1 adds scatter shapes for colour groups 7 and 8.
+- Vega-Lite gets a full `config` object with the 8 categorical colours. The locked Vega-Lite configuration allows each `config` key in this table ([locked configuration](../spec/engine-config.md#2-vega-lite-and-vega)).
+- An extension gets the resolved design tokens as data, never as CSS. Scene paint uses the colour role names ([components](components.md)). Open item O1 adds scatter shapes for colour groups 7 and 8.
 
 Outputs for the example theme in the [theme schema](../spec/schemas/theme.schema.json), shortened. First the CSS custom properties, then the Vega-Lite `config` for the light context:
 
@@ -170,7 +168,7 @@ Outputs for the example theme in the [theme schema](../spec/schemas/theme.schema
 }
 ```
 
-**No author CSS (VIE-14).** A document or a theme MUST NOT carry CSS: no `<style>` element, no `style` attribute and no CSS file. The renderer inserts token values only after type checks, as CSS custom properties through the CSSOM. So no CSS from a file reaches the page.
+**No author CSS (VIE-14).** A document or a theme MUST NOT carry CSS: no `<style>` element, no `style` attribute and no CSS file. The renderer inserts design token values only after type checks, as CSS custom properties through the CSSOM. So no CSS from a file reaches the page.
 
 ## 5. PDF export
 
@@ -232,7 +230,7 @@ Browser print in a viewer is a convenience, not an export. Tavola does not test 
 
 ## Why this design
 
-- **Themes are data.** CSS alone can leak data from a page, so no CSS from a file reaches the page. Typed tokens also keep text, charts and diagrams in one brand.
+- **Themes are data.** CSS alone can leak data from a page, so no CSS from a file reaches the page. Typed design tokens also keep text, charts and diagrams in one brand.
 - **DTCG resolver format.** It is an open, stable specification, and design tools can edit it. One file holds both colour schemes.
 - **The browser prints the views.** Screen and paper share one page contract and one code path. A second layout program would give output that differs from the views.
 

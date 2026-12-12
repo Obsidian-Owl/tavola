@@ -21,11 +21,11 @@
 
 ## 2. Rejected constructs
 
-The core rejects each of these before Mermaid sees the text. Each gives the diagnostic `schema.diagram-subset`, and the block shows its placeholder.
+`@tavola/core` rejects each of these before Mermaid sees the text. Each gives the diagnostic `schema.diagram-subset`, and the block shows its placeholder.
 
 | Construct | Reason |
 |---|---|
-| A first statement other than `flowchart`, `graph` or `sequenceDiagram`, such as `architecture-beta`, `C4Context`, `block`, `pie` or `xychart` | A small parser surface |
+| A first statement other than `flowchart`, `graph` or `sequenceDiagram`, such as `architecture-beta`, `C4Context`, `block`, `pie` or `xychart` | Each other diagram type adds parser code to check and to test |
 | A front matter key other than `id`, such as `config` or `title`; a `%%{…}%%` directive | Configuration from the file |
 | `classDef`, `class`, `:::`, `style`, `linkStyle`, `rect`; a `box` with a colour | Author colours and CSS injection |
 | `click`, `href`, `call`, `link`, `links`, `properties`, `details` | Links and callbacks |
@@ -44,6 +44,8 @@ The grammar uses ISO 14977 EBNF. Each statement is one line. The parser ignores 
 diagram       = [ header ] , ( flowchart | sequence ) ;
 header        = "---" , NL , "id:" , SP , blockId , NL , "---" , NL ;
 blockId       = lower , { lower | digit } , { "-" , ( lower | digit ) , { lower | digit } } ;
+                (* also the length and reserved words of tavola-grammar.md section 5;
+                   a break gives id.invalid *)
 
 (* Statements in both diagram types *)
 accStmt       = "accTitle:" , text , NL
@@ -108,7 +110,7 @@ TAB           = ? U+0009 ? ;
 char          = ? any Unicode scalar value except LF and CR ? ;
 digit         = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
 letter        = lower | ? an ASCII capital letter, A to Z ? ;
-lower         = ? an ASCII small letter, a to z ? ;
+lower         = ? an ASCII lowercase letter, a to z ? ;
 ```
 
 Rules that the grammar does not show:

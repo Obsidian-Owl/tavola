@@ -107,7 +107,7 @@ export interface DeckModel {
 
 ## 4. Example (JSON)
 
-Slide 3 of [the example file](../architecture/examples/quarterly-review.tavola.md): one content slide with a text cell and a chart. Node pointers count the front matter node as `/children/0`.
+Slide 3 of [the example file](../architecture/examples/quarterly-review.tavola.md): one content slide with a slide cell of the kind `text` and a chart. Node pointers count the front matter node as `/children/0`.
 
 ```json
 {
@@ -143,11 +143,11 @@ The slide rules of the topic file give this deck for [the example file](../archi
 | Index | Title | Layout | Cells | Notes | Diagnostics |
 |---|---|---|---|---|---|
 | 1 | Q4 2026 quarterly review | `title` | None | None | None |
-| 2 | Q4 2026 quarterly review (2/2) | `focus` | The logo image | The first paragraph and the `[!NOTE]` alert | `deck.untitled` |
+| 2 | Q4 2026 quarterly review (2/2) | `focus` | The logo image | The first paragraph and the `[!NOTE]` alert | None |
 | 3 | Revenue grew 12% in Q4 | `split` | The `[!slide]` text and the `revenue-by-region` chart | The paragraph and the `[!notes-only]` block | None |
 | 4 | APAC gave almost half of Q4 revenue | `full`, override | The `region-share-q4` chart | The paragraph | None |
 | 5 | Closed deals rose in every quarter | `focus` | The `deals-by-quarter` chart | The paragraph | None |
 | 6 | Closed deals rose in every quarter (2/2) | `focus` | The `[!slide]` list, after the thematic break | The paragraph | None |
 | 7 | The board approves the 2027 forecast in February | `split` | The `approval-flow` diagram and the `[!slide-only]` text | The paragraph and the `[!IMPORTANT]` alert | None |
 
-The H1 repeats the front matter title, so it joins the title slide. The logo image after it is a slide item of the title group, so it makes slide part 2. With the deck profile, `deck.untitled` on slide 2 is the only diagnostic of the example file. The section "Data by quarter and region" has a `[!doc-only]` marker, so it gives no slide.
+The H1 repeats the front matter title, so it joins the title slide. The logo image after it is a slide item of the title group, so it makes slide part 2 with the document title. The H1 stands before the logo, so `deck.untitled` does not apply ([segmentation rule 6](../architecture/views-and-deck.md#2-slide-boundaries)). The deck profile gives no diagnostic for the example file. The section "Data by quarter and region" has a `[!doc-only]` marker, so it gives no slide.

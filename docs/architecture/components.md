@@ -1,4 +1,4 @@
-# Components: the chart, dataset and mermaid blocks, and extensions
+# Blocks: chart, dataset, mermaid and extensions
 
 > **Summary**
 > - **What:** the three built-in rich blocks and the contract for extension blocks. This file also gives the fallback, accessibility and index text rules.
@@ -9,7 +9,7 @@
 
 ## 1. How a block becomes a view
 
-Only the renderer draws to the page, and only from a checked scene or a typed table.
+Only the renderer draws to the page, and only from a checked scene, checked PNG bytes of a diagram or a typed table.
 
 ```mermaid
 flowchart LR
@@ -53,7 +53,7 @@ A `dataset` block holds typed data. The renderer shows it as a sortable table. S
 | Key | Rule |
 |---|---|
 | `id`, `title` | Required. The title is the table caption. |
-| `description` | Optional, 1–500 characters |
+| `description` | Optional |
 | `source` | Optional provenance text. It is never a URL that a viewer fetches. |
 | `display` | `table` (default) or `none`. With `none`, at least one chart MUST use the dataset, and the charts together MUST use each column (`ref.dataset-unused`). |
 | `fields` | Required map. Each key equals a CSV header name. Each value is a type name, or a mapping with `type`, `title`, `description`, `numberFormat` and `categories`. |
@@ -81,7 +81,7 @@ csv: |
 
 **CSV and types.** The `csv` text follows the strict RFC 4180 dialect in [dataset CSV](../spec/dataset-csv.md). The nine field types are `string`, `number`, `integer`, `boolean`, `date`, `datetime`, `time`, `year` and `yearmonth`. Each type has one lexical form. Thus the validator rejects `1,200`, `12%`, `NaN`, `007` as an integer, and dates in a form other than ISO 8601.
 
-**Limits.** [Pins](pins.md#10-resource-limits) gives the limits of a `dataset` block and the safety ceilings for a whole file.
+**Limits.** [Pins](pins.md#10-resource-limits) gives the limits of a `dataset` block, the length of each text key included, and the safety ceilings for a whole file.
 
 **External data.** A data source that the front matter declares MAY refresh the rows of a block with `fields`. The block first shows its static rows. [Data policy](data-policy.md) gives the rules.
 
@@ -92,21 +92,21 @@ csv: |
 - The sort uses number value, date order, `false` before `true`, the `categories` list order, or `Intl.Collator` in the document language.
 - `number` and `integer` columns align right, with tabular figures. `numberFormat` adds group separators in the document language, and `percent` multiplies by 100. Other values show as written.
 - Hover or focus on a table cell shows the first value of its row, the column title and the cell value. An example is "Q1 — Revenue (AUD m): 402.5". A header shows its title, type and description.
-- The doc view shows 25 rows, then "Show all 1,234 rows". "Copy as CSV" copies the rows as CSV text.
-- "Copy as CSV" and each CSV download put `'` before a cell that starts with `=`, `+`, `-`, `@`, a tab or a carriage return. A spreadsheet then reads the cell as text, not as a formula.
+- The doc view shows the first rows, up to the doc view limit in [pins](pins.md#10-resource-limits), then "Show all 1,234 rows". "Copy as CSV" copies the rows as CSV text.
+- "Copy as CSV" and each CSV download put `'` before a table cell that starts with `=`, `+`, `-`, `@`, a tab or a carriage return. A spreadsheet then reads the cell as text, not as a formula.
 
 **Pipe tables and shared data.** A GFM pipe table is for display only, and a chart cannot use it as data. The note `content.pipe-table` offers a fix that converts it to a `dataset` block, with types that a person or agent confirms. Two or more charts MAY name one dataset in the same file by id. v1 has no references across files.
 
 ## 4. The `chart` block
 
-A `chart` block draws one chart from typed data. Schema: [chart.schema.json](../spec/schemas/chart.schema.json).
+A `chart` block draws one chart from typed data. Schema: [chart.schema.json](../spec/schemas/chart.schema.json). The length limits of its text keys are in [pins](pins.md#10-resource-limits).
 
 | Key | Rule |
 |---|---|
 | `id` | Required |
 | `type` | Required: `bar`, `line`, `area`, `scatter`, `pie` or `donut` |
-| `title` | Required, 1–120 characters: the visible title and the ARIA accessible name |
-| `description` | Required, 1–500 characters: the visible caption and the ARIA accessible description. It SHOULD state the main message. |
+| `title` | Required: the visible title and the ARIA accessible name |
+| `description` | Required: the visible caption and the ARIA accessible description. It SHOULD state the main message. |
 | `data` | Required. A dataset id in the file (`ref.dataset-unknown`), or an inline mapping with `fields`, `csv` and an optional `source` |
 | `x` | Required. The domain column: category, time or number |
 | `y` | Required, except with `aggregate: count`. One value column, or a list of 1–8 value columns |
@@ -170,7 +170,7 @@ A `mermaid` block holds a diagram in the Tavola subset of Mermaid. [Mermaid subs
 
 **Output.** Mermaid runs in the Diagram frame with its [locked configuration](../spec/engine-config.md#11-configuration). In v1 the frame converts Mermaid's SVG to a scene, which the renderer checks and draws like a chart. If the scene loses a node, edge or label of the Mermaid SVG in the [EXP-08](experiments.md#1-product-experiments) test set, the frame returns PNG bytes instead. The renderer then checks their magic bytes and shows them as an `<img>`. Live SVG never reaches the page.
 
-**Outline.** The subset parser builds a text outline of the diagram ([mermaid subset](../spec/mermaid-subset.md#4-outline)). The outline is the long text alternative, and the index text includes it.
+**Outline.** `@tavola/core` builds a text outline of the diagram ([mermaid subset](../spec/mermaid-subset.md#4-outline)). The outline is the long text alternative, and the index text includes it.
 
 ## 6. Render paths in the browser
 
@@ -196,8 +196,8 @@ A block that cannot display shows a placeholder. The renderer builds it from the
 
 1. A status line, such as "The viewer cannot show this chart", and one reason, such as "Your organisation's policy blocks this extension".
 2. The title and the description: the top-level `title` and `description` of a YAML or JSON body, or `accTitle` and `accDescr` of a diagram. Else the block name.
-3. Data: a sortable table of up to 10 rows from the `data` key, then "Show all".
-4. For a diagram, the outline, if the subset parser succeeds.
+3. Data: a sortable table of the first rows of the `data` key, up to the placeholder limit in [pins](pins.md#10-resource-limits), then "Show all".
+4. For a diagram, the outline, if `@tavola/core` can parse the diagram.
 5. A closed disclosure, "Show source (acme.waterfall 2.1.0)", with the body as preformatted text.
 
 The validator reports an error for each block that would show a placeholder, except a block of an optional extension ([packaging](packaging.md#5-unknown-content-and-fallback)). [Security](security.md#7-resource-limits) gives what a block over a resource limit shows.
@@ -208,7 +208,7 @@ The validator reports an error for each block that would show a placeholder, exc
 |---|---|
 | Short alternative (required) | Chart `title` and `description`; dataset `title` as the caption; Mermaid `accTitle` and `accDescr`; extension: `title` and `description` of the `accessible` output |
 | Long alternative | Chart: the resolved table ("Show data"). Diagram: the outline. Extension: `tables` or `outline` of the `accessible` output. |
-| Colour groups | At most 8, from `chart.category-1` to `chart.category-8` in order |
+| Colour groups | The limit and the order in [section 4](#4-the-chart-block) |
 | Boundaries | A 1 px stroke in the background colour between stack segments and between slices |
 | Not colour alone | A text legend for 2 or more groups; end labels on line series; direct labels on pie and donut slices; legend order equals stack order |
 | Scatter shapes | One shape for each group: circle, square, triangle, diamond, cross and triangle-down. Open item O1 adds shapes for groups 7 and 8. |
@@ -224,7 +224,7 @@ Two different objects have the name `accessible`. The `accessible` output belong
 
 ## 10. Extensions
 
-An extension adds a block type with a dotted name, such as `acme.waterfall`. It is a WebAssembly 2.0 core module with zero imports and one `render` function. The function takes a request string and returns a result string. [Scene format](../spec/scene-format.md) gives the WIT world, the request, the result and the scene.
+An extension adds a block type with a dotted name, such as `acme.waterfall`. It is a [WebAssembly](pins.md#3-standards) core module with zero imports and one `render` function. The function takes a request string and returns a result string. [Scene format](../spec/scene-format.md) gives the WIT world, the request, the result and the scene.
 
 - The request holds the block body as canonical JSON, the datasets that the body names, the theme and the view.
 - The result is a scene, an `accessible` output and an optional `indexText`. The `accessible` output has a title, a description and at least one table or outline.

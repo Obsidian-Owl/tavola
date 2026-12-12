@@ -99,7 +99,7 @@ The `<tavola-view>` element wraps `render`. Its attributes map to the options of
 
 The element dispatches four events: `tavola-ready`, `tavola-diagnostics`, `tavola-navigate` and `tavola-error`. A listener MAY cancel `tavola-navigate`.
 
-## 6. Rules
+## 6. Renderer rules
 
 | Rule | Detail |
 |---|---|

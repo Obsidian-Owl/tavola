@@ -2,8 +2,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://obsidian-owl.github.io/tavola/schemas/1.0/theme.schema.json",
   "title": "Tavola theme file",
-  "description": "One DTCG 2025.10 resolver document, named <theme name>.resolver.json. The schema checks the shape, types and ranges. The validator checks required tokens and contrast after it resolves each `mode` context.",
-  "$comment": "Draft address until the M0 exit sets the project domain (U10, ENG-19). Owner: docs/architecture/themes-and-pdf.md. Diagnostics: theme.value for a shape, type or range error; theme.required-token and theme.contrast after resolution.",
+  "description": "One DTCG resolver document, at the version in pins section 3, named <theme name>.resolver.json. The schema checks the shape, types and ranges. The validator checks required design tokens and contrast after it resolves each `mode` context.",
+  "$comment": "Draft address until the M0 exit sets the project domain (U10, ENG-19). Owner: docs/architecture/themes-and-pdf.md. Diagnostics: theme.value for a schema, shape, type or range error; theme.required-token and theme.contrast after resolution.",
   "type": "object",
   "required": [
     "name",
@@ -151,7 +151,7 @@
     },
     "tokenDocument": {
       "type": "object",
-      "description": "Inline tokens. Each group is optional here; the validator checks the required tokens after resolution.",
+      "description": "Inline design tokens. Each group is optional here; the validator checks the required design tokens after resolution.",
       "properties": {
         "color": {
           "$ref": "#/$defs/colorGroup"
@@ -616,7 +616,7 @@
             "xyz-d50",
             "xyz-d65"
           ],
-          "description": "Any DTCG 2025.10 colour space."
+          "description": "Any DTCG colour space."
         },
         "components": {
           "type": "array",
@@ -639,7 +639,7 @@
         "hex": {
           "type": "string",
           "pattern": "^#[0-9a-fA-F]{6}$",
-          "description": "Required sRGB fallback. Mermaid, Vega-Lite and the contrast gate use it. For srgb, each component times 255, rounded, equals the related byte."
+          "description": "Required sRGB fallback. Mermaid, Vega-Lite and the contrast gate use it. For srgb, each value of components times 255, rounded, equals the related byte."
         }
       },
       "additionalProperties": false

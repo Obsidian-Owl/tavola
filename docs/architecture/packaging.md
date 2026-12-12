@@ -43,7 +43,7 @@ asset assets/x.png image/png 1234 sha256:…
 | Apple | The exported type conforms to `net.daringfireball.markdown`, the system type for Markdown. Its identifier needs the project domain (U10). |
 | Windows | `Tavola.Document.1` under `.md\OpenWithProgids` |
 | Linux | `text/x-tavola`, a subclass of `text/markdown`, with the glob `*.tavola.md` |
-| VS Code | The language id stays `markdown`. The Tavola extension starts on the suffix or the version line. |
+| VS Code | The language id stays `markdown`. The Tavola VS Code extension starts on the suffix or the version line. |
 | Linguist | No entry in v1, because a new language stops the Markdown display |
 
 A double-click opens the default Markdown application. The Tavola viewer appears in "Open With".
@@ -60,7 +60,7 @@ The asset section is the last file region (PKG-01). It is one HTML comment that 
 | Parser | The parser never passes the section to the Markdown parser. |
 | Link | The body links an asset by its path, such as `assets/logo.png` in an image link. The `theme` key links a theme asset ([themes and PDF](themes-and-pdf.md)). |
 | Link errors | An asset with no link gives `asset.unused` (error). A link to a path with no entry gives `asset.missing` (error). |
-| Failures | A grammar failure, or a size or SHA-256 mismatch, makes the whole section invalid. The viewer then shows the section as text. The [asset section spec](../spec/assets-section.md#3-rules) gives each result. |
+| Failures | A grammar failure, or a size or SHA-256 mismatch, makes the whole section invalid. The viewer then shows the section as text. The [asset section spec](../spec/assets-section.md#3-asset-section-rules) gives each result. |
 | Media types | PNG, JPEG, WebP, AVIF, GIF, CSV, JSON and plain text. SVG is not an asset type in v1. |
 | Limits | Count and size limits are in [pins](pins.md#10-resource-limits). |
 
@@ -68,9 +68,9 @@ The [asset section spec](../spec/assets-section.md) gives the exact grammar, the
 
 **Git.** `tavola git-textconv` shows each asset as its header line in Git diffs.
 
-**Folder form.** v1 supports the single file only (PKG-03, C52). Open item O10 decides a folder form: a `.tavola.md` file with an `assets/` folder beside it. In v1, a link `assets/P` resolves only to the embedded asset. `tavola pack` embeds linked files into the asset section. `tavola unpack` writes only into a new, empty folder and follows no links. v1 has no ZIP form.
+**Folder form.** v1 supports the single file only (PKG-03, C52). Open item O10 decides a folder form: a `.tavola.md` file with an `assets/` folder beside it. If O10 closes "yes", the folder form enters the format in 1.x. In v1, a link `assets/P` resolves only to the embedded asset. `tavola pack` embeds linked files into the asset section. `tavola unpack` writes only into a new, empty folder and follows no links. v1 has no ZIP form.
 
-**Zipdown.** Tavola keeps the Zipdown asset paths and hashes, but not the Zipdown container (PKG-02). `tavola convert --to zipdown` and `--from zipdown` keep the body bytes and the asset hashes. A converted file declares `zd-markdown-flavor: tavola`.
+**Zipdown.** Tavola keeps the Zipdown asset paths and hashes, but not the ZIP container of Zipdown (PKG-02). `tavola convert --to zipdown` and `--from zipdown` keep the body bytes and the asset hashes. A converted file declares `zd-markdown-flavor: tavola`.
 
 ## 4. Versions
 
@@ -92,10 +92,10 @@ A viewer ignores unknown content, a Producer-class tool keeps it, and the valida
 
 | Unknown content | Viewer | Validator, file not newer | Validator, file newer | Producer-class tool |
 |---|---|---|---|---|
-| Front matter key | Ignore; show in "Document info" | `meta.unknown-key` (warning), with "did you mean" | `meta.unknown-key` | Keep |
+| Front matter key | Fallback level 3; show in "Document info" | `meta.unknown-key` (warning), with "did you mean" | `meta.unknown-key` | Keep |
 | Key that starts with `x-` | Ignore | None | None | Keep |
 | Dotted block name that `extensions` does not list | Code block | `syntax.extension-undeclared` (note) | `syntax.extension-undeclared` | Keep bytes |
-| Undotted block name that is not a built-in name, in a file that declares a newer minor version | Fallback level 2 | Does not apply | `syntax.block-unknown-newer` | Keep bytes |
+| Undotted block name, in a file that declares a newer minor version, that is neither a built-in name of the supported version nor a name or alias in Linguist, Shiki, Prism or highlight.js | Fallback level 2 | Does not apply | `syntax.block-unknown-newer` | Keep bytes |
 | Rich block type that `extensions` lists | Fallback level 2 | `ref.extension-unpinned` (error) if no pin | `ref.extension-unpinned` | Keep bytes |
 | Top-level block property, outside `hints` | Fallback level 2 | `schema.unknown-property` (error) | `schema.unknown-property` | Keep |
 | Key under `hints` | Fallback level 3 | `safety.hints` (note) | `safety.hints` | Keep |
@@ -109,7 +109,7 @@ A viewer chooses a fallback level for each file and each block (PKG-09):
 ```mermaid
 flowchart TD
   accTitle: Fallback levels
-  accDescr: The viewer checks the major version, then the required extensions, then each block and its fields, and picks a fallback level.
+  accDescr: The viewer checks the major version, then the required extensions, then each block and each unknown key, and picks a fallback level.
   O["Viewer opens a file"] --> M{"Major version supported?"}
   M -->|"no"| LV1["Level 1: plain Markdown under Tavola safety rules, with a banner"]
   M -->|"yes"| R{"Required extensions installed?"}
@@ -117,9 +117,9 @@ flowchart TD
   R -->|"yes"| K{"Block type known and valid?"}
   BN --> K
   K -->|"no"| LV2["Level 2: placeholder with fallback content and source"]
-  K -->|"yes"| P{"Unknown top-level field?"}
-  P -->|"only under hints"| LV3["Level 3: ignore it, keep it on save"]
-  P -->|"other"| LV2
+  K -->|"yes"| P{"Unknown key?"}
+  P -->|"under hints, or a front matter key"| LV3["Level 3: ignore it, keep it on save"]
+  P -->|"other top-level block property"| LV2
   P -->|"none"| D["Draw the block"]
   LV3 --> D
 ```
@@ -128,7 +128,7 @@ flowchart TD
 |---|---|---|---|
 | 1 | Document | Unsupported major version | Plain Markdown under Tavola safety rules, with a banner |
 | 2 | Block | Unknown type, absent optional extension, pin mismatch, schema failure | The placeholder of [components](components.md#7-placeholder) |
-| 3 | Property | An unknown key under `hints` | Ignore it, keep it on save |
+| 3 | Key | An unknown key under `hints`, or an unknown front matter key | Ignore it, keep it on save |
 | Banner | Document | A name in `requires` with no installed module | Fallback level 2 for its blocks, a banner, and a confirmation before export |
 
 An extension is optional when `requires` does not list it. A block over a resource limit is not a fallback level. [Security](security.md#7-resource-limits) gives what it shows.
@@ -175,8 +175,8 @@ A pin names the exact bytes of an extension, so no update can change what a docu
 
 | Step | Rule |
 |---|---|
-| Package | One WebAssembly 2.0 core module for each extension (PKG-12). [Components](components.md) gives the `block-renderer` contract and the scene. |
-| Custom sections | `tavola-manifest`: JSON that matches [extension-manifest.schema.json](../spec/schemas/extension-manifest.schema.json). Its `catalogue` object is the [catalogue entry](../spec/scene-format.md#5-catalogue-entry) of the block type. `tavola-schema`: the JSON Schema 2020-12 of the block body, with top-level `title` and `description`. |
+| Package | One [WebAssembly](pins.md#3-standards) core module for each extension (PKG-12). [Components](components.md) gives the `block-renderer` contract and the scene. |
+| Custom sections | `tavola-manifest`: JSON that matches [extension-manifest.schema.json](../spec/schemas/extension-manifest.schema.json). Its `catalogue` object is the [catalogue entry](../spec/scene-format.md#5-catalogue-entry) of the block type. `tavola-schema`: the [JSON Schema](pins.md#3-standards) of the block body, with top-level `title` and `description`. |
 | Install | `tavola ext install` takes a local `.wasm` file. It checks the pin, zero imports, the extension manifest and the policy. |
 | Run | The viewer loads the module by its pinned digest, with no network. |
 | Validate | Validators read the `tavola-schema` section. They never run the module. |

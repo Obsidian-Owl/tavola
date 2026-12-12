@@ -19,7 +19,7 @@ The `csv` text is RFC 4180 CSV with these rules:
 | Quoted fields | Can hold commas, quotes and line breaks |
 | Unquoted fields | The parser removes spaces and tabs at both ends. |
 | Absent value | An empty field. It is the only absent value. A `string` column has no separate empty string. |
-| Header names | 1–64 characters, unique, no control characters (`content.csv-header`). They SHOULD match `^[A-Za-z_][A-Za-z0-9_]*$`. |
+| Header names | Not empty, unique, within the length limit in [pins](../architecture/pins.md#10-resource-limits), and with no control characters (`content.csv-header`). They SHOULD match `^[A-Za-z_][A-Za-z0-9_]*$`. |
 | Column order | The header row sets it. The order of the `fields` keys has no effect. |
 
 ## 2. Field types
@@ -38,13 +38,13 @@ Each type has exactly one lexical form. The validator reports each other form as
 | `year` | `YYYY` | `26` |
 | `yearmonth` | `YYYY-MM` | `2026-3` |
 
-Each value in these forms is valid Frictionless Table Schema v2 data with the default formats. Tavola 1.0 has no `object`, `array`, `list`, `duration`, `geopoint`, `geojson` or `any` type.
+Each value in these forms is valid [Frictionless Table Schema](../architecture/pins.md#3-standards) data with the default formats. Tavola 1.0 has no `object`, `array`, `list`, `duration`, `geopoint`, `geojson` or `any` type.
 
 ## 3. Field options
 
 | Option | Rule |
 |---|---|
-| `title` | 1–80 characters. Tables, axes and hover detail show it in place of the header name. |
-| `description` | 1–300 characters. Hover on the column header shows it. |
+| `title` | Not empty, within the length limit in [pins](../architecture/pins.md#10-resource-limits). Tables, axes and hover detail show it in place of the header name. |
+| `description` | Not empty, within the length limit in [pins](../architecture/pins.md#10-resource-limits). Hover on the column header shows it. |
 | `numberFormat` | `number` and `integer` only (`content.chart-option`). `style` is `number`, `percent` or `currency`. `decimals` is 0–6. `currency` is an ISO 4217 code, and `style: currency` requires it (`schema.required`). `percent` multiplies by 100. |
-| `categories` | 1–100 unique strings. The list sets the sort order of the column. A value outside the list gives `content.value-type`. |
+| `categories` | One or more unique strings, within the count limit in [pins](../architecture/pins.md#10-resource-limits). The list sets the sort order of the column. A value outside the list gives `content.value-type`. |

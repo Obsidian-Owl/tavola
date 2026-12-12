@@ -12,7 +12,7 @@
 ```mermaid
 flowchart LR
   accTitle: Frames and data flow in the browser
-  accDescr: Mermaid runs in the Diagram frame, and Vega or a Wasm extension in the Scene frame. Both return scene data to the view. The Diagram frame MAY return PNG bytes instead (EXP-08).
+  accDescr: Mermaid runs in the Diagram frame, and Vega or a Wasm extension in the Scene frame. Both return scene data to the view. The Diagram frame can return PNG bytes instead (EXP-08).
   subgraph host["Host page: CSP with a frame-src rule"]
     EL["tavola-view element"] --> SR["Open shadow root: typed DOM and theme"]
   end
@@ -43,7 +43,7 @@ Trusted viewer code runs in the page. Third-party code (Mermaid, Vega and Wasm e
 
 ## 3. Rules that the renderer enforces
 
-The renderer enforces these rules in every mode. It does not depend on the host page for them.
+The renderer enforces these rules in every browser mode. It does not depend on the host page for them.
 
 | Rule | How |
 |---|---|
@@ -105,7 +105,7 @@ The `isolation` attribute of `<tavola-view>`, and the `isolation` option of `ren
 | `frame` | The whole view in one sandboxed `srcdoc` frame | `'none'` | Platforms that show files from untrusted users next to their own interface |
 | `origin` | The Diagram frame and the Scene frame load from a separate renderer origin, named in `renderer-origin` | The renderer origin only | A site that can set HTTP headers |
 
-With `isolation="origin"`, the host page's `frame-src` MUST list the renderer origin and no other web origin. Every other host policy allows no web origin that an attacker controls in `frame-src` (§5.2). The renderer origin serves its frame pages with the policy in §5.3, sets no cookies and has no `frame-ancestors` limit. These frame pages hold no data, so a hostile page that embeds them gains nothing.
+With `isolation="origin"`, the host page's `frame-src` MUST list the renderer origin and no other web origin. Every other host page policy allows no web origin that an attacker controls in `frame-src` (§5.2). The renderer origin serves its frame pages with the policy in §5.3, sets no cookies and has no `frame-ancestors` limit. These frame pages hold no data, so a hostile page that embeds them gains nothing.
 
 ### 4.4 Restricted mode
 
@@ -114,7 +114,7 @@ The renderer shows each rich block as source in these cases:
 | Case | Browser mode |
 |---|---|
 | The host page policy has no `frame-src` rule. | Embedded mode |
-| The start-up probe finds that the host page policy does not stop frame navigation. [EXP-03](experiments.md) specifies the probe. | Embedded mode |
+| At start-up, the renderer tests whether the host page policy stops frame navigation, and the test fails. [EXP-03](experiments.md) specifies the test. | Embedded mode |
 | The page is cross-origin isolated (`crossOriginIsolated` is true). | Embedded mode, standalone mode |
 | The browser engine has not passed the [EXP-03](experiments.md) leak test. | Embedded mode, standalone mode |
 
@@ -138,14 +138,14 @@ v1 has one pre-render profile, `static`. It writes no script.
 | Renderer version | A pre-render MUST record `<meta name="tavola-renderer">`, for example `@tavola/view 1.0.0`. |
 | No network at build | The build runs with request interception. It aborts every request except `data:`, `blob:` and the renderer files. It never fetches declared sources or remote images. |
 | No secrets | The publish action MUST NOT run on `pull_request_target` events. It gets no secrets. |
-| Page content | Text and tables come from the DOM serialiser, which escapes all file text. Charts, diagrams and extension output become inline SVG from the checked scene. |
+| Page content | Text and tables come from the typed DOM of the renderer. The build writes that DOM as HTML and escapes all file text. Charts, diagrams and extension output become inline SVG from the checked scene. |
 | No signature badge | The page shows no "signed" badge, because any HTML page can copy a badge. Readers check a signature on the source. |
 
 ## 5. Content security policies
 
 The renderer does not depend on the host page CSP for its own rules (§3). The policies below are a second check. In each value, `'sha256-…'` stands for the hashes that the release publishes. `BOOT` names the boot script of a frame, and `BUNDLE` names its Mermaid, Vega or extension host bundle.
 
-### 5.1 Directives for each mode
+### 5.1 Directives for each browser mode
 
 | Directive | Diagram frame and Scene frame (`<meta>` in `srcdoc`) | Embedded mode: host page adds | Standalone mode (`<meta>`) | Pre-rendered mode (`<meta>`) |
 |---|---|---|---|---|
@@ -226,14 +226,14 @@ The release folder holds `view.js` and its bundle chunks (BRW-04). [Pins](pins.m
 
 | Bundle chunk | Contents | Load rule |
 |---|---|---|
-| `view.js` | `@tavola/core`, Tavola tree, validator stages 1 to 8, doc and deck views, tables, scene drawer, themes | First render |
-| `chart.js` | Chart compiler, Vega-Lite, Vega, vega-interpreter, Vega-to-scene code, frame page | First chart within one viewport height |
+| `view.js` | `@tavola/core`, Tavola tree, validator stages 1 to 8, doc and deck views, tables, scene-to-SVG code, themes | First render |
+| `chart.js` | The compiler from a `chart` block to the locked Vega-Lite profile; Vega-Lite, Vega, vega-interpreter, Vega-to-scene code, frame page | First chart within one viewport height |
 | `diagram.js` | Mermaid flowchart and sequence subset, dagre, scene converter, frame page | First diagram within one viewport height |
 | `exthost.js` | Extension host | First extension block |
 | `tavola-viewer.html` | All of the above, inline | Standalone viewer |
 
 - The renderer imports bundle chunks relative to `import.meta.url`. A file can never name a bundle chunk.
-- `chart.js` and `diagram.js` are JavaScript modules that export their frame page as a string. The host page needs no `connect-src` for it.
+- `chart.js` and `diagram.js` are JavaScript modules that export their frame page as a string. The host page needs no `connect-src` for the frame page.
 - A text-only document loads only `view.js`.
 - Each rich block first shows its placeholder at a fixed size ([components](components.md)).
 - The viewer precompiles all JSON Schemas, so it needs no `'unsafe-eval'`.
@@ -256,11 +256,11 @@ All interaction is renderer code, keyed by block type. A file cannot add behavio
 
 **Presentation (BRW-06).** The deck uses the Fullscreen API. The main window opens the presenter window and draws into it. Thus the presenter window works from a local file and offline. If a popup blocker stops the second window, the deck uses one window with a split presenter layout. The URL fragment holds the id of the slide heading, so a citation link opens the right slide.
 
-**Touch.** On a touch screen, a horizontal swipe of 50 px or more changes the slide. A tap in the left or right third of the slide also changes it.
+**Touch.** On a touch screen, a horizontal swipe of at least the [swipe distance](pins.md#10-resource-limits) changes the slide. A tap in the left or right third of the slide also changes it.
 
-## 8. Tests for each mode
+## 8. Tests for each browser mode
 
-The Browser Viewer class has three Browser Viewer profiles, one for each mode (BRW-08). Each runs in Chromium, Firefox and WebKit. The [implementation](implementation.md) file owns the conformance classes.
+The Browser Viewer class has three Browser Viewer profiles, one for each browser mode (BRW-08). Each runs in Chromium, Firefox and WebKit. The [implementation](implementation.md) file owns the conformance classes.
 
 | Browser Viewer profile | Required tests |
 |---|---|
@@ -299,7 +299,7 @@ The leak matrix uses three host page CSPs: "none", "lax" (`default-src *`) and "
 
 | Option | Who parses the hostile file | Safe for files from anyone | Offline and email | Crawlers with no JavaScript | Cost |
 |---|---|---|---|---|---|
-| Converter at build | The publisher's build machine | One trust domain only | No: an HTML attachment | Yes | 10 to 14 person-weeks |
+| Converter at build | The publisher's build machine | Only for files that the publisher trusts | No: an HTML attachment | Yes | 10 to 14 person-weeks |
 | Converter on a server | A shared server | No: hostile files run on the server | No | Yes | A service to run |
 | Converter output plus a client script | The publisher, then the browser | No: the HTML is the authority | No | Yes | Two code paths that can give different output |
 | Native rendering only | The reader's browser, in frames | Yes | Yes | No | 14 to 18 person-weeks |

@@ -2,7 +2,7 @@
 
 **Status:** current. **Purpose:** the one list of validator rule ids, with the severity, stage, trigger, fix and home of each. **Owner:** [validator](../architecture/validator.md).
 
-This file is the only list of validator rule ids. `tavola rules` prints it, and the SARIF rules, the rule pages and the rule card of the Agent Skill come from it. Each row holds the full trigger of its rule. Topic files name the rule id and link here. The [validator](../architecture/validator.md) gives the severity meanings and the configuration rules. The [diagnostic object](diagnostic.md) gives the output form and the fix rules.
+This file is the only list of validator rule ids. `tavola rules` prints it, and the SARIF rules, the rule pages and the `references/rules.md` file of the Agent Skill come from it. Each row holds the full trigger of its rule. Topic files name the rule id and link here. The [validator](../architecture/validator.md) gives the severity meanings and the configuration rules. The [diagnostic object](diagnostic.md) gives the output form and the fix rules.
 
 ## Rule ids
 
@@ -33,8 +33,10 @@ The conformance set is every `error` rule in a category marked Yes. The error fo
 |---|---|---|
 | An `id` that breaks the id pattern of a schema | `id.invalid` | `schema.value` |
 | Any problem with the `tavola` value, such as `tavola: 01` or a value that breaks the pattern of the front matter schema | `meta.version-line` | `syntax.yaml-implicit-type`, `schema.value` |
-| An unquoted value of another key that YAML would type, such as `id: no` | `syntax.yaml-implicit-type` | The pattern rule of that key, such as `id.invalid` or `schema.value` |
-| A value over a limit of a schema that equals a pin limit | `limit.exceeded`; the fallback of [security](../architecture/security.md#7-resource-limits) applies | `schema.value` |
+| An unquoted value of another key with a form of the hazard table in [tavola-grammar](tavola-grammar.md#8-tavola-yaml), such as `id: no` | `syntax.yaml-implicit-type` | The pattern rule of that key, such as `id.invalid` or `schema.value` |
+| A value over a schema limit that equals a resource limit in [pins](../architecture/pins.md#10-resource-limits), other than a field length | `limit.exceeded`; the fallback of [security](../architecture/security.md#7-resource-limits) applies | `schema.value` |
+| A YAML feature outside Tavola YAML, in a block body or the front matter | `syntax.yaml-feature` | `schema.body-parse` |
+| A fence that gives `syntax.block-unknown-newer`, such as a `timeline` block with no `id` | `syntax.block-unknown-newer` | The `id`, `schema`, `ref` and `content` rules of that block, such as `id.missing` |
 | An axis pair that is valid when swapped | `content.axis-swap` | `content.field-type` |
 | One invisible code point alone | `safety.invisible-character` | `safety.default-ignorable` |
 | A run of two or more code points of `safety.invisible-character` or `safety.default-ignorable` | `safety.default-ignorable` | `safety.invisible-character` |
@@ -71,7 +73,7 @@ Severity is `error`, `warning` or `note`; the [validator](../architecture/valida
 | `syntax.yaml-implicit-type` | warning | Schema | An unquoted value in a string field has a form of the hazard table in [tavola-grammar](tavola-grammar.md#8-tavola-yaml), such as `NO` or `1.10`. The one-id table of [rule ids](#rule-ids) gives the `tavola` key to `meta.version-line`. | `machineApplicable` quote the source text | [format](../architecture/format.md#5-tavola-yaml) |
 | `syntax.mode-undeclared` | warning | Structure | A `chart` or `dataset` fence is in a plain-mode file, so the block stays code. | `maybeIncorrect` add the version line | [format](../architecture/format.md#4-rich-blocks) |
 | `syntax.extension-undeclared` | note | Structure | In Tavola mode, a dotted fence name is not a key of `extensions`, so the block stays code. | — | [format](../architecture/format.md#4-rich-blocks) |
-| `syntax.block-unknown-newer` | note | Structure | In a file that declares a newer minor version, an undotted fence name is not a built-in name of the version that the validator supports. The block shows its placeholder. | — | [packaging](../architecture/packaging.md#5-unknown-content-and-fallback) |
+| `syntax.block-unknown-newer` | note | Structure | In a file that declares a newer minor version, an undotted fence name is not a built-in name of the version that the validator supports. It is also not a name or alias in Linguist, Shiki, Prism or highlight.js, so `python` stays a code block. The block shows its placeholder. | — | [packaging](../architecture/packaging.md#5-unknown-content-and-fallback) |
 | `syntax.raw-html` | warning | Structure | Raw HTML is in the body, other than an HTML comment and the four mapped tags of [format](../architecture/format.md#8-raw-html-and-comments). A `<script>` line is raw HTML too. Or a mapped tag has attributes, is not lowercase, or has no pair in its paragraph, heading or table cell. Viewers show raw HTML as text. | `maybeIncorrect` convert each tag that has a CommonMark or GFM form to Markdown | [format](../architecture/format.md#8-raw-html-and-comments) |
 | `syntax.container-reserved` | warning | Structure | A `:::` container line is in the body. It has no function in v1. | — | [format](../architecture/format.md#9-reserved-containers) |
 | `syntax.setext-heading` | warning | Structure | A heading uses the setext form, against writer rule W04. | `maybeIncorrect` two fixes: add a blank line before the underline, or write an ATX heading | [format](../architecture/format.md#11-canonical-writer-rules) |
@@ -122,8 +124,8 @@ Severity is `error`, `warning` or `note`; the [validator](../architecture/valida
 
 | Rule id | Severity | Stage | Trigger | Fix | Home |
 |---|---|---|---|---|---|
-| `schema.body-parse` | error | Schema | A block body is not valid Tavola YAML or JSON. | — | [tavola-grammar](tavola-grammar.md#4-rich-blocks) |
-| `schema.required` | error | Schema | A required property is absent, such as `y`, `accTitle` or `accDescr` in a `mermaid` diagram, or `currency` in a `numberFormat` with `style: currency`. The absent-key table of [rule ids](#rule-ids) names the keys that other rules report. | `hasPlaceholders` | [components](../architecture/components.md#2-catalogue-entries-and-versions) |
+| `schema.body-parse` | error | Schema | A block body or the YAML front matter is not valid Tavola YAML or JSON, or is not a mapping. | — | [tavola-grammar](tavola-grammar.md#4-rich-blocks), [format](../architecture/format.md#6-front-matter) |
+| `schema.required` | error | Schema | A required property is absent, such as `y` of a chart, `accTitle` or `accDescr` of a `mermaid` diagram, or `currency` in a `numberFormat` with `style: currency`. The absent-key table of [rule ids](#rule-ids) names the keys that other rules report. | `hasPlaceholders` | [components](../architecture/components.md#2-catalogue-entries-and-versions) |
 | `schema.enum` | error; note in a file of a newer minor version | Schema | A value is not in the allowed list, such as `type: bars`. The block shows its placeholder. | `maybeIncorrect` nearest value | [components](../architecture/components.md#2-catalogue-entries-and-versions) |
 | `schema.value` | error | Schema | A value breaks the type, pattern or range of its schema, such as `slide-level: 5`. The one-id table of [rule ids](#rule-ids) gives an `id` pattern, the `tavola` value and a pin limit to other rules. | — | [components](../architecture/components.md#2-catalogue-entries-and-versions) |
 | `schema.unknown-property` | error; note in a file of a newer minor version | Schema | A top-level body property is not in the schema, so the block shows its placeholder. Keys under `hints` are exempt. | `maybeIncorrect` nearest name | [components](../architecture/components.md#2-catalogue-entries-and-versions) |
@@ -159,7 +161,7 @@ Severity is `error`, `warning` or `note`; the [validator](../architecture/valida
 | `content.pie-small-slice` | warning | Content | A `pie` or `donut` slice is below the small-slice share of the total in [pins](../architecture/pins.md#10-resource-limits). | — | [components](../architecture/components.md#4-the-chart-block) |
 | `content.percent-scale` | warning | Content | A `percent` column holds a value above the percent-scale threshold in [pins](../architecture/pins.md#10-resource-limits). | — | [components](../architecture/components.md#4-the-chart-block) |
 | `content.diagram-near-duplicate` | warning | Content | Two node ids of one diagram differ only in letter case or in one character. | `maybeIncorrect` | [components](../architecture/components.md#5-the-mermaid-block) |
-| `content.pipe-table` | note | Content | A GFM pipe table holds data. It is for display only, so a chart cannot use it as data. | `maybeIncorrect` convert it to a `dataset` block, with types that a person or agent confirms | [components](../architecture/components.md#3-the-dataset-block) |
+| `content.pipe-table` | note | Content | A GFM pipe table holds data: in one of its columns, every body table cell matches the `number` form of [dataset-csv](dataset-csv.md#2-field-types). A pipe table is for display only, so a chart cannot use it as data. | `maybeIncorrect` convert it to a `dataset` block, with types that a person or agent confirms | [components](../architecture/components.md#3-the-dataset-block) |
 | `content.fill-marker` | error | Content | A `{{fill: …}}` fill marker is still in the file. | — | [validator](../architecture/validator.md#4-fixes) |
 
 ### Safety rules
@@ -185,7 +187,7 @@ Each `safety` row that names Unicode code points exempts each code point of an R
 | `safety.footnote-unused` | warning | Safety | A footnote definition has no reference. | — | [security](../architecture/security.md#8-hidden-content-and-agent-input) |
 | `safety.hints` | note | Safety | A block has `hints` values, which readers see only in "View source". | — | [security](../architecture/security.md#8-hidden-content-and-agent-input) |
 | `safety.signature-delimiter` | error | Safety | A signature delimiter string stands on a line other than line 2. | — | [security](../architecture/security.md#9-signature) |
-| `safety.source-host` | error | Safety | A declared data source URL has an IP literal, `localhost`, a user name, a port or a special-use name. The schema checks only the `https:` form, so this rule owns every network host check. | — | [data-policy](../architecture/data-policy.md#3-declare-a-data-source) |
+| `safety.source-host` | error | Safety | A declared data source URL has one of these: an IP literal, `localhost`, a port, a user name, a special-use name, or a private name (`.local`, `.internal`, `.lan`, `.home.arpa`). This is the one list of the network host check. The schema checks only the `https:` form. | — | [data-policy](../architecture/data-policy.md#3-declare-a-data-source) |
 
 ### Limit rules
 
@@ -216,7 +218,7 @@ Stage 8, Deck fit, runs only with `--profile deck` or in the deck view ([validat
 | `deck.layout-duplicate` | error | Structure | One slide has a second `layout` marker block. It replaces `deck.layout-position` for that block. | — | [views-and-deck](../architecture/views-and-deck.md#4-view-markers) |
 | `deck.layout-position` | warning | Structure | The one `layout` marker block of a slide does not stand directly after the slide heading. | — | [views-and-deck](../architecture/views-and-deck.md#4-view-markers) |
 | `deck.layout-mismatch` | warning | Deck fit | The layout of a `layout` marker cannot hold the slide cells, so the slide keeps its automatic layout. | — | [views-and-deck](../architecture/views-and-deck.md#5-cells-and-layouts) |
-| `deck.untitled` | warning | Deck fit | Slide items stand before the first heading at the slide level or above. They make a continuation part of the title group, with the document title. | — | [views-and-deck](../architecture/views-and-deck.md#2-slide-boundaries) |
+| `deck.untitled` | warning | Deck fit | Slide items stand before the first heading at the slide level or above. They make a continuation part of the title group, with the document title. A level 1 heading that joins the title slide is such a heading, so the slide items after it give no diagnostic. | — | [views-and-deck](../architecture/views-and-deck.md#2-slide-boundaries) |
 | `deck.break-empty` | warning | Deck fit | A thematic break starts a part with no slide items, so the part gives no slide. | — | [views-and-deck](../architecture/views-and-deck.md#2-slide-boundaries) |
 | `deck.title-long` | warning; error above the title error limit in [pins](../architecture/pins.md#14-deck-budgets) | Deck fit | A slide title is over the slide title limit in [pins](../architecture/pins.md#14-deck-budgets). | — | [views-and-deck](../architecture/views-and-deck.md#6-canvas-and-overflow) |
 | `deck.title-duplicate` | warning | Deck fit | Two slides have the same title. | — | [views-and-deck](../architecture/views-and-deck.md#2-slide-boundaries) |
@@ -234,8 +236,8 @@ Stage 8, Deck fit, runs only with `--profile deck` or in the deck view ([validat
 |---|---|---|---|---|---|
 | `theme.unknown` | note | References | No step of the theme resolution finds the `theme` name, so the built-in `tavola` theme applies. | — | [themes-and-pdf](../architecture/themes-and-pdf.md#3-theme-names-and-resolution) |
 | `theme.required-token` | error | Schema | After the `light` context resolves, a theme file has no value for a required token. | — | [themes-and-pdf](../architecture/themes-and-pdf.md#2-theme-file) |
-| `theme.value` | error | Schema | A token value in a theme file breaks a type, range, colour or font name rule of the theme file. | — | [themes-and-pdf](../architecture/themes-and-pdf.md#2-theme-file) |
-| `theme.contrast` | error | Accessibility | The `hex` values of a contrast pair in a theme file are below its minimum, in a mode context, so the viewer uses `tavola`. | — | [themes-and-pdf](../architecture/themes-and-pdf.md#2-theme-file) |
+| `theme.value` | error | Schema | A theme file breaks its schema, or a shape, type, range, colour or font name rule of the theme file (rules 1 to 3 and 5 to 9). An absent required token gives `theme.required-token` instead. | — | [themes-and-pdf](../architecture/themes-and-pdf.md#2-theme-file) |
+| `theme.contrast` | error | Accessibility | The `hex` values of a contrast pair in a theme file are below its minimum, in a `mode` context, so the viewer uses `tavola`. | — | [themes-and-pdf](../architecture/themes-and-pdf.md#2-theme-file) |
 
 ### Export rules
 

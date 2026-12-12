@@ -6,10 +6,10 @@ The rules and their reasons are in [format](../architecture/format.md). The asse
 
 ## 1. Notation
 
-The grammar uses ABNF (RFC 5234), with RFC 7405 `%s` for case-sensitive strings. CommonMark, at the version in [pins](../architecture/pins.md#3-standards), and the extensions in [format](../architecture/format.md#2-base-syntax) parse the body. This grammar adds the Tavola syntax.
+The grammar uses ABNF (RFC 5234), with RFC 7405 `%s` for case-sensitive strings. CommonMark, at the version in [pins](../architecture/pins.md#3-standards), and the GFM extensions in [format](../architecture/format.md#2-base-syntax) parse the body. This grammar adds the Tavola syntax.
 
 - `tavola-file` gives only the file regions.
-- The other rules are line rules. They apply to CommonMark blocks and lines, after CommonMark removes the container prefixes of block quotes and list items. `tavola-file` does not reach them.
+- The other rules are line rules. They apply to CommonMark blocks and lines, after CommonMark removes the block container prefixes of block quotes and list items. `tavola-file` does not reach them.
 - `EOL` (section 7) is the one line-end rule of every Tavola grammar, the [asset section](assets-section.md) and the [signature line](signature-line.md) included.
 
 ## 2. File regions
@@ -19,7 +19,7 @@ tavola-file     = [ BOM ] [ front-matter ] body [ asset-section ] *empty-line
 BOM             = %xEF.BB.BF                          ; accepted; reported as syntax.bom
 body            = *( text-line EOL ) [ text-line ]    ; CommonMark with the Tavola syntax;
                                                       ; the last line MAY have no EOL
-asset-section   = <see assets-section.md>             ; always the last region
+asset-section   = <see assets-section.md>             ; always the last file region
 empty-line      = EOL
 ```
 
@@ -64,7 +64,8 @@ rich-block      = rich-open rich-body rich-close
 rich-open       = indent ( bt-fence *WSP block-name [ 1*WSP *bt-info-char ]
                          / tl-fence *WSP block-name [ 1*WSP *text-char ] ) EOL
                                                       ; extra words: fence.info-params
-rich-close      = indent fence *WSP EOL               ; same character, length >= opener
+rich-close      = indent fence *WSP [ EOL ]           ; same character, length >= opener;
+                                                      ; no EOL only at the end of the file
 fence           = bt-fence / tl-fence
 bt-fence        = 3*"`"
 tl-fence        = 3*"~"
@@ -95,7 +96,7 @@ Rules:
 2. A mapping body MUST NOT start with a `---` line. Thus a parser that does not know the body kind can still find the id.
 3. A payload header starts when the first body line is exactly `---`. It ends at the next line that is exactly `---`.
 4. The keys `id`, `title` and `description` mean the same in every rich block.
-5. A body that is not valid Tavola YAML or JSON gives the error `schema.body-parse`.
+5. A body or front matter that does not parse as YAML or JSON, or that is not one mapping or object, gives the error `schema.body-parse`. A YAML feature outside Tavola YAML gives only `syntax.yaml-feature` (section 8).
 
 ## 5. Ids
 
@@ -134,11 +135,11 @@ EOL             = CRLF / LF / CR                     ; the one line-end rule (se
 
 ## 8. Tavola YAML
 
-Tavola YAML is the YAML that front matter, mapping bodies and payload headers use. It is a strict subset of YAML 1.2.2. The block schema sets the type of each value.
+Tavola YAML is the YAML that front matter, mapping bodies and payload headers use. It is a strict subset of [YAML](../architecture/pins.md#3-standards), at the version in pins. The block schema sets the type of each value.
 
 | Entry | Rule |
 |---|---|
-| Version | YAML 1.2.2, one YAML document |
+| Documents | One YAML document |
 | Not allowed | Directives (`%YAML`, `%TAG`), document markers in a body, anchors, aliases, tags, complex keys (`? `), the key `<<`, duplicate keys. Each gives the error `syntax.yaml-feature`. |
 | Allowed on read | Block and flow collections; plain, single-quoted, double-quoted, literal (`\|`) and folded (`>`) scalars; comments |
 | Writer form | Block style; each list of scalars has one value on each line. No flow sequences and no flow mappings (W12 and W21 in [format](../architecture/format.md#11-canonical-writer-rules)). |
@@ -158,6 +159,7 @@ Tavola YAML is the YAML that front matter, mapping bodies and payload headers us
 | Base 60 | `12:30` |
 | Hexadecimal, octal or binary | `0x1F`, `0o17`, `0b101` |
 | Infinity or not-a-number | `.inf`, `.nan` |
+| A YAML null | `null`, `Null`, `NULL`, `~` |
 | A `+` sign first | `+61` |
 | A decimal with a final zero | `1.10` |
 

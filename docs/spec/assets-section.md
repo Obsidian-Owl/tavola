@@ -20,7 +20,7 @@ The body links the asset by its path: `![Example Pty Ltd logo: a white letter E 
 
 ## 2. Grammar
 
-ABNF (RFC 5234). `DIGIT`, `ALPHA`, `SP` and `HTAB` are the RFC 5234 core rules. `EOL` is the one line-end rule of [tavola-grammar](tavola-grammar.md#7-common-rules).
+ABNF (RFC 5234). `DIGIT`, `ALPHA`, `SP` and `HTAB` are the base rules of RFC 5234 Appendix B. `EOL` is the one line-end rule of [tavola-grammar](tavola-grammar.md#7-common-rules), and `empty-line` is the rule of its [section 2](tavola-grammar.md#2-file-regions). This grammar does not define them again.
 
 ```abnf
 asset-section  = empty-line start-line entry *( empty-line entry ) end-line
@@ -30,8 +30,6 @@ entry          = header-line *full-b64-line [ short-b64-line ]
 header-line    = %s"asset" SP path SP media-type SP size SP %s"sha256:" 64hexlow EOL
 full-b64-line  = 64b64char EOL
 short-b64-line = 1*63b64char EOL
-empty-line     = EOL
-EOL            = <EOL of tavola-grammar.md: LF / CRLF / CR>
 path           = %s"assets/" segment *( "/" segment )
 segment        = 1*( %x61-7A / DIGIT / "_" / "." / "-" )   ; lowercase ASCII only
 size           = "0" / ( %x31-39 *DIGIT )                  ; decoded octets
@@ -41,14 +39,14 @@ media-type     = %s"image/png" / %s"image/jpeg" / %s"image/webp" / %s"image/avif
                / %s"text/csv" / %s"application/json" / %s"text/plain"
 ```
 
-## 3. Rules
+## 3. Asset section rules
 
 | Id | Rule |
 |---|---|
 | R-PKG-001 | The section starts at the last line of the file that matches `start-line`. It ends at the next line that matches `end-line`. A final CR, space or tab on a marker line does not change the match. Only empty lines MAY follow the section. |
 | R-PKG-002 | A parser MUST NOT pass the section to the Markdown parser. |
 | R-PKG-003 | Base64 MUST be canonical RFC 4648, with `=` padding. |
-| R-PKG-004 | A segment MUST NOT be `.`, `..` or `.git`. It MUST NOT end with `.` or contain `--`. The part of a segment before its first `.` MUST NOT be `con`, `prn`, `aux`, `nul`, `com1`–`com9` or `lpt1`–`lpt9`. A path MUST be 255 octets or fewer. |
+| R-PKG-004 | A segment MUST NOT be `.`, `..` or `.git`. It MUST NOT end with `.` or contain `--`. The text of a segment before its first `.` MUST NOT be `con`, `prn`, `aux`, `nul`, `com1`–`com9` or `lpt1`–`lpt9`. A path MUST be 255 octets or fewer. |
 | R-PKG-005 | A Producer-class tool MUST sort entries by path, write LF, and write no space, tab or CR at a line end. A parser MUST accept each `EOL` form and any entry order. A space or tab at the end of a header line or a base64 line breaks the grammar (`asset.invalid`). No rule reports the entry order or the line-end form. |
 | R-PKG-006 | A duplicate path, a stray line or a size or SHA-256 mismatch makes the whole section invalid. A stray line is a line in the section that the grammar does not allow. A break of R-PKG-003 or R-PKG-004 also makes the section invalid. A viewer then shows the section as text, and no asset from the section shows. A size or SHA-256 mismatch gives `asset.mismatch`. Each other failure gives `asset.invalid`. |
 | R-PKG-007 | Before it shows an asset, a viewer MUST check that the decoded length equals `size`, and check the SHA-256 and the magic bytes. A viewer MUST show a failed asset as a placeholder with its alt text, and show the rest of the document. A magic-byte failure fails only that asset, and gives `asset.mismatch`. |

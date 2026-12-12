@@ -6,7 +6,7 @@ The [security](../architecture/security.md#9-signature) file owns the rules for 
 
 ## 1. Grammar
 
-ABNF (RFC 5234). `ALPHA`, `DIGIT` and `SP` are the RFC 5234 core rules.
+ABNF (RFC 5234). `ALPHA`, `DIGIT` and `SP` come from RFC 5234 Appendix B.1.
 
 ```abnf
 signature-line = "# " ( tavola-block / c2pa-block )        ; line 2 only, without its line end; line 1 is "---"
@@ -27,7 +27,7 @@ Line 2 ends with `EOL`, the one line-end rule of [Tavola grammar §7](tavola-gra
 | `TAVOLA SIGNATURE` | The payload is the base64url form of the UTF-8 JSON envelope in section 3. |
 | `C2PA MANIFEST` | v1 reserves this label. A v1 viewer reports `not_checked` for it. A signer that writes it MUST set the `c2pa.hash.data` exclusion to exactly line 2 and its line end. |
 
-The line shape follows C2PA 2.4 Annex A.9: one comment line inside the front matter, between BEGIN and END delimiters. Thus a `C2PA MANIFEST` line can take the same place, and C2PA verification can come in 1.x with no change to the file layout.
+The line shape follows Annex A.9 of [C2PA](../architecture/pins.md#3-standards): one comment line inside the front matter, between BEGIN and END delimiters. Thus a `C2PA MANIFEST` line can take the same place, and C2PA verification can come in 1.x with no change to the file layout.
 
 ## 2. Signed content
 

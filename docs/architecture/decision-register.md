@@ -2,13 +2,13 @@
 
 **Status:** current. **Purpose:** the final status and title of each of the 133 decision ids, and the owner decisions U1 to U14. **Owner:** specification editor.
 
-This register lists every decision id from the nine analyses, with its final status, and the fourteen owner decisions. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C60) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
+This register lists every decision id from the nine analyses, with its final status, and the fourteen owner decisions. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C61) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
 
 | Status | Meaning |
 |---|---|
 | Accepted | The decision stands as the analysis wrote it. The statement MAY add detail from the analysis that holds the decision. |
-| Changed by integration | The decision stands with the change in the "Final statement" column. |
-| Changed by review | The decision stands with a change from the review, an owner decision or the restructure (C39 to C60), and any earlier integration change. The statement names the REV, U or C id. The restructure also corrected C37 in place, and its **[Changed]** note gives the reason. |
+| Changed by integration | The decision stands with the change in the "Final statement" column. The restructure moved PKG-06, PKG-08 and PKG-09 to this status from Accepted, because their statements carry the integration changes of C28 and C32. |
+| Changed by review | The decision stands with a change from the review, an owner decision or the restructure (C39 to C61), and any earlier integration change. The statement names the REV, U or C id. The restructure also corrected C37 in place, and its **[Changed]** note gives the reason. |
 | Superseded | Another decision replaces it. The column names the replacement. |
 | Rejected | The integration does not adopt the whole decision. |
 | Withdrawn | v1 drops one part of a decision. The table at the end names the part. |
@@ -28,7 +28,7 @@ This register lists every decision id from the nine analyses, with its final sta
 | 09 ENG | 20 | 19 | 0 | 1 | 0 | 0 |
 | **Total** | **133** | **73** | **16** | **43** | **1** | **0** |
 
-Some parts of decisions are withdrawn or deferred to 1.x. The end of this register lists them, after the owner decisions.
+Eleven parts of decisions are withdrawn, superseded or wait for an open item. Nine are deferred to 1.x. The end of this register lists them, after the owner decisions.
 
 ## 01 Syntax and document model (SYN)
 
@@ -51,7 +51,7 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 
 | ID | Title | Status | Final statement |
 |---|---|---|---|
-| CMP-01 | One catalogue entry for each block type | Changed by review | Define each component by a catalogue entry with a JSON Schema; change it only by additions. The `export` field keeps only `pdf` (C21). An unknown top-level block field is the error `schema.unknown-property`, except under `hints` (C32, REV-16). |
+| CMP-01 | One catalogue entry for each block type | Changed by review | Define each block type by a catalogue entry with a JSON Schema; change it only by additions. The `export` field keeps only `pdf` (C21). An unknown top-level block field is the error `schema.unknown-property`, except under `hints` (C32, REV-16). |
 | CMP-02 | A small `chart` block | Accepted | Use a small Tavola `chart` block with Vega-Lite field names. |
 | CMP-03 | Six chart types | Changed by review | Support `bar`, `line`, `area`, `scatter`, `pie` and `donut`; limit pie and donut to 2–6 slices. `line` and `area` accept `date`, `datetime`, `yearmonth`, `year`, `integer`, `number` or `string` on `x` (REV-04). A `y` list has at most 8 columns (C43). The rationale no longer cites PowerPoint (C21). |
 | CMP-04 | Charts compiled to locked Vega-Lite | Changed by review | Compile charts in the renderer to a locked Vega-Lite 6 profile: inline values, aliased fields, no transforms, no expressions. A conformance test checks that no file string reaches a `signal` or `expr` property (REV-17). |
@@ -69,7 +69,7 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 | CMP-16 | A placeholder with the block content | Accepted | Show a placeholder with title, description, data and source for each block that cannot display. |
 | CMP-17 | Short and long text alternatives | Changed by integration | Require short and long text alternatives and no colour-only meaning; at most 8 colour groups from `chart.category-1` to `chart.category-8` (C26). |
 | CMP-18 | Index text from fixed rules and pinned modules | Changed by review | Make index text a fixed function of the block source, and for an extension block also of its pinned module. For an extension block, the indexer runs the pinned module under the determinism rule. It takes the `content` string of each text node in the scene. The citation records the module digest. An absent or failed module gives the block `description`. Validators never run modules (REV-17, C48). |
-| CMP-19 | One render path for each component | Changed by review | Make the browser the primary display. The diagram frame converts Mermaid output to a checked scene (or PNG). Vega runs in a Worker inside the scene frame, and BRW-04 budgets apply (C03, C04, C07, REV-01). |
+| CMP-19 | One render path for each block type | Changed by review | Make the browser the primary display. The diagram frame converts Mermaid output to a checked scene (or PNG). Vega runs in a Worker inside the scene frame, and BRW-04 budgets apply (C03, C04, C07, REV-01). |
 
 <a id="03-views-theming-and-export-vie"></a>
 
@@ -88,7 +88,7 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 | VIE-09 | The deck presents in the browser | Accepted | Present the deck in the browser with keyboard control, fullscreen and a presenter window. |
 | VIE-10 | One DTCG theme file, view roles, 8 colours | Changed by integration | Store a theme as one DTCG 2025.10 resolver file with view roles and 8 chart colours. Any DTCG colour space, with a required `hex` fallback (PPT-A02). |
 | VIE-11 | One fixed table compiles the tokens | Accepted | Compile tokens through one fixed table to CSS, Vega-Lite and Mermaid. |
-| VIE-12 | Dark mode is a `mode` modifier | Accepted | Express dark mode as a `mode` modifier with `light-dark()` pairs. |
+| VIE-12 | The dark colour scheme is a `mode` modifier | Accepted | Express the dark colour scheme as a `mode` modifier with `light-dark()` pairs. |
 | VIE-13 | Front matter names the theme, never fetched | Changed by review | Name the theme in front matter and never fetch it; names are `name` or `prefix.name` (C24). Forced, then installed themes win; a file theme needs an `x-` name (REV-17). |
 | VIE-14 | No author CSS, and a contrast gate | Accepted | Allow no author CSS; generate all styles from typed tokens; reject themes that fail contrast. |
 | VIE-15 | Tagged PDF from the `static` pre-render | Changed by review | Export only tagged PDF: headless Chromium prints the `static` pre-render with JavaScript off and every request aborted except `data:`, `blob:` and renderer files (C30, REV-07). No running headers or page-numbered contents (U9). |
@@ -123,10 +123,10 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 
 | ID | Title | Status | Final statement |
 |---|---|---|---|
-| AGT-01 | One validator, eight ordered stages, every tool | Accepted | Run one validator core with eight ordered stages behind every tool. |
+| AGT-01 | One validator, eight ordered stages, every tool | Accepted | Run one validator, in `@tavola/core`, with eight ordered stages behind every tool. |
 | AGT-02 | One diagnostic object with byte offsets | Accepted | Use one diagnostic object with byte offsets, mapped to LSP 3.17 and SARIF 2.1.0. |
 | AGT-03 | Stable `category.name` rule ids in one registry | Accepted | Name rules `category.name`, never reuse a name, and let "error" mean non-conformance; WS1 and WS3 codes join this registry. |
-| AGT-04 | Three fix levels; only safe fixes are automatic | Accepted | Offer fixes at three applicability levels; apply only meaning-preserving fixes automatically. |
+| AGT-04 | Three fix levels; only safe fixes are automatic | Accepted | Offer fixes at three fix levels; apply only meaning-preserving fixes automatically. |
 | AGT-05 | One message template and an agent format | Accepted | Write every message to one template; give agents a format with at most 20 diagnostics. |
 | AGT-06 | Six-step fence repair, then a re-parse check | Changed by integration | Repair fence errors in six deterministic steps, then gate the result with the SYN-R5 re-parse check (C18). |
 | AGT-07 | Deterministic reference, type and data checks | Accepted | Check references, types and data shape in v1; keep heuristic prose checks out of conformance. |
@@ -220,8 +220,8 @@ These decisions override every analysis. "Question" names the question that each
 |---|---|---|---|---|
 | U1 | Browser is the primary surface | The format renders in browsers easily and securely. The browser is the primary surface. HTML is never an export. | Requirements, principle 5 | [browser](browser.md); K1, K10; BRW-01; C01, C22 |
 | U2 | No PowerPoint or Word export | PowerPoint and Word export are out of scope. No format decision comes from an office suite. | Requirements, v1 scope | [views-and-deck](views-and-deck.md), [themes-and-pdf](themes-and-pdf.md); PPT-01; C21, C26, C27 |
-| U3 | Native rendering unless a fault appears | Converter or native rendering: adopt BRW-01 unless it has a fault. | The brief's open decision | [browser](browser.md); K1; BRW-01; C01 |
-| U4 | Themes not limited to Office slots | The Office colour slots do not limit themes. | The brief | [themes-and-pdf](themes-and-pdf.md); VIE-10; C26 |
+| U3 | Native rendering unless a fault appears | Converter or native rendering: adopt BRW-01 unless it has a fault. | The open decision of the analysis brief ([archive](../archive/analysis/00-brief.md)) | [browser](browser.md); K1; BRW-01; C01 |
+| U4 | Themes not limited to Office slots | The Office colour slots do not limit themes. | The analysis brief ([archive](../archive/analysis/00-brief.md)) | [themes-and-pdf](themes-and-pdf.md); VIE-10; C26 |
 | U5 | PDF is the only launch export | Exports at launch: PDF only. | Requirements, open question 2 | [themes-and-pdf](themes-and-pdf.md); VIE-15 |
 | U6 | Optional signatures, separate from safety | Signatures are optional in v1 and separate from safety. An unsigned file is equally safe to open. | Q1, RQ1; requirements, open question 1 | [security](security.md); K14; SEC-14, SEC-15 |
 | U7 | Search profile and a reference indexer | Search ships both a search profile and a thin reference indexer with an MCP server. | Q2, RQ2; requirements, open question 3 | [search-and-citations](search-and-citations.md); AGT-09, AGT-13 |
@@ -246,6 +246,10 @@ U14 confirms the REV-05 answer to RQ3: Go and Python wrappers over one native bi
 | SVG as an asset type (SEC-06, PKG-01) | Withdrawn for v1 | Raster images only (REV-01) |
 | `<details>` with `<summary>` as a mapped tag (SEC-04) | Withdrawn for v1 | A minor version can add it after a corpus scan (SYN-08) |
 | `^id` paragraph markers (AGT-10, AGT-12) | Withdrawn | Quotes with the text directive (SYN-06, C17) |
+| The source key `refresh` (SEC-07) | Withdrawn | A data source loads on open after approval (C50) |
+| Extension trust levels `bundled`, `verified`, `community` and `private` (PKG-13) | Waits for O23 | The extension rules of the organisation policy file (C51, C56) |
+| The policy key `remote_images` (analysis 04) | Withdrawn | A remote image loads only from a declared `image` data source (C49, C55) |
+| The policy key `trust_store` (analysis 04) | Waits for O24 | None in v1 (C55) |
 
 ## Deferred to 1.x
 
@@ -260,4 +264,6 @@ These parts stay in the archived analyses as design input. v1 does not build the
 | Go and Python runtimes on Wasm (Javy) | PKG-18 | QuickJS is 15 times slower than V8; a research item (REV-05). |
 | Enforcement of locked policy rules through a managed viewer build, with the `enforced` status | SEC-08, C39 | Ships in v1.1, the first 1.x release (U11). v1 ships the hooks. |
 | Reader-approved live data in the public standalone viewer | SEC-07, SEC-08, C39 | The public viewer has no `connect-src` in v1. Open item O14. |
+| The folder form | PKG-03, C52 | v1 ships the single-file form. If O10 closes "yes", the folder form enters the format in 1.x. |
+| The policy keys `proxy`, `private_network` and `links.confirm_all_external` (analysis 04) | SEC-08, C55 | They are new viewer behaviour with no v1 test. Open item O30 (v1.1). |
 

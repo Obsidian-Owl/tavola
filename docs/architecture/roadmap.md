@@ -58,7 +58,7 @@ This section is the one home of the exit criteria and the platform gates. Other 
 | M3 | The Viewer, Browser Viewer and Exporter classes pass in CI. |
 | M4 | Two sample extensions work. The editors freeze specification 0.9. |
 | M5 | No HIGH or CRITICAL finding is open, from the security review or from anywhere else. |
-| v1.1 | Locked rules hold in the managed viewer build in a managed browser. The decision reports show `enforced`. |
+| v1.1 | Locked rules hold in the managed viewer build, in a browser that the organisation manages. The decision reports show `enforced`. |
 
 ### 2.2 Platform gates
 
@@ -68,7 +68,7 @@ This section is the one home of the exit criteria and the platform gates. Other 
 | M0 | The project holds the npm scope `@tavola` and the PyPI name `tavola`. The EXP-06 harness gives the calibration factor. |
 | M1 | Core coverage meets [pins §12.1](pins.md#121-coverage-and-mutation-score), and CI records the mutation score. |
 | M1 | Fuzz targets F1 to F4 are in the nightly rotation, with no open crash for 7 days. |
-| M1 | Six binary targets build. `0.1.0` ships with SLSA Build Level 2, SBOMs and harden-runner in `block` mode. |
+| M1 | Six binary targets build. `0.1.0` ships with its SLSA level from [pins §13](pins.md#13-release-rules), SBOMs and harden-runner in `block` mode. |
 | M1 | `SECURITY.md` and the advisory path exist (O12). X-ENG-1 to X-ENG-3, X-ENG-7 and X-ENG-8 pass ([experiments](experiments.md#2-platform-experiments)). |
 | M2 | Firefox and WebKit run in the merge queue. Size budget and axe-core gates apply. The core mutation score meets its M2 target ([pins §12.1](pins.md#121-coverage-and-mutation-score)). X-ENG-4 and X-ENG-6 pass. |
 | M2 | Apple notarises the signed macOS binaries, and the Windows binaries carry signatures. The rebuild check and the LSP speed budget pass. `0.5.0` ships. |
@@ -76,7 +76,7 @@ This section is the one home of the exit criteria and the platform gates. Other 
 | M3 | The first render budget runs in the merge queue. X-ENG-5 passes. `0.7.0` ships. |
 | M4 | All 12 fuzz targets are in the nightly rotation. The indexer speed budget runs in CI, and all seven conformance classes pass in CI. |
 | M4 | Scorecard is 7.5 or more. `0.9.0` ships. |
-| M5 | SLSA Build Level 3. Scorecard 8.0 or more, with the OpenSSF Best Practices badge. The core mutation score meets its M5 target ([pins §12.1](pins.md#121-coverage-and-mutation-score)). |
+| M5 | The build has the SLSA level of `1.0.0-rc.1` in [pins §13](pins.md#13-release-rules). Scorecard 8.0 or more, with the OpenSSF Best Practices badge. The core mutation score meets its M5 target ([pins §12.1](pins.md#121-coverage-and-mutation-score)). |
 | M5 | No HIGH finding from CodeQL or OSV is open. An outside implementer runs the published suite, and `1.0.0-rc.1` ships. |
 | v1.0 | `1.0.0` ships after four weeks of release candidates with no HIGH finding and no HIGH specification issue. The rebuild check reproduces 100% of unsigned artefacts. |
 | v1.1 | The policy profile runs in CI. The managed viewer build has a signature and an attestation. |
@@ -89,7 +89,7 @@ The plan assumes five to six engineers. v1 shows the decision report for a polic
 |---|---|---|---|---|
 | RK1 | Firefox or WebKit does not apply a `srcdoc` frame's CSP to its Workers, or lets WebRTC out. Or a host page has no `frame-src` rule. | A Diagram frame or Scene frame can reach the network. | The safety claim covers a browser engine only after the leak test. The renderer uses restricted mode in a host page without `frame-src`. | EXP-03 |
 | RK2 | The TypeScript parser misses the EXP-06 parse budget for tables or on the reference phone. | First render misses its budget in [pins §9](pins.md#9-time-budgets). One file shows on one device and fails on another. | A parser interface, a Worker above the Worker size of [pins §9](pins.md#9-time-budgets) and a body byte limit for the slowest device. A Rust parser can replace the TypeScript parser. | EXP-06 |
-| RK3 | Agents write the chart words, ids or markers wrongly. | Agent files miss the validity target in [pins §11](pins.md#11-quality-targets-for-v1). | Three built-in blocks and four view markers, schemas, fence repair, the Agent Skill and author warnings. | EXP-01 |
+| RK3 | Agents write the chart words, ids or markers wrongly. | Agent files miss the validity target in [pins §11](pins.md#11-quality-targets-for-v1). | Three built-in blocks and four view markers, schemas, fence repair, the Agent Skill and the [author warnings](validator.md#7-agent-skill). | EXP-01 |
 | RK4 | Dagre lays out grouped flowcharts worse than ELK, or the scene converter loses a node, edge or label. | Diagrams fail the EXP-08 criterion. | ELK within the `diagram.js` bundle chunk budget in [pins §8](pins.md#8-bundle-chunk-budgets). A PNG from the Diagram frame. | EXP-08 |
 | RK5 | Markdown tools show the id comments or the asset payload. | Readers of plain tools see comment text. Tools that escape HTML show the most. | Comment forms that 5 of 7 parser set-ups hide. A list of the tools that escape HTML. | EXP-02 |
 | RK6 | Mermaid or Vega publish more security advisories. | A defect in Mermaid or Vega runs in a frame. | A subset pre-check, a locked configuration, frames, the scene check and the 7-day advisory rule. | EXP-03, the leak suite each night |

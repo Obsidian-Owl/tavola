@@ -3,7 +3,7 @@
   "$id": "https://obsidian-owl.github.io/tavola/schemas/1.0/dataset.schema.json",
   "$comment": "Draft address until the M0 exit sets the project domain (U10, ENG-19). Owner: docs/architecture/components.md.",
   "title": "Tavola dataset block body, version 1.0",
-  "description": "Body of a dataset block. The validator also applies the cross-field rules in docs/architecture/components.md. The schema uses anyOf only, never oneOf, not or if. The validator reports a failure of the id pattern only as id.invalid, and a failure of a limit from pins only as limit.exceeded (docs/spec/rules.md).",
+  "description": "Body of a dataset block. The validator also applies the cross-field rules in docs/architecture/components.md. The schema uses anyOf only, never oneOf, not or if. The validator reports a failure of the id pattern only as id.invalid, and a failure of a resource limit from pins only as limit.exceeded (docs/spec/rules.md). A text over its field length in pins gives schema.value.",
   "type": "object",
   "additionalProperties": false,
   "required": ["id", "title", "fields", "csv"],
@@ -12,7 +12,7 @@
     "title": { "type": "string", "minLength": 1, "maxLength": 120, "description": "Table caption and accessible name." },
     "description": { "type": "string", "minLength": 1, "maxLength": 500 },
     "source": { "$ref": "#/$defs/source" },
-    "display": { "enum": ["table", "none"], "description": "Default table. With none, a chart must use the dataset." },
+    "display": { "enum": ["table", "none"], "description": "Default table. With none, at least one chart must use the dataset, and the charts together must use each column (ref.dataset-unused)." },
     "fields": { "$ref": "#/$defs/fields" },
     "csv": { "$ref": "#/$defs/csv" },
     "hints": { "type": "object", "description": "Presentation hints. Viewers ignore unknown keys. Version 1.0 defines none." }

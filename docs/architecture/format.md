@@ -17,7 +17,7 @@ flowchart LR
   accDescr: File bytes split into three file regions, then the version line and the CommonMark parser decide the parse mode. Rich blocks and ids follow, then the HTML mapper gives the Tavola tree.
   B["File bytes (UTF-8)"] --> S["Split file regions: front matter with the signature line, body, asset section"]
   S --> V["Version line (raw line grammar)"]
-  S --> P["CommonMark parser with the base extensions"]
+  S --> P["CommonMark parser with the GFM extensions"]
   V --> M{"Tavola mode?"}
   P --> M
   M -->|"yes"| R["Rich block recogniser and Tavola YAML"]
@@ -91,13 +91,13 @@ y: revenue
 | Shared keys | `id`, `title` and `description` mean the same in every block. The block schema defines all other keys. |
 | Place | A rich block can stand in any block container. The canonical writer puts it at the top level. |
 
-In Tavola mode, a fence is a rich block in two cases. Its name is a built-in name of the declared version, or its name is a dotted name in `extensions`. Every other fence is a code block. A dotted name that `extensions` does not list gives the note `syntax.extension-undeclared`. A `chart` or `dataset` fence in a plain-mode file gives the warning `syntax.mode-undeclared`, with a fix that adds the version line. [Packaging](packaging.md#5-unknown-content-and-fallback) gives what an unknown undotted name shows in a file that declares a newer minor version.
+In Tavola mode, a fence is a rich block in two cases. Its name is a built-in name of the declared version, or its name is a dotted name in `extensions`. Every other fence is a code block, with one exception. In a file that declares a newer minor version, an undotted name that is neither a built-in name of the supported version nor a name or alias in Linguist, Shiki, Prism or highlight.js gives `syntax.block-unknown-newer`. [Packaging](packaging.md#5-unknown-content-and-fallback) gives what it shows. A dotted name that `extensions` does not list gives the note `syntax.extension-undeclared`. A `chart` or `dataset` fence in a plain-mode file gives the warning `syntax.mode-undeclared`, with a fix that adds the version line.
 
 **Reserved names.** Tavola reserves these names for later built-in blocks: `math`, `map`, `kpi`, `card`, `grid`, `tabs`, `callout`, `figure`, `embed` and `toc`. A new built-in name MUST NOT be a name or alias in Linguist, Shiki, Prism or highlight.js, unless the body is that language.
 
 ## 5. Tavola YAML
 
-Front matter, mapping bodies and payload headers use Tavola YAML (SYN-05). It is YAML 1.2.2 with these limits:
+Front matter, mapping bodies and payload headers use Tavola YAML (SYN-05). It is [YAML](pins.md#3-standards), at the version in pins, with these limits:
 
 - One YAML document. No directives, document markers in a body, anchors, aliases, tags, complex keys, merge keys (`<<`) or duplicate keys. Each gives the error `syntax.yaml-feature`.
 - The block schema sets the type of each value. Thus `NO`, `on` and `2026-12-11` stay strings unless the schema asks for another type.
@@ -109,14 +109,14 @@ The full rules are in [tavola-grammar](../spec/tavola-grammar.md#8-tavola-yaml).
 
 ## 6. Front matter
 
-The front matter starts at byte 0 with a line `---` (SYN-07). It ends at the next line at column 1 that is `---` or `...`. Its content is one Tavola YAML mapping. A parser accepts a UTF-8 byte order mark before it and reports `syntax.bom`. The schema is [front-matter.schema.json](../spec/schemas/front-matter.schema.json).
+The front matter starts at byte 0 with a line `---` (SYN-07). It ends at the next line at column 1 that is `---` or `...`. Its content is one Tavola YAML mapping. A parser accepts a byte order mark (BOM) before it and reports `syntax.bom`. The schema is [front-matter.schema.json](../spec/schemas/front-matter.schema.json). [Pins](pins.md#10-resource-limits) gives the length limits of `title` and `description`.
 
 | Field | Type | Required | Rule |
 |---|---|---|---|
 | `tavola` | `MAJOR.MINOR` or `MAJOR` | Yes | The parser reads it from the raw line ([packaging](packaging.md#4-versions)). The writer quotes it: `tavola: "1.0"`. |
 | `id` | Tavola id or absolute URI | No | Stable document identity, such as `urn:uuid:…` |
-| `title` | String, 1 to 200 characters | Yes | Equals the H1 text (W05) |
-| `description` | String, 1 to 500 characters | Yes | One to three sentences |
+| `title` | String | Yes | Equals the H1 text (W05) |
+| `description` | String | Yes | One to three sentences |
 | `topics` | Array of strings | No | Subjects, not workflow tags |
 | `audience` | Array of strings | No | Human readers |
 | `authors` | Array of strings or mappings | No | A mapping has `name`, `kind` and `url`. `kind` is `person`, `organisation` or `agent`. |
@@ -147,12 +147,12 @@ Ids let tools, links and citations find a heading or a block (SYN-06).
 | Heading | `## Revenue <!-- id: revenue -->` | The comment is the last element of an ATX heading line, after at least one space. Setext headings get no explicit id. |
 | Heading, legacy input | `## Revenue {#revenue}` | An explicit id. The validator reports `id.heading-legacy`, with a fix to the comment form. |
 | Rich block | `id:` key in the body, or in the `mermaid` header | Required. An absent id gives `id.missing`; the fix takes the slug of `title`, or `NAME-N`. |
-| Heading slug | The GitHub algorithm (github-slugger, version in [pins](pins.md#6-libraries)) over the trimmed heading text, with no HTML or comments | Every heading has one. It is an alias when an explicit id exists. |
+| Heading slug | Tavola applies the GitHub algorithm (github-slugger, version in [pins](pins.md#6-libraries)) to the trimmed heading text, with no HTML or comments. [EXP-02](experiments.md#1-product-experiments) checks the GitHub slug of a heading with an id comment. | Every heading has one. It is an alias when an explicit id exists. |
 | Paragraph, list item, table row, footnote | None in v1 | Cite with the nearest id and a quote ([search and citations](search-and-citations.md)) |
 
-**Grammar.** An id is a lowercase ASCII letter, then letters, digits and single hyphens, with 1 to 64 characters. The words `y`, `n`, `yes`, `no`, `on`, `off`, `true`, `false` and `null` are not ids. A bad id gives `id.invalid`. An unquoted YAML word, such as `id: no`, gives `syntax.yaml-implicit-type` in its place.
+**Grammar.** An id is a lowercase ASCII letter, then letters, digits and single hyphens, with 1 to 64 characters. The words `y`, `n`, `yes`, `no`, `on`, `off`, `true`, `false` and `null` are not ids. An id that breaks this grammar gives `id.invalid`. An unquoted YAML word, such as `id: no`, gives `syntax.yaml-implicit-type` in its place.
 
-**Namespace.** Explicit ids of headings, rich blocks and containers share one namespace in each document. A duplicate gives `id.duplicate`, and the first one wins. Slugs come next, in document order. A slug that equals the explicit id of another node, or an earlier slug, takes the next free `-N` suffix. Thus `## Revenue <!-- id: revenue -->` keeps the slug `revenue`.
+**Namespace.** Explicit ids of headings, rich blocks and reserved containers share one namespace in each document. A duplicate gives `id.duplicate`, and the first one wins. Slugs come next, in document order. A slug that equals the explicit id of another node, or an earlier slug, takes the next free `-N` suffix. Thus `## Revenue <!-- id: revenue -->` keeps the slug `revenue`.
 
 **Fragments.** The fragment `#x` resolves to the node whose id or slug is `x`. An internal link that names no id or slug gives the warning `ref.anchor-unknown`.
 
@@ -185,12 +185,12 @@ Raw HTML, other than HTML comments and the four mapped tags, gives the warning `
 
 ## 9. Reserved containers
 
-Tavola reserves the container form `:::name[label]{attrs}` (SYN-09). The grammar is in [tavola-grammar](../spec/tavola-grammar.md).
+Tavola reserves the form `:::name[label]{attrs}` for reserved containers (SYN-09). The grammar is in [tavola-grammar](../spec/tavola-grammar.md).
 
 - A v1 parser MUST build a `container` node.
 - A v1 viewer MUST show the label as a paragraph, then the children in place, with no fence lines.
 - A v1 validator reports `syntax.container-reserved` as a warning.
-- A v1 writer MUST NOT write containers (W20).
+- A v1 writer MUST NOT write reserved containers (W20).
 
 ## 10. The Tavola tree
 
@@ -221,14 +221,14 @@ Parsers accept all of CommonMark. Writers follow W01 to W21 (SYN-11), so that ag
 | W17 | No raw HTML except the four mapped tags. No HTML comments except the heading id comment and the asset section. | Hidden or dropped content |
 | W18 | Explicit heading ids as `<!-- id: x -->` at the end of the heading line | Visible id markup |
 | W19 | Footnote labels with lowercase letters, digits and hyphens. Definitions at the end of the body, in reference order. | Lost definitions |
-| W20 | No `:::` containers in v1 | Reserved syntax |
+| W20 | No `:::` reserved containers in v1 | Reserved syntax |
 | W21 | No flow mappings, and no flow sequences of mappings, in block bodies and headers. Write block style. | Agent errors in flow syntax |
 
 A setext heading gives the warning `syntax.setext-heading`, and indented code gives the note `syntax.indented-code`.
 
 [Packaging](packaging.md#7-writer-rules-for-the-package) gives the writer rules for the version line, the pins and the asset section. [Validator](validator.md) gives fence repair.
 
-## 12. Diagnostics of this area
+## 12. Format diagnostics
 
 The [rule registry](../spec/rules.md#registry) gives the trigger, the severity and the fix of each rule.
 

@@ -39,7 +39,7 @@ The code repository is `github.com/Obsidian-Owl/tavola`. CODEOWNERS gives each t
 |---|---|---|
 | `.github/` | Workflows, CODEOWNERS, issue templates, rulesets as JSON | Security lead |
 | `spec/` | Specification as Tavola files, `registry/`, `iana/` | Specification editor |
-| `schemas/` | JSON Schemas 2020-12, one set for all runtimes | Specification editor |
+| `schemas/` | [JSON Schema](pins.md#3-standards) files, one set for all runtimes | Specification editor |
 | `conformance/cases/`, `files/`, `results/` | JSON cases (CC0), exact input bytes, results for each implementation | Core lead |
 | `conformance/browser/` | Playwright specs: Browser Viewer profiles, leak matrix, visual tests, axe-core | Renderer lead |
 | `conformance/corpus/` | 50 or more real documents | Agent tools lead |
@@ -63,7 +63,7 @@ One `mise.toml` pins every tool and defines every task. CI runs the same tasks t
 
 | Concern | TypeScript | Go | Python |
 |---|---|---|---|
-| Runtime | Node; output ES2022 | Go | CPython |
+| Runtime | Node; output in the [ECMAScript](pins.md#3-standards) version of the pins | Go | CPython |
 | Workspace and build | pnpm workspaces with catalogs; `tsc -b`; esbuild for bundles | `go build` | uv workspace; hatchling with a hook that adds the binary |
 | Lint | oxlint with type-aware rules and `eslint-plugin-no-unsanitized` | golangci-lint with `govet`, `staticcheck`, `errcheck`, `gosec`, `revive` | ruff |
 | Format | Biome, formatter only | `gofmt` | `ruff format` |
@@ -75,7 +75,7 @@ One `mise.toml` pins every tool and defines every task. CI runs the same tasks t
 | Core dependencies | `@tavola/core` has two runtime dependencies: `micromark` and `micromark-extension-gfm`. |
 | Tavola YAML | An in-house parser accepts the Tavola YAML subset and rejects all other YAML with a diagnostic. |
 | Schemas | ajv compiles standalone validators at build time. `@tavola/schemas` has zero runtime dependencies. |
-| Unicode tables | `tools/unicode-gen` makes the hidden-character tables from the Unicode Character Database. CI fails on a difference. |
+| Unicode tables | `tools/unicode-gen` makes the hidden-character tables from the Unicode Character Database of the [pinned Unicode version](pins.md#3-standards). CI fails on a difference. |
 | Node runtimes | `vscode-languageserver`, `@modelcontextprotocol/server`, `node:sqlite` with FTS5, `puppeteer-core` with Chrome for Testing `chrome-headless-shell` |
 | Wrappers and binary | The Go and Python wrappers have zero runtime dependencies. The binary holds no native addon. |
 
@@ -144,7 +144,7 @@ Each night, three of the 12 fuzz targets run for 20 minutes each, in rotation, i
 | F1 | `split(bytes)` | No exception; ranges cover the file in order |
 | F2 | `parse(bytes)` | No exception; linear time; tree positions inside the file |
 | F3 | Tavola YAML subset | The same JSON value as `yaml`, ruamel.yaml, goccy/go-yaml and PyYAML for each canonical input |
-| F4 | Asset section and base64 | A bad line never gives an asset; hashes match |
+| F4 | Asset section and base64 | A line that fails the asset grammar never gives an asset; hashes match |
 | F5 | Fence repair | The result parses with no open fence and no new diagnostic |
 | F6 | Canonical writer | `parse(write(tree))` equals `tree` |
 | F7 | CSV dataset parser | No exception; the row limit holds |
@@ -152,7 +152,7 @@ Each night, three of the 12 fuzz targets run for 20 minutes each, in rotation, i
 | F9 | Scene checker | No element or attribute outside the allow-list |
 | F10 | Signature line grammar | Accepts only the strict grammar |
 | F11 | Fragment and citation parser | No exception; round trip |
-| F12 | Binary protocol on standard I/O | A bad line gives an error response; the process stays alive |
+| F12 | Binary protocol on standard I/O | A line that is not a valid request gives an error response; the process stays alive |
 
 ## 6. Pull request gates
 
@@ -173,7 +173,7 @@ A ruleset requires three checks: `ci-ok`, the CodeQL jobs and `dependency-review
 | Full browser matrix | Playwright in Firefox and WebKit; visual baselines | Pass; pixel difference under the [limit in pins](pins.md#121-coverage-and-mutation-score) | Yes, in the merge queue |
 | First render budget | Playwright trace in Chromium | Within budget | Yes, in the merge queue |
 
-The label `full-matrix` runs the Firefox and WebKit jobs in the pull request. Absolute speed budgets run each night.
+The label `full-matrix` runs the Firefox and WebKit jobs in the pull request. The other absolute speed budgets run each night.
 
 ## 7. CI on GitHub Actions
 
@@ -200,7 +200,7 @@ The label `full-matrix` runs the Firefox and WebKit jobs in the pull request. Ab
 |---|---|
 | Each `uses:` has a full commit SHA; only GitHub-owned actions and a named list | Organisation actions policy; zizmor |
 | `permissions: {}` at the top; `persist-credentials: false`; no `${{ }}` inside `run:`; no `pull_request_target` or fork `workflow_run`; no cache in `release.yml` and `nightly.yml` | zizmor |
-| Fork pull requests need approval before the first run, and get no secrets and a read-only token. | Repository settings |
+| Fork pull requests need approval before the first run, and get no secrets and a read-only `GITHUB_TOKEN`. | Repository settings |
 | npm and PyPI use OIDC, and no long-lived publish token exists. | Trusted publisher settings |
 | The secrets for code signatures live only in the environment `release-signing`, with 2 release manager approvals. | Environment protection |
 | Network egress is `audit` in M0, then `block` with an allow-list from M1. | harden-runner |
@@ -226,7 +226,7 @@ The [pins](pins.md#9-time-budgets) give the CI time targets.
 | Binary | GitHub release assets | `SHA256SUMS`; SLSA provenance; macOS Developer ID with notarisation; Windows Authenticode through SignPath Foundation |
 | Release folder | GitHub release asset, and inside `@tavola/view` | `tavola-release.json` lists the SHA-384 SRI value of each file. |
 | Viewer web app | GitHub Pages | The same files as the release folder |
-| VS Code client, if in scope | VS Code Marketplace and Open VSX | Publisher tokens in the environment `editors` only |
+| VS Code client, if it ships (open item [O31](open-items.md)) | VS Code Marketplace and Open VSX | Marketplace publish tokens in the environment `editors` only |
 
 If SignPath Foundation rejects the project, Windows signatures use Azure Artifact Signing or an OV certificate in a cloud HSM. Open item O13 asks whether the organisation can hold the Apple and Windows identities.
 
@@ -234,8 +234,8 @@ These steps meet the 7-day advisory rule of the [pins](pins.md#13-release-rules)
 
 | Day | Advisory step for a HIGH or CRITICAL issue | Owner role |
 |---|---|---|
-| 0 | A private vulnerability report arrives, or an OSV alert names a dependency, such as Mermaid or Vega. | Security lead |
-| 0 to 2 | Triage with CVSS 4.0; open a draft GitHub security advisory; request a CVE. | Security lead |
+| 0 | Day 0, as the [7-day advisory rule](pins.md#13-release-rules) defines it | Security lead |
+| 0 to 2 | Triage with [CVSS](pins.md#3-standards); open a draft GitHub security advisory; request a CVE. | Security lead |
 | 2 to 5 | Write the patch in the private fork of the advisory; add a conformance case or a leak test. | Code owner of the folder |
 | 5 to 6 | Merge to `main` and `release/X.Y`; tag the patch; two release managers approve. | Release managers |
 | 7 | Publish the advisory; update the `tavola-csp.json` hashes; list the patch in the release notes. | Security lead |
@@ -248,8 +248,8 @@ The [pins](pins.md#13-release-rules) give day 0 and the times for acknowledgemen
 |---|---|
 | SBOM | Syft writes SPDX and CycloneDX JSON for each binary, wheel and release folder. `actions/attest-sbom` signs them. |
 | Provenance | `actions/attest-build-provenance` for each file in `SHA256SUMS` and each wheel |
-| SLSA | Build Level 3 moves the build into the reusable workflow `build-release.yml`. The [pins](pins.md#13-release-rules) give the SLSA level of each release. |
-| Reproducible builds | `SOURCE_DATE_EPOCH` from the tag commit; sorted tar names, a fixed file owner and `gzip -n`; fixed zip times |
+| SLSA | Build Level 3 moves the build into a reusable workflow, `build-release.yml`, that `release.yml` calls. It is part of `release.yml`, not an eighth workflow. The [pins](pins.md#13-release-rules) give the SLSA level of each release. |
+| Reproducible builds | `SOURCE_DATE_EPOCH` from the tag commit; sorted tar names, fixed tar user and group ids, and `gzip -n`; fixed zip times |
 | Rebuild check | Each night, a new runner rebuilds the newest release and compares the unsigned SHA-256 values. |
 | Code scan | CodeQL, oxlint security rules, `gosec`, ruff `S` rules, zizmor |
 | Vulnerability scans | Dependabot alerts; OSV-Scanner on the three lockfiles each night; govulncheck; pip-audit |
@@ -291,7 +291,7 @@ The [decision register](decision-register.md) and the [conflict log](conflict-lo
 - **One repository.** One pull request changes the specification, the schemas, the tests and every runtime together.
 - **One aggregate check.** `ci-ok` keeps the ruleset stable when the test matrix changes. The merge queue makes sure that every test passes on `main`.
 - **Gates, not guidance.** Each workflow control fails a pull request when someone removes it.
-- **No stored publish tokens.** Trusted publishing leaves no token to steal, and each artefact has a public build record.
+- **No stored publish tokens.** Trusted publishing leaves no publish token to steal, and each artefact has a public build record.
 
 ## Read next
 

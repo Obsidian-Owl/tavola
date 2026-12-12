@@ -14,12 +14,12 @@ The diagram shows how a file becomes search chunks, and how a query returns a ci
 ```mermaid
 flowchart LR
   accTitle: From Tavola file to search result
-  accDescr: The agent view of a file goes to the chunker. Index text goes to full-text search and to the embedder. A hybrid query fuses both, and the MCP server returns each result with an anchor and a citation.
+  accDescr: The agent view of a file goes to the chunker. Index text goes to full-text search and to the embedding model. A hybrid query fuses both, and the MCP server returns each result with an anchor and a citation.
   F["Tavola file"] --> AV["Agent view, from @tavola/core"]
   AV --> CH["Chunker: search profile"]
   CH --> IT["Index text and context line"]
   IT --> FTS[("node:sqlite with FTS5")]
-  IT --> EM["Embedder, replaceable"]
+  IT --> EM["Embedding model, replaceable"]
   EM --> VS[("VectorStore: scores in JavaScript")]
   FTS --> Q["Hybrid query: BM25, vectors, RRF"]
   VS --> Q
@@ -39,13 +39,13 @@ The Indexer conformance class tests these rules with an input file and its expec
 
 | # | Rule |
 |---|---|
-| 1 | A chunker MUST start a new search chunk at each ATX or setext heading of levels 1 to 6. |
+| 1 | A chunker MUST start a new search chunk at each ATX or setext heading of heading levels 1 to 6. |
 | 2 | A chunker MUST make each rich block one search chunk. It MUST NOT split a rich block, except under rule 3. |
 | 3 | A chunker MUST split a dataset of more than 50 rows into groups of 50 rows. It MUST repeat the header in each group. |
-| 4 | A chunker MUST put the prose between two boundaries into one section chunk. Prose includes paragraphs, lists, block quotes, GFM tables and code blocks. |
-| 5 | A chunker MUST split a section chunk of more than 400 words at paragraph boundaries. |
+| 4 | A chunker MUST put the prose between two boundaries into one `section` search chunk. Prose includes paragraphs, lists, block quotes, GFM tables and code blocks. |
+| 5 | A chunker MUST split a `section` search chunk of more than 400 words at paragraph boundaries. |
 | 6 | A chunker MUST split a paragraph of more than 400 words at sentence boundaries. |
-| 7 | A chunker MUST NOT emit a search chunk that holds only a heading. The heading stays in the heading path of the next search chunks. |
+| 7 | A chunker MUST NOT emit a search chunk that holds only a heading. The heading stays in the `headingPath` of the next search chunks. |
 | 8 | A chunker MUST emit one `meta` search chunk for each document, from its front matter. |
 | 9 | Search chunks MUST NOT overlap. |
 | 10 | A chunker MUST index the agent view ([validator](validator.md#8-agent-view)). It MUST NOT index front matter syntax, raw HTML, HTML comments or link destinations. |
@@ -95,7 +95,7 @@ Document: <title> (<date>). Section: <heading 1> > <heading 2> > …. Summary: <
 | Length | Cut the whole line at 400 characters. |
 | Citations | A citation never quotes the context line. |
 
-The context line of the section chunk under "Revenue grew 12% in Q4" in [the example file](examples/quarterly-review.tavola.md) is:
+The context line of the `section` search chunk under "Revenue grew 12% in Q4" in [the example file](examples/quarterly-review.tavola.md) is:
 
 ```text
 Document: Q4 2026 quarterly review (2026-12-11). Section: Q4 2026 quarterly review > Revenue grew 12% in Q4. Summary: Revenue grew 12% in Q4 2026, and APAC grew fastest. The review shows the results by region, the deal trend and the approval flow for the 2027 forecast.
@@ -143,7 +143,7 @@ A citation is a W3C Web Annotation `SpecificResource` with a `tavola` member. A 
 
 ## 5. Reference indexer
 
-The reference indexer is the npm package `@tavola/index`. It runs on Node and in the `tavola` binary, on the same core as the validator ([implementation](implementation.md)). The pins give its [runtime versions](pins.md#4-runtimes) and its [time budget for a query](pins.md#9-time-budgets).
+The reference indexer is the npm package `@tavola/index`. It runs on Node and in the `tavola` binary, on `@tavola/core` like the validator ([implementation](implementation.md)). The pins give its [runtime versions](pins.md#4-runtimes) and its [time budget for a query](pins.md#9-time-budgets).
 
 | Property | Rule |
 |---|---|
@@ -153,7 +153,7 @@ The reference indexer is the npm package `@tavola/index`. It runs on Node and in
 | Vector search | A Float32 vector column in a plain table. The indexer scores vectors in JavaScript behind a `VectorStore` interface. |
 | Scale | The JavaScript scan has a size limit in the [pins](pins.md#10-resource-limits). Above it, sqlite-vec MAY replace the scan behind the same interface. |
 | Embedding model | A default embedding model with an open licence and a size limit ships with the indexer. Open item O7 names it. |
-| Embedder interface | `id`, `dimensions`, `maxTokens` and `embed(texts)`. Local embedding models by default. A remote endpoint only by explicit configuration. |
+| Embedding model interface | `id`, `dimensions`, `maxTokens` and `embed(texts)`. Local embedding models by default. A remote endpoint only by explicit configuration. |
 | Embedding runtime | It MUST NOT need a native addon, because the binary holds none. |
 | No embedding model | Keyword search with BM25 only. Each result states its `mode`. |
 | Incremental update | Skip a file whose size, time and SHA-256 did not change. Chunk a changed file again. |
@@ -208,7 +208,7 @@ The [MCP search result](../spec/search-records.md) shows one full `search` resul
 - **One anchor for each search chunk.** Each hit maps to one place that a person can open and check.
 - **Context at no language model cost.** The context line repeats document facts in each search chunk, from metadata that the file already holds.
 - **Anchors plus quotes.** Ids stay valid after edits, and quotes still match after a section moves. An orphaned citation still shows what it cited.
-- **A small reference indexer.** Local Markdown search tools, such as qmd, return files or text, not block anchors. A reference tool proves the search profile, and it is not a search product.
+- **A reference indexer, not a search product.** Search tools for local Markdown files, such as qmd, return files or text, not block anchors. A reference tool proves the search profile.
 - **No native code.** A JavaScript vector scan keeps the binary free of native files on six platforms. A JavaScript scan up to the size limit in [pins](pins.md#10-resource-limits) meets the time budget for a query (C36).
 
 ## Read next

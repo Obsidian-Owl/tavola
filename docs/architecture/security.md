@@ -41,10 +41,10 @@ flowchart TB
 | Zone | What it holds | Rule |
 |---|---|---|
 | Untrusted | The file, its data and assets, each declared data source, and every output of Mermaid, Vega or an extension | Trusted viewer code treats all of it as hostile (SEC-01). |
-| Trusted viewer code | The core (`@tavola/core`: pure ES2022, no I/O), plus the renderer's DOM builder, policy gate and fetcher | The only trusted code. The renderer fetches, never `@tavola/core` (C44). |
+| Trusted viewer code | The core (`@tavola/core`: pure [ECMAScript](pins.md#3-standards), no I/O), plus the renderer's DOM builder, policy gate and fetcher | The only trusted code. The renderer fetches, never `@tavola/core` (C44). |
 | Sandboxed | Mermaid, Vega and Wasm extensions | No network access. They return only data, which trusted viewer code checks. |
 
-The [browser](browser.md) file gives the frames, the browser modes and the CSP of each mode.
+The [browser](browser.md) file gives the frames, the browser modes and the CSP of each browser mode.
 
 ## 2. The safety claim
 
@@ -86,7 +86,7 @@ A link has one of four kinds (SEC-05). Any other target becomes text.
 | Case | Viewer action |
 |---|---|
 | Hover or focus on a web link | A status line shows the scheme, the network host with its registrable domain in bold, and a short path. It adds "Not secure" for `http:`. |
-| The network host label fails UTS #39 "Moderately Restrictive", or holds a confusable of ASCII | Show the label in punycode, and ask on click. |
+| The network host label fails [UTS #39](pins.md#3-standards) "Moderately Restrictive", or holds a confusable of ASCII | Show the label in punycode, and ask on click. |
 | The link text names a domain with another registrable domain | A warning icon. On click: "The text shows `bank.example`. The link goes to `bank-secure.example.net`." |
 | The network host is an IP address | Ask on click. |
 | `mailto:` with `cc`, `bcc` or `body` | Show all recipients, and ask on click. |
@@ -109,12 +109,12 @@ A file declares each external data source, and only the renderer fetches it, aft
 
 ## 6. Extension runtime
 
-An extension is a WebAssembly 2.0 module, not a Wasm component (SEC-09 to SEC-11). The [components](components.md) file gives its interface and the scene that it returns. [Pins](pins.md#10-resource-limits) gives each limit value.
+An extension is a [WebAssembly](pins.md#3-standards) core module, not a Wasm component (SEC-09 to SEC-11). The [components](components.md) file gives its interface and the scene that it returns. [Pins](pins.md#10-resource-limits) gives each limit value.
 
 | Entry | Rule |
 |---|---|
 | Imports | None. The installer rejects a module that imports anything. |
-| Features | WebAssembly 2.0 only: no threads, atomics, shared memory, relaxed SIMD, memory64, multi-memory, GC or exceptions. |
+| Features | The pinned WebAssembly version only: no threads, atomics, shared memory, relaxed SIMD, memory64, multi-memory, GC or exceptions. |
 | Memory | One memory, with a declared maximum at or under the extension memory limit |
 | Module size | At or under the module size limit |
 | Pin | The SHA-256 of the published module. The viewer checks the pin before any transform. |
@@ -131,13 +131,11 @@ Only pinned extensions run. Trust decides whether code runs, never what it can d
 Trusted viewer code enforces fixed limits, with a fallback for each limit (SEC-17). [Pins](pins.md#10-resource-limits) gives each value.
 
 - `@tavola/core` applies each limit before Mermaid, Vega or an extension sees data.
-- A block vocabulary MAY set a stricter limit, never a looser one.
+- The schema of a block type MAY set a stricter limit, never a looser one (C23).
 - Size and count limits are conformance tests. Time limits are only a second check, because they depend on the device.
 - The body byte limit is the main parse limit. The parse time limit is a second check.
 - The validator reports each size or count limit only with `limit.exceeded` (error), never with a schema rule as well.
-- The table below is the one home of what a block over a limit shows. Other files link it.
-- A block over the limit of its YAML, JSON, CSV, chart or diagram body shows its source as code.
-- A block over an asset, image, extension, scene or display time limit shows its placeholder (C58, [components](components.md#7-placeholder)).
+- The table below is the one home of what a block over a limit shows (C58). Other files link it. [Components](components.md#7-placeholder) gives the placeholder.
 - An invalid body or an unknown property is not a limit. [Components](components.md) gives its fallback.
 
 | Limit | What the viewer shows over the limit |
@@ -187,7 +185,7 @@ The reader and the agent see the same content (SEC-16). This table is the one ho
 | `hints` values | [`safety.hints`](../spec/rules.md#safety-rules) | The values in "View source" only | The label `hidden: hints` |
 | Stray line in the asset section, or a size or SHA-256 mismatch | [`asset.invalid`](../spec/rules.md#asset-rules), [`asset.mismatch`](../spec/rules.md#asset-rules) | The asset section as text | The asset section as text |
 
-The [rule registry](../spec/rules.md#registry) gives the trigger, the severity and the fix of each rule. [Pins §10](pins.md#10-resource-limits) gives the HTML comment limit, the comment limit and the alt text limit. No `safety` rule reports a code point of an RGI emoji sequence (UTS #51), and the viewer shows the emoji. The heading id comment and the asset section are structure, not hidden comments. The signature line on line 2 is a YAML comment ([§9](#9-signature)).
+The [rule registry](../spec/rules.md#registry) gives the trigger, the severity and the fix of each rule. [Pins §10](pins.md#10-resource-limits) gives the HTML comment limit, the comment limit and the alt text limit. Each carrier uses the character properties of the [pinned Unicode version](pins.md#3-standards). No `safety` rule reports a code point of an RGI emoji sequence (UTS #51), and the viewer shows the emoji. The heading id comment and the asset section are structure, not hidden comments. The signature line on line 2 is a YAML comment ([§9](#9-signature)).
 
 **Marker form.** A marker names the hidden code point as `⟦U+XXXX⟧`, for example `⟦U+E0041⟧`. The viewer and the agent view use this one form. This section is its home.
 
@@ -234,7 +232,7 @@ A signature is optional and separate from safety (U6, SEC-14, SEC-15). An unsign
 | Delimiter elsewhere | A signature delimiter on any line other than line 2 gives `safety.signature-delimiter` (error). |
 | Scheme | v1 has one scheme: Ed25519 over DSSE PAE. |
 | Coverage | The file bytes without line 2 and its line end. It covers the front matter, the body, each asset hash and each extension pin. |
-| C2PA | v1 reserves the label `C2PA MANIFEST` in the C2PA 2.4 Annex A.9 shape. A v1 viewer reports `not_checked` for it. |
+| C2PA | v1 reserves the label `C2PA MANIFEST` in the Annex A.9 shape of [C2PA](pins.md#3-standards). A v1 viewer reports `not_checked` for it. |
 | Where the state shows | Only in the viewer's own toolbar, never in the document area |
 | Signer names | Only from the reader's or the organisation's trust store. Embedded mode shows no signer names. |
 
@@ -272,11 +270,11 @@ The [decision register](decision-register.md) holds each record.
 - **The file has no capabilities.** Safety does not depend on the sender or on a signature, so it holds for files from anyone.
 - **Third-party code has no network.** Mermaid, Vega and extensions run in sandboxed frames with their own CSP, under a `frame-src` rule in the host page. They return only data, which trusted viewer code checks.
 - **The same content for the reader and the agent.** Hidden carriers become visible markers or labels, so a file cannot show one text to a person and another to a language model.
-- **A minimal signature.** One scheme on one line keeps the grammar strict and the parser small. The reserved C2PA label keeps a path to C2PA in 1.x.
+- **A minimal signature.** One scheme on one line keeps the grammar strict, and the parser checks one line form only. The reserved C2PA label keeps a path to C2PA in 1.x.
 
 ## Read next
 
-- [Browser](browser.md): the frames, the browser modes and the CSP of each mode.
+- [Browser](browser.md): the frames, the browser modes and the CSP of each browser mode.
 - [Data policy](data-policy.md): external data, consent and organisation policy.
 - [Signature line](../spec/signature-line.md): the grammar and the v1 scheme.
 - [Pins](pins.md#10-resource-limits): the value of each limit.

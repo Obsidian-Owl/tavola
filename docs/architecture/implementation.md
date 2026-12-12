@@ -16,7 +16,7 @@ flowchart TB
   accTitle: Packages and runtimes
   accDescr: The renderer and the Node tools use @tavola/core. The tavola binary holds the Node tools, and the Go and Python packages call it. The conformance suite tests each of them.
   SUITE["Conformance suite: JSON cases and the example file"]
-  CORE["@tavola/core: TypeScript, ES2022, no I/O"]
+  CORE["@tavola/core: TypeScript, no I/O"]
   CORE --> VIEW["@tavola/view: the renderer and its bundle chunks"]
   CORE --> NODE["Node: CLI, LSP, PDF export, indexer, MCP server"]
   NODE --> BIN["tavola binary: Node single executable application"]
@@ -36,7 +36,7 @@ All text semantics live once, in `@tavola/core`. Two parsers can read one file i
 | Rule | Detail |
 |---|---|
 | Scope | The core is `@tavola/core` only. It splits and parses the file, builds the Tavola tree, validates, fixes, makes the agent view and writes canonical output. |
-| No I/O | The core is pure ES2022. It MUST NOT do I/O or generate code at run time. A lint rule enforces this ([engineering §3](engineering.md#3-languages-and-tools)). |
+| No I/O | The core is pure [ECMAScript](pins.md#3-standards). It MUST NOT do I/O or generate code at run time. A lint rule enforces this ([engineering §3](engineering.md#3-languages-and-tools)). |
 | Fetches | The renderer fetches declared data, never the core ([data policy §2](data-policy.md#2-who-fetches)). |
 | Trust | The core belongs to trusted viewer code. [Security](security.md) gives the trust zones. |
 | Parser interface | Code calls the parser through `parse(bytes): Tree`. A faster parser MAY replace micromark if it passes 100% of the Parser cases. |
@@ -55,7 +55,7 @@ v1 ships the packages below. All of them share one version number ([engineering 
 | `@tavola/view` | Browser | The renderer, its bundle chunks, `tavola-viewer.html` and `tavola-csp.json` |
 | `@tavola/chart`, `@tavola/diagram`, `@tavola/exthost` | Browser | Chart compiler; Mermaid subset check, frame page and scene converter; extension host |
 | `@tavola/export-pdf`, `@tavola/cli`, `@tavola/lsp`, `@tavola/index` | Node | PDF export, CLI and binary input, language server, reference indexer and MCP server |
-| `@tavola/vscode` | VS Code | An LSP client with no logic of its own. The agent tools lead decides whether it ships in M2. |
+| `@tavola/vscode` | VS Code | An LSP client with no logic of its own. Whether it ships in M2 is open item [O31](open-items.md). |
 | Go module `github.com/Obsidian-Owl/tavola/go` | Go | A wrapper over the binary, with no runtime dependencies |
 | Python package `tavola` | Python | A wrapper over the binary, with no runtime dependencies |
 
@@ -71,7 +71,7 @@ The native binary, `tavola`, is a Node single executable application. It holds t
 | Protocol | `tavola serve --stdio` reads one JSON request on each line and writes one JSON response on each line. |
 | Request | `{"id": 7, "op": "parse", "input": {"text": "…", "fileName": "a.tavola.md"}}`. The operations are `parse`, `validate` and `fix`. |
 | Response | `{"id": 7, "ok": true, "result": {…}}`, with the same `id` |
-| Process | A wrapper keeps one binary process open. A bad request line gives an error response, and the process stays alive. |
+| Process | A wrapper keeps one binary process open. A request line that is not a valid request gives an error response, and the process stays alive. |
 | Version check | A wrapper requires the same `MAJOR.MINOR` from `tavola version --json` as its own version. |
 
 This table lists every `tavola` command. The linked section owns the rules of each one.
@@ -154,14 +154,14 @@ if err := json.Unmarshal(out, &report); err != nil {
 |---|---|
 | Claim | A conformance claim MUST pass 100% of the required tests of its class, on the public results page. |
 | Browser engines | A Browser Viewer runs in Chromium, Firefox and WebKit, in the current and previous major versions of each browser. |
-| Browser Viewer profiles | One for each browser mode ([browser §8](browser.md#8-tests-for-each-mode)). In v1, the Browser Viewer profile for pre-rendered mode tests only the `static` pre-render profile. |
+| Browser Viewer profiles | One for each browser mode ([browser §8](browser.md#8-tests-for-each-browser-mode)). In v1, the Browser Viewer profile for pre-rendered mode tests only the `static` pre-render profile. |
 | Extension host | A Viewer or Exporter claim states whether it includes the extension host. |
 | Exporter | The Exporter class covers tagged PDF only. |
 | Indexer | The Indexer class tests the search chunks and the agent view ([search and citations](search-and-citations.md)). |
 | Browser tests | They check observable output only: the display plan, the accessibility tree, the network log and CSP reports. |
 | Browser failures | A browser test fails on any request outside the base URL, any CSP or Trusted Types violation, or a bundle chunk above its budget. |
 | Static output | A pre-rendered page MUST contain no script. |
-| Example file | [The example file](examples/quarterly-review.tavola.md) is a must-pass case for every class. With the doc profile, it MUST validate with no error and no warning. With the deck profile, its only diagnostic is `deck.untitled` (warning). |
+| Example file | [The example file](examples/quarterly-review.tavola.md) is a must-pass case for every class. It MUST validate with no error and no warning, with the doc profile and with the deck profile. |
 | Example file in CI | CI runs the example file in each pull request, in the merge queue, each night and at each release (§4.2). |
 
 ### 4.2 Cases and the suite
@@ -206,6 +206,7 @@ The suite runs in CI at four points ([engineering §7](engineering.md#7-ci-on-gi
 | Rule pages | `https://obsidian-owl.github.io/tavola/rules/<rule-id>` until the domain decision | One page for each rule id ([validator](validator.md)) |
 | Agent Skill | Release asset `tavola-skill-X.Y.Z.zip`, with provenance | The release fails if the Skill main files, `SKILL.md` and `references/vocabulary-card.md`, pass their token budget ([pins](pins.md#10-resource-limits)). |
 | Results page | `https://obsidian-owl.github.io/tavola/conformance/` until the domain decision | One row for each implementation and version |
+| Fragment grammar | `https://obsidian-owl.github.io/tavola/spec/1.0/fragment` until open item O26 closes | The `conformsTo` value of a [citation](../spec/citation.md) |
 
 ## 5. Governance
 

@@ -1,6 +1,6 @@
 # Open items
 
-**Status:** current. **Purpose:** the open items O1 to O30, each with one owner role and one due milestone. **Owner:** specification editor.
+**Status:** current. **Purpose:** the open items O1 to O31, each with one owner role and one due milestone. **Owner:** specification editor.
 
 Each open item has one owner role and one due milestone. If the owner role cannot close an item by its due milestone, it records a new date here. A closed item names the file that closes it. The [roadmap](roadmap.md) gives the milestones.
 
@@ -15,7 +15,7 @@ Each open item has one owner role and one due milestone. If the owner role canno
 | O7 | Which default embedding model does the indexer use? It needs an open licence and a size limit (REV-10). | Agent tools lead | M1 | Open |
 | O8 | How does an agent sign for a person? | Security lead | After v1 | Open |
 | O9 | Does the JDF series agreement offer OWFa 1.0? | Specification editor | M5 | Open |
-| O10 | Can the folder form read sibling files outside an opened workspace? Until this closes, the format allows embedded assets only, and v1 supports the single-file form only (C52). | Security lead | M0 | Open |
+| O10 | Can the folder form read sibling files outside an opened workspace? Until this closes, the format allows embedded assets only. v1 ships the single-file form only. If this closes "yes", the folder form enters the format in 1.x (C52). | Security lead | M0 | Open |
 | O11 | Who runs the extension prefix registry, and how? | Specification editor | M1 | Open |
 | O12 | How does the security response process meet the 7-day advisory rule (C06)? | Security lead | M1 | Open |
 | O13 | Which legal entity holds the Apple and Windows code-signing identities and the Apple developer account (ENG-17, X-ENG-2)? | Specification editor | M0 | Open |
@@ -27,7 +27,7 @@ Each open item has one owner role and one due milestone. If the owner role canno
 | O19 | Does the project owner confirm two decisions that have no U row? First, Go and Python wrappers ship in v1, built in M1 (REV-05). Second, the safety claim in embedded mode needs a `frame-src` rule in the host page, else restricted mode (REV-08). Does the project owner also confirm C39? | Specification editor; the project owner decides | M0 | Closed: [U13 and U14](decision-register.md#owner-decisions-u) answer it. REV-08 stands as decided. |
 | O20 | Which reference laptop and reference phone do the time budgets use? | Specification editor | M0 | Open |
 | O21 | Which GitHub plan does the project use, and does it give enough fuzz minutes (X-ENG-7)? | Specification editor | M1 | Open |
-| O22 | Do the four unscheduled analysis experiments run, and in which milestone? [Experiments §3](experiments.md#3-experiments-not-in-this-plan) says what each one tests. | Specification editor | M0 | Open |
+| O22 | Do the six unscheduled analysis experiments run, and in which milestone? [Experiments §3](experiments.md#3-experiments-not-in-this-plan) says what each one tests. | Specification editor | M0 | Open |
 | O23 | How do extension trust levels work without signatures (PKG-13, C51)? | Security lead | M2 | Open |
 | O24 | How does an organisation configure its trust store for signature keys? | Security lead | M2 | Open |
 | O25 | Which command starts the MCP server? | Agent tools lead | M4 | Open |
@@ -36,3 +36,4 @@ Each open item has one owner role and one due milestone. If the owner role canno
 | O28 | Does RFC 8785 canonical JSON work for the two sample extensions (C42)? | Renderer lead | M4 | Open |
 | O29 | Does the rule `export.alt-absent` (error) still hold? `a11y.image-alt` gives only a warning for an image with no alt text, and the schemas already require the text alternatives of charts and diagrams. | Agent tools lead | M0 | Open |
 | O30 | Organisation fetch proxy, private-network data sources and an organisation-wide external-link confirmation: which keys does the policy file add, and how do viewers apply them (C55)? | Security lead | v1.1 | Open |
+| O31 | Does the VS Code client, `@tavola/vscode`, ship in M2? | Agent tools lead | M2 | Open |

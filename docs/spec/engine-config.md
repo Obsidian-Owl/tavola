@@ -41,7 +41,7 @@ mermaid.initialize({
 | `layout` | `dagre`. EXP-08 compares dagre with ELK on grouped diagrams. |
 | `maxTextSize`, `maxEdges` | The values of the locked Mermaid configuration row in [pins](../architecture/pins.md#10-resource-limits) |
 | `deterministicIDSeed` | A fixed value. No string from the file reaches the configuration. |
-| `themeVariables`, `fontFamily` | The theme compiler writes them from the token table in [themes and PDF](../architecture/themes-and-pdf.md). `darkMode` follows the colour scheme of the theme. |
+| `themeVariables`, `fontFamily` | The theme compiler writes them from the design token table in [themes and PDF](../architecture/themes-and-pdf.md). `darkMode` follows the colour scheme of the theme. |
 | `secure` | Lists every key above, so that no directive can change it. The subset check also rejects all directives. |
 
 ### 1.2 Output

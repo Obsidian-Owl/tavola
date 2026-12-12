@@ -4,7 +4,7 @@
 
 The Tavola tree is the tree that `@tavola/core` gives for one file (SYN-10). It uses the mdast node types, with UTF-8 byte positions.
 
-## 1. Rules
+## 1. Tree rules
 
 | Rule | Detail |
 |---|---|
@@ -79,11 +79,11 @@ interface Keyboard extends Parent { type: "keyboard" }
 // image, linkReference, imageReference.
 ```
 
-The heading id comment, the asset section and the signature line do not become `comment` nodes. The id comment sets `Heading.id`. The core reads a valid asset section into `Root.assets`. An invalid section ([asset section §3](assets-section.md#3-rules)) becomes one `html` node at the end of the root, which a viewer shows as literal text. [Security](../architecture/security.md) owns the signature line.
+The heading id comment, the asset section and the signature line do not become `comment` nodes. The id comment sets `Heading.id`. `@tavola/core` reads a valid asset section into `Root.assets`. An invalid section ([asset section §3](assets-section.md#3-asset-section-rules)) becomes one `html` node at the end of the root, which a viewer shows as literal text. [Security](../architecture/security.md) owns the signature line.
 
 ## 3. JSON example
 
-This input is 286 bytes long. It shows the tree only. It is not a complete valid file: it has no H1 and no `sales-2026` dataset. The chart body matches its schema, so its `status` is `ok`.
+This input is 286 bytes long. It shows the tree only. It is not a complete valid file: the chart names the `sales-2026` dataset, which the input does not hold (`ref.dataset-unknown`). The chart body matches its schema, so its `status` is `ok`.
 
 ````markdown
 ---

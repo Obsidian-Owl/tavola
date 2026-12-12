@@ -2,7 +2,7 @@
 
 **Status:** current. **Purpose:** the form of a specification example, a conformance case and a browser case. **Owner:** [implementation](../architecture/implementation.md).
 
-The [implementation](../architecture/implementation.md#4-conformance) file gives the classes and the claim rules. The keywords MUST, SHOULD and MAY are normative. The values in the examples show the form only. The requirement ids in the examples only show the form.
+The [implementation](../architecture/implementation.md#4-conformance) file gives the classes and the claim rules. The keywords MUST, SHOULD and MAY are normative. The values in the examples show the form only. A requirement id in an example, such as `R-PKG-NNN`, is a placeholder.
 
 ## 1. Specification example
 
@@ -32,7 +32,7 @@ date: 2026-12-11
 ```json
 {
   "id": "syn-meta-self-describing-001",
-  "requirement": "R-SYN-007",
+  "requirement": "R-SYN-NNN",
   "classes": ["parser", "validator"],
   "since": "1.0",
   "input": {
@@ -63,12 +63,12 @@ The [diagnostic object](diagnostic.md) gives the diagnostic fields, and the [tre
 
 ### 2.1 Case for a newer minor version
 
-This case checks the rules for a file that declares a newer minor version ([rules](rules.md#files-of-a-newer-minor-version)). Version 1.0 has no built-in block named `timeline` and no chart type `bars`, so the validator reports two notes.
+This case checks the rules for a file that declares a newer minor version ([rules](rules.md#files-of-a-newer-minor-version)). Version 1.0 has no built-in block named `timeline` and no chart type `bars`, so the validator reports two notes. The `timeline` block has no `id`, but it gives no `id.missing`. A block that gets `syntax.block-unknown-newer` reports only that rule ([one problem, one id](rules.md#rule-ids)).
 
 ```json
 {
   "id": "pkg-newer-minor-001",
-  "requirement": "R-PKG-020",
+  "requirement": "R-PKG-NNN",
   "classes": ["parser", "validator"],
   "since": "1.0",
   "input": {
@@ -95,7 +95,7 @@ A case for the Browser Viewer profile of pre-rendered mode checks the output pag
 ```json
 {
   "id": "brw-prerender-static-001",
-  "requirement": "R-BRW-008",
+  "requirement": "R-BRW-NNN",
   "classes": ["browser-viewer"],
   "profile": "pre-render",
   "since": "1.0",
@@ -131,7 +131,7 @@ The suite also holds these browser cases:
 
 | Case | Rule |
 |---|---|
-| Scene frame without `'unsafe-eval'` | The harness loads the example file in each browser engine. The CSP of the Scene frame has no `'unsafe-eval'` ([browser §5.1](../architecture/browser.md#51-directives-for-each-mode)). Each chart MUST draw, with no CSP violation. A Scene frame that builds a Vega view with no `expr` option fails this case. |
+| Scene frame without `'unsafe-eval'` | The harness loads the example file in each browser engine. The CSP of the Scene frame has no `'unsafe-eval'` ([browser §5.1](../architecture/browser.md#51-directives-for-each-browser-mode)). Each chart MUST draw, with no CSP violation. A Scene frame that builds a Vega view with no `expr` option fails this case. |
 
 ## 4. Adapters and results
 

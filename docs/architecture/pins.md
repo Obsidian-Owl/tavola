@@ -44,6 +44,9 @@ Byte budgets use KiB and MiB ([glossary](../glossary.md#5-abbreviations-and-unit
 | Signature scheme | Ed25519 over DSSE PAE | SEC-14 |
 | Reserved signature label | C2PA 2.4, Annex A.9 shape | SEC-14 |
 | CSV | RFC 4180 | CMP-07 |
+| Accessibility | WCAG 2.2, level AA success criteria | VIE-14, CMP-17 |
+| Unicode | Unicode 18.0.0: the character data of the hidden-character tables | SEC-16 |
+| Confusable characters | UTS #39 of Unicode 18.0.0, "Moderately Restrictive" profile | SEC-05 |
 | Field types | Frictionless v2, nine types | CMP-07 |
 | Citation object | W3C Web Annotation `SpecificResource` | AGT-11 |
 | Quote fragment | WICG text directive | AGT-10 |
@@ -76,7 +79,7 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 
 | Drawing engine | Reference version | Purpose | Bundle chunk | Id |
 |---|---|---|---|---|
-| Mermaid | 12.4.1, `flowchart` and `sequenceDiagram` only, `layout: "dagre"` | Lays out and draws `mermaid` diagrams | `diagram.js` | C06, CMP-12, SEC-12 |
+| Mermaid | 12.4.1, `layout: "dagre"`; [subset](../spec/mermaid-subset.md#1-accepted-constructs) | Lays out and draws `mermaid` diagrams | `diagram.js` | C06, CMP-12, SEC-12 |
 | Vega | 6.4.2 | Draws a compiled chart as a scene | `chart.js` | C06, SEC-13 |
 | Vega-Lite | 6.5.0, locked Vega-Lite 6 profile | Chart grammar that a `chart` block compiles to | `chart.js` | C06, CMP-04 |
 | vega-interpreter | 2.3.2 (no `'unsafe-eval'`) | Runs Vega expressions with no `eval` | `chart.js` | C06 |
@@ -91,7 +94,7 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 |---|---|---|---|---|
 | `@tavola/core` | `micromark` | 4.0.3 | CommonMark parser | ENG-02 |
 | `@tavola/core` | `micromark-extension-gfm` | 3.0.0 | GFM syntax for micromark | ENG-02 |
-| `@tavola/schemas` (build time only) | ajv, standalone mode | 8.20.0 | Compiles JSON Schema validators at build time | ENG-02 |
+| `@tavola/schemas` (build time only) | ajv, with standalone code output | 8.20.0 | Compiles JSON Schema validators at build time | ENG-02 |
 | `@tavola/lsp` | `vscode-languageserver`, `vscode-languageserver-textdocument` | 11.0.2, 1.0.16 | Language server framework and its text document library | ENG-03 |
 | `@tavola/index` | `@modelcontextprotocol/server` | 2.5.0 | MCP server framework | ENG-03 |
 | `@tavola/index` | `node:sqlite` with FTS5 (SQLite 3.54.1 in Node.js 26) | In Node.js | Full-text search store | ENG-03, C36 |
@@ -238,7 +241,7 @@ The reference laptop and the reference phone are 2024 devices. Open item O20 nam
 
 ## 10. Resource limits
 
-These are the safety ceilings for every viewer (SEC-17). [security](security.md) gives what a viewer shows when content passes a limit. A block vocabulary MAY set a stricter limit, never a looser one (C23). Size and count limits are conformance tests. Time limits are only a second check, because they depend on the device.
+These are the safety ceilings for every viewer (SEC-17, C23). [Security §7](security.md#7-resource-limits) gives the rules of these limits, and what a viewer shows when content passes one.
 
 | Entry | Limit | Id |
 |---|---|---|
@@ -263,8 +266,8 @@ These are the safety ceilings for every viewer (SEC-17). [security](security.md)
 | Extension call | 2 s; 64 MiB of memory; a new instance; at most 1 MiB of JSON output | SEC-09, C33 |
 | Scene | 1 MiB; 10,000 nodes; depth 32; 200,000 path commands; 100,000 text characters | CMP-15, SEC-17 |
 | Index text | 64 KiB for each block | CMP-18 |
-| Organisation policy file | 1,000 rules in each of `external_data` and `extensions`. A data `match` has at most 2,048 characters, and an extension `match` 72. The `id` has at most 64. | SEC-08 |
-| Blocks that draw at the same time | 4. Print, PDF and deck preparation draw all blocks first. | CMP-19 |
+| Organisation policy file | 1,000 rules in each of `external_data` and `extensions`. A data `match` has at most 2,048 characters, and an extension `match` 71. The `id` has at most 64. | SEC-08 |
+| Blocks that draw at the same time | 4 | CMP-19 |
 | External data sources | 10 for each file; fetch timeout 10 s | SEC-07, SEC-17 |
 | External data source response, `max_bytes` | Default 1 MiB; ceiling 5 MiB | SEC-07 |
 | External data source cache, `cache_minutes` | Default 60; ceiling 10,080 | SEC-08 |
@@ -280,6 +283,34 @@ These are the safety ceilings for every viewer (SEC-17). [security](security.md)
 | Comment limit | 100 characters for a YAML or Mermaid comment, or a line 2 that is not a signature line (`safety.long-comment`) | SEC-16 |
 | Alt text limit | 250 characters for alt text or a link title (`safety.long-alt-text`) | SEC-16 |
 | Description minimum | 5 words (`a11y.description-weak`) | CMP-17 |
+
+Field lengths are schema limits, not safety ceilings. A value outside one gives the rule in the Rule column, not `limit.exceeded`.
+
+| Field | Length in characters | Rule | Id |
+|---|---|---|---|
+| Front matter `title` | 1 to 200 | `schema.value` | SYN-07 |
+| Front matter `description` | 1 to 500 | `schema.value` | SYN-07 |
+| Chart `title` | 1 to 120 | `schema.value` | CMP-02 |
+| Chart `description` | 1 to 500 | `schema.value` | CMP-02 |
+| Chart `xTitle`, `yTitle` | 1 to 80 | `schema.value` | CMP-02 |
+| Dataset `title` | 1 to 120 | `schema.value` | CMP-06 |
+| Dataset `description` | 1 to 500 | `schema.value` | CMP-06 |
+| Dataset or inline data `source` | 1 to 200 | `schema.value` | CMP-06, C25 |
+| CSV header name (a `fields` key) | 1 to 64 | `content.csv-header` | CMP-07 |
+| Column `title` | 1 to 80 | `schema.value` | CMP-07 |
+| Column `description` | 1 to 300 | `schema.value` | CMP-07 |
+| Each `categories` value | 1 to 200 | `schema.value` | CMP-07 |
+
+Tools and views also stop at these counts. No rule id reports them.
+
+| Entry | Limit | Id |
+|---|---|---|
+| Fix passes | `tavola check --fix` runs at most 10 passes | AGT-04 |
+| Agent diagnostics | The `agent` format stops after 20 diagnostics by default (`--max-diagnostics`) | AGT-05 |
+| Repair rounds | At most 3 language model rounds in the repair loop | AGT-08 |
+| Doc view table rows | The doc view shows the first 25 rows of a dataset table, then "Show all" | CMP-08 |
+| Placeholder rows | A placeholder shows at most 10 rows of its data, then "Show all" | CMP-16 |
+| Swipe distance | A horizontal swipe of 50 px or more on a touch screen changes the slide | BRW-06 |
 
 ## 11. Quality targets for v1
 
@@ -324,7 +355,7 @@ These are the safety ceilings for every viewer (SEC-17). [security](security.md)
 |---|---|---|
 | Wait for a new dependency release | 7 days: pnpm `minimumReleaseAge: 10080` and Renovate `minimumReleaseAge: "7 days"`. A security patch skips the wait. | ENG-05 |
 | Pins | Exact versions for each dependency and tool; a full commit SHA for each action | ENG-05, ENG-15 |
-| 7-day advisory rule | Release a patch for a HIGH or CRITICAL finding within 7 days. Day 0 is the public advisory for a drawing engine, or the date of a report to Tavola. | C06, SEC-12, ENG-16 |
+| 7-day advisory rule | Release a patch for a HIGH or CRITICAL finding within 7 days. Day 0 is the date Tavola learns of the advisory: a private report, or a public advisory or OSV alert for any dependency. | C06, SEC-12, ENG-16 |
 | Security report | Acknowledge within 2 business days; disclose after 90 days by coordination | ENG-18 |
 | Package version | One SemVer version, separate from the format version. [Engineering §8](engineering.md#8-releases) lists the artefacts. | ENG-16 |
 | Versions before v1.0 | `0.Y.Z` from M1; `1.0.0-rc.N` in M5; `1.0.0` at v1.0 | ENG-16 |

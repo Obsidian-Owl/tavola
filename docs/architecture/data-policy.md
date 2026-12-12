@@ -48,7 +48,7 @@ The block always shows its static data first. Live data replaces it only after a
 | `@tavola/core`, validator, indexer, MCP server, agent view | No. They use the static data. |
 
 - The fetcher and the policy gate belong to the renderer, in trusted viewer code. `@tavola/core` has no I/O, so it MUST NOT fetch (C44).
-- [Browser §5.1](browser.md#51-directives-for-each-mode) gives the CSP of the public standalone viewer, which has no `connect-src`. Live data that the reader approves in it is open item O14, for 1.x.
+- [Browser §5.1](browser.md#51-directives-for-each-browser-mode) gives the CSP of the public standalone viewer, which has no `connect-src`. Live data that the reader approves in it is open item O14, for 1.x.
 - No code path goes from a URL in the file to `fetch`, except an approved declared data source.
 
 ## 3. Declare a data source
@@ -71,10 +71,10 @@ sources:
 
 | Field | Rule |
 |---|---|
-| Data source name | A Tavola id (C59). The map holds at most the data source count limit in [pins](pins.md#10-resource-limits). |
-| `url` | Required. An exact `https:` URL of 2,048 characters or fewer, with no user name, port or fragment. |
+| Data source name | A Tavola id (C59). The [limits in pins](pins.md#10-resource-limits) cap the number of data sources in the map. |
+| `url` | Required. An exact `https:` URL with no fragment, within the length limit in [pins](pins.md#10-resource-limits). It MUST pass the network host check of `safety.source-host`. |
 | `format` | Required. `csv`, `json` or `image`. |
-| `purpose` | Required. Plain text, 10 to 200 characters. The prompt shows it as "The author says". |
+| `purpose` | Required. Plain text within the length limits in [pins](pins.md#10-resource-limits). The prompt shows it as "The author says". |
 | `blocks` | Required for `csv` and `json`; not allowed for `image`. A list of block ids that the data source refreshes. |
 | `max_bytes` | Optional. The largest response the renderer accepts. The default and the ceiling are in [pins](pins.md#10-resource-limits). |
 | `cache_minutes` | Optional. How long the renderer keeps validated data. The default and the ceiling are in [pins](pins.md#10-resource-limits). |
@@ -84,7 +84,7 @@ sources:
 - An image uses a data source when its destination equals the `url` of an `image` data source exactly.
 - A remote image never loads unless an `image` data source has its exact URL (C49). It shows as a box with its alt text and its network host.
 - The validator reports a broken `blocks` entry with `ref.source-block-unknown` (error), and an undeclared remote image with `ref.remote-image-undeclared` (warning).
-- A data source URL with an IP literal, `localhost`, a port, a user name or a special-use name gives `safety.source-host` (error). The schema checks only the `https:` form, so this rule owns every network host check.
+- A data source URL that fails the network host check gives [`safety.source-host`](../spec/rules.md#safety-rules) (error). That rule is the one home of the check. The schema checks only the `https:` form.
 
 ## 4. Fetch rules
 
@@ -100,7 +100,7 @@ The renderer's fetcher sends one request for each approved data source.
 | Fetch mode | `mode: "cors"` |
 | `Accept` header | `text/csv`, `application/json`, or the five raster image types |
 | Time limit | The fetch time limit in [pins](pins.md#10-resource-limits) |
-| Network host check | Reject IP literals, `localhost`, explicit ports and the names `.local`, `.internal`, `.lan` and `.home.arpa` |
+| Network host check | Reject a URL that fails the check of [`safety.source-host`](../spec/rules.md#safety-rules) |
 
 A public name can resolve to a private address. The network host check cannot see this in a browser. Private Network Access covers that case where the browser has it.
 
@@ -197,9 +197,11 @@ The policy gate decides each data source by four policy layers, highest first. T
 | Embedded mode | The host page's `policy` option. The host page decides trust. The host page's CSP `connect-src` is a second check. | The same |
 | Standalone mode | None. The public viewer never fetches. | A managed viewer build (below) |
 | Pre-rendered mode | None. A `static` page never fetches. | None |
-| Managed browsers | The block and allow lists of the browser, as a second check | The browser force-installs the managed viewer build and blocks other viewer web origins. |
+| A browser that the organisation manages | The block and allow lists of the browser, as a second check | The browser force-installs the managed viewer build and blocks other viewer web origins. |
 
-**Managed viewer build (v1.1).** Each managed viewer build serves one organisation and holds its policy. The organisation serves it from its own web origin. [Browser §5.1](browser.md#51-directives-for-each-mode) gives its CSP. EXP-21 tests it.
+**Policy source in the report.** The `origin` field of the decision report (§6.4) names the policy source that decided. `host` is the host page's `policy` option. `settings` is policy layer 2, reader choice: the viewer settings and the remembered prompt answers. `managed-build` is the policy of a managed viewer build.
+
+**Managed viewer build (v1.1).** Each managed viewer build serves one organisation and holds its policy. The organisation serves it from its own web origin. [Browser §5.1](browser.md#51-directives-for-each-browser-mode) gives its CSP. EXP-21 tests it.
 
 ### 6.4 Decision report
 
@@ -208,7 +210,7 @@ The policy gate reports each decision. The host page gets the report through the
 | Field | Value |
 |---|---|
 | `policy` | The policy `id` and the SHA-256 of the policy file |
-| `origin` | Where the policy comes from (§6.3): `host`, `settings` or `managed-build` |
+| `origin` | The policy source (§6.3): `host`, `settings` or `managed-build` |
 | `source`, `url` | The data source name and its exact URL |
 | `rule` | The `match` of the rule that decided, or none |
 | `layer` | The policy layer, 1 to 4 |
@@ -238,7 +240,7 @@ A rule decides only whether a module runs. It never changes what the module can 
 | Policy schema with `locked` | Yes | Same |
 | One policy gate with the four fixed policy layers | Yes | Same |
 | Decision report and `onPolicyDecision` | Yes | Adds the `enforced` value |
-| Settings store keyed by rule | Yes | Same |
+| A store of reader choices, keyed by rule | Yes | Same |
 | Locked rules that the viewer enforces | No | Yes |
 | Managed viewer build, with a build-time `connect-src` | No | Yes |
 | Policy conformance tests of the managed viewer build (EXP-21) | No | Yes |
@@ -270,6 +272,6 @@ A fixed URL lets the author learn only the reader's IP address and the time. The
 ## Read next
 
 - [Security](security.md): trust boundaries, the safety claim, links and images.
-- [Browser](browser.md): browser modes and the CSP of each mode.
+- [Browser](browser.md): browser modes and the CSP of each browser mode.
 - [Validator](validator.md) and [rules](../spec/rules.md): the diagnostics for data sources.
 - [Pins](pins.md#10-resource-limits): data source count, response size, fetch time and cache limits.

@@ -81,7 +81,7 @@ interface Detail { title: string; lines: { label: string; value: string }[] }
 | Entry | Rule |
 |---|---|
 | Tree | Node 0 is a `group` with no `parent`. Each other node has a `parent` that is the index of an earlier `group` node. Thus the list is always a tree. |
-| Colour roles | The theme token names in [themes and PDF](../architecture/themes-and-pdf.md). Colour groups use `chart.category-1` to `chart.category-8` in order. |
+| Colour roles | The design token names in [themes and PDF](../architecture/themes-and-pdf.md). Colour groups use `chart.category-1` to `chart.category-8` in order. |
 | Numbers | Finite. Coordinates are from −100,000 to 100,000. |
 | Stroke | Width 0–20. A dash pattern has 4 numbers or fewer. |
 | Text | `content` has 500 characters or fewer. `size` is 6–96 px. `angle` is −90° to 90°. The renderer clips text at `maxWidth`. |
@@ -168,9 +168,9 @@ interface CatalogueEntry {
 
 ## 6. Extension contract
 
-### 6.1 WIT world and core module
+### 6.1 WIT world and WebAssembly core module
 
-An extension is a WebAssembly 2.0 core module with zero imports. It exports the core functions that the canonical ABI lifts to this world:
+An extension is a [WebAssembly](../architecture/pins.md#3-standards) core module with zero imports. It exports the low-level functions that the canonical ABI lifts to this world:
 
 ```wit
 package tavola:extension@1.0.0;
@@ -183,7 +183,7 @@ world block-renderer {
 }
 ```
 
-| Core module export | Signature |
+| Module export | Signature |
 |---|---|
 | `memory` | One memory |
 | `cabi_realloc` | `(i32, i32, i32, i32) -> i32` |
@@ -207,7 +207,9 @@ interface RenderRequest {
   view: View;
 }
 interface Table { id: string; title: string; columns: Column[]; rows: Cell[][] }
-interface Column { name: string; title: string; type: FieldType }   // the nine dataset types
+interface Column { name: string; title: string; type: FieldType }
+type FieldType = "string" | "number" | "integer" | "boolean" | "date"
+  | "datetime" | "time" | "year" | "yearmonth";   // the nine dataset types
 type Cell = null | string | number | boolean;   // null: absent; dates and times in their lexical form
 interface Theme {
   scheme: "light" | "dark";
@@ -245,7 +247,7 @@ interface RenderError {
 }
 ```
 
-- `accessible` MUST hold at least one table or one outline item. It is the long text alternative of the block.
+- `accessible` MUST hold at least one table or one outline entry. It is the long text alternative of the block.
 - The renderer shows a `RenderError` message in the placeholder status line: "The block has an error: …".
 - The viewer shows `indexText` in the "Text" panel of the block, so search sees nothing that a reader cannot see.
 - [Components](../architecture/components.md#10-extensions) gives the rule on the same result bytes for the same request.

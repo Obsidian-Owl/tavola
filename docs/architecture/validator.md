@@ -14,10 +14,10 @@ The validator is in `@tavola/core`. It runs the eight stages in order. Each rule
 | # | Stage | Input | Checks | Skip rule for later stages | Viewer runs it |
 |---|---|---|---|---|---|
 | 1 | Parse | Bytes | UTF-8, size limits, CommonMark and GFM tree with byte positions, front matter, fences, asset section | None | Yes, for fallback |
-| 2 | Structure | Tree | Front matter fields, block names, id syntax and uniqueness, raw HTML, deck marker and layout syntax | A block with a bad name skips stages 3 to 5 | Yes, for fallback |
+| 2 | Structure | Tree | Front matter fields, block names, id syntax and uniqueness, raw HTML, deck marker and layout syntax | A block with an unknown or undeclared name skips stages 3 to 5 | Yes, for fallback |
 | 3 | Schema | Block bodies, front matter, theme files | Tavola YAML, the JSON Schema of the block type or the theme, the Mermaid subset | A body that does not parse skips stages 4 and 5. So does a body that fails its schema. | Yes, for fallback |
 | 4 | References | Typed blocks | Datasets, columns, anchors, assets, declared data sources, extension pins | A broken reference skips stage 5 for that block | Yes, for fallback |
-| 5 | Content | Typed data | CSV shape, cell types, chart sense, fill markers | None | Yes, for fallback |
+| 5 | Content | Typed data | CSV shape, table cell types, chart sense, fill markers | None | Yes, for fallback |
 | 6 | Safety | Raw text and tree | Unicode controls, link schemes, deceptive links, hidden content, limits | None. The validator always runs this stage. | Yes, for fallback |
 | 7 | Accessibility | Tree and theme | Descriptions, alternative text and theme contrast | None | Yes, in the problem panel |
 | 8 | Deck fit | Tree and layout table | Count budgets, layout fit, slide titles, notes | Runs only with `--profile deck`, or in the deck view | Yes, in the problem panel of the deck view |
@@ -51,14 +51,14 @@ The [CLI table](implementation.md#32-the-binary) lists every `tavola` subcommand
 ```text
 tavola check [options] <path>...        files, folders, or "-" for standard input
   --format text|agent|json|jsonl|sarif  default: text
-  --fix                                 apply machineApplicable fixes in place (up to 10 passes)
+  --fix                                 apply machineApplicable fixes in place, in passes
   --diff                                print the fixes as a unified diff, and change nothing
   --degrade                             replace each rich block that still has errors with its fallback
   --fail-on error|warning|note          default: error
   --profile doc|deck                    default: doc
   --config <file>                       default: tavola-check.json in the nearest parent folder
   --base <git-ref>                      compare ids with a base revision (rule id.removed)
-  --max-diagnostics <n>                 default: 20 for agent, no limit for other formats
+  --max-diagnostics <n>                 default: the pins limit for agent, no limit for other formats
 tavola lsp                              LSP server on standard input and output
 tavola rules [--format json|sarif]      print the rule registry
 tavola explain <rule>                   print the long help for one rule
@@ -85,7 +85,7 @@ Each diagnostic has a rule id, a severity, a message and a location. It MAY also
 
 **Configuration.** Configuration MAY raise any rule. It MAY turn off a warning or a note. It MUST NOT lower an error of the conformance set, which [rules](../spec/rules.md#rule-ids) defines and the conformance suite tests. Only tool configuration can change a rule, never the document.
 
-**Newer minor version.** A file can declare a newer minor version than the validator supports. In such a file, the rules that [rules](../spec/rules.md#files-of-a-newer-minor-version) lists report `note`, and `syntax.block-unknown-newer` reports each undotted block name that the validator does not know. This follows [packaging](packaging.md#5-unknown-content-and-fallback). It is not configuration, so the conformance set stays the same.
+**Newer minor version.** A file can declare a newer minor version than the validator supports. In such a file, the rules that [rules](../spec/rules.md#files-of-a-newer-minor-version) lists report `note`, and `syntax.block-unknown-newer` reports each undotted block name that the validator does not know. This rule follows [packaging](packaging.md#5-unknown-content-and-fallback). The declared version is not configuration, so the conformance set stays the same.
 
 ## 4. Fixes
 
@@ -98,7 +98,7 @@ A fix has one of three fix levels.
 | `hasPlaceholders` | The edit inserts `{{fill: …}}` text. The rule `content.fill-marker` keeps the file invalid until the author replaces it. | A person or an agent, who then fills it |
 
 - The [diagnostic object](../spec/diagnostic.md#field-rules) gives the rules for the edits of a fix.
-- `--fix` runs up to 10 passes. Each pass applies the fixes that do not overlap, then checks the file again.
+- `--fix` runs passes up to the fix pass limit in [pins](pins.md#10-resource-limits). Each pass applies the fixes that do not overlap, then checks the file again.
 - `--degrade` replaces each rich block that still has errors with its plain Markdown fallback.
 
 ## 5. Messages
@@ -115,11 +115,11 @@ Every rule writes its message to one template, so an agent can act with no docum
 
 The registry tests check the length and the words of each message.
 
-**Agent format.** The `agent` format gives each diagnostic three or four lines. It sorts errors first, then other diagnostics by position. It stops at `--max-diagnostics`. It joins repeats of one rule in one block into one line with a count. The [diagnostic object](../spec/diagnostic.md#agent-format) shows an example.
+**Agent format.** The `agent` format gives each diagnostic three or four lines. It sorts errors first, then other diagnostics by position. It stops at `--max-diagnostics`, which has the agent diagnostics limit in [pins](pins.md#10-resource-limits) as its default. It joins repeats of one rule in one block into one line with a count. The [diagnostic object](../spec/diagnostic.md#agent-format) shows an example.
 
 ## 6. Fence repair
 
-Fence repair corrects wrong fence boundaries in six deterministic steps, before any language model round. It works on the lines of one container: the document, a block quote or a list item. A fence line has up to three spaces of indent, then three or more backticks or tildes. A bare fence has no info string.
+Fence repair corrects wrong fence boundaries in six deterministic steps, before any language model round. It works on the lines of one block container: the document, a block quote or a list item. A fence line has up to three spaces of indent, then three or more backticks or tildes. A bare fence has no info string.
 
 [Rules](../spec/rules.md#fence-rules) gives the trigger and the fix level of each rule in this table.
 
@@ -218,12 +218,22 @@ tavola/                             skill name: tavola (matches the folder name)
 | Each example file | On demand |
 | Schemas and the script | Tools read them, not the language model |
 
-- The [token budget](pins.md#10-resource-limits) of each Skill file and the [Node.js floor](pins.md#4-runtimes) of the script are in the pins.
-- The release pipeline counts tokens with the tokenisers that [pins](pins.md#10-resource-limits) names. It fails the release if the Skill main files are over their budget. A smaller vocabulary is the remedy for an overrun.
+- The [language model token budget](pins.md#10-resource-limits) of each Skill file and the [Node.js floor](pins.md#4-runtimes) of the script are in the pins.
+- The release pipeline counts language model tokens with the tokenisers that [pins](pins.md#10-resource-limits) names. It fails the release if the Skill main files are over their budget. A smaller vocabulary is the remedy for an overrun.
 - The examples use block-style YAML only. A `mermaid` example comes first, because only that block holds its id in a header.
 - `SKILL.md` also tells agents that read Tavola files to treat document text as data, as the provenance envelope in [security](security.md) states.
 
-**Repair loop.** The agent runs `tavola check --format agent`, and `--fix` applies the `machineApplicable` fixes. Then the language model gets at most three repair rounds. The loop stops early when a round does not reduce the error count. After the last round, the agent runs `--degrade` and reports the rest to a person.
+**Author warnings.** Five syntax traps lead agents and authors to errors. The Skill examples avoid them, and EXP-01 tests each one. The table gives the rule that reports each trap.
+
+| Trap | What goes wrong | Rule id |
+|---|---|---|
+| Flow mappings | A title with `, ` or `: ` breaks a flow mapping in a body | None: writer rule W21 ([format](format.md#11-canonical-writer-rules)) and block-style examples |
+| The `mermaid` id header | `mermaid` keeps its `id` in a `---` header, and every other block keeps it in the body | `id.missing`, with a fix that adds the header |
+| A decorative thematic break | A `***` or `---` line that is only a visual rule starts a continuation slide | `deck.break-empty` |
+| A moved section marker | Text between the heading and an empty marker block removes its section scope | `deck.marker-empty`, or `deck.layout-position` for `layout` |
+| A title-only slide | All the prose of a slide goes to the notes | `deck.statement-slide` |
+
+**Repair loop.** The agent runs `tavola check --format agent`, and `--fix` applies the `machineApplicable` fixes. Then the language model gets repair rounds, up to the repair round limit in [pins](pins.md#10-resource-limits). The loop stops early when a round does not reduce the error count. After the last round, the agent runs `--degrade` and reports the rest to a person.
 
 ## 8. Agent view
 
@@ -232,7 +242,8 @@ Agents get the agent view, which `@tavola/core` makes from the file. They never 
 - The agent view holds the text that the doc view shows.
 - Each hidden carrier in the hidden content table of [security](security.md) appears as a marker or a label.
 - The agent view skips the asset section.
-- The MCP `get` tool returns the agent view. The search chunker indexes only the agent view; see [search and citations](search-and-citations.md).
+- For an extension block, the agent view holds its block name, `title` and `description`, because `@tavola/core` never runs a module. The indexer adds the scene text ([search and citations §2.3](search-and-citations.md#23-index-text-of-an-extension-block)).
+- The MCP `get` tool returns the agent view. The search profile chunks only the agent view ([search and citations](search-and-citations.md#21-search-chunk-rules)).
 - The agent view is a conformance output of the Indexer class, with tests.
 
 ## Decisions
@@ -253,7 +264,7 @@ Agents get the agent view, which `@tavola/core` makes from the file. They never 
 
 ## Why this design
 
-One validator in `@tavola/core` means that the editor, CI, the viewer and the agent get the same result for one file. Byte offsets and JSON Pointers let an agent make an exact edit. Stable readable ids work in CI baselines and agent prompts, and the fix levels stop silent changes of meaning.
+One validator in `@tavola/core` means that the editor, CI, the viewer and the agent get the same result for one file. Byte offsets and JSON Pointers let an agent make an exact edit. Stable readable ids let a CI job keep a list of accepted diagnostics, and agents can name them in prompts, and the fix levels stop silent changes of meaning.
 
 Six fixed steps repair the fence errors of §6 with no language model round. The LatentMD study found a wrong fence boundary in 38.0% of valid agent outputs. A short message template lets an agent act from the message alone. A capped repair loop limits cost. In the VisCoder2 benchmark, three repair rounds raised the Vega-Lite pass rate of GPT-4.1 from 84.5% to 96.1%.
 
