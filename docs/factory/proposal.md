@@ -9,7 +9,7 @@ Dec 11, 2026 · Status: **for review, nothing built yet**
 - **Proof comes from the top of the test pyramid.** Each acceptance scenario in a spec must map to a Playwright end-to-end test or an integration test. Tests are written and seen to fail *before* the code exists, by a different agent from the one that writes the code.
 - **Architecture as code:** a FINOS CALM model in `architecture/`, validated in CI, updated in the plan step, and drawn as a diagram in every PR that changes it.
 - **People read quickly:** specs and PRs open with a summary box, a diagram and an evidence table. Prose follows the ISO 24495-1 plain language principles and is linted.
-- **Guardrails against over-engineering and the wider guardrail strategy** are in [guardrails.md](guardrails.md).
+- **Guardrails against over-engineering and the wider guardrail strategy** are in [guardrails.md](guardrails.md). Code intelligence (impact analysis tied to CALM) and the security analysis stack are in [code-intelligence-and-security.md](code-intelligence-and-security.md).
 - **Start small:** phase 1 gives us the spine (spec → tests → code → review → merge). Stewards, release checks and audits come in phases 2 and 3.
 
 ## 1. The flow at a glance
