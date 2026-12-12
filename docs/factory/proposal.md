@@ -243,13 +243,22 @@ Audits only **open issues**. A person decides which ones become specs.
 | **2. Stewards** | `scout`, `pr-steward`, `merge-steward`, merge queue, risk rating, security reviewer tuned to Tavola's safety model | Less hand-holding per PR |
 | **3. Operations** | `release-captain`, release checks, scheduled audits, mutation testing, factory health report, dogfooding Tavola for specs and PRs | A factory that watches itself |
 
-## 11. Decisions I need from you
+## 11. Decisions
 
-1. **Stack.** I assume a TypeScript monorepo (pnpm, Vitest, Playwright), because the viewer runs in the browser. Do you want any part in Go (for example the CLI validator) or Python (search tooling)?
-2. **Claude in CI.** Running the review panel in GitHub Actions needs an Anthropic API key as a repo secret (`anthropics/claude-code-action`). Are you happy with that?
-3. **Human approval.** Proposed: auto-merge allowed for low-risk PRs that pass every gate; your approval required for medium and high risk (anything touching the parser, sanitiser, sandbox, CALM controls or CI). Too strict or too loose?
-4. **Community extensions.** OK to write our own small preset and extension instead of installing community ones?
-5. **Plain-English lint.** Start Vale as a warning for a few weeks, then make it blocking?
+| # | Decision | Status | Answer |
+| --- | --- | --- | --- |
+| 1 | Language and repo type | **Open**: waiting on the architecture analysis | — |
+| 2 | Claude in CI | Decided (Dec 12) | Short term: your Claude subscription OAuth token (`claude setup-token`) stored as the `CLAUDE_CODE_OAUTH_TOKEN` secret. Move to a Console API key or a cloud provider when usage grows or more people join. |
+| 3 | Merge policy | Decided (Dec 12) | Auto-merge low-risk PRs that pass every gate; your approval for medium and high risk |
+| 4 | Spec Kit customisation | Decided (Dec 12) | Write our own `tavola-preset` and `tavola-factory` extension; community ones for ideas only |
+| 5 | Code graph for agents | Decided (Dec 12) | Our own factory graph on SCIP, CALM and SARIF, plus Serena; time-boxed trial of CodeGraphContext |
+| 6 | Plain-English lint | Default unless you object | Vale warns for the first few weeks, then blocks |
+
+**Notes on the OAuth token**
+
+- The token belongs to your subscription. CI runs use your usage limits, and runs stop if the token expires or the plan changes.
+- The repo is public. GitHub does not pass secrets to workflows triggered by PRs from forks, and we will not use `pull_request_target` with the token. That way, outside contributors' code never runs with your token.
+- Only the review and steward workflows get the token. They also get the smallest GitHub permissions that work.
 
 ## Sources
 
