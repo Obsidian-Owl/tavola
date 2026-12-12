@@ -1,10 +1,10 @@
 # Tavola v1 architecture
 
-Status: authoritative, revision 2. Date: 12 December 2026. This document merges the eight analyses in [`analysis/`](analysis/) into one architecture. Revision 2 applies the [independent review](review.md) and the user's answers (U6 to U12).
+Status: authoritative, revision 2. Date: 12 December 2026. This document merges the nine analyses in [`analysis/`](analysis/) into one architecture. Revision 2 applies the [independent review](review.md), the user's answers (U6 to U12) and the engineering platform analysis (WS9).
 
 **Precedence.** This document wins on each decision and on each change that it states. For detail, the analysis section in each "Detail" link is normative, except text marked [Void] or [Changed]. [Section 5.2](#52-normative-rules-index) lists the analysis section for each rule.
 
-Companion files: the [decision register](decision-register.md), the [conflict log](conflict-log.md) (C01 to C33), the [experiments](experiments.md) (EXP-01 to EXP-20) and the [example file](examples/quarterly-review.tavola.md), a must-pass conformance case.
+Companion files: the [decision register](decision-register.md), the [conflict log](conflict-log.md) (C01 to C38), the [experiments](experiments.md) (EXP-01 to EXP-20) and the [example file](examples/quarterly-review.tavola.md), a must-pass conformance case.
 
 **Terms**
 
@@ -15,7 +15,7 @@ Companion files: the [decision register](decision-register.md), the [conflict lo
 | Pre-render | Static HTML that the renderer writes at build time: a cache, not an export. |
 | Agent view | The text that the core gives an agent: the shown content, with each hidden carrier labelled. |
 | M1, M2, M3 | The three browser modes: embedded in a third-party page, standalone viewer, pre-rendered page. |
-| Analysis IDs | `SYN` (01), `CMP` (02), `VIE` (03), `SEC` (04), `AGT` (05), `PKG` (06), `PPT` (07), `BRW` (08). |
+| Analysis IDs | `SYN` (01), `CMP` (02), `VIE` (03), `SEC` (04), `AGT` (05), `PKG` (06), `PPT` (07), `BRW` (08), `ENG` (09). |
 | REV IDs | Review findings; [section 10](#10-review-resolution-log) resolves each. |
 
 ## 1. Summary
@@ -92,7 +92,7 @@ These decisions override every analysis. The architecture keeps all of them.
 | U7 | Search ships both a search profile and a thin reference indexer with an MCP server. | AGT-13; [§4.6.5](#465-search-citations-and-the-reference-indexer) |
 | U8 | The five GitHub alerts are v1 callouts. | SYN-01; C12 |
 | U9 | The doc PDF needs no section titles in page headers and no page-numbered contents. Chromium print is enough. | VIE-15; C30 |
-| U10 | Use `github.com/Obsidian-Owl/tavola` addresses for schema `$id` values, rule pages and package paths until M0 ends. Decide the domain before M1 publishes schemas. Reserve the npm and PyPI names in M0. | §8.3 |
+| U10 | Use `github.com/Obsidian-Owl/tavola` addresses for schema `$id` values, rule pages and package paths until M0 ends. Decide the domain before M1 publishes schemas. Reserve the npm and PyPI names in M0. | §4.8.4, §8.3 |
 | U11 | Organisation policy may pre-approve a source, with no prompt. Admins can also enforce allow, deny or prompt rules that readers cannot override. Enforcement can ship after v1, but v1 must make it possible. | [§4.5.6](#456-organisation-policy); v1.1 |
 | U12 | The author layout override `> [!layout NAME]` is in v1. It chooses one of the eight slide layouts and adds no grid block. | VIE-05; [§4.3.2](#432-slide-rules) |
 
@@ -510,7 +510,7 @@ Each renderer release publishes `tavola-csp.json` with the values that a host ad
 |---|---|---|---|
 | M1 Embedded | `<tavola-view src="report.tavola.md">` from a module script, or `render(element, source, options)` from npm | `tav-` prefix for the renderer's fragment map | The host page |
 | M2 Standalone | `tavola-viewer.html`, one file with all chunks inline and CSP `default-src 'none'; frame-src 'none'`; or the installable viewer web app | Author ids | The viewer |
-| M3 Pre-rendered | `tavola build` or `tavola/publish-action`, profile `static`, no script | Author ids | The web server, plus a `<meta>` CSP with `frame-src 'none'` |
+| M3 Pre-rendered | `tavola build` or `Obsidian-Owl/tavola/publish-action`, profile `static`, no script | Author ids | The web server, plus a `<meta>` CSP with `frame-src 'none'` |
 
 **M1 trust equals host trust (REV-08).** In M1 the host page owns the toolbar and the policy. Thus M1 shows no signer names, only "Open in a Tavola viewer to check the signature". Consent controls accept only events with `isTrusted` true.
 
@@ -778,7 +778,7 @@ A citation is a W3C Web Annotation `SpecificResource` with a target hash (AGT-11
 | `quarterly-review.tavola.md#revenue:~:text=rose%20in%20each%20quarter` | A quote inside the section |
 | `quarterly-review.tavola.md#sales-2026:~:tavola-row=10-12` | Rows 10 to 12 of a dataset |
 
-Tavola ships both the search profile and a thin reference indexer (U7, AGT-13). The indexer is TypeScript on the validator core, with SQLite FTS5 and sqlite-vec. It bundles a default embedding model with an open licence and a size limit, chosen in M1 (O7, REV-10). In a local test, a hybrid query over 100,000 chunks took 56 ms on one core.
+Tavola ships both the search profile and a thin reference indexer (U7, AGT-13). The indexer, `@tavola/index`, is TypeScript on the validator core. It uses SQLite FTS5 from `node:sqlite`, and it scores vectors in JavaScript behind a `VectorStore` interface (ENG-03, C36). It bundles a default embedding model with an open licence and a size limit, chosen in M1 (O7, REV-10). In a local test, a vector query over 100,000 chunks took 78 ms at p95 on one core. Above 100,000 chunks, sqlite-vec can replace the JavaScript scan.
 
 The MCP server has six tools: `search`, `get`, `outline`, `resolve_citation`, `validate` and `status`. Each result has an anchor, a quote, a citation object and the provenance envelope. The indexer never fetches declared sources or links.
 
@@ -856,7 +856,7 @@ The diagram merges PKG-09 and CMP-01 (C32): an ignored data field could change w
 
 ### 4.8 Implementation and conformance
 
-Detail: [06 Packaging, governance and implementation](analysis/06-packaging-governance-implementation.md), [08 Browser rendering §5](analysis/08-browser-rendering-architecture.md). Decisions: [register, PKG](decision-register.md#06-packaging-governance-and-implementation-pkg).
+Detail: [06 Packaging, governance and implementation](analysis/06-packaging-governance-implementation.md), [08 Browser rendering §5](analysis/08-browser-rendering-architecture.md), [09 Engineering platform](analysis/09-engineering-platform.md). Decisions: [register, PKG](decision-register.md#06-packaging-governance-and-implementation-pkg), [register, ENG](decision-register.md#09-engineering-platform-eng).
 
 #### 4.8.1 One core, several hosts
 
@@ -884,7 +884,8 @@ In v1 the Go and Python packages call one native `tavola` binary over JSON on st
 | `@tavola/view` | The renderer, its chunks, `tavola-viewer.html` and `tavola-csp.json` |
 | `@tavola/chart`, `@tavola/diagram`, `@tavola/exthost` | Chart compiler, Mermaid host and scene converter, extension host |
 | `@tavola/export-pdf`, `@tavola/cli`, `@tavola/lsp`, `@tavola/index` | PDF export, CLI and native binary, language server, reference indexer and MCP server |
-| Go `tavola`, Python `tavola` | Wrappers over the native binary |
+| `@tavola/vscode` | A thin LSP client, in M2 only if the agent tools lead accepts the scope |
+| Go `tavola`, Python `tavola` | Wrappers over the native binary, with no dependencies (ENG-07) |
 
 The parser sits behind `parse(bytes): Tree` (BRW-03), so a faster parser that passes 100% of the parser cases can replace micromark. The renderer's module interface is [08 §5.1](analysis/08-browser-rendering-architecture.md#51-module-interface-typescript): `render(element, source, options)`, with `isolation` and `idMode` options.
 
@@ -910,7 +911,27 @@ The specification moves by staged RFCs, with at most two minor versions each yea
 
 Five roles own the work after integration (REV-13): the specification editor, the core lead, the renderer lead, the security lead and the agent tools lead. The security lead meets the 7-day advisory rule.
 
-#### 4.8.4 Why this design
+#### 4.8.4 Engineering platform
+
+This table is the home of the runtime pins (ENG-01). Tavola supports each runtime line until its end of life.
+
+| Runtime | Build version | Supported |
+|---|---|---|
+| Node.js: all Node hosts and the binary | 26.15.0 | `^24.11.0 \|\| >=26.0.0`; the Agent Skill script needs Node.js 24 or later |
+| TypeScript | 7.0.2, output ES2022 | Declarations work with TypeScript 5.9 or later |
+| Go | 1.27.5 | `go 1.26` or later |
+| Python | 3.15.3 | 3.11 or later |
+
+- **Libraries (ENG-02, ENG-03).** `@tavola/core` has two runtime dependencies: `micromark` and `micromark-extension-gfm`. Tavola YAML has an in-house parser, and ajv validators compile at build time. The Node hosts use `vscode-languageserver` 11, `@modelcontextprotocol/server` 2.5, `node:sqlite` with FTS5, and `puppeteer-core` 26 with a pinned Chrome. The binary holds no native addon.
+- **Binary (ENG-04).** `node --build-sea` builds the binary for six targets: Linux, macOS and Windows, on x64 and arm64. Each Python wheel holds the binary for one target. The Go module holds no binary: `tavola-install` downloads it and checks the SHA-256 in the module source.
+- **Dependencies and tools (ENG-05 to ENG-08).** A runtime dependency needs a written checklist. All versions are exact pins, and a new release waits 7 days, except a security fix. TypeScript uses pnpm 12 workspaces, `tsc` 7, esbuild, oxlint and Biome. One `mise.toml` pins every tool and defines every task.
+- **Layout (ENG-09, C35).** The repository has `packages/` for TypeScript, `go/` and `python/` at the top. CODEOWNERS gives each top-level folder one owner role. No `export-pptx` package and no `core-wasm/` folder exist.
+- **Tests (ENG-10 to ENG-13).** Tests have eight layers. The core needs 95% line coverage and a mutation score of 80% at M2. Property tests run in each pull request, and 12 fuzz targets run each night in a private repository. The conformance suite runs through five adapters, one for each host.
+- **CI (ENG-14, ENG-15).** GitHub Actions runs seven workflows. A merge queue and rulesets protect `main` and the release tags, with one required check, `ci-ok`. Each action has a SHA pin, and zizmor and actionlint are gates. No workflow uses `pull_request_target`.
+- **Releases (ENG-16 to ENG-18).** All artefacts share one SemVer version, separate from the `MAJOR.MINOR` format version. npm and PyPI get packages by trusted publishing, and Go gets a tag. The binary and the release folder are immutable GitHub release assets, with signatures, SRI hashes, SBOMs and SLSA provenance.
+- **Schema addresses (ENG-19, C38).** Each schema has one `$id` form: `https://<domain>/schemas/1.0/<name>.schema.json`, served by GitHub Pages. The specification editor sets the domain at the M0 exit (U10). Until then, drafts use the repository's GitHub Pages address.
+
+#### 4.8.5 Why this design
 
 - **One core.** Each file has one sense in every host (PKG-18).
 
@@ -918,7 +939,7 @@ Five roles own the work after integration (REV-13): the specification editor, th
 
 ### 5.1 Decision register
 
-The register has 113 decision IDs, so it is a separate file: [decision-register.md](decision-register.md). It gives each ID a final status and a one-line statement, and it lists the withdrawn parts and the parts deferred to 1.x. The 113 IDs have these statuses: 58 Accepted, 13 Changed by integration, 41 Changed by review and 1 Superseded. The register rejects none.
+The register has 133 decision IDs, so it is a separate file: [decision-register.md](decision-register.md). It gives each ID a final status and a one-line statement, and it lists the withdrawn parts and the parts deferred to 1.x. The 133 IDs have these statuses: 78 Accepted, 13 Changed by integration, 41 Changed by review and 1 Superseded. The register rejects none.
 
 ### 5.2 Normative rules index
 
@@ -950,7 +971,7 @@ Under the precedence rule, each analysis section below is normative for detail, 
 
 ## 6. Conflict resolution log
 
-The integration resolved 32 conflicts between the analyses, and the review added one (C33, the extension binary form). The [conflict resolution log](conflict-log.md) gives each conflict, its options, the resolution and the reason. Rows that the review changed name their REV ID.
+The integration resolved 32 conflicts between the analyses, and the review added one (C33, the extension binary form). The WS9 integration added five (C34 to C38). The [conflict resolution log](conflict-log.md) gives each conflict, its options, the resolution and the reason. Rows that the review changed name their REV ID.
 
 ## 7. Requirements traceability matrix
 
@@ -985,8 +1006,8 @@ Each requirement item maps to the decisions that meet it and to the experiment t
 | Writing agents | SYN-02, AGT-02, AGT-05, AGT-06, AGT-08, CMP-02 | EXP-01 |
 | Retrieval agents | AGT-09 to AGT-13, SEC-16 (provenance), BRW-01 (source access) | EXP-05, EXP-17 |
 | Readers | VIE-08, VIE-09, BRW-05 to BRW-07, CMP-16, CMP-17, SEC-15 | EXP-11, EXP-16 |
-| Security and platform owners | SEC-01 to SEC-19, BRW-02, BRW-08, PKG-13 | EXP-03, EXP-04, EXP-14 |
-| Extension builders | CMP-14 to CMP-16, SEC-09 to SEC-11, PKG-10 to PKG-13 | EXP-12 |
+| Security and platform owners | SEC-01 to SEC-19, BRW-02, BRW-08, PKG-13, ENG-05, ENG-15, ENG-17, ENG-18 | EXP-03, EXP-04, EXP-14 |
+| Extension builders | CMP-14 to CMP-16, SEC-09 to SEC-11, PKG-10 to PKG-13, ENG-13, ENG-19 | EXP-12 |
 
 ### 7.3 Principles and scope
 
@@ -1070,6 +1091,19 @@ flowchart LR
 | v1.0 | Public review | Four weeks with no high-severity specification issue |
 | v1.1 Policy enforcement | Managed viewer build, the `enforced` status, a policy conformance profile; EXP-21 | Locked rules hold in a managed browser, and the reports show `enforced` |
 
+Each milestone exit also needs its platform gate (ENG-20). [09 §7](analysis/09-engineering-platform.md#7-v1-and-later) gives the full gates.
+
+| Milestone | Platform gate |
+|---|---|
+| M0 | Rulesets, merge queue and `ci-ok`; workflow lint gates; npm and PyPI names reserved; EXP-06 calibration factor |
+| M1 | Core line coverage 95%; fuzz targets F1 to F4 each night; six binary targets; `0.1.0` with SLSA Build Level 2; X-ENG-1 to X-ENG-3 |
+| M2 | Three engines in the merge queue; size and axe-core gates; core mutation score 80%; signed binaries |
+| M3 | Visual baselines in three engines; first render budget in the merge queue |
+| M4 | All 12 fuzz targets; indexer speed budget; Scorecard 7.5 or more |
+| M5 | SLSA Build Level 3; Scorecard 8.0 or more; core mutation score 85%; no open HIGH finding |
+| v1.0 | Unsigned artefacts reproduce 100% |
+| v1.1 | Policy profile in CI; signed managed viewer build |
+
 ## 9. Open questions and open items
 
 ### 9.1 Questions for the user
@@ -1094,6 +1128,7 @@ Each gap has a role and a milestone (REV-13).
 | O10 | Decide whether the folder form may read sibling files outside an opened workspace. Until then, assets are embedded only. | Security lead | M0 |
 | O11 | Decide who runs the extension prefix registry, and how | Specification editor | M1 |
 | O12 | Set up the security response process for the 7-day advisory rule (C06) | Security lead | M1 |
+| O13 | Can the organisation hold Apple and Windows code-signing identities? (ENG-17, X-ENG-2) | Specification editor | M0 |
 
 ## 10. Review resolution log
 

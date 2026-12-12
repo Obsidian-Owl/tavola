@@ -638,7 +638,7 @@ stateDiagram-v2
 Content-Security-Policy: img-src 'self' blob:; frame-src https://render.tavola-viewer.example
 ```
 
-Use in a host page with the library:
+Use in a host page with the library: **[Changed: the element is `<tavola-view>` (C19), and the release folder gives `view.js` with SRI hashes (ENG-17); see [README §4.4.3](../README.md#443-browser-modes).]**
 
 ```html
 <script type="module" src="/vendor/tavola-render-1.0.0.js" integrity="sha384-…"></script>
@@ -749,7 +749,7 @@ function classifyLink(target: string): LinkKind {
 
 ### 6.4 External data declaration and policy
 
-Front matter schema for `sources` (WS1 owns the final key name):
+Front matter schema for `sources` (WS1 owns the final key name): **[Changed: one schema `$id` form, set at the M0 exit (C38); see [README §4.8.4](../README.md#484-engineering-platform).]**
 
 ```json
 {

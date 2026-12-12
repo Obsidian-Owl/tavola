@@ -514,6 +514,8 @@ EOL             = LF / CRLF / CR
 
 ### Front matter schema (JSON Schema 2020-12)
 
+**[Changed: one schema `$id` form, set at the M0 exit (C38); see [README §4.8.4](../README.md#484-engineering-platform).]**
+
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",

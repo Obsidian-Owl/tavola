@@ -1,4 +1,4 @@
-Status: new analysis for workstream WS9, not yet integrated into [the architecture](../README.md). The README wins on each decision that it states. Section 6 lists the changes that this file proposes.
+Status: integrated into [the architecture](../README.md), revision 2. The README wins on each decision and change that it states. For detail, the sections that the README links are normative, except text marked **[Void]** or **[Changed]**.
 
 # WS9: Build Tavola in one monorepo on Node 26 and TypeScript 7, gate each merge with layered tests, and release only signed, attested builds from GitHub Actions
 

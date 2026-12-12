@@ -1,6 +1,6 @@
 # Tavola v1 conflict resolution log
 
-Status: part of the [architecture](README.md). Date: 12 December 2026. This log moved out of the README under review finding REV-12. It records how the integration resolved each conflict between the eight analyses, and how the [independent review](review.md) changed some resolutions. The [decision register](decision-register.md) gives the final status of each decision.
+Status: part of the [architecture](README.md). Date: 12 December 2026. This log moved out of the README under review finding REV-12. It records how the integration resolved each conflict between the nine analyses, and how the [independent review](review.md) changed some resolutions. The [decision register](decision-register.md) gives the final status of each decision.
 
 Each row gives the conflict, the options from the analyses, the resolution and the reason. A row that the review changed names the REV finding. The rule for each resolution is:
 
@@ -67,3 +67,14 @@ Each row gives the conflict, the options from the analyses, the resolution and t
 |---|---|---|---|---|
 | C33 | Extension binary form. CMP-14 and PKG-12: a WebAssembly component. SEC-09: a WebAssembly 2.0 core module with a fuel counter that changes the bytes at install. No rule said which hash the pin holds. | Component; core module | A WebAssembly 2.0 core module that exports the canonical ABI lowering of the `block-renderer` WIT world, with zero imports. The pin is the SHA-256 of the published module, and the viewer checks it before any transform. Canonical fuel moves to 1.x. v1 uses the 2 s time limit, 64 MiB of memory and a new instance for each call. | REV-06. wazero does not run components, and browsers have no fuel. Determinism across engines is not a requirement. |
 
+## 6. Conflicts from the engineering platform analysis
+
+The integration of [09 Engineering platform](analysis/09-engineering-platform.md) (WS9) found these conflicts. [README §4.8.4](README.md#484-engineering-platform) states the result.
+
+| ID | Conflict | Options | Resolution | Reason |
+|---|---|---|---|---|
+| C34 | Indexer package and language. README §4.6.5 and AGT-13: TypeScript. 05 §6.12: npm package `@tavola/search`. 06 PKG-18 table and WS5 row: Python `tavola-index`. | `@tavola/index`; `@tavola/search`; Python `tavola-index` | TypeScript, `@tavola/index` (ENG-03, ENG-09). The 06 Python text is void, and the 05 package name is changed. | C31 already chose TypeScript, and the README package table names `@tavola/index`. One name serves the CLI, the binary and the layout. |
+| C35 | Repository layout. 06: `packages/ts`, `packages/go`, `packages/py`, with `export-pptx`, `core-wasm/`, Go `assets` and `extstore`, and Python `tavola-index`. ENG-09: `packages/`, `go/` and `python/` at the top. | 06 layout; ENG-09 layout | The ENG-09 layout, with one owner role for each top-level folder and a CODEOWNERS file. The 06 layout is void. | U2 removes `export-pptx`. REV-05 makes Javy research, and research code stays out of `main`. REV-11 moves extension distribution to 1.x. Each language tool wants its own root, such as the Go module path. |
+| C36 | Vector search. AGT-13 and README §4.6.5: sqlite-vec. ENG-03: vector scores in JavaScript over `node:sqlite`. | sqlite-vec; scores in JavaScript | Scores in JavaScript, behind a `VectorStore` interface. sqlite-vec stays an option above 100,000 chunks. A plain table replaces the 05 §6.12 `vec0` table. | A native addon in the binary must go to disk first, on six platforms, and sqlite-vec is pre-1.0. A JavaScript scan of 100,000 vectors of 384 dimensions took 77.8 ms at p95 on one core, within the 200 ms target (09 §8.1). |
+| C37 | Node.js floor. 05 AGT-08, §6.7 and §6.12: Node.js 20 or later. ENG-01: build on Node 26, and support `^24.11.0 \|\| >=26.0.0`. | Node 20; Node 24; Node 26 only | Node.js 24 or later, for the Agent Skill script and each npm `engines` field. The binary embeds Node 26. | Node 20 has no support now, and Node 22 support ends in April 2027, before v1. Node 26 has support until April 2029 (ENG-01). |
+| C38 | Schema `$id` form. 01, 02 and 04: `urn:tavola:`. 05: `docs.tavola.example`. 06: `tavola.dev`. | A URN; one of three URL forms | One form, set at the M0 exit: `https://<domain>/schemas/1.0/<name>.schema.json`, served by GitHub Pages. Until then, the GitHub Pages address of the repository (U10, ENG-19). A published schema file never changes. | A URL resolves, and a URN does not. U10 requires GitHub addresses until the domain decision. A `$id` is hard to change after M1 (REV-13). |

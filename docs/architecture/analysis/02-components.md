@@ -711,7 +711,7 @@ Export hints for WS3: `bar` maps to a clustered, stacked or percent-stacked colu
 
 ### 5.2 JSON Schemas
 
-The validator also applies the cross-field rules in CMP-02, CMP-03 and CMP-07. The schemas use `anyOf` and no `oneOf`, `not` or `if`, so WS5 can use them for structured outputs.
+The validator also applies the cross-field rules in CMP-02, CMP-03 and CMP-07. The schemas use `anyOf` and no `oneOf`, `not` or `if`, so WS5 can use them for structured outputs. **[Changed: one schema `$id` form, set at the M0 exit (C38); see [README §4.8.4](../README.md#484-engineering-platform).]**
 
 ```json
 {
@@ -1166,7 +1166,7 @@ Page budget for Tavola 1.0, measured by E7:
 | WS4 | **Issue:** the rule "search sees nothing that the reader cannot see" covers `display: none` datasets and extension `index-text`. WS4 should add it to the hidden content rules. |
 | WS5 | WS5 assigns rule ids to the checks in §5.2, owns the search profile, and adds the schemas to the Agent Skill. |
 | WS6 | **Disagreement with the baseline fallback diagram:** "ignore unknown properties" is safe only for presentation. I propose that unknown top-level fields give the block placeholder, and that only `hints` keys are ignorable. |
-| WS6 | Schema ids use `urn:tavola:schema:<version>:<name>`. WS6 can replace the namespace. |
+| WS6 | Schema ids use `urn:tavola:schema:<version>:<name>`. WS6 can replace the namespace. **[Changed: one schema `$id` form, set at the M0 exit (C38); see [README §4.8.4](../README.md#484-engineering-platform).]** |
 
 ## 7. v1 and later
 
