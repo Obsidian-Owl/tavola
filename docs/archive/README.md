@@ -35,7 +35,7 @@ Records (L3) cite some of these ids as history. Current topic files and spec fil
 | Id | Meaning | Where |
 |---|---|---|
 | REV-01 to REV-17 | Findings of the independent review | [review.md](review.md) |
-| RQ1 to RQ6 | The review's questions to the owner. The register maps each one to its answer. | [review.md](review.md) |
+| RQ1 to RQ6 | The review's questions to the project owner. The register maps each one to its answer. | [review.md](review.md) |
 | WS1 to WS9 | Workstreams that wrote analyses 01 to 06, 08 and 09 | The analyses |
 | BRW-T1 to BRW-T8 | The WS8 browser tests | [analysis 08](analysis/08-browser-rendering-architecture.md) |
 | PPT-A01 to PPT-A12 | Audit items of the PowerPoint decision record | [analysis 07](analysis/07-powerpoint-export-review.md) |

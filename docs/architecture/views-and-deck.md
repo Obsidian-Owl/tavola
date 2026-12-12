@@ -7,7 +7,7 @@
 
 **Status:** current. **Read next:** [themes and PDF](themes-and-pdf.md), [deck model types](../spec/deck-model.md), [validator](validator.md).
 
-The [glossary](../glossary.md) defines slide level, slide group, slide part, slide item, text item, visual, slide cell, slide region, budget class, notes, marker token and marker block. In this file, "cell" means a slide cell and "region" means a slide region.
+The [glossary](../glossary.md) defines the deck terms: slide level, slide group, slide part, slide item, text item, visual and notes. It also defines slide cell, slide region, budget class, marker token and marker block. In this file, "cell" means a slide cell and "region" means a slide region.
 
 ## 1. From one tree to two views
 
@@ -213,7 +213,7 @@ Split rules (normative):
 Two [validator](validator.md#1-stages) stages report the [`deck` rules](../spec/rules.md#deck-rules). The registry gives the trigger, severity and fix of each rule.
 
 - Stage 2, Structure, always checks the marker and layout syntax: `deck.marker-unknown`, `deck.marker-empty`, `deck.marker-duplicate`, `deck.marker-nested`, `deck.marker-heading`, `deck.marker-lazy`, `deck.layout-unknown`, `deck.layout-duplicate` and `deck.layout-position`.
-- Stage 8, Deck fit, runs only with the deck profile or in the deck view: `deck.layout-mismatch`, `deck.untitled`, `deck.break-empty`, `deck.title-long`, `deck.title-duplicate`, `deck.over-budget`, `deck.split`, `deck.long-section`, `deck.table-truncated`, `deck.notes-long`, `deck.diagram-size` and `deck.statement-slide`.
+- Stage 8, Deck fit, runs only with the deck profile or in the deck view. It checks `deck.layout-mismatch`, `deck.untitled`, `deck.break-empty`, `deck.title-long`, `deck.title-duplicate`, `deck.over-budget`, `deck.split`, `deck.long-section`, `deck.table-truncated`, `deck.notes-long`, `deck.diagram-size` and `deck.statement-slide`.
 
 ## 8. Page contract, doc view and deck view
 

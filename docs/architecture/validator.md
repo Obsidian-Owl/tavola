@@ -16,13 +16,13 @@ The validator is in `@tavola/core`. It runs the eight stages in order. Each rule
 | 1 | Parse | Bytes | UTF-8, size limits, CommonMark and GFM tree with byte positions, front matter, fences, asset section | None | Yes, for fallback |
 | 2 | Structure | Tree | Front matter fields, block names, id syntax and uniqueness, raw HTML, deck marker and layout syntax | A block with a bad name skips stages 3 to 5 | Yes, for fallback |
 | 3 | Schema | Block bodies, front matter, theme files | Tavola YAML, the JSON Schema of the block type or the theme, the Mermaid subset | A body that does not parse skips stages 4 and 5. So does a body that fails its schema. | Yes, for fallback |
-| 4 | References | Typed blocks | Datasets, columns, anchors, assets, declared sources, extension pins | A broken reference skips stage 5 for that block | Yes, for fallback |
+| 4 | References | Typed blocks | Datasets, columns, anchors, assets, declared data sources, extension pins | A broken reference skips stage 5 for that block | Yes, for fallback |
 | 5 | Content | Typed data | CSV shape, cell types, chart sense, fill markers | None | Yes, for fallback |
 | 6 | Safety | Raw text and tree | Unicode controls, link schemes, deceptive links, hidden content, limits | None. The validator always runs this stage. | Yes, for fallback |
 | 7 | Accessibility | Tree and theme | Descriptions, alternative text and theme contrast | None | Yes, in the problem panel |
 | 8 | Deck fit | Tree and layout table | Count budgets, layout fit, slide titles, notes | Runs only with `--profile deck`, or in the deck view | Yes, in the problem panel of the deck view |
 
-- A node that fails a stage skips the later stages that depend on it. One error thus does not cause a cascade.
+- A node that fails a stage skips the later stages that depend on it. So one error does not give a chain of later errors.
 - The safety stage reads the raw text as well as the tree. A parse error cannot hide a control character.
 - Open item O3 decides whether a front matter key also turns on stage 8.
 - `limit.exceeded` has no fixed stage. The stage that meets the limit reports it.
@@ -119,7 +119,7 @@ The registry tests check the length and the words of each message.
 
 ## 6. Fence repair
 
-In the LatentMD study, 38.0% of valid agent outputs had a wrong fence boundary. Fence repair corrects these errors in six deterministic steps, before any language model round. It works on the lines of one container: the document, a block quote or a list item. A fence line has up to three spaces of indent, then three or more backticks or tildes. A bare fence has no info string.
+Fence repair corrects wrong fence boundaries in six deterministic steps, before any language model round. It works on the lines of one container: the document, a block quote or a list item. A fence line has up to three spaces of indent, then three or more backticks or tildes. A bare fence has no info string.
 
 [Rules](../spec/rules.md#fence-rules) gives the trigger and the fix level of each rule in this table.
 
@@ -192,7 +192,7 @@ The Agent Skill gives an agent the vocabulary, the schemas and the validator in 
 
 ```text
 tavola/                             skill name: tavola (matches the folder name)
-├── SKILL.md                        when to use, workflow, repair loop, agent reading guidance
+├── SKILL.md                        when to use, workflow, repair loop, guidance for agents that read files
 ├── references/
 │   ├── vocabulary-card.md          every v1 block with a minimal valid example
 │   ├── chart.md                    fields, one complete example, common mistakes
@@ -255,7 +255,7 @@ Agents get the agent view, which `@tavola/core` makes from the file. They never 
 
 One validator in `@tavola/core` means that the editor, CI, the viewer and the agent get the same result for one file. Byte offsets and JSON Pointers let an agent make an exact edit. Stable readable ids work in CI baselines and agent prompts, and the fix levels stop silent changes of meaning.
 
-Six fixed steps repair the fence errors of §6 with no language model round. A short message template lets an agent act from the message alone. A capped repair loop limits cost. In the VisCoder2 benchmark, three repair rounds raised the Vega-Lite pass rate of GPT-4.1 from 84.5% to 96.1%.
+Six fixed steps repair the fence errors of §6 with no language model round. The LatentMD study found a wrong fence boundary in 38.0% of valid agent outputs. A short message template lets an agent act from the message alone. A capped repair loop limits cost. In the VisCoder2 benchmark, three repair rounds raised the Vega-Lite pass rate of GPT-4.1 from 84.5% to 96.1%.
 
 ## Read next
 

@@ -2,18 +2,18 @@
 
 **Status:** current. **Purpose:** the final status and title of each of the 133 decision ids, and the owner decisions U1 to U14. **Owner:** specification editor.
 
-This register lists every decision id from the nine analyses, with its final status, and the fourteen owner decisions. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C57) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
+This register lists every decision id from the nine analyses, with its final status, and the fourteen owner decisions. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C59) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
 
 | Status | Meaning |
 |---|---|
 | Accepted | The decision stands as the analysis wrote it. The statement MAY add detail from the analysis that holds the decision. |
 | Changed by integration | The decision stands with the change in the "Final statement" column. |
-| Changed by review | The decision stands with a change from the review, an owner decision or the restructure (C39 to C57), and any earlier integration change. The statement names the REV, U or C id. The restructure also corrected C37 in place, and its **[Changed]** note gives the reason. |
+| Changed by review | The decision stands with a change from the review, an owner decision or the restructure (C39 to C59), and any earlier integration change. The statement names the REV, U or C id. The restructure also corrected C37 in place, and its **[Changed]** note gives the reason. |
 | Superseded | Another decision replaces it. The column names the replacement. |
 | Rejected | The integration does not adopt the whole decision. |
 | Withdrawn | v1 drops one part of a decision. The table at the end names the part. |
 
-## Summary
+## Decision counts by status
 
 | Analysis | Decisions | Accepted | Changed by integration | Changed by review | Superseded | Rejected |
 |---|---|---|---|---|---|---|
@@ -22,11 +22,11 @@ This register lists every decision id from the nine analyses, with its final sta
 | 03 VIE | 15 | 8 | 3 | 4 | 0 | 0 |
 | 04 SEC | 19 | 4 | 3 | 12 | 0 | 0 |
 | 05 AGT | 13 | 7 | 2 | 4 | 0 | 0 |
-| 06 PKG | 21 | 9 | 1 | 11 | 0 | 0 |
+| 06 PKG | 21 | 6 | 4 | 11 | 0 | 0 |
 | 07 PPT | 6 | 6 | 0 | 0 | 0 | 0 |
 | 08 BRW | 8 | 6 | 0 | 2 | 0 | 0 |
 | 09 ENG | 20 | 19 | 0 | 1 | 0 | 0 |
-| **Total** | **133** | **76** | **13** | **43** | **1** | **0** |
+| **Total** | **133** | **73** | **16** | **43** | **1** | **0** |
 
 Some parts of decisions are withdrawn or deferred to 1.x. The end of this register lists them, after the owner decisions.
 
@@ -64,14 +64,16 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 | CMP-11 | A Mermaid subset | Changed by review | Accept a Tavola Mermaid subset: `flowchart` and `sequenceDiagram`; the header holds only `id` (C16). Plain mode draws a block that passes the subset check; `--fix` adds an absent `id` header (REV-09). |
 | CMP-12 | Mermaid with a locked configuration | Changed by integration | Draw Mermaid with a locked configuration and a theme map. Reference Mermaid 12.4.1, exact pins in each release, `layout: "dagre"`, `maxEdges: 300`, no Office slot names (C06, C21, C23). |
 | CMP-13 | Source and outline as diagram fallback | Accepted | Use the source and a generated outline as the diagram fallback and long text alternative. |
-| CMP-14 | Extensions as zero-import Wasm modules | Changed by review | Define an extension as a WebAssembly 2.0 core module that exports the canonical ABI lowering of the `block-renderer` WIT world, with zero imports (C33, REV-06). Requests and results are canonical JSON (RFC 8785), and an error is `{code, message, path, hint}` (C42). |
+| CMP-14 | Extensions as zero-import Wasm modules | Changed by review | Define an extension as a WebAssembly 2.0 core module with zero imports, whose exports the canonical ABI lifts to the `block-renderer` WIT world (C33, REV-06). Requests and results are canonical JSON (RFC 8785), and an error is `{code, message, path, hint}` (C42). |
 | CMP-15 | One inert scene format | Changed by integration | Use one inert scene format for charts and extensions; paint uses the VIE-10 colour roles (C26). |
 | CMP-16 | A placeholder with the block content | Accepted | Show a placeholder with title, description, data and source for each block that cannot display. |
 | CMP-17 | Short and long text alternatives | Changed by integration | Require short and long text alternatives and no colour-only meaning; at most 8 colour groups from `chart.category-1` to `chart.category-8` (C26). |
-| CMP-18 | Index text from fixed rules and pinned modules | Changed by review | Make index text a fixed function of the block source, and for an extension block also of its pinned module. For an extension block, the indexer runs the pinned module under the determinism rule and takes the scene `text` strings. The citation records the module digest. An absent or failed module gives the block `description`. Validators never run modules (REV-17, C48). |
+| CMP-18 | Index text from fixed rules and pinned modules | Changed by review | Make index text a fixed function of the block source, and for an extension block also of its pinned module. For an extension block, the indexer runs the pinned module under the determinism rule. It takes the `content` string of each text node in the scene. The citation records the module digest. An absent or failed module gives the block `description`. Validators never run modules (REV-17, C48). |
 | CMP-19 | One render path for each component | Changed by review | Make the browser the primary display. The diagram frame converts Mermaid output to a checked scene (or PNG). Vega runs in a Worker inside the scene frame, and BRW-04 budgets apply (C03, C04, C07, REV-01). |
 
-## 03 Views, theming and export (VIE)
+<a id="03-views-theming-and-export-vie"></a>
+
+## 03 Views, themes and export (VIE)
 
 | ID | Title | Status | Final statement |
 |---|---|---|---|
@@ -100,9 +102,9 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 | SEC-03 | Typed DOM, Trusted Types, strict CSP | Changed by integration | Build pages only from the Tavola tree, with Trusted Types and a strict CSP; prefix DOM ids with `tav-` only in embedded mode (C05). |
 | SEC-04 | No raw HTML; comments as markers | Changed by integration | Never output raw HTML; map four tags, not five; show comments as "Hidden comment" markers (C13). |
 | SEC-05 | Four link kinds; navigate only on click | Accepted | Allow four link kinds: in-document `#` links, web links (`https:`, `http:`), `mailto:` links and library links. Show the real destination, and navigate only on a click. |
-| SEC-06 | Checked raster images; remote images need consent | Changed by review | Show embedded raster images only, after a size, hash and magic-byte check. SVG is not an asset type in v1. No `blob:` or `data:` URL for SVG, HTML or XML. Remote images load only with consent, and only from a declared `image` source (REV-01, C49). |
-| SEC-07 | Exact declared HTTPS `GET` sources | Changed by review | Declare external sources as exact HTTPS GET URLs. The renderer fetches them; the core does no I/O (C44). Each declaration names its blocks in a `blocks` list (C25). The prompt shows the full URL. Private Network Access covers names that resolve to private addresses (REV-17). The public standalone viewer never fetches in v1. A v1.1 managed viewer build fetches only from the origins that its locked policy approves (C39). A source has no `refresh` key: after approval, it loads on open (C50). |
-| SEC-08 | Static data first; four policy layers | Changed by review | Show the static fallback first. The renderer decides each source by four layers (C44): locked admin rules, reader choice, organisation defaults, then the document request. Organisation policy may pre-approve with no prompt. v1 ships the `tavola_policy` schema with `locked`, one decision function and a policy report. Enforcement from a managed source follows in v1.1 (U11). In v1, policy applies in embedded mode only, because the public standalone viewer never fetches. In v1.1, a managed viewer build applies the locked policy (C39). The policy file keeps the `rules` shape (C55). |
+| SEC-06 | Checked raster images; remote images need consent | Changed by review | Show embedded raster images only, after a size, hash and magic-byte check. SVG is not an asset type in v1. No `blob:` or `data:` URL for SVG, HTML or XML. Remote images load only with consent, and only from a declared `image` data source (REV-01, C49). |
+| SEC-07 | Exact declared HTTPS `GET` sources | Changed by review | Declare external data sources as exact HTTPS GET URLs. The renderer fetches them; the core does no I/O (C44). Each declaration names its blocks in a `blocks` list (C25). The prompt shows the full URL. Private Network Access covers names that resolve to private addresses (REV-17). The public standalone viewer never fetches in v1. A v1.1 managed viewer build fetches only from the origins that its locked policy approves (C39). A data source has no `refresh` key: after approval, it loads on open (C50). |
+| SEC-08 | Static data first; four policy layers | Changed by review | Show the static fallback first. The renderer decides each data source by four policy layers (C44): locked admin rules, reader choice, organisation defaults, then the document request. Organisation policy may pre-approve with no prompt. v1 ships the `tavola_policy` schema with `locked`, one policy gate and a decision report. Enforcement from a managed policy file follows in v1.1 (U11). In v1, policy applies in embedded mode only, because the public standalone viewer never fetches. In v1.1, a managed viewer build applies the locked policy (C39). The policy file keeps the `rules` shape (C55). |
 | SEC-09 | Pinned Wasm extensions within call limits | Changed by review | Run extensions as Wasm 2.0 core modules with zero imports, within the extension call limits of [pins](pins.md#10-resource-limits). Pin the published module, and check the pin before any transform. Canonical fuel moves to 1.x (C33, REV-06). |
 | SEC-10 | Extension Wasm in an opaque-origin frame | Changed by review | Run the Wasm in a Worker inside an opaque-origin frame in browsers, and in the native `tavola` binary elsewhere (REV-05). The four CSPs that C41 lists add `'wasm-unsafe-eval'` (C41). |
 | SEC-11 | Only pinned extensions run | Accepted | Run only pinned extensions; trust decides whether code runs, never what it can do. |
@@ -115,7 +117,9 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 | SEC-18 | Static PDF export: no scripts, no network | Changed by integration | Make the PDF export static: no scripts, no network, no formulas. The PowerPoint row is void (C21). |
 | SEC-19 | The safety claim and its limits | Changed by review | Publish three promises and a "does not cover" list. Give the claim to a browser only after the leak test. Promise 3 covers the viewer's own controls. Promise 2 adds that locked organisation rules come first. The list adds pre-rendered pages and the host page in embedded mode (REV-07, REV-08, REV-17, U11). |
 
-## 05 Agent authoring, validation and retrieval (AGT)
+<a id="05-agent-authoring-validation-and-retrieval-agt"></a>
+
+## 05 Agents: files, validation and retrieval (AGT)
 
 | ID | Title | Status | Final statement |
 |---|---|---|---|
@@ -142,11 +146,11 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 | PKG-03 | One file; folder form waits for O10 | Changed by review | Support the single file only in v1 (C52). The folder form waits for open item O10; until then, `assets/P` resolves only to the embedded asset (REV-13). v1 has no ZIP form. |
 | PKG-04 | The suffix `.tavola.md` | Accepted | Use the suffix `.tavola.md` (C09). |
 | PKG-05 | Media type variant and system types | Changed by review | Use the media type `text/markdown; charset=UTF-8; variant=tavola` with the fragment grammar of [search-and-citations](search-and-citations.md). Declare OS types. Start the IANA registration, but do not gate v1 on it (REV-11, REV-16). |
-| PKG-06 | A version line read from the raw line | Accepted | Mark a file with `tavola: MAJOR.MINOR`, read by a fixed line grammar; the writer quotes the value (C28). |
+| PKG-06 | A version line read from the raw line | Changed by integration | Mark a file with `tavola: MAJOR.MINOR`, read by a fixed line grammar. Parsers accept a quoted or a bare value, and the canonical writer quotes it (C28). PKG-06 wrote the value bare. |
 | PKG-07 | `MAJOR.MINOR` versions with no `minVersion` | Accepted | Use `MAJOR.MINOR` versions with no `minVersion`. Only a major version removes a feature. Viewers MUST show the previous major version for five years. |
-| PKG-08 | Ignore, keep and warn on unknown content | Accepted | Ignore unknown content on read, keep it on save, and warn by declared version; CMP-01 governs unknown block fields (C32). |
-| PKG-09 | Three fallback levels and a banner | Accepted | Use three fallback levels and a banner for absent required extensions. |
-| PKG-10 | Extension names `prefix.name` | Changed by review | Name extensions `prefix.name` with a registered prefix. The prefix `x` is reserved for private extensions (C47). |
+| PKG-08 | Ignore, keep and warn on unknown content | Changed by integration | Ignore unknown content on read, keep it on save, and warn by declared version. CMP-01 governs unknown block fields: an unknown top-level field gives the placeholder. Fallback level 3 applies only to `hints` keys and front matter keys (C32). |
+| PKG-09 | Three fallback levels and a banner | Changed by integration | Use three fallback levels and a banner for absent required extensions. Level 3, ignore and keep, applies only to `hints` keys and front matter keys; CMP-01 gives other unknown block fields the placeholder (C32). |
+| PKG-10 | Extension names `prefix.name` | Changed by review | Name extensions `prefix.name` with a registered prefix. The prefix `x` is for private extensions only (C47). |
 | PKG-11 | Exact pins with a SHA-256 | Accepted | Pin each extension with an exact version and the SHA-256 of its file, with a `requires` list (C29). |
 | PKG-12 | One WebAssembly core module for each extension | Changed by review | Ship one WebAssembly 2.0 core module for each extension; in v1, install a local `.wasm` file by its pin. OCI distribution moves to 1.x (C33, REV-06, REV-11). |
 | PKG-13 | Organisation policy for extensions | Changed by review | Apply the extension rules of the organisation policy file ([data policy §6.5](data-policy.md#65-extension-rules), C56). Trust levels wait for open item O23 (C51). Sigstore signatures and SLSA provenance move to 1.x (REV-11). |
@@ -175,7 +179,7 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 | ID | Title | Status | Final statement |
 |---|---|---|---|
 | BRW-01 | Native rendering; pre-render only as a cache | Accepted | Use native rendering; pre-render with the same renderer only as a cache (C01). |
-| BRW-02 | Shadow root and sandboxed `srcdoc` frames | Changed by review | Put the document in the host page DOM in an open shadow root. Run each drawing engine in a sandboxed `srcdoc` frame with its own CSP, under a host page `frame-src` rule (REV-02). |
+| BRW-02 | Shadow root and sandboxed `srcdoc` frames | Changed by review | Put the document in the host page DOM in an open shadow root. Run each drawing engine in a sandboxed `srcdoc` frame with its own CSP, under a `frame-src` rule of the host page (REV-02). |
 | BRW-03 | TypeScript core behind a parser interface | Accepted | Keep a TypeScript core in the browser, behind a parser interface (C08). |
 | BRW-04 | Lazy bundle chunks from one release | Accepted | Ship drawing engines as lazy bundle chunks of the same release, from the renderer's own base URL; Mermaid with dagre. |
 | BRW-05 | All interaction in renderer code | Accepted | Put all interaction in renderer code, and give a useful static base. |
@@ -210,30 +214,30 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 
 ## Owner decisions (U)
 
-These decisions override every analysis. "Source" names the question that each one answers. RQ1 to RQ6 are the archived review's questions, and Q1 to Q5 are the former questions to the owner. The owner is the person who sets the requirements.
+These decisions override every analysis. "Question" names the question that each one answers. RQ1 to RQ6 are the archived review's questions, and Q1 to Q5 are the former questions to the owner. The owner is the person who sets the requirements.
 
-| ID | Title | Owner decision | Source | Applied in |
+| ID | Title | Owner decision | Question | Applied in |
 |---|---|---|---|---|
 | U1 | Browser is the primary surface | The format renders in browsers easily and securely. The browser is the primary surface. HTML is never an export. | Requirements, principle 5 | [browser](browser.md); K1, K10; BRW-01; C01, C22 |
 | U2 | No PowerPoint or Word export | PowerPoint and Word export are out of scope. No format decision comes from an office suite. | Requirements, v1 scope | [views-and-deck](views-and-deck.md), [themes-and-pdf](themes-and-pdf.md); PPT-01; C21, C26, C27 |
 | U3 | Native rendering unless a fault appears | Converter or native rendering: adopt BRW-01 unless it has a fault. | The brief's open decision | [browser](browser.md); K1; BRW-01; C01 |
-| U4 | Themes not limited to Office slots | Themes are not limited to the Office colour slots. | The brief | [themes-and-pdf](themes-and-pdf.md); VIE-10; C26 |
+| U4 | Themes not limited to Office slots | The Office colour slots do not limit themes. | The brief | [themes-and-pdf](themes-and-pdf.md); VIE-10; C26 |
 | U5 | PDF is the only launch export | Exports at launch: PDF only. | Requirements, open question 2 | [themes-and-pdf](themes-and-pdf.md); VIE-15 |
 | U6 | Optional signatures, separate from safety | Signatures are optional in v1 and separate from safety. An unsigned file is equally safe to open. | Q1, RQ1; requirements, open question 1 | [security](security.md); K14; SEC-14, SEC-15 |
 | U7 | Search profile and a reference indexer | Search ships both a search profile and a thin reference indexer with an MCP server. | Q2, RQ2; requirements, open question 3 | [search-and-citations](search-and-citations.md); AGT-09, AGT-13 |
 | U8 | GitHub alerts are v1 callouts | The five GitHub alerts are v1 callouts. | Q4 | [format](format.md), [views-and-deck](views-and-deck.md); SYN-01; C12 |
 | U9 | Chromium print is enough for PDF | The doc PDF needs no section titles in page headers and no page-numbered contents. Chromium print is enough. | Q5 | [themes-and-pdf](themes-and-pdf.md); VIE-15; C30 |
 | U10 | GitHub addresses until the editor sets the domain | Use `github.com/Obsidian-Owl/tavola` addresses for schema `$id` values, rule pages and package paths until M0 ends. Decide the domain before M1 publishes schemas. Reserve the npm and PyPI names in M0. | Q3 | [implementation](implementation.md), [engineering](engineering.md); PKG-20, ENG-19; C38; O15 |
-| U11 | Policy design in v1, enforcement in v1.1 | Organisation policy may pre-approve a source, with no prompt. Admins can also enforce allow, deny or prompt rules that readers cannot override. Enforcement can ship after v1, but v1 must make it possible. | RQ4 | [data-policy](data-policy.md); SEC-08; EXP-21. See C39, U13. |
+| U11 | Policy design in v1, enforcement in v1.1 | Organisation policy may pre-approve a data source, with no prompt. Admins can also enforce allow, deny or prompt rules that readers cannot override. Enforcement can ship after v1, but v1 must make it possible. | RQ4 | [data-policy](data-policy.md); SEC-08; EXP-21. See C39, U13. |
 | U12 | Layout override in v1, no grid block | The author layout override `> [!layout NAME]` is in v1. It chooses one of the eight slide layouts and adds no grid block. | RQ5 | [views-and-deck](views-and-deck.md); VIE-05; EXP-09 |
-| U13 | Public standalone viewer fetches no data in v1 | Accept C39 for v1: the public standalone viewer does not fetch live data in v1; embedded mode fetches approved sources in v1; the managed viewer build fetches admin-approved origins in v1.1; live data in the public standalone viewer is O14 (1.x). | C39; owner answer of 12 December 2026 | [data-policy](data-policy.md), [browser](browser.md); SEC-07, SEC-08; C39; O14 |
+| U13 | Public standalone viewer fetches no data in v1 | Accept C39 for v1. The public standalone viewer does not fetch live data in v1. Embedded mode fetches approved data sources in v1. The managed viewer build fetches admin-approved origins in v1.1. Live data in the public standalone viewer is O14 (1.x). | C39; owner answer of 12 December 2026 | [data-policy](data-policy.md), [browser](browser.md); SEC-07, SEC-08; C39; O14 |
 | U14 | Go and Python wrappers ship in v1 | Ship the Go and Python wrappers over the native `tavola` binary in v1, built in M1. | RQ3, O19; owner answer of 12 December 2026 | [implementation](implementation.md); PKG-18; C08; REV-05 |
 
-U14 confirms the REV-05 answer to RQ3: Go and Python wrappers over one native binary ship in v1, built in M1. No U row answers RQ6. REV-08 decides it: the safety claim holds in embedded mode only with a host page `frame-src` rule, else restricted mode. It stands as decided. U13 and U14 close open item O19.
+U14 confirms the REV-05 answer to RQ3: Go and Python wrappers over one native binary ship in v1, built in M1. No U row answers RQ6. REV-08 decides it: the safety claim holds in embedded mode only with a `frame-src` rule in the host page, else restricted mode. It stands as decided. U13 and U14 close open item O19.
 
 ## Withdrawn parts of decisions
 
-| Part | Status | Replacement |
+| Withdrawn part | Status | Replacement |
 |---|---|---|
 | The `signature` front matter key (SYN-07) | Withdrawn | The line-2 signature comment (SEC-14, C10) |
 | The `table` block with a CSV payload (SYN example) | Superseded | The `dataset` block (CMP-06, C15) |
@@ -247,7 +251,7 @@ U14 confirms the REV-05 answer to RQ3: Go and Python wrappers over one native bi
 
 These parts stay in the archived analyses as design input. v1 does not build them (REV-11, U11).
 
-| Part | Source | Reason |
+| Deferred part | Decision | Reason |
 |---|---|---|
 | Canonical fuel across Wasm runtimes | SEC-09, C33 | Determinism across Wasm runtimes is not a requirement (REV-06, C33). |
 | The `enhanced` pre-render profile | C20, BRW-08 | `static` serves crawlers, readers with JavaScript off and the PDF (REV-07). |

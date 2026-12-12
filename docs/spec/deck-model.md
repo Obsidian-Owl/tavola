@@ -22,7 +22,9 @@ All values are CSS px on the 1280×720 canvas. The page style sheet scales the c
 | `full` | title band / body | 48 / 0 | 24 / 96 | 1184 / 1280 | 64 / 576 | Title limit / Full |
 | All except `title` | footer (slide number) | 1136 | 680 | 96 | 24 | None |
 
-Each slide region takes the count budget of its budget class. The [deck budgets in pins](../architecture/pins.md#14-deck-budgets) give the Full, Half, Narrow and Grid cell budgets, and list the slide regions of each class. A region of another width, such as the 768 px visual of `split`, takes the budget of its class. The subtitle region shows the front matter `description`. A `description` over the Full budget gives `deck.over-budget`. "Title limit" means the slide title limit in the same pins section. "None" means no count budget. No region overlaps the footer.
+Each slide region takes the count budget of its budget class. The [deck budgets in pins](../architecture/pins.md#14-deck-budgets) give the Full, Half, Narrow and Grid cell budgets, and list the slide regions of each class. A region of another width, such as the 768 px visual of `split`, takes the budget of its class. "Title limit" means the slide title limit in the same pins section. "None" means no count budget.
+
+The subtitle region shows the front matter `description`. A `description` over the Full budget gives `deck.over-budget`. No region overlaps the footer.
 
 ## 2. Split algorithm (normative)
 

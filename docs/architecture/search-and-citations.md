@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** the search profile, fragments, citations, the reference indexer and its MCP server.
 > - **Who:** people and agents who build search tools, retrieval agents or citation tools for Tavola files.
-> - **Decision:** a normative search profile splits the agent view into search chunks at headings and rich blocks. The reference indexer `@tavola/index` has an MCP server of six tools. A citation holds an anchor, a quote and a target hash.
+> - **Decision:** the search profile splits the agent view into search chunks at headings and rich blocks. The reference indexer `@tavola/index` serves six MCP tools. Citations hold an anchor, quote and target hash.
 
 **Status:** current. **Read next:** [validator](validator.md), [security](security.md), [citation object](../spec/citation.md).
 

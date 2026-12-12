@@ -148,12 +148,12 @@ error[fence.document-wrapper] wrapped.tavola.md:1:1
 | `rule` | `code` | `ruleId`, and `ruleIndex` into `tool.driver.rules` |
 | `severity` | `severity`: error 1, warning 2, note 3 | `level`: `error`, `warning`, `note` |
 | `message` and `help` | `message`, with the help on a new line after "Help:" | `message.text`, with the help at the end |
-| `location` bytes | Converted to `range` with 0-based lines, in the negotiated position encoding; UTF-8 when the client offers it | `region.byteOffset` and `region.byteLength` |
-| `location` lines and columns | Converted to 0-based values | `startLine`, `startColumn`, `endLine`, `endColumn`; `run.columnKind` is `unicodeCodePoints` |
-| `location.block` and `pointer` | Kept in `data` | `logicalLocations[0]`: `name` is the block id; `fullyQualifiedName` is the id plus the pointer |
-| `location.snippet` | Not mapped | `region.snippet.text` |
+| `location` bytes | `range`, with 0-based lines, in the negotiated position encoding; UTF-8 when the client offers it | `region.byteOffset` and `region.byteLength` |
+| `location` lines and columns | 0-based values in `range` | `startLine`, `startColumn`, `endLine`, `endColumn`; `run.columnKind` is `unicodeCodePoints` |
+| `location.block` and `pointer` | The `data` member | `logicalLocations[0]`: `name` is the block id; `fullyQualifiedName` is the id plus the pointer |
+| `location.snippet` | None | `region.snippet.text` |
 | `related` | `relatedInformation` | `relatedLocations` |
 | `url` | `codeDescription.href` | `rules[].helpUri` |
-| `fixes` | Kept in `data`. The code action returns one `quickfix` for each fix; `isPreferred` marks the `machineApplicable` fix. | `fixes[].artifactChanges[].replacements` with `deletedRegion` and `insertedContent`; the level goes in `properties.applicability` |
-| `fingerprint` | Kept in `data` | `partialFingerprints["tavolaFingerprint/v1"]` |
+| `fixes` | The `data` member. The code action returns one `quickfix` for each fix; `isPreferred` marks the `machineApplicable` fix. | `fixes[].artifactChanges[].replacements` with `deletedRegion` and `insertedContent`; the level goes in `properties.applicability` |
+| `fingerprint` | The `data` member | `partialFingerprints["tavolaFingerprint/v1"]` |
 | Source | `source` is `tavola` | `tool.driver.name` is `tavola-check` |

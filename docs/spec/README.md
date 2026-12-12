@@ -1,12 +1,12 @@
 # Specification reference
 
-**Status:** current. **Purpose:** the index of the normative reference files and schemas, with the owner topic file of each. **Owner:** specification editor.
+**Status:** current. **Purpose:** the index of the normative reference files and schemas, with the topic file that maintains each one. **Owner:** specification editor.
 
-This folder holds the normative reference: grammars, types, schemas and registries. Each file has one owner topic file. The owner gives the rules and their reasons. The spec file gives the exact form.
+This folder holds the normative reference: grammars, types, schemas and registries. Each file has one topic file that maintains it: the **Owner:** field of its header names it. The topic file gives the rules and their reasons. The spec file gives the exact form.
 
 ## Spec files
 
-| File | Content | Owner topic file |
+| File | Content | Topic file |
 |---|---|---|
 | [tavola-grammar.md](tavola-grammar.md) | Grammar of the Tavola layer and of Tavola YAML | [format](../architecture/format.md) |
 | [tree-types.md](tree-types.md) | TypeScript types of the Tavola tree, with a JSON example | [format](../architecture/format.md) |
@@ -27,7 +27,7 @@ This folder holds the normative reference: grammars, types, schemas and registri
 
 ## JSON Schemas
 
-| Schema | Content | Owner topic file |
+| Schema | Content | Topic file |
 |---|---|---|
 | [front-matter.schema.json](schemas/front-matter.schema.json) | Front matter in Tavola mode | [format](../architecture/format.md) |
 | [extension-manifest.schema.json](schemas/extension-manifest.schema.json) | Extension manifest | [packaging](../architecture/packaging.md) |

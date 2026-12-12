@@ -7,6 +7,8 @@
 
 **Status:** current, owner's requirements. **Read next:** [architecture overview](architecture/README.md), [traceability](architecture/traceability.md).
 
+The text below the date line is the project owner's input, word for word. The sentence rules of [STANDARD §5](STANDARD.md#5-rules-for-sentences-asd-ste100) do not apply to it.
+
 Dec 10, 2026 · @Daniel McCarthy
 
 ## Elevator pitch

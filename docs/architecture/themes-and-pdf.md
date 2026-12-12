@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** the theme file, the theme compiler, theme names, and the PDF export.
 > - **Who:** theme authors, renderer and exporter implementers, and security reviewers.
-> - **Decision:** a theme is one DTCG resolver file of typed tokens, and a file carries no CSS. PDF is the only export: headless Chrome for Testing prints the `static` pre-render, tagged, with no script and no network.
+> - **Decision:** a theme is one DTCG resolver file of typed tokens, and a file carries no CSS. PDF is the only export: headless Chrome for Testing prints the `static` pre-render, tagged, with no script or network.
 
 **Status:** current. **Read next:** [views and deck](views-and-deck.md), [theme schema](../spec/schemas/theme.schema.json), [browser](browser.md).
 

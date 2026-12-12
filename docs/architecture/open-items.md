@@ -2,16 +2,16 @@
 
 **Status:** current. **Purpose:** the open items O1 to O30, each with one owner role and one due milestone. **Owner:** specification editor.
 
-Each open item has one owner role and one due milestone. An owner who cannot close an item by its due milestone records a new date here. A closed item names the file that closes it. The [roadmap](roadmap.md) gives the milestones.
+Each open item has one owner role and one due milestone. If the owner role cannot close an item by its due milestone, it records a new date here. A closed item names the file that closes it. The [roadmap](roadmap.md) gives the milestones.
 
 | Id | Question | Owner role | Due | Status |
 |---|---|---|---|---|
 | O1 | Which two scatter shapes do colour groups 7 and 8 use? The first half of the old item, the scene colour roles, closed with C26: scene paint uses the theme colour roles ([scene format](../spec/scene-format.md)). | Specification editor | M0 | Open |
-| O2 | Where do the `syntax.*` and `deck.*` rule ids live? | Agent tools lead | M0 | Closed by [docs/spec/rules.md](../spec/rules.md) |
+| O2 | Where do the `syntax.*` and `deck.*` rule ids live? | Agent tools lead | M0 | Closed: [docs/spec/rules.md](../spec/rules.md) holds them |
 | O3 | Does a front matter key mark a file for deck fit checks? | Specification editor | M0 | Open |
 | O4 | WebKit can run sandboxed frames on the page thread. If it does, does the renderer use restricted mode or pre-rendered diagrams? | Security lead | M2 | Open |
 | O5 | Do files with Mark of the Web get stricter defaults? | Security lead | M2 | Open |
-| O6 | Does the hosted viewer accept a `?src=` URL, and what does it show before the fetch? The fetch loads the file itself, so it is not external data. It needs a `connect-src` for that one URL, which the standalone mode CSP does not have in v1 (C39). Standalone mode still never fetches data for a block. | Renderer lead | M2 | Open |
+| O6 | Does the viewer web app accept a `?src=` URL, and what does it show before the fetch? The fetch loads the file itself, so the file is not external data. It needs a `connect-src` for that one URL, which the standalone mode CSP does not have in v1 (C39). Standalone mode still never fetches data for a block. | Renderer lead | M2 | Open |
 | O7 | Which default embedding model does the indexer use? It needs an open licence and a size limit (REV-10). | Agent tools lead | M1 | Open |
 | O8 | How does an agent sign for a person? | Security lead | After v1 | Open |
 | O9 | Does the JDF series agreement offer OWFa 1.0? | Specification editor | M5 | Open |
@@ -23,8 +23,8 @@ Each open item has one owner role and one due milestone. An owner who cannot clo
 | O15 | Which domain holds the schema `$id` values, rule pages and package paths (U10)? | Specification editor | M0 | Open |
 | O16 | What is the body byte limit? EXP-06 measures it, and [pins](pins.md#10-resource-limits) holds 1 MiB until then. | Core lead | M0 | Open |
 | O17 | Does EXP-08 choose dagre or ELK, and a scene or a PNG for diagrams? What layout cost is too high? | Renderer lead | M0 | Open |
-| O18 | Must Tavola mode require `topics` and `audience`? Until then, the self-describing requirement is only partly met. | Specification editor | M0 | Open |
-| O19 | Does the owner confirm two decisions that have no U row? First, Go and Python wrappers ship in v1, built in M1 (REV-05). Second, the safety claim in embedded mode needs a host page `frame-src` rule, else restricted mode (REV-08). Does the owner also confirm C39? | Owner | M0 | Closed by [U13 and U14](decision-register.md#owner-decisions-u). REV-08 stands as decided. |
+| O18 | Must Tavola mode require `topics` and `audience`? Until then, the design covers the self-describing requirement only in part. | Specification editor | M0 | Open |
+| O19 | Does the project owner confirm two decisions that have no U row? First, Go and Python wrappers ship in v1, built in M1 (REV-05). Second, the safety claim in embedded mode needs a `frame-src` rule in the host page, else restricted mode (REV-08). Does the project owner also confirm C39? | Specification editor; the project owner decides | M0 | Closed: [U13 and U14](decision-register.md#owner-decisions-u) answer it. REV-08 stands as decided. |
 | O20 | Which reference laptop and reference phone do the time budgets use? | Specification editor | M0 | Open |
 | O21 | Which GitHub plan does the project use, and does it give enough fuzz minutes (X-ENG-7)? | Specification editor | M1 | Open |
 | O22 | Do the four unscheduled analysis experiments run, and in which milestone? [Experiments §3](experiments.md#3-experiments-not-in-this-plan) says what each one tests. | Specification editor | M0 | Open |
@@ -35,4 +35,4 @@ Each open item has one owner role and one due milestone. An owner who cannot clo
 | O27 | Which Apple uniform type identifier does a Tavola file use? It waits for O15. | Specification editor | M1 | Open |
 | O28 | Does RFC 8785 canonical JSON work for the two sample extensions (C42)? | Renderer lead | M4 | Open |
 | O29 | Does the rule `export.alt-absent` (error) still hold? `a11y.image-alt` gives only a warning for an image with no alt text, and the schemas already require the text alternatives of charts and diagrams. | Agent tools lead | M0 | Open |
-| O30 | Organisation fetch proxy, private-network sources and an organisation-wide external-link confirmation: which keys does the policy file add, and how do viewers apply them (C55)? | Security lead | v1.1 | Open |
+| O30 | Organisation fetch proxy, private-network data sources and an organisation-wide external-link confirmation: which keys does the policy file add, and how do viewers apply them (C55)? | Security lead | v1.1 | Open |

@@ -135,7 +135,7 @@
 | Document key | The key of a remembered data answer: signer key and `id`, or the file SHA-256 if unsigned |
 | Organisation policy | A `tavola_policy` file of `allow`, `deny` and `prompt` rules for external data sources |
 | Locked rule | A policy rule with `locked: true`, which the reader cannot change |
-| Policy layer | One of four ordered rule sets that the policy gate checks for a data source: admin rules, reader choice, organisation defaults, then the request of the file |
+| Policy layer | One of four ordered rule sets that the policy gate checks: admin rules, reader choice, organisation defaults, then the request of the file |
 | Decision report | The record of each policy decision: policy id and hash, web origin, rule, policy layer and action |
 | Policy gate | The renderer code that applies the policy layers before any fetch. Do not write "decision function". |
 
@@ -351,7 +351,7 @@
 | PEP | Python Enhancement Proposal, such as PEP 740 for attestations |
 | REUSE | A specification for licence and copyright data in each file |
 | RFC | An IETF Request for Comments; in [implementation](architecture/implementation.md), a Tavola change proposal |
-| RGI | Recommended for general interchange (Unicode emoji) |
+| RGI | "Recommended for general interchange", a Unicode emoji status |
 | RRF | Reciprocal rank fusion: one ranking made from a keyword list and a vector list |
 | SARIF | Static Analysis Results Interchange Format |
 | SBOM | Software bill of materials |

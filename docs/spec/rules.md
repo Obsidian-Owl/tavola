@@ -6,7 +6,7 @@ This file is the only list of validator rule ids. `tavola rules` prints it, and 
 
 ## Rule ids
 
-A rule id has the form `category.name`. It matches `^[a-z][a-z0-9]*\.[a-z0-9]+(-[a-z0-9]+)*$` and has 48 characters or fewer. An id is never reused. A renamed rule keeps its old id as a permanent alias. A rule from an extension schema uses the category of the base rule, and its message adds the extension name.
+A rule id has the form `category.name`. It matches `^[a-z][a-z0-9]*\.[a-z0-9]+(-[a-z0-9]+)*$` and has 48 characters or fewer. Tavola never reuses an id. A renamed rule keeps its old id as a permanent alias. A rule from an extension schema uses the category of the base rule, and its message adds the extension name.
 
 | Category | Problems | In the conformance set |
 |---|---|---|
@@ -16,9 +16,9 @@ A rule id has the form `category.name`. It matches `^[a-z][a-z0-9]*\.[a-z0-9]+(-
 | [`meta`](#meta-rules) | Front matter and the version line | Yes |
 | [`id`](#id-rules) | Heading and block ids | Yes |
 | [`schema`](#schema-rules) | Block bodies and front matter values against their JSON Schema, and the Mermaid subset | Yes |
-| [`ref`](#ref-rules) | Names that point to datasets, columns, anchors, sources and extensions | Yes |
+| [`ref`](#ref-rules) | Names that point to datasets, columns, anchors, data sources and extensions | Yes |
 | [`content`](#content-rules) | Data shape, cell types, chart sense, fill markers | Yes |
-| [`safety`](#safety-rules) | Hidden content, Unicode controls, links, source network hosts, signature delimiters | Yes |
+| [`safety`](#safety-rules) | Hidden content, Unicode controls, links, the network hosts of data sources, signature delimiters | Yes |
 | [`limit`](#limit-rules) | Resource limits | Yes |
 | [`a11y`](#a11y-rules) | Text alternatives and descriptions | No |
 | [`deck`](#deck-rules) | Markers, layouts and deck fit | No |
@@ -27,9 +27,9 @@ A rule id has the form `category.name`. It matches `^[a-z][a-z0-9]*\.[a-z0-9]+(-
 
 The conformance set is every `error` rule in a category marked Yes. The error form of a rule with a split severity, such as `safety.bidi-unbalanced` in code, is also in the set. The conformance suite tests each one, and configuration MUST NOT lower it.
 
-**One problem, one id.** Each problem gets one rule id. Where two checks meet one input, the validator reports only the owner rule:
+**One problem, one id.** Each problem gets one rule id. Where two checks meet one input, the validator reports only the rule of the middle column:
 
-| Input | Owner rule | Not reported |
+| Input | Rule reported | Not reported |
 |---|---|---|
 | An `id` that breaks the id pattern of a schema | `id.invalid` | `schema.value` |
 | Any problem with the `tavola` value, such as `tavola: 01` or a value that breaks the pattern of the front matter schema | `meta.version-line` | `syntax.yaml-implicit-type`, `schema.value` |
@@ -49,7 +49,7 @@ The schemas keep their patterns and limits for editors. The JSON Schemas also re
 | `title`, `description` or `date` of the front matter | `meta.field-required` |
 | `tavola`, the version line | `meta.version-line` |
 
-Writer rules, such as W01 to W21 of [format](../architecture/format.md#11-canonical-writer-rules) and R-PKG-005 of the [asset section](assets-section.md#3-rules), bind a producer. The validator reports a writer rule only where a registry row names the problem. So no rule reports the entry order or the line ends of the asset section, because a parser accepts each form.
+Writer rules, such as W01 to W21 of [format](../architecture/format.md#11-canonical-writer-rules) and R-PKG-005 of the [asset section](assets-section.md#3-rules), bind a program that writes a file. The validator reports a writer rule only where a registry row names the problem. So no rule reports the entry order or the `EOL` form of the asset section, because a parser accepts each one.
 
 ## Files of a newer minor version
 
@@ -67,8 +67,8 @@ Severity is `error`, `warning` or `note`; the [validator](../architecture/valida
 |---|---|---|---|---|---|
 | `syntax.encoding` | error | Parse | The file is not valid UTF-8. | — | [tavola-grammar](tavola-grammar.md#2-file-regions) |
 | `syntax.bom` | note | Parse | A UTF-8 byte order mark stands at byte 0. | — | [format](../architecture/format.md#6-front-matter) |
-| `syntax.yaml-feature` | error | Schema | A body or the front matter has a directive, a document marker in a body, a second document, an anchor, an alias, a tag, a complex key (`? `), the merge key `<<` or a duplicate key. | — | [tavola-grammar](tavola-grammar.md#8-tavola-yaml) |
-| `syntax.yaml-implicit-type` | warning | Schema | An unquoted value in a string field has a form of the hazard table in [tavola-grammar](tavola-grammar.md#8-tavola-yaml), such as `NO` or `1.10`. The owner table above gives the `tavola` key to `meta.version-line`. | `machineApplicable` quote the source text | [format](../architecture/format.md#5-tavola-yaml) |
+| `syntax.yaml-feature` | error | Schema | A body or the front matter has a YAML feature outside Tavola YAML. These are a directive, a document marker in a body, a second document and an anchor. Others are an alias, a tag, a complex key (`? `), the merge key `<<` and a duplicate key. | — | [tavola-grammar](tavola-grammar.md#8-tavola-yaml) |
+| `syntax.yaml-implicit-type` | warning | Schema | An unquoted value in a string field has a form of the hazard table in [tavola-grammar](tavola-grammar.md#8-tavola-yaml), such as `NO` or `1.10`. The one-id table of [rule ids](#rule-ids) gives the `tavola` key to `meta.version-line`. | `machineApplicable` quote the source text | [format](../architecture/format.md#5-tavola-yaml) |
 | `syntax.mode-undeclared` | warning | Structure | A `chart` or `dataset` fence is in a plain-mode file, so the block stays code. | `maybeIncorrect` add the version line | [format](../architecture/format.md#4-rich-blocks) |
 | `syntax.extension-undeclared` | note | Structure | In Tavola mode, a dotted fence name is not a key of `extensions`, so the block stays code. | — | [format](../architecture/format.md#4-rich-blocks) |
 | `syntax.block-unknown-newer` | note | Structure | In a file that declares a newer minor version, an undotted fence name is not a built-in name of the version that the validator supports. The block shows its placeholder. | — | [packaging](../architecture/packaging.md#5-unknown-content-and-fallback) |
@@ -81,7 +81,7 @@ Severity is `error`, `warning` or `note`; the [validator](../architecture/valida
 
 | Rule id | Severity | Stage | Trigger | Fix | Home |
 |---|---|---|---|---|---|
-| `asset.invalid` | error | Parse | The asset section breaks its grammar or R-PKG-006: a stray line, text after the section, bad base64 (R-PKG-003), a bad path (R-PKG-004), a duplicate path or an unlisted media type. A stray line is a line in the section that the grammar does not allow. The whole section fails, and the viewer shows it as text. | — | [assets section](assets-section.md#3-rules) |
+| `asset.invalid` | error | Parse | The asset section breaks its grammar or R-PKG-006. Examples are a stray line, text after the section, bad base64 (R-PKG-003), a bad path (R-PKG-004), a duplicate path and an unlisted media type. A space or tab at the end of a header or base64 line also breaks the grammar (R-PKG-005). A stray line is a line in the section that the grammar does not allow. The whole section fails, and the viewer shows it as text. | — | [assets section](assets-section.md#3-rules) |
 | `asset.mismatch` | error | Parse | The decoded length or the SHA-256 of one asset does not match its header line (R-PKG-006, R-PKG-010), so the whole section fails. A magic-byte mismatch (R-PKG-007) fails only that asset. | — | [assets section](assets-section.md#3-rules) |
 | `asset.missing` | error | References | The body links `assets/P`, and the section has no entry for `P`. | — | [packaging](../architecture/packaging.md#3-asset-section) |
 | `asset.unused` | error | References | An asset has no link from the body, and is not the theme asset that the `theme` key names (R-PKG-009). | `maybeIncorrect` delete the asset | [packaging](../architecture/packaging.md#3-asset-section) |
@@ -91,9 +91,9 @@ Severity is `error`, `warning` or `note`; the [validator](../architecture/valida
 | Rule id | Severity | Stage | Trigger | Fix | Home |
 |---|---|---|---|---|---|
 | `fence.document-wrapper` | error | Parse | One fence wraps the whole file: the wrapper test of [fence repair](../architecture/validator.md#6-fence-repair) is true. | `machineApplicable` with front matter inside and no text outside; else `maybeIncorrect` | [validator](../architecture/validator.md#6-fence-repair) |
-| `fence.unclosed` | error | Parse | A fence has no closing fence: a rich block with a YAML body holds a fence line, or a fence is still open at the end of the file. | `machineApplicable` at the end of the file, where CommonMark already ends the block; else `maybeIncorrect` | [validator](../architecture/validator.md#6-fence-repair) |
-| `fence.length-collision` | error | Parse | A fence pair holds a fence line of the same character that is as long as the pair's fences or longer, so the outer block closes early. | `machineApplicable` lengthen the outer pair | [validator](../architecture/validator.md#6-fence-repair) |
-| `fence.premature-close` | error | Parse | A stray closing fence follows a Markdown example: the only open fence is a bare fence on the last line, and a Markdown example closed earlier at depth 0. | `maybeIncorrect` | [validator](../architecture/validator.md#6-fence-repair) |
+| `fence.unclosed` | error | Parse | A fence has no closing fence. Either a rich block with a YAML body holds a fence line, or a fence is open at the end of the file. | `machineApplicable` at the end of the file, where CommonMark already ends the block; else `maybeIncorrect` | [validator](../architecture/validator.md#6-fence-repair) |
+| `fence.length-collision` | error | Parse | A fence pair holds a fence line of the same character, as long as the pair's fences or longer. So the outer block closes early. | `machineApplicable` lengthen the outer pair | [validator](../architecture/validator.md#6-fence-repair) |
+| `fence.premature-close` | error | Parse | A stray closing fence follows a Markdown example. The only open fence is a bare fence on the last line, and a Markdown example closed earlier at depth 0. | `maybeIncorrect` | [validator](../architecture/validator.md#6-fence-repair) |
 | `fence.info-params` | warning | Parse | Text follows the block name in the info string of a fence line. | `maybeIncorrect` move it into the body | [format](../architecture/format.md#4-rich-blocks) |
 
 ### Meta rules
@@ -101,7 +101,7 @@ Severity is `error`, `warning` or `note`; the [validator](../architecture/valida
 | Rule id | Severity | Stage | Trigger | Fix | Home |
 |---|---|---|---|---|---|
 | `meta.version-unsupported` | error | Parse | The major version on the version line is newer than the validator supports. The viewer uses fallback level 1. | — | [packaging](../architecture/packaging.md#4-versions) |
-| `meta.version-line` | warning | Structure | A Tavola file has no version line, a second top-level line that starts with `tavola:`, or a version line that does not match `version-line` of [tavola-grammar](tavola-grammar.md#3-front-matter-and-the-version-line). It owns every problem with the `tavola` value. | `maybeIncorrect`. No line: add `tavola: "1.0"`. A second line: delete it. A line that breaks the grammar: no fix. | [format](../architecture/format.md#3-tavola-mode) |
+| `meta.version-line` | warning | Structure | A Tavola file has no version line, or a second top-level line that starts with `tavola:`. Or its version line does not match `version-line` of [tavola-grammar](tavola-grammar.md#3-front-matter-and-the-version-line). It owns every problem with the `tavola` value. | `maybeIncorrect`. No line: add `tavola: "1.0"`. A second line: delete it. A line that breaks the grammar: no fix. | [format](../architecture/format.md#3-tavola-mode) |
 | `meta.front-matter-missing` | warning | Structure | A plain-mode file has no front matter, so search tools cannot filter it. | `hasPlaceholders` | [format](../architecture/format.md#6-front-matter) |
 | `meta.field-required` | error | Structure | A file in Tavola mode has no `title`, `description` or `date`. `meta.version-line` covers an absent version line. | `hasPlaceholders` | [format](../architecture/format.md#6-front-matter) |
 | `meta.self-describing` | warning | Structure | The front matter has no `topics` or no `audience`. | `hasPlaceholders` | [format](../architecture/format.md#6-front-matter) |
@@ -123,9 +123,9 @@ Severity is `error`, `warning` or `note`; the [validator](../architecture/valida
 | Rule id | Severity | Stage | Trigger | Fix | Home |
 |---|---|---|---|---|---|
 | `schema.body-parse` | error | Schema | A block body is not valid Tavola YAML or JSON. | — | [tavola-grammar](tavola-grammar.md#4-rich-blocks) |
-| `schema.required` | error | Schema | A required property is absent, such as `y`, `accTitle` or `accDescr` in a `mermaid` diagram, or `currency` in a `numberFormat` with `style: currency`. The second table above names the keys that other rules own. | `hasPlaceholders` | [components](../architecture/components.md#2-catalogue-entries-and-versions) |
+| `schema.required` | error | Schema | A required property is absent, such as `y`, `accTitle` or `accDescr` in a `mermaid` diagram, or `currency` in a `numberFormat` with `style: currency`. The absent-key table of [rule ids](#rule-ids) names the keys that other rules report. | `hasPlaceholders` | [components](../architecture/components.md#2-catalogue-entries-and-versions) |
 | `schema.enum` | error; note in a file of a newer minor version | Schema | A value is not in the allowed list, such as `type: bars`. The block shows its placeholder. | `maybeIncorrect` nearest value | [components](../architecture/components.md#2-catalogue-entries-and-versions) |
-| `schema.value` | error | Schema | A value breaks the type, pattern or range of its schema, such as `slide-level: 5`. The owner table above gives an `id` pattern, the `tavola` value and a pin limit to other rules. | — | [components](../architecture/components.md#2-catalogue-entries-and-versions) |
+| `schema.value` | error | Schema | A value breaks the type, pattern or range of its schema, such as `slide-level: 5`. The one-id table of [rule ids](#rule-ids) gives an `id` pattern, the `tavola` value and a pin limit to other rules. | — | [components](../architecture/components.md#2-catalogue-entries-and-versions) |
 | `schema.unknown-property` | error; note in a file of a newer minor version | Schema | A top-level body property is not in the schema, so the block shows its placeholder. Keys under `hints` are exempt. | `maybeIncorrect` nearest name | [components](../architecture/components.md#2-catalogue-entries-and-versions) |
 | `schema.diagram-subset` | error | Schema | A `mermaid` block uses a construct outside the Tavola subset, such as `click`, `style` or `classDef`. The block shows its placeholder. | `maybeIncorrect` remove `classDef` and `style` lines | [Mermaid subset](mermaid-subset.md#2-rejected-constructs) |
 
@@ -140,18 +140,18 @@ Severity is `error`, `warning` or `note`; the [validator](../architecture/valida
 | `ref.extension-unpinned` | error; note in a file of a newer minor version | References | The `extensions` pin of an extension block has a version but no SHA-256 hash. | `machineApplicable` add the hash of the installed module | [packaging](../architecture/packaging.md#62-pins) |
 | `ref.requires-unlisted` | error | References | A name in `requires` is not a key of `extensions`. | — | [packaging](../architecture/packaging.md#62-pins) |
 | `ref.extension-absent` | error | References | A block uses an extension in `requires`, and no installed module matches its pin. The block shows its placeholder, and the validator checks only its `id`, `title` and `description`. An extension that is not in `requires` gives no diagnostic. | — | [packaging](../architecture/packaging.md#62-pins) |
-| `ref.source-block-unknown` | error | References | A `blocks` entry of a declared data source names no block with `fields`. | `maybeIncorrect` nearest id | [data-policy](../architecture/data-policy.md#3-declare-a-source) |
-| `ref.remote-image-undeclared` | warning | References | An image has a remote URL that no `image` data source declares, so it never loads. | `hasPlaceholders` add a data source | [data-policy](../architecture/data-policy.md#3-declare-a-source) |
+| `ref.source-block-unknown` | error | References | A `blocks` entry of a declared data source names no block with `fields`. | `maybeIncorrect` nearest id | [data-policy](../architecture/data-policy.md#3-declare-a-data-source) |
+| `ref.remote-image-undeclared` | warning | References | An image has a remote URL that no `image` data source declares, so it never loads. | `hasPlaceholders` add a data source | [data-policy](../architecture/data-policy.md#3-declare-a-data-source) |
 
 ### Content rules
 
 | Rule id | Severity | Stage | Trigger | Fix | Home |
 |---|---|---|---|---|---|
-| `content.csv-width` | error | Content | A CSV record has more or fewer fields than the header. A blank record or a comment line also breaks the width. | — | [dataset CSV](dataset-csv.md#1-dialect) |
+| `content.csv-width` | error | Content | A CSV record has more or fewer fields than the header. An empty line also breaks the width. | — | [dataset CSV](dataset-csv.md#1-dialect) |
 | `content.csv-header` | error | Content | The `fields` keys differ from the CSV header names, or a header name is empty, over 64 characters, a duplicate or holds a control character. | — | [dataset CSV](dataset-csv.md#1-dialect) |
 | `content.value-type` | error | Content | A cell does not match the one lexical form of its field type in [dataset CSV](dataset-csv.md#2-field-types), such as `1,200` in a `number` field. Or a cell is not in the `categories` list of its field. The validator never guesses. | `maybeIncorrect` for thousands separators | [dataset CSV](dataset-csv.md#2-field-types) |
-| `content.field-type` | error | Content | A chart puts a field of a type that the axis of its chart type does not allow on that axis, such as a `string` `y`, and the swapped pair is not valid. | — | [components](../architecture/components.md#4-the-chart-block) |
-| `content.chart-option` | error | Content | A key is not allowed where it stands: the chart type does not allow it, such as `sort` on a `line` or `stack: false` on an `area`; `series` stands with a `y` list; or a `numberFormat` stands on a field that is not `number` or `integer`. | — | [components](../architecture/components.md#4-the-chart-block) |
+| `content.field-type` | error | Content | A chart puts a field on an axis that does not allow its type in that chart type, such as a `string` `y`. The swapped pair is not valid either. | — | [components](../architecture/components.md#4-the-chart-block) |
+| `content.chart-option` | error | Content | A key stands where its context does not allow it. The chart type does not allow it, such as `sort` on a `line` or `stack: false` on an `area`. Or `series` stands with a `y` list. Or a `numberFormat` stands on a field that is not `number` or `integer`. | — | [components](../architecture/components.md#4-the-chart-block) |
 | `content.duplicate-point` | error | Content | In a `bar`, `line`, `area`, `pie` or `donut` chart with no `aggregate`, two rows have the same `x` and `series`. | — | [components](../architecture/components.md#4-the-chart-block) |
 | `content.group-count` | error | Content | A chart other than a `pie` or `donut` needs more than 8 colour groups. | — | [components](../architecture/components.md#4-the-chart-block) |
 | `content.pie-data` | error | Content | A `pie` or `donut` has fewer than 2 or more than 6 slices, a negative value or a zero sum. | — | [components](../architecture/components.md#4-the-chart-block) |
@@ -164,7 +164,7 @@ Severity is `error`, `warning` or `note`; the [validator](../architecture/valida
 
 ### Safety rules
 
-Each `safety` row that names Unicode code points exempts each code point of an RGI emoji sequence of UTS #51: a ZWJ, tag, keycap or presentation sequence.
+Each `safety` row that names Unicode code points exempts each code point of an RGI emoji sequence (UTS #51). Such a sequence is a ZWJ, tag, keycap or presentation sequence.
 
 | Rule id | Severity | Stage | Trigger | Fix | Home |
 |---|---|---|---|---|---|
@@ -172,7 +172,7 @@ Each `safety` row that names Unicode code points exempts each code point of an R
 | `safety.bidi-control` | error | Safety | A bidi override, U+202D or U+202E, is in the text. | `maybeIncorrect` remove it | [security](../architecture/security.md#8-hidden-content-and-agent-input) |
 | `safety.bidi-unbalanced` | warning; error in code, URLs and ids | Safety | A bidi embedding or isolate, U+202A to U+202C or U+2066 to U+2069, has no pair. | — | [security](../architecture/security.md#8-hidden-content-and-agent-input) |
 | `safety.bidi-mark` | warning | Safety | A bidi mark, U+200E, U+200F or U+061C, is in code or a URL. Prose MAY hold it. | `maybeIncorrect` remove it | [security](../architecture/security.md#8-hidden-content-and-agent-input) |
-| `safety.invisible-character` | warning; error in URLs, link text, ids, code and keys | Safety | One U+200B, U+200C, U+200D, U+2060 or U+FEFF after byte 0 stands alone, outside a script that needs it and outside an RGI emoji sequence. A run of two or more is `safety.default-ignorable`. | `maybeIncorrect` remove it | [security](../architecture/security.md#8-hidden-content-and-agent-input) |
+| `safety.invisible-character` | warning; error in URLs, link text, ids, code and keys | Safety | One U+200B, U+200C, U+200D, U+2060 or U+FEFF after byte 0 stands alone. It is outside a script that needs it, and outside an RGI emoji sequence. A run of two or more is `safety.default-ignorable`. | `maybeIncorrect` remove it | [security](../architecture/security.md#8-hidden-content-and-agent-input) |
 | `safety.default-ignorable` | error | Safety | A Default_Ignorable_Code_Point that no other `safety` row names is in the text. Or two or more code points of this row or of `safety.invisible-character` stand in a run, outside an RGI emoji sequence. | `maybeIncorrect` remove it | [security](../architecture/security.md#8-hidden-content-and-agent-input) |
 | `safety.variation-selector` | error | Safety | A variation selector has no valid base. | `maybeIncorrect` remove it | [security](../architecture/security.md#8-hidden-content-and-agent-input) |
 | `safety.hidden-comment` | note; warning above the HTML comment limit in [pins](../architecture/pins.md#10-resource-limits) | Safety | An HTML comment is in the file, other than a heading id comment, a paragraph id comment (`id.paragraph`) or the asset section. | `maybeIncorrect` delete it | [security](../architecture/security.md#8-hidden-content-and-agent-input) |
@@ -185,7 +185,7 @@ Each `safety` row that names Unicode code points exempts each code point of an R
 | `safety.footnote-unused` | warning | Safety | A footnote definition has no reference. | — | [security](../architecture/security.md#8-hidden-content-and-agent-input) |
 | `safety.hints` | note | Safety | A block has `hints` values, which readers see only in "View source". | — | [security](../architecture/security.md#8-hidden-content-and-agent-input) |
 | `safety.signature-delimiter` | error | Safety | A signature delimiter string stands on a line other than line 2. | — | [security](../architecture/security.md#9-signature) |
-| `safety.source-host` | error | Safety | A declared data source URL has an IP literal, `localhost`, a user name, a port or a special-use name. The schema checks only the `https:` form, so this rule owns every network host check. | — | [data-policy](../architecture/data-policy.md#3-declare-a-source) |
+| `safety.source-host` | error | Safety | A declared data source URL has an IP literal, `localhost`, a user name, a port or a special-use name. The schema checks only the `https:` form, so this rule owns every network host check. | — | [data-policy](../architecture/data-policy.md#3-declare-a-data-source) |
 
 ### Limit rules
 

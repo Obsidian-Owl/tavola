@@ -8,7 +8,8 @@ and Mermaid labels (it skips other code blocks and front matter):
     L3 record or a spec file MAY hold more (STANDARD §5); each sentence still
     counts against the 25-word limit
   - -ing word forms (review each: STE allows them only in technical names).
-    TECH_ING lists the technical names that the count skips (STANDARD §5)
+    TECH_ING and TECH_PHRASES list the technical names that the count skips,
+    and it skips a word in a "verbatim quotation" (STANDARD §5)
   - likely passive voice: a be-verb and a past participle, also with "not",
     "never", "only" or a similar word between them; and a table cell that
     starts with a past participle, such as "Shown as text" (a reduced passive)
@@ -41,7 +42,7 @@ TECH_ING = {
     "nesting", "phishing", "trailing",
 }
 # Product names with an -ing word in them. The -ing count skips the whole name.
-TECH_PHRASES = re.compile(r"Chrome for Testing|Trusted publishing|Cross-Origin Resource Sharing", re.I)
+TECH_PHRASES = re.compile(r"Chrome for Testing|Trusted publishing|Cross-Origin Resource Sharing|secret scanning|running headers?|programming interface|processing unit|browsing context", re.I)
 ABBREV = re.compile(r"\b(e\.g|i\.e|etc|vs|cf|approx|incl|Fig|No|Dr|Mr|Ms|St|al)\.", re.I)
 PARTICIPLE = (r"(\w+ed|built|made|shown|known|given|done|written|run|set|kept|held|seen|taken|"
               r"found|read|sent|split|drawn|chosen|left|put|meant|met|frozen|hidden|begun|thrown)")
@@ -57,7 +58,7 @@ REDUCED = re.compile(r"^((not|never|only|also|always)\s+)?" + PARTICIPLE +
                      r"(?=\s*$|\s*[.;,:(]|\s+(by|as|in|to|for|with|from|at|on|into|first|only|once|here|there|later|again)\b)",
                      re.I)
 NOT_REDUCED = {
-    "accepted", "changed", "superseded", "rejected", "withdrawn", "deferred", "designed",
+    "accepted", "changed", "closed", "superseded", "rejected", "withdrawn", "deferred", "designed",
     "embedded", "signed", "unsigned", "required", "supported", "fixed", "limited", "nested",
     "mixed", "based", "named", "quoted", "related", "trusted", "untrusted", "locked",
     "sandboxed", "need", "seed", "speed", "feed", "red", "bed", "shed", "read", "set", "run",
@@ -193,10 +194,11 @@ def check(path, max_examples):
             total_words += len(w)
             if len(w) > MAX_DESCRIPTIVE:
                 long_s.append((line, len(w), s))
+            quoted = {q.lower() for q in re.findall(r"[A-Za-z]+ing\b", " ".join(re.findall(r'"([^"]*)"', s)))}
             for tok in w:
                 lw = tok.lower().strip(".,;:'’")
                 if lw.endswith("ing") and len(lw) > 4 and lw not in ING_ALLOW and "-" not in lw:
-                    if lw in TECH_ING:
+                    if lw in TECH_ING or lw in quoted:
                         tech += 1
                     else:
                         ing[lw] += 1
