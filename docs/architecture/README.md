@@ -11,7 +11,7 @@ This file, the topic files and `docs/spec/` are the design.
 
 ## 1. What Tavola is
 
-A Tavola v1 file is a Markdown file with the Tavola layer: front matter, heading ids, view markers and rich blocks. v1 has three built-in rich blocks. The browser is the primary display surface. The reader's browser receives the source file and renders it with the Tavola renderer. Nothing in the file can run. Third-party drawing engines run only in sandboxed frames. They return a scene, or a PNG for a diagram, never HTML or SVG that the page runs.
+A Tavola v1 file is Markdown with the Tavola layer: front matter, heading ids, view markers and rich blocks, three of them built in. The browser is the primary display surface. The reader's browser receives the source file and renders it with the Tavola renderer. Nothing in the file can run. Third-party drawing engines run only in sandboxed frames. They return a scene, or a PNG for a diagram, never HTML or SVG that the page runs.
 
 One file gives a doc view, a deck view, a tagged PDF and a search index. One TypeScript core, `@tavola/core`, does all text work. Go and Python call it through one native binary. A conformance suite governs every implementation.
 

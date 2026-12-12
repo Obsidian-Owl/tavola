@@ -33,7 +33,7 @@
 | Front matter | The YAML mapping that starts with `---` at byte 0 |
 | Version line | The front matter line `tavola:` that declares the format version ([packaging §4](architecture/packaging.md#4-versions)) |
 | Format version | The `MAJOR.MINOR` version in the file, separate from the package version |
-| Rich block | A fenced code block that a Tavola-mode parser reads as typed data: its first info-string word is a built-in or listed extension block name ([format §4](architecture/format.md#4-rich-blocks)) |
+| Rich block | A fenced code block that a Tavola-mode parser reads as typed data. Its first info-string word is a built-in or listed extension block name ([format §4](architecture/format.md#4-rich-blocks)) |
 | Mapping body | A rich block body that is one Tavola YAML mapping or one JSON object |
 | Payload body | A rich block body with an optional payload header, then the payload byte for byte |
 | Payload header | The Tavola YAML mapping between two `---` lines at the start of a payload body |

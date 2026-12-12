@@ -331,7 +331,7 @@ Tools and views also stop at these counts. No rule id reports them.
 
 | Criterion | Target in v1 | Proof |
 |---|---|---|
-| Safety | No canary request from a Diagram frame, a Scene frame or an image in each supported browser engine, for each leak channel LC1 to LC18 of [security §2.1](security.md#21-leak-channels) | EXP-03 |
+| Safety | No canary request from a Diagram frame, a Scene frame or an image, in each supported browser engine and on each [leak channel](security.md#21-leak-channels) | EXP-03 |
 | Markdown compatibility | GitHub, GitLab, VS Code and Obsidian hide id comments and the asset section | EXP-02 |
 | Agent reliability | 95% or more of agent files valid before repair. 99% or more valid after the repair loop. | EXP-01 |
 | Experience | 80% of slides need no edit | EXP-09 |
