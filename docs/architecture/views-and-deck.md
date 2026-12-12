@@ -56,7 +56,7 @@ Segmentation rules:
 3. Slide parts from thematic breaks and from splits share one sequence of numbers. Slide part k of n, with k of 2 or more, has the title "TITLE (k/n)".
 4. The deck uses the thematic break node, in any of its three forms. The canonical writer writes `***`, because `***` cannot become a setext underline.
 5. Two slides with the same title give `deck.title-duplicate`.
-6. Row 2 of the boundary table applies before row 5, so a level 1 heading that repeats the title starts no section slide. The blocks after it join the title group, and their slide items make a continuation slide part with the document title. A heading stands before them, so `deck.untitled` does not report them.
+6. Row 2 of the table above applies before row 5, so a level 1 heading that repeats the title starts no section slide. The blocks after it join the title group, and their slide items make a continuation slide part with the document title. A heading stands before them, so `deck.untitled` does not report them.
 7. The validator reports each setext heading with `syntax.setext-heading` ([format](format.md#11-canonical-writer-rules)).
 
 The [deck model](../spec/deck-model.md#5-slide-list-of-the-example-file) gives the slide list of the example file.

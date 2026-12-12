@@ -300,6 +300,8 @@ Field lengths are schema limits, not safety ceilings. A value outside one gives 
 | Column `title` | 1 to 80 | `schema.value` | CMP-07 |
 | Column `description` | 1 to 300 | `schema.value` | CMP-07 |
 | Each `categories` value | 1 to 200 | `schema.value` | CMP-07 |
+| Data source `url` | At most 2,048 | `schema.value` | SEC-07 |
+| Data source `purpose` | 10 to 200 | `schema.value` | SEC-07 |
 
 Tools and views also stop at these counts. No rule id reports them.
 

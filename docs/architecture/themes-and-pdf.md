@@ -224,6 +224,7 @@ Browser print in a viewer is a convenience, not an export. Tavola does not test 
 | [U4](decision-register.md#owner-decisions-u) | Themes not limited to Office slots |
 | [U5](decision-register.md#owner-decisions-u) | PDF is the only launch export |
 | [U9](decision-register.md#owner-decisions-u) | Chromium print is enough for PDF |
+| [C61](conflict-log.md) | Deck text sizes start at 24 px |
 | [PPT-02](decision-register.md#07-powerpoint-decision-record-ppt) | The browser renderer is the main surface |
 | [PPT-04](decision-register.md#07-powerpoint-decision-record-ppt) | Replace each PowerPoint-derived decision |
 | [PPT-06](decision-register.md#07-powerpoint-decision-record-ppt) | No PowerPoint converter in v1 |

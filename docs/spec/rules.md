@@ -124,7 +124,7 @@ Severity is `error`, `warning` or `note`; the [validator](../architecture/valida
 
 | Rule id | Severity | Stage | Trigger | Fix | Home |
 |---|---|---|---|---|---|
-| `schema.body-parse` | error | Schema | A block body or the YAML [front matter](../architecture/format.md#6-front-matter) is not valid Tavola YAML or JSON, or is not a mapping. | — | [tavola-grammar](tavola-grammar.md#4-rich-blocks) |
+| `schema.body-parse` | error | Schema | A block body or the YAML [front matter](../architecture/format.md#6-front-matter) does not parse as YAML or JSON, or is not one mapping or object. | — | [tavola-grammar](tavola-grammar.md#4-rich-blocks) |
 | `schema.required` | error | Schema | A required property is absent, such as `y` of a chart, `accTitle` or `accDescr` of a `mermaid` diagram, or `currency` in a `numberFormat` with `style: currency`. The absent-key table of [rule ids](#rule-ids) names the keys that other rules report. | `hasPlaceholders` | [components](../architecture/components.md#2-catalogue-entries-and-versions) |
 | `schema.enum` | error; note in a file of a newer minor version | Schema | A value is not in the allowed list, such as `type: bars`. The block shows its placeholder. | `maybeIncorrect` nearest value | [components](../architecture/components.md#2-catalogue-entries-and-versions) |
 | `schema.value` | error | Schema | A value breaks the type, pattern or range of its schema, such as `slide-level: 5`. The one-id table of [rule ids](#rule-ids) gives an `id` pattern, the `tavola` value and a pin limit to other rules. | — | [components](../architecture/components.md#2-catalogue-entries-and-versions) |

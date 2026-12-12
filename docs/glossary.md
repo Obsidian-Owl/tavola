@@ -87,6 +87,7 @@
 | Colour role | A named colour in a theme, such as `text`, `accent` or `chart.category-1` |
 | Contrast gate | The theme check of contrast rules. The `tavola` theme replaces a theme that fails. |
 | Catalogue entry | The data that defines one block type: schema, render output, fallback and limits ([scene format §5](spec/scene-format.md#5-catalogue-entry)) |
+| Chart compiler | The renderer code that compiles a `chart` block to a locked Vega-Lite spec |
 | Locked Vega-Lite profile | The fixed Vega-Lite subset that a `chart` block compiles to, with inline values only |
 | Colour group | One set of chart marks with one colour, from `chart.category-1` to `chart.category-8` |
 | Outline | The text form of a diagram: one line for each group, edge or message |
@@ -157,12 +158,15 @@
 | Fence repair | Six deterministic steps that repair fence errors before any language model round. The SYN-R5 re-parse check gates them. |
 | Repair loop | The language model rounds of repair after fence repair, up to a [limit](architecture/pins.md#10-resource-limits). Then the agent runs `--degrade`. |
 | Agent Skill | The package that teaches an agent to write and check Tavola |
+| Agent Skills format | The open folder format of a Skill: `SKILL.md`, then `references/`, `assets/` and `scripts/` ([validator §7](architecture/validator.md#7-agent-skill)) |
+| Author warning | A diagnostic for one of the five syntax traps that lead agents and authors to errors ([validator §7](architecture/validator.md#7-agent-skill)) |
 | Agent view | The text form of a file for an agent: what a reader sees, with a label on each hidden carrier |
 | Provenance envelope | The wrapper of each passage for an agent: file, anchor, signature state and hidden content |
 | Search profile | The normative rules for search chunks, context lines and index text |
 | Language model | An LLM that writes or repairs a file for an agent |
 | Embedding model | A neural network that turns text into vectors for search |
 | Search chunk | One retrieval unit. It never crosses a heading or a rich block. |
+| Chunker | The code that splits the agent view into search chunks by the search profile |
 | Context line | A line from the metadata before each search chunk |
 | Index text | The text of a block that search uses ([search §2.2](architecture/search-and-citations.md#22-index-text)) |
 | Reference indexer | `@tavola/index`: the TypeScript indexer and its MCP server |
@@ -253,7 +257,7 @@
 | part, item | Use only with a qualifier: "slide part", "slide item", "text item", "list item" or "open item". A generic table column is "Section" or "Entry". | "part" or "item" alone |
 | component | A WebAssembly component, which v1 does not allow | "component" for a "block type" |
 | origin | A web origin: scheme, host and port. The decision report field `origin` is the policy source. | "origin" for who decided |
-| extension | Use only with a qualifier: "Tavola extension" ([§2.5](#25-code-and-process-implementation-engineering-roadmap)), "GFM extension" (a GFM syntax addition, such as tables) or "VS Code extension" | "extension" alone, if it could mean another kind |
+| extension | Use only with a qualifier: "Tavola extension" ([§2.5](#25-code-and-process-implementation-engineering-roadmap)), "GFM extension" (a GFM syntax addition, such as tables) or "VS Code extension". "Extension" alone means a Tavola extension. | "extension" alone for a GFM or VS Code extension |
 | container | Use only with a qualifier: "reserved container" (`:::name`), "block container" (the document, a block quote or a list item), "ZIP container" or "scroll container" (a box that scrolls) | "container" alone |
 | token | Use only with a qualifier: "design token" (a typed DTCG theme value), "marker token", "language model token", "publish token" (a registry credential) or "per-reader token" (a URL part that names one reader) | "token" alone |
 | manifest | Use only with a qualifier: "extension manifest", "web app manifest" or "C2PA manifest" | "manifest" alone |
@@ -403,6 +407,7 @@
 | library link | A relative link to a `.md` file or a path, inside the folder that the viewer opened |
 | JSON Pointer | An RFC 6901 path into a JSON or YAML body, such as `/y` |
 | LatentMD | A study of agent Markdown output that measured fence errors ([validator §6](architecture/validator.md#6-fence-repair)) |
+| VisCoder2 | A benchmark of the chart code that language models write, with and without repair rounds |
 | lazy continuation | A line with no `>` mark that CommonMark joins to the paragraph above it in a block quote |
 | `light-dark()` | The CSS function that picks one of two colours by the colour scheme |
 | magic bytes | The first bytes of a file, which identify its format |
