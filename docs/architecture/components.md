@@ -109,7 +109,7 @@ A `chart` block draws one chart from typed data. Schema: [chart.schema.json](../
 | `description` | Required: the visible caption and the ARIA accessible description. It SHOULD state the main message. |
 | `data` | Required. A dataset id in the file (`ref.dataset-unknown`), or an inline mapping with `fields`, `csv` and an optional `source` |
 | `x` | Required. The domain column: category, time or number |
-| `y` | Required, except with `aggregate: count`. One value column, or a list of 1–8 value columns |
+| `y` | Required, except with `aggregate: count`. One value column, or a list of value columns within the count in [pins](pins.md#10-resource-limits) |
 | `series` | Optional. The column that splits marks into colour groups. Not with a `y` list (`content.chart-option`) |
 | `aggregate` | Optional: `sum`, `mean`, `median`, `min`, `max` or `count` |
 | `stack` | Optional: `true`, `false` or `percent`. `bar` and `area` only. Default `false` for `bar` and `true` for `area` |
@@ -129,13 +129,13 @@ A `chart` block draws one chart from typed data. Schema: [chart.schema.json](../
 | `line` | `date`, `datetime`, `yearmonth`, `year`, `integer`, `number`, `string` | `number`, `integer` | A point marks each value. Direct labels mark the line ends. MAY use `labels`. No `stack` (C63). |
 | `area` | As `line` | `number`, `integer` | `stack: true` or `percent`. `stack: false` is an error; use `line`. No `labels` (C63). |
 | `scatter` | `number`, `integer`, `date`, `datetime`, `year` | `number`, `integer` | No `aggregate`, `stack`, `sort` or `labels` |
-| `pie`, `donut` | `string` | `number`, `integer` | 2–6 slices. Values are 0 or more, and the sum is more than 0 (`content.pie-data`). No `series`, `stack` or `y` list. The renderer computes the shares. |
+| `pie`, `donut` | `string` | `number`, `integer` | The slice count is within [pins](pins.md#10-resource-limits). Values are 0 or more, and the sum is more than 0 (`content.pie-data`). No `series`, `stack` or `y` list. The renderer computes the shares. |
 
 A column type outside this table gives `content.field-type`. A key that a chart type does not allow, such as `sort` on a `line`, gives `content.chart-option`.
 
 Rules for all types:
 
-- A chart has at most 8 colour groups, from `chart.category-1` to `chart.category-8` in order (`content.group-count`).
+- The colour groups of a chart use `chart.category-1` to `chart.category-8` in order. [Pins](pins.md#10-resource-limits) gives the limit (`content.group-count`).
 - Without `aggregate`, two rows with the same `x` and `series` are an error for `bar`, `line`, `area`, `pie` and `donut` (`content.duplicate-point`).
 - The validator warns when a pie or donut slice is below the small-slice share (`content.pie-small-slice`). It also warns when a `percent` column holds a value above the percent-scale threshold (`content.percent-scale`). [Pins](pins.md#10-resource-limits) gives both values.
 

@@ -57,9 +57,26 @@ The `jsonl` format writes one diagnostic object on each line, with `uri` set in 
 
 ## Example
 
-The input is a file whose chart names the column `revenu`. Line 36 of the file is `y: revenu`.
+The input is the whole file below. Its chart names the column `revenu`, and line 39 is `y: revenu`.
 
 ````markdown
+---
+tavola: "1.0"
+title: Q4 review
+description: Revenue by quarter for 2026, with one chart.
+topics:
+  - revenue
+audience:
+  - board
+date: 2026-12-11
+---
+
+# Q4 review
+
+## Revenue
+
+Revenue rose in each quarter of 2026.
+
 ```dataset
 id: sales-2026
 title: "Revenue by quarter, 2026"
@@ -92,8 +109,8 @@ y: revenu
   "message": "Chart `revenue-2026` uses column `revenu`, but dataset `sales-2026` has no column with that name.",
   "location": {
     "uri": "q4-review.tavola.md",
-    "byteStart": 563, "byteEnd": 569,
-    "startLine": 36, "startColumn": 4, "endLine": 36, "endColumn": 10,
+    "byteStart": 543, "byteEnd": 549,
+    "startLine": 39, "startColumn": 4, "endLine": 39, "endColumn": 10,
     "block": "revenue-2026", "pointer": "/y", "snippet": "revenu"
   },
   "related": [
@@ -101,8 +118,8 @@ y: revenu
       "message": "Dataset `sales-2026` defines its fields here.",
       "location": {
         "uri": "q4-review.tavola.md",
-        "byteStart": 299, "byteEnd": 342,
-        "startLine": 18, "startColumn": 1, "endLine": 20, "endColumn": 18,
+        "byteStart": 279, "byteEnd": 322,
+        "startLine": 21, "startColumn": 1, "endLine": 23, "endColumn": 18,
         "block": "sales-2026", "pointer": "/fields",
         "snippet": "fields:\n  quarter: string\n  revenue: number"
       }
@@ -114,21 +131,21 @@ y: revenu
     {
       "applicability": "maybeIncorrect",
       "description": "Replace `revenu` with `revenue`.",
-      "edits": [ { "byteStart": 563, "byteEnd": 569, "newText": "revenue" } ]
+      "edits": [ { "byteStart": 543, "byteEnd": 549, "newText": "revenue" } ]
     }
   ],
   "fingerprint": "5ebfa2ca76fe27b9"
 }
 ```
 
-The offsets count from byte 0 of the whole file. Before the dataset, the file has 14 lines: seven lines of front matter, an H1, an H2, one paragraph and four blank lines.
+The offsets count from byte 0 of the file, and the file has LF line ends.
 
 ## Agent format
 
 The `agent` format of `tavola check` writes each diagnostic in three or four lines. Lines and columns count from 1, as in the `location` object. This output holds the example diagnostic above and one fence diagnostic from a second file.
 
 ```text
-error[ref.column-unknown] q4-review.tavola.md:36:4 (block revenue-2026, /y)
+error[ref.column-unknown] q4-review.tavola.md:39:4 (block revenue-2026, /y)
   Chart `revenue-2026` uses column `revenu`, but dataset `sales-2026` has no column with that name.
   help: Use one of these columns: `quarter`, `revenue`.
   fix (maybeIncorrect): Replace `revenu` with `revenue`.

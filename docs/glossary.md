@@ -13,7 +13,7 @@
 |---|---|
 | [2](#2-terms) | Tavola terms, by topic |
 | [3](#3-words-with-one-meaning) | Common words with one fixed meaning |
-| [4](#4-id-families) | Current id families. The archive index, `docs/archive/README.md`, lists retired ids, and the REV, RQ and WS ids. |
+| [4](#4-id-families) | Current id families. The archive index, `docs/archive/README.md`, lists retired ids and the REV, RQ and WS ids. |
 | [5](#5-abbreviations-and-units) | Abbreviations and units |
 | [6](#6-technical-words) | Technical words and concepts |
 | Pins [§6](architecture/pins.md#6-libraries), [§7](architecture/pins.md#7-tools) | Each library and tool, with its version and purpose. This glossary does not list them. |
@@ -50,7 +50,7 @@
 | Pin | An exact reference: `VERSION sha256:HEX` for an extension, or an exact version in [pins](architecture/pins.md#1-what-this-file-holds) |
 | Fallback level | 1: plain Markdown under the safety rules. 2: a placeholder. 3: ignore an unknown `hints` key or front matter key ([packaging §5](architecture/packaging.md#5-unknown-content-and-fallback)). |
 | Tavola tree | The tree that the core makes from a file, with UTF-8 byte positions. Not "typed tree". |
-| Canonical writer | The writer that follows W01 to W21. Parsers accept all of CommonMark. |
+| Canonical writer | The writer that follows W01 to W21. Parsers accept any CommonMark. |
 
 ### 2.2 Views and themes ([views-and-deck](architecture/views-and-deck.md), [themes-and-pdf](architecture/themes-and-pdf.md))
 
@@ -81,7 +81,7 @@
 | "Document info" | The viewer panel of the front matter fields that the page does not show, unused assets and the decision report |
 | Deck fit | Validator stage 8: the slide list against the count budgets |
 | Page contract | For each view: the DOM structure, ARIA roles, style sheet and theme properties that the renderer, the pre-render and the PDF share |
-| Display plan | A test record of a render: each block and the fallback that it shows. Browser tests compare them. |
+| Display plan | A test record of a render: each block and the fallback that it shows, for browser tests |
 | Theme file | One `<name>.resolver.json` file in the DTCG Resolver format |
 | Theme compiler | The code that turns a theme file into CSS, a Vega-Lite `config` and Mermaid `themeVariables` |
 | Colour role | A named colour in a theme, such as `text`, `accent` or `chart.category-1` |
@@ -95,7 +95,7 @@
 | Scene check | The renderer check of each scene before it draws |
 | Render request | The canonical JSON input of an extension call: block body, datasets, theme roles and size |
 | Canonical JSON | JSON in the RFC 8785 form |
-| Determinism rule | An extension module gives the same bytes for the same request. |
+| Determinism rule | On one Wasm runtime, an extension module gives the same bytes for the same request ([components §10](architecture/components.md#10-extensions)). |
 | Scene source | Code that returns a scene: the chart engine, the diagram frame or an extension module |
 | Scene | An inert drawing of six shapes that a drawing engine or an extension returns |
 | Placeholder | What a block shows when it cannot display, built from its source |
@@ -122,7 +122,7 @@
 | Restricted mode | A renderer state: each rich block shows its source as code. Not a browser mode ([browser §4.4](architecture/browser.md#44-restricted-mode)). |
 | Trust zone | Untrusted (the file and its data sources), trusted (trusted viewer code) or sandboxed (third-party code) |
 | Safety claim | The public text "Safe to open from anyone": three promises and a "does not cover" list |
-| Hidden carrier | Content that a reader can miss, such as an HTML comment or an invisible character |
+| Hidden carrier | Content that a reader can miss, such as an HTML comment |
 | Hidden-content table | Each hidden carrier, with what the validator, the viewer and the agent view do |
 | Show hidden content | The viewer switch that shows a marker for each invisible character ([security §8](architecture/security.md#8-hidden-content-and-agent-input)) |
 | Renderer origin | The separate origin that serves the frames under the `isolation="origin"` option |
@@ -347,6 +347,7 @@
 | LTS | Long-term support |
 | MCP | Model Context Protocol |
 | MIT, ISC, BSD, Apache-2.0, MPL, GPL, LGPL, AGPL, SSPL | Software licences |
+| NaN | Not a number: a floating-point value whose bit pattern can differ between Wasm runtimes |
 | NFC | Unicode Normalization Form C |
 | OCI | Open Container Initiative |
 | OIDC | OpenID Connect |

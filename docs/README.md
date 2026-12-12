@@ -13,7 +13,7 @@ Each topic file is L2, except the overview (L1) and the requirements (the owner'
 
 | Topic file | Questions, with the section that answers |
 |---|---|
-| Overview | What are the key decisions? [§2](architecture/README.md#2-the-15-key-decisions). Why no PowerPoint? [§1](architecture/README.md#1-what-tavola-is). |
+| Overview | What are the key decisions? [§2](architecture/README.md#2-the-15-key-decisions). Is PowerPoint export in v1? [§1](architecture/README.md#1-what-tavola-is). |
 | format | How do I write a file? [§4](architecture/format.md#4-rich-blocks), [§6](architecture/format.md#6-front-matter), [example](architecture/examples/quarterly-review.tavola.md). How do heading ids work? [§7](architecture/format.md#7-ids). What happens to raw HTML and `<script>`? [§8](architecture/format.md#8-raw-html-and-comments). |
 | packaging | Where do assets go? [§3](architecture/packaging.md#3-asset-section). What if a file has a newer version? [§4](architecture/packaging.md#4-versions). What shows when an extension is absent? [§5](architecture/packaging.md#5-unknown-content-and-fallback). |
 | components | How do I write a dataset? [§3](architecture/components.md#3-the-dataset-block). A chart? [§4](architecture/components.md#4-the-chart-block). Which Mermaid diagrams can a file use? [§5](architecture/components.md#5-the-mermaid-block). How is Mermaid isolated? [§6](architecture/components.md#6-render-paths-in-the-browser). |
@@ -38,7 +38,7 @@ Each topic file is L2, except the overview (L1) and the requirements (the owner'
 |---|---|---|
 | decision-register | L3 | Decision ids and titles. What did the project owner decide? [U1 to U14](architecture/decision-register.md#owner-decisions-u) |
 | conflict-log | L3 | [Conflicts C01 to C63](architecture/conflict-log.md) |
-| experiments | L3 | Which experiment checks a target, and in which milestone? [EXP-01 to EXP-21](architecture/experiments.md#1-product-experiments) |
+| experiments | L3 | Which experiment checks a target, and in which milestone? [EXP-01 to EXP-21](architecture/experiments.md#1-product-experiments), [X-ENG-1 to X-ENG-8](architecture/experiments.md#2-platform-experiments) |
 | open-items | L3 | [Open items O1 to O31](architecture/open-items.md) |
 | traceability | L3 | [Requirement to proof](architecture/traceability.md) |
 | spec | L3 | Grammars, schemas, [rule ids](spec/rules.md): [index](spec/README.md) |

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://obsidian-owl.github.io/tavola/schemas/1.0/extension-manifest.schema.json",
-  "$comment": "Draft address until the M0 exit sets the project domain (U10, ENG-19). Owner: docs/architecture/packaging.md. The tavola-manifest custom section of an extension module holds one JSON object that matches this schema. The catalogue object follows the CatalogueEntry type in docs/spec/scene-format.md section 5.",
+  "$comment": "Draft address until the M0 exit sets the project domain (U10, ENG-19). Owner: docs/architecture/packaging.md. The tavola-manifest custom section of an extension module holds one JSON object that matches this schema. The catalogue object follows the CatalogueEntry type in docs/spec/scene-format.md section 5. A text or list over its field length in pins (docs/architecture/pins.md section 10) gives schema.value.",
   "title": "Tavola 1.0 extension manifest",
   "type": "object",
   "required": [

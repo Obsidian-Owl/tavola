@@ -41,10 +41,10 @@ The Indexer conformance class tests these rules with an input file and its expec
 |---|---|
 | 1 | A chunker MUST start a new search chunk at each ATX or setext heading of heading levels 1 to 6. |
 | 2 | A chunker MUST make each rich block one search chunk. It MUST NOT split a rich block, except under rule 3. |
-| 3 | A chunker MUST split a dataset of more than 50 rows into groups of 50 rows. It MUST repeat the header in each group. |
+| 3 | A chunker MUST split a dataset above the row group size in [pins](pins.md#10-resource-limits) into groups of that size. It MUST repeat the header row in each group. |
 | 4 | A chunker MUST put the prose between two boundaries into one `section` search chunk. Prose includes paragraphs, lists, block quotes, GFM tables and code blocks. |
-| 5 | A chunker MUST split a `section` search chunk of more than 400 words at paragraph boundaries. |
-| 6 | A chunker MUST split a paragraph of more than 400 words at sentence boundaries. |
+| 5 | A chunker MUST split a `section` search chunk over the search chunk word limit in [pins](pins.md#10-resource-limits) at paragraph boundaries. |
+| 6 | A chunker MUST split a paragraph over the same word limit at sentence boundaries. |
 | 7 | A chunker MUST NOT emit a search chunk that holds only a heading. The heading stays in the `headingPath` of the next search chunks. |
 | 8 | A chunker MUST emit one `meta` search chunk for each document, from its front matter. |
 | 9 | Search chunks MUST NOT overlap. |
@@ -61,8 +61,8 @@ Index text is a fixed function of the block source, and for an extension block a
 | `section` | The heading text, then the prose as plain text with inline markup removed. Each list item is on its own line. |
 | `section`, tables and code | A GFM table is Markdown table text. Code is `Code (<language>):` and the code. |
 | `dataset` | `Dataset: <title or id>. Columns: <name> (<type>), …. Rows: <n>.` Then the rows as a Markdown table. |
-| `chart` | `Chart: <title>. <description> Type: <type>. X: <x>. Y: <y>. Data: dataset <id>.` Then the encoded columns as a Markdown table, up to 20 rows. |
-| `chart`, above 20 rows | `Rows: <n>; <y> from <min> to <max>.` in place of the table |
+| `chart` | `Chart: <title>. <description> Type: <type>. X: <x>. Y: <y>. Data: dataset <id>.` Then the encoded columns as a Markdown table, up to the index table row limit in [pins](pins.md#10-resource-limits). |
+| `chart`, above that row limit | `Rows: <n>; <y> from <min> to <max>.` in place of the table |
 | `mermaid` | `Diagram: <title>. <description> Type: <type>.` Then the outline of the diagram ([Mermaid subset](../spec/mermaid-subset.md#4-outline)). |
 | `section`, images | An image gives `Image: <alternative text>.` Then its title, if it has one. |
 | `extension` | `<block name>: <title>. <description>` Then the `content` string of each text node of its scene, in order (§2.3). |
@@ -91,8 +91,8 @@ Document: <title> (<date>). Section: <heading 1> > <heading 2> > …. Summary: <
 | Rule | Detail |
 |---|---|
 | Absent field | Drop the field and its label. |
-| Summary | The `description` field, which the reader also sees under the H1. Cut it at 160 characters, at a word boundary. |
-| Length | Cut the whole line at 400 characters. |
+| Summary | The `description` field, which the reader also sees under the H1. Cut it at the summary length in [pins](pins.md#10-resource-limits), at a word boundary. |
+| Length | Cut the whole line at the context line length in [pins](pins.md#10-resource-limits). |
 | Citations | A citation never quotes the context line. |
 
 The context line of the `section` search chunk under "Revenue grew 12% in Q4" in [the example file](examples/quarterly-review.tavola.md) is:
@@ -149,7 +149,7 @@ The reference indexer is the npm package `@tavola/index`. It runs on Node and in
 |---|---|
 | Language | TypeScript, on `@tavola/core`. Python and Go users run it through the native binary. |
 | Index location | One SQLite file under the user cache folder (`$XDG_CACHE_HOME/tavola/`), keyed by the root path. Never inside the document folder. |
-| Keyword search | SQLite FTS5 from `node:sqlite`, with the `unicode61` tokenizer, which removes diacritics |
+| Keyword search | SQLite FTS5 from `node:sqlite`, with the `unicode61` tokeniser, which removes diacritics |
 | Vector search | A Float32 vector column in a plain table. The indexer scores vectors in JavaScript behind a `VectorStore` interface. |
 | Scale | The JavaScript scan has a size limit in the [pins](pins.md#10-resource-limits). Above it, sqlite-vec MAY replace the scan behind the same interface. |
 | Embedding model | A default embedding model with an open licence and a size limit ships with the indexer. Open item O7 names it. |
@@ -158,7 +158,7 @@ The reference indexer is the npm package `@tavola/index`. It runs on Node and in
 | No embedding model | Keyword search with BM25 only. Each result states its `mode`. |
 | Incremental update | Skip a file whose size, time and SHA-256 did not change. Chunk a changed file again. |
 | Vector reuse | Reuse a vector when its embedding model and search chunk hash match. |
-| Query | BM25 top 50 and vector top 50, fused by RRF with k = 60. An optional reranker interface. |
+| Query | The BM25 top results and the vector top results, fused by RRF, with the counts and the RRF constant in [pins](pins.md#10-resource-limits). An optional reranker interface. |
 | Network | The indexer never fetches declared data sources or links. |
 | Access | Read-only access to the configured roots |
 
@@ -170,8 +170,8 @@ The MCP server runs over standard input and output. It has six tools.
 
 | Tool | Input | Output |
 |---|---|---|
-| `search` | `query`; `filters` (`topics`, `audience`, `lang`, `dateFrom`, `dateTo`, `kind`, `path`); `limit` from 1 to 50, default 10; `mode`: `hybrid`, `keyword` or `semantic` | Hits, each with anchor, link, quote and citation |
-| `get` | `link`; `maxBytes`, default 16,384 | The agent view of the target, its index text and the ids inside it |
+| `search` | `query`; `filters` (`topics`, `audience`, `lang`, `dateFrom`, `dateTo`, `kind`, `path`); `limit`, with the range and default in [pins](pins.md#10-resource-limits); `mode`: `hybrid`, `keyword` or `semantic` | Hits, each with anchor, link, quote and citation |
+| `get` | `link`; `maxBytes`, with the default in [pins](pins.md#10-resource-limits) | The agent view of the target, its index text and the ids inside it |
 | `outline` | `path` | The sections and blocks of one document, with anchors, kinds, titles and lines |
 | `resolve_citation` | A citation object or a link | The re-anchor outcome, the current link and the current quote |
 | `validate` | `path` or `text`; `format` | Diagnostics as JSON and as agent text ([validator](validator.md)) |

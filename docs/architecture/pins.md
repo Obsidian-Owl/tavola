@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** the one table of external versions, tools with their purpose, size and time budgets, resource limits, coverage targets and release rules for Tavola v1.
 > - **Who:** implementers, release managers, the security lead and reviewers.
-> - **Decision:** each value lives here only. Other files name the item and link this file. Change a value here first, with its decision or conflict id.
+> - **Decision:** each value is here only. Other files name the item and link this file. Change a value here first, with its decision or conflict id.
 
 **Status:** current. **Read next:** [engineering](engineering.md), [roadmap](roadmap.md#2-exit-criteria-and-platform-gates), [security](security.md), [glossary](../glossary.md).
 
@@ -207,8 +207,8 @@ The docs name these tools and services. A Tavola release pins none of them. `too
 | Bundle chunk | Budget (gzip) | Measured | Id |
 |---|---|---|---|
 | `view.js` | 120 KiB; warn above 90 KiB | None | BRW-04, C07 |
-| `chart.js` | 300 KiB | 284 KiB | BRW-04, C07 |
-| `diagram.js` | 300 KiB; 750 KiB if EXP-08 chooses ELK | 261 KiB, before the scene converter | BRW-04, C07 |
+| `chart.js` | 300 KiB | 284 KB | BRW-04, C07 |
+| `diagram.js` | 300 KiB; 750 KiB if EXP-08 chooses ELK | 261 KB, before the scene converter | BRW-04, C07 |
 | `exthost.js` | 40 KiB | None | BRW-04 |
 | `tavola-viewer.html` | 900 KiB, all bundle chunks inline | None | BRW-04 |
 
@@ -236,6 +236,9 @@ The reference laptop and the reference phone are 2024 devices. Open item O20 nam
 | Pull request to `ci-ok` | 12 minutes at the 90th percentile | CI | X-ENG-4 | ENG-14 |
 | Merge queue group | 25 minutes at the 90th percentile | CI | Merge queue | ENG-14 |
 | CI check, 1,000 files of 20 KiB | 15 s | Four CPU cores | Nightly | AGT-01 |
+| Test layer in a pull request | Unit 90 s; property and differential 60 s; conformance 3 minutes; CodeQL 4 minutes; browser 8 minutes for each browser engine; budgets 4 minutes | CI | Each pull request | ENG-14 |
+| Merge queue | Up to 5 pull requests in a group; 5 minutes maximum wait; 45-minute check timeout | CI | Merge queue | ENG-14 |
+| Nightly fuzz rotation | Three of the 12 fuzz targets, 20 minutes each | CI | Nightly | ENG-11 |
 | Nightly workflow | 90 minutes | CI | Nightly | ENG-14 |
 | Release, tag to npm | 45 minutes, plus the notarisation wait | CI | Release | ENG-14 |
 
@@ -277,6 +280,7 @@ These are the safety ceilings for every viewer (SEC-17, C23). [Security §7](sec
 | Agent Skill files | 1,500 tokens for each reference; 2,000 for each example; 100 for metadata; 16 KiB for each schema | AGT-08 |
 | Reference indexer, JavaScript vector scan | 100,000 search chunks | AGT-13, C36 |
 | Private fuzz repository | 2,000 runner minutes each month on a Free plan (O21) | ENG-11 |
+| Chart groups | A `y` list of 1 to 8 value columns (`schema.value`); at most 8 colour groups (`content.group-count`); 2 to 6 `pie` or `donut` slices (`content.pie-data`) | CMP-03, C43 |
 | Small-slice share | A `pie` or `donut` slice below 3% of the total gives `content.pie-small-slice` | CMP-03 |
 | Percent-scale threshold | A `percent` column value above 1.5 gives `content.percent-scale` | CMP-03 |
 | HTML comment limit | 100 characters. `safety.hidden-comment` is a warning above it and a note at or below it. | SEC-16 |
@@ -288,8 +292,17 @@ Field lengths are schema limits, not safety ceilings. A value outside one gives 
 
 | Field | Length in characters | Rule | Id |
 |---|---|---|---|
+| Tavola id (heading, block, container) | 1 to 64 | `id.invalid` | SYN-06 |
+| Built-in block name (`name-word`) | 1 to 32 | None: a longer word is not a block name | SYN-03 |
+| Extension full name | At most 64 | `schema.value` | PKG-10 |
+| Front matter `id` | At most 2,048 | `schema.value` | SYN-07 |
 | Front matter `title` | 1 to 200 | `schema.value` | SYN-07 |
 | Front matter `description` | 1 to 500 | `schema.value` | SYN-07 |
+| Front matter `topics`, `audience` | At most 20 items, each 1 to 80 | `schema.value` | SYN-07 |
+| Front matter author `name` | 1 to 120 | `schema.value` | SYN-07 |
+| Front matter `theme` | At most 64 | `schema.value` | SYN-07 |
+| Extension manifest `title`, `description` | 1 to 200; 1 to 500 | `schema.value` | PKG-10 |
+| Extension manifest `datasetRefs` | At most 16 items | `schema.value` | PKG-10 |
 | Chart `title` | 1 to 120 | `schema.value` | CMP-02 |
 | Chart `description` | 1 to 500 | `schema.value` | CMP-02 |
 | Chart `xTitle`, `yTitle` | 1 to 80 | `schema.value` | CMP-02 |
@@ -318,7 +331,7 @@ Tools and views also stop at these counts. No rule id reports them.
 
 | Criterion | Target in v1 | Proof |
 |---|---|---|
-| Safety | No canary request from a Diagram frame, a Scene frame or an image in each supported browser engine, for leak channels LC1 to LC18 | EXP-03 |
+| Safety | No canary request from a Diagram frame, a Scene frame or an image in each supported browser engine, for each leak channel LC1 to LC18 of [security §2.1](security.md#21-leak-channels) | EXP-03 |
 | Markdown compatibility | GitHub, GitLab, VS Code and Obsidian hide id comments and the asset section | EXP-02 |
 | Agent reliability | 95% or more of agent files valid before repair. 99% or more valid after the repair loop. | EXP-01 |
 | Experience | 80% of slides need no edit | EXP-09 |

@@ -11,7 +11,7 @@ This file, the topic files and `docs/spec/` are the design.
 
 ## 1. What Tavola is
 
-A Tavola v1 file is a Markdown file with the Tavola layer: front matter, heading ids, view markers and three built-in rich blocks. The browser is the primary display surface. The reader's browser receives the source file and renders it with the Tavola renderer. Nothing in the file can run. Third-party drawing engines run only in sandboxed frames. They return a scene, or a PNG for a diagram, never HTML or SVG that the page runs.
+A Tavola v1 file is a Markdown file with the Tavola layer: front matter, heading ids, view markers and rich blocks. v1 has three built-in rich blocks. The browser is the primary display surface. The reader's browser receives the source file and renders it with the Tavola renderer. Nothing in the file can run. Third-party drawing engines run only in sandboxed frames. They return a scene, or a PNG for a diagram, never HTML or SVG that the page runs.
 
 One file gives a doc view, a deck view, a tagged PDF and a search index. One TypeScript core, `@tavola/core`, does all text work. Go and Python call it through one native binary. A conformance suite governs every implementation.
 
@@ -34,14 +34,14 @@ The [decision register](decision-register.md) holds the full statement and statu
 | K3 | Put only the block name on the fence line. Put the id and the parameters in a typed YAML body. | SYN-02, SYN-04, SYN-05 | [format](format.md#4-rich-blocks) | High |
 | K4 | Ship three built-in blocks: `chart` (six types, locked Vega-Lite), `dataset` (typed CSV) and `mermaid` (a subset). | CMP-02, CMP-06, CMP-11 | [components](components.md#1-how-a-block-becomes-a-view) | Medium |
 | K5 | Give headings `<!-- id: x -->` ids, keep GitHub slugs as aliases, and cite with id, slug and a text directive quote. | SYN-06, AGT-10, AGT-11 | [format §7](format.md#7-ids), [search-and-citations §4](search-and-citations.md#4-citations) | Medium |
-| K6 | Start with YAML front matter. Require `tavola`, `title`, `description` and `date`. Read the version from the raw line. | SYN-07, PKG-06 | [format](format.md#6-front-matter) | High |
-| K7 | Never output raw HTML. Map four inline tags. Show each hidden carrier as a marker. Invisible characters show only when the reader turns on "Show hidden content". The agent view labels every carrier. | SYN-08, SEC-04, SEC-16 | [security](security.md#8-hidden-content-and-agent-input) | High |
+| K6 | Start with YAML front matter. Require `tavola`, `title`, `description` and `date`. Mark the format version with the [version line](packaging.md#4-versions). | SYN-07, PKG-06 | [format](format.md#6-front-matter) | High |
+| K7 | Never output raw HTML. Map four inline tags. Handle each hidden carrier as the [hidden-content table](security.md#8-hidden-content-and-agent-input) shows: a marker, an isolate, or view source only. Invisible characters show only when the reader turns on "Show hidden content". The agent view labels each carrier that the table marks. | SYN-08, SEC-04, SEC-16 | [security](security.md#8-hidden-content-and-agent-input) | High |
 | K8 | Make slides from level 2 headings and notes from paragraphs. Mark exceptions with markers. Export only tagged PDF. | VIE-01 to VIE-04, VIE-15 | [views-and-deck §2](views-and-deck.md#2-slide-boundaries), [§3](views-and-deck.md#3-default-placement), [§4](views-and-deck.md#4-view-markers) | Medium |
 | K9 | Style every page from one DTCG theme file. Allow no author CSS. | VIE-10, VIE-14 | [themes-and-pdf](themes-and-pdf.md#2-theme-file) | High |
 | K10 | Build the page with DOM calls only. Run each drawing engine in a sandboxed frame. Draw its output only from a checked scene, or a PNG for a diagram ([components §5](components.md#5-the-mermaid-block)). | SEC-03, BRW-02, SEC-12, SEC-13 | [browser](browser.md#3-rules-that-the-renderer-enforces) | Medium |
 | K11 | Fetch only a declared data source that the reader or the organisation approves. Ship lockable policy rules. Publish the safety claim. | SEC-07, SEC-08, SEC-19 | [data-policy](data-policy.md#6-organisation-policy), [security §2](security.md#2-the-safety-claim) | Medium |
 | K12 | Run extensions as WebAssembly core modules with zero imports. Pin each module by SHA-256. Accept only an inert scene. | CMP-14, CMP-15, SEC-09, PKG-11 | [components](components.md#10-extensions) | High |
-| K13 | Name files `.tavola.md`, mark them with `tavola: "1.0"`, use `MAJOR.MINOR` versions, and put assets in one final comment. | PKG-01, PKG-04, PKG-06, PKG-07 | [packaging](packaging.md#1-file-layout) | High |
+| K13 | Name files `.tavola.md`, mark them with the [version line](packaging.md#4-versions), use `MAJOR.MINOR` versions, and put assets in one final comment. | PKG-01, PKG-04, PKG-06, PKG-07 | [packaging](packaging.md#1-file-layout) | High |
 | K14 | Make signatures optional and separate from safety. Ship one minimal scheme on line 2 in v1. | SEC-14, SEC-15 | [security](security.md#9-signature) | Medium |
 | K15 | Build one TypeScript core, `@tavola/core`, for every tool. Ship an Agent Skill, LSP and SARIF output, a search profile and an MCP server. | PKG-18, AGT-01, AGT-08, AGT-13 | [implementation](implementation.md#2-one-core), [validator §7](validator.md#7-agent-skill), [search-and-citations §6](search-and-citations.md#6-mcp-server) | Medium |
 
@@ -91,7 +91,7 @@ Each format layer stays useful when the format layers above it are absent. [Pack
 | Format layer | Bytes in the file |
 |---|---|
 | 1 Markdown base | The whole body |
-| 2 Tavola layer | Fence names, YAML bodies, `> [!slide]` markers |
+| 2 Tavola syntax | Fence names, YAML bodies, `> [!slide]` markers |
 | 3 Rich blocks | `chart`, `dataset`, `mermaid` bodies |
 | 4 Metadata: front matter | `---` to `---` at the top |
 | 4 Metadata: heading ids | `<!-- id: x -->` |
@@ -100,7 +100,7 @@ Each format layer stays useful when the format layers above it are absent. [Pack
 
 ### 4.3 The life of one file
 
-This walk-through follows the [example file](examples/quarterly-review.tavola.md).
+This table follows the [example file](examples/quarterly-review.tavola.md).
 
 | Step | What happens |
 |---|---|
@@ -115,7 +115,7 @@ The file never runs code, fetches a resource or changes the viewer.
 
 ## 5. Where to find each topic
 
-The [documentation index](../README.md#route-by-topic) is the one route table: it links the section that answers each common question, and each record.
+The [documentation index](../README.md#route-by-topic) is the one route table: it links the section that answers each common question, and each record. The [roadmap](roadmap.md#1-milestones) gives the plan, from M0 to v1.0 and v1.1.
 
 ## 6. Read next
 

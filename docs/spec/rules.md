@@ -17,7 +17,7 @@ A rule id has the form `category.name`. It matches `^[a-z][a-z0-9]*\.[a-z0-9]+(-
 | [`id`](#id-rules) | Heading and block ids | Yes |
 | [`schema`](#schema-rules) | Block bodies and front matter values against their JSON Schema, and the Mermaid subset | Yes |
 | [`ref`](#ref-rules) | Names that point to datasets, columns, anchors, data sources and extensions | Yes |
-| [`content`](#content-rules) | Data shape, cell types, chart sense, fill markers | Yes |
+| [`content`](#content-rules) | Data shape, table cell types, chart sense, fill markers | Yes |
 | [`safety`](#safety-rules) | Hidden content, Unicode controls, links, the network hosts of data sources, signature delimiters | Yes |
 | [`limit`](#limit-rules) | Resource limits | Yes |
 | [`a11y`](#a11y-rules) | Text alternatives and descriptions | No |
@@ -42,7 +42,7 @@ The conformance set is every `error` rule in a category marked Yes. The error fo
 | A run of two or more code points of `safety.invisible-character` or `safety.default-ignorable` | `safety.default-ignorable` | `safety.invisible-character` |
 | A tag character, bidi control, bidi mark or variation selector | The rule of its own row | `safety.default-ignorable` |
 | A second `layout` marker block on one slide | `deck.layout-duplicate` | `deck.layout-position` |
-| A `fields` key that is empty or longer than the CSV header name length in [pins](../architecture/pins.md#10-resource-limits) | `content.csv-header`. This schema failure skips no stage. | `schema.value` |
+| A dataset `fields` key that fails `propertyNames`, such as an empty key or one over the header name length in [pins](../architecture/pins.md#10-resource-limits) | `content.csv-header`. This schema failure skips no stage. | `schema.value` |
 | A YAML string value that holds a fill marker and fails its schema, such as `date: "{{fill: date}}"` | `content.fill-marker`. This schema failure skips no stage. | The schema rule of that value, such as `schema.value` |
 
 The schemas keep their patterns and limits for editors. The JSON Schemas also require the keys below. These rules report an absent key, never `schema.required`:
@@ -152,7 +152,7 @@ Severity is `error`, `warning` or `note`; the [validator](../architecture/valida
 | Rule id | Severity | Stage | Trigger | Fix | Home |
 |---|---|---|---|---|---|
 | `content.csv-width` | error | Content | A CSV record has more or fewer fields than the header. An empty line also breaks the width. | — | [dataset CSV](dataset-csv.md#1-dialect) |
-| `content.csv-header` | error | Content | The `fields` keys differ from the CSV header names, or a header name is empty, longer than the CSV header name length in [pins](../architecture/pins.md#10-resource-limits), a duplicate or holds a control character. | — | [dataset CSV](dataset-csv.md#1-dialect) |
+| `content.csv-header` | error | Content | The `fields` keys differ from the CSV header names. Or a header name is empty, a duplicate, holds a control character, or is over the length in [pins](../architecture/pins.md#10-resource-limits). | — | [dataset CSV](dataset-csv.md#1-dialect) |
 | `content.value-type` | error | Content | A cell does not match the one lexical form of its field type in [dataset CSV](dataset-csv.md#2-field-types), such as `1,200` in a `number` field. Or a cell is not in the `categories` list of its field. The validator never guesses. | `maybeIncorrect` for thousands separators | [dataset CSV](dataset-csv.md#2-field-types) |
 | `content.field-type` | error | Content | A chart puts a field on an axis that does not allow its type in that chart type, such as a `string` `y`. The swapped pair is not valid either. | — | [components](../architecture/components.md#4-the-chart-block) |
 | `content.chart-option` | error | Content | A key stands where its context does not allow it. The chart type does not allow it, such as `sort` on a `line` or `stack: false` on an `area`. Or `series` stands with a `y` list. Or a `numberFormat` stands on a field that is not `number` or `integer`. | — | [components](../architecture/components.md#4-the-chart-block) |
@@ -221,7 +221,7 @@ Stage 8, Deck fit, runs only with `--profile deck` or in the deck view ([validat
 | `deck.layout-position` | warning | Structure | The one `layout` marker block of a slide does not stand directly after the slide heading. | — | [views-and-deck](../architecture/views-and-deck.md#4-view-markers) |
 | `deck.layout-mismatch` | warning | Deck fit | The layout of a `layout` marker cannot hold the slide cells, so the slide keeps its automatic layout. | — | [views-and-deck](../architecture/views-and-deck.md#5-cells-and-layouts) |
 | `deck.untitled` | warning | Deck fit | Slide items stand before the first heading at the slide level or above. They make a continuation part of the title group, with the document title. A level 1 heading that joins the title slide is such a heading, so the slide items after it give no diagnostic. | — | [views-and-deck](../architecture/views-and-deck.md#2-slide-boundaries) |
-| `deck.break-empty` | warning | Deck fit | A thematic break starts a part with no slide items, so the part gives no slide. | — | [views-and-deck](../architecture/views-and-deck.md#2-slide-boundaries) |
+| `deck.break-empty` | warning | Deck fit | A thematic break starts a slide part with no slide items, so the slide part gives no slide. | — | [views-and-deck](../architecture/views-and-deck.md#2-slide-boundaries) |
 | `deck.title-long` | warning; error above the title error limit in [pins](../architecture/pins.md#14-deck-budgets) | Deck fit | A slide title is over the slide title limit in [pins](../architecture/pins.md#14-deck-budgets). | — | [views-and-deck](../architecture/views-and-deck.md#6-canvas-and-overflow) |
 | `deck.title-duplicate` | warning | Deck fit | Two slides have the same title. | — | [views-and-deck](../architecture/views-and-deck.md#2-slide-boundaries) |
 | `deck.over-budget` | warning | Deck fit | A slide item that cannot split is over the count budget of its slide region. The title slide `description` over the budget of the subtitle region also gives this rule. A table over the slide table limit gives `deck.table-truncated` instead. | — | [views-and-deck](../architecture/views-and-deck.md#6-canvas-and-overflow) |

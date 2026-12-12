@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://obsidian-owl.github.io/tavola/schemas/1.0/front-matter.schema.json",
-  "$comment": "Draft address until the M0 exit sets the project domain (U10, ENG-19). Owner: docs/architecture/format.md. Parsers read the version from the raw line (docs/spec/tavola-grammar.md), not from the value here. Producer-class tools keep unknown keys; the validator warns. The validator reports a failure of the id pattern only as id.invalid, and a failure of a resource limit from pins only as limit.exceeded (docs/spec/rules.md). A text over its field length in pins gives schema.value.",
+  "$comment": "Draft address until the M0 exit sets the project domain (U10, ENG-19). Owner: docs/architecture/format.md. Parsers read the version from the raw line (docs/spec/tavola-grammar.md), not from the value here. Producer-class tools keep unknown keys; the validator warns. The validator reports a failure of the id pattern only as id.invalid, and a failure of a resource limit from pins only as limit.exceeded (docs/spec/rules.md). A text or list over its field length in pins (docs/architecture/pins.md section 10) gives schema.value.",
   "title": "Tavola 1.0 front matter (Tavola mode)",
   "type": "object",
   "required": [

@@ -27,7 +27,7 @@ The validator is in `@tavola/core`. It runs the eight stages in order. Each rule
 - Open item O3 decides whether a front matter key also turns on stage 8.
 - `limit.exceeded` has no set stage. The stage that meets the limit reports it.
 - `export.alt-absent` comes from the PDF exporter, not from `tavola check` ([themes and PDF](themes-and-pdf.md#5-pdf-export)).
-- v1 checks are deterministic. A check that needs a language model or a guess stays out of conformance. v1 does not check numbers in prose against the data. A later release MAY add that check as an opt-in note, if a test shows a precision of 90% or more.
+- v1 checks are deterministic. A check that needs a language model or a guess stays out of conformance. v1 does not check numbers in prose against the data. A later release MAY add that check as an opt-in note, if a test meets the precision target in [pins](pins.md#10-resource-limits).
 
 ## 2. Where the validator runs
 
@@ -107,8 +107,8 @@ Every rule writes its message to one template, so an agent can act with no docum
 
 | Entry | Template | Limit |
 |---|---|---|
-| `message` | `<Subject with its name> <problem phrase> <detail>.` | One sentence, 25 words or fewer, present tense |
-| `help` | `<Imperative verb> <object>.`, or `<Imperative verb> <object>: <up to five valid values, nearest first>.` | One sentence, 20 words or fewer |
+| `message` | `<Subject with its name> <problem phrase> <detail>.` | One sentence in the present tense, within the message word limit in [pins](pins.md#10-resource-limits) |
+| `help` | `<Imperative verb> <object>.`, or `<Imperative verb> <object>: <valid values, nearest first>.` | One sentence, within the help word limit and the value count limit in [pins](pins.md#10-resource-limits) |
 | Literal text | Backticks around each id, key, value or syntax from the file, exactly as written | — |
 | Problem phrases | `has no`, `is not closed`, `appears twice`, `is not allowed`, `needs`, `is longer than`, `has more … than`, `is not valid` | No other phrase in a rule of the conformance set |
 | Banned | "invalid" alone, "illegal", "you", blame, a rule id as the only help | — |
@@ -121,7 +121,7 @@ The registry tests check the length and the words of each message.
 
 Fence repair corrects wrong fence boundaries in six deterministic steps, before any language model round. It works on the lines of one block container: the document, a block quote or a list item. A fence line has up to three spaces of indent, then three or more backticks or tildes. A bare fence has no info string.
 
-[Rules](../spec/rules.md#fence-rules) gives the trigger and the fix level of each rule in this table.
+[Rules](../spec/rules.md#fence-rules) gives the trigger and the fix level of each rule in this table. `--fix` applies the `machineApplicable` repairs (§4), and §7 gives the repair loop of an agent.
 
 | Step | Condition | Edit | Rule |
 |---|---|---|---|

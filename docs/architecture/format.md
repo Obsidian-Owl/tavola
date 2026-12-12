@@ -83,7 +83,7 @@ y: revenue
 |---|---|
 | Fence | 3 or more backticks or tildes, with 0 to 3 spaces of indent. The closing fence uses the same character and is at least as long. |
 | Info string | A writer SHOULD put only the block name in the info string. A parser ignores other words and reports `fence.info-params` (warning). |
-| Built-in name | An undotted `name-word` of 1 to 32 characters. The v1 built-in names are `chart`, `dataset` and `mermaid` ([components](components.md)). |
+| Built-in name | An undotted `name-word`, within the length in [pins](pins.md#10-resource-limits). The v1 built-in names are `chart`, `dataset` and `mermaid` ([components](components.md)). |
 | Extension name | `prefix.name`, listed in the front matter key `extensions` ([packaging](packaging.md)) |
 | Mapping body | One Tavola YAML mapping. If the first non-space character is `{`, one JSON object (RFC 8259). It MUST NOT start with a `---` line. |
 | Payload body | An optional header between two `---` lines, then the payload, byte for byte. The header holds one Tavola YAML mapping or JSON object. |
@@ -154,7 +154,7 @@ Ids let tools, links and citations find a heading or a block (SYN-06).
 | Heading slug | Tavola applies the GitHub algorithm (github-slugger, version in [pins](pins.md#6-libraries)) to the trimmed heading text, with no HTML or comments. [EXP-02](experiments.md#1-product-experiments) checks the GitHub slug of a heading with an id comment. | Every heading has one. It is an alias when an explicit id exists. |
 | Paragraph, list item, table row, footnote | None in v1 | Cite with the nearest id and a quote ([search and citations](search-and-citations.md)) |
 
-**Grammar.** An id is a lowercase ASCII letter, then letters, digits and single hyphens, with 1 to 64 characters. The words `y`, `n`, `yes`, `no`, `on`, `off`, `true`, `false` and `null` are not ids. An id that breaks this grammar gives `id.invalid`. An unquoted YAML word, such as `id: no`, gives `syntax.yaml-implicit-type` in its place.
+**Grammar.** An id is a lowercase ASCII letter, then letters, digits and single hyphens, within the length in [pins](pins.md#10-resource-limits). The words `y`, `n`, `yes`, `no`, `on`, `off`, `true`, `false` and `null` are not ids. An id that breaks this grammar gives `id.invalid`. An unquoted YAML word, such as `id: no`, gives `syntax.yaml-implicit-type` in its place.
 
 **Namespace.** Explicit ids of headings, rich blocks and reserved containers share one namespace in each document. A duplicate gives `id.duplicate`, and the first one wins. Slugs come next, in document order. A slug that equals the explicit id of another node, or an earlier slug, takes the next free `-N` suffix. Thus `## Revenue <!-- id: revenue -->` keeps the slug `revenue`.
 
