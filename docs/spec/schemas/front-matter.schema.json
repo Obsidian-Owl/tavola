@@ -1,0 +1,285 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://obsidian-owl.github.io/tavola/schemas/1.0/front-matter.schema.json",
+  "$comment": "Draft address until the M0 exit sets the project domain (U10, ENG-19). Owner: docs/architecture/format.md. Parsers read the version from the raw line (docs/spec/tavola-grammar.md), not from the value here. Producer-class tools keep unknown keys; the validator warns. The validator reports a failure of the id pattern only as id.invalid, and a failure of a resource limit from pins only as limit.exceeded (docs/spec/rules.md). A text or list over its field length in pins (docs/architecture/pins.md section 10) gives schema.value.",
+  "title": "Tavola 1.0 front matter (Tavola mode)",
+  "type": "object",
+  "required": [
+    "tavola",
+    "title",
+    "description",
+    "date"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "tavola": {
+      "description": "Format version: MAJOR.MINOR or MAJOR, where 1 means 1.0. The writer quotes it. The validator reports a failure of this pattern only as meta.version-line.",
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)(\\.(0|[1-9][0-9]*))?$"
+    },
+    "id": {
+      "description": "Stable document identity: a Tavola id or an absolute URI.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/id"
+        },
+        {
+          "type": "string",
+          "maxLength": 2048,
+          "pattern": "^[a-z][a-z0-9+.-]*:[^\\s]+$"
+        }
+      ]
+    },
+    "title": {
+      "description": "Equals the H1 text (W05).",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "description": {
+      "description": "One to three sentences.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "topics": {
+      "description": "Subjects.",
+      "$ref": "#/$defs/terms"
+    },
+    "audience": {
+      "description": "Human readers.",
+      "$ref": "#/$defs/terms"
+    },
+    "authors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          {
+            "$ref": "#/$defs/author"
+          }
+        ]
+      }
+    },
+    "date": {
+      "description": "Publication date.",
+      "$ref": "#/$defs/when"
+    },
+    "updated": {
+      "description": "Last content change.",
+      "$ref": "#/$defs/when"
+    },
+    "lang": {
+      "description": "BCP 47 language tag, such as en-AU.",
+      "type": "string",
+      "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
+    },
+    "theme": {
+      "description": "A theme name, never a URL. The name forms are in docs/architecture/themes-and-pdf.md section 3: a built-in name with no dot, prefix.name, or a private x- name.",
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^([a-z][a-z0-9]{1,15}\\.)?[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "deck": {
+      "description": "Deck settings. Producer-class tools keep unknown keys here; the validator warns with meta.unknown-key.",
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "slide-level": {
+          "description": "The heading level that starts content slides (VIE-01).",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3,
+          "default": 2
+        }
+      }
+    },
+    "sources": {
+      "description": "External data declarations (SEC-07). docs/architecture/data-policy.md owns their meaning. The count limit is in pins.",
+      "type": "object",
+      "maxProperties": 10,
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "extensions": {
+      "description": "Exact pins: name to 'VERSION sha256:HEX' (PKG-11). The validator reports a pin with no hash; tavola check --fix adds it.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/extensionName"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)( sha256:[0-9a-f]{64})?$"
+      }
+    },
+    "requires": {
+      "description": "Extensions that the document needs (PKG-09, PKG-11). Each name MUST also be a key of extensions; the validator reports ref.requires-unlisted.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/extensionName"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "description": "A Tavola id: a lowercase ASCII letter, then letters, digits and single hyphens. This schema does not use not, so the validator rejects y, n, yes, no, on, off, true, false and null with id.invalid."
+    },
+    "extensionName": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^([a-z][a-z0-9]{1,15}|x)\\.[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "terms": {
+      "type": "array",
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+      }
+    },
+    "when": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])(T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]+)?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9]))?$"
+    },
+    "author": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "kind": {
+          "enum": [
+            "person",
+            "organisation",
+            "agent"
+          ]
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://"
+        }
+      }
+    },
+    "source": {
+      "description": "A data source declaration (docs/architecture/data-policy.md). A csv or json data source needs blocks; an image data source has no blocks. The schema uses anyOf only, never not.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/dataSource"
+        },
+        {
+          "$ref": "#/$defs/imageSource"
+        }
+      ]
+    },
+    "dataSource": {
+      "type": "object",
+      "required": [
+        "url",
+        "format",
+        "purpose",
+        "blocks"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "$ref": "#/$defs/sourceUrl"
+        },
+        "format": {
+          "enum": [
+            "csv",
+            "json"
+          ]
+        },
+        "purpose": {
+          "$ref": "#/$defs/sourcePurpose"
+        },
+        "blocks": {
+          "description": "Ids of the blocks that the data source refreshes.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "max_bytes": {
+          "$ref": "#/$defs/sourceMaxBytes"
+        },
+        "cache_minutes": {
+          "$ref": "#/$defs/sourceCacheMinutes"
+        }
+      }
+    },
+    "imageSource": {
+      "type": "object",
+      "required": [
+        "url",
+        "format",
+        "purpose"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "$ref": "#/$defs/sourceUrl"
+        },
+        "format": {
+          "const": "image"
+        },
+        "purpose": {
+          "$ref": "#/$defs/sourcePurpose"
+        },
+        "max_bytes": {
+          "$ref": "#/$defs/sourceMaxBytes"
+        },
+        "cache_minutes": {
+          "$ref": "#/$defs/sourceCacheMinutes"
+        }
+      }
+    },
+    "sourceUrl": {
+      "type": "string",
+      "description": "An exact HTTPS URL. The rule safety.source-host checks the network host (docs/architecture/data-policy.md).",
+      "maxLength": 2048,
+      "pattern": "^https://[^\\s#]+$"
+    },
+    "sourcePurpose": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 200
+    },
+    "sourceMaxBytes": {
+      "description": "Largest response. Default and ceiling: pins.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5242880
+    },
+    "sourceCacheMinutes": {
+      "description": "How long the renderer keeps validated data. Default and ceiling: pins.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10080
+    }
+  }
+}

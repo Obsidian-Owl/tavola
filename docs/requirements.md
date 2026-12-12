@@ -1,5 +1,14 @@
 # Tavola: elevator pitch and key features
 
+> **Summary**
+> - **What:** the owner's requirements for Tavola: the pitch, the users, the features, the v1 scope and the principles.
+> - **Who:** everyone who designs, builds or reviews Tavola.
+> - **Decision:** these requirements are the input to the design. The [traceability](architecture/traceability.md) file maps each one to the design.
+
+**Status:** current, owner's requirements. **Read next:** [architecture overview](architecture/README.md), [traceability](architecture/traceability.md).
+
+The text below the date line is the project owner's input, word for word. The sentence rules of [STANDARD §5](STANDARD.md#5-rules-for-sentences-asd-ste100) do not apply to it.
+
 Dec 10, 2026 · @Daniel McCarthy
 
 ## Elevator pitch
@@ -57,7 +66,8 @@ Each feature is written as what a user gets, not how it is built.
 ### Safety (security owners and readers)
 
 - **Safe to open from anyone.** Nothing in a document can run code, so opening an unknown file carries no more risk than opening a text file.
-- **Self-contained by default.** A document reaches nothing outside itself; any external data source must be declared and approved by the reader.
+- **Self-contained by default.** A document reaches nothing outside itself; any external data source must be declared, and approved by the reader or by the reader's organisation.
+- **Organisation control.** Organisation admins can set data-source policy that readers cannot override: allow, deny, or require a reader prompt. Enforcement can come after v1, but the v1 design must make it possible.
 
 ### Extending (extension builders)
 
@@ -68,8 +78,9 @@ Each feature is written as what a user gets, not how it is built.
 
 Version 1 focuses on the three visuals that most often push people from Markdown to slides or HTML, inside a safety model that is on from day one.
 
-- **In v1:** Markdown-compatible writing; charts and data tables; diagrams; doc and deck views of one file; no network access by default; sandboxed extensions.
-- **Later:** richer layout blocks such as grids, cards, callouts, tabs and KPI tiles.
+- **In v1:** Markdown-compatible writing; charts and data tables; diagrams; doc and deck views of one file; no network access by default; sandboxed extensions. Documents render in browsers easily and securely; PDF is the only export at launch.
+- **Out of scope:** PowerPoint and Word export. The format must not be shaped by any office suite.
+- **Later:** richer layout blocks such as grids, cards, titled callouts, tabs and KPI tiles. (The five GitHub alert types, such as `> [!NOTE]`, are in v1.)
 
 **Principles**
 
@@ -77,9 +88,10 @@ Version 1 focuses on the three visuals that most often push people from Markdown
 2. Plain text first: readable in any editor, diffable in git, useful even without a viewer.
 3. Agents are first-class users, as writers and as readers.
 4. One source, many views: doc, deck and search index all come from the same file.
+5. Browser first: the format renders in browsers easily and securely. The browser is the primary display surface, and HTML is never an export.
 
 **Open questions**
 
-- [ ] Should readers be able to verify who produced a document and that it is unchanged (signing)?
-- [ ] Which exports matter at launch: PDF, PowerPoint, HTML?
-- [ ] Does semantic search ship with a reference search tool, or only with guidance for existing ones?
+- [x] Should readers be able to verify who produced a document and that it is unchanged (signing)? **Decided (12 Dec 2026):** yes, as optional signing in v1. Signing is separate from safety: an unsigned file is equally safe to open.
+- [x] Which exports matter at launch: PDF, PowerPoint, HTML? **Decided (11 Dec 2026):** PDF only. Browsers render documents directly, so HTML is not an export. PowerPoint is out of scope.
+- [x] Does semantic search ship with a reference search tool, or only with guidance for existing ones? **Decided (12 Dec 2026):** both. A search profile for existing tools, and a thin reference indexer with an MCP server that returns anchors to exact sections and blocks.

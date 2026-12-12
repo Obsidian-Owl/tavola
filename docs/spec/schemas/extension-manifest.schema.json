@@ -1,0 +1,252 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://obsidian-owl.github.io/tavola/schemas/1.0/extension-manifest.schema.json",
+  "$comment": "Draft address until the M0 exit sets the project domain (U10, ENG-19). Owner: docs/architecture/packaging.md. The tavola-manifest custom section of an extension module holds one JSON object that matches this schema. The catalogue object follows the CatalogueEntry type in docs/spec/scene-format.md section 5. A text or list over its field length in pins (docs/architecture/pins.md section 10) gives schema.value.",
+  "title": "Tavola 1.0 extension manifest",
+  "type": "object",
+  "required": [
+    "name",
+    "version",
+    "contract",
+    "title",
+    "bodyKind",
+    "formatVersions",
+    "catalogue"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "description": "prefix.name, with a registered prefix or the private prefix x (PKG-10, C47).",
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^([a-z][a-z0-9]{1,15}|x)\\.[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "version": {
+      "description": "Exact SemVer version, equal to the version in the document pin (PKG-11).",
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "contract": {
+      "description": "The WIT world that the module exports (CMP-14, C33).",
+      "const": "tavola:extension/block-renderer@1.0.0"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "bodyKind": {
+      "description": "The body kind of the block (SYN-04): a mapping, or a payload with an optional header.",
+      "enum": [
+        "mapping",
+        "payload"
+      ]
+    },
+    "formatVersions": {
+      "description": "The Tavola format versions that the extension supports, such as '>=1.0 <2.0'.",
+      "type": "string",
+      "pattern": "^>=(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)( <(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*))?$"
+    },
+    "licence": {
+      "description": "An SPDX licence expression.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "homepage": {
+      "type": "string",
+      "maxLength": 2048,
+      "pattern": "^https://"
+    },
+    "source": {
+      "description": "The repository of the module source code.",
+      "type": "string",
+      "maxLength": 2048,
+      "pattern": "^https://"
+    },
+    "catalogue": {
+      "description": "The catalogue entry of the block type (docs/spec/scene-format.md section 5). name and version MUST equal the extension manifest name and version. tavola ext install checks this.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version",
+        "status",
+        "body",
+        "datasetRefs",
+        "render",
+        "accessible",
+        "index",
+        "fallback",
+        "limits",
+        "export",
+        "hints"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^([a-z][a-z0-9]{1,15}|x)\\.[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+        },
+        "status": {
+          "const": "extension"
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "syntax"
+          ],
+          "properties": {
+            "syntax": {
+              "description": "yaml: a Tavola YAML mapping or a JSON object, for bodyKind mapping. payload: an optional header, then the payload, for bodyKind payload. The tavola-schema section holds the body schema.",
+              "enum": [
+                "yaml",
+                "payload"
+              ]
+            }
+          }
+        },
+        "datasetRefs": {
+          "description": "JSON Pointers to the body values that name datasets, such as /data. The renderer sends only these datasets in the render request.",
+          "type": "array",
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^(/([^~/]|~[01])*)*$",
+            "description": "An RFC 6901 JSON Pointer into the block body."
+          }
+        },
+        "render": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "output",
+            "interactions"
+          ],
+          "properties": {
+            "output": {
+              "const": "scene"
+            },
+            "interactions": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "detail",
+                  "focus",
+                  "show-data",
+                  "show-text",
+                  "sort"
+                ]
+              }
+            }
+          }
+        },
+        "accessible": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "description",
+            "long"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 200,
+              "pattern": "^(/([^~/]|~[01])*)*$",
+              "description": "An RFC 6901 JSON Pointer into the block body."
+            },
+            "description": {
+              "type": "string",
+              "maxLength": 200,
+              "pattern": "^(/([^~/]|~[01])*)*$",
+              "description": "An RFC 6901 JSON Pointer into the block body."
+            },
+            "long": {
+              "const": "extension"
+            }
+          }
+        },
+        "index": {
+          "description": "The index text rule. Extensions use the extension rule of docs/architecture/search-and-citations.md section 2.2.",
+          "const": "extension"
+        },
+        "fallback": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "description"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "maxLength": 200,
+              "pattern": "^(/([^~/]|~[01])*)*$",
+              "description": "An RFC 6901 JSON Pointer into the block body."
+            },
+            "description": {
+              "type": "string",
+              "maxLength": 200,
+              "pattern": "^(/([^~/]|~[01])*)*$",
+              "description": "An RFC 6901 JSON Pointer into the block body."
+            },
+            "data": {
+              "type": "string",
+              "maxLength": 200,
+              "pattern": "^(/([^~/]|~[01])*)*$",
+              "description": "An RFC 6901 JSON Pointer into the block body."
+            }
+          }
+        },
+        "limits": {
+          "description": "Limits of the block type, such as rows. The limits in pins still apply.",
+          "type": "object",
+          "maxProperties": 16,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-zA-Z0-9]{0,31}$"
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "export": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pdf"
+          ],
+          "properties": {
+            "pdf": {
+              "const": "vector"
+            }
+          }
+        },
+        "hints": {
+          "description": "Presentation keys that a viewer can ignore.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 64
+          }
+        }
+      }
+    }
+  }
+}
