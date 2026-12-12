@@ -9,6 +9,7 @@ Dec 11, 2026 · Status: **for review, nothing built yet**
 - **Proof comes from the top of the test pyramid.** Each acceptance scenario in a spec must map to a Playwright end-to-end test or an integration test. Tests are written and seen to fail *before* the code exists, by a different agent from the one that writes the code.
 - **Architecture as code:** a FINOS CALM model in `architecture/`, validated in CI, updated in the plan step, and drawn as a diagram in every PR that changes it.
 - **People read quickly:** specs and PRs open with a summary box, a diagram and an evidence table. Prose follows the ISO 24495-1 plain language principles and is linted.
+- **Fit with the architecture** (PR #1) is in [alignment.md](alignment.md). It takes precedence where the documents differ.
 - **Guardrails against over-engineering and the wider guardrail strategy** are in [guardrails.md](guardrails.md). Code intelligence (impact analysis tied to CALM) and the security analysis stack are in [code-intelligence-and-security.md](code-intelligence-and-security.md).
 - **Start small:** phase 1 gives us the spine (spec → tests → code → review → merge). Stewards, release checks and audits come in phases 2 and 3.
 
@@ -247,12 +248,14 @@ Audits only **open issues**. A person decides which ones become specs.
 
 | # | Decision | Status | Answer |
 | --- | --- | --- | --- |
-| 1 | Language and repo type | **Open**: waiting on the architecture analysis | — |
+| 1 | Language and repo type | Decided by the architecture (PR #1) | TypeScript core in a pnpm monorepo; Go and Python wrappers over one native binary; `mise` for tasks. See [alignment](alignment.md). |
 | 2 | Claude in CI | Decided (Dec 12) | Short term: your Claude subscription OAuth token (`claude setup-token`) stored as the `CLAUDE_CODE_OAUTH_TOKEN` secret. Move to a Console API key or a cloud provider when usage grows or more people join. |
-| 3 | Merge policy | Decided (Dec 12) | Auto-merge low-risk PRs that pass every gate; your approval for medium and high risk |
+| 3 | Merge policy | Decided (Dec 12) | Auto-merge low-risk PRs that pass every gate; your approval for medium and high risk. This changes ENG-14 in the architecture: risk is set by code-owned paths ([alignment §6](alignment.md)). |
 | 4 | Spec Kit customisation | Decided (Dec 12) | Write our own `tavola-preset` and `tavola-factory` extension; community ones for ideas only |
 | 5 | Code graph for agents | Decided (Dec 12) | Our own factory graph on SCIP, CALM and SARIF, plus Serena; time-boxed trial of CodeGraphContext |
-| 6 | Plain-English lint | Default unless you object | Vale warns for the first few weeks, then blocks |
+| 6 | Plain-English lint | Changed (Dec 12) | Use the architecture's `docs/STANDARD.md` and `tools/doccheck` instead of Vale |
+| 7 | Spec Kit folder | Decided (Dec 12) | `features/NNN-name/`, so `spec/` means only the format specification |
+| 8 | Branch order | Decided (Dec 12) | Merge the architecture (PR #1) first, then align this branch |
 
 **Notes on the OAuth token**
 
