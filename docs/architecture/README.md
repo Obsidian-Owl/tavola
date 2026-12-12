@@ -1,6 +1,6 @@
 # Tavola v1 architecture
 
-Status: authoritative, revision 2. Date: 12 December 2026. This document merges the eight analyses in [`analysis/`](analysis/) into one architecture. Revision 2 applies the [independent review](review.md) and the user's answers in the [requirements](../requirements.md).
+Status: authoritative, revision 2. Date: 12 December 2026. This document merges the eight analyses in [`analysis/`](analysis/) into one architecture. Revision 2 applies the [independent review](review.md) and the user's answers (U6 to U12).
 
 **Precedence.** This document wins on each decision and on each change that it states. For detail, the analysis section in each "Detail" link is normative, except text marked [Void] or [Changed]. [Section 5.2](#52-normative-rules-index) lists the analysis section for each rule.
 
@@ -11,9 +11,8 @@ Companion files: the [decision register](decision-register.md), the [conflict lo
 | Term | Meaning |
 |---|---|
 | Renderer | The Tavola browser code, `@tavola/view`. It turns a source file into the doc view or the deck view. |
-| Engine | Vega, Vega-Lite or Mermaid: third-party code that draws one kind of visual. |
 | Core | `@tavola/core`, the TypeScript code that splits, parses, validates and fixes a file. |
-| Pre-render | Static HTML that the renderer itself writes at build time. It is a cache, not an export. |
+| Pre-render | Static HTML that the renderer writes at build time: a cache, not an export. |
 | Agent view | The text that the core gives an agent: the shown content, with each hidden carrier labelled. |
 | M1, M2, M3 | The three browser modes: embedded in a third-party page, standalone viewer, pre-rendered page. |
 | Analysis IDs | `SYN` (01), `CMP` (02), `VIE` (03), `SEC` (04), `AGT` (05), `PKG` (06), `PPT` (07), `BRW` (08). |
@@ -48,7 +47,7 @@ One file gives a doc view, a deck view, a tagged PDF and a search index. One Typ
 | K8 | Make slides from level 2 headings and notes from paragraphs. Mark exceptions with `> [!slide]`-style markers. Export only tagged PDF. | VIE-01 to VIE-04, VIE-15 | Medium |
 | K9 | Style every page from one DTCG 2025.10 theme file. Allow no author CSS. | VIE-10, VIE-14 | High |
 | K10 | Build the page with DOM calls only. Run each engine in a sandboxed `srcdoc` frame with its own CSP, under a host `frame-src` rule. Draw engine output only from a checked scene. | SEC-03, BRW-02, SEC-12, SEC-13 | Medium |
-| K11 | Contact no server unless the reader or the organisation approves a source that the file declares. Publish three testable safety promises. | SEC-07, SEC-08, SEC-19 | Medium |
+| K11 | Contact no server unless the reader or the organisation approves a source that the file declares. Let admins lock policy rules. Publish three safety promises. | SEC-07, SEC-08, SEC-19 | Medium |
 | K12 | Run extensions as WebAssembly 2.0 core modules with zero imports. Pin each published module by SHA-256. Accept only an inert scene as output. | CMP-14, CMP-15, SEC-09, PKG-11 | High |
 | K13 | Name files `.tavola.md`, mark them with `tavola: "1.0"`, use `MAJOR.MINOR` versions, and put assets in one final hashed comment. | PKG-01, PKG-04, PKG-06, PKG-07 | High |
 | K14 | Make signatures optional and separate from safety. Ship one minimal scheme on line 2 in v1. | SEC-14, SEC-15 | Medium |
@@ -66,17 +65,17 @@ The [requirements](../requirements.md) define six users, 14 features, a v1 scope
 
 - **In v1:** Markdown-compatible text; charts and data tables; diagrams; doc and deck views of one file; no network access by default; sandboxed extensions; optional signatures. Documents render in browsers easily and securely. PDF is the only export.
 - **Out of scope:** PowerPoint and Word export. No office suite may shape the format.
-- **Later:** richer layout blocks, such as grids, cards, titled callouts, tabs and KPI tiles.
+- **Later:** richer layout blocks, such as grid blocks, cards, titled callouts, tabs and KPI tiles.
 
 ### 2.2 Principles
 
 | # | Principle | What it means for the architecture |
 |---|---|---|
-| P1 | Safe by construction | The file is data. Richness comes only from trusted components in the renderer. No path exists from file text to script, CSS or a network request. |
+| P1 | Safe by construction | The file is data. No path exists from file text to script, CSS or a network request. |
 | P2 | Plain text first | Each Tavola construct is valid CommonMark. A file stays readable in an editor and on GitHub. |
 | P3 | Agents are first-class users | Agents write a small typed vocabulary, check it with the viewers' validator, and cite exact passages. |
 | P4 | One source, many views | The doc view, the deck view, the PDF and the search index come from one parse of one file. |
-| P5 | Browser first | The browser renders the source file directly. HTML is never an export. No format feature exists only to serve an export target (PPT-05). |
+| P5 | Browser first | The browser renders the source file. HTML is never an export (PPT-05). |
 
 ### 2.3 User decisions
 
@@ -93,6 +92,9 @@ These decisions override every analysis. The architecture keeps all of them.
 | U7 | Search ships both a search profile and a thin reference indexer with an MCP server. | AGT-13; [§4.6.5](#465-search-citations-and-the-reference-indexer) |
 | U8 | The five GitHub alerts are v1 callouts. | SYN-01; C12 |
 | U9 | The doc PDF needs no section titles in page headers and no page-numbered contents. Chromium print is enough. | VIE-15; C30 |
+| U10 | Use `github.com/Obsidian-Owl/tavola` addresses for schema `$id` values, rule pages and package paths until M0 ends. Decide the domain before M1 publishes schemas. Reserve the npm and PyPI names in M0. | §8.3 |
+| U11 | Organisation policy may pre-approve a source, with no prompt. Admins can also enforce allow, deny or prompt rules that readers cannot override. Enforcement can ship after v1, but v1 must make it possible. | [§4.5.6](#456-organisation-policy); v1.1 |
+| U12 | The author layout override `> [!layout NAME]` is in v1. It chooses one of the eight slide layouts and adds no grid block. | VIE-05; [§4.3.2](#432-slide-rules) |
 
 ### 2.4 Quality attributes
 
@@ -100,15 +102,15 @@ The brief's criteria C1 to C6 and WS8's browser criteria B1 to B8 give these v1 
 
 | Attribute | Target in v1 | Proof |
 |---|---|---|
-| C1 Safety | No DNS query or connection to a canary host from any engine frame or image, in each supported browser. No request without a reader click or approval. | EXP-03 leak matrix, 18 channels |
-| C2 Markdown compatibility | GitHub, GitLab, VS Code and Obsidian show no id comment and no asset payload. Tools that escape raw HTML are listed with what they show. | EXP-02 |
+| C1 Safety | No canary request from any engine frame or image, in each supported browser. | EXP-03, 18 channels |
+| C2 Markdown compatibility | GitHub, GitLab, VS Code and Obsidian hide id comments and assets. | EXP-02 |
 | C3 Agent reliability | 95% or more of agent files valid before repair; 99% or more after the repair procedure. | EXP-01 |
 | C4 Experience | 80% of slides need no edit. | EXP-09 |
 | C5 Implementation cost | One TypeScript core; Go and Python wrap one native binary. The core parses a 50 KB file in 150 ms on a 2024 laptop. | EXP-06 |
-| B2 Size | First render loads only `view.js`, at most 120 KB gzip. | EXP-07, CI size check |
+| B2 Size | First render loads only `view.js`, at most 120 KB gzip. | EXP-07 |
 | B6 Accessibility | axe-core: zero serious issues. 8 of 10 data questions correct with a screen reader. | EXP-11 |
 | B7 No JavaScript | A `static` pre-render shows text, tables and chart data. | BRW-08 |
-| B8 Agents and crawlers | Agents get the agent view of the exact source bytes, through the core or the MCP `get` tool. Crawlers read all index text in a pre-render. | EXP-15, Indexer conformance |
+| B8 Agents and crawlers | Agents get the agent view of the source bytes. Crawlers read all index text in a pre-render. | EXP-15 |
 
 ## 3. System context and format layers
 
@@ -164,18 +166,16 @@ asset assets/x.png image/png 1234 sha256:…
 
 ### 3.3 The life of one file
 
-This walk-through follows the [example file](examples/quarterly-review.tavola.md) from an agent to a reader to an agent.
+This walk-through follows the [example file](examples/quarterly-review.tavola.md).
 
-1. **An agent writes the file.** A writing agent loads the Agent Skill and writes front matter, prose, a `dataset` block, three `chart` blocks and a `mermaid` block.
-2. **The validator checks the draft.** `tavola check --format agent` reports a chart that names an absent column, with the real columns. `--fix` applies only the fixes that keep the meaning, and the agent repairs the rest.
-3. **A person edits the file.** The LSP shows the same diagnostics. The analyst adds `> [!slide]` above one sentence, and the editor writes `<!-- id: revenue -->` on a linked heading.
-4. **The file travels** by email. Any text editor shows readable text, and the viewer web app opens it offline.
-5. **The reader's browser renders it.** The renderer verifies each asset hash and builds the doc view with DOM calls only. Vega and Mermaid run in sandboxed frames and return scenes, which the renderer checks and draws.
-6. **The reader presents it.** The core builds the slide list from the level 2 headings. Paragraphs go to the speaker notes, and the marked sentence shows on its slide.
-7. **A team publishes it.** The publish action validates the folder and writes a `static` pre-render of each file, with the source link and its SHA-256. The action fails if a recorded hash does not match its source. Crawlers read the static HTML.
-8. **An agent cites it.** A retrieval agent gets the agent view of a passage, its anchor and a citation object from the indexer. A person opens the link, and the viewer marks the quote.
+1. **An agent writes it** with the Agent Skill, and `tavola check --format agent` reports each error with its fix. `--fix` applies only the fixes that keep the meaning.
+2. **A person edits it** in an editor, where the LSP shows the same diagnostics, and adds a `> [!slide]` marker.
+3. **The file travels** by email. Any text editor shows readable text, and the viewer web app opens it offline.
+4. **The reader's browser renders it.** Engines run in sandboxed frames and return scenes, which the renderer checks and draws. The deck view takes slides from the level 2 headings.
+5. **A team publishes it** as a `static` pre-render with the source link and hash. The publish action fails on a stale hash.
+6. **An agent cites it.** The indexer gives the agent view of a passage, its anchor and a citation object.
 
-At no step does the file run code, fetch a resource or change the viewer. The reader and the agent get the same content from the same bytes.
+The file never runs code, fetches a resource or changes the viewer.
 
 ## 4. Architecture by area
 
@@ -358,7 +358,7 @@ Extension body schemas MUST have top-level `title` and `description`, so any vie
 
 #### 4.2.5 Why this design
 
-- **A small checked vocabulary.** The main agent risk is wrong data: the best displayed-data similarity in VisCodeBench was 0.81. The validator checks each column name and type against the dataset (CMP-02).
+- **A small checked vocabulary.** The main agent risk is wrong data, so the validator checks each column name and type (CMP-02).
 - **Data, never markup.** Charts, diagrams and extensions all return a scene. One check then protects the page, the pre-render and the PDF.
 
 ### 4.3 Views and themes
@@ -385,7 +385,7 @@ flowchart LR
   PC --> RV["Renderer: doc view, deck view, presenter window"]
 ```
 
-Steps 1 to 5 are normative, so every implementation makes the same slide list. Step 4 chooses one of eight automatic layouts from the slide cells (VIE-05). The specification reserves the author override `[!layout NAME]` until question Q7.
+Steps 1 to 5 are normative, so every implementation makes the same slide list. Step 4 chooses one of eight Tavola layouts from the slide cells (VIE-05).
 
 #### 4.3.2 Slide rules
 
@@ -409,8 +409,13 @@ A view marker is a block quote whose first paragraph starts with a marker token 
 | `> [!slide-only]` | Closed disclosure | Shown | — | Yes |
 | `> [!notes-only]` | Closed disclosure | — | Shown | No |
 | `> [!doc-only]` | Shown | — | — | Yes |
+| `> [!layout NAME]` | Not shown | Sets the layout | — | Only form |
 
 A marker block with no content applies to the whole section; [the example file](examples/quarterly-review.tavola.md) shows each form. Only blank lines MAY stand between the heading and that marker, and the validator warns on any other position (REV-14). Plain Markdown tools show a marker as a block quote that starts with "[!slide]", so all text stays visible.
+
+**Layout override (U12).** Automatic layout is the default. `> [!layout NAME]` selects only among the eight layouts: `title`, `section`, `statement`, `focus`, `split`, `columns`, `grid` and `full`. It chooses a slide layout and adds no grid block; grid blocks stay "Later".
+
+The validator gives errors for an unknown name (`deck.layout-unknown`) and a second override on one slide (`deck.layout-duplicate`). It warns when the override is not directly after the slide heading (`deck.layout-position`). If the layout cannot hold the cells, the slide keeps its automatic layout (`deck.layout-mismatch`, a warning).
 
 The deck-fit stage gives two warnings for agent traps (REV-14). One fires when a continuation slide has no slide content. The other fires when a slide has a title and no content, because all its prose went to the notes.
 
@@ -441,7 +446,7 @@ PDF is the only export (U5). Headless Chromium prints the `static` pre-render of
 #### 4.3.6 Why this design
 
 - **Level 2 headings make slides.** Most reports already use `##` for main topics. WS3 rejected an automatic slide level, because one new heading can move every break (VIE-01).
-- **Themes are data.** No CSS from a file reaches the page. CSS alone can take data through selectors and background images (VIE-14).
+- **Themes are data.** No CSS from a file reaches the page, because CSS alone can leak data (VIE-14).
 
 ### 4.4 Browser rendering
 
@@ -455,13 +460,13 @@ Detail: [08 Browser rendering architecture](analysis/08-browser-rendering-archit
 
 | Option | Who parses the hostile file | Safe for files from anyone | Offline and email | Agents get the source | Crawlers with no JavaScript | Cost |
 |---|---|---|---|---|---|---|
-| A1 Converter at build | The publisher's build machine | ⚠️ One trust domain only | ❌ HTML attachment | ⚠️ If published | ✅ | 10–14 person-weeks, plus drift tests |
+| A1 Converter at build | The publisher's build machine | ⚠️ One trust domain only | ❌ HTML attachment | ⚠️ If published | ✅ | 10–14 person-weeks |
 | A2 Converter on a server | A shared server | ❌ Hostile files run Mermaid on the server | ❌ | ⚠️ | ✅ | ❌ A service to run |
 | N1, N2 Native: library, standalone viewer | The reader's browser, in frames | ✅ | ✅ | ✅ | ❌ | 14–18 person-weeks |
 | H1 Converter base plus client script | Publisher, then browser | ⚠️ HTML is the authority | ❌ | ⚠️ | ✅ | ⚠️ Two code paths that drift |
 | **H2 Native plus same-code pre-render (chosen)** | The reader's browser | ✅ | ✅ through N2 | ✅ linked source | ✅ | 3–4 person-weeks more than N |
 
-The integration checked BRW-01 against each user decision and analysis, and found two gates and no fault. HTML stays a cache with a source link and hash, so U1 holds, and the same code cannot drift. The gates are the leak test in Firefox and WebKit (EXP-03) and the parser speed (EXP-06).
+The integration found no fault in BRW-01, and two gates: the leak test in Firefox and WebKit (EXP-03) and the parser speed (EXP-06). HTML stays a cache with a source link and hash, so U1 holds.
 
 #### 4.4.2 Trust zones in the browser
 
@@ -579,7 +584,7 @@ The public claim is exact text (SEC-19, SEC §6.11, with the REV-17 change to pr
 > **Safe to open from anyone.** A Tavola file is data, not a program. When you open one in a conformant Tavola viewer:
 >
 > 1. **Nothing in the file runs.** The file cannot run scripts, macros or programs.
-> 2. **Nothing loads without your approval.** The viewer contacts no server unless you, or your organisation, approve a source that the file declares.
+> 2. **Nothing loads without your approval.** The viewer contacts no server unless you, or your organisation, approve a source that the file declares. Rules that your organisation locks come first.
 > 3. **The file cannot change the viewer.** It cannot restyle the viewer's own controls, open windows or go to a web page by itself.
 
 The claim does not cover the truth of the content, the author's identity, reader actions, effects on AI agents, extension output or software defects. It also does not cover pages that a site pre-renders (REV-07), or the host page of an embedded view (REV-08).
@@ -606,7 +611,7 @@ sources:
 
 The core fetches with no credentials, no redirects and no referrer. It rejects IP literals, `localhost` and private names. In a browser, a public name of a private address passes this check. Private Network Access covers that case where the browser has it (REV-17).
 
-The block first shows its static data. Organisation policy decides first; otherwise the reader approves on the block. The prompt shows the full URL with its path and query, so the reader can see a per-reader token (REV-17). The pre-render, the indexer and the PDF export never fetch.
+The block first shows its static data. The policy layers of [§4.5.6](#456-organisation-policy) decide whether it fetches. The prompt shows the full URL with its path and query, so the reader can see a per-reader token (REV-17). The pre-render, the indexer and the PDF export never fetch.
 
 **Extension runtime (SEC-09 to SEC-11, C33).** The installer rejects any import and any feature beyond WebAssembly 2.0. The viewer checks the pin before any transform. A call gets 2 s, 64 MiB of memory and a new instance, and returns at most 1 MiB of JSON.
 
@@ -656,11 +661,53 @@ A signature is optional and separate from safety (U6, SEC-14, SEC-15). An unsign
 - v1 reserves the label `C2PA MANIFEST`. Its line keeps the C2PA 2.4 Annex A.9 shape, and a v1 viewer reports `not_checked` for it. SSH and JWS signatures and C2PA verification move to 1.x (REV-11).
 - The viewer shows one of five states in its own toolbar: `unsigned`, `valid_trusted`, `valid_unknown`, `invalid`, `not_checked`. Signer names come only from the reader's or the organisation's trust store. M1 shows no signer names (REV-08).
 
-#### 4.5.6 Why this design
+#### 4.5.6 Organisation policy
+
+Policy is viewer configuration, never file content, so U11 needs no format change. The schema turns the SEC §6.4 lists into rules:
+
+```json
+{
+  "tavola_policy": 1,
+  "id": "example-corp-2027-01",
+  "external_data": {
+    "default": "prompt",
+    "rules": [
+      { "match": "https://data.example.com/v2/", "action": "allow" },
+      { "match": "https://tracker.example.net/", "action": "deny", "locked": true },
+      { "match": "https://metrics.corp.example/", "action": "prompt", "locked": true }
+    ]
+  }
+}
+```
+
+A `match` is an exact `https://` host with an optional path prefix, never a wildcard. The longest match wins, and on a tie `deny` beats `prompt`, which beats `allow`. `allow` fetches with no prompt, `deny` blocks with no prompt, and `prompt` asks on the block each time. A `locked` rule is an admin rule. Viewers ignore unknown keys.
+
+The core decides each source by four layers, highest first. With no rule and no choice, the action is `prompt`.
+
+| Layer | Source | In v1 | After v1 (v1.1) |
+|---|---|---|---|
+| 1 Admin rules | Rules with `locked` | Applied first, with no reader control; reported `unverified` | Enforced from a managed source; reported `enforced` |
+| 2 Reader choice | Viewer settings and prompt answers | Applied | Applied |
+| 3 Organisation defaults | Other rules and `default` | Pre-approval with no prompt | Same |
+| 4 Document request | The `sources` declaration | A request; it never grants | Same |
+
+| Mode | v1 policy source | Enforced source after v1 |
+|---|---|---|
+| M1 Embedded | The host's `policy` option | The same, so enforcement equals host trust; host CSP `connect-src` as a backstop |
+| M2 Standalone | A policy file that the reader imports | A managed viewer build: the organisation embeds its policy and serves the viewer from its own origin |
+| M3 Pre-rendered | None: a `static` page never fetches | None |
+| Managed browsers | Browser URL block and allow lists as a backstop | The browser force-installs the managed viewer build and blocks other viewer origins |
+
+**Proof.** The renderer reports each decision: the policy id and hash, its origin (`host`, `settings` or `managed-build`), the rule, the layer and the action. The host gets it through `onPolicyDecision`, and "Document info" shows it. Browser Viewer tests compare the network log with the reports.
+
+**Consent flow.** An allowed source loads with a note and its full URL. A denied source shows its static data and "Blocked by your organisation's policy". A locked `prompt` rule offers no "remember" option.
+
+**v1 hooks.** v1 ships the schema with `locked`, one decision function with the fixed layers, the report and a settings store keyed by rule. Enforcement adds only a managed source and the `enforced` status.
+
+#### 4.5.7 Why this design
 
 - **The file has no capabilities.** Safety does not depend on the sender or a signature (SEC-01).
 - **Third-party code has no network.** Engines and extensions run in sandboxed frames with their own CSP, under a host `frame-src` rule, and return only data (SEC-02, REV-02).
-- **Every hidden carrier has a reader path.** The agent view labels each carrier, so a prompt in hidden text is visible to the reader too (SEC-16).
 
 ### 4.6 Agents, validation and retrieval
 
@@ -737,8 +784,8 @@ The MCP server has six tools: `search`, `get`, `outline`, `resolve_citation`, `v
 
 #### 4.6.6 Why this design
 
-- **Deterministic repair first.** Fence errors are the most common agent fault, and six fixed steps repair them before any model round (AGT-06).
-- **Anchors plus quotes.** Ids survive edits, and quotes survive moves. A person can check each citation in one click (AGT-10, AGT-11).
+- **Deterministic repair first.** Six fixed steps repair the most common agent fault before any model round (AGT-06).
+- **Anchors plus quotes.** Ids survive edits, and quotes survive moves (AGT-10, AGT-11).
 
 ### 4.7 Packaging, versions and extensions
 
@@ -805,7 +852,6 @@ The diagram merges PKG-09 and CMP-01 (C32): an ignored data field could change w
 #### 4.7.4 Why this design
 
 - **One text file.** A `.tavola.md` file passes mail filters, diffs in Git and opens in any editor (PKG-01, PKG-04).
-- **Additive minor versions.** Old viewers show new files, with a placeholder for each new block (PKG-07, PKG-09).
 - **Exact pins.** A document names the exact bytes of each extension, so no update can change what it shows (PKG-11).
 
 ### 4.8 Implementation and conformance
@@ -866,42 +912,41 @@ Five roles own the work after integration (REV-13): the specification editor, th
 
 #### 4.8.4 Why this design
 
-- **One core.** One parser gives each file one sense, in every host (PKG-18).
-- **Tests govern.** Each requirement has a test, and a claim needs 100% of the required tests (PKG-14, PKG-15).
+- **One core.** Each file has one sense in every host (PKG-18).
 
 ## 5. Decision register and normative rules
 
 ### 5.1 Decision register
 
-The register has 113 decision IDs, so it is a separate file: [decision-register.md](decision-register.md). It gives each ID a final status and a one-line statement, and it lists the withdrawn parts and the parts deferred to 1.x. The 113 IDs have these statuses: 60 Accepted, 13 Changed by integration, 39 Changed by review and 1 Superseded. The register rejects none.
+The register has 113 decision IDs, so it is a separate file: [decision-register.md](decision-register.md). It gives each ID a final status and a one-line statement, and it lists the withdrawn parts and the parts deferred to 1.x. The 113 IDs have these statuses: 58 Accepted, 13 Changed by integration, 41 Changed by review and 1 Superseded. The register rejects none.
 
 ### 5.2 Normative rules index
 
 Under the precedence rule, each analysis section below is normative for detail, except text marked [Void] or [Changed]. Where this document states a rule, this document wins.
 
-| Area | This document | Normative detail |
-|---|---|---|
-| Block grammar and Tavola YAML | [§4.1.2](#412-rich-blocks) | [01 Grammar (ABNF)](analysis/01-syntax-and-document-model.md#grammar-of-the-tavola-layer-abnf) |
-| Front matter schema | [§4.1.3](#413-front-matter) | [01 Front matter schema](analysis/01-syntax-and-document-model.md#front-matter-schema-json-schema-2020-12), [06 Version line](analysis/06-packaging-governance-implementation.md#version-line-and-ws6-front-matter-keys) |
-| Tree types | [§4.1.1](#411-tavola-mode-and-the-parse-pipeline) | [01 Tree types](analysis/01-syntax-and-document-model.md#tree-types-typescript) |
-| Writer rules W01 to W20 | [§4.1.6](#416-canonical-writer) | [01 SYN-11](analysis/01-syntax-and-document-model.md#syn-11-publish-canonical-writer-rules-that-remove-the-commonmark-hazards) |
-| Block schemas and catalogue | [§4.2.2](#422-the-three-core-blocks) | [02 §5.1](analysis/02-components.md#51-catalogue-entry), [02 §5.2](analysis/02-components.md#52-json-schemas) |
-| Mermaid subset | [§4.2.2](#422-the-three-core-blocks) | [02 §5.4](analysis/02-components.md#54-mermaid-subset-grammar-sketch), [04 §6.6](analysis/04-security-and-trust.md#66-mermaid-and-vega-locked-configuration) |
-| Scene format and extension contract | [§4.2.4](#424-extensions) | [02 §5.5](analysis/02-components.md#55-extension-contract-wit), [02 §5.6](analysis/02-components.md#56-browser-render-contract) |
-| Segmentation, placement and markers | [§4.3.2](#432-slide-rules) | [03 §5.2](analysis/03-views-theming-export.md#52-segmentation-normative) to [03 §5.8](analysis/03-views-theming-export.md#58-deck-model-normative-json-typescript-types) |
-| Theme file | [§4.3.4](#434-themes) | [03 §5.11](analysis/03-views-theming-export.md#511-theme-file), [03 §5.12](analysis/03-views-theming-export.md#512-mapping-table-and-compiled-outputs) |
-| PDF export | [§4.3.5](#435-pdf-export) | [03 §5.13](analysis/03-views-theming-export.md#513-pdf-export) |
-| Browser modes and policies | [§4.4.3](#443-browser-modes) | [04 §6.1](analysis/04-security-and-trust.md#61-browser-modes-duties-host-policies-and-frame-policies), [08 §5.3](analysis/08-browser-rendering-architecture.md#53-policies-for-each-mode) |
-| Links, external data, limits | [§4.5.3](#453-key-rules) | [04 §6.3](analysis/04-security-and-trust.md#63-link-rules), [04 §6.4](analysis/04-security-and-trust.md#64-external-data-declaration-and-policy), [04 §6.9](analysis/04-security-and-trust.md#69-resource-limits) |
-| Extension runtime | [§4.5.3](#453-key-rules) | [04 §6.5](analysis/04-security-and-trust.md#65-extension-interface-and-runtime-limits) |
-| Hidden content and agent guidance | [§4.5.4](#454-hidden-content) | [04 §6.8](analysis/04-security-and-trust.md#68-hidden-content-unicode-and-agent-provenance) |
-| Signature line | [§4.5.5](#455-signature) | [04 §6.7](analysis/04-security-and-trust.md#67-signature-line), for the v1 scheme only |
-| Validator, diagnostics and rules | [§4.6.1](#461-validator) | [05 §6.1](analysis/05-agent-authoring-validation-retrieval.md#61-validator-stages-interfaces-exit-codes-and-speed) to [05 §6.4](analysis/05-agent-authoring-validation-retrieval.md#64-message-template-and-agent-format) |
-| Fence repair | [§4.6.2](#462-fence-repair) | [05 §6.5](analysis/05-agent-authoring-validation-retrieval.md#65-fence-repair-procedure) |
-| Search profile, fragments, citations | [§4.6.5](#465-search-citations-and-the-reference-indexer) | [05 §6.8](analysis/05-agent-authoring-validation-retrieval.md#68-search-profile) to [05 §6.10](analysis/05-agent-authoring-validation-retrieval.md#610-citation-object-and-re-anchor-procedure) |
-| Asset section and file layout | [§4.7.1](#471-file-media-type-and-assets) | [06 File layout](analysis/06-packaging-governance-implementation.md#file-layout) |
-| Extension manifest and policy | [§4.7.3](#473-extension-names-pins-and-installation) | [06 Extension manifest](analysis/06-packaging-governance-implementation.md#extension-manifest-and-organisation-policy) |
-| Conformance classes and cases | [§4.8.2](#482-conformance-classes) | [06 PKG-15](analysis/06-packaging-governance-implementation.md#pkg-15-define-seven-conformance-classes-and-a-normative-language-policy), [08 §5.5](analysis/08-browser-rendering-architecture.md#55-conformance-case-for-the-pre-render-profile) |
+| Area | Normative detail |
+|---|---|
+| Block grammar and Tavola YAML | [01 Grammar (ABNF)](analysis/01-syntax-and-document-model.md#grammar-of-the-tavola-layer-abnf) |
+| Front matter schema | [01 Front matter schema](analysis/01-syntax-and-document-model.md#front-matter-schema-json-schema-2020-12), [06 Version line](analysis/06-packaging-governance-implementation.md#version-line-and-ws6-front-matter-keys) |
+| Tree types | [01 Tree types](analysis/01-syntax-and-document-model.md#tree-types-typescript) |
+| Writer rules W01 to W20 | [01 SYN-11](analysis/01-syntax-and-document-model.md#syn-11-publish-canonical-writer-rules-that-remove-the-commonmark-hazards) |
+| Block schemas and catalogue | [02 §5.1](analysis/02-components.md#51-catalogue-entry), [02 §5.2](analysis/02-components.md#52-json-schemas) |
+| Mermaid subset | [02 §5.4](analysis/02-components.md#54-mermaid-subset-grammar-sketch), [04 §6.6](analysis/04-security-and-trust.md#66-mermaid-and-vega-locked-configuration) |
+| Scene format and extension contract | [02 §5.5](analysis/02-components.md#55-extension-contract-wit), [02 §5.6](analysis/02-components.md#56-browser-render-contract) |
+| Segmentation, placement and markers | [03 §5.2](analysis/03-views-theming-export.md#52-segmentation-normative) to [03 §5.8](analysis/03-views-theming-export.md#58-deck-model-normative-json-typescript-types) |
+| Theme file | [03 §5.11](analysis/03-views-theming-export.md#511-theme-file), [03 §5.12](analysis/03-views-theming-export.md#512-mapping-table-and-compiled-outputs) |
+| PDF export | [03 §5.13](analysis/03-views-theming-export.md#513-pdf-export) |
+| Browser modes and policies | [04 §6.1](analysis/04-security-and-trust.md#61-browser-modes-duties-host-policies-and-frame-policies), [08 §5.3](analysis/08-browser-rendering-architecture.md#53-policies-for-each-mode) |
+| Links, external data, limits | [04 §6.3](analysis/04-security-and-trust.md#63-link-rules), [04 §6.4](analysis/04-security-and-trust.md#64-external-data-declaration-and-policy), [04 §6.9](analysis/04-security-and-trust.md#69-resource-limits) |
+| Extension runtime | [04 §6.5](analysis/04-security-and-trust.md#65-extension-interface-and-runtime-limits) |
+| Hidden content and agent guidance | [04 §6.8](analysis/04-security-and-trust.md#68-hidden-content-unicode-and-agent-provenance) |
+| Signature line | [04 §6.7](analysis/04-security-and-trust.md#67-signature-line), for the v1 scheme only |
+| Validator, diagnostics and rules | [05 §6.1](analysis/05-agent-authoring-validation-retrieval.md#61-validator-stages-interfaces-exit-codes-and-speed) to [05 §6.4](analysis/05-agent-authoring-validation-retrieval.md#64-message-template-and-agent-format) |
+| Fence repair | [05 §6.5](analysis/05-agent-authoring-validation-retrieval.md#65-fence-repair-procedure) |
+| Search profile, fragments, citations | [05 §6.8](analysis/05-agent-authoring-validation-retrieval.md#68-search-profile) to [05 §6.10](analysis/05-agent-authoring-validation-retrieval.md#610-citation-object-and-re-anchor-procedure) |
+| Asset section and file layout | [06 File layout](analysis/06-packaging-governance-implementation.md#file-layout) |
+| Extension manifest and policy | [06 Extension manifest](analysis/06-packaging-governance-implementation.md#extension-manifest-and-organisation-policy) |
+| Conformance classes and cases | [06 PKG-15](analysis/06-packaging-governance-implementation.md#pkg-15-define-seven-conformance-classes-and-a-normative-language-policy), [08 §5.5](analysis/08-browser-rendering-architecture.md#55-conformance-case-for-the-pre-render-profile) |
 
 ## 6. Conflict resolution log
 
@@ -928,6 +973,7 @@ Each requirement item maps to the decisions that meet it and to the experiment t
 | Knowledge | Self-describing | SYN-07 (`date` required, `meta.self-describing` warning), AGT-09 (context line) | EXP-05 |
 | Safety | Safe to open from anyone | SEC-01 to SEC-06, SEC-16, SEC-19, BRW-02 | EXP-03 (18 channels) |
 | Safety | Self-contained by default | SEC-07, SEC-08, PKG-01, BRW-04 | EXP-03, EXP-04 |
+| Safety | Organisation control | SEC-08 policy layers and v1 hooks (U11); enforcement in v1.1 | EXP-21 |
 | Extending | New components, same safety | CMP-14, CMP-15, SEC-09 to SEC-11, PKG-10 to PKG-12 | EXP-12 |
 | Extending | Graceful fallback | CMP-16, PKG-08, PKG-09 | EXP-11 |
 
@@ -942,7 +988,7 @@ Each requirement item maps to the decisions that meet it and to the experiment t
 | Security and platform owners | SEC-01 to SEC-19, BRW-02, BRW-08, PKG-13 | EXP-03, EXP-04, EXP-14 |
 | Extension builders | CMP-14 to CMP-16, SEC-09 to SEC-11, PKG-10 to PKG-13 | EXP-12 |
 
-### 7.3 Principles, scope and user decisions
+### 7.3 Principles and scope
 
 | Item | Decisions | Proof |
 |---|---|---|
@@ -953,10 +999,8 @@ Each requirement item maps to the decisions that meet it and to the experiment t
 | P5 Browser first | BRW-01 to BRW-08, PPT-02, PPT-05 | EXP-03, EXP-06, EXP-07 |
 | v1 scope: PDF the only export | VIE-15, SEC-18, PPT-03 | EXP-10 |
 | v1 scope: no PowerPoint or Word export | PPT-01, PPT-04, PPT-06 | Decision register audit |
-| Signatures (user decision U6) | SEC-14, SEC-15: one optional scheme in v1 | EXP-13 |
-| Exports (user decision U5) | VIE-15: PDF only | EXP-10 |
-| Reference search tool (user decision U7) | AGT-13: a search profile and a thin reference indexer with MCP | EXP-05 |
-| Callouts (user decision U8) | SYN-01: the five GitHub alerts are v1 callouts | Conformance suite |
+
+Section 2.3 traces each user decision, U1 to U12.
 
 ## 8. Risks, validation experiments and roadmap
 
@@ -981,12 +1025,12 @@ The [experiments file](experiments.md) gives the source IDs, the success criteri
 | EXP-01 | Do agents write valid Tavola? | M0 |
 | EXP-02 | Do common tools hide id comments and assets? | M0 |
 | EXP-03 | Can any frame or image leak data or run script? | M1, M2 |
-| EXP-04 | Do readers understand the data prompt and the signature states? | M2 |
+| EXP-04 | Do readers understand the data prompt, the policy notes and the signature states? | M2 |
 | EXP-05 | Does search retrieve and cite well? | M4 |
 | EXP-06 | Is the core fast enough? | M0, first |
 | EXP-07 | Is a long report fast in the browser? | M2 |
 | EXP-08 | Do the Mermaid subset and the scene conversion fit real diagrams? | M0 |
-| EXP-09 | Do the deck rules match what authors want? | M3 |
+| EXP-09 | Do the deck rules and the layout override match what authors want? | M3 |
 | EXP-10 | Is the PDF accessible? | M3 |
 | EXP-11 | Can screen reader users read charts and tables? | M2 |
 | EXP-12 | Is the extension runtime practical and contained? | M1 |
@@ -998,10 +1042,11 @@ The [experiments file](experiments.md) gives the source IDs, the success criteri
 | EXP-18 | Do generic YAML tools read Tavola YAML alike? | M0 |
 | EXP-19 | Is the name free? | M0 |
 | EXP-20 | Do real brand palettes pass the contrast gate? | M3 |
+| EXP-21 | Can an organisation enforce its policy in managed browsers? | v1.1 |
 
 ### 8.3 Roadmap
 
-The plan tests the hard-to-reverse format first, then the display stack. It assumes five to six engineers (PKG-21). The review's scope cuts (REV-11) let the old 12-week M3 split into two milestones in the same 48 weeks.
+The plan tests the hard-to-reverse format first. It assumes five to six engineers (PKG-21). The REV-11 cuts let M3 split in two within 48 weeks. Policy enforcement follows in v1.1.
 
 ```mermaid
 flowchart LR
@@ -1011,33 +1056,29 @@ flowchart LR
   M3 --> M4["M4 Search, extensions, signature (5 weeks)"]
   M4 --> M5["M5 Release candidate (6 weeks)"]
   M5 --> V1["v1.0 Public review (4 weeks)"]
+  V1 --> P1["v1.1 Policy enforcement (6 weeks)"]
 ```
 
 | Milestone | Content | Exit criteria |
 |---|---|---|
-| M0 Experiments, draft 0.1 | EXP-06 first, then EXP-01, EXP-02, EXP-08, EXP-18, EXP-19; decide Q3 and O10 | Name clear. Parser strategy and body byte limit fixed. Draft 0.1 fixes fences, ids, front matter, suffix, version line, assets and fallback. 150 specification examples, the example file among them. |
+| M0 Experiments, draft 0.1 | EXP-06 first, then EXP-01, EXP-02, EXP-08, EXP-18, EXP-19; decide O10; reserve the npm and PyPI names | Name clear. The specification editor has decided the project domain for M1 schemas (U10). Parser strategy and body byte limit fixed. Draft 0.1 fixes fences, ids, front matter, suffix, version line, assets and fallback. 150 specification examples, the example file among them. |
 | M1 Core and suite | `@tavola/core`, conformance harness, native binary with Go and Python wrappers; default embedding model chosen; EXP-03 in Chromium; EXP-12 | 100% of 400 parser cases on Node, Chromium and the binary. Leak matrix passes in Chromium. IANA template sent. |
-| M2 Browser viewer and validator | `@tavola/view` doc view, frames, standalone viewer, entry points; validator, LSP, Agent Skill; EXP-03 in Firefox and WebKit; EXP-04, EXP-07, EXP-11 | Browser tests 100% in three browser engines. Budgets met. Each browser engine has the claim or restricted mode. Specification 0.5. |
+| M2 Browser viewer and validator | `@tavola/view` doc view, frames, standalone viewer, entry points; validator, LSP, Agent Skill; policy schema, decision function and report (U11); EXP-03 in Firefox and WebKit; EXP-04, EXP-07, EXP-11 | Browser tests 100% in three browser engines. Budgets met. Each browser engine has the claim or restricted mode. Specification 0.5. |
 | M3 Deck, PDF, pre-render | Deck view and presenter window; PDF export; `static` pre-render and publish action; viewer web app; EXP-09, EXP-10, EXP-15, EXP-20 | Viewer, Browser Viewer and Exporter classes in CI. |
 | M4 Search, extensions, signature | Indexer and MCP server; local extension install; signature verifier; EXP-05, EXP-13, EXP-17 | All seven classes in CI. Two sample extensions. Specification 0.9 frozen. |
 | M5 Release candidate | Security review; governance texts; `1.0.0-rc`; EXP-14, EXP-16 | No open high-severity finding. One external implementer runs the suite. |
 | v1.0 | Public review | Four weeks with no high-severity specification issue |
+| v1.1 Policy enforcement | Managed viewer build, the `enforced` status, a policy conformance profile; EXP-21 | Locked rules hold in a managed browser, and the reports show `enforced` |
 
 ## 9. Open questions and open items
 
 ### 9.1 Questions for the user
 
-The user answered Q1, Q2, Q4 and Q5 (U6 to U9 in section 2.3). Q6 and Q7 come from the review.
-
-| # | Question | Recommendation | What changes with the answer |
-|---|---|---|---|
-| Q3 | Which domain and GitHub organisation will the steward use? | Decide in M0, because a schema `$id` is hard to change after M1 (REV-13) | Schema `$id` values, rule pages, the macOS type identifier and package names |
-| Q6 | May an organisation policy approve a data source with no reader action? The requirement says "approved by the reader". | Yes, and change the requirement text (SEC-08) | If no, policy can only deny, and each source needs a reader click. |
-| Q7 | Is the author slide-layout override (`[!layout grid]` and others) part of v1, given that grids are "Later"? | No: keep the eight automatic layouts, and reserve the marker | If yes, VIE-05 returns in full, and EXP-09 tests the override. |
+The user answered every question. Section 2.3 records the answers as U6 to U12.
 
 ### 9.2 Open items
 
-No analysis covers these gaps. Each has a role and a milestone (REV-13).
+Each gap has a role and a milestone (REV-13).
 
 | # | Item | Owner | By |
 |---|---|---|---|
@@ -1056,35 +1097,35 @@ No analysis covers these gaps. Each has a role and a milestone (REV-13).
 
 ## 10. Review resolution log
 
-The [independent review](review.md) of commit `90a9630` made 17 findings. Revision 2 accepts all of them and rejects none. Four take a change. Section 10.2 gives the reasons, and it explains two choices inside REV-16.
+The [independent review](review.md) of commit `90a9630` made 17 findings. Revision 2 accepts all of them and rejects none. Section 10.2 explains four changes and two choices inside REV-16.
 
 ### 10.1 Resolutions
 
-| ID | Severity | Status | Resolution | Applied in |
-|---|---|---|---|---|
-| REV-01 | Critical | Accepted | No SVG assets; Mermaid output becomes a checked scene or PNG; no `blob:` SVG; magic-byte check; channel L18. | §4.2.2, §4.4.2, §4.5.3, §4.7.1; C03; EXP-03, EXP-08 |
-| REV-02 | High | Accepted | `frame-src 'none'` in every policy; restricted mode without it; a start-up probe. | §4.4.2, §4.4.3, §4.5.2; C02; EXP-03 |
-| REV-03 | High | Accepted | The full SEC §6.8 table plus five carriers. A strict signature line grammar. | §4.5.4, §4.5.5, §4.7.1 |
-| REV-04 | High | Accepted | New precedence rule and rules index; `string` on `x` for `line`; must-pass example; void text marked. | Preamble, §4.2.2, §4.8.2, §5.2; analyses 02, 03, 04, 05, 06 |
-| REV-05 | High | Accepted | Go and Python wrap one native binary; a body byte limit; EXP-18 changed; EXP-06 first. | §4.5.3, §4.8.1; C08; EXP-06, EXP-18 |
-| REV-06 | High | Accepted | Core module everywhere; the pin hashes the published module; fuel moves to 1.x. | §4.2.4, §4.5.3, §4.7.3; C33 |
-| REV-07 | Medium | Accepted with change | Hash check, request interception, no `pull_request_target` or secrets, a "does not cover" line. | §4.3.5, §4.4.3, §4.5.2; C20; EXP-15 |
-| REV-08 | Medium | Accepted | No signer names in M1; trusted events only; a "does not cover" line; C05 reason corrected. | §4.4.3, §4.5.2, §4.5.5; C05 |
-| REV-09 | Medium | Accepted with change | markdown-it in EXP-02; plain mode draws checked `mermaid`; two fixes; citations carry id and slug. | §4.1.1, §4.2.2, §4.6.5; EXP-02 |
-| REV-10 | Medium | Accepted | `date` required; `meta.self-describing`; default model in M1; policy question Q6. | §4.1.3, §4.6.5, §7.1, §9 |
-| REV-11 | Medium | Accepted with change | One signature scheme; local extension install; no fuel, Wasm hosts or `enhanced`; layout override reserved (Q7). | §4.3.1, §4.5.5, §4.7.3; register, "Deferred to 1.x" |
-| REV-12 | Medium | Accepted | Tables, conflict log and experiment detail moved out; short "Why" lists; rules index. | Whole document; [conflict-log.md](conflict-log.md), [experiments.md](experiments.md) |
-| REV-13 | Medium | Accepted with change | Role owners; Q3 and O10 due in M0; embedded assets only; O11 and O12. | §4.7.1, §4.8.3, §9 |
-| REV-14 | Medium | Accepted | W21, block style, `mermaid` example first, marker position rule, two deck-fit warnings. | §4.1.6, §4.3.2, §4.6.3; example; EXP-01 |
-| REV-15 | Medium | Accepted | `description` under the H1; "Document info"; the agent view is the only agent input. | §2.4, §4.1.3, §4.5.4, §4.6.4, §4.8.2 |
-| REV-16 | Low | Accepted | All ten items, for example 22 MiB of assets, a pie chart in the example and the M3 split. | §3.2, §4.2.3, §4.5.3, §4.6.5, §4.7.1, §8.3; example |
-| REV-17 | Low | Accepted | All six items. | §4.2.2, §4.2.4, §4.3.4, §4.5.2, §4.5.3 |
+| ID | Severity | Status | Resolution |
+|---|---|---|---|
+| REV-01 | Critical | Accepted | No SVG assets; Mermaid output becomes a checked scene or PNG; no `blob:` SVG; magic-byte check; channel L18. |
+| REV-02 | High | Accepted | `frame-src 'none'` in every policy; restricted mode without it; a start-up probe. |
+| REV-03 | High | Accepted | The full SEC §6.8 table plus five carriers. A strict signature line grammar. |
+| REV-04 | High | Accepted | New precedence rule and rules index; `string` on `x` for `line`; must-pass example; void text marked. |
+| REV-05 | High | Accepted | Go and Python wrap one native binary; a body byte limit; EXP-18 changed; EXP-06 first. |
+| REV-06 | High | Accepted | Core module everywhere; the pin hashes the published module; fuel moves to 1.x. |
+| REV-07 | Medium | Accepted with change | Hash check, request interception, no `pull_request_target` or secrets, a "does not cover" line. |
+| REV-08 | Medium | Accepted | No signer names in M1; trusted events only; a "does not cover" line; C05 reason corrected. |
+| REV-09 | Medium | Accepted with change | markdown-it in EXP-02; plain mode draws checked `mermaid`; two fixes; citations carry id and slug. |
+| REV-10 | Medium | Accepted | `date` required; `meta.self-describing`; default model in M1; the policy question became U11. |
+| REV-11 | Medium | Accepted with change | One signature scheme; local extension install; no fuel, Wasm hosts or `enhanced`; layout override later restored by U12. |
+| REV-12 | Medium | Accepted | Tables, conflict log and experiment detail moved out; short "Why" lists; rules index. |
+| REV-13 | Medium | Accepted with change | Role owners; O10 due in M0; embedded assets only; O11 and O12. Q3 became U10. |
+| REV-14 | Medium | Accepted | W21, block style, `mermaid` example first, marker position rule, two deck-fit warnings. |
+| REV-15 | Medium | Accepted | `description` under the H1; "Document info"; the agent view is the only agent input. |
+| REV-16 | Low | Accepted | All ten items, for example 22 MiB of assets, a pie chart in the example and the M3 split. |
+| REV-17 | Low | Accepted | All six items. |
 
 ### 10.2 Changes to the recommendations
 
 - **REV-07.** The review keeps the `enhanced` profile with a staleness rule. REV-11 moves that profile to 1.x, so its staleness rule moves with it. v1 ships `static` only.
 - **REV-09.** A URL holds one fragment. Thus the citation object carries both the id and the slug, and each link uses one.
-- **REV-11.** The review reserves line 2 and waits for the answer on signatures. The user then chose optional signatures in v1 (U6). Thus v1 ships one minimal scheme, Ed25519 over DSSE PAE, and reserves the C2PA label. The layout override waits for Q7, with automatic layouts in v1.
-- **REV-13.** Revision 2 decides three of the five absent decisions through REV-03, REV-07 and REV-08, and lists two as O11 and O12. Q3 stays open by the user's choice.
-- **REV-16, item 7.** The review offers a pie chart or a real photograph. The example uses a `pie` chart for the regional share. It keeps one raster asset, a logo, so that the must-pass case still tests the asset section.
+- **REV-11.** The user chose optional signatures in v1 (U6), so v1 ships one scheme and reserves the C2PA label. The user also put the layout override in v1 (U12).
+- **REV-13.** REV-03, REV-07 and REV-08 decide three of the five absent decisions. O11 and O12 hold the other two.
+- **REV-16, item 7.** The example uses a `pie` chart, and it keeps a logo asset so that the must-pass case tests the asset section.
 - **REV-16, item 8.** The review asks only for a rule. The lenient rule protects the assets from editor settings.

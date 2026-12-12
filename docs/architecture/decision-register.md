@@ -1,6 +1,6 @@
 # Tavola v1 decision register
 
-This register lists every decision ID from the eight analyses, with its final status after integration and after the [independent review](review.md). Revision 2, 12 December 2026. The [architecture](README.md) gives the rules and the reasons. The conflict IDs (C01 to C33) point to the [conflict resolution log](conflict-log.md). The REV IDs point to the [review resolution log](README.md#10-review-resolution-log). U6 to U9 are user decisions in [README §2.3](README.md#23-user-decisions).
+This register lists every decision ID from the eight analyses, with its final status after integration and after the [independent review](review.md). Revision 2, 12 December 2026. The [architecture](README.md) gives the rules and the reasons. The conflict IDs (C01 to C33) point to the [conflict resolution log](conflict-log.md). The REV IDs point to the [review resolution log](README.md#10-review-resolution-log). U6 to U12 are user decisions in [README §2.3](README.md#23-user-decisions).
 
 | Status | Meaning |
 |---|---|
@@ -17,12 +17,12 @@ This register lists every decision ID from the eight analyses, with its final st
 | 01 SYN | 12 | 8 | 1 | 2 | 1 | 0 |
 | 02 CMP | 19 | 9 | 3 | 7 | 0 | 0 |
 | 03 VIE | 15 | 8 | 3 | 4 | 0 | 0 |
-| 04 SEC | 19 | 5 | 3 | 11 | 0 | 0 |
+| 04 SEC | 19 | 4 | 3 | 12 | 0 | 0 |
 | 05 AGT | 13 | 7 | 2 | 4 | 0 | 0 |
-| 06 PKG | 21 | 11 | 1 | 9 | 0 | 0 |
+| 06 PKG | 21 | 10 | 1 | 10 | 0 | 0 |
 | 07 PPT | 6 | 6 | 0 | 0 | 0 | 0 |
 | 08 BRW | 8 | 6 | 0 | 2 | 0 | 0 |
-| **Total** | **113** | **60** | **13** | **39** | **1** | **0** |
+| **Total** | **113** | **58** | **13** | **41** | **1** | **0** |
 
 Some parts of decisions are withdrawn or deferred to 1.x. The end of this register lists them.
 
@@ -75,7 +75,7 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 | VIE-02 | Accepted | Make a top-level thematic break start a continuation slide; the writer uses `***` (C11). |
 | VIE-03 | Accepted | Put structure on slides, and send paragraphs to speaker notes. |
 | VIE-04 | Changed by review | Mark view exceptions with `[!slide]`, `[!slide-only]`, `[!notes-only]` and `[!doc-only]`, in one registry with the GitHub alerts (C12). A section-scope marker stands after its heading with only blank lines between them (REV-14). |
-| VIE-05 | Changed by review | Choose one of eight Tavola layouts from the slide cells. The author override `[!layout NAME]` is reserved until question Q7 (REV-11). |
+| VIE-05 | Changed by review | Choose one of eight Tavola layouts from the slide cells by default. `[!layout NAME]` overrides with one of the same eight, adds no grid block, and falls back to the automatic layout when it cannot hold the cells; rules `deck.layout-unknown`, `deck.layout-duplicate`, `deck.layout-position` and `deck.layout-mismatch` (user decision U12). |
 | VIE-06 | Changed by integration | Use a 1280×720 px canvas, count budgets, a 24 px minimum and deterministic splits. Deck tables scroll and sort; only deck PDF cuts rows (C27). |
 | VIE-07 | Changed by integration | Specify both views as a view model and one page contract, for native rendering only; the converter column is void (C22). |
 | VIE-08 | Accepted | Show the doc view as one responsive column with a contents list and print rules. |
@@ -98,7 +98,7 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 | SEC-05 | Accepted | Allow four link kinds, show the real destination, and navigate only on a click. |
 | SEC-06 | Changed by review | Show embedded raster images only, after a size, hash and magic-byte check; SVG is not an asset type in v1; no `blob:` or `data:` URL for SVG, HTML or XML; remote images only with consent (REV-01). |
 | SEC-07 | Changed by review | Declare external sources as exact HTTPS GET URLs; fetch them only in the core. Each declaration names its blocks in a `blocks` list (C25). The prompt shows the full URL; Private Network Access covers names that resolve to private addresses (REV-17). |
-| SEC-08 | Accepted | Show the static fallback first; ask on the block; let organisation policy decide first. |
+| SEC-08 | Changed by review | Show the static fallback first. Decide each source by four layers: locked admin rules, reader choice, organisation defaults, then the document request. Organisation policy may pre-approve with no prompt. v1 ships the `tavola_policy` schema with `locked`, one decision function and a policy report; enforcement from a managed source follows in v1.1 (user decision U11). |
 | SEC-09 | Changed by review | Run extensions as Wasm 2.0 core modules with zero imports, a 2 s time limit, 64 MiB of memory and a new instance for each call. Pin the published module, and check the pin before any transform. Canonical fuel moves to 1.x (C33, REV-06). |
 | SEC-10 | Changed by review | Run the Wasm in a Worker inside an opaque-origin frame in browsers, and in the native `tavola` binary elsewhere (REV-05). |
 | SEC-11 | Accepted | Run only pinned extensions; trust decides whether code runs, never what it can do. |
@@ -109,7 +109,7 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 | SEC-16 | Changed by review | Make hidden text visible on request, and label it for agents, with the full SEC §6.8 table plus five new carriers. Agents get the agent view, never raw bytes (REV-03, REV-15). |
 | SEC-17 | Changed by review | Enforce fixed limits, with a fallback for each block; vocabularies can be stricter (C23). A body byte limit replaces the 2 s parse limit, which stays as a backstop; assets total at most 22 MiB (REV-05, REV-16). |
 | SEC-18 | Changed by integration | Make the PDF export static: no scripts, no network, no formulas. The PowerPoint row is void (C21). |
-| SEC-19 | Changed by review | Publish three promises and a "does not cover" list; give the claim to a browser only after the leak test. Promise 3 covers the viewer's own controls; the list adds pre-rendered pages and the host page in M1 (REV-07, REV-08, REV-17). |
+| SEC-19 | Changed by review | Publish three promises and a "does not cover" list; give the claim to a browser only after the leak test. Promise 3 covers the viewer's own controls; promise 2 adds that locked organisation rules come first; the list adds pre-rendered pages and the host page in M1 (REV-07, REV-08, REV-17, U11). |
 
 ## 05 Agent authoring, validation and retrieval (AGT)
 
@@ -152,7 +152,7 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 | PKG-17 | Changed by review | Decide by staged RFCs, and move to a JDF project after v1; the move does not gate v1 (REV-11). |
 | PKG-18 | Changed by review | Build one TypeScript core. Go and Python wrap one native `tavola` binary (a Node single executable application) over JSON on standard I/O; Javy stays research. No `export-pptx`; the indexer stays TypeScript (C08, C21, C31, REV-05). |
 | PKG-19 | Changed by integration | Deliver the native renderer through one package with BRW-07 entry points, BRW-04 budgets and an open shadow root (C07, C19, C20). |
-| PKG-20 | Accepted | Use one monorepo with a published suite mirror. |
+| PKG-20 | Changed by review | Use one monorepo with a published suite mirror at `github.com/Obsidian-Owl/tavola`. Its addresses serve schema `$id` values, rule pages and package paths until M0 ends; the project domain is an M0 exit criterion; the npm and PyPI names are reserved in M0 (user decision U10). |
 | PKG-21 | Changed by review | Release v1 after milestones M0 to M5, with the content and exit criteria in README §8.3 (REV-11, REV-16). |
 
 ## 07 PowerPoint decision record (PPT)
@@ -193,7 +193,7 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 
 ## Deferred to 1.x
 
-These parts stay in the analyses as design input. v1 does not build them (REV-11).
+These parts stay in the analyses as design input. v1 does not build them (REV-11, U11).
 
 | Part | Source | Reason |
 |---|---|---|
@@ -201,6 +201,6 @@ These parts stay in the analyses as design input. v1 does not build them (REV-11
 | The `enhanced` pre-render profile | C20, BRW-08 | `static` serves crawlers, readers with JavaScript off and the PDF (REV-07). |
 | SSH and JWS signatures, C2PA verification | SEC-14 | User decision U6 keeps one minimal scheme (REV-11). |
 | OCI distribution, Sigstore, SLSA provenance, the Go extension store | PKG-12, PKG-13 | v1 installs a local module by its pin (REV-11). |
-| The author layout override `[!layout NAME]` | VIE-05 | Grids are "Later" in the requirements; question Q7 (REV-11). |
 | Go and Python hosts on Wasm (Javy) | PKG-18 | QuickJS is 15 times slower than V8; a research item (REV-05). |
+| Enforcement of locked policy rules from a managed source, with the `enforced` status | SEC-08 | Ships in v1.1 (user decision U11). v1 ships the hooks. |
 
