@@ -31,6 +31,7 @@
 | engineering | Which tests run? [§5](architecture/engineering.md#5-tests). What gates a pull request? [§6](architecture/engineering.md#6-pull-request-gates). What runs in CI? [§7](architecture/engineering.md#7-ci-on-github-actions). How does the project build and sign a release? [§8](architecture/engineering.md#8-releases). |
 | roadmap | What does each milestone build? [§1](architecture/roadmap.md#1-milestones). What closes a milestone? [§2](architecture/roadmap.md#2-exit-criteria-and-platform-gates). Which open items gate a milestone? The Gates column of [open items](architecture/open-items.md). What are the main risks? [§3](architecture/roadmap.md#3-main-risks). |
 | pins | Which version of a standard, library or tool? [§3](architecture/pins.md#3-standards) to [§7](architecture/pins.md#7-tools). Which budget: bundle size [§8](architecture/pins.md#8-bundle-chunk-budgets), time [§9](architecture/pins.md#9-time-budgets) or deck [§14](architecture/pins.md#14-deck-budgets)? Which limit? [§10](architecture/pins.md#10-resource-limits). Which quality target or coverage? [§11](architecture/pins.md#11-quality-targets-for-v1), [§12](architecture/pins.md#12-quality-gates). Which view or theme size? [§15](architecture/pins.md#15-view-and-theme-sizes). |
+| factory | How does a change go from idea to merge? [§3](factory/README.md#3-steps-and-gates) |
 | glossary | What does a term, an id or an abbreviation mean? [§1](glossary.md#1-how-to-use-this-glossary) |
 | STANDARD | How do I write and check a doc? [§5](STANDARD.md#5-rules-for-sentences-asd-ste100), [§8](STANDARD.md#8-checks) |
 | REVIEW-STANDARD | How does a review run, and when does it end? [§4](REVIEW-STANDARD.md#4-flow), [§9](REVIEW-STANDARD.md#9-rounds-and-exit) |
@@ -40,8 +41,8 @@
 
 | File | Layer | Content |
 |---|---|---|
-| decision-register | L3 | Each decision id, with its title, status and statement. What did the project owner decide? [U1 to U14](architecture/decision-register.md#owner-decisions-u) |
-| conflict-log | L3 | [Conflicts C01 to C69](architecture/conflict-log.md). Which conflicts changed a decision? Its row in the [register](architecture/decision-register.md) cites them. |
+| decision-register | L3 | Each decision id, with its title, status and statement. What did the owner decide? [U1 to U22](architecture/decision-register.md#owner-decisions-u) |
+| conflict-log | L3 | [Conflicts C01 to C70](architecture/conflict-log.md). A register row cites its conflicts. |
 | experiments | L3 | Which experiment checks a target, and in which milestone? [EXP-01 to EXP-21](architecture/experiments.md#1-product-experiments), [X-ENG-1 to X-ENG-8](architecture/experiments.md#2-platform-experiments) |
 | open-items | L3 | [Open items O1 to O33](architecture/open-items.md) |
 | traceability | L3 | [Requirement to proof](architecture/traceability.md) |

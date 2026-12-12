@@ -18,7 +18,7 @@ echo "== Mermaid: parse, accTitle and accDescr"
 mapfile -t files < <(git ls-files --cached --others --exclude-standard '*.md')
 node "$here/mermaid_check.js" "${files[@]}" | tail -n 20; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
 echo "== STE (advisory) for layers L0 to L3"
-mapfile -t prose < <(ls AGENTS.md README.md docs/README.md docs/STANDARD.md docs/REVIEW-STANDARD.md docs/glossary.md docs/architecture/*.md docs/spec/*.md 2>/dev/null)
+mapfile -t prose < <(ls AGENTS.md README.md docs/README.md docs/STANDARD.md docs/REVIEW-STANDARD.md docs/glossary.md docs/architecture/*.md docs/factory/*.md docs/spec/*.md 2>/dev/null)
 python3 -I "$here/ste_check.py" --max-examples 3 "${prose[@]}" \
   | grep -E '^===|sentences >|paragraphs/|-ing forms|^    top:|passive voice|^    L' || true
 exit $status
