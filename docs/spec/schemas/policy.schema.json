@@ -49,7 +49,7 @@
           "type": "string",
           "maxLength": 2048,
           "pattern": "^https://[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(/[^\\s#?*]*)?$",
-          "description": "An exact https host with an optional path prefix. No wildcard, port, user name, query or fragment."
+          "description": "An exact https network host with an optional path prefix. No wildcard, port, user name, query or fragment."
         },
         "action": { "$ref": "#/$defs/dataAction" },
         "locked": {

@@ -97,4 +97,6 @@ tools/doccheck/run.sh
 - The Mermaid check must report 0 failures.
 - The link check must report 0 broken links or anchors.
 - The header and budget checks must pass for layers L0 to L2.
+- The id check must find each cited decision, open item, conflict and experiment id in its record.
+- The rule check must find each rule id in `docs/spec/rules.md`, with the same severity.
 - Review each STE warning. Fix it, or keep it only for a technical name or a verbatim quotation.

@@ -48,7 +48,7 @@ The renderer enforces these rules in every mode. It does not depend on the host 
 | No HTML sink for file content | The renderer builds the DOM with `createElement`, `createElementNS` and `textContent` only. A lint rule bans `innerHTML`, `outerHTML`, `insertAdjacentHTML` and `document.write`. |
 | No engine code in the page | Mermaid, Vega and extensions exist only inside frames and Workers. |
 | Frame network blocked | Each frame document starts with `<meta charset="utf-8">`, then a `<meta>` CSP with `default-src 'none'` and the hashes of its own scripts (§5). |
-| No frame navigation | The host policy MUST have a `frame-src` rule that allows no attacker host. Without it, the renderer uses restricted mode (§4.4). |
+| No frame navigation | The host page policy MUST have a `frame-src` rule that allows no attacker network host. Without it, the renderer uses restricted mode (§4.4). |
 | No active image documents | The renderer MUST NOT create a `blob:` or `data:` URL for SVG, HTML or XML bytes. It checks the magic bytes of each raster asset against its declared media type first. |
 | No fetch that the file names | No code path goes from a URL in the file to `fetch`. The one exception is an approved declared source in embedded mode ([data policy](data-policy.md)). |
 | No navigation without a click | Frames have no `allow-top-navigation`, `allow-popups` or `allow-same-origin`. The link handler applies the link rules in [security](security.md). |
@@ -87,7 +87,7 @@ A script tag MAY load the renderer from a CDN only with an exact version and an 
 - **No signer names.** The view shows only "Open in a Tavola viewer to check the signature".
 - **Trusted events only.** Consent controls accept only events with `isTrusted` true.
 - **Id prefix.** The renderer writes each DOM id with the prefix `tav-` and maps `#revenue` to `#tav-revenue` in its fragment map. The shadow root, not the prefix, stops DOM clobbering, because ids in a shadow root never become `window` properties.
-- **Open shadow root.** The `<tavola-view>` element renders into an open shadow root. The shadow root keeps host styles and theme styles apart. It is not a security control.
+- **Open shadow root.** The `<tavola-view>` element renders into an open shadow root. The shadow root keeps host page styles and theme styles apart. It is not a security control.
 - **Element source.** The element fetches its `src` once, with `credentials: "same-origin"`. The URL MUST be same-origin or give a CORS response.
 - **Fullscreen.** An `<iframe>` that holds the view needs `allowfullscreen` for the deck.
 
@@ -109,8 +109,8 @@ The renderer shows each rich block as source in these cases:
 
 | Case | Mode |
 |---|---|
-| The host policy has no `frame-src` rule. | Embedded mode |
-| The start-up probe finds that the host policy does not stop frame navigation. [EXP-03](experiments.md) specifies the probe. | Embedded mode |
+| The host page policy has no `frame-src` rule. | Embedded mode |
+| The start-up probe finds that the host page policy does not stop frame navigation. [EXP-03](experiments.md) specifies the probe. | Embedded mode |
 | The page is cross-origin isolated (`crossOriginIsolated` is true). | All modes with script |
 
 Tavola makes the [safety claim](security.md) for a browser engine only after that engine passes EXP-03. Open item O4 decides what WebKit does if it runs sandboxed frames on the page thread.
@@ -138,22 +138,22 @@ v1 has one pre-render profile, `static`. It writes no script.
 
 ## 5. Content security policies
 
-The renderer does not depend on the host CSP for its own rules (§3). The policies below add walls around it. In each value, `'sha256-…'` stands for the hashes that the release publishes. `BOOT` and `BUNDLE` name the boot script and the engine bundle of a frame.
+The renderer does not depend on the host page CSP for its own rules (§3). The policies below add walls around it. In each value, `'sha256-…'` stands for the hashes that the release publishes. `BOOT` and `BUNDLE` name the boot script and the engine bundle of a frame.
 
 ### 5.1 Directives for each mode
 
 | Directive | Diagram frame and Scene frame (`<meta>` in `srcdoc`) | Embedded mode: host page adds | Standalone mode (`<meta>`) | Pre-rendered mode (`<meta>`) |
 |---|---|---|---|---|
-| `default-src` | `'none'` | Host's own value | `'none'` | `'none'` |
+| `default-src` | `'none'` | Host page's own value | `'none'` | `'none'` |
 | `script-src` | `'sha256-BOOT' 'sha256-BUNDLE'`; the Scene frame adds `'wasm-unsafe-eval'` | The renderer files, each frame script hash and `'wasm-unsafe-eval'` | `'sha256-…'` for the viewer and each frame script, and `'wasm-unsafe-eval'` | None: no script |
-| `style-src` | `'unsafe-inline'` | Host's own value | `'sha256-…'` | `'self'` |
+| `style-src` | `'unsafe-inline'` | Host page's own value | `'sha256-…'` | `'self'` |
 | `img-src` | `data:` | `blob:` | `blob: data:` | `'self' data:` |
-| `font-src` | `data:` | Host's own value | `data:` | `'self'` |
-| `connect-src` | None | Host's own value. It MUST allow the `src` URL. | None | None |
+| `font-src` | `data:` | Host page's own value | `data:` | `'self'` |
+| `connect-src` | None | Host page's own value. It MUST allow the `src` URL. | None | None |
 | `worker-src` | `blob:` | `blob:` | `blob:` | None |
 | `frame-src` | None | `'none'`; with `isolation="origin"`, the renderer origin only | `'none'` | `'none'` |
-| `base-uri` | `'none'` | Host's own value | `'none'` | `'none'` |
-| `form-action` | `'none'` | Host's own value | `'none'` | `'none'` |
+| `base-uri` | `'none'` | Host page's own value | `'none'` | `'none'` |
+| `form-action` | `'none'` | Host page's own value | `'none'` | `'none'` |
 | `require-trusted-types-for` | None | `'script'` (recommended) | `'script'` | None |
 | `trusted-types` | None | `tavola-frame`, if the host page enforces Trusted Types | `tavola-frame` | None |
 
@@ -255,7 +255,7 @@ The Browser Viewer conformance class has three Browser Viewer profiles, one for 
 
 | Browser Viewer profile | Required tests |
 |---|---|
-| Embedded | Display plan and DOM snapshot. The EXP-03 leak matrix under the host CSPs "none", "lax" (`default-src *`) and "strict" (`tavola-csp.json`). Zero Trusted Types violations. The `tav-` id prefix. |
+| Embedded | Display plan and DOM snapshot. The EXP-03 leak matrix under the host page CSPs "none", "lax" (`default-src *`) and "strict" (`tavola-csp.json`). Zero Trusted Types violations. The `tav-` id prefix. |
 | Standalone | As Embedded, from `https:` and from `file:`, with zero requests of any kind |
 | Pre-render | No script. The `<meta>` CSP, the source link and the SHA-256 are present. The HTML passes the Nu validator. Display with JavaScript off, a crawler text check and zero requests. |
 
@@ -264,18 +264,18 @@ The Browser Viewer conformance class has three Browser Viewer profiles, one for 
 | Id | Decision |
 |---|---|
 | BRW-01 | Use native rendering; pre-render with the same renderer only as a cache. |
-| BRW-02 | Put the document in an open shadow root; run each engine in a sandboxed `srcdoc` frame with its own CSP, under a host `frame-src` rule. |
+| BRW-02 | Put the document in an open shadow root. Run each engine in a sandboxed `srcdoc` frame with its own CSP, under a host page `frame-src` rule. |
 | BRW-03 | Keep a TypeScript core in the browser, behind a parser interface. |
 | BRW-04 | Ship engines as lazy bundle chunks of the same release, from the renderer's own base URL. |
 | BRW-05 | Put all interaction in renderer code, and give a useful static base. |
 | BRW-06 | Present with the Fullscreen API, and control a presenter window from the main window. |
 | BRW-07 | Offer five ways in, each one step. |
-| BRW-08 | Test three Browser Viewer profiles in three browser engines; the pre-render profile is `static` only in v1. |
+| BRW-08 | Test three Browser Viewer profiles in three browser engines. In v1 the only pre-render profile is `static`. |
 | SEC-02 | Use three browser modes with the same trust zones. |
 | SEC-03 | Build pages only from the Tavola tree, with Trusted Types and a strict CSP. |
 | SEC-12, SEC-13 | Run Mermaid and Vega in sandboxed frames, and accept only a checked scene. |
 | C39 | Standalone mode never fetches in v1. |
-| C40 | `isolation="origin"` sets the host `frame-src` to the renderer origin only. |
+| C40 | `isolation="origin"` sets the host page `frame-src` to the renderer origin only. |
 
 The [decision register](decision-register.md) and the [conflict log](conflict-log.md) hold the full text.
 

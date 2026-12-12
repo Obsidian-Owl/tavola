@@ -27,7 +27,7 @@ L1, L2 and `spec/` are the design. The archive is evidence only.
 | [glossary.md](glossary.md) | L2 | Every term and id family |
 | [architecture/format.md](architecture/format.md) | L2 | Syntax, front matter, ids, writer rules |
 | [architecture/packaging.md](architecture/packaging.md) | L2 | File, assets, versions, extension names |
-| [architecture/components.md](architecture/components.md) | L2 | Core blocks, extension contract |
+| [architecture/components.md](architecture/components.md) | L2 | Built-in blocks, extension contract |
 | [architecture/views-and-deck.md](architecture/views-and-deck.md) | L2 | Doc and deck views, slide rules |
 | [architecture/themes-and-pdf.md](architecture/themes-and-pdf.md) | L2 | Theme file and PDF export |
 | [architecture/browser.md](architecture/browser.md) | L2 | Native rendering, browser modes |

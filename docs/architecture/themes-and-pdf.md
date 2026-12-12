@@ -134,7 +134,7 @@ Compiler rules:
 - Print and PDF use light mode in v1.
 - Mermaid gets `theme: "base"`, `useGradient: false` and every colour variable in the table.
 - Vega-Lite gets a full `config` object with the 8 categorical colours.
-- An extension gets the resolved tokens as data, never as CSS. Scene paint uses the colour role names ([components](components.md)). Open item O1 aligns the scene role list with these roles.
+- An extension gets the resolved tokens as data, never as CSS. Scene paint uses the colour role names ([components](components.md)). Open item O1 adds scatter shapes for colour groups 7 and 8.
 
 Outputs for the example theme in the [theme schema](../spec/schemas/theme.schema.json), shortened. First the CSS custom properties, then the Vega-Lite `config` for the light context:
 

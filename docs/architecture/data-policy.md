@@ -30,7 +30,7 @@ flowchart TD
   Q -->|"yes"| F
   F --> V{"Response passes every check?"}
   V -->|"no"| S
-  V -->|"yes"| LIVE["Live data, labelled with host and time"]
+  V -->|"yes"| LIVE["Live data, labelled with network host and time"]
 ```
 
 The block always shows its static data first. Live data replaces it only after approval and after every check passes.
@@ -79,7 +79,7 @@ sources:
 - Each `blocks` entry MUST name a rich block in the same file that has `fields`. The response MUST fit those fields.
 - A `source` key on a `dataset` is provenance text only. It never names a declared source.
 - An image uses a declared source when its destination equals the `url` of an `image` source exactly.
-- A remote image never loads unless an `image` source has its exact URL. It shows as a box with its alt text and its host.
+- A remote image never loads unless an `image` source has its exact URL. It shows as a box with its alt text and its network host.
 - The validator reports a broken `blocks` entry with `ref.source-block-unknown` (error), and an undeclared remote image with `ref.remote-image-undeclared` (warning).
 - A source URL with an IP literal, `localhost`, a port or a special-use name gives `safety.source-host` (error).
 
@@ -116,7 +116,7 @@ If a check fails, the block keeps its static data and shows a note. The renderer
 The consent prompt appears on the block, never for the whole file. It shows these items:
 
 - the full URL, with its path and query, so the reader can see a per-reader token;
-- the host;
+- the network host;
 - the purpose, labelled "The author says";
 - what the request sends: the reader's IP address and the time.
 
@@ -127,7 +127,7 @@ The consent prompt appears on the block, never for the whole file. It shows thes
 | Cancel | Keep the static data. |
 
 - The document key of a signed file is the signer key plus the front matter `id`. For an unsigned file, it is the SHA-256 of the file. An edit to an unsigned file thus asks again.
-- The prompt offers no "always for this host" answer. A host could then follow the reader across documents. Only a policy rule can allow a host.
+- The prompt offers no "always for this network host" answer. A network host could then follow the reader across documents. Only a policy rule can allow a network host.
 - A locked `prompt` rule offers no "remember" answer.
 - In embedded mode, consent controls accept only events with `isTrusted` true.
 
@@ -161,7 +161,7 @@ Organisation policy is viewer configuration, never file content. A file cannot c
 
 | Item | Rule |
 |---|---|
-| `match` | An exact `https://` host with an optional path prefix. Never a wildcard. |
+| `match` | An exact `https://` network host with an optional path prefix. Never a wildcard. |
 | Choice between rules | The longest match wins. On a tie, `deny` beats `prompt`, and `prompt` beats `allow`. |
 | `allow` | Fetch with no prompt. |
 | `deny` | Block with no prompt. |

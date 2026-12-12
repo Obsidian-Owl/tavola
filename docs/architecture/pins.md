@@ -58,7 +58,7 @@
 
 | Runtime | Build version | Supported | Id |
 |---|---|---|---|
-| Node.js, all Node hosts | 26.15.0 | `^24.11.0 \|\| >=26.0.0` in each npm `engines` field and for the Agent Skill script | ENG-01, C37 |
+| Node.js, all Node runtimes | 26.15.0 | `^24.11.0 \|\| >=26.0.0` in each npm `engines` field and for the Agent Skill script | ENG-01, C37 |
 | Node.js in the native binary | 26.15.0, embedded | Not applicable | ENG-04 |
 | TypeScript | 7.0.2 | Declarations work with TypeScript 5.9 or later. A smoke project checks TypeScript 6.0.3. | ENG-01 |
 | Go | 1.27.5 (`toolchain go1.27.5`) | `go 1.26` or later in `go.mod` | ENG-01, ENG-07 |
@@ -232,7 +232,7 @@ These are the safety ceilings for every viewer (SEC-17). [security](security.md)
 | M0 | Rulesets, the merge queue and `ci-ok` exist. Lint, SHA pins, zizmor and actionlint run as required checks. harden-runner runs in `audit` mode. The project holds the npm scope `@tavola` and the PyPI name `tavola`. The EXP-06 harness gives the calibration factor. |
 | M1 | Core coverage meets section 12.1, and CI records the mutation score. Fuzz targets F1 to F4 run each night, with no open crash for 7 days. Six binary targets build. `0.1.0` ships with SLSA Build Level 2, SBOMs and harden-runner in `block` mode. `SECURITY.md` and the advisory path exist (O12). X-ENG-1 to X-ENG-3 pass. |
 | M2 | Firefox and WebKit run in the merge queue. Size budget and axe-core gates apply. The core mutation score is 80%. macOS and Windows binaries carry signatures, and Apple notarises them. The nightly reproducibility check and the LSP speed budget pass. `0.5.0` ships. |
-| M3 | Visual baselines exist in three browser engines. Pre-render profile tests and PDF checks (EXP-10) pass. The first render budget runs in the merge queue. `0.7.0` ships. |
+| M3 | Visual baselines exist in three browser engines. Tests of the pre-render Browser Viewer profile and PDF checks (EXP-10) pass. The first render budget runs in the merge queue. `0.7.0` ships. |
 | M4 | All 12 fuzz targets run. The indexer speed budget and all seven conformance classes run in CI. Scorecard is 7.5 or more. `0.9.0` ships. |
 | M5 | SLSA Build Level 3 applies. Scorecard is 8.0 or more, with the OpenSSF Best Practices badge. The core mutation score is 85%. No HIGH finding from CodeQL or OSV is open. An outside implementer runs the published suite, and `1.0.0-rc.1` ships. |
 | v1.0 | `1.0.0` ships after four weeks of release candidates with no HIGH issue. Unsigned artefacts reproduce 100%. |
@@ -260,7 +260,7 @@ These are the safety ceilings for every viewer (SEC-17). [security](security.md)
 | Id | Decision |
 |---|---|
 | [C06](conflict-log.md) | Reference engine versions; exact pins in each release |
-| [C07](conflict-log.md), [C23](conflict-log.md) | Measured chunk budgets; SEC-17 is the ceiling |
+| [C07](conflict-log.md), [C23](conflict-log.md) | Measured bundle chunk budgets; SEC-17 is the ceiling |
 | [C37](conflict-log.md) | One Node.js range |
 | [SEC-17](decision-register.md) | Fixed limits, with a fallback |
 | [ENG-01](decision-register.md), [ENG-05](decision-register.md) | Runtimes; exact pins and the 7-day wait |

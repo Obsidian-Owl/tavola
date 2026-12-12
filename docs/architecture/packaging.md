@@ -28,7 +28,7 @@ asset assets/x.png image/png 1234 sha256:…
 | Region | Owner | Without a Tavola viewer |
 |---|---|---|
 | Front matter | [format](format.md) | A front matter table on GitHub |
-| Signature line | [security](security.md) | Hidden in the front matter table |
+| Signature line | [security](security.md), [signature line](../spec/signature-line.md) | Hidden in the front matter table |
 | Body | [format](format.md) | Normal Markdown display |
 | Asset section | This file and [assets-section](../spec/assets-section.md) | Hidden where HTML passes; base64 text where a tool escapes HTML |
 

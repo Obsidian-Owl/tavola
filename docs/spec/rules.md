@@ -18,7 +18,7 @@ A rule id has the form `category.name`. It matches `^[a-z][a-z0-9]*\.[a-z0-9]+(-
 | `schema` | Block bodies against their JSON Schema, and the Mermaid subset | Yes |
 | `ref` | Names that point to datasets, columns, anchors, sources and extensions | Yes |
 | `content` | Data shape, cell types, chart sense, placeholders | Yes |
-| `safety` | Hidden content, Unicode controls, links, source hosts, signature delimiters | Yes |
+| `safety` | Hidden content, Unicode controls, links, source network hosts, signature delimiters | Yes |
 | `limit` | Resource limits | Yes |
 | `a11y` | Text alternatives and descriptions | No |
 | `deck` | Markers, layouts and deck fit | No |
@@ -108,7 +108,7 @@ Fix: ✅ is `machineApplicable`, `maybe` is `maybeIncorrect`, `fill` is `hasPlac
 | `safety.hints` | note | Safety | A block has `hints` values, which readers see only in "View source". | — | [security](../architecture/security.md) |
 | `safety.signature-delimiter` | error | Safety | A signature delimiter string stands on a line other than line 2. | — | [security](../architecture/security.md) |
 | `safety.source-host` | error | Safety | A declared source URL has an IP literal, `localhost`, a port or a special-use name. | — | [data-policy](../architecture/data-policy.md) |
-| `limit.exceeded` | error | Any | A file, body, block, row, asset, source, YAML depth or diagram count is over its limit in [pins](../architecture/pins.md). The block shows its source as code. | — | [security](../architecture/security.md) |
+| `limit.exceeded` | error | Any | A file, body, block, row, asset, source, YAML depth or diagram count is over its limit in [pins](../architecture/pins.md). [Security](../architecture/security.md) gives what the viewer shows. | — | [security](../architecture/security.md) |
 | `a11y.image-alt` | warning | Accessibility | An image has no alt text, or has its file name as the text. | `fill` | [security](../architecture/security.md) |
 | `a11y.description-weak` | warning | Accessibility | A description has fewer than five words, or equals the title. | — | [components](../architecture/components.md) |
 | `deck.marker-unknown` | warning | Structure | A `[!name]` token is not a marker or a GitHub alert, so the block stays a block quote. | — | [views-and-deck](../architecture/views-and-deck.md) |

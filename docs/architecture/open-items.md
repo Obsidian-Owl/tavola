@@ -11,7 +11,7 @@ Each open item has one owner role and one due milestone. An owner who cannot clo
 | O3 | Does a front matter key mark a file for deck fit checks? | Specification editor | M0 | Open |
 | O4 | WebKit can run sandboxed frames on the page thread. If it does, does the renderer use restricted mode or pre-rendered diagrams? | Security lead | M2 | Open |
 | O5 | Do files with Mark of the Web get stricter defaults? | Security lead | M2 | Open |
-| O6 | Does the hosted viewer accept a `?src=` URL, and what does it show before the fetch? The fetch loads the file itself, so it is not external data. Standalone mode still never fetches data for a block (C39). | Renderer lead | M2 | Open |
+| O6 | Does the hosted viewer accept a `?src=` URL, and what does it show before the fetch? The fetch loads the file itself, so it is not external data. It needs a `connect-src` for that one URL, which the standalone mode CSP does not have in v1 (C39). Standalone mode still never fetches data for a block. | Renderer lead | M2 | Open |
 | O7 | Which default embedding model does the indexer use? It needs an open licence and a size limit (REV-10). | Agent tools lead | M1 | Open |
 | O8 | How does an agent sign for a person? | Security lead | After v1 | Open |
 | O9 | Does the JDF series agreement offer OWFa 1.0? | Specification editor | M5 | Open |
@@ -24,7 +24,7 @@ Each open item has one owner role and one due milestone. An owner who cannot clo
 | O16 | What is the body byte limit? EXP-06 measures it, and [pins](pins.md) holds 1 MiB until then. | Core lead | M0 | Open |
 | O17 | Does EXP-08 choose dagre or ELK, and a scene or a PNG for diagrams? What layout cost is too high? | Renderer lead | M0 | Open |
 | O18 | Must Tavola mode require `topics` and `audience`? Until then, the self-describing requirement is only partly met. | Specification editor | M0 | Open |
-| O19 | Does the user confirm two decisions that have no U row? First, Go and Python wrappers ship in v1, built in M1 (REV-05). The architect says yes. Second, the safety claim in embedded mode needs a host `frame-src` rule, else restricted mode (REV-08). | User | M0 | Open |
+| O19 | Does the user confirm two decisions that have no U row? First, Go and Python wrappers ship in v1, built in M1 (REV-05). The architect says yes. Second, the safety claim in embedded mode needs a host page `frame-src` rule, else restricted mode (REV-08). | User | M0 | Open |
 | O20 | Which reference laptop and reference phone do the time budgets use? | Specification editor | M0 | Open |
 | O21 | Which GitHub plan does the project use, and does it give enough fuzz minutes (X-ENG-7)? | Specification editor | M1 | Open |
 | O22 | Do the unscheduled analysis experiments SEC-E3, E-PKG-5, CMP E4 and SYN E3 run, and in which milestone? | Specification editor | M0 | Open |

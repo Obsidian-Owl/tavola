@@ -34,7 +34,7 @@ All text semantics live once, in `@tavola/core`. One parser removes the parser d
 | Scope | The core is `@tavola/core` and nothing else. It splits the file, parses it, builds the Tavola tree, validates, fixes, makes the agent view and writes canonical output. |
 | No I/O | The core is pure ES2022. It MUST NOT do I/O, and it MUST NOT generate code at run time. A lint rule enforces this ([engineering](engineering.md)). |
 | Fetches | The renderer fetches declared data, never the core ([data policy](data-policy.md)). |
-| Trusted viewer code | The core, plus the renderer's DOM builder, policy gate and fetcher ([security](security.md)) |
+| Trust | The core is one part of trusted viewer code. [Security](security.md) gives the trust zones. |
 | Parser interface | The parser sits behind `parse(bytes): Tree`. A faster parser MAY replace micromark if it passes 100% of the Parser cases. |
 | Renderer interface | `render(element, source, options)`, with the `isolation` and `idMode` options ([browser](browser.md)) |
 | Hashes | SHA-256 comes from Web Crypto, `crypto.subtle.digest`, in every runtime. |

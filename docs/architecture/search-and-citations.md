@@ -29,7 +29,7 @@ The search profile is normative, with conformance tests. Any search tool MAY imp
 
 ## 2. Search profile
 
-### 2.1 Chunk rules
+### 2.1 Search chunk rules
 
 The Indexer conformance class tests these rules with an input file and its expected search chunk records ([implementation](implementation.md)).
 
@@ -41,7 +41,7 @@ The Indexer conformance class tests these rules with an input file and its expec
 | 4 | A chunker MUST put the prose between two boundaries into one section chunk. Prose includes paragraphs, lists, block quotes, GFM tables and code blocks. |
 | 5 | A chunker MUST split a section chunk of more than 400 words at paragraph boundaries. It MUST split a paragraph of more than 400 words at sentence boundaries. |
 | 6 | A chunker MUST NOT emit a search chunk that holds only a heading. The heading stays in the heading path of the next search chunks. |
-| 7 | A chunker MUST emit one `meta` chunk for each document, from its front matter. |
+| 7 | A chunker MUST emit one `meta` search chunk for each document, from its front matter. |
 | 8 | Search chunks MUST NOT overlap. |
 | 9 | A chunker MUST index the agent view ([validator](validator.md)). It MUST NOT index front matter syntax, raw HTML or link destinations. |
 

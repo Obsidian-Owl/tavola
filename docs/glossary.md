@@ -38,7 +38,7 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Parts 
 | Asset | A raster image or data file, embedded as base64 with its size and SHA-256 |
 | Asset section | The final HTML comment `<!-- tavola-assets … -->` that holds every asset |
 | Folder form | A file that reads assets from sibling files. It waits for open item O10. |
-| Pin | `VERSION sha256:HEX`: the exact bytes of an extension, in the front matter |
+| Pin | An exact reference: `VERSION sha256:HEX` for an extension in the front matter, or an exact dependency version in [pins](architecture/pins.md) |
 | Fallback level | 1: plain Markdown under the safety rules. 2: a placeholder. 3: ignore an unknown `hints` key. |
 | Tavola tree | The tree that the core makes from a file, with UTF-8 byte positions. Do not write "typed tree". |
 | Canonical writer | The writer that follows W01 to W21. Readers accept all of CommonMark. |
@@ -67,7 +67,7 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Parts 
 | Section scope | A marker block with no content. It applies to the heading before it and that section. |
 | Block scope | A marker block with content. It applies to that content only. |
 | Layout override | The marker `> [!layout NAME]`. It chooses the layout of one slide. |
-| Deck fit | Validator stage 8: it checks the slide list against the count budgets |
+| Deck fit | Validator stage 8: the slide list against the count budgets |
 | Page contract | The one model of both views that the renderer, the pre-render and the PDF share |
 | Display plan | What the renderer shows, which browser tests compare |
 | Theme file | One `<name>.resolver.json` file in the DTCG Resolver format |
@@ -106,10 +106,10 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Parts 
 | Safety claim | The public text "Safe to open from anyone": three promises and a "does not cover" list |
 | Hidden carrier | Content that a reader can miss, such as an HTML comment or an invisible character |
 | Hidden-content table | Each hidden carrier, with what the validator, the viewer and the agent view do |
-| Leak matrix | The EXP-03 test of each leak channel, in each browser engine and host CSP case |
+| Leak matrix | The EXP-03 test of each leak channel, in each browser engine and host page CSP case |
 | Leak channel | One way to send data out, such as fetch or CSS `url()` |
 | Canary host | A test network host. Any request to it shows a leak. |
-| Signature line | The optional line 2 comment `# -----BEGIN TAVOLA SIGNATURE----- …`, or the reserved `# -----BEGIN C2PA MANIFEST----- …` form |
+| Signature line | The optional line 2 comment `# -----BEGIN TAVOLA SIGNATURE----- …`, or the reserved `C2PA MANIFEST` form |
 | Signature state | `unsigned`, `valid_trusted`, `valid_unknown`, `invalid` or `not_checked` |
 | Key fingerprint | The SHA-256 of a signer's public key, which the viewer shows |
 | Trust store | The reader's or the organisation's list of known signer keys |
@@ -161,7 +161,7 @@ Part 2 gives terms, and part 3 gives common words with one fixed meaning. Parts 
 | Adapter | A program that connects an implementation to the conformance harness by JSON lines |
 | Merge queue | The GitHub feature that tests each pull request on the newest `main` before the merge |
 | Ruleset | A set of GitHub branch or tag protection rules |
-| Required check | A check that a ruleset needs before a merge: the aggregate check `ci-ok`, the CodeQL jobs and `dependency-review` (ENG-14) |
+| Required check | A check that a ruleset needs before a merge: `ci-ok`, CodeQL or `dependency-review` (ENG-14) |
 | Attestation | A Sigstore-signed statement about one artefact: SLSA provenance or an SBOM |
 | Trusted publishing | npm and PyPI accept a short-lived OIDC token from one workflow, not a stored token |
 | Owner role | Specification editor, core lead, renderer lead, security lead or agent tools lead |

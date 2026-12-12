@@ -7,6 +7,10 @@ cd "$root"
 status=0
 echo "== Structure: links, header blocks, budgets"
 python3 -I "$here/docs_check.py" "$root" || status=1
+echo "== Ids: decisions, open items, conflicts, experiments"
+python3 -I "$here/id_check.py" "$root" | tail -n 15; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
+echo "== Rule ids against docs/spec/rules.md"
+python3 -I "$here/rule_check.py" "$root" | tail -n 15; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
 echo "== Mermaid"
 [ -d "$here/node_modules/mermaid" ] || (cd "$here" && npm ci --silent)
 mapfile -t files < <(git ls-files --cached --others --exclude-standard '*.md')

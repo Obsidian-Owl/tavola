@@ -83,6 +83,7 @@ def prose_blocks(text):
             if r: out.append(r)
             i += 1
             continue
+        raw = re.sub(r"^\s*>\s?", "", raw)  # quote boxes: treat their list items as items
         list_item = re.match(r"^(\s*)([-*+]|\d+[.)])\s+(.*)$", raw)
         if list_item:
             r = flush()

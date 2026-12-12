@@ -32,7 +32,7 @@ The [decision register](decision-register.md) holds the full statement and statu
 | K1 | Render natively in the browser. A pre-render with the same renderer is only a cache. No converter, no HTML export. | BRW-01, PPT-02 | [browser](browser.md) | High |
 | K2 | Use CommonMark 0.31.2, four GFM extensions, GitHub footnotes and the five GitHub alerts as v1 callouts. | SYN-01 | [format](format.md) | High |
 | K3 | Put only the block name on the fence line. Put the id and the parameters in a typed YAML body. | SYN-02, SYN-04, SYN-05 | [format](format.md) | High |
-| K4 | Ship three core blocks: `chart` (six types, locked Vega-Lite), `dataset` (typed CSV) and `mermaid` (a subset). | CMP-02, CMP-06, CMP-11 | [components](components.md) | Medium |
+| K4 | Ship three built-in blocks: `chart` (six types, locked Vega-Lite), `dataset` (typed CSV) and `mermaid` (a subset). | CMP-02, CMP-06, CMP-11 | [components](components.md) | Medium |
 | K5 | Give headings `<!-- id: x -->` ids, keep GitHub slugs as aliases, and cite with id, slug and a text directive quote. | SYN-06, AGT-10, AGT-11 | [search-and-citations](search-and-citations.md) | Medium |
 | K6 | Start with YAML front matter. Require `tavola`, `title`, `description` and `date`. Read the version from the raw line. | SYN-07, PKG-06 | [format](format.md) | High |
 | K7 | Never output raw HTML. Map four inline tags, and show each hidden carrier on request, with a label for agents. | SYN-08, SEC-04, SEC-16 | [security](security.md) | High |

@@ -218,4 +218,4 @@ One core means that the editor, CI, the viewer and the agent get the same result
 - [Rule registry](../spec/rules.md): every rule id, its severity, stage and home.
 - [Diagnostic object](../spec/diagnostic.md): the schema and the LSP and SARIF mappings.
 - [Format](format.md): the fence, id and front matter rules that the validator checks.
-- [Search and citations](search-and-citations.md): chunks, fragments and the MCP server.
+- [Search and citations](search-and-citations.md): search chunks, fragments and the MCP server.

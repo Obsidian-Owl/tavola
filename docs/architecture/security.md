@@ -83,10 +83,10 @@ A link has one of four kinds (SEC-05). Any other target becomes text.
 
 | Case | Viewer action |
 |---|---|
-| Hover or focus on a web link | A status line shows the scheme, the host with its registrable domain in bold, and a short path. It adds "Not secure" for `http:`. |
+| Hover or focus on a web link | A status line shows the scheme, the network host with its registrable domain in bold, and a short path. It adds "Not secure" for `http:`. |
 | The host label fails UTS #39 "Moderately Restrictive", or holds a confusable of ASCII | Show the label in punycode, and ask on click. |
 | The link text names a domain with another registrable domain | A warning icon. On click: "The text shows `bank.example`. The link goes to `bank-secure.example.net`." |
-| The host is an IP address | Ask on click. |
+| The network host is an IP address | Ask on click. |
 | `mailto:` with `cc`, `bcc` or `body` | Show all recipients, and ask on click. |
 | Click | Open a new browsing context with `noopener` and `noreferrer`, and no `ping`. |
 | Load, hover, focus, renderer or extension | Never navigate. |
@@ -256,7 +256,7 @@ The [decision register](decision-register.md) holds the full text.
 ## 11. Why this design
 
 - **The file has no capabilities.** Safety does not depend on the sender or on a signature, so it holds for files from anyone.
-- **Third-party code has no network.** Engines and extensions run in sandboxed frames with their own CSP, under a host `frame-src` rule. They return only data, which trusted viewer code checks.
+- **Third-party code has no network.** Engines and extensions run in sandboxed frames with their own CSP, under a host page `frame-src` rule. They return only data, which trusted viewer code checks.
 - **The same content for the reader and the agent.** Hidden carriers become visible markers or labels, so a file cannot show one text to a person and another to a model.
 - **A minimal signature.** One scheme on one line keeps the grammar strict and the parser small. The reserved C2PA label keeps a path to C2PA in 1.x.
 

@@ -35,7 +35,7 @@
 | R1 | Firefox or WebKit does not apply the CSP of a `srcdoc` frame to its Workers. Or WebRTC gets out, or a host page has no `frame-src` rule. | An engine frame can reach the network. | The safety claim covers a browser engine only after the leak test. A host page without `frame-src` falls back to restricted mode. | EXP-03 |
 | R2 | The TypeScript parser is too slow for tables or on slow devices. | First render misses its budget in [pins](pins.md). One file shows on one device and fails on another. | A parser interface, a Worker for large files and a body byte limit for the slowest device. A Rust parser can replace the TypeScript parser. | EXP-06 |
 | R3 | Agents write the chart words, ids or markers wrongly. | Files are not valid, and agents enter repair loops. | A small vocabulary, schemas, fence repair, the Agent Skill and author warnings. | EXP-01 |
-| R4 | Dagre draws grouped flowcharts badly, or the scene converter loses detail. | Diagrams are poor. | ELK within the diagram chunk budget in [pins](pins.md). A PNG from the diagram frame. | EXP-08 |
+| R4 | Dagre draws grouped flowcharts badly, or the scene converter loses detail. | Diagrams are poor. | ELK within the `diagram.js` bundle chunk budget in [pins](pins.md). A PNG from the diagram frame. | EXP-08 |
 | R5 | Markdown tools show the id comments or the asset payload. | Plain tools show noise. Tools that escape HTML show the most. | Comment forms that 5 of 7 parser set-ups hide. A list of the tools that escape HTML. | EXP-02 |
 | R6 | Mermaid or Vega advisories continue. | A drawing engine defect runs in a frame. | A subset pre-check, a locked configuration, frames, the scene check and the 7-day patch rule. | EXP-03 each night |
 | R7 | Readers approve every data prompt. | Tracking can occur after approval. | Policy first, few prompts, the full URL and static data first. | EXP-04 |
@@ -44,7 +44,7 @@
 
 | Id | Decision |
 |---|---|
-| [PKG-21](decision-register.md) | A team of five to six engineers. v1.0 in 48 weeks. |
+| [PKG-21](decision-register.md) | Release v1 after milestones M0 to M5, with five to six engineers. |
 | [ENG-20](decision-register.md) | A platform gate for each milestone exit |
 | [U10](decision-register.md) | The specification editor sets the project domain at the M0 exit. |
 | [U11](decision-register.md) | v1 shows policy decisions. v1.1 enforces them. |

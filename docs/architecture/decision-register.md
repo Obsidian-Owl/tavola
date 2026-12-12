@@ -53,13 +53,13 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 | CMP-01 | Changed by review | Define each component by a catalogue entry with a JSON Schema; change it only by additions. The `export` field keeps only `pdf` (C21). An unknown top-level block field is the error `schema.unknown-property`, except under `hints` (C32, REV-16). |
 | CMP-02 | Accepted | Use a small Tavola `chart` block with Vega-Lite field names. |
 | CMP-03 | Changed by review | Support `bar`, `line`, `area`, `scatter`, `pie` and `donut`; limit pie and donut to 2–6 slices. `line` and `area` accept `date`, `datetime`, `yearmonth`, `year`, `integer`, `number` or `string` on `x` (REV-04). A `y` list has at most 8 columns (C43). The rationale no longer cites PowerPoint (C21). |
-| CMP-04 | Changed by review | Compile charts in the host to a locked Vega-Lite 6 profile: inline values, aliased fields, no transforms, no expressions. A conformance test checks that no file string reaches a `signal` or `expr` property (REV-17). |
-| CMP-05 | Accepted | Draw chart hover detail, keyboard focus and "Show data" in the host, from a row key on each mark. |
+| CMP-04 | Changed by review | Compile charts in the renderer to a locked Vega-Lite 6 profile: inline values, aliased fields, no transforms, no expressions. A conformance test checks that no file string reaches a `signal` or `expr` property (REV-17). |
+| CMP-05 | Accepted | Draw chart hover detail, keyboard focus and "Show data" in the renderer, from a row key on each mark. |
 | CMP-06 | Accepted | Use a `dataset` block with a YAML body: a `fields` map and a `csv` literal (C15). |
 | CMP-07 | Accepted | Use RFC 4180 CSV and nine Frictionless v2 types, each with one strict lexical form. |
-| CMP-08 | Accepted | Show each dataset as a sortable table, with right-aligned numbers and host hover detail. |
+| CMP-08 | Accepted | Show each dataset as a sortable table, with right-aligned numbers and renderer hover detail. |
 | CMP-09 | Accepted | Keep GFM pipe tables for display only. |
-| CMP-10 | Accepted | Let several charts use one dataset by id; aggregate in the host. |
+| CMP-10 | Accepted | Let several charts use one dataset by id; aggregate in the renderer. |
 | CMP-11 | Changed by review | Accept a Tavola Mermaid subset: `flowchart` and `sequenceDiagram`; the header holds only `id` (C16). Plain mode draws a block that passes the subset check; `--fix` adds an absent `id` header (REV-09). |
 | CMP-12 | Changed by integration | Draw Mermaid with a locked configuration and a theme map. Reference Mermaid 12.4.1, exact pins in each release, `layout: "dagre"`, `maxEdges: 300`, no Office slot names (C06, C21, C23). |
 | CMP-13 | Accepted | Use the source and a generated outline as the diagram fallback and long text alternative. |
@@ -95,7 +95,7 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 | ID | Status | Final statement |
 |---|---|---|
 | SEC-01 | Accepted | Treat the file, the drawing engines, the extensions and the data sources as hostile; trust only the trusted viewer code. |
-| SEC-02 | Changed by review | Use three browser modes with the same trust zones. Drawing engines run in `srcdoc` frames with their own CSP, and the element is `<tavola-view>` (C02, C19). The host policy MUST have a `frame-src` rule, else restricted mode (REV-02). The `isolation="origin"` option sets `frame-src` to the renderer origin only (C40). In embedded mode, trust equals host trust: no signer names, and consent accepts only trusted events (REV-08). |
+| SEC-02 | Changed by review | Use three browser modes with the same trust zones. Drawing engines run in `srcdoc` frames with their own CSP, and the element is `<tavola-view>` (C02, C19). The host page policy MUST have a `frame-src` rule, else restricted mode (REV-02). The `isolation="origin"` option sets `frame-src` to the renderer origin only (C40). In embedded mode, trust equals host page trust: no signer names, and consent accepts only trusted events (REV-08). |
 | SEC-03 | Changed by integration | Build pages only from the Tavola tree, with Trusted Types and a strict CSP; prefix DOM ids with `tav-` only in embedded mode (C05). |
 | SEC-04 | Changed by integration | Never output raw HTML; map four tags, not five; show comments as "Hidden comment" markers (C13). |
 | SEC-05 | Accepted | Allow four link kinds: in-document `#` links, web links (`https:`, `http:`), `mailto:` links and library links. Show the real destination, and navigate only on a click. |
@@ -103,7 +103,7 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 | SEC-07 | Changed by review | Declare external sources as exact HTTPS GET URLs. The renderer fetches them; the core does no I/O. Each declaration names its blocks in a `blocks` list (C25). The prompt shows the full URL. Private Network Access covers names that resolve to private addresses (REV-17). Standalone mode never fetches in v1 (C39). |
 | SEC-08 | Changed by review | Show the static fallback first. Decide each source by four layers: locked admin rules, reader choice, organisation defaults, then the document request. Organisation policy may pre-approve with no prompt. v1 ships the `tavola_policy` schema with `locked`, one decision function and a policy report. Enforcement from a managed source follows in v1.1 (U11). In v1, policy applies in embedded mode only, because standalone mode never fetches (C39). |
 | SEC-09 | Changed by review | Run extensions as Wasm 2.0 core modules with zero imports, within the extension call limits of [pins](pins.md). Pin the published module, and check the pin before any transform. Canonical fuel moves to 1.x (C33, REV-06). |
-| SEC-10 | Changed by review | Run the Wasm in a Worker inside an opaque-origin frame in browsers, and in the native `tavola` binary elsewhere (REV-05). The Scene frame CSP adds `'wasm-unsafe-eval'` (C41). |
+| SEC-10 | Changed by review | Run the Wasm in a Worker inside an opaque-origin frame in browsers, and in the native `tavola` binary elsewhere (REV-05). The Scene frame CSP, the host page additions and the standalone mode CSP add `'wasm-unsafe-eval'` (C41). |
 | SEC-11 | Accepted | Run only pinned extensions; trust decides whether code runs, never what it can do. |
 | SEC-12 | Changed by review | Run pinned Mermaid in an opaque-origin frame. The frame converts its SVG to a checked scene, or to PNG. The two-level pin policy and dagre apply (C06, REV-01). |
 | SEC-13 | Accepted | Compile charts to a locked Vega-Lite profile, run Vega headless in a sandboxed Worker, and accept a scene. |
@@ -174,13 +174,13 @@ Some parts of decisions are withdrawn or deferred to 1.x. The end of this regist
 | ID | Status | Final statement |
 |---|---|---|
 | BRW-01 | Accepted | Use native rendering; pre-render with the same renderer only as a cache (C01). |
-| BRW-02 | Changed by review | Put the document in the host DOM in an open shadow root. Run each engine in a sandboxed `srcdoc` frame with its own CSP, under a host `frame-src` rule (REV-02). |
+| BRW-02 | Changed by review | Put the document in the host page DOM in an open shadow root. Run each engine in a sandboxed `srcdoc` frame with its own CSP, under a host `frame-src` rule (REV-02). |
 | BRW-03 | Accepted | Keep a TypeScript core in the browser, behind a parser interface (C08). |
-| BRW-04 | Accepted | Ship engines as lazy chunks of the same release, from the renderer's own base URL; Mermaid with dagre. |
+| BRW-04 | Accepted | Ship engines as lazy bundle chunks of the same release, from the renderer's own base URL; Mermaid with dagre. |
 | BRW-05 | Accepted | Put all interaction in renderer code, and give a useful static base. |
 | BRW-06 | Accepted | Present with the Fullscreen API, and control a presenter window from the main window. |
 | BRW-07 | Accepted | Offer five ways in, each one step. |
-| BRW-08 | Changed by review | Define three Browser Viewer profiles, and test each in three browser engines; the Pre-render profile is `static` only in v1 (REV-11). |
+| BRW-08 | Changed by review | Define three Browser Viewer profiles, and test each in three browser engines; in v1 the only pre-render profile is `static` (REV-11). |
 
 ## 09 Engineering platform (ENG)
 
@@ -226,7 +226,7 @@ These decisions override every analysis. "Source" names the question that each o
 | U11 | Organisation policy may pre-approve a source, with no prompt. Admins can also enforce allow, deny or prompt rules that readers cannot override. Enforcement can ship after v1, but v1 must make it possible. | RQ4 | [data-policy](data-policy.md); SEC-08; EXP-21 |
 | U12 | The author layout override `> [!layout NAME]` is in v1. It chooses one of the eight slide layouts and adds no grid block. | RQ5 | [views-and-deck](views-and-deck.md); VIE-05; EXP-09 |
 
-No U row answers RQ3 or RQ6. REV-05 decides RQ3: Go and Python wrappers over one native binary ship in v1, built in M1. REV-08 decides RQ6: the safety claim holds in embedded mode only with a host `frame-src` rule, else restricted mode. Open item O19 asks the user to confirm both.
+No U row answers RQ3 or RQ6. REV-05 decides RQ3: Go and Python wrappers over one native binary ship in v1, built in M1. REV-08 decides RQ6: the safety claim holds in embedded mode only with a host page `frame-src` rule, else restricted mode. Open item O19 asks the user to confirm both.
 
 ## Withdrawn parts of decisions
 
@@ -250,7 +250,7 @@ These parts stay in the archived analyses as design input. v1 does not build the
 | The `enhanced` pre-render profile | C20, BRW-08 | `static` serves crawlers, readers with JavaScript off and the PDF (REV-07). |
 | SSH and JWS signatures, C2PA verification | SEC-14 | U6 keeps one minimal scheme (REV-11). |
 | OCI distribution, Sigstore and SLSA provenance for extensions, the Go extension store | PKG-12, PKG-13 | v1 installs a local module by its pin (REV-11). |
-| Go and Python hosts on Wasm (Javy) | PKG-18 | QuickJS is 15 times slower than V8; a research item (REV-05). |
+| Go and Python runtimes on Wasm (Javy) | PKG-18 | QuickJS is 15 times slower than V8; a research item (REV-05). |
 | Enforcement of locked policy rules from a managed source, with the `enforced` status | SEC-08 | Ships in v1.1 (U11). v1 ships the hooks. |
 | Live data in standalone mode | SEC-07, SEC-08, C39 | Standalone mode keeps a CSP with no `connect-src` in v1. Open item O14. |
 
