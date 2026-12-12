@@ -115,7 +115,7 @@ Readability scores are advisory. The test is whether a reader can find and use t
 | L0 | `AGENTS.md`, `README.md`, `docs/README.md` | `AGENTS.md`: 500. The root `README.md`: 150. The L0 index `docs/README.md`: 1,500, and 10,000 characters or fewer, link targets included, because it routes each common question to its section. |
 | L1 | `docs/architecture/README.md` | 2,500 |
 | L2 | `docs/architecture/<topic>.md`, `docs/STANDARD.md`, `docs/REVIEW-STANDARD.md` | 3,500 |
-| L2 lookup | `docs/glossary.md` and `docs/architecture/pins.md`: one table row for each term or value, read one row at a time | Pins: 5,000. The glossary: 5,500, because each L1 and L2 concept needs a row, and agents look up one row, not the whole file. |
+| L2 lookup | `docs/glossary.md` and `docs/architecture/pins.md`: one table row for each term or value, read one row at a time | Pins: 5,000. The glossary: 6,500 (U20), because each L1 and L2 concept needs a row, and agents look up one row, not the whole file. |
 | Input | `docs/requirements.md`: the project owner's requirements, with the L2 header | 3,500 |
 | Example | `docs/architecture/examples/`: Tavola files that pass the conformance suite | No limit. No header block. |
 | L3 records | `decision-register.md`, `conflict-log.md`, `experiments.md`, `open-items.md`, `traceability.md` | No limit. Use one table row or one short section for each record. |

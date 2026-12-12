@@ -27,8 +27,8 @@ To find one row, search for `^| SEC-07 |`.
 | 06 PKG | 21 | 6 | 3 | 12 | 0 | 0 |
 | 07 PPT | 6 | 6 | 0 | 0 | 0 | 0 |
 | 08 BRW | 8 | 5 | 0 | 3 | 0 | 0 |
-| 09 ENG | 20 | 19 | 0 | 1 | 0 | 0 |
-| **Total** | **133** | **69** | **13** | **50** | **1** | **0** |
+| 09 ENG | 29 | 28 | 0 | 1 | 0 | 0 |
+| **Total** | **142** | **78** | **13** | **50** | **1** | **0** |
 
 v1 drops eleven parts of decisions: it withdraws them, another decision supersedes them, or they wait for an open item. v1 defers nine to 1.x. The end of this register lists them, after the owner decisions.
 
@@ -206,13 +206,22 @@ v1 drops eleven parts of decisions: it withdraws them, another decision supersed
 | ENG-11 | Property tests per pull request; nightly fuzz rotation | Accepted | Run fast-check and Hypothesis property tests in each pull request. Run 12 Jazzer.js fuzz targets in a private fuzz repository, three each night in rotation (analysis 09). |
 | ENG-12 | Size, speed and accessibility gates | Accepted | In each pull request, check size budgets to the byte, and accessibility with axe-core. Check speed by an A/B test against the merge base. |
 | ENG-13 | Conformance suite through five adapters | Accepted | Run the conformance suite through five adapters. Run the example file in each pull request. Run the corpus in the merge queue, each night and in each pull request that changes `packages/core` (analysis 09). |
-| ENG-14 | Seven workflows, three required checks, merge queue | Changed by review | Use seven workflows, one aggregate check `ci-ok`, a merge queue, and rulesets for `main` and the release tags. The rulesets require three checks: `ci-ok`, the CodeQL jobs and `dependency-review` (C45). |
+| ENG-14 | Seven workflows, three required checks, merge queue | Changed by review | Use seven workflows, one aggregate check `ci-ok`, a merge queue, and rulesets for `main` and the release tags. The rulesets require three checks: `ci-ok`, the CodeQL jobs and `dependency-review` (C45). ENG-21 sets the approval rules (C70). |
 | ENG-15 | Harden workflows with checks that fail | Accepted | Harden each workflow: SHA pins that GitHub requires, `permissions: {}` by default, no `pull_request_target`, harden-runner, and zizmor and actionlint as gates. |
 | ENG-16 | One SemVer version; 7-day advisory rule | Accepted | Give all published artefacts one SemVer version, separate from the `MAJOR.MINOR` format version. Use Changesets, a 6-week minor train and a 7-day advisory rule. |
 | ENG-17 | Trusted publishing; signed, immutable releases | Accepted | Publish to npm and PyPI by trusted publishing and to Go by tag. Ship the binary and the release folder as immutable GitHub release assets with signatures and SRI hashes. |
 | ENG-18 | SBOMs, provenance, SLSA, reproducible builds | Accepted | Attach SBOMs and SLSA provenance to each artefact. Reach SLSA Build Level 3 by M5. Prove reproducible builds each night. Run CodeQL, Scorecard and secret scanning. |
 | ENG-19 | Stable addresses for published artefacts | Accepted | Publish the conformance suite as a versioned archive and a read-only mirror. Publish the schemas on GitHub Pages, with one `$id` form set at the M0 exit. Publish the Agent Skill as an attested zip (C38). |
 | ENG-20 | One platform gate for each milestone | Accepted | Apply one platform quality gate at the end of each milestone, M0 to v1.1 ([roadmap §2.2](roadmap.md#22-platform-gates)). |
+| ENG-21 | Risk classes set who approves a merge | Accepted | Paths set three risk classes. A code owner approves each high or medium change. A low-risk change merges with no person after every gate passes and the review closes by Route A ([factory §10](../factory/README.md#10-risk-classes-and-merge), C70, U16). |
+| ENG-22 | Spec Kit with a local preset and extension | Accepted | Run feature work through Spec Kit in `features/`, with three lanes. Change its behaviour only through the local `tavola-preset` and `tavola-factory` extension (U17, U19). |
+| ENG-23 | Each scenario proven by a browser or conformance test | Accepted | Map each scenario id to a layer 3, 5 or 6 test. CI checks the trace matrix, the red-first commit and that only the test author changed a scenario test (U22). |
+| ENG-24 | CALM model of the architecture in CI | Accepted | Keep a FINOS CALM model in `calm/`. Each node names its folders. CI runs `calm validate --strict` and the CALM conformance check in `ci-ok`. |
+| ENG-25 | Agent team and review panel | Accepted | Give each agent one job and the tools of that job. Run reviews to the review standard, tailored for factory pull requests ([factory §9](../factory/README.md#9-reviews), U15, U21). |
+| ENG-26 | Simplicity guardrails | Accepted | Require lanes, an appetite, non-goals and a complexity ledger. Ratchet dead code, duplication and complexity against `main`. Add the `review-simplicity` agent. |
+| ENG-27 | Factory graph on open formats | Accepted | Build one graph from SCIP, CALM, SARIF, git history and scenario coverage with project scripts. Run it through `mise` factory tasks. Give agents Serena (U18). |
+| ENG-28 | Tavola security queries and threat model | Accepted | Add Tavola CodeQL queries, STRIDE threats in CALM and a `review-security` agent that reads SARIF. Add no Semgrep and no gitleaks. |
+| ENG-29 | Scheduled audits that open issues | Accepted | Run weekly drift, simplicity and security audits and monthly docs and factory health audits. Audits only open issues. |
 
 ## Owner decisions (U)
 
@@ -234,6 +243,14 @@ These decisions override every analysis. "Question" names the question that each
 | U12 | Layout override in v1, no grid block | The author layout override `> [!layout NAME]` is in v1. It chooses one of the eight slide layouts and adds no grid block. | RQ5 | [views-and-deck](views-and-deck.md); VIE-05; EXP-09 |
 | U13 | Public standalone viewer fetches no data in v1 | Accept C39 for v1. The public standalone viewer does not fetch live data in v1. Embedded mode fetches approved data sources in v1. The managed viewer build fetches admin-approved origins in v1.1. Live data in the public standalone viewer is O14 (1.x). | C39; owner answer of 12 December 2026 | [data-policy](data-policy.md), [browser](browser.md); SEC-07, SEC-08; C39; O14 |
 | U14 | Go and Python wrappers ship in v1 | Ship the Go and Python wrappers over the native `tavola` binary in v1, built in M1. | RQ3, O19; owner answer of 12 December 2026 | [implementation](implementation.md); PKG-18; C08; REV-05 |
+| U15 | Subscription token for Claude in CI | Use the owner's Claude subscription token in CI for now. Move to an API key when use grows or more people join. | Factory proposal, decision 2; owner answer of 12 December 2026 | [factory §8](../factory/README.md#8-agents); ENG-25 |
+| U16 | Automatic merge for low-risk changes | Low-risk pull requests that pass every gate merge with no person. Medium and high risk need the owner's approval. | Factory proposal, decision 3; owner answer of 12 December 2026 | [factory §10](../factory/README.md#10-risk-classes-and-merge); ENG-21; C70 |
+| U17 | Own Spec Kit preset and extension | Write a local preset and extension. Do not install community extensions. | Factory proposal, decision 4; owner answer of 12 December 2026 | [factory §4](../factory/README.md#4-spec-kit); ENG-22 |
+| U18 | Own code graph and Serena | Build the code graph on SCIP, CALM and SARIF. Use Serena for agents, and try CodeGraphContext once. | Factory code graph question; owner answer of 12 December 2026 | [code intelligence §1](../factory/code-intelligence.md#1-tool-choice); ENG-27 |
+| U19 | Feature work in `features/` | Spec Kit puts feature work in `features/`, so `spec/` means only the format specification. | Folder name question; owner answer of 12 December 2026 | [factory §4](../factory/README.md#4-spec-kit); ENG-22 |
+| U20 | Glossary budget of 6,500 words | Raise the glossary word budget from 5,500 to 6,500 for the factory terms. | Glossary budget question; owner answer of 12 December 2026 | [STANDARD §7](../STANDARD.md#7-budgets) |
+| U21 | Review standard tailored for the factory | Tailor the review roles to the factory. The first architecture did not design a software factory. | Approver question; owner answer of 12 December 2026 | [factory §9](../factory/README.md#9-reviews); ENG-25 |
+| U22 | End-to-end and integration tests prove features | End-to-end (Playwright) and integration tests are critical. Unit tests guard regressions but prove little on their own. | Factory brief, 11 December 2026 | [factory §5](../factory/README.md#5-proof-by-tests); ENG-23 |
 
 U14 confirms the REV-05 answer to RQ3: Go and Python wrappers over one native binary ship in v1, built in M1. No U row answers RQ6. REV-08 decides it: the safety claim holds in embedded mode only with a `frame-src` rule in the host page, else restricted mode. It stands as decided. U13 and U14 close open item O19.
 

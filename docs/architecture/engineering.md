@@ -171,6 +171,7 @@ A ruleset requires three checks: `ci-ok`, the CodeQL jobs and `dependency-review
 | Size | esbuild metafile | Each bundle chunk within its budget | Yes |
 | Speed | A/B test against the merge base on one runner | Within the speed regression budget | Yes |
 | Mutation | Stryker on the changed files of `@tavola/core`, `@tavola/assets` and `@tavola/schemas` | Within its [time budget](pins.md#9-time-budgets); reports the [mutation score](pins.md#121-coverage-and-mutation-score) | No; it reports |
+| Factory | Trace matrix, red-first, scenario test changes, CALM, ratchets ([factory §5](../factory/README.md#5-proof-by-tests)) | Each check passes | Yes |
 | Changeset | Changesets check | A changeset file, or the label `no-changeset` | Yes |
 | Code scan | CodeQL with `security-extended`; dependency review | The required jobs pass | Yes |
 | Full browser matrix | Playwright in Firefox and WebKit; visual baselines | Pass; pixel difference under the [limit in pins](pins.md#121-coverage-and-mutation-score) | Yes, in the merge queue |
@@ -194,7 +195,7 @@ The release managers are the GitHub team that creates release tags and approves 
 
 | Ruleset option | Rule |
 |---|---|
-| Pull request | One approval; CODEOWNERS review; the ruleset dismisses stale approvals; another person approves the last push; each conversation needs a resolution |
+| Pull request | CODEOWNERS review, and no approval count. CODEOWNERS lists only the high and medium risk paths ([factory §10](../factory/README.md#10-risk-classes-and-merge), ENG-21). The rest: the ruleset dismisses stale approvals; another person approves the last push; each conversation needs a resolution |
 | Merge queue | Squash merge; the group size, wait and timeout are in [pins §9](pins.md#9-time-budgets) |
 | History of `main` | Linear; signed commits; no force push; no deletion |
 | Bypass | None. Release managers have no bypass. |
@@ -291,6 +292,7 @@ The [decision register](decision-register.md) and the [conflict log](conflict-lo
 | [ENG-18](decision-register.md#09-engineering-platform-eng) | SBOMs, provenance, SLSA, reproducible builds |
 | [ENG-19](decision-register.md#09-engineering-platform-eng) | Stable addresses for published artefacts |
 | [ENG-20](decision-register.md#09-engineering-platform-eng) | One platform gate for each milestone |
+| [ENG-21](decision-register.md#09-engineering-platform-eng) | Risk classes set who approves a merge |
 | [C45](conflict-log.md) | Three required checks, not one |
 
 ## Why this design

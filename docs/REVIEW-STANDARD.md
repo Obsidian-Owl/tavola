@@ -46,7 +46,7 @@ Each profile uses §3, §6, §7 and §8. Each profile uses §11 when an AI revie
 
 ### 2.2 Roles in a pull request
 
-In a pull request, the author is the fixer. The reviewer who approves is the coordinator and the verifier. The maintainer who approves the merge is the approver. These rules apply:
+[Factory §9](factory/README.md#9-reviews) tailors these roles. In a pull request, the author is the fixer. The reviewer who approves is the coordinator and the verifier. The maintainer who approves the merge is the approver. These rules apply:
 - The approver is never the author. When the author is the only maintainer, a second maintainer acts as approver.
 - With one reviewer, that reviewer's grade is final. The second limit in §3 does not apply.
 - With two reviewers, the coordinator can change the other reviewer's grade only when that reviewer agrees. When they do not agree, the approver decides.

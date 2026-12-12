@@ -240,6 +240,30 @@ Homes: [implementation](architecture/implementation.md), [engineering](architect
 | 1.x | Any minor release after v1.0, v1.1 included. Work marked only 1.x has no date. |
 | Archive | `docs/archive/`: evidence only. Never take a rule from it. |
 
+### 2.6 Software factory
+
+Homes: [factory](factory/README.md), [guardrails](factory/guardrails.md), [code intelligence](factory/code-intelligence.md).
+
+| Term | Meaning |
+|---|---|
+| Software factory | The agents, gates and records that take a change from idea to release |
+| Spec Kit | The GitHub toolkit for spec-driven work: spec, plan, tasks, then code |
+| Preset, Spec Kit extension | Local parts that change or add Spec Kit commands and templates |
+| Brief | One page that scopes an idea: problem, user, lane, appetite, non-goals |
+| Lane | Fix, Small or Feature: how much process a change gets |
+| Appetite | The maximum diff size that a brief allows |
+| Non-goal | A thing that a brief or spec says the change does not do |
+| Scenario | A given, when, then case in a spec, with an id such as `S-004` |
+| Trace matrix | The table from requirement to decision, rule id, scenario and test |
+| Red-first | Tests fail on their own commit before the code exists |
+| Complexity ledger | The `plan.md` table that gives the scenario behind each new part |
+| Ratchet | A CI check that a metric is no worse than on `main` |
+| Risk class | High, medium or low, set by the paths that a change touches |
+| Class charter | A review charter that the owner approves once for one risk class |
+| Review panel | The six review agents, each with one lens |
+| Factory graph | The JSON graph from symbol to file, CALM node and scenario |
+| CALM conformance | The check that code dependencies match CALM relationships |
+
 ## 3. Words with one meaning
 
 | Write | Meaning | Do not write |
@@ -300,12 +324,13 @@ Homes: [implementation](architecture/implementation.md), [engineering](architect
 |---|---|---|
 | K1 to K15 | The 15 key decisions | [overview §2](architecture/README.md#2-the-15-key-decisions) |
 | SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids by area: syntax, blocks, views, security, agents, packaging, PowerPoint, browser, engineering | [decision register](architecture/decision-register.md) |
-| U1 to U14 | Owner decisions. They override every other decision. | [decision register](architecture/decision-register.md#owner-decisions-u) |
-| C01 to C69 | Conflicts between earlier decisions, and their resolutions | [conflict log](architecture/conflict-log.md) |
+| U1 to U22 | Owner decisions. They override every other decision. | [decision register](architecture/decision-register.md#owner-decisions-u) |
+| C01 to C70 | Conflicts between earlier decisions, and their resolutions | [conflict log](architecture/conflict-log.md) |
 | EXP-01 to EXP-21 | Validation experiments | [experiments](architecture/experiments.md#1-product-experiments) |
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |
 | O1 to O33 | Open items, each with an owner role and a due milestone | [open items](architecture/open-items.md) |
 | RK1 to RK7 | Main risks | [roadmap §3](architecture/roadmap.md#3-main-risks) |
+| `S-NNN` | Scenario ids, unique within one feature folder | [factory §5](factory/README.md#5-proof-by-tests) |
 | `R-<AREA>-<NNN>` | Requirement ids: one for each BCP 14 requirement of the specification, such as `R-PKG-001` | [implementation §4.3](architecture/implementation.md#43-language-policy) |
 | M0 to M5 | Milestones before v1.0 | [roadmap](architecture/roadmap.md#1-milestones) |
 | P1 to P5 | The five principles | [requirements](requirements.md#v1-scope) |
@@ -337,6 +362,7 @@ Homes: [implementation](architecture/implementation.md), [engineering](architect
 | CC BY 4.0, CC0 | Creative Commons licences: attribution; public domain |
 | CDATA | An XML text section that is not markup |
 | CDN | Content delivery network |
+| CALM | FINOS Common Architecture Language Model |
 | CI | Continuous integration |
 | CISO | Chief information security officer |
 | CLA | Contributor licence agreement |
@@ -390,6 +416,7 @@ Homes: [implementation](architecture/implementation.md), [engineering](architect
 | RFC | With a number, such as RFC 8785: an IETF Request for Comments. With no number: a Tavola change proposal ([implementation §5.1](architecture/implementation.md#51-change-process)). |
 | RGI | "Recommended for general interchange", a Unicode emoji status |
 | RRF | Reciprocal rank fusion of a keyword list and a vector list |
+| SCIP | SCIP Code Intelligence Protocol: an open format for code indexes |
 | SARIF | Static Analysis Results Interchange Format |
 | SBOM | Software bill of materials |
 | SC | A WCAG success criterion, such as SC 1.4.3 |
@@ -401,6 +428,7 @@ Homes: [implementation](architecture/implementation.md), [engineering](architect
 | SPDX | Software Package Data Exchange: licence ids and an SBOM format |
 | SRI | Subresource Integrity |
 | SSH | Secure Shell |
+| STRIDE | Spoofing, tampering, repudiation, information disclosure, denial of service, elevation of privilege |
 | STE | ASD-STE100 Simplified Technical English |
 | SVG | Scalable Vector Graphics |
 | TOML | Tom's Obvious Minimal Language, a configuration file format |
