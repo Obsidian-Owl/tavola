@@ -99,7 +99,7 @@ The viewer resolves a theme name in this order:
 1. A theme that the organisation or the reader forces. A reader can choose "always use my theme", because the document theme is a request.
 2. An installed theme. Installed themes win for each registered prefix.
 3. A theme asset in the file, only with an `x-` name. The asset has the path `assets/<name>.resolver.json` and the media type `application/json`. The `theme` key counts as its link from the body.
-4. The built-in `tavola` theme. If the name was not available, `theme.unknown` gives a note.
+4. The built-in `tavola` theme. If the name was not available, `theme.unknown` reports it.
 
 ## 4. Theme compiler
 
@@ -172,20 +172,22 @@ Outputs for the example theme in the [theme schema](../spec/schemas/theme.schema
 
 **No author CSS (VIE-14).** A document or a theme MUST NOT carry CSS: no `<style>` element, no `style` attribute and no CSS file. The renderer inserts token values only after type checks, as CSS custom properties through the CSSOM. So no CSS from a file reaches the page.
 
-| Rule id | Severity | Trigger |
-|---|---|---|
-| `theme.unknown` | note | The theme name is not available; the default applies |
-| `theme.required-token` | error | A required token is absent |
-| `theme.value` | error | A token value breaks a type or range rule |
-| `theme.contrast` | error | A contrast pair is below its minimum |
+[Rules](../spec/rules.md#registry) gives the level and the fix of each rule.
+
+| Rule id | Trigger |
+|---|---|
+| `theme.unknown` | The theme name is not available; the default applies |
+| `theme.required-token` | A required token is absent |
+| `theme.value` | A token value breaks a type or range rule |
+| `theme.contrast` | A contrast pair is below its minimum |
 
 ## 5. PDF export
 
-PDF is the only export (U5). Tavola has no PowerPoint, Word or HTML export (U1, U2). The exporter is `@tavola/export-pdf`, which the CLI runs on Node. Puppeteer drives a pinned headless Chrome for Testing ([pins](pins.md#5-drawing-engines)).
+PDF is the only export (U5). Tavola has no PowerPoint, Word or HTML export (U1, U2). The exporter is `@tavola/export-pdf`, which the CLI runs on Node. Puppeteer drives a pinned headless Chrome for Testing ([pins](pins.md#71-pinned-tools)).
 
 | Step | Rule |
 |---|---|
-| 1 | Check the file. The document title and alt text for every image, chart and diagram MUST be present, or the export stops with `export.alt-absent` (error). |
+| 1 | Check the file. The document title and alt text for every image, chart and diagram MUST be present, or the export stops with `export.alt-absent`. |
 | 2 | Make the `static` pre-render of the chosen view with the renderer ([browser](browser.md)). Each chart and diagram is inline SVG, drawn from its checked scene. |
 | 3 | A block with external data shows its static data. The export never fetches. |
 | 4 | Load the page in headless Chrome for Testing with JavaScript off. Request interception aborts every request except `data:`, `blob:` and the renderer files. |
@@ -198,7 +200,7 @@ PDF is the only export (U5). Tavola has no PowerPoint, Word or HTML export (U1, 
 | Deck PDF, notes variant | One slide and its notes on each A4 or Letter page |
 | Doc PDF | A4 or Letter pages with a 20 mm margin and the print rules of the doc view ([views and deck](views-and-deck.md#8-page-contract-doc-view-and-deck-view)). PDF bookmarks come from the headings. |
 
-The doc PDF has no section titles in page headers and no page-numbered contents. Chromium print is enough (U9).
+The doc PDF has no section titles in page headers and no page-numbered contents. The owner accepts Chromium print for the doc PDF (U9).
 
 The PDF MUST NOT contain JavaScript, `OpenAction`, `Launch`, `GoToR`, `SubmitForm`, embedded files, XFA or forms. URI actions use only the link schemes that [security](security.md) allows. The PDF uses only the theme fonts.
 
@@ -215,7 +217,7 @@ export interface PdfExporter {
 }
 ```
 
-Browser print in a viewer is a convenience, not an export. Tavola does not test whether its PDF has tags. EXP-10 checks the exported PDF with veraPDF ([experiments](experiments.md)). Full PDF/UA-1 conformance, PDF/A and dark-mode PDF are not in v1.
+Browser print in a viewer is a convenience, not an export. Tavola does not test the tags of a PDF that browser print makes. EXP-10 checks the exported PDF with veraPDF ([experiments](experiments.md)). Full PDF/UA-1 conformance, PDF/A and dark-mode PDF are not in v1.
 
 ## Decisions
 

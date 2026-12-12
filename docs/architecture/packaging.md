@@ -1,7 +1,7 @@
 # Packaging, versions and extensions
 
 > **Summary**
-> - **What:** the file as a package: suffix, regions, assets, versions, fallback and extensions.
+> - **What:** the file as a package: suffix, file regions, assets, versions, fallback and extensions.
 > - **Who:** people who build a parser, producer, viewer or extension, and people who publish Tavola files.
 > - **Decision:** One UTF-8 file, `NAME.tavola.md`, holds the text and its assets. A `MAJOR.MINOR` version line marks it. A document pins each extension by version and SHA-256.
 
@@ -9,7 +9,7 @@
 
 ## 1. The file
 
-A file has its regions in this order. Only the body is mandatory.
+A file has three file regions, in this order: front matter, body and asset section. The optional signature line is line 2 of the front matter. Only the body is mandatory.
 
 ```text
 ---                                   line 1: front matter opens
@@ -25,18 +25,18 @@ asset assets/x.png image/png 1234 sha256:…
 -->
 ```
 
-| Region | Owner | Without a Tavola viewer |
+| File region | Owner | Without a Tavola viewer |
 |---|---|---|
 | Front matter | [format](format.md) | A front matter table on GitHub. A CommonMark tool with no front matter support shows the fields as text after a rule. The closing `---` gives a second rule, or makes the last line a heading. |
-| Signature line | [security](security.md), [signature line](../spec/signature-line.md) | Hidden in the front matter table |
+| Signature line, line 2 of the front matter | [security](security.md), [signature line](../spec/signature-line.md) | The front matter table on GitHub does not show it. |
 | Body | [format](format.md) | Normal Markdown display. An embedded image shows only its alt text, or a broken image. |
-| Asset section | This file and the [asset section spec](../spec/assets-section.md) | Hidden by tools that keep HTML comments, such as GitHub. Shown as base64 text by tools that escape HTML. |
+| Asset section | This file and the [asset section spec](../spec/assets-section.md) | Tools that keep HTML comments, such as GitHub, hide it. Tools that escape HTML show it as base64 text. |
 
 ## 2. Suffix, media type and system types
 
 | Item | Rule |
 |---|---|
-| Suffix | Producers MUST save new documents as `NAME.tavola.md` (PKG-04). A [Tavola document](../glossary.md#2-terms) with the suffix `.md` and a version line is also in Tavola mode ([format](format.md#3-tavola-mode)). |
+| Suffix | Producers MUST save new documents as `NAME.tavola.md` (PKG-04). A Markdown file with the suffix `.md` and a version line is also in Tavola mode ([format](format.md#3-tavola-mode)). |
 | Media type | `text/markdown; charset=UTF-8; variant=tavola` (PKG-05). This is the one home of the media type. |
 | Fragments | The fragment grammar of [search and citations](search-and-citations.md) |
 | IANA | The project starts the registration of the variant `tavola`. v1 does not wait for it. |
@@ -50,23 +50,15 @@ A double-click opens the default Markdown application. The Tavola viewer appears
 
 ## 3. Asset section
 
-The asset section is the last region of a file (PKG-01). It is one HTML comment that holds each embedded asset as a header line and base64 lines.
-
-```text
-<!-- tavola-assets
-asset assets/logo.png image/png 96 sha256:f2461ebe…5536d0d3e
-iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAJ0lEQVR42mOQt8og
-CTHQV8N/HIDaGkh2EkV+oI0G+vqB2vEwOBIfAEd6NUB0xZbwAAAAAElFTkSuQmCC
--->
-```
+The asset section is the last file region (PKG-01). It is one HTML comment that holds each embedded asset as a header line and base64 lines. The [asset section spec](../spec/assets-section.md#1-example) gives an example.
 
 | Rule | Detail |
 |---|---|
-| Place | The last region. It starts at the last line `<!-- tavola-assets` and ends at the next line `-->`. Only empty lines MAY follow it. |
+| Place | The last file region. It starts at the last line `<!-- tavola-assets` and ends at the next line `-->`. Only empty lines MAY follow it. |
 | Entry | A header line `asset PATH MEDIA-TYPE SIZE sha256:HEX`, then canonical base64 in lines of 64 characters. |
 | Path | Starts with `assets/` and uses lowercase ASCII. Producers sort entries by path. |
 | Parser | The parser never passes the section to the Markdown parser. |
-| Link | The body links an asset by its path: `![Example Pty Ltd logo](assets/logo.png)`. The `theme` key links a theme asset ([themes and PDF](themes-and-pdf.md)). |
+| Link | The body links an asset by its path, such as `assets/logo.png` in an image link. The `theme` key links a theme asset ([themes and PDF](themes-and-pdf.md)). |
 | Link errors | An asset with no link gives `asset.unused` (error). A link to a path with no entry gives `asset.missing` (error). |
 | Failures | A grammar failure, or a size or SHA-256 mismatch, makes the whole section invalid. The viewer then shows the section as text. The [asset section spec](../spec/assets-section.md#3-rules) gives each result. |
 | Media types | PNG, JPEG, WebP, AVIF, GIF, CSV, JSON and plain text. SVG is not an asset type in v1. |
@@ -78,7 +70,7 @@ The [asset section spec](../spec/assets-section.md) gives the exact grammar, the
 
 **Folder form.** v1 supports the single file only (PKG-03, C52). A folder form, a `.tavola.md` file with an `assets/` folder beside it, waits for open item O10. Until then, a link `assets/P` resolves only to the embedded asset. `tavola pack` embeds linked files into the asset section. `tavola unpack` writes only into a new, empty folder and follows no links. v1 has no ZIP form.
 
-**Zipdown.** Tavola keeps the asset model of the Zipdown format, but not the Zipdown container (PKG-02). `tavola convert --to zipdown` and `--from zipdown` keep the body bytes and the asset hashes. A converted file declares `zd-markdown-flavor: tavola`.
+**Zipdown.** Tavola keeps the Zipdown asset paths and hashes, but not the Zipdown container (PKG-02). `tavola convert --to zipdown` and `--from zipdown` keep the body bytes and the asset hashes. A converted file declares `zd-markdown-flavor: tavola`.
 
 ## 4. Versions
 
@@ -89,9 +81,9 @@ The version line marks the file (PKG-06). The front matter holds exactly one top
 | Minor version | Only adds. It MUST NOT remove or change a feature. A new property has a default that keeps the old meaning (PKG-07). |
 | Major version | Only a major version removes a feature. Viewers MUST show the previous major version for the period in [pins](pins.md#13-release-rules). |
 | Newer major version | The validator gives `meta.version-unsupported` (error). The viewer uses fallback level 1. |
-| Drafts | Drafts use `0.N`, and each draft may break the previous one. |
+| Drafts | Drafts use `0.N`, and each draft can break the previous one. |
 | No `minVersion` | A file states one version only. |
-| Newer minor version | A viewer shows the file with a short notice. |
+| Newer minor version | A viewer shows the file with a one-line notice. [Section 5](#5-unknown-content-and-fallback) gives what an unknown block name shows. |
 | Software versions | The packages use SemVer, separate from the format version ([engineering](engineering.md)). |
 
 ## 5. Unknown content and fallback
@@ -103,6 +95,7 @@ A reader ignores unknown content, a producer keeps it, and the validator warns b
 | Front matter key | Ignore; show in "Document info" | Warning `meta.unknown-key`, with "did you mean" | Note | Keep |
 | Key that starts with `x-` | Ignore | None | None | Keep |
 | Dotted block name that `extensions` does not list | Code block | Note `syntax.extension-undeclared` | Note | Keep bytes |
+| Undotted block name that is not built in, in a file that declares a newer minor version | Level 2 | Does not apply | Note | Keep bytes |
 | Rich block type that `extensions` lists | Level 2 | Error `ref.extension-unpinned` if no pin | Note | Keep bytes |
 | Top-level block property, outside `hints` | Level 2 | Error `schema.unknown-property` | Note | Keep |
 | Key under `hints` | Level 3 | Note | Note | Keep |
@@ -144,14 +137,14 @@ An extension is optional when `requires` does not list it. A block over a resour
 
 ### 6.1 Names
 
-An extension name is `prefix.name` (PKG-10). Themes use the same name rule ([themes and PDF](themes-and-pdf.md)).
+An extension name is `prefix.name` (PKG-10). Themes use the same name rule, but a private theme uses an `x-` name, not the prefix `x` ([themes and PDF](themes-and-pdf.md#3-theme-names-and-resolution)).
 
 | Item | Rule |
 |---|---|
-| Prefix | `[a-z][a-z0-9]{1,15}` |
+| Prefix | `[a-z][a-z0-9]{1,15}`, or the private prefix `x` |
 | Name | `[a-z][a-z0-9]*(-[a-z0-9]+)*`; the full name has 64 characters or fewer |
 | Registry | The first valid request gets the prefix. The requester shows control of a domain or a GitHub organisation. Open item O11 decides who runs it. |
-| Reserved prefixes | `tavola` (ratified), `ext` (multi-vendor), `test`, `example`. A private theme uses an `x-` name ([themes and PDF](themes-and-pdf.md#3-theme-names-and-resolution)). |
+| Reserved prefixes | `tavola` (ratified), `ext` (multi-vendor), `x` (private extensions), `test`, `example`. The prefix `x` is the one exception to the prefix grammar, and the registry never assigns it (C47). |
 | Refused prefixes | `asp`, `asn`, `cmake`, `gemfile`, `go`, `html`, `peg`, `pf`, `robotx`, `vb`: they start dotted keys in code language registries |
 | Built-in blocks | No prefix |
 | Life cycle | Proposal, Draft, Candidate (tests and two independent viewers), Ratified, Deprecated |
@@ -171,7 +164,7 @@ requires:
 |---|---|
 | Value | An exact SemVer version, one space, then `sha256:` and 64 lowercase hex characters |
 | Hash | The SHA-256 of the published module file |
-| `requires` | MUST be a subset of the `extensions` keys |
+| `requires` | MUST be a subset of the `extensions` keys. A name that is not a key gives the error `ref.requires-unlisted`. |
 | Agents | Write the name and the version. `tavola check --fix` adds the hash. |
 | Absent hash | An extension block with no full pin gives the error `ref.extension-unpinned` |
 | Absent module | A block of an extension in `requires` with no installed module gives the error `ref.extension-absent`. A block of an optional extension gets no error. Without the module, the validator checks only `id`, `title` and `description`. |
@@ -220,7 +213,7 @@ The manifest of the extension above:
 }
 ```
 
-OCI distribution, Sigstore signatures, SLSA provenance and the Go extension store move to 1.x.
+For extensions, 1.x adds OCI distribution, Sigstore signatures, SLSA provenance and the Go extension store.
 
 ## 7. Writer rules for the package
 

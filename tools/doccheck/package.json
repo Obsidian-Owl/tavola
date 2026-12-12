@@ -4,6 +4,6 @@
   "description": "Checks for the Tavola documentation standard (docs/STANDARD.md).",
   "license": "Apache-2.0",
   "dependencies": {
-    "mermaid": "11.17.2"
+    "mermaid": "12.4.1"
   }
 }

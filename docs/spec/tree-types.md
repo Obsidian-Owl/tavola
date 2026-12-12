@@ -10,7 +10,7 @@ The Tavola tree is the tree that `@tavola/core` gives for one file (SYN-10). It 
 |---|---|
 | Node names | Use the mdast type name where mdast defines the node. Tavola adds `frontmatter`, `richBlock`, `alert`, `container`, `comment`, `subscript`, `superscript` and `keyboard`. |
 | Positions | Every node has `position`. `offset` counts UTF-8 bytes from byte 0 of the file. `line` and `column` start at 1, and `column` counts bytes. The `end` point is exclusive. |
-| LSP | Tools convert byte positions to UTF-16 positions for LSP. |
+| LSP | Tools convert byte positions to the position encoding that the LSP client negotiates ([diagnostic mappings](diagnostic.md#mappings)). |
 | Tavola values | Do not use the unist `data` field. Block parameters go in `params`, and front matter values go in `fields`. |
 | JSON form | UTF-8 JSON. Writers omit absent optional fields. Tests compare values, not key order. |
 | View markers | A `> [!slide]`-style marker stays a `blockquote` node. The deck model reads it ([views and deck](../architecture/views-and-deck.md)). |

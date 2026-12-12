@@ -16,10 +16,10 @@
   "additionalProperties": false,
   "properties": {
     "name": {
-      "description": "prefix.name, with a registered prefix (PKG-10).",
+      "description": "prefix.name, with a registered prefix or the private prefix x (PKG-10, C47).",
       "type": "string",
       "maxLength": 64,
-      "pattern": "^[a-z][a-z0-9]{1,15}\\.[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+      "pattern": "^([a-z][a-z0-9]{1,15}|x)\\.[a-z][a-z0-9]*(-[a-z0-9]+)*$"
     },
     "version": {
       "description": "Exact SemVer version, equal to the version in the document pin (PKG-11).",
@@ -91,7 +91,7 @@
         "name": {
           "type": "string",
           "maxLength": 64,
-          "pattern": "^[a-z][a-z0-9]{1,15}\\.[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+          "pattern": "^([a-z][a-z0-9]{1,15}|x)\\.[a-z][a-z0-9]*(-[a-z0-9]+)*$"
         },
         "version": {
           "type": "string",
@@ -124,8 +124,8 @@
           "items": {
             "type": "string",
             "maxLength": 200,
-            "pattern": "^(/[^/]*)*$",
-            "description": "A JSON Pointer into the block body."
+            "pattern": "^(/([^~/]|~[01])*)*$",
+            "description": "An RFC 6901 JSON Pointer into the block body."
           }
         },
         "render": {
@@ -166,14 +166,14 @@
             "name": {
               "type": "string",
               "maxLength": 200,
-              "pattern": "^(/[^/]*)*$",
-              "description": "A JSON Pointer into the block body."
+              "pattern": "^(/([^~/]|~[01])*)*$",
+              "description": "An RFC 6901 JSON Pointer into the block body."
             },
             "description": {
               "type": "string",
               "maxLength": 200,
-              "pattern": "^(/[^/]*)*$",
-              "description": "A JSON Pointer into the block body."
+              "pattern": "^(/([^~/]|~[01])*)*$",
+              "description": "An RFC 6901 JSON Pointer into the block body."
             },
             "long": {
               "const": "extension"
@@ -195,20 +195,20 @@
             "title": {
               "type": "string",
               "maxLength": 200,
-              "pattern": "^(/[^/]*)*$",
-              "description": "A JSON Pointer into the block body."
+              "pattern": "^(/([^~/]|~[01])*)*$",
+              "description": "An RFC 6901 JSON Pointer into the block body."
             },
             "description": {
               "type": "string",
               "maxLength": 200,
-              "pattern": "^(/[^/]*)*$",
-              "description": "A JSON Pointer into the block body."
+              "pattern": "^(/([^~/]|~[01])*)*$",
+              "description": "An RFC 6901 JSON Pointer into the block body."
             },
             "data": {
               "type": "string",
               "maxLength": 200,
-              "pattern": "^(/[^/]*)*$",
-              "description": "A JSON Pointer into the block body."
+              "pattern": "^(/([^~/]|~[01])*)*$",
+              "description": "An RFC 6901 JSON Pointer into the block body."
             }
           }
         },

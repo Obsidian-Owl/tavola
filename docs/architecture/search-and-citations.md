@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** the search profile, fragments, citations, the reference indexer and its MCP server.
 > - **Who:** people and agents who build search tools, retrieval agents or citation tools for Tavola files.
-> - **Decision:** a normative search profile splits the agent view into search chunks at headings and rich blocks. Tavola ships a thin TypeScript reference indexer, `@tavola/index`, with an MCP server of six tools. Each citation holds an anchor, a quote and a target hash.
+> - **Decision:** a normative search profile splits the agent view into search chunks at headings and rich blocks. Tavola ships a thin reference indexer in TypeScript, `@tavola/index`, with an MCP server of six tools. Each citation holds an anchor, a quote and a target hash.
 
 **Status:** current. **Read next:** [validator](validator.md), [security](security.md), [citation object](../spec/citation.md).
 
@@ -60,7 +60,7 @@ Index text is a fixed function of the block source, and for an extension block a
 |---|---|
 | `section` | The heading text, then the prose as plain text with inline markup removed. Each list item is on its own line. |
 | `section`, tables and code | A GFM table is Markdown table text. Code is `Code (<language>):` and the code. |
-| `dataset` | `Dataset: <title or id>. Columns: <name> (<type>[, <unit>]), …. Rows: <n>.` Then the rows as a Markdown table. |
+| `dataset` | `Dataset: <title or id>. Columns: <name> (<type>), …. Rows: <n>.` Then the rows as a Markdown table. |
 | `chart` | `Chart: <title>. <description> Type: <type>. X: <x>. Y: <y>. Data: dataset <id>.` Then the encoded columns as a Markdown table, up to 20 rows. |
 | `chart`, above 20 rows | `Rows: <n>; <y> from <min> to <max>.` in place of the table |
 | `mermaid` | `Diagram: <title>. <description> Type: <type>.` Then the outline of the diagram ([Mermaid subset](../spec/mermaid-subset.md#4-outline)). |
@@ -82,7 +82,7 @@ Each block gives index text up to the limit in [pins](pins.md#10-resource-limits
 
 ### 2.4 Context line
 
-Each search chunk gets one context line from metadata, at no model cost. The indexer puts it before the index text for keyword and vector search.
+Each search chunk gets one context line from metadata, at no language model cost. The indexer puts it before the index text for keyword and vector search.
 
 ```text
 Document: <title> (<date>). Section: <heading 1> > <heading 2> > …. Summary: <description>
@@ -132,7 +132,7 @@ A link to a part of a file uses an explicit id or a heading slug, then optional 
 | `quarterly-review.tavola.md#revenue:~:text=rose%20in%20each%20quarter` | A quote inside the section |
 | `quarterly-review.tavola.md#sales-2026:~:tavola-row=10-12` | Rows 10 to 12 of a dataset |
 
-- A link with a slug works on GitHub. A link with an explicit id works in the viewer and in a pre-rendered page.
+- A link with a slug that matches no explicit id works on GitHub. A link with an explicit id works in the viewer and in a pre-rendered page.
 - A browser highlights a `text` directive quote. Browsers ignore `tavola-row`.
 - v1 has no paragraph ids. A link to a passage uses the nearest id and a quote.
 
@@ -149,11 +149,11 @@ A citation is a W3C Web Annotation `SpecificResource` with a `tavola` member. A 
 | Ids at first link | An editor or agent that links to a section, and may edit the file, SHOULD write the heading id into the file. |
 | Read-only tools | A tool that cannot edit the file cites by slug, quote and hash. |
 | Stable ids | No tool regenerates an id after a heading changes. [Format](format.md) gives the id rules. |
-| Model citations | A tool MAY send each search chunk to a model API as one custom content block. Each cited block then has one anchor. |
+| Language model citations | A tool MAY send each search chunk to a language model API as one custom content block. Each cited block then has one anchor. |
 
 ## 5. Reference indexer
 
-The reference indexer is the npm package `@tavola/index`. It runs on Node and in the `tavola` binary, on the same core as the validator ([implementation](implementation.md)). The pins give its [runtime versions](pins.md#4-runtimes) and its [query time budget](pins.md#9-time-budgets).
+The reference indexer is the npm package `@tavola/index`. It runs on Node and in the `tavola` binary, on the same core as the validator ([implementation](implementation.md)). The pins give its [runtime versions](pins.md#4-runtimes) and its [time budget for a query](pins.md#9-time-budgets).
 
 | Property | Rule |
 |---|---|
@@ -162,17 +162,17 @@ The reference indexer is the npm package `@tavola/index`. It runs on Node and in
 | Keyword search | SQLite FTS5 from `node:sqlite`, with the `unicode61` tokenizer, which removes diacritics |
 | Vector search | A Float32 vector column in a plain table. The indexer scores vectors in JavaScript behind a `VectorStore` interface. |
 | Scale | The JavaScript scan has a size limit in the [pins](pins.md#10-resource-limits). Above it, sqlite-vec MAY replace the scan behind the same interface. |
-| Embedding model | A default model with an open licence and a size limit ships with the indexer. The agent tools lead chooses it in M1 (O7). |
-| Embedder interface | `id`, `dimensions`, `maxTokens` and `embed(texts)`. Local models by default. A remote endpoint only by explicit configuration. |
+| Embedding model | A default embedding model with an open licence and a size limit ships with the indexer. The agent tools lead chooses it in M1 (O7). |
+| Embedder interface | `id`, `dimensions`, `maxTokens` and `embed(texts)`. Local embedding models by default. A remote endpoint only by explicit configuration. |
 | Embedding runtime | It MUST NOT need a native addon, because the binary holds none. |
-| No model | Keyword search with BM25 only. Each result states the mode. |
+| No embedding model | Keyword search with BM25 only. Each result states the mode. |
 | Incremental update | Skip a file whose size, time and SHA-256 did not change. Chunk a changed file again. |
-| Vector reuse | Reuse a vector when its model and search chunk hash match. |
+| Vector reuse | Reuse a vector when its embedding model and search chunk hash match. |
 | Query | BM25 top 50 and vector top 50, fused by RRF with k = 60. An optional reranker interface. |
 | Network | The indexer never fetches declared sources or links. |
 | Access | Read-only access to the configured roots |
 
-The index has the tables `document`, `chunk`, `chunk_fts`, `vector_cache` and `index_meta`, and one vector table for each model. The indexer writes `chunk_fts` rows in the same transaction as `chunk` rows. `index_meta` records the model id and dimensions.
+The index has the tables `document`, `chunk`, `chunk_fts`, `vector_cache` and `index_meta`, and one vector table for each embedding model. The indexer writes `chunk_fts` rows in the same transaction as `chunk` rows. `index_meta` records the embedding model id and dimensions.
 
 ## 6. MCP server
 
@@ -185,7 +185,7 @@ The MCP server runs over standard input and output. It has six tools.
 | `outline` | `path` | The sections and blocks of one document, with anchors, kinds, titles and lines |
 | `resolve_citation` | A citation object or a link | The re-anchor outcome, the current link and the current quote |
 | `validate` | `path` or `text`; `format` | Diagnostics as JSON and as agent text ([validator](validator.md)) |
-| `status` | None | Roots, document and search chunk counts, the model id, the index path and the last update |
+| `status` | None | Roots, document and search chunk counts, the embedding model id, the index path and the last update |
 
 | Rule | Detail |
 |---|---|
@@ -216,10 +216,10 @@ The [MCP search result](../spec/search-records.md) shows one full `search` resul
 ## Why this design
 
 - **One anchor for each search chunk.** Each hit maps to one place that a person can open and check.
-- **Context at no model cost.** The context line repeats document facts in each search chunk, from metadata that the file already holds.
+- **Context at no language model cost.** The context line repeats document facts in each search chunk, from metadata that the file already holds.
 - **Anchors plus quotes.** Ids survive edits, and quotes survive moves. An orphaned citation still shows what it cited.
 - **A thin indexer.** Local Markdown search tools, such as qmd, return files or text, not block anchors. A reference tool proves the search profile and stays small.
-- **No native code.** A JavaScript vector scan keeps the binary free of native files on six platforms. A JavaScript scan of 100,000 vectors meets the query time budget (C36).
+- **No native code.** A JavaScript vector scan keeps the binary free of native files on six platforms. A JavaScript scan of 100,000 vectors meets the time budget for a query (C36).
 
 ## Read next
 

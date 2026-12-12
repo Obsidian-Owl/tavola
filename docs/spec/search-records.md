@@ -35,7 +35,7 @@ The `outputSchema` of the `search` tool is the JSON Schema form of `SearchResult
 interface SearchResult {
   query: string;
   mode: "hybrid" | "keyword" | "semantic";
-  model?: string;         // the embedding model id, if a model ran
+  model?: string;         // the embedding model id, if an embedding model ran
   results: SearchHit[];
 }
 
@@ -70,7 +70,7 @@ This result is for a query over a folder that holds [the example file](../archit
       "link": "reports/quarterly-review.tavola.md#revenue:~:text=Revenue%20rose%20in%20each%20quarter%20of%202026.",
       "headingPath": ["Q4 2026 quarterly review", "Revenue grew 12% in Q4"],
       "quote": "Revenue rose in each quarter of 2026.",
-      "lines": [36, 41],
+      "lines": [37, 43],
       "citation": {
         "@context": "http://www.w3.org/ns/anno.jsonld",
         "type": "SpecificResource",

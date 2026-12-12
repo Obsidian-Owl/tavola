@@ -122,7 +122,7 @@
       }
     },
     "requires": {
-      "description": "Extensions that the document needs (PKG-09, PKG-11). Each name MUST also be a key of extensions.",
+      "description": "Extensions that the document needs (PKG-09, PKG-11). Each name MUST also be a key of extensions; the validator reports ref.requires-unlisted.",
       "type": "array",
       "uniqueItems": true,
       "items": {
@@ -141,7 +141,7 @@
     "extensionName": {
       "type": "string",
       "maxLength": 64,
-      "pattern": "^[a-z][a-z0-9]{1,15}\\.[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+      "pattern": "^([a-z][a-z0-9]{1,15}|x)\\.[a-z][a-z0-9]*(-[a-z0-9]+)*$"
     },
     "terms": {
       "type": "array",

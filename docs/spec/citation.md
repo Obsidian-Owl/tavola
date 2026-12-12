@@ -66,14 +66,14 @@ The `conformsTo` value is a draft address until the M0 exit sets the project dom
 | `tavola.docUpdated` | The `updated` front matter field, else the file time |
 | `tavola.moduleDigest` | Only for an extension block target: `sha256:` and the 64 hex digits of the module that made the index text ([search and citations](../architecture/search-and-citations.md#23-index-text-of-an-extension-block)) |
 
-A citation MUST carry both the id and the slug when both exist. A URL holds one fragment, so each link uses one of them. A link with a slug works on GitHub. A link with an explicit id works in the viewer and in a pre-rendered page.
+A citation MUST carry both the id and the slug when both exist. A URL holds one fragment, so each link uses one of them. A link with a slug that matches no explicit id works on GitHub ([fragment grammar](fragment.md#resolution)). A link with an explicit id works in the viewer and in a pre-rendered page.
 
 ## Selector rules
 
 | Rule | Detail |
 |---|---|
 | Quote space | The index text of the target ([search and citations](../architecture/search-and-citations.md)), in Unicode NFC, with each run of spaces and tabs collapsed to one space |
-| Positions | Unicode code points from 0. `end` is exclusive, as the W3C model defines. |
+| Positions | Unicode code points from 0. `end` is exclusive, as the W3C data model defines. |
 | `prefix` and `suffix` | Up to 32 code points each |
 | Context line | A citation MUST NOT quote the context line of a search chunk. |
 
@@ -103,5 +103,5 @@ flowchart TD
 | `exact` | The target hash did not change. | Highlight the passage. |
 | `moved` | The exact quote is in the target at a new position. `prefix` and `suffix` choose between two or more matches. | Highlight the passage. |
 | `changed` | A fuzzy match (Bitap, as diff-match-patch uses) gives a similarity of 0.8 or more. | Highlight it, and show the stored and the current text. |
-| `relocated` | The target is gone, but the quote is elsewhere in the document. A fuzzy match here needs a quote of 20 or more characters. | Highlight it, and label the new section. |
+| `relocated` | The quote is not in the target, or the target is gone, but the quote is elsewhere in the document. A fuzzy match here needs a quote of 20 or more characters. | Highlight it, and label the new section. |
 | `orphaned` | No match | Open the document, and show the stored quote as "not in the current version". |

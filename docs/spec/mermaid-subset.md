@@ -30,7 +30,7 @@ The core rejects each of these before Mermaid sees the text. Each gives the diag
 | `classDef`, `class`, `:::`, `style`, `linkStyle`, `rect`; a `box` with a colour | Author colours and CSS injection |
 | `click`, `href`, `call`, `link`, `links`, `properties`, `details` | Links and callbacks |
 | `img:`, `icon:`, participant `@{…}` types, `animate`, edge ids | Images, icons and other features outside the subset |
-| An HTML tag other than `<br>`; KaTeX `$$`; Markdown strings in backticks | HTML and other markup in labels |
+| An HTML tag other than `<br>` or `<br/>`; KaTeX `$$`; a backtick, which starts a Markdown string | HTML and other markup in labels |
 
 The subset allows `%%` comments. [Security](../architecture/security.md) reports them as hidden text.
 
@@ -38,68 +38,70 @@ The subset allows `%%` comments. [Security](../architecture/security.md) reports
 
 ## 3. Grammar
 
-The grammar uses ISO 14977 EBNF. Each statement is one line. The parser ignores spaces and tabs at the start and end of a line, and empty lines. The lexical rules at the end define `NL`, `SP`, `char`, `digit`, `letter` and `lower`.
+The grammar uses ISO 14977 EBNF. Each statement is one line. The parser ignores spaces and tabs at the start and end of a line, and empty lines. The lexical rules at the end define the characters, such as `NL`, `SP`, `char` and `textChar`. Rule names use camelCase, because ISO 14977 reads `-` as its exception operator.
 
 ```ebnf
 diagram       = [ header ] , ( flowchart | sequence ) ;
-header        = "---" , NL , "id:" , SP , block-id , NL , "---" , NL ;
-block-id      = lower , { lower | digit } , { "-" , ( lower | digit ) , { lower | digit } } ;
+header        = "---" , NL , "id:" , SP , blockId , NL , "---" , NL ;
+blockId       = lower , { lower | digit } , { "-" , ( lower | digit ) , { lower | digit } } ;
 
 (* Statements in both diagram types *)
-acc-stmt      = "accTitle:" , text , NL
+accStmt       = "accTitle:" , text , NL
               | "accDescr:" , text , NL
               | "accDescr" , [ SP ] , "{" , NL , { text , NL } , "}" , NL ;
 comment       = "%%" , [ char - "{" , { char } ] , NL ;
-text          = { char - ( "<" | "$" | "`" ) | "<br>" | "<br/>" | entity } ;
+text          = { textChar } ;                (* no "$$" and no HTML tag: see the rules *)
 entity        = "#" , ( digit , { digit } | letter , { letter } ) , ";" ;
-quoted        = '"' , { text-char - '"' } , '"' ;
+quoted        = '"' , { textChar - '"' } , '"' ;
 
 (* Flowchart *)
-flowchart     = ( "flowchart" | "graph" ) , SP , direction , NL , { fc-stmt } ;
+flowchart     = ( "flowchart" | "graph" ) , SP , direction , NL , { fcStmt } ;
 direction     = "TB" | "TD" | "BT" | "LR" | "RL" ;
-fc-stmt       = acc-stmt | comment | node-stmt | edge-stmt | subgraph
+fcStmt        = accStmt | comment | nodeStmt | edgeStmt | subgraph
               | "direction" , SP , direction , NL ;
-subgraph      = "subgraph" , SP , node-id , [ [ SP ] , "[" , label , "]" ] , NL ,
-                { fc-stmt } , "end" , NL ;                   (* depth: see pins *)
-node-stmt     = node , NL ;
-node          = node-id , [ shape | shape-object ] ;
+subgraph      = "subgraph" , SP , nodeId , [ [ SP ] , "[" , label , "]" ] , NL ,
+                { fcStmt } , "end" , NL ;                   (* depth: see pins *)
+nodeStmt      = node , NL ;
+node          = nodeId , [ shape | shapeObject ] ;
 shape         = "[" , label , "]"   | "(" , label , ")"   | "([" , label , "])"
               | "[[" , label , "]]" | "[(" , label , ")]" | "((" , label , "))"
               | ">" , label , "]"   | "{" , label , "}"   | "{{" , label , "}}"
               | "[/" , label , "/]" | "[\" , label , "\]" ;
-shape-object  = "@{" , [ SP ] , "shape:" , [ SP ] , shape-name , [ SP ] , "," , [ SP ] ,
+shapeObject   = "@{" , [ SP ] , "shape:" , [ SP ] , shapeName , [ SP ] , "," , [ SP ] ,
                 "label:" , [ SP ] , quoted , [ SP ] , "}" ;
-shape-name    = "rect" | "rounded" | "stadium" | "subproc" | "cyl" | "circle"
+shapeName     = "rect" | "rounded" | "stadium" | "subproc" | "cyl" | "circle"
               | "diam" | "hex" | "doc" | "docs" | "das" | "lin-cyl" ;
-label         = quoted | plain-label ;
-plain-label   = { text-char - ( "[" | "]" | "(" | ")" | "{" | "}" | "|" | '"' ) } ;
-edge-stmt     = node-group , edge-link , node-group , { edge-link , node-group } , NL ;
-edge-link     = [ SP ] , edge , [ "|" , label , "|" ] , [ SP ] ;
+label         = quoted | plainLabel ;
+plainLabel    = { textChar - ( "[" | "]" | "(" | ")" | "{" | "}" | "|" | '"' ) } ;
+edgeStmt      = nodeGroup , edgeLink , nodeGroup , { edgeLink , nodeGroup } , NL ;
+edgeLink      = [ SP ] , edge , [ "|" , label , "|" ] , [ SP ] ;
 edge          = "-->" | "---" | "-.->" | "-.-" | "==>" | "===" | "--o" | "--x" | "<-->" ;
-node-group    = node , { [ SP ] , "&" , [ SP ] , node } ;
+nodeGroup     = node , { [ SP ] , "&" , [ SP ] , node } ;
 
 (* Sequence diagram *)
-sequence      = "sequenceDiagram" , NL , { sq-stmt } ;
-sq-stmt       = acc-stmt | comment | participant | create | destroy | box
+sequence      = "sequenceDiagram" , NL , { sqStmt } ;
+sqStmt        = accStmt | comment | participant | create | destroy | box
               | message | note | activation | "autonumber" , NL | block ;
-participant   = ( "participant" | "actor" ) , SP , actor-id , [ SP , "as" , SP , text ] , NL ;
+participant   = ( "participant" | "actor" ) , SP , actorId , [ SP , "as" , SP , text ] , NL ;
 create        = "create" , SP , participant ;
-destroy       = "destroy" , SP , actor-id , NL ;
+destroy       = "destroy" , SP , actorId , NL ;
 box           = "box" , [ SP , text ] , NL , { participant } , "end" , NL ;   (* no colour *)
-message       = actor-id , arrow , [ "+" | "-" ] , actor-id , ":" , text , NL ;
+message       = actorId , [ SP ] , arrow , [ SP ] , [ ( "+" | "-" ) , [ SP ] ] , actorId ,
+                [ SP ] , ":" , text , NL ;
 arrow         = "->>" | "-->>" | "->" | "-->" | "-x" | "--x" | "-)" | "--)" | "<<->>" ;
-note          = "Note" , SP , ( ( "left of" | "right of" ) , SP , actor-id
-              | "over" , SP , actor-id , [ "," , [ SP ] , actor-id ] ) , ":" , text , NL ;
-activation    = ( "activate" | "deactivate" ) , SP , actor-id , NL ;
-block         = block-open , NL , { sq-stmt | block-branch } , "end" , NL ;
-block-open    = ( "loop" | "alt" | "opt" | "par" | "critical" | "break" ) , [ SP , text ] ;
-block-branch  = ( "else" | "and" | "option" ) , [ SP , text ] , NL ;
+note          = "Note" , SP , ( ( "left of" | "right of" ) , SP , actorId
+              | "over" , SP , actorId , [ "," , [ SP ] , actorId ] ) , ":" , text , NL ;
+activation    = ( "activate" | "deactivate" ) , SP , actorId , NL ;
+block         = blockOpen , NL , { sqStmt | blockBranch } , "end" , NL ;
+blockOpen     = ( "loop" | "alt" | "opt" | "par" | "critical" | "break" ) , [ SP , text ] ;
+blockBranch   = ( "else" | "and" | "option" ) , [ SP , text ] , NL ;
 
 (* Lexical *)
-node-id       = id-char , { id-char | "-" } ;     (* not a keyword *)
-actor-id      = id-char , { id-char } ;
-id-char       = letter | digit | "_" ;
-text-char     = char - ( "<" | "$" | "`" ) | "<br>" | "<br/>" | entity ;
+nodeId        = idChar , { idChar | "-" } ;     (* not a keyword *)
+actorId       = idChar , { idChar } ;
+idChar        = letter | digit | "_" ;
+textChar      = char - "`" | lineBreak | entity ;
+lineBreak     = "<br>" | "<br/>" ;
 NL            = ? EOL of tavola-grammar.md section 7: LF, CR LF or CR ? ;
 SP            = ( " " | TAB ) , { " " | TAB } ;
 TAB           = ? U+0009 ? ;
@@ -111,7 +113,9 @@ lower         = ? an ASCII small letter, a to z ? ;
 
 Rules that the grammar does not show:
 
-- A `node-id` MUST NOT be a keyword of the subset or of Mermaid, such as `end`, `subgraph`, `click`, `style` or `class`.
+- Diagram text MUST NOT hold `$$`. A single `$` is text.
+- Diagram text MUST NOT hold an HTML tag other than `<br>` or `<br/>`. A `<` that a letter, `/`, `!` or `?` follows starts a tag. Any other `<` is text.
+- A `nodeId` MUST NOT be a keyword of the subset or of Mermaid, such as `end`, `subgraph`, `click`, `style` or `class`.
 - A `box` label MUST NOT start with a colour name or a colour function such as `rgb(`.
 - The conformance suite holds the full test set, with each shape form, arrow and block keyword. CI parses each valid example with the pinned Mermaid version.
 

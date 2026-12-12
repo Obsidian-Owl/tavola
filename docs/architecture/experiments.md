@@ -2,7 +2,7 @@
 
 **Status:** current. **Purpose:** the validation experiments EXP-01 to EXP-21 and X-ENG-1 to X-ENG-8, with criteria and milestones. **Owner:** specification editor.
 
-This file gives the question, the source ids, the success criterion, the effort and the milestone of each experiment. The Milestone column is the one home of the milestone of each experiment. The [roadmap](roadmap.md#1-milestones) lists the same ids for each step, and `tools/doccheck` checks that the two agree. [Pins](pins.md#9-time-budgets) holds every budget and target that an experiment checks.
+This file gives the question, the source ids, the success criterion, the effort and the milestone of each experiment. The Milestone column is the one home of the milestone of each experiment. The [roadmap](roadmap.md#1-milestones) lists the same ids for each step, and `tools/doccheck` checks that the two agree. [Pins](pins.md#9-time-budgets) holds each product budget and limit that an experiment checks. The success criterion of an experiment is the one home of its other targets.
 
 The analyses proposed 40 experiments, and this plan merges them into 20. Owner decision U11 adds EXP-21. The "Source ids" column names the analysis experiments that each one replaces. A REV id names the review finding that changed it.
 

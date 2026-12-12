@@ -8,7 +8,7 @@ The rules and their reasons are in [format](../architecture/format.md). The asse
 
 The grammar uses ABNF (RFC 5234), with RFC 7405 `%s` for case-sensitive strings. CommonMark, at the version in [pins](../architecture/pins.md#3-standards), and the extensions in [format](../architecture/format.md#2-base-syntax) parse the body. This grammar adds the Tavola layer.
 
-- `tavola-file` gives only the regions of a file.
+- `tavola-file` gives only the file regions.
 - The other rules are line rules. They apply to CommonMark blocks and lines, after CommonMark removes the container prefixes of block quotes and list items. `tavola-file` does not reach them.
 - `EOL` (section 7) is the one line-end rule of every Tavola grammar, the [asset section](assets-section.md) and the [signature line](signature-line.md) included.
 
@@ -23,7 +23,7 @@ asset-section   = <see assets-section.md>             ; always the last region
 empty-line      = EOL
 ```
 
-The regions come in this order. Only the body is mandatory. The file is UTF-8. A file that is not valid UTF-8 gives the error `syntax.encoding`.
+A file has three regions, in this order: front matter (with the optional signature line on line 2), body and asset section. Only the body is mandatory. The file is UTF-8. A file that is not valid UTF-8 gives the error `syntax.encoding`.
 
 ## 3. Front matter and the version line
 
@@ -70,7 +70,8 @@ block-name      = builtin-name / ext-name
 builtin-name    = name-word                           ; a built-in name of the declared version
 ext-name        = prefix "." word                     ; a key of front matter "extensions";
                                                       ; 64 characters or fewer in total
-prefix          = LC 1*15( LC / DIGIT )
+prefix          = LC 1*15( LC / DIGIT ) / %x78       ; %x78 is "x", reserved for private
+                                                      ; extensions (PKG-10)
 name-word       = word                                ; 1 to 32 characters; built-in names
 word            = LC *( LC / DIGIT ) *( "-" 1*( LC / DIGIT ) )
 LC              = %x61-7A                             ; a-z

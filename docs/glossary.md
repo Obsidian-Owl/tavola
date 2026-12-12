@@ -9,7 +9,7 @@
 
 ## 1. How to use this glossary
 
-| Part | Holds |
+| Section | Holds |
 |---|---|
 | [2](#2-terms) | Tavola terms, by topic |
 | [3](#3-words-with-one-meaning) | Common words with one fixed meaning |
@@ -24,14 +24,14 @@
 
 | Term | Meaning |
 |---|---|
-| Tavola file | A UTF-8 Markdown file with the suffix `.tavola.md` |
+| Tavola file | A UTF-8 Markdown file: `.tavola.md`, or `.md` with a version line ([format §3](architecture/format.md#3-tavola-mode)) |
 | Tavola document | Any Markdown file. A Tavola parser reads each one, in Tavola mode or plain mode. |
 | Tavola mode | The parse mode for a Tavola file. Rich blocks, front matter rules and view markers apply. |
 | Plain mode | The parse mode for other Markdown files. Fences stay code, but a checked `mermaid` block draws. |
 | Tavola layer | Front matter, heading ids, view markers and rich blocks: what Tavola adds to Markdown |
-| Tavola YAML | YAML 1.2.2 with no anchors, aliases, tags, merge keys or multiple documents |
+| Tavola YAML | A safe YAML 1.2.2 subset ([format §5](architecture/format.md#5-tavola-yaml)) |
 | Front matter | The YAML mapping that starts with `---` at byte 0 |
-| Version line | The front matter line `tavola: "MAJOR.MINOR"`. Parsers read it from the raw line. |
+| Version line | The front matter line that starts with `tavola:` and gives the format version. Parsers read it from the raw line ([grammar §3](spec/tavola-grammar.md#3-front-matter-and-the-version-line)). |
 | Format version | The `MAJOR.MINOR` version in the file, separate from the package version |
 | Rich block | A fenced code block whose info string is exactly a block name |
 | Mapping body | A rich block body that is one Tavola YAML mapping or one JSON object |
@@ -65,13 +65,12 @@
 | Item | A block that goes on a slide: a text item or a visual |
 | Text item | A list, a block quote, a code block or a deep heading on a slide |
 | Visual | An image, a GFM table or a rich block on a slide |
-| Notes | The speaker notes of a part: its paragraphs and alerts |
+| Notes | The speaker notes of a part ([views-and-deck §3](architecture/views-and-deck.md#3-default-placement)) |
 | Title group | The title slide and the blocks before the first slide heading |
 | Title, section, content, statement, continuation slide | Slide kinds: the document title; a higher heading alone; a heading at level L; one short claim; the next part of a group |
-| Cell | A group of items that a layout places in one region |
-| Region | A fixed area of the slide canvas |
 | Layout | One of eight slide arrangements: `title`, `section`, `statement`, `focus`, `split`, `columns`, `grid`, `full` |
 | View marker | A marker that sets where content shows: `slide`, `slide-only`, `notes-only` or `doc-only` |
+| Presenter window | The second browser window of the deck view: current and next slide, notes and time ([views-and-deck §8](architecture/views-and-deck.md#8-page-contract-doc-view-and-deck-view)) |
 | Layout marker | The `[!layout NAME]` marker token. A marker block with it is a layout override. |
 | Marker token | `[!name]` or `[!layout NAME]` at the start of a block quote |
 | Marker block | A block quote whose first paragraph starts with a marker token |
@@ -109,6 +108,7 @@
 | Standalone mode | The renderer in `tavola-viewer.html`, the viewer web app or a managed viewer build |
 | Public viewer | The standalone viewer and the viewer web app that anyone can get. Its CSP has no `connect-src`, and it never fetches in v1. |
 | Pre-rendered mode | A static page that `tavola build` or the publish action writes, with no script |
+| Publish action | The GitHub Action that validates a folder, pre-renders each file and writes a static site ([browser §4.1](architecture/browser.md#41-five-ways-in)) |
 | Pre-render | Static HTML that the renderer writes at build time: a cache, not an export |
 | Standalone viewer | `tavola-viewer.html`: one file with all bundle chunks inline |
 | Viewer web app | The installable web app that runs standalone mode |
@@ -148,12 +148,14 @@
 | Severity | `error`, `warning` or `note`. [Validator §3](architecture/validator.md#3-diagnostics) gives the meaning of each. |
 | Conformance set | Every `error` rule in a category that the [rule registry](spec/rules.md) marks Yes. Configuration never lowers it, and the conformance suite tests it. Do not write "core set". |
 | Fix level | `machineApplicable` (`--fix` applies it), `maybeIncorrect` or `hasPlaceholders` (a person checks or completes it) |
-| Fence repair | Six deterministic steps that repair fence errors before any model round. The SYN-R5 re-parse check gates them. |
-| Repair loop | At most three model rounds of repair after fence repair. Then the agent runs `--degrade`. |
+| Fence repair | Six deterministic steps that repair fence errors before any language model round. The SYN-R5 re-parse check gates them. |
+| Repair loop | At most three language model rounds of repair after fence repair. Then the agent runs `--degrade`. |
 | Agent Skill | The package that teaches an agent to write and check Tavola |
 | Agent view | The shown content of a file for an agent, with each hidden carrier labelled |
 | Provenance envelope | The wrapper of each passage for an agent: document, anchor, signature state and hidden content |
 | Search profile | The normative rules for search chunks, context lines and index text |
+| Language model | An LLM that writes or repairs a file for an agent |
+| Embedding model | A model that turns text into vectors for search. The indexer default waits for O7. |
 | Search chunk | One retrieval unit. It never crosses a heading or a rich block. |
 | Context line | A line from the metadata before each search chunk |
 | Index text | The text of a block that search uses ([search §2.2](architecture/search-and-citations.md#22-index-text)) |
@@ -177,6 +179,13 @@
 | Must-pass case | The example file. Every class MUST pass it with no error and no warning. |
 | Conformance harness | The program that runs the conformance suite against an implementation |
 | Adapter | A program that connects an implementation to the conformance harness by JSON lines |
+| Corpus | `conformance/corpus/`: 50 or more real documents that CI checks ([engineering §2](architecture/engineering.md#2-repository-layout)) |
+| Hermetic test | A test that uses no network. A setup file fails any test that opens a socket or calls `fetch`. |
+| Reference laptop, reference phone | The 2024 devices of the time budgets in [pins §9](architecture/pins.md#9-time-budgets). Open item O20 names the models. |
+| Rebuild check | The nightly CI check that rebuilds the newest release and compares the unsigned SHA-256 values ([engineering §9](architecture/engineering.md#9-provenance-and-supply-chain)) |
+| HIGH finding | A security finding or advisory of HIGH or CRITICAL severity |
+| 7-day advisory rule | Tavola releases the fix of a HIGH finding within 7 days ([pins §13](architecture/pins.md#13-release-rules)) |
+| Release candidate | A `1.0.0-rc.N` release of milestone M5 ([pins §13](architecture/pins.md#13-release-rules)) |
 | Merge queue | The GitHub feature that tests each pull request on the newest `main` before the merge |
 | Ruleset | A set of GitHub branch or tag protection rules |
 | Required check | A check that a ruleset needs before a merge: `ci-ok`, CodeQL or `dependency-review` (ENG-14, C45) |
@@ -206,11 +215,11 @@
 | host page | The web page that embeds the renderer | "host" alone |
 | runtime | Node.js, Go or Python, where Tavola code runs | "host" for a language |
 | network host | A DNS name that a request goes to | "host" alone |
-| drawing engine | Mermaid, Vega or Vega-Lite: third-party code that draws | "engine" alone |
+| drawing engine | Third-party code that draws, as [pins §5](architecture/pins.md#5-drawing-engines) lists | "engine" alone |
 | chart engine (Vega) | Vega, which draws a compiled `chart` block | "engine" alone |
 | diagram engine (Mermaid) | Mermaid, which lays out a `mermaid` block | "engine" alone |
 | browser engine | Chromium, Firefox or WebKit | "engine" alone |
-| Wasm runtime | Code that runs an extension module: a browser engine, wazero or Wasmtime | "engine" alone |
+| Wasm runtime | Code that runs an extension module: a browser Worker, or V8 in the native `tavola` binary | "engine" alone |
 | JavaScript runtime | V8 or QuickJS | "engine" alone |
 | viewer | A program that shows a file to a reader (the Viewer class) | "viewer" for one product |
 | search profile | The normative rules for search chunks and index text | "profile" alone |
@@ -220,7 +229,14 @@
 | policy profile | A v1.1 test profile for policy enforcement | "profile" alone |
 | mdast profile | The Tavola tree as a restricted form of mdast | "profile" alone |
 | Zipdown-compatible profile | The rules that let `tavola convert` turn a Tavola file into a Zipdown file and back | "profile" alone |
+| doc profile | The default validator option, `--profile doc`. Stage 8 does not run with it. | "profile" alone |
 | deck profile | The validator option `--profile deck`. Stage 8 runs with it, or in the deck view of a viewer. | "profile" alone |
+| document | A Tavola file. "Tavola document" means any Markdown file. | "document" for any Markdown file |
+| file region | One of the three parts of a file, in order: front matter (with the optional signature on line 2), body and asset section | "region" alone where a slide region can be meant |
+| slide region | A fixed area of the slide canvas that a layout fills ([deck model §1](spec/deck-model.md#1-region-geometry)) | "region" alone where a file region can be meant |
+| slide cell | A group of slide items that a layout places in one slide region | "cell" alone where a table cell can be meant |
+| table cell | One cell of a GFM table or a CSV dataset | "cell" alone where a slide cell can be meant |
+| language model, embedding model, doc model, deck model | The full term. [Section 2](#2-terms) defines each one. | "model" alone |
 
 
 ## 4. Id families
@@ -230,10 +246,10 @@
 | K1 to K15 | The 15 key decisions | [overview §2](architecture/README.md#2-the-15-key-decisions) |
 | SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids by area: syntax, components, views, security, agents, packaging, PowerPoint, browser, engineering | [decision register](architecture/decision-register.md) |
 | U1 to U14 | Owner decisions. They override every other decision. | [decision register](architecture/decision-register.md#owner-decisions-u) |
-| C01 to C54 | Conflicts between sources, and their resolutions | [conflict log](architecture/conflict-log.md) |
+| C01 to C56 | Conflicts between sources, and their resolutions | [conflict log](architecture/conflict-log.md) |
 | EXP-01 to EXP-21 | Validation experiments | [experiments](architecture/experiments.md#1-product-experiments) |
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |
-| O1 to O29 | Open items, each with an owner role and a due milestone | [open items](architecture/open-items.md) |
+| O1 to O30 | Open items, each with an owner role and a due milestone | [open items](architecture/open-items.md) |
 | RK1 to RK7 | Main risks | [roadmap](architecture/roadmap.md) |
 | `R-<AREA>-<NNN>` | Requirement ids: one for each BCP 14 requirement of the specification, such as `R-PKG-001` | [implementation](architecture/implementation.md) |
 | M0 to M5 | Milestones before v1.0. Never a browser mode. | [roadmap](architecture/roadmap.md#1-milestones) |
@@ -284,7 +300,6 @@
 | DOM | Document Object Model |
 | DSSE | Dead Simple Signing Envelope |
 | DTCG | W3C Design Tokens Community Group |
-| ELK | Eclipse Layout Kernel |
 | FTS5 | SQLite full-text search, version 5 |
 | GC | Garbage collection. WebAssembly GC is a proposal that Tavola does not allow. |
 | GFM | GitHub Flavored Markdown |
@@ -307,7 +322,6 @@
 | MCP | Model Context Protocol |
 | MIT, ISC, BSD, Apache-2.0, MPL, GPL, LGPL, AGPL, SSPL | Software licences |
 | NFC | Unicode Normalization Form C |
-| NVDA, VoiceOver, TalkBack | Screen readers on Windows, Apple systems and Android |
 | OCI | Open Container Initiative |
 | OIDC | OpenID Connect |
 | OS | Operating system |
@@ -362,7 +376,7 @@
 | Fullscreen API | The browser API that shows one element on the whole screen |
 | `Intl.Collator` | The JavaScript API that sorts text by language rules |
 | JSON Pointer | An RFC 6901 path into a JSON or YAML body, such as `/y` |
-| LatentMD | A study of agent Markdown output: 38.0% of valid outputs had a wrong fence boundary |
+| LatentMD | A study of agent Markdown output that measured fence errors ([validator §6](architecture/validator.md#6-fence-repair)) |
 | lazy continuation | A line with no `>` mark that CommonMark joins to the paragraph above it in a block quote |
 | `light-dark()` | The CSS function that picks one of two colours by the colour scheme |
 | magic bytes | The first bytes of a file, which identify its format |
@@ -381,3 +395,9 @@
 | WIT world | The WIT description of the imports and exports of a Wasm component |
 | Worker | A browser or Node.js thread that runs a script apart from the page |
 | Zipdown | A Markdown format with embedded assets. Tavola keeps its asset model, not its container. |
+
+## 7. Read next
+
+- [Documentation index](README.md): the section that answers each common question.
+- [Pins](architecture/pins.md#7-tools): each tool and library, with its version.
+- [STANDARD](STANDARD.md#4-one-fact-one-place): how to add a term or an id.

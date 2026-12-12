@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** the syntax of a Tavola file, from base Markdown to the writer rules.
 > - **Who:** people who build a parser, validator or writer, and authors of agent tools.
-> - **Decision:** A Tavola file is CommonMark with a small typed layer. A rich block is a fence with only its name on the fence line, and a typed YAML body that holds the id. Writers follow W01 to W21.
+> - **Decision:** A Tavola file is CommonMark plus typed front matter, ids and rich blocks. A rich block is a fence with only its name on the fence line, and a typed YAML body that holds the id. Writers follow W01 to W21.
 
 **Status:** current. **Read next:** [packaging](packaging.md), [components](components.md), [grammar](../spec/tavola-grammar.md).
 
@@ -14,8 +14,8 @@
 ```mermaid
 flowchart LR
   accTitle: The parse pipeline
-  accDescr: File bytes split into regions, then the version line and the CommonMark parser decide the mode. Rich blocks and ids follow, then the HTML mapper gives the Tavola tree.
-  B["File bytes (UTF-8)"] --> S["Split regions: front matter, body, assets, signature"]
+  accDescr: File bytes split into three file regions, then the version line and the CommonMark parser decide the mode. Rich blocks and ids follow, then the HTML mapper gives the Tavola tree.
+  B["File bytes (UTF-8)"] --> S["Split file regions: front matter with the signature line, body, asset section"]
   S --> V["Version line (raw line grammar)"]
   S --> P["CommonMark parser with the base extensions"]
   V --> M{"Tavola mode?"}
@@ -79,7 +79,7 @@ y: revenue
 ```
 `````
 
-| Part | Rule |
+| Item | Rule |
 |---|---|
 | Fence | 3 or more backticks or tildes, with 0 to 3 spaces of indent. The closing fence uses the same character and is at least as long. |
 | Info string | A writer MUST put only the block name in the info string. A parser ignores other words and reports `fence.info-params` (warning). |
@@ -91,7 +91,7 @@ y: revenue
 | Shared keys | `id`, `title` and `description` mean the same in every block. The block schema defines all other keys. |
 | Place | A rich block can stand in any block container. The canonical writer puts it at the top level. |
 
-In Tavola mode, a fence is a rich block in two cases. Its name is a built-in name of the declared version, or its name is a dotted name in `extensions`. Every other fence is a code block. A dotted name that `extensions` does not list gives the note `syntax.extension-undeclared`. A built-in name in a plain-mode file gives the warning `syntax.mode-undeclared`, with a fix that adds the version line. In a file that declares a newer minor version, an unknown undotted name gets the level 2 placeholder.
+In Tavola mode, a fence is a rich block in two cases. Its name is a built-in name of the declared version, or its name is a dotted name in `extensions`. Every other fence is a code block. A dotted name that `extensions` does not list gives the note `syntax.extension-undeclared`. A `chart` or `dataset` fence in a plain-mode file gives the warning `syntax.mode-undeclared`, with a fix that adds the version line. [Packaging](packaging.md#5-unknown-content-and-fallback) gives what an unknown undotted name shows in a file that declares a newer minor version.
 
 **Reserved names.** Tavola reserves these names for later built-in blocks: `math`, `map`, `kpi`, `card`, `grid`, `tabs`, `callout`, `figure`, `embed` and `toc`. A new built-in name MUST NOT be a name or alias in Linguist, Shiki, Prism or highlight.js, unless the body is that language.
 
@@ -147,7 +147,7 @@ Ids let tools, links and citations find a heading or a block (SYN-06).
 | Heading | `## Revenue <!-- id: revenue -->` | The comment is the last element of an ATX heading line, after at least one space. Setext headings get no explicit id. |
 | Heading, legacy input | `## Revenue {#revenue}` | An explicit id. The validator reports `id.heading-legacy`, with a fix to the comment form. |
 | Rich block | `id:` key in the body, or in the `mermaid` header | Required. An absent id gives `id.missing`; the fix takes the slug of `title`, or `NAME-N`. |
-| Heading slug | The GitHub algorithm (github-slugger, version in [pins](pins.md#3-standards)) over the trimmed heading text, with no HTML or comments | Every heading has one. It is an alias when an explicit id exists. |
+| Heading slug | The GitHub algorithm (github-slugger, version in [pins](pins.md#6-libraries)) over the trimmed heading text, with no HTML or comments | Every heading has one. It is an alias when an explicit id exists. |
 | Paragraph, list item, table row, footnote | None in v1 | Cite with the nearest id and a quote ([search and citations](search-and-citations.md)) |
 
 **Grammar.** An id is a lowercase ASCII letter, then letters, digits and single hyphens, with 1 to 64 characters. The words `y`, `n`, `yes`, `no`, `on`, `off`, `true`, `false` and `null` are not ids. A bad id gives `id.invalid`.
@@ -162,7 +162,7 @@ Ids let tools, links and citations find a heading or a block (SYN-06).
 
 1. A tool MUST NOT change or remove an explicit id unless a person asks.
 2. An explicit id MUST stay when the heading text, the block content or the position changes.
-3. When a section splits, the first part keeps the id.
+3. When a section splits in two, the first of the two sections keeps the id.
 4. A tool SHOULD NOT reuse a deleted id for other content in the same document.
 5. A tool with write access that cites a heading with no explicit id SHOULD add one. It uses the slug when the slug matches the id grammar.
 
@@ -216,7 +216,7 @@ Readers accept all of CommonMark. Writers follow W01 to W21 (SYN-11), so that ag
 | W12 | Rich blocks: the name only on the fence line; `id` first, then schema order; block-style YAML. A list of scalars MAY use flow style. | Parameters outside the body; a new key order in each diff |
 | W13 | `*em*`, `**strong**`, `~~del~~` and `` `code` `` | `_` and `__` forms that parse in different ways inside words |
 | W14 | Inline links `[text](url)` and `<url>` autolinks. No reference links. | References far from their use |
-| W15 | GFM tables with outer pipes and a delimiter row. `\|` for a pipe in a cell. `<br>` for a line break in a cell. | Broken rows |
+| W15 | GFM tables with outer pipes and a delimiter row. `\|` for a pipe in a table cell. `<br>` for a line break in a table cell. | Broken rows |
 | W16 | A hard line break as a backslash at the line end | Hidden two-space breaks |
 | W17 | No raw HTML except the four mapped tags. No HTML comments except the heading id comment and the asset section. | Hidden or dropped content |
 | W18 | Explicit heading ids as `<!-- id: x -->` at the end of the heading line | Visible id markup |
@@ -234,7 +234,7 @@ Readers accept all of CommonMark. Writers follow W01 to W21 (SYN-11), so that ag
 |---|---|
 | `syntax.encoding` | The file is not valid UTF-8 |
 | `syntax.bom` | A byte order mark at byte 0 |
-| `syntax.mode-undeclared` | A built-in block name in a plain-mode file |
+| `syntax.mode-undeclared` | A `chart` or `dataset` fence in a plain-mode file |
 | `syntax.extension-undeclared` | A dotted fence name that `extensions` does not list |
 | `syntax.yaml-feature` | An anchor, alias, tag, directive, extra document, `<<` or duplicate key |
 | `syntax.yaml-implicit-type` | A YAML 1.1 hazard in a string field |

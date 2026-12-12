@@ -30,7 +30,7 @@ interface SceneNode {
   translate?: Point;      // group nodes only
   clip?: Rect;            // group nodes only
   role: "none" | "object" | "symbol";
-  key?: string;           // data key of a mark, such as "r12"
+  key?: string;           // data key of a mark: "r", then the row index, such as "r12"
   detail?: number;        // index into Scene.details
   focusOrder?: number;
 }

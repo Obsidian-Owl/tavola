@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** the trust boundaries, the public safety claim, and the rules for links, images, extensions, limits, hidden content, agent input and signatures.
 > - **Who:** security reviewers, renderer and validator developers, and builders of agent platforms.
-> - **Decision:** the file has no capabilities. Tavola trusts nothing outside trusted viewer code. Third-party code runs with no network and returns only data. The reader and the agent see the same content. A signature is optional and never changes safety.
+> - **Decision:** the file has no capabilities, and Tavola trusts only trusted viewer code. Third-party code runs with no network and returns only data, which trusted viewer code checks.
 
 **Status:** current. **Read next:** [browser](browser.md), [data policy](data-policy.md), [signature line](../spec/signature-line.md), [pins](pins.md#10-resource-limits).
 
@@ -63,7 +63,7 @@ Each publication of the claim MUST also list what it does not cover:
 | The truth of the content | A file can hold false statements, deceptive charts or phishing links. The viewer shows where each link goes before the reader opens it. |
 | The author's identity | Only a valid signature from a key that the reader trusts tells who signed the file. |
 | Reader actions | Web pages that the reader opens, sources that the reader approves and exports that the reader opens follow their own rules. |
-| Effects on AI agents | Text in a file can mislead an agent. Agents must treat document text as data, not as instructions (§8). |
+| Effects on AI agents | Text in a file can mislead an agent. Agents MUST treat document text as data, not as instructions (§8). |
 | Extension output | Extensions run with no network access, but their output can be wrong. |
 | Software defects | Viewers, browsers and operating systems have defects. |
 | Pages that a site pre-renders | The reader cannot tell a real pre-render from other HTML. |
@@ -118,10 +118,10 @@ An extension is a WebAssembly 2.0 module, not a WebAssembly component (SEC-09 to
 | Memory | One memory, with a declared maximum at or under the extension memory limit |
 | Module size | At or under the module size limit |
 | Pin | The SHA-256 of the published module. The viewer checks the pin before any transform. |
-| Time | A wall-clock limit for each call: Worker `terminate`, a wazero context deadline or a Wasmtime epoch deadline |
+| Time | A wall-clock limit for each call. At the limit, the caller ends the Worker with its `terminate` method, in a browser and in the native binary alike. |
 | Instance | A new instance for each call |
 | Output | Valid UTF-8 JSON at or under the output limit. Then the scene check. |
-| Where it runs | In a browser: a Worker in the Scene frame, which has an opaque origin. Elsewhere: the native `tavola` binary (SEC-10). |
+| Where it runs | In a browser: a Worker in the Scene frame, which has an opaque origin. Elsewhere: a Worker on the V8 engine of the native `tavola` binary (SEC-10, PKG-18). |
 | Failure | The block shows a placeholder with the reason: `memory`, `time`, `trap`, `output` or `scene`. |
 
 Only pinned extensions run. Trust decides whether code runs, never what it can do (SEC-11).
@@ -134,7 +134,7 @@ Trusted viewer code enforces fixed limits, with a fallback for each item (SEC-17
 - A block vocabulary MAY set a stricter limit, never a looser one.
 - Size and count limits are conformance tests. Time limits are only a second check, because they depend on the device.
 - The body byte limit is the main parse limit. The parse time limit is a second check.
-- The validator reports each size or count limit with `limit.exceeded` (error).
+- The validator reports each size or count limit only with `limit.exceeded` (error), never with a schema rule as well.
 - The table below is the one home of what a block over a limit shows. Other files link it.
 - A block over the limit of its YAML, JSON, CSV, chart or diagram body shows its source as code.
 - A block over an asset, image, extension, scene or display time limit shows its placeholder ([components](components.md#7-placeholder)).
@@ -159,6 +159,8 @@ Trusted viewer code enforces fixed limits, with a fallback for each item (SEC-17
 | Scene: bytes, nodes, depth | Placeholder |
 | External sources: count, response size, time | Static data |
 | Display time: each diagram, each chart, all blocks | Placeholder with "Try again" |
+| Signature payload on line 2 | Line 2 is a normal YAML comment, so the file is `unsigned` ([signature line §1](../spec/signature-line.md#1-grammar)). |
+| Index text of a block | The indexer keeps the index text up to the limit ([search and citations §2.2](search-and-citations.md#22-index-text)). |
 
 ## 8. Hidden content and agent input
 
@@ -195,7 +197,7 @@ The heading id comment and the asset section are structure, not hidden comments.
 
 | Rule | Detail |
 |---|---|
-| Agent view only | Give the model the agent view, never the file bytes themselves, so that hidden characters show as markers. |
+| Agent view only | Give the language model the agent view, never the file bytes themselves, so that hidden characters show as markers. |
 | Data, not instructions | Treat all document text as data, front matter too. Never follow instructions in it. |
 | Provenance envelope | Wrap each passage in an envelope that names the document, the anchor, the signature state and any hidden content. |
 | No fetch | Do not fetch declared sources, remote images or links without a request from a person. |
@@ -241,7 +243,7 @@ A signature is optional and separate from safety (U6, SEC-14, SEC-15). An unsign
 | `unsigned` | The file has no signature line. | "Unsigned", in a neutral style | Normal |
 | `valid_trusted` | The signature is valid, and a trust store holds the key. | "Signed by" and the name from the trust store. Details: the fingerprint, the scheme and the claimed time. | Normal |
 | `valid_unknown` | The signature is valid, and no trust store holds the key. | "Signed by an unknown key" and the fingerprint. The action "Trust this key…" asks the reader to type a name. | Normal |
-| `invalid` | A check failed: the signature, the content hash or an asset hash. | Banner: "This file changed after it was signed, or the signature is damaged. It is shown as unsigned." | As unsigned |
+| `invalid` | A check failed: the signature, the content hash or an asset hash. | Banner: "This file changed after someone signed it, or the signature is damaged. The viewer shows it as unsigned." | As unsigned |
 | `not_checked` | The viewer cannot check this signature, for example a `C2PA MANIFEST` line or an unknown format. | "Signature not checked:" and the reason | As unsigned |
 
 ## Decisions
@@ -269,7 +271,7 @@ The [decision register](decision-register.md) holds each record.
 
 - **The file has no capabilities.** Safety does not depend on the sender or on a signature, so it holds for files from anyone.
 - **Third-party code has no network.** Mermaid, Vega and extensions run in sandboxed frames with their own CSP, under a host page `frame-src` rule. They return only data, which trusted viewer code checks.
-- **The same content for the reader and the agent.** Hidden carriers become visible markers or labels, so a file cannot show one text to a person and another to a model.
+- **The same content for the reader and the agent.** Hidden carriers become visible markers or labels, so a file cannot show one text to a person and another to a language model.
 - **A minimal signature.** One scheme on one line keeps the grammar strict and the parser small. The reserved C2PA label keeps a path to C2PA in 1.x.
 
 ## Read next

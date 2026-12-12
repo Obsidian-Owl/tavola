@@ -13,20 +13,20 @@ All values are CSS px on the 1280×720 canvas. The page style sheet scales the c
 | `focus`, `split`, `columns`, `grid` | title | 48 | 40 | 1184 | 96 | Title limit |
 | `title` | title / subtitle / meta | 96 | 200 / 380 / 480 | 1088 | 160 / 80 / 64 | Title limit |
 | `section` | title | 96 | 260 | 1088 | 200 | Title limit |
-| `statement` | title / line | 96 | 220 / 400 | 1088 | 160 / 120 | Title limit / full |
+| `statement` | title / line | 96 | 220 / 400 | 1088 | 160 / 120 | Title limit / Full |
 | `focus` | body | 48 | 160 | 1184 | 512 | Full |
-| `split`, text and visual | left / right | 48 / 464 | 160 | 384 / 768 | 512 | Narrow / full |
+| `split`, text and visual | left / right | 48 / 464 | 160 | 384 / 768 | 512 | Narrow / Full |
 | `split`, two of one kind | left / right | 48 / 656 | 160 | 576 | 512 | Half |
 | `columns` | col-1 / col-2 / col-3 | 48 / 452 / 856 | 160 | 376 | 512 | Narrow |
 | `grid` | cell-1, cell-2 / cell-3, cell-4 | 48, 656 | 160 / 432 | 576 | 240 | Grid cell |
-| `full` | title band / body | 48 / 0 | 24 / 96 | 1184 / 1280 | 64 / 576 | Title limit / full |
+| `full` | title band / body | 48 / 0 | 24 / 96 | 1184 / 1280 | 64 / 576 | Title limit / Full |
 | All except `title` | footer (slide number) | 1136 | 680 | 96 | 24 | None |
 
-Each region takes the count budget of its class. The [count budget table](../architecture/views-and-deck.md#6-canvas-and-overflow) gives the full, half, narrow and grid cell budgets. "Title limit" means the slide title limit in the same topic file section. No region overlaps the footer.
+Each slide region takes the count budget of its budget class. The [deck budgets in pins](../architecture/pins.md#14-deck-budgets) give the Full, Half, Narrow and Grid cell budgets, and list the slide regions of each class. A region of another width, such as the 768 px visual of `split`, takes the budget of its class. "Title limit" means the slide title limit in the same pins section. "None" means no count budget. No region overlaps the footer.
 
 ## 2. Split algorithm (normative)
 
-"Part" and "item" have the meanings of the [glossary](../glossary.md). `fits` uses the layout table and the count budgets of the topic file.
+"Part" and "item" have the meanings of the [glossary](../glossary.md). `fits` uses the layout table of the [topic file](../architecture/views-and-deck.md#5-cells-and-layouts) and the [deck budgets in pins](../architecture/pins.md#14-deck-budgets). "The table limit" is the slide table limit of that pins section.
 
 ```text
 for each part P from segmentation, in order:
@@ -34,7 +34,7 @@ for each part P from segmentation, in order:
   for each item I of P, in source order:
     cur = last(out)
     if fits(cur + I): add I to cur; continue
-    if I is a list or a table with 24 body rows or fewer:
+    if I is a list, or a table within the table limit:
       while not fits(cur + I):
         X = longest prefix of I (top-level items or body rows) with fits(cur + X)
         if X is empty and cur has items: cur = new part(P.title); append cur to out; continue
@@ -46,14 +46,14 @@ for each part P from segmentation, in order:
       continue
     if cur has items: cur = new part(P.title); append cur to out
     add I to cur          # if it still does not fit: report deck.over-budget,
-                          # or deck.table-truncated for a table above 24 body rows
+                          # or deck.table-truncated for a table above the table limit
   move each notes block to the part that holds the nearest item before it (else part 1)
   replace P with out
 fits(part) = the layout table does not give "split the part",
              and each region is within its budget
 ```
 
-A table with more than 24 body rows never splits. The [overflow table](../architecture/views-and-deck.md#6-canvas-and-overflow) says how the deck view and deck PDF show it.
+A table above the table limit never splits. The [overflow table](../architecture/views-and-deck.md#6-canvas-and-overflow) says how the deck view and deck PDF show it.
 
 ## 3. Types (TypeScript)
 

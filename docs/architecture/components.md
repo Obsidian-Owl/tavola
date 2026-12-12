@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** the three built-in rich blocks and the contract for extension blocks. It also gives the fallback, accessibility and index text rules.
 > - **Who:** authors and agents who write blocks. People who build the renderer, the validator or an extension.
-> - **Decision:** v1 has three typed built-in blocks: `dataset`, `chart` and `mermaid`. The chart engine (Vega), the diagram engine (Mermaid) and each extension return an inert scene, which the renderer checks and draws. If EXP-08 finds the diagram scene too costly, the diagram frame returns PNG bytes. A block that cannot display shows a placeholder with its content.
+> - **Decision:** v1 has three typed built-in blocks: `dataset`, `chart` and `mermaid`. Each drawing engine and extension returns an inert scene, which the renderer checks and draws.
 
 **Status:** current. **Read next:** [format](format.md) for the fence and the YAML rules, [browser](browser.md) for the frames, [spec](../spec/README.md) for the schemas and grammars.
 
@@ -40,7 +40,7 @@ A built-in block takes the Tavola minor version that last changed it, such as `c
 Rules for change:
 
 - A minor version MAY add optional fields, enum values and block types. It MUST NOT remove a field, change a default or change what a field means.
-- A field that changes which data a block shows MUST be at the top level of the body. A field that changes only presentation MUST be under `hints`.
+- A new field that changes which data a block shows MUST be at the top level of the body. A new field that only changes presentation, so that a viewer can ignore it, MUST be under `hints`. The presentation fields of version 1.0, such as `sort`, stay at the top level.
 - An unknown top-level field is the error `schema.unknown-property`. An unknown enum value, such as a new chart `type`, is the error `schema.enum`. In both cases the block shows its placeholder.
 - A viewer ignores unknown keys under `hints`. Tools keep unknown fields when they save a file.
 
@@ -56,6 +56,26 @@ A `dataset` block holds typed data. The renderer shows it as a sortable table. S
 | `display` | `table` (default) or `none`. With `none`, at least one chart MUST use the dataset, and the charts together MUST use each column. |
 | `fields` | Required map. Each key equals a CSV header name. Each value is a type name, or a mapping with `type`, `title`, `description`, `numberFormat` and `categories`. |
 | `csv` | Required YAML literal block |
+| `hints` | Reserved for presentation hints. Version 1.0 defines none. |
+
+````markdown
+```dataset
+id: revenue-2026
+title: Revenue by quarter, 2026
+source: Example Pty Ltd management accounts
+fields:
+  quarter: string
+  revenue:
+    type: number
+    title: Revenue (AUD m)
+csv: |
+  quarter,revenue
+  Q1,402.5
+  Q2,418.0
+  Q3,436.2
+  Q4,451.8
+```
+````
 
 **CSV and types.** The `csv` text follows the strict RFC 4180 dialect in [dataset CSV](../spec/dataset-csv.md). The nine field types are `string`, `number`, `integer`, `boolean`, `date`, `datetime`, `time`, `year` and `yearmonth`. Each type has one lexical form. Thus the validator rejects `1,200`, `12%`, `NaN`, `007` as an integer, and dates in a form other than ISO 8601.
 
@@ -69,7 +89,7 @@ A `dataset` block holds typed data. The renderer shows it as a sortable table. S
 - Each header is a sort button with `aria-sort`. Presses cycle from low to high, high to low, and file order. The sort is stable, and absent values go last.
 - The sort uses number value, date order, `false` before `true`, the `categories` list order, or `Intl.Collator` in the document language.
 - `number` and `integer` columns align right, with tabular figures. `numberFormat` adds group separators in the document language, and `percent` multiplies by 100. Other values show as written.
-- Hover or focus on a cell shows the first value of its row and the column title, such as "Q1 · APAC — Revenue (AUD m): 120.0". A header shows its title, type and description.
+- Hover or focus on a table cell shows the row's first value and the column title, such as "Q1 · APAC — Revenue (AUD m): 120.0". A header shows its title, type and description.
 - The doc view shows 25 rows, then "Show all 1,234 rows". "Copy as CSV" copies the rows as CSV text.
 
 **Pipe tables and shared data.** A GFM pipe table is for display only, and a chart cannot use it as data. The note `content.pipe-table` offers a fix that converts it to a `dataset` block, with types that a person or agent confirms. Two or more charts MAY name one dataset in the same file by id. v1 has no references across files.
@@ -82,8 +102,8 @@ A `chart` block draws one chart from typed data. Schema: [chart.schema.json](../
 |---|---|
 | `id` | Required |
 | `type` | Required: `bar`, `line`, `area`, `scatter`, `pie` or `donut` |
-| `title` | Required, 1–120 characters: the visible title and the accessible name |
-| `description` | Required, 1–500 characters: the visible caption and the accessible description. It SHOULD state the main message. |
+| `title` | Required, 1–120 characters: the visible title and the ARIA accessible name |
+| `description` | Required, 1–500 characters: the visible caption and the ARIA accessible description. It SHOULD state the main message. |
 | `data` | Required. A dataset id, or an inline mapping with `fields`, `csv` and an optional `source` |
 | `x` | Required. The domain column: category, time or number |
 | `y` | Required, except with `aggregate: count`. One value column, or a list of 1–8 value columns |
@@ -124,7 +144,7 @@ Rules for all types:
 | Share and aggregate detail | The panel adds the share for `pie`, `donut` and `percent`, and "Sum of 3 rows" for an aggregate. |
 | Pointer over a line or area | A vertical guide at the nearest `x`, with all series values there, largest first |
 | Keyboard | One tab stop for each chart. Arrow keys move through marks in `x` order, then series order. Home and End go to the ends. |
-| Screen reader | A polite live region reads the panel. |
+| Screen reader | A polite ARIA live region reads the panel. |
 | Touch | A tap gives focus to the nearest mark. |
 | "Show data" | A button under each chart opens the resolved table. |
 
@@ -140,7 +160,7 @@ A `mermaid` block holds a diagram in the Tavola subset of Mermaid. [Mermaid subs
 - `@tavola/core` rejects each construct outside the subset, such as `click`, `style` or a directive, before Mermaid receives the text.
 - In plain mode, a `mermaid` block that passes the subset check draws as a diagram, as on GitHub.
 
-[Pins](pins.md#10-resource-limits) gives the size limits of a `mermaid` block: characters, nodes, edges, groups, participants, messages and label length. With `--profile deck`, the validator warns (`deck.diagram-size`) above 30 nodes or 40 messages, because the diagram does not fit one slide. `tavola check --fix` adds an absent `id` header (`machineApplicable`). It offers to remove `classDef` and `style` lines (`maybeIncorrect`).
+[Pins](pins.md#10-resource-limits) gives the size limits of a `mermaid` block: characters, nodes, edges, groups, participants, messages and label length. With `--profile deck`, the validator warns (`deck.diagram-size`) above 30 nodes or 40 messages, because the diagram does not fit one slide. [Mermaid subset](../spec/mermaid-subset.md#2-rejected-constructs) gives the fixes of `tavola check --fix`.
 
 **Output.** Mermaid runs in the Diagram frame with its [locked configuration](../spec/engine-config.md#11-configuration). In v1 the frame converts Mermaid's SVG to a scene, which the renderer checks and draws like a chart. If EXP-08 finds this conversion too costly, the frame returns PNG bytes instead. The renderer then checks their magic bytes and shows them as an `<img>`. Live SVG never reaches the page.
 
@@ -155,7 +175,7 @@ Each component has one render path. The page holds no code of the chart engine (
 | `dataset`, placeholder | Trusted viewer code in the page | A typed table, DOM text and a `<pre>`, built with `createElement` and `textContent` |
 | `chart` | Vega in a Worker in the Scene frame | A scene |
 | `mermaid` | Mermaid in the Diagram frame | A scene, or PNG bytes |
-| Extension | A Wasm core module in a Worker in the Scene frame | A scene and an accessible output |
+| Extension | A Wasm core module in a Worker in the Scene frame | A scene and an `accessible` output |
 
 Rules:
 
@@ -168,7 +188,7 @@ Rules:
 
 A block that cannot display shows a placeholder, built from the source only. The renderer never runs the component for it and never fetches anything.
 
-1. A status line, such as "Chart could not be shown", and one reason, such as "Your organisation's policy blocks this component".
+1. A status line, such as "The viewer cannot show this chart", and one reason, such as "Your organisation's policy blocks this component".
 2. The title and the description: the top-level `title` and `description` of a YAML or JSON body, or `accTitle` and `accDescr` of a diagram. Else the block name.
 3. Data: a sortable table of up to 10 rows from the `data` key, then "Show all".
 4. For a diagram, the outline, if the subset parser succeeds.
@@ -180,14 +200,16 @@ The validator reports an error for each block that would show a placeholder, exc
 
 | Need | Rule |
 |---|---|
-| Short alternative (required) | Chart `title` and `description`; dataset `title` as the caption; Mermaid `accTitle` and `accDescr`; extension `accessible.title` and `accessible.description` |
-| Long alternative | Chart: the resolved table ("Show data"). Diagram: the outline. Extension: `accessible.tables` or `accessible.outline`. |
+| Short alternative (required) | Chart `title` and `description`; dataset `title` as the caption; Mermaid `accTitle` and `accDescr`; extension: `title` and `description` of the `accessible` output |
+| Long alternative | Chart: the resolved table ("Show data"). Diagram: the outline. Extension: `tables` or `outline` of the `accessible` output. |
 | Colour groups | At most 8, from `chart.category-1` to `chart.category-8` in order |
 | Boundaries | A 1 px stroke in the background colour between stack segments and between slices |
 | Not colour alone | A text legend for 2 or more groups; end labels on line series; direct labels on pie and donut slices; legend order equals stack order |
 | Scatter shapes | One shape for each group: circle, square, triangle, diamond, cross and triangle-down. Open item O1 adds shapes for groups 7 and 8. |
 | Structure | ARIA graphics roles; an `aria-roledescription` such as "bar chart"; each mark labelled with its detail text |
 | Motion | No animation in v1 |
+
+Two different objects have the name `accessible`. The `accessible` output is part of the render result of an extension ([scene format](../spec/scene-format.md#63-result-and-error)). The catalogue `accessible` map holds JSON Pointers to the body fields of the short alternative ([scene format](../spec/scene-format.md#5-catalogue-entry)).
 
 ## 9. Index text
 
@@ -198,7 +220,7 @@ The validator reports an error for each block that would show a placeholder, exc
 An extension adds a block type with a dotted name, such as `acme.waterfall`. It is a WebAssembly 2.0 core module with zero imports and one `render` function. The function takes a request string and returns a result string. [Scene format](../spec/scene-format.md) gives the WIT world, the request, the result and the scene.
 
 - The request holds the block body as canonical JSON, the datasets that the body names, the theme and the view.
-- The result is a scene, an accessible output and an optional `indexText`. The accessible output has a title, a description and at least one table or outline.
+- The result is a scene, an `accessible` output and an optional `indexText`. The `accessible` output has a title, a description and at least one table or outline.
 - An extension body schema MUST have top-level `title` and `description` strings, so that any viewer can build the placeholder. It SHOULD use `data` for a dataset reference.
 - The validator checks the body against the extension schema. It never runs the module. The indexer runs it to get the index text (section 9).
 - On one Wasm runtime, the same module and the same request MUST give the same result bytes. Two different Wasm runtimes MAY give different bytes.
@@ -223,12 +245,12 @@ The validator reports these block diagnostics, beside the general schema and lim
 | The `fields` keys differ from the CSV header names | `content.csv-header` |
 | A record has more or fewer fields than the header | `content.csv-width` |
 | A value does not match the lexical form of its type | `content.value-type` |
-| A column type that the axis of that chart type does not allow | `content.field-type` |
+| A column type that the axis of that chart type does not allow, unless `content.axis-swap` applies | `content.field-type` |
 | A key that the chart type does not allow, such as `sort` on a `line` | `content.chart-option` |
 | Two rows have the same `x` and `series` with no `aggregate` | `content.duplicate-point` |
 | A chart other than `pie` or `donut` needs more than 8 colour groups | `content.group-count` |
 | A pie or donut with other than 2–6 slices, a negative value or a zero sum | `content.pie-data` |
-| `x` and `y` look swapped (warning) | `content.axis-swap` |
+| `x` and `y` look swapped: the swapped pair would be valid (warning). It replaces `content.field-type`. | `content.axis-swap` |
 | A pie or donut slice is less than 3% of the total (warning) | `content.pie-small-slice` |
 | A `percent` column holds a value above 1.5 (warning) | `content.percent-scale` |
 | Two diagram node ids differ only in case or one character (warning) | `content.diagram-near-duplicate` |
@@ -268,7 +290,7 @@ The [decision register](decision-register.md#02-components-cmp) holds each recor
 
 ## Why this design
 
-- **A small checked vocabulary.** The main agent risk is wrong data, not broken syntax. A short typed block lets the validator check each column name and type.
+- **A checked vocabulary of three blocks.** The main agent risk is wrong data, not broken syntax. A typed block lets the validator check each column name and type.
 - **Errors, not silent guesses.** A viewer that ignores an unknown data field can draw wrong data with no sign. A placeholder shows the title, the description and the data instead.
 - **Data, never markup.** Charts, diagrams and extensions all return a scene. One check then protects the page, the pre-render and the PDF.
 - **A Mermaid subset.** GitHub still draws each valid diagram, and the subset removes the Mermaid features that had security advisories.

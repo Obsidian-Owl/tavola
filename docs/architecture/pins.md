@@ -13,8 +13,10 @@
 |---|---|---|
 | 3, 11 | Standards; v1 quality targets | Specification editor |
 | 4, 6, 7, 9, 12 | Runtimes; libraries; tools; time budgets; coverage targets | Core lead |
-| 5, 8 | Drawing engines; bundle chunk budgets | Renderer lead |
+| 5, 8, 14 | Drawing engines; bundle chunk budgets; deck budgets | Renderer lead |
 | 10, 13 | Resource limits; release rules | Security lead |
+
+The analyses gave byte budgets in KB and MB. This file reads them as KiB and MiB ([glossary](../glossary.md#5-abbreviations-and-units)).
 
 ## 2. Rules for these values
 
@@ -45,7 +47,7 @@
 | Field types | Frictionless v2, nine types | CMP-07 |
 | Citation object | W3C Web Annotation `SpecificResource` | AGT-11 |
 | Quote fragment | WICG text directive | AGT-10 |
-| Heading slugs | github-slugger 2.0.0 | SYN-06 |
+| Heading slugs | The GitHub slug algorithm; [§6](#6-libraries) pins its reference library | SYN-06 |
 | Format version | `MAJOR.MINOR`; v1 files carry `tavola: "1.0"` | PKG-06, PKG-07 |
 | Package version | SemVer 2.0.0 | ENG-16 |
 | Normative keywords | BCP 14 | PKG-15 |
@@ -77,7 +79,6 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | Vega | 6.4.2 | Draws a compiled chart as a scene | `chart.js` | C06, SEC-13 |
 | Vega-Lite | 6.5.0, locked Vega-Lite 6 profile | Chart grammar that a `chart` block compiles to | `chart.js` | C06, CMP-04 |
 | vega-interpreter | 2.3.2 (no `'unsafe-eval'`) | Runs Vega expressions with no `eval` | `chart.js` | C06 |
-| Headless browser for PDF and pre-render (not a drawing engine) | Chrome for Testing `chrome-headless-shell`. Its version and SHA-256 are in `tavola-release.json`. | Prints the PDF and writes the pre-render | None | ENG-03 |
 
 - The specification names the reference versions. Each renderer release MUST pin exact drawing engine versions in `tavola-release.json` (C06).
 - Conformance for drawing engine output is structural, not pixel exact (C06).
@@ -96,6 +97,7 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | `@tavola/index` | sqlite-vec, only above 100,000 search chunks | 0.1.9 | SQLite extension for vector search | C36 |
 | `@tavola/export-pdf` | `puppeteer-core` | 26.1.0 | Controls headless Chrome for the PDF export | ENG-03 |
 | `@tavola/index` | `onnxruntime-web`, chosen with the embedding model (O7) | 1.31 | Runs the embedding model | ENG-03 |
+| Reference only, not a dependency | `github-slugger` | 2.0.0 | Defines the GitHub heading slug algorithm that Tavola follows | SYN-06 |
 
 `@tavola/core` has no other runtime dependency. The Go and Python wrappers have none (ENG-02, ENG-07).
 
@@ -105,6 +107,7 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 
 | Area | Tool | Version | Purpose | Id |
 |---|---|---|---|---|
+| PDF and pre-render | Chrome for Testing `chrome-headless-shell` | In `tavola-release.json`, with its SHA-256 | Headless browser that prints the PDF and writes the pre-render | ENG-03 |
 | Tool pins and tasks | mise | 2026.12 | Pins tool versions and runs tasks from `mise.toml` | ENG-08 |
 | Tool pins and tasks | `mise-action` | Commit SHA (§13) | Runs the `mise.toml` tasks in CI | ENG-08 |
 | Workspaces | pnpm | 12.29.0 | JavaScript package manager with workspaces | ENG-06 |
@@ -131,6 +134,8 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | Differential YAML test | `yaml` | 2.9.1 | JavaScript YAML parser, a reference for fuzz target F3 | ENG-11 |
 | Mutation | Stryker, Vitest runner | 10.1.1 | Mutation tests | ENG-10 |
 | Benchmarks | tinybench | 6.2.5 | JavaScript micro-benchmarks | ENG-10 |
+| Benchmarks | Go `testing.B` | Go toolchain (§4) | Go benchmarks | ENG-10 |
+| Go | `gofmt` | Go toolchain (§4) | Go code formatter | ENG-07 |
 | Go | golangci-lint | 2.16.0 | Runs the Go linters govet, staticcheck, errcheck, gosec, revive | ENG-07 |
 | Go | govulncheck | `golang.org/x/vuln` 1.11.0 | Reports known vulnerabilities that Go code calls | ENG-07 |
 | Python | uv | 0.13.14 | Python package and environment manager | ENG-07 |
@@ -143,37 +148,46 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | Workflow checks | `step-security/harden-runner` | 2.24.0 | Watches and limits the network of a CI job | ENG-15 |
 | Supply chain | Syft | 1.57.2 | Writes SBOMs | ENG-18 |
 | Supply chain | `actions/attest-build-provenance` | 4.2.2 | Signs SLSA provenance attestations | ENG-18 |
+| Supply chain | `actions/attest-sbom` | Commit SHA (§13) | Signs SBOM attestations | ENG-18 |
 | Supply chain | OSV-Scanner | 2.7.1 | Checks dependencies against the OSV database | ENG-18 |
 | Supply chain | OpenSSF Scorecard | 2.6.0 | Scores the security practice of the repository | ENG-18 |
 | Supply chain | CodeQL | Query suite `security-extended` | GitHub code scanner | ENG-18 |
 
 ### 7.2 Other named tools and services
 
-The docs name these tools and services. This file holds no version for them.
+The docs name these tools and services. A Tavola release pins none of them. `tools/doccheck` pins only its own Mermaid version.
 
-| Tool or service | Purpose |
-|---|---|
-| Renovate | Opens dependency update pull requests |
-| Dependabot | GitHub alerts for vulnerable dependencies |
-| Sigstore | Signs artefacts with short-lived keys |
-| GitHub Pages | Static site host for the schemas |
-| SignPath Foundation, Azure Artifact Signing | Windows code-signing services |
-| notarytool | Apple notarisation command |
-| SmartScreen | Windows check of downloaded files |
-| c2patool | C2PA command-line tool that reads manifests |
-| dagre | Default Mermaid graph layout, inside the Mermaid bundle |
-| QuickJS, V8 | JavaScript runtimes: a small interpreter; the Chromium and Node.js runtime |
-| Javy | Runs JavaScript in Wasm through QuickJS. Research only. |
-| wazero, Wasmtime | Wasm runtimes for Go and for Rust |
-| veraPDF | PDF/A and PDF/UA checker |
-| Nu validator | W3C HTML checker |
-| GitHub, GitLab, VS Code, Obsidian | Markdown display test targets of EXP-02 |
-| Open VSX | Open registry of VS Code extensions |
-| Linguist, Shiki, Prism, highlight.js | Code highlighters that read the fence info string |
-| qmd | Local Markdown search tool with an MCP server |
-| Turborepo | Monorepo build cache |
-| ruamel.yaml, goccy/go-yaml, PyYAML | Python and Go YAML parsers, references for fuzz target F3 |
-| js-yaml, go-yaml | Generic YAML tools that EXP-18 tests |
+| Tool or service | Version | Purpose |
+|---|---|---|
+| Renovate | Not pinned | Opens dependency update pull requests |
+| Dependabot | Not pinned | GitHub alerts for vulnerable dependencies |
+| Sigstore | Not pinned | Signs artefacts with short-lived keys |
+| GitHub CLI `gh attestation verify` | Not pinned | Checks the attestations of a downloaded release asset |
+| GitHub Pages | Not pinned | Static site host for the schemas |
+| SignPath Foundation, Azure Artifact Signing | Not pinned | Windows code-signing services |
+| notarytool | Not pinned | Apple notarisation command |
+| SmartScreen | Not pinned | Windows check of downloaded files |
+| c2patool | Not pinned | C2PA command-line tool that reads manifests |
+| dagre | Not pinned | Default Mermaid graph layout, inside the Mermaid bundle |
+| ELK (Eclipse Layout Kernel) | Not pinned | Mermaid graph layout that EXP-08 compares with dagre |
+| vega-embed | Not pinned | Vega helper library for web pages. Tavola does not use it. |
+| QuickJS, V8 | Not pinned | JavaScript runtimes. QuickJS is an embeddable interpreter. V8 runs Chromium and Node.js, and runs extension Wasm in the native binary. |
+| Javy | Not pinned | Runs JavaScript in Wasm through QuickJS. Research only. |
+| mdast-util-gfm | Not pinned | Defines the mdast nodes of the GFM extensions, which the Tavola tree follows |
+| diff-match-patch | Not pinned | Text diff library. Its Bitap fuzzy match defines the `changed` re-anchor outcome. |
+| veraPDF | Not pinned | PDF/A and PDF/UA checker |
+| Nu validator | Not pinned | W3C HTML checker |
+| NVDA, VoiceOver, TalkBack | Not pinned | Screen readers on Windows, Apple systems and Android, for the manual test layer |
+| GitHub, GitLab, VS Code, Obsidian | Not pinned | Markdown display test targets of EXP-02 |
+| Prettier, mdformat | Not pinned | Markdown formatters. EXP-02 checks that a save keeps id comments and the asset section. |
+| Open VSX | Not pinned | Open registry of VS Code extensions |
+| Linguist, Shiki, Prism, highlight.js | Not pinned | Code highlighters that read the fence info string |
+| qmd | Not pinned | Local Markdown search tool with an MCP server |
+| Turborepo | Not pinned | Monorepo build cache |
+| ruamel.yaml, goccy/go-yaml, PyYAML | Not pinned | Python and Go YAML parsers, references for fuzz target F3 |
+| js-yaml, go-yaml | Not pinned | Generic YAML tools that EXP-18 tests |
+| ripgrep (`rg`) | Not pinned | Text search tool. The `.ignore` file hides `docs/archive/` from it. |
+| `tools/doccheck` | In this repository. It parses diagrams with Mermaid 12.4.1, the [§5](#5-drawing-engines) reference version. | Runs the documentation checks of [STANDARD §8](../STANDARD.md#8-checks) |
 
 ## 8. Bundle chunk budgets
 
@@ -239,6 +253,7 @@ These are the safety ceilings for every viewer (SEC-17). [security](security.md)
 | Extension call | 2 s; 64 MiB of memory; a new instance; at most 1 MiB of JSON output | SEC-09, C33 |
 | Scene | 1 MiB; 10,000 nodes; depth 32; 200,000 path commands; 100,000 text characters | CMP-15, SEC-17 |
 | Index text | 64 KiB for each block | CMP-18 |
+| Organisation policy file | 1,000 rules in each of `external_data` and `extensions`; a `match` of 2,048 characters for data and 72 for extensions; an `id` of 64 characters | SEC-08 |
 | Blocks that draw at the same time | 4. Print, PDF and deck preparation draw all blocks first. | CMP-19 |
 | External sources | 10 for each file; fetch timeout 10 s | SEC-07, SEC-17 |
 | External source response, `max_bytes` | Default 1 MiB; ceiling 5 MiB | SEC-07 |
@@ -304,6 +319,45 @@ These are the safety ceilings for every viewer (SEC-17). [security](security.md)
 | Published schema | A published schema file never changes | ENG-19, C38 |
 | SLSA level | Build Level 2 from `0.1.0`; Build Level 3 from `1.0.0-rc.1` | ENG-18 |
 
+## 14. Deck budgets
+
+`@tavola/core` decides each deck split with these counts, not with font metrics (VIE-06). [Views and deck](views-and-deck.md#6-canvas-and-overflow) gives the rules. The [deck model](../spec/deck-model.md#1-region-geometry) gives the budget class of each slide region.
+
+| Budget class | Width | Slide regions |
+|---|---|---|
+| Full | 1184 px | `focus` body. Also the `statement` line (1088 px), the visual of a text-and-visual `split` (768 px) and the `full` body (1280 px). |
+| Half | 576 px | `split` with two cells of one kind |
+| Narrow | 376–384 px | The text cell of a text-and-visual `split`; `columns` cells |
+| Grid cell | 576×240 px | `grid` cells |
+| Title limit | Not applicable | Each title region: the slide title limit below |
+
+| Count budget | Full | Half | Narrow | Grid cell | Id |
+|---|---|---|---|---|---|
+| Words in text items | 60 | 30 | 25 | 20 | VIE-06 |
+| List items, all levels | 8 | 5 | 4 | 3 | VIE-06 |
+| List depth | 2 | 2 | 1 | 1 | VIE-06 |
+| Table body rows | 8 | 6 | 4 | 3 | VIE-06 |
+| Table columns | 6 | 4 | 3 | 4 | VIE-06 |
+| Code lines / characters in a line | 14 / 70 | 10 / 34 | 10 / 22 | 4 / 34 | VIE-06 |
+| Visuals | 1 | 1 | 1 | 1 | VIE-06 |
+
+| Slide limit | Value | Id |
+|---|---|---|
+| Cells on a slide | 4 | VIE-05 |
+| Slide title | 12 words | VIE-06 |
+| Speaker notes | 450 words | VIE-06 |
+| Table on a slide | 24 body rows. A longer table never splits; the deck view scrolls it. | VIE-06, C27 |
+| Table in deck PDF | The first 8 body rows, then the line "N more rows in the document" | VIE-06, C27 |
+
+| Text | Default | Shrink steps at display | Minimum | Id |
+|---|---|---|---|---|
+| Title | 48 px | 48, 42, 36 | 36 px | VIE-06 |
+| Body | 32 px | 32, 28, 24 | 24 px | VIE-06 |
+| Tables, code, chart labels | 24 px | None | 24 px | VIE-06 |
+| Footer | 16 px | None | 16 px | VIE-06 |
+
+The text minimum is 24 px, 1/30 of the canvas height. Only the footer is smaller.
+
 ## Decisions
 
 | Id | Decision |
@@ -311,8 +365,10 @@ These are the safety ceilings for every viewer (SEC-17). [security](security.md)
 | [C06](conflict-log.md) | Reference drawing engine versions; exact release pins |
 | [C07](conflict-log.md) | Measured bundle chunk budgets |
 | [C23](conflict-log.md) | SEC-17 is the ceiling; vocabularies are stricter |
+| [C27](conflict-log.md) | Deck tables scroll; deck PDF cuts rows |
 | [C37](conflict-log.md) | One Node.js range |
 | [SEC-17](decision-register.md#04-security-and-trust-sec) | Fixed resource limits, with a fallback |
+| [VIE-06](decision-register.md#03-views-theming-and-export-vie) | Fixed canvas, count budgets, fixed splits |
 | [ENG-01](decision-register.md#09-engineering-platform-eng) | Runtimes and their supported ranges |
 | [ENG-05](decision-register.md#09-engineering-platform-eng) | Dependency checklist, exact pins, 7-day wait |
 | [ENG-10](decision-register.md#09-engineering-platform-eng) | Eight test layers with coverage targets |

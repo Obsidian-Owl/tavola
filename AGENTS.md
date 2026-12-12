@@ -11,7 +11,7 @@
 
 - Open [docs/README.md](docs/README.md). Its topic table links the section that answers each common question.
 - Stop at the first layer that answers. [STANDARD §1](docs/STANDARD.md#1-who-reads-these-docs-and-how) shows the layers L0 to L4.
-- To outline a file, run `python3 -I tools/doccheck/outline.py FILE.md`. It lists each heading and its anchor, and skips fenced examples. A `grep` for `^#` lists their headings too.
+- To outline a file, run `python3 -I tools/doccheck/outline.py FILE.md`. It lists each heading and its anchor, and skips fenced examples.
 - The [glossary](docs/glossary.md) defines each term and each current id family.
 
 ## Rules for agents

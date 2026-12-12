@@ -76,10 +76,10 @@ Each way in takes one step (BRW-07). All five come from one release.
 | Way in | Mode |
 |---|---|
 | Script tag: copy the release folder to the site, then add one `<script type="module">` and one `<tavola-view>` element | Embedded mode |
-| npm: `npm install @tavola/view`, then `render(element, source, options)` | Embedded mode |
+| npm: `npm install @tavola/view`, then `render(element, source, options)` ([renderer interface](../spec/renderer-api.md)) | Embedded mode |
 | Standalone viewer file `tavola-viewer.html`: open a file with the file picker or by drag and drop | Standalone mode |
 | Viewer web app: the hosted viewer page is also an installable web app with a file handler for `.md` files | Standalone mode |
-| Publish action `Obsidian-Owl/tavola/publish-action`, or `tavola build`. It validates a folder, pre-renders each file, copies the sources and the renderer, and writes an index and sitemap. | Pre-rendered mode |
+| Publish action `Obsidian-Owl/tavola/publish-action`, or `tavola build` ([command table](implementation.md#32-the-binary)). It validates a folder, pre-renders each file, copies the sources and the renderer, and writes an index and sitemap. | Pre-rendered mode |
 
 A script tag MAY load the renderer from a CDN only with an exact version and an `integrity` hash. An emailed file needs one step: a text editor, the viewer web app, or a drag onto the viewer page. The viewer page reads the file locally and sends nothing.
 
@@ -103,7 +103,7 @@ The `isolation` attribute of `<tavola-view>`, and the `isolation` option of `ren
 | `frame` | The whole view in one sandboxed `srcdoc` frame | `'none'` | Platforms that show files from untrusted users next to their own interface |
 | `origin` | The Diagram frame and the Scene frame load from a separate renderer origin, named in `renderer-origin` | The renderer origin only | A hosted viewer that can set HTTP headers |
 
-With `isolation="origin"`, the host page's `frame-src` MUST list the renderer origin and no other origin. Every other host policy keeps `frame-src 'none'`. The renderer origin serves its frame pages with the policy in §5.3, sets no cookies and has no `frame-ancestors` limit. These frame pages hold no data, so a hostile page that embeds them gains nothing.
+With `isolation="origin"`, the host page's `frame-src` MUST list the renderer origin and no other origin. Every other host policy allows no origin that an attacker controls in `frame-src` (§5.2). The renderer origin serves its frame pages with the policy in §5.3, sets no cookies and has no `frame-ancestors` limit. These frame pages hold no data, so a hostile page that embeds them gains nothing.
 
 ### 4.4 Restricted mode
 
@@ -113,8 +113,8 @@ The renderer shows each rich block as source in these cases:
 |---|---|
 | The host page policy has no `frame-src` rule. | Embedded mode |
 | The start-up probe finds that the host page policy does not stop frame navigation. [EXP-03](experiments.md) specifies the probe. | Embedded mode |
-| The page is cross-origin isolated (`crossOriginIsolated` is true). | All modes with script |
-| The browser engine has not passed the [EXP-03](experiments.md) leak test. | All modes with script |
+| The page is cross-origin isolated (`crossOriginIsolated` is true). | Embedded mode, standalone mode |
+| The browser engine has not passed the [EXP-03](experiments.md) leak test. | Embedded mode, standalone mode |
 
 Tavola makes the [safety claim](security.md#2-the-safety-claim) for a browser engine only after that engine passes EXP-03. Open item O4 decides what WebKit does if it runs sandboxed frames on the page thread.
 
@@ -262,7 +262,7 @@ The Browser Viewer class has three Browser Viewer profiles, one for each mode (B
 
 | Browser Viewer profile | Required tests |
 |---|---|
-| Embedded | Display plan and DOM snapshot. The EXP-03 leak matrix. Zero Trusted Types violations. The `tav-` id prefix. |
+| Embedded | Display plan and DOM snapshot. The EXP-03 leak matrix. No Trusted Types violation. The `tav-` id prefix. |
 | Standalone | As Embedded, from `https:` and from `file:`, with zero requests of any kind |
 | Pre-render | No script. The `<meta>` CSP, source link and SHA-256. The HTML passes the Nu validator. Display with JavaScript off, a crawler text check, zero requests. |
 
@@ -303,11 +303,12 @@ The leak matrix uses three host page CSPs: "none", "lax" (`default-src *`) and "
 | Native rendering only | The reader's browser, in frames | Yes | Yes | No | 14 to 18 person-weeks |
 | **Native rendering plus a same-code pre-render (chosen)** | The reader's browser | Yes | Yes | Yes | Native rendering only, plus 3 to 4 person-weeks |
 
-The U3 check of this choice is in the [roadmap](roadmap.md#4-the-u3-check).
+The [roadmap](roadmap.md#4-native-rendering-check-u3) gives the native rendering check (U3) of this choice.
 
 ## Read next
 
 - [Security](security.md): trust boundaries, the safety claim, links, limits, hidden content and signatures.
 - [Data policy](data-policy.md): external data, consent and organisation policy in embedded mode.
 - [Components](components.md): the blocks, their placeholders and the scene.
+- [Renderer interface](../spec/renderer-api.md): `render`, its options and the view object.
 - [Pins](pins.md#8-bundle-chunk-budgets): the size budget of each bundle chunk, and the [Mermaid and Vega versions](pins.md#5-drawing-engines).

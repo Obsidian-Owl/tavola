@@ -40,7 +40,7 @@ All text semantics live once, in `@tavola/core`. Two parsers can read one file i
 | Fetches | The renderer fetches declared data, never the core ([data policy §2](data-policy.md#2-who-fetches)). |
 | Trust | The core is one part of trusted viewer code. [Security](security.md) gives the trust zones. |
 | Parser interface | The parser sits behind `parse(bytes): Tree`. A faster parser MAY replace micromark if it passes 100% of the Parser cases. |
-| Renderer interface | `render(element, source, options)`, with the `isolation` option ([browser §4.3](browser.md#43-isolation-options)). The browser mode sets the DOM id form. |
+| Renderer interface | `render(element, source, options)` ([renderer interface](../spec/renderer-api.md)). The browser mode sets the DOM id form. |
 | Hashes | SHA-256 comes from Web Crypto, `crypto.subtle.digest`, in every runtime. |
 
 ## 3. Runtimes and packages
@@ -53,7 +53,7 @@ v1 ships the packages below. All of them share one version number ([engineering 
 |---|---|---|
 | `@tavola/core`, `@tavola/assets`, `@tavola/schemas` | Browser, Node | Parser, validator, fixes, producer, asset section, JSON Schemas |
 | `@tavola/view` | Browser | The renderer, its bundle chunks, `tavola-viewer.html` and `tavola-csp.json` |
-| `@tavola/chart`, `@tavola/diagram`, `@tavola/exthost` | Browser | Chart compiler, Mermaid host and scene converter, extension host |
+| `@tavola/chart`, `@tavola/diagram`, `@tavola/exthost` | Browser | Chart compiler; Mermaid subset check, frame document and scene converter; extension host |
 | `@tavola/export-pdf`, `@tavola/cli`, `@tavola/lsp`, `@tavola/index` | Node | PDF export, CLI and binary input, language server, reference indexer and MCP server |
 | `@tavola/vscode` | VS Code | A thin LSP client. It ships in M2 only if the agent tools lead accepts the scope. |
 | Go module `github.com/Obsidian-Owl/tavola/go` | Go | A wrapper over the binary, with no runtime dependencies |
@@ -63,7 +63,7 @@ The Go and Python packages ship in v1 as wrappers, built in M1 (U14). A WebAssem
 
 ### 3.2 The binary
 
-The native binary, `tavola`, is a Node single executable application. It holds the CLI, the LSP server, the indexer, the MCP server and the PDF export. It holds no native addon.
+The native binary, `tavola`, is a Node single executable application. It holds the CLI, the LSP server, the indexer, the MCP server, the PDF export and the pre-render build. It holds no native addon.
 
 | Item | Rule |
 |---|---|
@@ -73,6 +73,25 @@ The native binary, `tavola`, is a Node single executable application. It holds t
 | Response | `{"id": 7, "ok": true, "result": {…}}`, with the same `id` |
 | Process | A wrapper keeps one binary process open. A bad request line gives an error response, and the process stays alive. |
 | Version check | A wrapper requires the same `MAJOR.MINOR` from `tavola version --json` as its own version. |
+
+This table lists every `tavola` command. The linked section owns the rules of each one.
+
+| Command | Purpose | Rules |
+|---|---|---|
+| `tavola check` | Validate files and report diagnostics | [Validator §2](validator.md#2-where-the-validator-runs) |
+| `tavola lsp` | Language server on standard I/O | [Validator §2](validator.md#2-where-the-validator-runs) |
+| `tavola rules` | Print the rule registry | [Rules](../spec/rules.md) |
+| `tavola explain <rule>` | Print the long help for one rule | [Validator §2](validator.md#2-where-the-validator-runs) |
+| `tavola ext install` | Check and install a local extension module | [Packaging §6.3](packaging.md#63-module-manifest-and-installation) |
+| `tavola version` | Print the version; `--json` for the wrappers | This section |
+| `tavola serve --stdio` | Answer JSON line requests from the wrappers | This section |
+| `tavola git-textconv` | Show each asset as its header line in Git diffs | [Packaging §3](packaging.md#3-asset-section) |
+| `tavola pack`, `tavola unpack` | Embed linked files; write assets into a new folder | [Packaging §3](packaging.md#3-asset-section) |
+| `tavola convert` | Convert to and from Zipdown | [Packaging §3](packaging.md#3-asset-section) |
+| `tavola build` | Validate a folder and pre-render each file | [Browser §4.1](browser.md#41-five-ways-in), [§4.6](browser.md#46-pre-rendered-mode) |
+| `tavola pdf` | Export a file as tagged PDF | [Themes and PDF §5](themes-and-pdf.md#5-pdf-export) |
+| `tavola conformance run` | Run the conformance suite through an adapter | [Conformance cases §4](../spec/conformance.md#4-adapters-and-results) |
+| MCP server: the command is open item [O25](open-items.md) | Serve the six MCP tools on standard I/O | [Search and citations §6](search-and-citations.md#6-mcp-server) |
 
 ### 3.3 Install
 
@@ -143,7 +162,7 @@ if err := json.Unmarshal(out, &report); err != nil {
 | Browser failures | A browser test fails on any request outside the base URL, any CSP or Trusted Types violation, or a bundle chunk above its budget. |
 | Static output | A pre-rendered page MUST contain no script. |
 | Example file | [The example file](examples/quarterly-review.tavola.md) is a must-pass case for every class. It MUST validate with no error and no warning. |
-| Example file in CI | CI runs the example file on each change to the architecture, the register or a schema. |
+| Example file in CI | CI runs the example file in each pull request, in the merge queue, each night and at each release (§4.2). |
 
 ### 4.2 Cases and the suite
 
@@ -262,4 +281,5 @@ The [decision register](decision-register.md) holds each record.
 
 - [Engineering](engineering.md): repository, tests, CI and releases.
 - [Conformance case format](../spec/conformance.md).
+- [Renderer interface](../spec/renderer-api.md): `render`, its options and the view object.
 - [Roadmap](roadmap.md): when each class enters CI.

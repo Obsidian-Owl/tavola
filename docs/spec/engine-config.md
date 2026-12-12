@@ -108,4 +108,4 @@ await view.runAsync();                // the View is never stored on globalThis
 postMessage({ id, ok: true, scene: JSON.stringify(toScene(view.scenegraph().root)) });
 ```
 
-`toScene` writes the [scene format](scene-format.md). It keeps the `_row` value of each data mark as the scene `key`. The renderer then draws the detail, focus and "Show data" interactions from those keys.
+`toScene` writes the [scene format](scene-format.md). It writes the scene `key` of each data mark as `r` followed by its `_row` value, such as `r12`. The renderer then draws the detail, focus and "Show data" interactions from those keys.

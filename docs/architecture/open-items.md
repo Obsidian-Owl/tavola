@@ -1,6 +1,6 @@
 # Open items
 
-**Status:** current. **Purpose:** the open items O1 to O29, each with one owner role and one due milestone. **Owner:** specification editor.
+**Status:** current. **Purpose:** the open items O1 to O30, each with one owner role and one due milestone. **Owner:** specification editor.
 
 Each open item has one owner role and one due milestone. An owner who cannot close an item by its due milestone records a new date here. A closed item names the file that closes it. The [roadmap](roadmap.md) gives the milestones.
 
@@ -20,7 +20,7 @@ Each open item has one owner role and one due milestone. An owner who cannot clo
 | O12 | How does the security response process meet the 7-day advisory rule (C06)? | Security lead | M1 | Open |
 | O13 | Which legal entity holds the Apple and Windows code-signing identities and the Apple developer account (ENG-17, X-ENG-2)? | Specification editor | M0 | Open |
 | O14 | How can the public standalone viewer show reader-approved live data in 1.x? In v1 it never fetches, and an external data block shows static data and a note (C39). The v1.1 managed viewer build does not wait for this item. | Security lead | 1.x | Open |
-| O15 | Which domain holds the schema `$id` values, rule pages and package paths (U10)? | Specification editor | M0 exit | Open |
+| O15 | Which domain holds the schema `$id` values, rule pages and package paths (U10)? | Specification editor | M0 | Open |
 | O16 | What is the body byte limit? EXP-06 measures it, and [pins](pins.md#10-resource-limits) holds 1 MiB until then. | Core lead | M0 | Open |
 | O17 | Does EXP-08 choose dagre or ELK, and a scene or a PNG for diagrams? What layout cost is too high? | Renderer lead | M0 | Open |
 | O18 | Must Tavola mode require `topics` and `audience`? Until then, the self-describing requirement is only partly met. | Specification editor | M0 | Open |
@@ -35,3 +35,4 @@ Each open item has one owner role and one due milestone. An owner who cannot clo
 | O27 | Which Apple uniform type identifier does a Tavola file use? It waits for O15. | Specification editor | M1 | Open |
 | O28 | Does RFC 8785 canonical JSON work for the two sample extensions (C42)? | Renderer lead | M4 | Open |
 | O29 | Does the rule `export.alt-absent` (error) still hold? `a11y.image-alt` gives only a warning for an image with no alt text, and the schemas already require the text alternatives of charts and diagrams. | Agent tools lead | M0 | Open |
+| O30 | Organisation fetch proxy, private-network sources and an organisation-wide external-link confirmation: which keys does the policy file add, and how do viewers apply them (C55)? | Security lead | v1.1 | Open |

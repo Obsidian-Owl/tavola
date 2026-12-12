@@ -2,7 +2,7 @@
 
 **Status:** current. **Purpose:** the diagnostic object, its JSON form, a worked example and the LSP and SARIF mappings. **Owner:** [validator](../architecture/validator.md).
 
-The validator reports each problem as one diagnostic object. The JSON Schema is [diagnostic.schema.json](schemas/diagnostic.schema.json). It uses no `oneOf`, `not` or recursion, so it stays inside the subset that model APIs accept for structured output. The rule ids are in the [rule registry](rules.md).
+The validator reports each problem as one diagnostic object. The JSON Schema is [diagnostic.schema.json](schemas/diagnostic.schema.json). It uses no `oneOf`, `not` or recursion, so it stays inside the subset that language model APIs accept for structured output. The rule ids are in the [rule registry](rules.md).
 
 ## Fields
 
@@ -12,7 +12,7 @@ The validator reports each problem as one diagnostic object. The JSON Schema is 
 | `severity` | Yes | `error`, `warning` or `note` |
 | `message` | Yes | One sentence to the message template, 300 characters or fewer |
 | `location` | Yes | The position of the problem; see below |
-| `related` | No | Up to 10 objects, each with a `message` and a `location` |
+| `related` | No | Up to 10 objects, each with a `message` of 200 characters or fewer and a `location` |
 | `help` | No | One imperative sentence, 300 characters or fewer |
 | `url` | No | The rule page |
 | `fixes` | No | Up to 5 fixes |

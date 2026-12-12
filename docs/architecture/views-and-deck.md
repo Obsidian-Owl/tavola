@@ -7,7 +7,7 @@
 
 **Status:** current. **Read next:** [themes and PDF](themes-and-pdf.md), [deck model types](../spec/deck-model.md), [validator](validator.md).
 
-The [glossary](../glossary.md) defines slide level, slide group, part, item, text item, visual, cell, region, notes, marker token and marker block.
+The [glossary](../glossary.md) defines slide level, slide group, part, item, text item, visual, slide cell, slide region, notes, marker token and marker block. In this file, "cell" means a slide cell and "region" means a slide region.
 
 ## 1. From one tree to two views
 
@@ -20,7 +20,7 @@ flowchart LR
   PL --> CE["3 Group items into cells"]
   CE --> LA["4 Choose a layout"]
   LA --> BU{"5 Within budget?"}
-  BU -->|"no, can split"| SP["Split at an item, row or cell"]
+  BU -->|"no, can split"| SP["Split between items or rows"]
   SP --> CE
   BU -->|"yes"| DK["Deck model"]
   T --> DM["Doc model"]
@@ -35,7 +35,7 @@ flowchart LR
 
 ## 2. Slide boundaries
 
-Let L be the slide level. The front matter key `deck.slide-level` sets it ([format](format.md)). L MUST be 1, 2 or 3. The default is 2.
+Let L be the slide level. The `slide-level` key under `deck` in the front matter sets it ([format](format.md#6-front-matter)). L MUST be 1, 2 or 3. The default is 2.
 
 | # | Source | Deck result |
 |---|---|---|
@@ -47,7 +47,7 @@ Let L be the slide level. The front matter key `deck.slide-level` sets it ([form
 | 6 | Heading at level L + 1 | Starts a cell, and becomes the cell header (§5). |
 | 7 | Heading deeper than L + 1 | Becomes a bold text item. |
 | 8 | Top-level thematic break: `---`, `***` or `___` | Ends the current part, and starts a continuation part of the same slide group. |
-| 9 | A part over its budget | The core splits the part at an item, row or cell (§6). |
+| 9 | A part over its budget | The core splits the part between items, list items or table rows (§6). |
 
 Segmentation rules:
 
@@ -104,7 +104,7 @@ marker-line   = marker-token *( ws marker-token )
 marker-token  = "[!" view-name "]" / "[!layout" SP layout-name "]"
 view-name     = "slide" / "slide-only" / "notes-only" / "doc-only"
 layout-name   = 1*( ALPHA / DIGIT / "-" )
-              ; any name parses; not one of the eight layouts of §5 gives deck.layout-unknown (C54)
+              ; any name parses; not one of the eight layouts of section 5 gives deck.layout-unknown (C54)
 ws            = 1*( SP / HTAB / EOL )
 ```
 
@@ -116,7 +116,7 @@ ws            = 1*( SP / HTAB / EOL )
 | 4 | Block scope: a marker with content applies to all the content of its block quote. It wins over a section-scope marker for its own blocks. | — |
 | 5 | Section scope: an empty marker block applies to its heading, and to the blocks up to the next heading of that level or higher. | — |
 | 6 | An empty marker block MUST directly follow its heading, with only blank lines between. Elsewhere, and for `notes-only`, it has no effect. | `deck.marker-empty`, except for `layout` (rule 7) |
-| 7 | A `layout` marker MUST have section scope. | `deck.layout-position` |
+| 7 | A `layout` marker MUST have section scope. A slide has at most one `layout` marker block. | `deck.layout-position`; a second block gives `deck.layout-duplicate` |
 | 8 | Marker blocks MUST NOT nest, and MUST NOT contain headings. | `deck.marker-nested`, `deck.marker-heading` |
 | 9 | A `[!name]` token with any other name is not a marker, and the block stays a block quote. The five GitHub alert names follow [format](format.md). | `deck.marker-unknown` |
 | 10 | A lazy continuation line can join a marker block. Writers SHOULD put the token line alone in the first paragraph: `> [!slide]`, then `>`, then the content. A blank line follows the block. | `deck.marker-lazy` |
@@ -189,70 +189,52 @@ The order for screen readers follows the source order, not the region order.
 
 The deck canvas is 1280×720 CSS px (16:9). The page style sheet scales it uniformly to the screen with CSS `transform: scale()`, with letterbox bars. Count budgets in the core decide each split, so the slide list does not depend on font metrics.
 
-Each layout has fixed regions on the canvas. The [deck model](../spec/deck-model.md) gives the position, size and budget class of each region.
+Each layout has fixed slide regions on the canvas. The [deck model](../spec/deck-model.md#1-region-geometry) gives the position, size and budget class of each slide region.
 
-Count budgets (normative):
-
-| Budget | Full (1184 px) | Half (576 px) | Narrow (376–384 px) | Grid cell (576×240 px) |
-|---|---|---|---|---|
-| Words in text items | 60 | 30 | 25 | 20 |
-| List items, all levels | 8 | 5 | 4 | 3 |
-| List depth | 2 | 2 | 1 | 1 |
-| Table body rows | 8 | 6 | 4 | 3 |
-| Table columns | 6 | 4 | 3 | 4 |
-| Code lines / characters in a line | 14 / 70 | 10 / 34 | 10 / 22 | 4 / 34 |
-| Visuals | 1 | 1 | 1 | 1 |
-
-Slide limits: 4 cells, a title of 12 words or fewer, and notes of 450 words or fewer (§7).
-
-| Text | Default | Shrink steps at display | Minimum |
-|---|---|---|---|
-| Title | 48 px | 48, 42, 36 | 36 px |
-| Body | 32 px | 32, 28, 24 | 24 px |
-| Tables, code, chart labels | 24 px | None | 24 px |
-| Footer | 16 px | None | 16 px |
-
-The text minimum is 24 px, which is 1/30 of the canvas height. Only the footer is smaller. The renderer measures fit at display and shrinks text only within these steps.
+The [deck budgets in pins](pins.md#14-deck-budgets) are normative. They give the count budget of each budget class, the slide limits and the text sizes. The renderer measures fit at display and shrinks text only within the shrink steps of that section.
 
 Split rules (normative):
 
-1. Split a part only between list items, table rows or cells. The [deck model](../spec/deck-model.md) gives the exact split algorithm.
+1. Split a part only between items, list items or table rows, never inside an item. The [deck model](../spec/deck-model.md#2-split-algorithm-normative) gives the exact split algorithm.
 2. Keep items in source order. Each new part keeps the slide title, with the "(k/n)" suffix of §2.
 3. Move each notes block to the part that holds the nearest item before it, or else to part 1.
 
 | Overflow case | Rule |
 |---|---|
-| Paragraph, code block, image or rich block over its budget | Never split. It stays on its slide, and `deck.over-budget` warns. |
-| Table with more than 24 body rows | Never split. The deck view shows the full table, with scroll and sort. `deck.table-truncated` warns, and suggests `[!doc-only]` or a chart. |
-| The same table in deck PDF | Rows 1 to 8, then the localised line "N more rows in the document" |
-| A part splits | `deck.split` (note). If one heading gives more than 3 parts, `deck.long-section` (note). |
+| Paragraph, code block, image or rich block over its budget | Never split. It stays on its slide, and `deck.over-budget` reports it. |
+| Table above the slide table limit in [pins](pins.md#14-deck-budgets) | Never split. The deck view shows the full table, with scroll and sort. `deck.table-truncated` reports it, and suggests `[!doc-only]` or a chart. |
+| The same table in deck PDF | The first rows, up to the deck PDF limit in [pins](pins.md#14-deck-budgets), then the localised line "N more rows in the document" |
+| A part splits | `deck.split` reports it. If one heading gives more than 3 parts, `deck.long-section` reports it too. |
 
 ## 7. Deck diagnostics
 
-Two [validator](validator.md#1-stages) stages report these rules. Stage 2, Structure, always checks the marker and layout syntax. Stage 8, Deck fit, checks the fit, only when the validator stages table says so.
+Two [validator](validator.md#1-stages) stages report these rules. Stage 2, Structure, always checks the marker and layout syntax. Stage 8, Deck fit, checks the fit, only when the validator stages table says so. [Rules](../spec/rules.md#registry) gives the level, the stage and the fix of each rule.
 
-| Rule id | Stage | Severity | Trigger |
-|---|---|---|---|
-| `deck.untitled` | 8 | warning | Items before the first slide heading |
-| `deck.break-empty` | 8 | warning | A thematic break starts a part with no slide items |
-| `deck.statement-slide` | 8 | warning | A slide shows only its title, and its notes hold text |
-| `deck.split` | 8 | note | A part split into more parts |
-| `deck.long-section` | 8 | note | One heading gives more than 3 parts |
-| `deck.over-budget` | 8 | warning | An item that cannot split, other than a table above 24 body rows, is over its region budget |
-| `deck.title-long` | 8 | warning; error above 20 words | A title above 12 words |
-| `deck.title-duplicate` | 8 | warning | Two slides with the same title |
-| `deck.notes-long` | 8 | note | Notes above 450 words |
-| `deck.table-truncated` | 8 | warning | A table above 24 body rows on a slide |
-| `deck.marker-unknown` | 2 | warning | `[!name]` that is not a marker or an alert |
-| `deck.marker-empty` | 2 | warning | An empty marker block, other than `layout`, where it has no effect |
-| `deck.marker-duplicate` | 2 | error | Two view markers, or two `layout` markers, in one marker block |
-| `deck.marker-nested` | 2 | error | A marker block inside a marker block |
-| `deck.marker-heading` | 2 | error | A heading inside a marker block |
-| `deck.marker-lazy` | 2 | note | A lazy continuation line inside a marker block |
-| `deck.layout-unknown` | 2 | error | `[!layout NAME]` with a name that is not one of the eight |
-| `deck.layout-duplicate` | 2 | error | A second layout override on one slide, in another marker block |
-| `deck.layout-position` | 2 | warning | A layout override that is not directly after the slide heading |
-| `deck.layout-mismatch` | 8 | warning | An override that cannot hold the cells |
+| Rule id | Trigger |
+|---|---|
+| `deck.untitled` | Items before the first slide heading |
+| `deck.break-empty` | A thematic break starts a part with no slide items |
+| `deck.statement-slide` | A slide shows only its title, and its notes hold text |
+| `deck.split` | A part split into more parts |
+| `deck.long-section` | One heading gives more than 3 parts |
+| `deck.over-budget` | An item that cannot split is over the budget of its slide region. A table above the slide table limit gives `deck.table-truncated` instead. |
+| `deck.title-long` | A title above the slide title limit |
+| `deck.title-duplicate` | Two slides with the same title |
+| `deck.notes-long` | Notes above the speaker notes limit |
+| `deck.table-truncated` | A table above the slide table limit, on a slide |
+| `deck.diagram-size` | A diagram has more than 30 nodes or 40 messages ([components](components.md#5-the-mermaid-block)) |
+| `deck.marker-unknown` | `[!name]` that is not a marker or an alert |
+| `deck.marker-empty` | An empty marker block, other than `layout`, where it has no effect |
+| `deck.marker-duplicate` | Two view markers, or two `layout` markers, in one marker block |
+| `deck.marker-nested` | A marker block inside a marker block |
+| `deck.marker-heading` | A heading inside a marker block |
+| `deck.marker-lazy` | A lazy continuation line inside a marker block |
+| `deck.layout-unknown` | `[!layout NAME]` with a name that is not one of the eight |
+| `deck.layout-duplicate` | A second layout marker block on one slide. It replaces `deck.layout-position` for that block. |
+| `deck.layout-position` | The one layout marker block of a slide does not stand directly after the slide heading |
+| `deck.layout-mismatch` | An override that cannot hold the cells |
+
+The [deck budgets in pins](pins.md#14-deck-budgets) give each limit that these triggers name.
 
 ## 8. Page contract, doc view and deck view
 
@@ -272,12 +254,12 @@ Two [validator](validator.md#1-stages) stages report these rules. Stage 2, Struc
 | Deck view rule | Value |
 |---|---|
 | Slide semantics | Each slide has `role="group"`, `aria-roledescription="slide"` and the label "Slide k of n: TITLE". |
-| Slide change | A polite live region announces the change, and focus moves to the slide title. |
+| Slide change | A polite ARIA live region announces the change, and focus moves to the slide title. |
 | Presenter window | Current slide, next slide, notes with full format and a size control, elapsed time and slide number |
-| One window only | The same window shows the presenter layout. [Browser](browser.md) gives the keys, fullscreen and window control. |
+| Second window blocked | If a popup blocker stops the presenter window, the main window shows a split presenter layout. [Browser](browser.md#7-interaction-and-presentation) gives the keys, fullscreen and window control. |
 | Narrow screens | Below 600 px of viewport width, slides show as a vertical list, with the notes under each slide. A control opens the doc view. |
 | Motion | No slide transitions in v1. This also meets `prefers-reduced-motion`. |
-| Position | The URL fragment holds the id of the slide heading, so a citation link opens the right slide ([search and citations](search-and-citations.md)). |
+| Position | [Browser](browser.md#7-interaction-and-presentation) gives the URL fragment of each slide, so a citation link opens the right slide. |
 | Browser print | One slide on each 1280×720 px page. A notes option prints one slide and its notes on each A4 or Letter page. |
 
 ## Decisions
