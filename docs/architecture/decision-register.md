@@ -87,7 +87,7 @@ Eleven parts of decisions are withdrawn, superseded or wait for an open item. v1
 | VIE-08 | Responsive doc view with a contents list | Accepted | Show the doc view as one responsive column with a contents list and print rules. |
 | VIE-09 | The deck presents in the browser | Accepted | Present the deck in the browser with keyboard control, fullscreen and a presenter window. |
 | VIE-10 | One DTCG theme file, view roles, 8 colours | Changed by review | Store a theme as one DTCG 2025.10 resolver file with view roles and 8 chart colours. Any DTCG colour space, with a required `hex` fallback (PPT-A02). A theme sets `size.deck-title` from 36 to 72 px and each other `size.deck-*` design token from 24 to 72 px (C61). |
-| VIE-11 | One fixed table compiles the tokens | Accepted | Compile tokens through one fixed table to CSS, Vega-Lite and Mermaid. |
+| VIE-11 | One fixed table compiles the design tokens | Accepted | Compile design tokens through one fixed table to CSS, Vega-Lite and Mermaid. |
 | VIE-12 | The dark colour scheme is a `mode` modifier | Accepted | Express the dark colour scheme as a `mode` modifier with `light-dark()` pairs. |
 | VIE-13 | Front matter names the theme, never fetched | Changed by review | Name the theme in front matter and never fetch it; names are `name` or `prefix.name` (C24). Forced, then installed themes win; a file theme needs an `x-` name (REV-17). |
 | VIE-14 | No author CSS, and a contrast gate | Accepted | Allow no author CSS; generate all styles from typed tokens; reject themes that fail contrast. |

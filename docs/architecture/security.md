@@ -125,7 +125,7 @@ A link has one of four kinds (SEC-05). Any other target becomes text.
 | Embedded raster only | The renderer shows only raster images from the asset section: PNG, JPEG, WebP, AVIF and GIF (SEC-06). |
 | Checks first | The renderer checks the size, the SHA-256 and the magic bytes against the declared media type. Only then does it make a `blob:` URL. |
 | No SVG | SVG is not an asset type in v1. The renderer MUST NOT create a `blob:` or `data:` URL for SVG, HTML or XML bytes. |
-| Remote images | A remote image is external data. It needs an `image` data source and approval (C49, [data policy §3](data-policy.md#3-declare-a-data-source)). |
+| Remote images | A remote image is external data. It needs an `image` data source and approval (C49, [data policy §3](data-policy.md#3-declare-a-data-source)). [Data policy §5](data-policy.md#5-consent) gives what it shows. |
 | Alt text | Each image SHOULD have alt text that describes it. No alt text, or the file name as the text, gives `a11y.image-alt` (warning). |
 
 ## 5. External data
