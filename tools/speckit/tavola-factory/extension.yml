@@ -1,0 +1,55 @@
+schema_version: "1.0"
+
+extension:
+  id: factory
+  name: "Tavola factory gates"
+  version: "0.1.0"
+  description: "Scope a brief, prove red tests, verify the gates and write a visual PR body for the Tavola factory flow"
+  category: "process"
+  effect: "read-write"
+  author: "Obsidian-Owl"
+  repository: "https://github.com/Obsidian-Owl/tavola"
+  license: "Apache-2.0"
+
+requires:
+  speckit_version: ">=1.5.0,<2.0.0"
+  tools:
+    - name: git
+      required: true
+    - name: mise
+      required: true
+
+provides:
+  commands:
+    - name: speckit.factory.scope
+      file: commands/speckit.factory.scope.md
+      description: "Write a one-page brief with a lane and an appetite in a new features/NNN-name folder"
+    - name: speckit.factory.red
+      file: commands/speckit.factory.red.md
+      description: "Write the scenario tests and the test map, prove that each one fails, and commit them as red"
+    - name: speckit.factory.verify
+      file: commands/speckit.factory.verify.md
+      description: "Run every factory gate and report each result with its evidence"
+    - name: speckit.factory.pr
+      file: commands/speckit.factory.pr.md
+      description: "Write a visual PR body from the spec, the trace and the gate results"
+
+hooks:
+  before_specify:
+    command: speckit.factory.scope
+    optional: true
+    prompt: "No brief yet. Write one now?"
+    description: "Write the brief before the spec"
+  before_implement:
+    command: speckit.factory.red
+    optional: false
+    description: "Red tests must exist and fail before any code"
+  after_implement:
+    command: speckit.factory.verify
+    optional: false
+    description: "Run every gate after the code changes"
+
+tags:
+  - "tavola"
+  - "test-first"
+  - "gates"

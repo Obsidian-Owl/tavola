@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "presets": {
+    "tavola-preset": {
+      "version": "0.1.0",
+      "source": "local",
+      "manifest_hash": "sha256:c6d7fee2b94cd504bbf33df61bf613b7533224f0bb5ef4b6882053db344989cc",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "claude": [
+          "speckit.specify",
+          "speckit.plan",
+          "speckit.tasks",
+          "speckit.implement"
+        ]
+      },
+      "registered_skills": {
+        "claude": [
+          "speckit-specify",
+          "speckit-plan",
+          "speckit-tasks",
+          "speckit-implement"
+        ]
+      },
+      "installed_at": "2026-12-12T22:13:16.875631+00:00"
+    }
+  }
+}
