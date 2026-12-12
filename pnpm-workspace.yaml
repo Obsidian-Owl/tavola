@@ -1,0 +1,18 @@
+packages:
+  - tools/factory
+
+# Exact pins for every workspace (ENG-05). Versions: docs/architecture/pins.md.
+catalog:
+  "@biomejs/biome": 2.6.10
+  "@finos/calm-cli": 1.74.4
+  "@types/node": 26.6.11
+  knip: 6.52.0
+  oxlint: 1.96.0
+  oxlint-tsgolint: 7.0.2009
+  typescript: 7.0.2
+
+# Supply chain settings of engineering §4.
+minimumReleaseAge: 10080
+trustPolicy: no-downgrade
+blockExoticSubdeps: true
+strictDepBuilds: true

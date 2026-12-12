@@ -1,0 +1,66 @@
+{
+  "featuresDir": "features",
+  "testFiles": [
+    "conformance/**/*.ts",
+    "packages/**/*.test.ts",
+    "packages/**/*.spec.ts",
+    "go/**/*_test.go",
+    "python/**/test_*.py"
+  ],
+  "scenarioLayers": [3, 5, 6],
+  "layerCommands": {
+    "3": "pnpm run conformance --grep {grep}",
+    "5": "pnpm exec playwright test --grep {grep}",
+    "6": "pnpm exec playwright test --grep {grep}"
+  },
+  "riskClasses": {
+    "high": [
+      ".github/**",
+      "CODEOWNERS",
+      "mise.toml",
+      "pnpm-workspace.yaml",
+      "packages/core/**",
+      "packages/view/**",
+      "packages/exthost/**",
+      "schemas/**",
+      "spec/**",
+      "calm/**",
+      "tools/factory/**",
+      ".claude/settings.json",
+      "docs/spec/**",
+      "docs/architecture/decision-register.md",
+      "docs/architecture/conflict-log.md",
+      "docs/STANDARD.md",
+      "docs/REVIEW-STANDARD.md",
+      "docs/factory/**",
+      "AGENTS.md",
+      "CLAUDE.md",
+      "tools/doccheck/**",
+      "tsconfig.json",
+      "tsconfig.base.json",
+      ".oxlintrc.json",
+      "biome.json",
+      "knip.json"
+    ],
+    "medium": [
+      "packages/**",
+      "go/**",
+      "python/**",
+      "extensions/**",
+      "conformance/cases/**",
+      "conformance/results/**",
+      "tools/**",
+      ".claude/**",
+      ".specify/**",
+      "package.json",
+      "pnpm-lock.yaml",
+      ".gitignore"
+    ]
+  },
+  "calm": {
+    "model": "calm/tavola.arch.json",
+    "ignoreFolders": ["tools/**"],
+    "decisionRegister": "docs/architecture/decision-register.md"
+  },
+  "codeOwner": "@MacAttak"
+}
