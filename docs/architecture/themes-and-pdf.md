@@ -198,7 +198,7 @@ PDF is the only export (U5). Tavola has no PowerPoint, Word or HTML export (U1, 
 | Deck PDF, notes variant | One slide and its notes on each A4 or Letter page |
 | Doc PDF | A4 or Letter pages with a 20 mm margin and the print rules of the doc view ([views and deck](views-and-deck.md#8-page-contract-doc-view-and-deck-view)). PDF bookmarks come from the headings. |
 
-The doc PDF has no section titles in page headers and no page-numbered contents. Browser print is enough (U9).
+The doc PDF has no section titles in page headers and no page-numbered contents. Chromium print is enough (U9).
 
 The PDF MUST NOT contain JavaScript, `OpenAction`, `Launch`, `GoToR`, `SubmitForm`, embedded files, XFA or forms. URI actions use only the link schemes that [security](security.md) allows. The PDF uses only the theme fonts.
 

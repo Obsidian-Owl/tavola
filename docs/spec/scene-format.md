@@ -114,7 +114,7 @@ The renderer checks each scene before it draws anything:
 3. Check the tree, each `detail` index, the counts and each numeric range.
 4. On a failure, show the block placeholder with the reason.
 
-The indexer runs the pinned module of an extension block, and adds each `content` string of its scene to the index text of the block. Validators never run a module. [Search and citations](../architecture/search-and-citations.md#22-index-text) gives the full rule (C48). Thus a reader and an agent see the same words.
+The indexer runs the pinned module of an extension block, and adds each `content` string of its scene to the index text of the block. Validators never run a module. [Search and citations](../architecture/search-and-citations.md#23-index-text-of-an-extension-block) gives the full rule (C48). Thus a reader and an agent see the same words.
 
 ## 4. SVG output
 

@@ -33,6 +33,13 @@ function extractBlocks(file) {
   await page.addScriptTag({ path: path.join(path.dirname(require.resolve('mermaid/package.json', { paths: [__dirname] })), 'dist/mermaid.min.js') });
   await page.evaluate(() => window.mermaid.initialize({ startOnLoad: false, securityLevel: 'strict' }));
   let failures = 0;
+  // STANDARD §6 and the Mermaid subset: each diagram outside the archive has accTitle and accDescr.
+  let accMissing = 0;
+  for (const b of blocks) {
+    if (b.file.split(path.sep).join('/').includes('docs/archive/')) continue;
+    const t = /^\s*accTitle\s*:/m.test(b.code), d = /^\s*accDescr\s*[:{]/m.test(b.code);
+    if (!t || !d) { accMissing++; console.log(`ACC ${b.file}:${b.line} no ${!t ? 'accTitle' : ''}${!t && !d ? ' or ' : ''}${!d ? 'accDescr' : ''}`); }
+  }
   for (const b of blocks) {
     const result = await page.evaluate(async (code) => {
       try { await window.mermaid.parse(code); return null; }
@@ -40,7 +47,7 @@ function extractBlocks(file) {
     }, b.code);
     if (result) { failures++; console.log(`FAIL ${b.file}:${b.line}\n  ${result}`); }
   }
-  console.log(`${blocks.length} mermaid blocks checked, ${failures} failed.`);
+  console.log(`${blocks.length} mermaid blocks checked, ${failures} failed, ${accMissing} without accTitle or accDescr.`);
   await browser.close();
-  process.exitCode = failures ? 1 : 0;
+  process.exitCode = failures || accMissing ? 1 : 0;
 })();

@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** the file as a package: suffix, regions, assets, versions, fallback and extensions.
 > - **Who:** people who build a parser, producer, viewer or extension, and people who publish Tavola files.
-> - **Decision / result:** One UTF-8 file, `NAME.tavola.md`, holds the text and its assets. A `MAJOR.MINOR` version line marks it. A document pins each extension by version and SHA-256.
+> - **Decision:** One UTF-8 file, `NAME.tavola.md`, holds the text and its assets. A `MAJOR.MINOR` version line marks it. A document pins each extension by version and SHA-256.
 
 **Status:** current. **Read next:** [format](format.md), [components](components.md), [asset section](../spec/assets-section.md).
 
@@ -36,7 +36,7 @@ asset assets/x.png image/png 1234 sha256:…
 
 | Item | Rule |
 |---|---|
-| Suffix | Producers MUST save new documents as `NAME.tavola.md` (PKG-04). A `.md` file with a version line is also a [Tavola document](../glossary.md#2-terms) in Tavola mode ([format](format.md#3-tavola-mode)). |
+| Suffix | Producers MUST save new documents as `NAME.tavola.md` (PKG-04). A [Tavola document](../glossary.md#2-terms) with the suffix `.md` and a version line is also in Tavola mode ([format](format.md#3-tavola-mode)). |
 | Media type | `text/markdown; charset=UTF-8; variant=tavola` (PKG-05). This is the one home of the media type. |
 | Fragments | The fragment grammar of [search and citations](search-and-citations.md) |
 | IANA | The project starts the registration of the variant `tavola`. v1 does not wait for it. |
@@ -187,7 +187,7 @@ A pin names the exact bytes of an extension, so no update can change what a docu
 | Install | `tavola ext install` takes a local `.wasm` file. It checks the pin, zero imports, the manifest and the policy. |
 | Run | The viewer loads the module by its pinned digest, with no network. |
 | Validate | Validators read the `tavola-schema` section. They never run the module. |
-| Index | The indexer runs the pinned module to get the index text of a block ([search and citations](search-and-citations.md#22-index-text), C48). |
+| Index | The indexer runs the pinned module to get the index text of a block ([search and citations](search-and-citations.md#23-index-text-of-an-extension-block), C48). |
 | Policy | In v1, only the extension rules of the organisation policy apply ([data policy](data-policy.md#65-extension-rules)). Trust levels wait for open item O23 (C51). |
 
 The manifest of the extension above:

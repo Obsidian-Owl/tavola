@@ -7,7 +7,7 @@
 
 **Status:** current. **Read next:** [validator](validator.md), [security](security.md), [citation object](../spec/citation.md).
 
-## 1. Overview
+## 1. From file to search result
 
 The diagram shows how a file becomes search chunks, and how a query returns a citation.
 
@@ -54,7 +54,7 @@ The [search chunk record](../spec/search-records.md) gives the fields of each se
 
 ### 2.2 Index text
 
-Index text is a fixed function of the block source, and for an extension block also of its pinned module (§2.3). The same text serves search and quotes, because a citation quotes the index text ([citation object](../spec/citation.md#selector-rules)). Tables in index text use the Markdown table form.
+Index text is a fixed function of the block source, and for an extension block also of its pinned module (§2.3, C48). The same text serves search and quotes, because a citation quotes the index text ([citation object](../spec/citation.md#selector-rules)). Tables in index text use the Markdown table form.
 
 | Search chunk kind | Index text |
 |---|---|
@@ -75,7 +75,7 @@ Each block gives index text up to the limit in [pins](pins.md#10-resource-limits
 
 | Rule | Detail |
 |---|---|
-| Run | The indexer runs the pinned module in its Wasm runtime, under the rule of the same bytes for the same request and module ([components](components.md#10-extensions)). It takes the scene text from the result. |
+| Run | The indexer runs the pinned module in its Wasm runtime, under the determinism rule of [components](components.md#10-extensions). It takes the scene text, the accessible output and `indexText` from the result. |
 | Record | A citation of an extension block records the digest of the module ([citation object](../spec/citation.md#members)). |
 | Fallback | If the module is absent or fails, the index text is the `description` of the block. |
 | Validators | Validators never run a module. |
@@ -211,6 +211,7 @@ The [MCP search result](../spec/search-records.md) shows one full `search` resul
 | [SYN-06](decision-register.md#01-syntax-and-document-model-syn) | Heading id comments; GitHub slugs as aliases |
 | [CMP-18](decision-register.md#02-components-cmp) | Index text is a fixed function |
 | [ENG-03](decision-register.md#09-engineering-platform-eng) | `node:sqlite` FTS5, vector scores in JavaScript |
+| [C48](conflict-log.md) | Extension index text from the pinned module |
 
 ## Why this design
 

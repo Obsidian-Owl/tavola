@@ -110,7 +110,7 @@ ws            = 1*( SP / HTAB / EOL )
 
 | # | Rule | Diagnostic |
 |---|---|---|
-| 1 | A marker block MUST be a block quote whose first paragraph text starts with a `marker-line`, after backslash-escape processing. So `\[!slide]` also works. | — |
+| 1 | A marker block MUST be a block quote whose first paragraph text starts with a `marker-line`, after the parser removes backslash escapes. So `\[!slide]` also works. | — |
 | 2 | A marker block MUST hold at most one view marker and at most one `layout` marker. | `deck.marker-duplicate` |
 | 3 | Text after the `marker-line` in the first paragraph is content. The other blocks of the block quote are content. | — |
 | 4 | Block scope: a marker with content applies to all the content of its block quote. It wins over a section-scope marker for its own blocks. | — |

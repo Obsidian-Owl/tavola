@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** the three built-in rich blocks and the contract for extension blocks. It also gives the fallback, accessibility and index text rules.
 > - **Who:** authors and agents who write blocks. People who build the renderer, the validator or an extension.
-> - **Decision / result:** v1 has three typed built-in blocks: `dataset`, `chart` and `mermaid`. The chart engine (Vega), the diagram engine (Mermaid) and each extension return an inert scene, which the renderer checks and draws. If EXP-08 finds the diagram scene too costly, the diagram frame returns PNG bytes. A block that cannot display shows a placeholder with its content.
+> - **Decision:** v1 has three typed built-in blocks: `dataset`, `chart` and `mermaid`. The chart engine (Vega), the diagram engine (Mermaid) and each extension return an inert scene, which the renderer checks and draws. If EXP-08 finds the diagram scene too costly, the diagram frame returns PNG bytes. A block that cannot display shows a placeholder with its content.
 
 **Status:** current. **Read next:** [format](format.md) for the fence and the YAML rules, [browser](browser.md) for the frames, [spec](../spec/README.md) for the schemas and grammars.
 
@@ -191,7 +191,7 @@ The validator reports an error for each block that would show a placeholder, exc
 
 ## 9. Index text
 
-`@tavola/core` makes the index text of each block by fixed rules (CMP-18). For an extension block, the indexer runs the pinned module and takes the text of its scene (C48). [Search and citations](search-and-citations.md#22-index-text) is the one home of these rules, for each block kind and for extensions. The long text alternative of a block feeds its index text. The viewer shows the `indexText` of an extension in the "Text" panel of the block.
+`@tavola/core` makes the index text of each block by fixed rules (CMP-18). For an extension block, the indexer runs the pinned module and takes the text of its scene (C48). [Search and citations](search-and-citations.md#22-index-text) is the one home of these rules, and its [extension section](search-and-citations.md#23-index-text-of-an-extension-block) gives the module rule. The long text alternative of a block feeds its index text. The viewer shows the `indexText` of an extension in the "Text" panel of the block.
 
 ## 10. Extensions
 
@@ -240,7 +240,7 @@ Each other check is an error.
 
 ## Decisions
 
-The [decision register](decision-register.md#02-components-cmp) holds the record of each decision.
+The [decision register](decision-register.md#02-components-cmp) holds each record.
 
 | Id | Title |
 |---|---|
@@ -276,5 +276,5 @@ The [decision register](decision-register.md#02-components-cmp) holds the record
 ## Read next
 
 - [Mermaid subset](../spec/mermaid-subset.md), [scene format](../spec/scene-format.md), [locked configuration](../spec/engine-config.md) and [dataset CSV](../spec/dataset-csv.md): the exact contracts.
-- [Browser](browser.md): the frames and the load rules. [Security](security.md): the extension runtime and file limits.
+- [Browser](browser.md): frames and load rules. [Security](security.md): runtime and file limits.
 - [Pins](pins.md#5-drawing-engines): the versions of Vega, Vega-Lite and Mermaid. [Pins](pins.md#8-bundle-chunk-budgets): the size budgets.

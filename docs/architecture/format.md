@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** the syntax of a Tavola file, from base Markdown to the writer rules.
 > - **Who:** people who build a parser, validator or writer, and authors of agent tools.
-> - **Decision / result:** A Tavola file is CommonMark with a small typed layer. A rich block is a fence with only its name on the fence line, and a typed YAML body that holds the id. Writers follow W01 to W21.
+> - **Decision:** A Tavola file is CommonMark with a small typed layer. A rich block is a fence with only its name on the fence line, and a typed YAML body that holds the id. Writers follow W01 to W21.
 
 **Status:** current. **Read next:** [packaging](packaging.md), [components](components.md), [grammar](../spec/tavola-grammar.md).
 
@@ -28,7 +28,7 @@ flowchart LR
   H --> T["Tavola tree (JSON, byte positions)"]
 ```
 
-The exact grammar is in [tavola-grammar](../spec/tavola-grammar.md). The tree types are in [tree-types](../spec/tree-types.md). [Packaging](packaging.md) gives the regions of a file and the asset section.
+[Tavola grammar](../spec/tavola-grammar.md), [tree types](../spec/tree-types.md) and [packaging](packaging.md) give the exact grammar, the tree and the file regions.
 
 ## 2. Base syntax
 
@@ -177,7 +177,7 @@ No raw HTML is ever live (SYN-08). A viewer MUST NOT output raw HTML as markup.
 | `<br>`, `<br/>`, `<br />` | A `break` node |
 | A `<sub>`, `<sup>` or `<kbd>` pair | A `subscript`, `superscript` or `keyboard` node. The tags are lowercase, have no attributes, and nest correctly in one paragraph, heading or table cell. |
 | Heading id comment | The heading id (section 7) |
-| Asset section | Structure ([packaging](packaging.md#3-asset-section)) |
+| Asset section | Structure ([packaging](packaging.md#3-asset-section)). An invalid section shows as text. |
 | Any other HTML comment | A closed "Hidden comment" marker |
 | Processing instruction, declaration, CDATA | Literal text |
 
@@ -224,7 +224,7 @@ Readers accept all of CommonMark. Writers follow W01 to W21 (SYN-11), so that ag
 | W20 | No `:::` containers in v1 | Reserved syntax |
 | W21 | No flow mappings, and no flow sequences of mappings, in block bodies and headers. Write block style. | Agent errors in flow syntax |
 
-[Packaging](packaging.md) gives the writer rules for the version line, the pins and the asset section. Fence repair for agent output is in [validator](validator.md).
+[Packaging](packaging.md#7-writer-rules-for-the-package) gives the writer rules for the version line, the pins and the asset section. [Validator](validator.md) gives fence repair.
 
 ## 12. Diagnostics of this area
 
@@ -240,15 +240,16 @@ Readers accept all of CommonMark. Writers follow W01 to W21 (SYN-11), so that ag
 | `syntax.yaml-implicit-type` | A YAML 1.1 hazard in a string field |
 | `syntax.raw-html` | Raw HTML other than HTML comments and the four mapped tags, or a mapped tag with attributes or no pair |
 | `syntax.container-reserved` | A `:::` container |
-| `syntax.setext-heading` | A setext heading, which W04 forbids. It offers two fixes: a blank line before the underline, or an ATX heading. |
-| `syntax.indented-code` | Indented code, which W10 forbids |
+| `syntax.setext-heading` | A setext heading (W04). Two fixes: a blank line before the underline, or an ATX heading. |
+| `syntax.indented-code` | Indented code (W10) |
 | `fence.info-params` | Words after the block name on the fence line |
 | `schema.body-parse` | A body that is not valid Tavola YAML or JSON |
-| `meta.version-line` | No version line in a file that is Tavola by suffix, media type or choice; a second version line; a line that breaks the grammar |
+| `meta.version-line` | No version line in a Tavola file; a second version line; a line that breaks the grammar |
 | `meta.field-required` | A required front matter field is absent |
 | `meta.self-describing` | `topics` or `audience` is absent |
 | `meta.front-matter-missing` | A plain-mode file with no front matter |
 | `meta.unknown-key` | A front matter key, at the top level or under `deck`, that the specification does not define |
+| `schema.value`, `schema.enum` | A front matter value that breaks its schema, such as `slide-level: 5` |
 | `id.missing`, `id.invalid`, `id.duplicate` | A rich block with no id; a bad id; two equal explicit ids |
 | `id.heading-legacy` | A final `{#id}` on a heading |
 | `id.paragraph` | An id comment at the end of a paragraph |
@@ -283,7 +284,7 @@ The [decision register](decision-register.md#01-syntax-and-document-model-syn) h
 
 ## Read next
 
-- [Packaging](packaging.md): the file, the version line, the asset section, fallback and extensions.
+- [Packaging](packaging.md): the file, versions, assets, fallback and extensions.
 - [Components](components.md): the `chart`, `dataset` and `mermaid` bodies.
 - [Validator](validator.md): stages, diagnostics and fence repair.
 - [Tavola grammar](../spec/tavola-grammar.md), [front matter schema](../spec/schemas/front-matter.schema.json), [tree types](../spec/tree-types.md).

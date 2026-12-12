@@ -24,7 +24,7 @@ The validator is part of `@tavola/core`. It runs the eight stages in order. Each
 
 - A node that fails a stage skips the later stages that depend on it. One error thus does not cause a cascade.
 - The safety stage reads the raw text as well as the tree. A parse error cannot hide a control character.
-- Stage 8 runs only with `--profile deck`, or in the deck view of a viewer. Open item O3 decides whether a front matter key also turns it on.
+- Stage 8 runs only with the deck profile (`--profile deck`), or in the deck view of a viewer. Open item O3 decides whether a front matter key also turns it on.
 - `limit.exceeded` has no fixed stage. The stage that meets the limit reports it.
 - `export.alt-absent` comes from the PDF exporter, not from `tavola check` ([themes and PDF](themes-and-pdf.md#5-pdf-export)).
 - v1 checks are deterministic. A check that needs a model or a guess stays out of conformance. v1 does not check numbers in prose against the data. A later release MAY add that check as an opt-in note, if a test shows a precision of 90% or more.
@@ -42,7 +42,7 @@ Every surface calls the same validator in `@tavola/core`, so each tool reports t
 | Agent Skill script | `agent` | `--fix` | Skill defaults |
 | Viewer | Fallback decisions and a problem panel | None | Viewer policy |
 
-A CI job installs the `tavola` binary ([implementation](implementation.md)) and runs `tavola check`. The exit codes below tell the job to pass or fail. A packaged CI action is not designed yet; M1 defines it.
+A CI job installs the `tavola` binary and runs `tavola check` ([implementation](implementation.md#34-validate-a-file-from-python-or-go)). The exit codes below tell the job to pass or fail. A packaged CI action is not designed yet; M1 defines it.
 
 The language server prefers pull diagnostics (`textDocument/diagnostic`). It falls back to `textDocument/publishDiagnostics`. The speed targets for the CLI and the language server are in [pins](pins.md#9-time-budgets).
 

@@ -8,7 +8,10 @@ Checks every Markdown file in the repository (except node_modules and .git):
       L1, L2  summary box, Status line and Read next
       L3      title, then one line: **Status:** ... **Purpose:** ... **Owner:** ...
       L4      Status line that starts with "archive"
-  - budget: layers L0 to L2 stay inside their word budgets
+  - budget: layers L0 to L2 stay inside their word budgets. A word is a token
+      with a letter or a digit, so table pipes and list marks do not count.
+  - summary box (L0 to L2): the lines **What:**, **Who:** and **Decision:**
+  - anchor advice (no failure): a link to pins.md with no section anchor
 
 Usage: python3 -I tools/doccheck/docs_check.py [repo_root]
 Exit code 1 if any check fails.
@@ -38,6 +41,7 @@ FILE_BUDGET = {"README.md": 150, "docs/glossary.md": 5000, "docs/architecture/pi
 NEEDS_SUMMARY = {"L0", "L1", "L2"}
 NEEDS_STATUS = {"L0", "L1", "L2", "L3", "L4"}
 NEEDS_READ_NEXT = {"L1", "L2"}
+SUMMARY_LINES = ("> - **What:**", "> - **Who:**", "> - **Decision:**")
 L3_LINE = re.compile(r"^\*\*Status:\*\*.*\*\*Purpose:\*\*.*\*\*Owner:\*\*")
 REQUIRED_FILES = ["AGENTS.md", "docs/README.md", "docs/glossary.md", "docs/architecture/README.md"]
 # A file may set its own layer with <!-- doc-layer: L2 --> in its first 5 lines.
@@ -92,18 +96,33 @@ def slug(heading, seen):
     return h if n == 0 else f"{h}-{n}"
 
 
+def headings(text):
+    """(line, level, title, anchor) for each ATX heading outside code fences.
+
+    A fence closes only with the same character, at least as many times as it
+    opened, so a longer outer fence keeps the inner fences and headings inside it.
+    """
+    seen, out, fence = {}, [], ""
+    for i, line in enumerate(text.split("\n"), 1):
+        m = re.match(r"^\s{0,3}(`{3,}|~{3,})(.*)$", line)
+        if fence:
+            if m and m.group(1)[0] == fence[0] and len(m.group(1)) >= len(fence) and not m.group(2).strip():
+                fence = ""
+            continue
+        if m:
+            fence = m.group(1)
+            continue
+        h = re.match(r"^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$", line)
+        if h:
+            title = h.group(2)
+            out.append((i, len(h.group(1)), title, slug(title.replace("`", ""), seen)))
+    return out
+
+
 def anchors(text):
     """Heading anchors (GitHub style) and explicit HTML ids, outside code fences."""
-    seen, out, in_fence = {}, set(), False
-    for line in text.split("\n"):
-        if re.match(r"^\s*(`{3,}|~{3,})", line):
-            in_fence = not in_fence
-            continue
-        if in_fence:
-            continue
-        m = re.match(r"^#{1,6}\s+(.*?)\s*#*\s*$", line)
-        if m:
-            out.add(slug(m.group(1).replace("`", ""), seen))
+    out = {a for _, _, _, a in headings(text)}
+    for line in strip_code(text).split("\n"):
         out.update(HTML_ID.findall(line))
     return out
 
@@ -122,6 +141,7 @@ def main(root):
     texts = {f: open(f, encoding="utf-8").read() for f in files}
     anchor_cache = {}
     problems = {"link": [], "header": [], "budget": []}
+    advice = []
     for f in files:
         rel = os.path.relpath(f, root)
         text = texts[f]
@@ -137,6 +157,9 @@ def main(root):
                 if not os.path.exists(dest):
                     problems["link"].append(f"{rel}:{lineno} missing file: {target}")
                     continue
+                if not frag and dest.endswith(os.path.join("architecture", "pins.md")) and dest != f \
+                        and not rel.startswith("docs/archive/"):
+                    advice.append(f"{rel}:{lineno} link to pins.md has no section anchor")
                 if frag and dest.endswith(".md"):
                     if dest not in anchor_cache:
                         t = texts.get(dest) or open(dest, encoding="utf-8").read()
@@ -149,6 +172,10 @@ def main(root):
             problems["header"].append(f"{rel} ({layer}): no '> **Summary**' box near the top")
         if layer in NEEDS_STATUS and not re.search(r"^\*\*Status:\*\*", top, re.M):
             problems["header"].append(f"{rel} ({layer}): no '**Status:**' line near the top")
+        if layer in NEEDS_SUMMARY:
+            for label in SUMMARY_LINES:
+                if not re.search("^" + re.escape(label), top, re.M):
+                    problems["header"].append(f"{rel} ({layer}): the Summary box has no '{label}' line")
         if layer in NEEDS_READ_NEXT and not re.search(r"\*\*Read next:\*\*", top):
             problems["header"].append(f"{rel} ({layer}): no '**Read next:**' near the top")
         if layer == "L3":
@@ -162,7 +189,7 @@ def main(root):
         # Budget.
         limit = FILE_BUDGET.get(rel, BUDGET.get(layer))
         if limit:
-            n = len(text.split())
+            n = sum(1 for w in text.split() if re.search(r"\w", w))
             if n > limit:
                 problems["budget"].append(f"{rel} ({layer}): {n} words, budget {limit}")
     for req in REQUIRED_FILES:
@@ -174,6 +201,9 @@ def main(root):
         for p in items:
             print(f"  {p}")
         failed |= bool(items)
+    print(f"anchor advice: {len(advice)} link(s) to pins.md with no section anchor (STANDARD §4)")
+    for a in advice:
+        print(f"  {a}")
     print(f"{len(files)} Markdown files checked.")
     return 1 if failed else 0
 
