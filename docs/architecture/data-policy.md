@@ -7,8 +7,6 @@
 
 **Status:** current. **Read next:** [security](security.md), [browser](browser.md), [policy schema](../spec/schemas/policy.schema.json), [decision register](decision-register.md).
 
-<a id="1-how-a-source-loads"></a>
-
 ## 1. How a data source loads
 
 The policy gate of the renderer decides each declared data source with the flow below. In v1, only embedded mode reaches the policy layers. In v1.1, a managed viewer build also reaches them (§6.3).
@@ -52,8 +50,6 @@ The block always shows its static data first. Live data replaces it only after a
 - The fetcher and the policy gate belong to the renderer, in trusted viewer code. `@tavola/core` has no I/O, so it MUST NOT fetch (C44).
 - [Browser §5.1](browser.md#51-directives-for-each-mode) gives the CSP of the public standalone viewer, which has no `connect-src`. Live data that the reader approves in it is open item O14, for 1.x.
 - No code path goes from a URL in the file to `fetch`, except an approved declared data source.
-
-<a id="3-declare-a-source"></a>
 
 ## 3. Declare a data source
 

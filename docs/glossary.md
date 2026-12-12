@@ -27,6 +27,7 @@
 | Tavola file | A UTF-8 Markdown file: `.tavola.md`, or `.md` with a version line ([format §3](architecture/format.md#3-tavola-mode)) |
 | Tavola mode | The parse mode for a Tavola file. Rich blocks, front matter rules and view markers apply. |
 | Plain mode | The parse mode for other Markdown files. Fences stay code, but a checked `mermaid` block draws. |
+| Format layer | One of the six byte layers of a file, from the Markdown base to the signature ([overview §4.2](architecture/README.md#42-format-layers)) |
 | Tavola layer | Front matter, heading ids, view markers and rich blocks: what Tavola adds to Markdown |
 | Tavola YAML | A safe YAML 1.2.2 subset ([format §5](architecture/format.md#5-tavola-yaml)) |
 | Front matter | The YAML mapping that starts with `---` at byte 0 |
@@ -95,6 +96,7 @@
 | Render request | The canonical JSON input of an extension call: block body, datasets, theme roles and size |
 | Canonical JSON | JSON in the RFC 8785 form |
 | Determinism rule | An extension module gives the same bytes for the same request. |
+| Scene source | Code that returns a scene: the chart engine, the diagram frame or an extension module |
 | Scene | An inert drawing of six primitives that a drawing engine or an extension returns |
 | Placeholder | What a block shows when it cannot display, built from its source |
 | Fill marker | A `{{fill: …}}` text that a `hasPlaceholders` fix writes for a person to complete. Do not call it a placeholder. |
@@ -253,7 +255,7 @@
 | component | A WebAssembly component, which v1 does not allow | "component" for a "block type" |
 | origin | A web origin: scheme, host and port | "origin" for who decided |
 | manifest | Use only with a qualifier: "extension manifest", "web app manifest" or "C2PA manifest" | "manifest" alone |
-| Producer class | The conformance class of a program that writes Tavola files | "producer" alone |
+| Producer class | The conformance class of a tool that writes Tavola files: a "Producer-class tool" | "producer" alone |
 | reader | A person who reads a file | "reader" for a program: write "parser" or "viewer" |
 
 
@@ -327,7 +329,7 @@
 | IANA | Internet Assigned Numbers Authority |
 | IETF | Internet Engineering Task Force |
 | IP address | Internet Protocol address |
-| ISO | International Organization for Standardization. ISO 8601 gives date forms, and ISO 4217 gives currency codes. |
+| ISO | International Organization for Standardization |
 | JDF | Joint Development Foundation |
 | JIT | Just-in-time compilation of code while it runs |
 | JSON, JSONL | JavaScript Object Notation; JSON lines, one JSON value on each line |

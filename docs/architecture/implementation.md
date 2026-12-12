@@ -106,9 +106,9 @@ The [pins](pins.md#4-runtimes) give the lowest supported Node, Go and Python ver
 
 ### 3.4 Validate a file from Python or Go
 
-M1 defines the wrapper functions. Until then, a Python or Go program runs the `tavola` binary and reads its JSON report. `tavola check --format json` writes the report envelope of the [diagnostic object](../spec/diagnostic.md) spec. [Validator §2](validator.md#2-where-the-validator-runs) gives the exit codes.
+A Python or Go program can run the `tavola` binary and read its JSON report. `tavola check --format json` writes the report envelope of the [diagnostic object](../spec/diagnostic.md) spec. [Validator §2](validator.md#2-where-the-validator-runs) gives the exit codes.
 
-**In CI.** Install the binary as in §3.3, then run `tavola check --format sarif <path>`. A non-zero exit code fails the job. M1 defines the CI action.
+**In CI.** Install the binary as in §3.3, then run `tavola check --format sarif <path>`. A non-zero exit code fails the job.
 
 ```python
 import json, subprocess
