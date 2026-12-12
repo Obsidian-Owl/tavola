@@ -327,6 +327,23 @@ Tools and views also stop at these counts. No rule id reports them.
 | Placeholder rows | A placeholder shows at most 10 rows of its data, then "Show all" | CMP-16 |
 | Swipe distance | A horizontal swipe of 50 px or more on a touch screen changes the slide | BRW-06 |
 
+Diagnostic messages and search use these limits.
+
+| Entry | Limit | Id |
+|---|---|---|
+| Message word limit | `message`: one sentence of 25 words or fewer | AGT-05 |
+| Help word limit | `help`: one sentence of 20 words or fewer | AGT-05 |
+| Value count limit | Up to five valid values in a `help` line, nearest first | AGT-05 |
+| Precision target | A later opt-in note that checks numbers in prose needs a precision of 90% or more in a test | AGT-07 |
+| Search chunk word limit | A `section` search chunk or a paragraph over 400 words splits | AGT-09 |
+| Row group size | A dataset of more than 50 rows splits into search chunks of 50 rows | AGT-09 |
+| Index table row limit | Chart index text holds the encoded columns up to 20 rows; above that, one summary line | CMP-18 |
+| Summary length | The `description` in a context line is cut at 160 characters, at a word boundary | AGT-09 |
+| Context line length | The whole context line is cut at 400 characters | AGT-09 |
+| Query counts and RRF constant | BM25 top 50 and vector top 50, fused by RRF with k = 60 | AGT-13 |
+| MCP `search` `limit` | 1 to 50, default 10 | AGT-13 |
+| MCP `get` `maxBytes` | Default 16,384 | AGT-13 |
+
 ## 11. Quality targets for v1
 
 | Criterion | Target in v1 | Proof |
@@ -406,6 +423,7 @@ Tools and views also stop at these counts. No rule id reports them.
 | Slide limit | Value | Id |
 |---|---|---|
 | Slide cells on a slide | 4 | VIE-05 |
+| Statement word limit | One `text` slide cell of 25 words or fewer, with no list and no cell heading, gets the `statement` layout | VIE-05 |
 | Slide title | 12 words (`deck.title-long`, warning) | VIE-06 |
 | Title error limit | 20 words (`deck.title-long`, error) | VIE-06 |
 | Speaker notes | 450 words (`deck.notes-long`) | VIE-06 |

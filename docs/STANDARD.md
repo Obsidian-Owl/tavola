@@ -138,7 +138,7 @@ tools/doccheck/run.sh
 | Links | 0 broken links or anchors. 0 links to `docs/archive/` from L1, L2 or `docs/spec/`. The anchor advice lists each link to pins with no section anchor. |
 | Header | A pass for each layer, as §3 says, and 200 characters or fewer in each Decision line |
 | Budget | A pass for layers L0 to L2, and for the character budget of the L0 index |
-| Ids | Each cited decision, open item, conflict and experiment id is in its record. Each experiment milestone in the roadmap matches the experiments file. |
+| Ids | Each cited decision, open item, conflict and experiment id is in its record. Each experiment milestone in the roadmap matches the experiments file. When a conflict record says "Changes X", the register row of X cites it. |
 | Decision titles | Each topic Decisions table uses the title of the decision register or the conflict log |
 | Rules | Each rule id is in `docs/spec/rules.md`, with the same severity |
 | STE | Advisory, for L0 to L3. It reads prose, headings, table cells and Mermaid labels. The -ing count skips the technical names that `ste_check.py` lists. Review each warning. Correct it, or keep it only for a technical name or a verbatim quotation. |

@@ -117,16 +117,18 @@ A runtime dependency is a package that ships in an npm `dependencies` field, the
 | 7 Budgets | Size from the esbuild metafile; tinybench speed A/B test | `testing.B` | None | Each pull request and merge group |
 | 8 Manual | NVDA, VoiceOver and TalkBack | None | None | Each minor release |
 
-| Test layer | Count at v1 (target) | Time in a pull request |
-|---|---|---|
-| 1 Unit | 2,500 tests | 90 s |
-| 2 Property and differential | 120 properties, with the [runs in pins](pins.md#121-coverage-and-mutation-score); 10,000 runs each night | 60 s |
-| 3 Conformance | 1,200 cases, the example file, 50 corpus files | 3 min |
-| 4 Security | 12 fuzz targets; lint and CodeQL | 4 min for CodeQL |
-| 5 Browser | Display, leak and sink cases in three Browser Viewer profiles | 8 min for each browser engine |
-| 6 Visual and accessibility | 150 screenshots; axe-core on each viewer case | Inside test layer 5 |
-| 7 Budgets | 5 size budgets, 9 speed benchmarks | 4 min |
-| 8 Manual | One pass with each screen reader | 1 day, at each minor release |
+| Test layer | Count at v1 (target) |
+|---|---|
+| 1 Unit | 2,500 tests |
+| 2 Property and differential | 120 properties, with the [runs in pins](pins.md#121-coverage-and-mutation-score); 10,000 runs each night |
+| 3 Conformance | 1,200 cases, the example file, 50 corpus files |
+| 4 Security | 12 fuzz targets; lint and CodeQL |
+| 5 Browser | Display, leak and sink cases in three Browser Viewer profiles |
+| 6 Visual and accessibility | 150 screenshots; axe-core on each viewer case |
+| 7 Budgets | 5 size budgets, 9 speed benchmarks |
+| 8 Manual | One pass with each screen reader, at each minor release |
+
+[Pins §9](pins.md#9-time-budgets) gives the time of each test layer in a pull request.
 
 CI target: `tavola check` on 1,000 files has a time budget in [pins §9](pins.md#9-time-budgets).
 
@@ -137,7 +139,7 @@ The [pins](pins.md#121-coverage-and-mutation-score) give the coverage and mutati
 
 ### 5.2 Fuzz targets
 
-Each night, three of the 12 fuzz targets run for 20 minutes each, in rotation, in the private repository `Obsidian-Owl/tavola-fuzz`. A crash opens a private issue and a draft advisory. After the patch, the security lead adds the minimal input to `conformance/cases/`.
+Each night, some of the 12 fuzz targets run in rotation, in the private repository `Obsidian-Owl/tavola-fuzz`. [Pins §9](pins.md#9-time-budgets) gives the number of targets and the time of each run. A crash opens a private issue and a draft advisory. After the patch, the security lead adds the minimal input to `conformance/cases/`.
 
 | # | Target | Oracle |
 |---|---|---|
@@ -190,7 +192,7 @@ The label `full-matrix` runs the Firefox and WebKit jobs in the pull request. Th
 | Ruleset option | Rule |
 |---|---|
 | Pull request | One approval; CODEOWNERS review; the ruleset dismisses stale approvals; another person approves the last push; each conversation needs a resolution |
-| Merge queue | Squash merge; up to 5 pull requests in a group; 5 minutes maximum wait; 45-minute check timeout |
+| Merge queue | Squash merge; the group size, wait and timeout are in [pins §9](pins.md#9-time-budgets) |
 | History of `main` | Linear; signed commits; no force push; no deletion |
 | Bypass | None. Release managers have no bypass. |
 | Tags `v*` and `go/v*` | Only the team of release managers creates them. No update, no deletion. |
