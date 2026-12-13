@@ -324,7 +324,7 @@ Homes: [factory](factory/README.md), [guardrails](factory/guardrails.md), [code 
 |---|---|---|
 | K1 to K15 | The 15 key decisions | [overview §2](architecture/README.md#2-the-15-key-decisions) |
 | SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids by area: syntax, blocks, views, security, agents, packaging, PowerPoint, browser, engineering | [decision register](architecture/decision-register.md) |
-| U1 to U24 | Owner decisions. They override every other decision. | [decision register](architecture/decision-register.md#owner-decisions-u) |
+| U1 to U25 | Owner decisions. They override every other decision. | [decision register](architecture/decision-register.md#owner-decisions-u) |
 | C01 to C70 | Conflicts between earlier decisions, and their resolutions | [conflict log](architecture/conflict-log.md) |
 | EXP-01 to EXP-21 | Validation experiments | [experiments](architecture/experiments.md#1-product-experiments) |
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |

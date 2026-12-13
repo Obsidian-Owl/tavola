@@ -41,7 +41,7 @@
 
 | File | Layer | Content |
 |---|---|---|
-| decision-register | L3 | Each decision id, with its title, status and statement. What did the owner decide? [U1 to U24](architecture/decision-register.md#owner-decisions-u) |
+| decision-register | L3 | Each decision id, with its title, status and statement. What did the owner decide? [U1 to U25](architecture/decision-register.md#owner-decisions-u) |
 | conflict-log | L3 | [Conflicts C01 to C70](architecture/conflict-log.md). A register row cites its conflicts. |
 | experiments | L3 | Which experiment checks a target, and in which milestone? [EXP-01 to EXP-21](architecture/experiments.md#1-product-experiments), [X-ENG-1 to X-ENG-8](architecture/experiments.md#2-platform-experiments) |
 | open-items | L3 | [Open items O1 to O33](architecture/open-items.md) |
