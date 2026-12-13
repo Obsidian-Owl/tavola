@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { constants, tmpdir } from "node:os";
 import { join } from "node:path";
 import type { FactoryConfig } from "./config.ts";
 import type { Feature } from "./features.ts";
@@ -58,10 +58,7 @@ export function checkRedFirst(
         const result = spawnSync("sh", ["-c", command], { cwd: dir, encoding: "utf8" });
         const exitCode = result.status ?? 1;
         runs.push({ commit: short, layer, command, exitCode });
-        if (exitCode === 0)
-          problems.push(
-            `${short}: layer ${layer} tests passed before the code existed: ${command}`,
-          );
+        problems.push(...redProblems(`${short}: layer ${layer}`, result, tokens, command));
       }
     } finally {
       git(root, ["worktree", "remove", "--force", dir]);
@@ -69,6 +66,35 @@ export function checkRedFirst(
     }
   }
   return { runs, problems };
+}
+
+/**
+ * A red run counts only when the scenario tests themselves fail. A run that a signal stops,
+ * or that fails before it reports each scenario test (a syntax error, a bad import, no
+ * matching test), proves nothing. The runner must name each scenario token in its output.
+ */
+function redProblems(
+  where: string,
+  result: { status: number | null; signal: NodeJS.Signals | null; stdout: string; stderr: string },
+  tokens: ReadonlySet<string>,
+  command: string,
+): string[] {
+  const signal = result.signal ?? signalOfShellExit(result.status);
+  if (signal !== undefined) return [`${where} was stopped by ${signal}: ${command}`];
+  if (result.status === 0) return [`${where} tests passed before the code existed: ${command}`];
+  const output = `${result.stdout}\n${result.stderr}`;
+  return [...tokens]
+    .filter((token) => !output.includes(token))
+    .map(
+      (token) =>
+        `${where} output does not name ${token}, so it may have failed before the test ran: ${command}`,
+    );
+}
+
+/** A shell reports a child that a signal stopped with the exit code 128 plus the signal number. */
+function signalOfShellExit(status: number | null): string | undefined {
+  if (status === null || status <= 128) return undefined;
+  return Object.entries(constants.signals).find(([, n]) => n === status - 128)?.[0];
 }
 
 function shellQuote(value: string): string {

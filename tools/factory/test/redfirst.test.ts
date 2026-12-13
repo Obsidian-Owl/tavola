@@ -8,11 +8,21 @@ import { BASE_CONFIG, Repo, spec, testMap } from "./helpers.ts";
 const F = "features/001-deck-view";
 const TEST = "conformance/browser/deck.ts";
 // A stand-in test runner: the scenario passes only when the implementation file exists.
-const RUNNER = `import { existsSync } from "node:fs";\nprocess.exit(existsSync("packages/view/deck.js") ? 0 : 1);\n`;
+// Like a real runner, it names each failed test.
+const RUNNER = [
+  'import { existsSync } from "node:fs";',
+  'if (existsSync("packages/view/deck.js")) process.exit(0);',
+  "console.log(`x ${process.argv[2]} a: element not found`);",
+  "process.exit(1);",
+].join("\n");
+// A runner that fails before any test runs, as a syntax error does.
+const BROKEN = 'console.error("SyntaxError: Unexpected token");\nprocess.exit(1);\n';
+// A runner that a signal stops.
+const KILLED = 'process.kill(process.pid, "SIGKILL");\n';
 
-function repoWithRunner(config: object = BASE_CONFIG): Repo {
+function repoWithRunner(config: object = BASE_CONFIG, runner = RUNNER): Repo {
   const repo = new Repo(
-    { [`${F}/spec.md`]: spec(["S-001"], "draft"), "run-tests.mjs": RUNNER },
+    { [`${F}/spec.md`]: spec(["S-001"], "draft"), "run-tests.mjs": runner },
     config,
   );
   repo.git("checkout", "-q", "-b", "work");
@@ -46,6 +56,24 @@ describe("red-first", () => {
     const result = run(["red-first", "--base", "main"], repo.root);
     assert.equal(result.code, 1);
     assert.match(result.stderr, /tests passed before the code existed/);
+  });
+
+  it("fails a red run whose output does not name the scenario, such as a syntax error", () => {
+    const repo = repoWithRunner(BASE_CONFIG, BROKEN)
+      .write(redFiles)
+      .commit("test\n\nFactory-Step: red");
+    const result = run(["red-first", "--base", "main"], repo.root);
+    assert.equal(result.code, 1);
+    assert.match(result.stderr, /layer 5 output does not name 001\/S-001/);
+  });
+
+  it("fails a red run that a signal stopped", () => {
+    const repo = repoWithRunner(BASE_CONFIG, KILLED)
+      .write(redFiles)
+      .commit("test\n\nFactory-Step: red");
+    const result = run(["red-first", "--base", "main"], repo.root);
+    assert.equal(result.code, 1);
+    assert.match(result.stderr, /layer 5 was stopped by SIGKILL/);
   });
 
   it("fails a red commit with no mapped test, and a layer with no command", () => {
