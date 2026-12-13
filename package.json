@@ -1,0 +1,17 @@
+{
+  "name": "tavola-workspace",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": "^24.11.0 || >=26.0.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "catalog:",
+    "@finos/calm-cli": "catalog:",
+    "knip": "catalog:",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
+    "typescript": "catalog:"
+  }
+}

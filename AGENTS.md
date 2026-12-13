@@ -1,7 +1,7 @@
 # Agent guide to this repository
 
 > **Summary**
-> - **What:** the design docs of Tavola, a safe document format based on Markdown. No code yet.
+> - **What:** the design docs of Tavola, a safe document format based on Markdown, and the factory tools in `tools/`. No product code yet.
 > - **Who:** AI agents and people who read, answer from or edit these docs.
 > - **Decision:** start at [docs/README.md](docs/README.md). Current docs win. Never take a rule from `docs/archive/`.
 

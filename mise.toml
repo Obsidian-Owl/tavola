@@ -1,0 +1,88 @@
+# One file pins every tool and defines every task (ENG-08).
+# `mise run ci` on a laptop gives the CI result. Versions: docs/architecture/pins.md.
+min_version = "2026.12.6"
+
+[tools]
+node = "26.15.0"
+pnpm = "12.29.0"
+python = "3.15.3"
+"aqua:rhysd/actionlint" = "1.7.12"
+"pipx:zizmor" = "1.33.1"
+
+[settings]
+experimental = true
+
+[tasks.install]
+description = "Install the workspace dependencies from the lockfile"
+run = "pnpm install --frozen-lockfile"
+
+[tasks.format]
+description = "Check the format of TypeScript and JSON files (Biome, formatter only)"
+run = "pnpm exec biome format ."
+
+[tasks."format:write"]
+description = "Format TypeScript and JSON files in place"
+run = "pnpm exec biome format --write ."
+
+[tasks.lint]
+description = "Lint with type-aware oxlint rules"
+run = "pnpm exec oxlint --type-aware --deny-warnings"
+
+[tasks.types]
+description = "Type check every workspace package with tsc"
+run = "pnpm exec tsc -b"
+
+[tasks.knip]
+description = "Find unused files, exports and dependencies"
+run = "pnpm exec knip"
+
+[tasks."test:factory"]
+description = "Run the factory tool tests with coverage gates"
+dir = "tools/factory"
+run = "node --test --experimental-test-coverage --test-coverage-lines=85 --test-coverage-branches=75 --test-coverage-functions=85 --test-coverage-exclude='test/**' 'test/**/*.test.ts'"
+
+[tasks."factory:check"]
+description = "Run the factory gates: trace matrix, skipped tests, CALM, CODEOWNERS; with BASE, the scenario test guard"
+run = 'node tools/factory/src/cli.ts check ${BASE:+--base "$BASE"}'
+
+[tasks."factory:trace"]
+description = "Write the trace matrix of each feature"
+run = "node tools/factory/src/cli.ts trace"
+
+[tasks."factory:red-first"]
+description = "Check that new scenario tests failed on their red commit (BASE defaults to origin/main)"
+run = "node tools/factory/src/cli.ts red-first --base ${BASE:-origin/main}"
+
+[tasks."factory:risk"]
+description = "Print the risk class of the changes since BASE"
+run = "node tools/factory/src/cli.ts risk --base ${BASE:-origin/main}"
+
+[tasks."factory:codeowners"]
+description = "Write .github/CODEOWNERS from the risk classes in tools/factory/factory.config.json"
+run = "node tools/factory/src/cli.ts codeowners --write"
+
+[tasks."speckit:drift"]
+description = "Check that the installed Spec Kit preset and extension match their sources in tools/speckit"
+run = [
+  "diff -r --exclude=.specify-dev tools/speckit/tavola-factory .specify/extensions/factory",
+  "diff -r --exclude=.composed tools/speckit/tavola-preset .specify/presets/tavola-preset",
+]
+
+[tasks."calm:validate"]
+description = "Validate the CALM model against its pattern, warnings included"
+run = "pnpm exec calm validate --strict -a calm/tavola.arch.json -u calm/url-map.json -f pretty"
+
+[tasks."docs:check"]
+description = "Run the documentation checks of docs/STANDARD.md"
+run = "tools/doccheck/run.sh"
+
+[tasks."workflows:check"]
+description = "Check the GitHub Actions workflows (zizmor runs its online audits when GH_TOKEN is set)"
+run = [
+  "actionlint",
+  'if [ -n "${GH_TOKEN:-}" ]; then zizmor --pedantic .github; else zizmor --pedantic --offline .github; fi',
+]
+
+[tasks.ci]
+description = "Run every check that CI runs"
+depends = ["format", "lint", "types", "knip", "test:factory", "factory:check", "speckit:drift", "calm:validate", "workflows:check", "docs:check"]

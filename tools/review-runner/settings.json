@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "defaultMode": "dontAsk",
+    "allow": ["Read(./**)", "Agent"],
+    "deny": [
+      "Bash",
+      "Edit",
+      "Write",
+      "MultiEdit",
+      "NotebookEdit",
+      "WebFetch",
+      "WebSearch",
+      "Read(./.git/**)",
+      "Read(//proc/**)",
+      "Read(//sys/**)",
+      "Read(//dev/**)",
+      "Read(//etc/**)",
+      "Read(//root/**)",
+      "Read(//tmp/**)",
+      "Read(//run/**)",
+      "Read(//var/**)",
+      "Read(//opt/**)",
+      "Read(//home/runner/work/_temp/**)",
+      "Read(~/.*)",
+      "Read(~/.*/**)"
+    ]
+  },
+  "disableAllHooks": true
+}

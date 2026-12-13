@@ -1,0 +1,32 @@
+installed:
+- factory
+settings:
+  auto_execute_hooks: true
+hooks:
+  before_specify:
+  - extension: factory
+    command: speckit.factory.scope
+    enabled: true
+    optional: true
+    priority: 10
+    prompt: No brief yet. Write one now?
+    description: Write the brief before the spec
+    condition: null
+  before_implement:
+  - extension: factory
+    command: speckit.factory.red
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.factory.red?
+    description: Red tests must exist and fail before any code
+    condition: null
+  after_implement:
+  - extension: factory
+    command: speckit.factory.verify
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.factory.verify?
+    description: Run every gate after the code changes
+    condition: null

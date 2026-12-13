@@ -42,12 +42,23 @@ LAYERS = [
     (r"^docs/spec/", "L3"),
     (r"^docs/archive/", "L4"),
     (r"^docs/", "L2"),
+    # Spec Kit preset templates: links resolve from a feature folder (TEMPLATE_HOME).
+    (r"^(tools/speckit/[a-z-]+|\.specify/presets/[a-z-]+)/templates/", "TEMPLATE"),
     (r"^tools/", "TOOL"),
+    # Factory files (docs/factory/README.md): agent prompts, Spec Kit files and templates.
+    (r"^\.specify/memory/constitution\.md$", "L2"),
+    (r"^\.claude/review/", "L2"),
+    (r"^\.specify/", "TOOL"),
+    (r"^\.claude/", "TOOL"),
+    (r"^\.github/", "TOOL"),
 ]
 BUDGET = {"L0": 500, "L1": 2500, "L2": 3500}
 # Files with their own budget (docs/STANDARD.md section 7).
 FILE_BUDGET = {"README.md": 150, "docs/README.md": 1500, "docs/glossary.md": 6500,
-               "docs/architecture/pins.md": 5000}
+               "docs/architecture/pins.md": 5500}
+# A preset template becomes a file in this folder, so its links resolve from here.
+# A link to a sibling feature file, such as plan.md, is not checked.
+TEMPLATE_HOME = os.path.join("features", "000-template")
 # Character budgets (docs/STANDARD.md section 7). Every character counts, link targets too.
 CHAR_BUDGET = {"docs/README.md": 10000}
 NO_ARCHIVE_LINKS = {"L1", "L2"}
@@ -199,7 +210,10 @@ def main(root):
                 if re.match(r"^[a-z][a-z0-9+.-]*:", target, re.I):
                     continue  # http:, mailto: and other schemes
                 path, _, frag = target.partition("#")
-                dest = os.path.normpath(os.path.join(os.path.dirname(f), unquote(path))) if path else f
+                if layer == "TEMPLATE" and path and "/" not in path:
+                    continue  # a sibling feature file, which exists only in a feature folder
+                here = os.path.join(root, TEMPLATE_HOME) if layer == "TEMPLATE" else os.path.dirname(f)
+                dest = os.path.normpath(os.path.join(here, unquote(path))) if path else f
                 if not os.path.exists(dest):
                     problems["link"].append(f"{rel}:{lineno} missing file: {target}")
                     continue

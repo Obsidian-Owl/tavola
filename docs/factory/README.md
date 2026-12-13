@@ -45,13 +45,13 @@ The brief also states an appetite: the lane and a maximum diff size, such as "Sm
 
 | Step | Who | Gate to the next step | Output |
 |---|---|---|---|
-| Scope | `scout` agent and the project lead | The project lead approves the brief | `features/NNN-name/brief.md` |
-| Spec | `/speckit.specify`, `/speckit.clarify` | No open question; each scenario has an id; `doccheck` passes | `spec.md` |
-| Plan | `/speckit.plan`, `architect` agent | `calm validate --strict` passes; a decision record for each new decision | `plan.md`, CALM change |
-| Tasks | `/speckit.tasks`, `/speckit.analyze` | Each scenario id has a test task in layer 3, 5 or 6 | `tasks.md`, test map |
+| Scope | `/speckit-factory-scope` and the project lead | The project lead approves the brief | `features/NNN-name/brief.md` |
+| Spec | `/speckit-specify`, `/speckit-clarify` | No open question; each scenario has an id; `doccheck` passes | `spec.md` |
+| Plan | `/speckit-plan`, `architect` agent | `calm validate --strict` passes; a decision record for each new decision | `plan.md`, CALM change |
+| Tasks | `/speckit-tasks`, `/speckit-analyze` | Each scenario id has a test task in layer 3, 5 or 6 | `tasks.md`, test map |
 | Red tests | `test-author` agent | The new tests fail for the stated reason | One test commit |
-| Code | `/speckit.implement`, `implementer` agent | The red tests pass. The scenario tests did not change. | Code commits |
-| Verify | `/speckit.converge`, `verifier` agent | All gates of [engineering §6](../architecture/engineering.md#6-pull-request-gates) and §5 pass | Evidence |
+| Code | `/speckit-implement`, `implementer` agent | The red tests pass. The scenario tests did not change. | Code commits |
+| Verify | `/speckit-factory-verify`, `verifier` agent | All gates of [engineering §6](../architecture/engineering.md#6-pull-request-gates) and §5 pass | Evidence |
 | Pull request | `pr-steward` agent | The template of §7 is complete | Draft pull request |
 | Review | Review panel (§9) | The review closes by its exit route | Review record |
 | Merge | `merge-steward` agent | The risk class rules of §10 hold | Merge to `main` |
@@ -63,7 +63,7 @@ Spec Kit gives the commands `constitution`, `specify`, `clarify`, `plan`, `check
 | Part | Kind | What it does |
 |---|---|---|
 | `tavola-preset` | Preset | Puts feature work in `features/NNN-name/` (U19). Adds the brief, lanes, non-goals and the complexity ledger. Gives specs a summary box, a journey diagram and a scenario table. Puts test tasks before code tasks. |
-| `tavola-factory` | Extension | Adds `/factory.scope`, `/factory.red`, `/factory.verify` and `/factory.pr`. Its hooks build the test map after `tasks`, and require red tests before `implement`. A hook runs `/factory.verify` after `implement`. |
+| `tavola-factory` | Extension | Adds `/speckit-factory-scope`, `/speckit-factory-red`, `/speckit-factory-verify` and `/speckit-factory-pr`. Its hooks offer the brief before `specify`, require red tests before `implement`, and run the verify step after `implement`. `/speckit-tasks` writes the test map. |
 
 The project reads community extensions for ideas only, and installs none of them. The maintainers of the Spec Kit catalogue do not audit its entries.
 
@@ -157,15 +157,25 @@ The panel follows the [review standard](../REVIEW-STANDARD.md#11-ai-reviewers): 
 | Approver, low risk | The class charter. The review closes only by Route A. A design question, a risk acceptance or a Route B close goes to a person. |
 | Approver, medium and high risk | A code owner who is not the author |
 
+The review workflow runs the panel in CI, in three jobs. No job runs code from the pull request.
+
+| Job | Holds | Does |
+|---|---|---|
+| Bundle | A read-only GitHub token | Copies the changed files at the head into an artifact. It skips drafts and forks. |
+| Panel | The Claude token, in the `factory-review` environment | Runs the panel over the bundle. Claude can only read files. The job blocks every host but the named ones. |
+| Post | A short-lived GitHub App token | Checks each finding and its quote against the bundle, then posts one comment review. It withholds output that looks like a secret. |
+
+A pull request starts a review when it leaves draft, or when someone adds the `review` label.
+
 ## 10. Risk classes and merge
 
-Paths set the risk class (ENG-21, U16). The diff and the agent can raise the class, but never lower it.
+Paths set the risk class (ENG-21, U16). The diff and the agent can raise the class, but never lower it. `tools/factory/factory.config.json` holds the exact paths, and `mise run factory:codeowners` writes CODEOWNERS from them.
 
 | Class | Paths | Merge |
 |---|---|---|
-| High | `.github/`, `CODEOWNERS`, `mise.toml`, `packages/core`, `packages/view`, `packages/exthost`, `schemas/`, `spec/`, controls in `calm/`, the risk class script | A code owner approves |
-| Medium | Other folders in `packages/`; `go/`, `python/`, `extensions/`; expected results in `conformance/` | A code owner approves |
-| Low | `docs/` except `docs/spec/`; `examples/`; `features/`; new tests that change no expected result | Automatic, after every gate passes and the review closes by Route A |
+| High | `.github/`, `mise.toml`, `packages/core`, `packages/view`, `packages/exthost`, `schemas/`, `spec/`, `calm/`, `tools/factory/`, `tools/review-runner/`, `tools/doccheck/`. Lint, type, format and agent settings. `docs/spec/`, `docs/factory/`, the decision register, the conflict log and the two standards. | A code owner approves |
+| Medium | Other folders in `packages/` and `tools/`; `go/`, `python/`, `extensions/`; expected results in `conformance/`; agents and Spec Kit files; `package.json` and the lockfile | A code owner approves |
+| Low | Other files in `docs/`; `examples/`; `features/`; new tests that change no expected result | Automatic, after every gate passes and the review closes by Route A |
 
 The ruleset needs no approval count. It needs a code owner review, and CODEOWNERS lists only the high and medium paths. Thus a person approves each high or medium change. The merge queue and the three required checks of [engineering §6](../architecture/engineering.md#6-pull-request-gates) stay as they are.
 

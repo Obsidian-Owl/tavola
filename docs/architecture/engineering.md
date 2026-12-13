@@ -198,7 +198,7 @@ The release managers are the GitHub team that creates release tags and approves 
 | Pull request | CODEOWNERS review, and no approval count. CODEOWNERS lists only the high and medium risk paths ([factory §10](../factory/README.md#10-risk-classes-and-merge), ENG-21). The rest: the ruleset dismisses stale approvals; another person approves the last push; each conversation needs a resolution |
 | Merge queue | Squash merge; the group size, wait and timeout are in [pins §9](pins.md#9-time-budgets) |
 | History of `main` | Linear; signed commits; no force push; no deletion |
-| Bypass | None. Release managers have no bypass. |
+| Bypass | Repository admins, on pull requests only, while one maintainer works alone (U24). Release managers have no bypass. |
 | Tags `v*` and `go/v*` | Only the team of release managers creates them. No update, no deletion. |
 | Repository | The repository turns on immutable releases, secret scans with push protection, and private vulnerability reports. |
 

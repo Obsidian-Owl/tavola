@@ -117,13 +117,13 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | Workspaces | pnpm | 12.29.0 | JavaScript package manager with workspaces | ENG-06 |
 | Types | `tsc` | 7.0.2 | TypeScript type checker and compiler | ENG-06 |
 | Bundles | esbuild | 0.28.2 | JavaScript bundler | ENG-06 |
-| Lint | oxlint | 1.97.0 | JavaScript and TypeScript linter | ENG-06 |
+| Lint | oxlint | 1.96.0 | JavaScript and TypeScript linter | ENG-06 |
 | Lint | oxlint-tsgolint | 7.0.2009 | Type-aware rules for oxlint | ENG-06 |
 | Lint | `eslint-plugin-no-unsanitized` | 4.1.5 | Bans unsafe writes to DOM HTML sinks | ENG-06 |
 | Format | Biome | 2.6.10, formatter only | Code formatter | ENG-06 |
 | Package checks | publint | 0.3.25 | Checks the files and exports of each npm package | ENG-06 |
 | Package checks | `@arethetypeswrong/cli` | 0.18.5 | Checks the TypeScript types of each package export | ENG-06 |
-| Package checks | knip | 6.55.0 | Finds unused files, exports and dependencies | ENG-06 |
+| Package checks | knip | 6.52.0 | Finds unused files, exports and dependencies | ENG-06 |
 | Package checks | reuse | 6.3.0 | Checks the REUSE 3.3 licence data of each file | ENG-06 |
 | Changelog | Changesets (`@changesets/cli`) | 3.2.0 | Records package changes and writes the changelog | ENG-16 |
 | Unit tests | Vitest | 5.1.2 | TypeScript unit test runner | ENG-10 |
@@ -150,6 +150,9 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | Workflow checks | actionlint | 1.7.12 | Checks GitHub Actions workflow files | ENG-15 |
 | Workflow checks | zizmor | 1.33.1 | Finds security faults in GitHub Actions workflows | ENG-15 |
 | Workflow checks | `step-security/harden-runner` | Commit SHA (§13) | Watches and limits the network of a CI job. Major version 2. | ENG-15 |
+| Factory | Spec Kit `specify-cli` | 1.5.0, Git tag | Spec-driven commands | ENG-22 |
+| Factory | `@finos/calm-cli` | 1.74.4 | Validates the CALM model | ENG-24 |
+| Factory | Claude Code CLI `@anthropic-ai/claude-code` | 2.1.337 | Runs the review panel with read-only tools. `tools/review-runner/pnpm-lock.yaml` holds the hash. | ENG-25 |
 | Supply chain | Syft | 1.57.2 | Writes SBOMs | ENG-18 |
 | Supply chain | `actions/attest-build-provenance` | Commit SHA (§13) | Signs SLSA provenance attestations. Major version 4. | ENG-18 |
 | Supply chain | `actions/dependency-review-action` | Commit SHA (§13) | Blocks a pull request that adds a vulnerable or banned dependency | ENG-14 |

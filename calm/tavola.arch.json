@@ -1,0 +1,1036 @@
+{
+  "$schema": "https://calm.finos.org/release/1.3/meta/calm.json",
+  "unique-id": "tavola-v1",
+  "name": "Tavola v1",
+  "description": "Architecture of Tavola v1: packages, trust zones, flows and controls. Each node names its folders in tavola-folders.",
+  "nodes": [
+    {
+      "unique-id": "reader",
+      "node-type": "actor",
+      "name": "Reader",
+      "description": "A person who opens a Tavola file in a viewer."
+    },
+    {
+      "unique-id": "agent",
+      "node-type": "actor",
+      "name": "AI agent",
+      "description": "An agent that reads, checks or writes Tavola files through the tools."
+    },
+    {
+      "unique-id": "tavola",
+      "node-type": "system",
+      "name": "Tavola",
+      "description": "The Tavola format, its viewer and its tools.",
+      "metadata": {
+        "owner-role": "Specification editor"
+      }
+    },
+    {
+      "unique-id": "zone-untrusted",
+      "node-type": "trust-zone",
+      "name": "Untrusted zone",
+      "description": "Everything from the file, each declared data source, and every output of a drawing engine or extension.",
+      "metadata": {
+        "decisions": [
+          "SEC-01"
+        ]
+      }
+    },
+    {
+      "unique-id": "zone-trusted",
+      "node-type": "trust-zone",
+      "name": "Trusted viewer code",
+      "description": "The core and the renderer. The only trusted code.",
+      "metadata": {
+        "decisions": [
+          "SEC-01"
+        ]
+      }
+    },
+    {
+      "unique-id": "zone-sandboxed",
+      "node-type": "trust-zone",
+      "name": "Sandboxed zone",
+      "description": "Third-party code with no network access. It returns only data.",
+      "metadata": {
+        "decisions": [
+          "SEC-02"
+        ]
+      }
+    },
+    {
+      "unique-id": "source-file",
+      "node-type": "data-asset",
+      "name": "Source file",
+      "description": "A Tavola file: text, data and assets. Always hostile.",
+      "metadata": {
+        "decisions": [
+          "SEC-01"
+        ]
+      }
+    },
+    {
+      "unique-id": "data-source",
+      "node-type": "service",
+      "name": "Declared data source",
+      "description": "An exact HTTPS GET source that a file declares.",
+      "metadata": {
+        "decisions": [
+          "SEC-07"
+        ]
+      }
+    },
+    {
+      "unique-id": "diagram-frame",
+      "node-type": "webclient",
+      "name": "Diagram frame",
+      "description": "Pinned Mermaid in an opaque-origin frame. Returns a scene or a PNG.",
+      "metadata": {
+        "decisions": [
+          "SEC-12"
+        ]
+      },
+      "controls": {
+        "no-network": {
+          "description": "The frame has no network access and returns only a scene, which the renderer checks.",
+          "requirements": [
+            {
+              "requirement-url": "https://obsidian-owl.github.io/tavola/calm/controls/decision.requirement.json",
+              "config": {
+                "control-id": "no-network",
+                "name": "No network",
+                "description": "The frame has no network access and returns only a scene, which the renderer checks.",
+                "decision": "SEC-12",
+                "home": "docs/architecture/browser.md#1-frames-and-data-flow"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "scene-frame",
+      "node-type": "webclient",
+      "name": "Scene frame",
+      "description": "Vega or an extension module in a sandboxed Worker. Returns a scene.",
+      "metadata": {
+        "decisions": [
+          "SEC-10",
+          "SEC-13"
+        ]
+      },
+      "controls": {
+        "no-network": {
+          "description": "The Worker has no network access and returns only a scene, which the renderer checks.",
+          "requirements": [
+            {
+              "requirement-url": "https://obsidian-owl.github.io/tavola/calm/controls/decision.requirement.json",
+              "config": {
+                "control-id": "no-network",
+                "name": "No network",
+                "description": "The Worker has no network access and returns only a scene, which the renderer checks.",
+                "decision": "SEC-10",
+                "home": "docs/architecture/browser.md#1-frames-and-data-flow"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "binary",
+      "node-type": "service",
+      "name": "tavola binary",
+      "description": "Node single executable application that holds the CLI, LSP, indexer, MCP server and PDF export.",
+      "metadata": {
+        "owner-role": "Core lead",
+        "decisions": [
+          "ENG-04"
+        ]
+      }
+    },
+    {
+      "unique-id": "go",
+      "node-type": "service",
+      "name": "Go package",
+      "description": "A wrapper over the binary, with no runtime dependencies.",
+      "metadata": {
+        "tavola-folders": [
+          "go/**"
+        ],
+        "owner-role": "Core lead",
+        "decisions": [
+          "ENG-07",
+          "U14"
+        ]
+      }
+    },
+    {
+      "unique-id": "python",
+      "node-type": "service",
+      "name": "Python package",
+      "description": "A wrapper over the binary, with no runtime dependencies.",
+      "metadata": {
+        "tavola-folders": [
+          "python/**"
+        ],
+        "owner-role": "Core lead",
+        "decisions": [
+          "ENG-07",
+          "U14"
+        ]
+      }
+    },
+    {
+      "unique-id": "conformance",
+      "node-type": "service",
+      "name": "Conformance suite",
+      "description": "JSON cases, browser tests and results for each implementation.",
+      "metadata": {
+        "tavola-folders": [
+          "conformance/**"
+        ],
+        "owner-role": "Core lead"
+      }
+    },
+    {
+      "unique-id": "core",
+      "node-type": "service",
+      "name": "@tavola/core",
+      "description": "Parser, validator, fixes, agent view and canonical writer. Pure ECMAScript with no I/O.",
+      "metadata": {
+        "tavola-folders": [
+          "packages/core/**"
+        ],
+        "owner-role": "Core lead",
+        "decisions": [
+          "PKG-18",
+          "SEC-01",
+          "SEC-07"
+        ]
+      },
+      "controls": {
+        "no-io": {
+          "description": "The core does no I/O and no fetch. A lint rule bans I/O imports and network globals.",
+          "requirements": [
+            {
+              "requirement-url": "https://obsidian-owl.github.io/tavola/calm/controls/decision.requirement.json",
+              "config": {
+                "control-id": "no-io",
+                "name": "No io",
+                "description": "The core does no I/O and no fetch. A lint rule bans I/O imports and network globals.",
+                "decision": "SEC-07",
+                "home": "docs/architecture/engineering.md#3-languages-and-tools"
+              }
+            }
+          ]
+        },
+        "no-code-generation": {
+          "description": "The core generates no code at run time: no eval and no new Function.",
+          "requirements": [
+            {
+              "requirement-url": "https://obsidian-owl.github.io/tavola/calm/controls/decision.requirement.json",
+              "config": {
+                "control-id": "no-code-generation",
+                "name": "No code generation",
+                "description": "The core generates no code at run time: no eval and no new Function.",
+                "decision": "SEC-01",
+                "home": "docs/architecture/implementation.md#2-one-core"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "assets",
+      "node-type": "service",
+      "name": "@tavola/assets",
+      "description": "Reads and writes the asset section.",
+      "metadata": {
+        "tavola-folders": [
+          "packages/assets/**"
+        ],
+        "owner-role": "Core lead"
+      }
+    },
+    {
+      "unique-id": "schemas",
+      "node-type": "service",
+      "name": "@tavola/schemas",
+      "description": "JSON Schemas for all runtimes, built from schemas/.",
+      "metadata": {
+        "tavola-folders": [
+          "packages/schemas/**",
+          "schemas/**"
+        ],
+        "owner-role": "Specification editor"
+      }
+    },
+    {
+      "unique-id": "view",
+      "node-type": "service",
+      "name": "@tavola/view",
+      "description": "The renderer: typed DOM builder, policy gate, consent, trust store and fetcher.",
+      "metadata": {
+        "tavola-folders": [
+          "packages/view/**"
+        ],
+        "owner-role": "Renderer lead",
+        "decisions": [
+          "SEC-03",
+          "SEC-08"
+        ]
+      },
+      "controls": {
+        "typed-dom": {
+          "description": "The renderer builds pages only from the Tavola tree, with Trusted Types and a strict CSP.",
+          "requirements": [
+            {
+              "requirement-url": "https://obsidian-owl.github.io/tavola/calm/controls/decision.requirement.json",
+              "config": {
+                "control-id": "typed-dom",
+                "name": "Typed dom",
+                "description": "The renderer builds pages only from the Tavola tree, with Trusted Types and a strict CSP.",
+                "decision": "SEC-03",
+                "home": "docs/architecture/security.md#1-trust-boundaries"
+              }
+            }
+          ]
+        },
+        "fetch-after-approval": {
+          "description": "The renderer fetches a declared source only after the policy gate approves it.",
+          "requirements": [
+            {
+              "requirement-url": "https://obsidian-owl.github.io/tavola/calm/controls/decision.requirement.json",
+              "config": {
+                "control-id": "fetch-after-approval",
+                "name": "Fetch after approval",
+                "description": "The renderer fetches a declared source only after the policy gate approves it.",
+                "decision": "SEC-08",
+                "home": "docs/architecture/data-policy.md#2-who-fetches"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "chart",
+      "node-type": "service",
+      "name": "@tavola/chart",
+      "description": "Compiles chart blocks to the locked Vega-Lite profile.",
+      "metadata": {
+        "tavola-folders": [
+          "packages/chart/**"
+        ],
+        "owner-role": "Renderer lead",
+        "decisions": [
+          "SEC-13"
+        ]
+      }
+    },
+    {
+      "unique-id": "diagram",
+      "node-type": "service",
+      "name": "@tavola/diagram",
+      "description": "Mermaid subset check, frame page and scene converter.",
+      "metadata": {
+        "tavola-folders": [
+          "packages/diagram/**"
+        ],
+        "owner-role": "Renderer lead",
+        "decisions": [
+          "SEC-12"
+        ]
+      }
+    },
+    {
+      "unique-id": "exthost",
+      "node-type": "service",
+      "name": "@tavola/exthost",
+      "description": "Extension host: checks pins and runs extension modules within call limits.",
+      "metadata": {
+        "tavola-folders": [
+          "packages/exthost/**"
+        ],
+        "owner-role": "Renderer lead",
+        "decisions": [
+          "SEC-09",
+          "SEC-11"
+        ]
+      },
+      "controls": {
+        "pinned-extensions": {
+          "description": "Only pinned zero-import Wasm modules run, within the extension call limits.",
+          "requirements": [
+            {
+              "requirement-url": "https://obsidian-owl.github.io/tavola/calm/controls/decision.requirement.json",
+              "config": {
+                "control-id": "pinned-extensions",
+                "name": "Pinned extensions",
+                "description": "Only pinned zero-import Wasm modules run, within the extension call limits.",
+                "decision": "SEC-09",
+                "home": "docs/architecture/security.md#6-extension-runtime"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "export-pdf",
+      "node-type": "service",
+      "name": "@tavola/export-pdf",
+      "description": "Static tagged PDF export.",
+      "metadata": {
+        "tavola-folders": [
+          "packages/export-pdf/**"
+        ],
+        "owner-role": "Renderer lead",
+        "decisions": [
+          "SEC-18"
+        ]
+      },
+      "controls": {
+        "static-pdf": {
+          "description": "The PDF holds no scripts, no network and no formulas.",
+          "requirements": [
+            {
+              "requirement-url": "https://obsidian-owl.github.io/tavola/calm/controls/decision.requirement.json",
+              "config": {
+                "control-id": "static-pdf",
+                "name": "Static pdf",
+                "description": "The PDF holds no scripts, no network and no formulas.",
+                "decision": "SEC-18",
+                "home": "docs/architecture/themes-and-pdf.md"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "cli",
+      "node-type": "service",
+      "name": "@tavola/cli",
+      "description": "The tavola command line and the JSON line protocol for the wrappers.",
+      "metadata": {
+        "tavola-folders": [
+          "packages/cli/**"
+        ],
+        "owner-role": "Core lead"
+      }
+    },
+    {
+      "unique-id": "lsp",
+      "node-type": "service",
+      "name": "@tavola/lsp",
+      "description": "Language server.",
+      "metadata": {
+        "tavola-folders": [
+          "packages/lsp/**"
+        ],
+        "owner-role": "Agent tools lead"
+      }
+    },
+    {
+      "unique-id": "index",
+      "node-type": "service",
+      "name": "@tavola/index",
+      "description": "Reference indexer and MCP server.",
+      "metadata": {
+        "tavola-folders": [
+          "packages/index/**"
+        ],
+        "owner-role": "Agent tools lead"
+      }
+    },
+    {
+      "unique-id": "vscode",
+      "node-type": "service",
+      "name": "@tavola/vscode",
+      "description": "VS Code extension: an LSP client with no logic of its own.",
+      "metadata": {
+        "tavola-folders": [
+          "packages/vscode/**"
+        ],
+        "owner-role": "Agent tools lead"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "unique-id": "core-uses-assets",
+      "description": "The core reads the asset section.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "core"
+          },
+          "destination": {
+            "node": "assets"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "core-uses-schemas",
+      "description": "The core validates against the JSON Schemas.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "core"
+          },
+          "destination": {
+            "node": "schemas"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "core-uses-source-file",
+      "description": "The core parses the file bytes.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "core"
+          },
+          "destination": {
+            "node": "source-file"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "view-uses-core",
+      "description": "The renderer parses and validates through the core.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "view"
+          },
+          "destination": {
+            "node": "core"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "view-uses-chart",
+      "description": "The renderer compiles chart blocks.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "view"
+          },
+          "destination": {
+            "node": "chart"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "view-uses-diagram",
+      "description": "The renderer checks diagram text.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "view"
+          },
+          "destination": {
+            "node": "diagram"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "view-uses-exthost",
+      "description": "The renderer runs extension blocks.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "view"
+          },
+          "destination": {
+            "node": "exthost"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "chart-uses-core",
+      "description": "The chart compiler reads the checked tree.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "chart"
+          },
+          "destination": {
+            "node": "core"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "diagram-uses-core",
+      "description": "The diagram package reads the checked tree.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "diagram"
+          },
+          "destination": {
+            "node": "core"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "exthost-uses-core",
+      "description": "The extension host reads the checked tree.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "exthost"
+          },
+          "destination": {
+            "node": "core"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "export-pdf-uses-view",
+      "description": "The PDF export renders through the viewer.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "export-pdf"
+          },
+          "destination": {
+            "node": "view"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "export-pdf-uses-core",
+      "description": "The PDF export reads the checked tree.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "export-pdf"
+          },
+          "destination": {
+            "node": "core"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "cli-uses-core",
+      "description": "The CLI parses, validates and fixes through the core.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "cli"
+          },
+          "destination": {
+            "node": "core"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "cli-uses-export-pdf",
+      "description": "The CLI exports PDF.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "cli"
+          },
+          "destination": {
+            "node": "export-pdf"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "cli-uses-lsp",
+      "description": "The CLI starts the language server.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "cli"
+          },
+          "destination": {
+            "node": "lsp"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "cli-uses-index",
+      "description": "The CLI starts the indexer and the MCP server.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "cli"
+          },
+          "destination": {
+            "node": "index"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "lsp-uses-core",
+      "description": "The language server validates through the core.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "lsp"
+          },
+          "destination": {
+            "node": "core"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "index-uses-core",
+      "description": "The indexer reads the checked tree.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "index"
+          },
+          "destination": {
+            "node": "core"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "binary-uses-cli",
+      "description": "The binary holds the CLI.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "binary"
+          },
+          "destination": {
+            "node": "cli"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "diagram-uses-diagram-frame",
+      "description": "The diagram package sends checked diagram text to the frame.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "diagram"
+          },
+          "destination": {
+            "node": "diagram-frame"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "exthost-uses-scene-frame",
+      "description": "The extension host sends canonical JSON to the Worker.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "exthost"
+          },
+          "destination": {
+            "node": "scene-frame"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "chart-uses-scene-frame",
+      "description": "The chart compiler sends checked chart data to the Worker.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "chart"
+          },
+          "destination": {
+            "node": "scene-frame"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "view-uses-data-source",
+      "description": "The renderer fetches a declared source after approval.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "view"
+          },
+          "destination": {
+            "node": "data-source"
+          }
+        }
+      },
+      "protocol": "HTTPS"
+    },
+    {
+      "unique-id": "go-uses-binary",
+      "description": "The Go package sends JSON lines over standard I/O.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "go"
+          },
+          "destination": {
+            "node": "binary"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "python-uses-binary",
+      "description": "The Python package sends JSON lines over standard I/O.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "python"
+          },
+          "destination": {
+            "node": "binary"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "vscode-uses-binary",
+      "description": "The VS Code extension runs the language server over standard I/O.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "vscode"
+          },
+          "destination": {
+            "node": "binary"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "reader-uses-viewer",
+      "description": "A reader opens a file in the viewer.",
+      "relationship-type": {
+        "interacts": {
+          "actor": "reader",
+          "nodes": [
+            "view"
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "agent-uses-tools",
+      "description": "An agent uses the binary, the wrappers and the MCP server.",
+      "relationship-type": {
+        "interacts": {
+          "actor": "agent",
+          "nodes": [
+            "binary",
+            "go",
+            "python",
+            "index"
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "tavola-composed-of",
+      "description": "The parts of Tavola.",
+      "relationship-type": {
+        "composed-of": {
+          "container": "tavola",
+          "nodes": [
+            "core",
+            "assets",
+            "schemas",
+            "view",
+            "chart",
+            "diagram",
+            "exthost",
+            "export-pdf",
+            "cli",
+            "lsp",
+            "index",
+            "vscode",
+            "binary",
+            "go",
+            "python",
+            "conformance"
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "zone-untrusted-holds",
+      "description": "The nodes in the untrusted zone.",
+      "relationship-type": {
+        "deployed-in": {
+          "container": "zone-untrusted",
+          "nodes": [
+            "source-file",
+            "data-source"
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "zone-trusted-holds",
+      "description": "The nodes in the trusted zone.",
+      "relationship-type": {
+        "deployed-in": {
+          "container": "zone-trusted",
+          "nodes": [
+            "core",
+            "view"
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "zone-sandboxed-holds",
+      "description": "The nodes in the sandboxed zone.",
+      "relationship-type": {
+        "deployed-in": {
+          "container": "zone-sandboxed",
+          "nodes": [
+            "diagram-frame",
+            "scene-frame"
+          ]
+        }
+      }
+    }
+  ],
+  "flows": [
+    {
+      "unique-id": "open-untrusted-file",
+      "name": "Open an untrusted file",
+      "description": "A reader opens a file. The core checks it before the renderer draws it.",
+      "transitions": [
+        {
+          "relationship-unique-id": "reader-uses-viewer",
+          "sequence-number": 1,
+          "description": "The reader opens the file in the viewer."
+        },
+        {
+          "relationship-unique-id": "view-uses-core",
+          "sequence-number": 2,
+          "description": "The renderer sends the bytes to the core."
+        },
+        {
+          "relationship-unique-id": "core-uses-source-file",
+          "sequence-number": 3,
+          "description": "The core parses and validates the bytes."
+        },
+        {
+          "relationship-unique-id": "view-uses-core",
+          "sequence-number": 4,
+          "description": "The core returns the checked tree.",
+          "direction": "destination-to-source"
+        }
+      ]
+    },
+    {
+      "unique-id": "validate-file",
+      "name": "Validate a file from Go or Python",
+      "description": "A wrapper sends the file to the binary, which validates it through the core.",
+      "transitions": [
+        {
+          "relationship-unique-id": "go-uses-binary",
+          "sequence-number": 1,
+          "description": "The wrapper sends a validate request."
+        },
+        {
+          "relationship-unique-id": "binary-uses-cli",
+          "sequence-number": 2,
+          "description": "The binary runs the request."
+        },
+        {
+          "relationship-unique-id": "cli-uses-core",
+          "sequence-number": 3,
+          "description": "The CLI validates through the core."
+        },
+        {
+          "relationship-unique-id": "go-uses-binary",
+          "sequence-number": 4,
+          "description": "The wrapper reads the response.",
+          "direction": "destination-to-source"
+        }
+      ]
+    },
+    {
+      "unique-id": "show-deck",
+      "name": "Show a deck with a chart and a diagram",
+      "description": "The renderer draws the deck. Third-party code runs sandboxed and returns checked scenes.",
+      "transitions": [
+        {
+          "relationship-unique-id": "view-uses-core",
+          "sequence-number": 1,
+          "description": "The renderer gets the checked tree."
+        },
+        {
+          "relationship-unique-id": "view-uses-chart",
+          "sequence-number": 2,
+          "description": "The renderer compiles the chart."
+        },
+        {
+          "relationship-unique-id": "chart-uses-scene-frame",
+          "sequence-number": 3,
+          "description": "Vega runs in a sandboxed Worker."
+        },
+        {
+          "relationship-unique-id": "view-uses-diagram",
+          "sequence-number": 4,
+          "description": "The renderer checks the diagram text."
+        },
+        {
+          "relationship-unique-id": "diagram-uses-diagram-frame",
+          "sequence-number": 5,
+          "description": "Mermaid runs in an opaque-origin frame."
+        }
+      ]
+    },
+    {
+      "unique-id": "index-folder",
+      "name": "Index a folder",
+      "description": "An agent indexes a folder of files through the MCP server.",
+      "transitions": [
+        {
+          "relationship-unique-id": "agent-uses-tools",
+          "sequence-number": 1,
+          "description": "The agent calls the MCP server."
+        },
+        {
+          "relationship-unique-id": "index-uses-core",
+          "sequence-number": 2,
+          "description": "The indexer reads the checked tree of each file."
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "owner-role": "Specification editor",
+    "decisions": [
+      "ENG-24"
+    ],
+    "home": "docs/factory/README.md#6-architecture-as-code"
+  }
+}

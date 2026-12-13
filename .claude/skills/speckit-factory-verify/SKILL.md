@@ -1,0 +1,1 @@
+../../../.specify/extensions/factory/.specify-dev/agent-commands/claude/speckit-factory-verify/SKILL.md

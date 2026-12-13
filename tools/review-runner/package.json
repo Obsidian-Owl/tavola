@@ -1,0 +1,9 @@
+{
+  "name": "@tavola/review-runner",
+  "private": true,
+  "version": "0.0.0",
+  "description": "The pinned Claude Code CLI for the review panel job. Only that job installs it.",
+  "dependencies": {
+    "@anthropic-ai/claude-code": "2.1.337"
+  }
+}
