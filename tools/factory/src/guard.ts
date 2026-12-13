@@ -11,8 +11,8 @@ export function isRedCommit(commit: Commit): boolean {
 
 /**
  * Scenario tests change only in red commits, unless the spec of their feature changes after
- * its red commit. A red commit changes only test files, test maps and the status line of the
- * spec of a feature whose test map it holds (factory overview §5, rules 2 and 3).
+ * its red commit. A red commit changes only test files, test maps, and the status of the spec
+ * of a feature whose test map it holds, from draft to current (factory overview §5, rules 2 and 3).
  */
 export function guardScenarioTests(
   root: string,
@@ -43,7 +43,8 @@ export function guardScenarioTests(
 
 /**
  * Why a red commit may not change the file, or undefined when it may: a test file, a test map,
- * or the status line of the spec of a feature whose test map the same commit holds.
+ * or the status of the spec of a feature whose test map the same commit holds, from draft to
+ * current and with no other change.
  */
 function redProblem(
   root: string,
@@ -55,15 +56,21 @@ function redProblem(
   const ownSpec =
     file.endsWith("/spec.md") && commit.files.includes(file.replace(/spec\.md$/, "test-map.json"));
   if (!ownSpec) return ", which is not a test file or a test map";
-  const before = withoutStatus(fileAt(root, `${commit.sha}^`, file));
-  const after = withoutStatus(fileAt(root, commit.sha, file));
-  return before !== undefined && before === after ? undefined : " beyond its status line";
+  const before = fileAt(root, `${commit.sha}^`, file);
+  const after = fileAt(root, commit.sha, file);
+  const promoted =
+    before !== undefined &&
+    after !== undefined &&
+    statusOf(before) === "draft" &&
+    statusOf(after) === "current" &&
+    before.replace(STATUS_WORD, "$1.") === after.replace(STATUS_WORD, "$1.");
+  return promoted ? undefined : " beyond the status change from draft to current";
 }
 
-const STATUS_WORD = /^(\*\*Status:\*\*\s*)[a-z]+\./m;
+const STATUS_WORD = /^(\*\*Status:\*\*\s*)([a-z]+)\./m;
 
-function withoutStatus(text: string | undefined): string | undefined {
-  return text?.replace(STATUS_WORD, "$1.");
+function statusOf(text: string): string | undefined {
+  return STATUS_WORD.exec(text)?.[2];
 }
 
 /** The file at a revision, or undefined when the revision does not hold it. */

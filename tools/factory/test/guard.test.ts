@@ -59,7 +59,7 @@ describe("scenario test guard", () => {
     );
   });
 
-  it("fails a red commit that changes its spec beyond the status", () => {
+  it("fails a red commit that changes its spec beyond the status change", () => {
     const repo = featureRepo()
       .write({
         [`${F}/test-map.json`]: testMap([{ scenario: "S-001", layer: 5, file: TEST }]),
@@ -69,7 +69,23 @@ describe("scenario test guard", () => {
       .commit("test(001): S-001\n\nFactory-Step: red");
     assert.match(
       run(["check", "--base", "main"], repo.root).stderr,
-      /red commit changes features\/001-deck-view\/spec.md beyond its status line/,
+      /red commit changes features\/001-deck-view\/spec.md beyond the status change from draft to current/,
+    );
+  });
+
+  it("fails a red commit that moves its spec back to draft", () => {
+    const repo = new Repo({ [`${F}/spec.md`]: spec(["S-001"], "current") });
+    repo.git("checkout", "-q", "-b", "work");
+    repo
+      .write({
+        [`${F}/test-map.json`]: testMap([{ scenario: "S-001", layer: 5, file: TEST }]),
+        [TEST]: 'test("001/S-001 a", () => {});\n',
+        [`${F}/spec.md`]: spec(["S-001"], "draft"),
+      })
+      .commit("test(001): S-001\n\nFactory-Step: red");
+    assert.match(
+      run(["check", "--base", "main"], repo.root).stderr,
+      /red commit changes features\/001-deck-view\/spec.md beyond the status change from draft to current/,
     );
   });
 
