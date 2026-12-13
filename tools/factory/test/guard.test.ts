@@ -12,11 +12,13 @@ function featureRepo(): Repo {
   return repo;
 }
 
+// The red step of speckit.factory.red: the tests, the test map and the spec status in one commit.
 const red = (repo: Repo): Repo =>
   repo
     .write({
       [`${F}/test-map.json`]: testMap([{ scenario: "S-001", layer: 5, file: TEST }]),
       [TEST]: 'test("001/S-001 a", () => {});\n',
+      [`${F}/spec.md`]: spec(["S-001"], "current"),
     })
     .commit("test(001): S-001\n\nFactory-Step: red");
 
@@ -40,6 +42,50 @@ describe("scenario test guard", () => {
     assert.match(
       run(["check", "--base", "main"], repo.root).stderr,
       /red commit changes packages\/view\/src\/deck.ts/,
+    );
+  });
+
+  it("fails a red commit that changes the spec of another feature", () => {
+    const other = "features/002-other";
+    const repo = new Repo({
+      [`${F}/spec.md`]: spec(["S-001"], "draft"),
+      [`${other}/spec.md`]: spec(["S-001"], "draft"),
+    });
+    repo.git("checkout", "-q", "-b", "work");
+    red(repo.write({ [`${other}/spec.md`]: spec(["S-001"], "current") }));
+    assert.match(
+      run(["check", "--base", "main"], repo.root).stderr,
+      /red commit changes features\/002-other\/spec.md/,
+    );
+  });
+
+  it("fails a red commit that changes its spec beyond the status change", () => {
+    const repo = featureRepo()
+      .write({
+        [`${F}/test-map.json`]: testMap([{ scenario: "S-001", layer: 5, file: TEST }]),
+        [TEST]: 'test("001/S-001 a", () => {});\n',
+        [`${F}/spec.md`]: spec(["S-001", "S-002"], "current"),
+      })
+      .commit("test(001): S-001\n\nFactory-Step: red");
+    assert.match(
+      run(["check", "--base", "main"], repo.root).stderr,
+      /red commit changes features\/001-deck-view\/spec.md beyond the status change from draft to current/,
+    );
+  });
+
+  it("fails a red commit that moves its spec back to draft", () => {
+    const repo = new Repo({ [`${F}/spec.md`]: spec(["S-001"], "current") });
+    repo.git("checkout", "-q", "-b", "work");
+    repo
+      .write({
+        [`${F}/test-map.json`]: testMap([{ scenario: "S-001", layer: 5, file: TEST }]),
+        [TEST]: 'test("001/S-001 a", () => {});\n',
+        [`${F}/spec.md`]: spec(["S-001"], "draft"),
+      })
+      .commit("test(001): S-001\n\nFactory-Step: red");
+    assert.match(
+      run(["check", "--base", "main"], repo.root).stderr,
+      /red commit changes features\/001-deck-view\/spec.md beyond the status change from draft to current/,
     );
   });
 

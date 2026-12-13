@@ -21,8 +21,23 @@ export function findFiles(root: string, globs: readonly string[]): string[] {
   return out.toSorted();
 }
 
+/**
+ * Whether `path` matches one of `globs`. As in CODEOWNERS, `**` and `*` also match a folder or
+ * file whose name starts with a dot. Node's matcher skips those, so each leading dot becomes a
+ * stand-in character in both the path and the glob.
+ */
 export function matchesAny(path: string, globs: readonly string[]): boolean {
-  return globs.some((g) => matchesGlob(path, g));
+  const target = undot(path);
+  return globs.some((g) => matchesGlob(target, undot(g)));
+}
+
+const DOT = "\u2024";
+
+function undot(path: string): string {
+  return path
+    .split("/")
+    .map((s) => (s.startsWith(".") && s !== "." && s !== ".." ? `${DOT}${s.slice(1)}` : s))
+    .join("/");
 }
 
 export function readText(root: string, path: string): string | undefined {

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { checkCalm } from "./calm.ts";
@@ -291,11 +291,18 @@ const ASYNC_COMMANDS: Readonly<Record<string, (c: AsyncContext) => Promise<RunRe
       "review-scan: no secret patterns",
     );
   },
-  async "review-post"({ root, options, api }) {
+  async "review-post"({ root, options, env, api }) {
     if (options.bundle === undefined) throw new UsageError("review-post needs --bundle DIR");
     const dir = resolve(root, options.bundle);
     const { meta, files } = readBundle(dir);
-    const text = readFileSync(resolve(root, needFile("review-post", options)), "utf8");
+    const file = resolve(root, needFile("review-post", options));
+    const runUrl = runLink(env);
+    if (!existsSync(file)) {
+      const reason = "the panel job produced no output";
+      await postReview(api(), meta, failureNote(meta, reason, runUrl));
+      return report([reason], [], "");
+    }
+    const text = readFileSync(file, "utf8");
     const review = parseOutput(text);
     const leaks = secretPatterns(
       typeof review === "string" ? text : `${text}\n${JSON.stringify(review)}`,
@@ -304,10 +311,14 @@ const ASYNC_COMMANDS: Readonly<Record<string, (c: AsyncContext) => Promise<RunRe
     let problems: string[] = [];
     if (leaks.length > 0) {
       problems = leaks.map((n) => `withheld: the text matches the ${n} pattern`);
-      post = failureNote(meta, "the review output matched a secret pattern, so it was withheld");
+      post = failureNote(
+        meta,
+        "the review output matched a secret pattern, so it was withheld",
+        runUrl,
+      );
     } else if (typeof review === "string") {
       problems = [review];
-      post = failureNote(meta, review);
+      post = failureNote(meta, review, runUrl);
     } else {
       post = renderReview(meta, review, checkFindings(dir, files, review.findings));
     }
@@ -326,6 +337,16 @@ const ASYNC_COMMANDS: Readonly<Record<string, (c: AsyncContext) => Promise<RunRe
     return report(problems, [], `review-post: posted a review on pull request ${meta.pr}`);
   },
 };
+
+/** The link to this workflow run, from the variables that GitHub Actions sets. */
+function runLink(env: Readonly<Record<string, string | undefined>>): string | undefined {
+  const server = env["GITHUB_SERVER_URL"];
+  const repository = env["GITHUB_REPOSITORY"];
+  const id = env["GITHUB_RUN_ID"];
+  if (server === undefined || repository === undefined || id === undefined) return undefined;
+  if (!/^https:\/\/[\w.-]+$/.test(server) || !/^\d+$/.test(id)) return undefined;
+  return `${server}/${checkRepository(repository)}/actions/runs/${id}`;
+}
 
 function needFile(command: string, options: Options): string {
   if (options.file === undefined) throw new UsageError(`${command} needs --file FILE`);

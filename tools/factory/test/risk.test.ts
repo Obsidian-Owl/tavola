@@ -32,6 +32,17 @@ describe("risk class", () => {
     });
   });
 
+  it("rates a file inside a folder whose name starts with a dot, as CODEOWNERS does", () => {
+    assert.match(
+      run(["risk", "--base", "main"], changed({ "packages/core/.hidden/a.ts": "a" }).root).stdout,
+      /^Risk class: high/,
+    );
+    assert.match(
+      run(["risk", "--base", "main"], changed({ "packages/view/.cache/a.ts": "a" }).root).stdout,
+      /^Risk class: medium/,
+    );
+  });
+
   it("rates a head revision that is not checked out", () => {
     const repo = changed({ "packages/core/a.ts": "a" });
     const head = repo.git("rev-parse", "HEAD").trim();

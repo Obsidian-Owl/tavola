@@ -85,6 +85,8 @@ jobs:
       - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: block
+          # mise-action checks the mise download with sigstore, which reads its trust root from
+          # tuf-repo-cdn.sigstore.dev. mise itself needs github.com, nodejs.org and mise-versions.
           allowed-endpoints: >
             api.anthropic.com:443
             api.github.com:443
@@ -97,6 +99,7 @@ jobs:
             registry.npmjs.org:443
             mise.jdx.dev:443
             mise-versions.jdx.dev:443
+            tuf-repo-cdn.sigstore.dev:443
       - name: Check out main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -144,7 +147,9 @@ jobs:
 
   post:
     name: review post
-    needs: panel
+    needs: [bundle, panel]
+    # Runs after a failed panel too, to post a note with the run link instead of findings.
+    if: ${{ !cancelled() && needs.bundle.outputs.run == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     # The factory GitHub App key is a secret of this environment.
@@ -170,6 +175,8 @@ jobs:
           name: review-bundle
           path: review-bundle
       - name: Download the review output
+        # A failed panel uploads no output. review-post then posts a note instead.
+        continue-on-error: true
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: review-output

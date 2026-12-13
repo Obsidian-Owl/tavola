@@ -21,6 +21,8 @@ const MAX_FILE_BYTES = 200_000;
 const MAX_BUNDLE_BYTES = 3_000_000;
 const MAX_FIELD = 1000;
 const MARKER = "<!-- tavola-review -->";
+/** A note that a run posted no findings. It does not count as a review round. */
+const FAILED_MARKER = "<!-- tavola-review-failed -->";
 /** The job name in .github/workflows/review-request.yml. */
 const REQUEST_JOB = "review requested";
 
@@ -499,14 +501,16 @@ export function renderReview(meta: BundleMeta, review: Review, checked: Checked)
 }
 
 /** A fixed note with no model text, for a run that posts no findings. */
-export function failureNote(meta: BundleMeta, reason: string): ReviewPost {
+export function failureNote(meta: BundleMeta, reason: string, runUrl?: string): ReviewPost {
+  const run =
+    runUrl === undefined ? "the review workflow run" : `[the review workflow run](${runUrl})`;
   const body = [
-    MARKER,
+    FAILED_MARKER,
     "## Factory review",
     "",
     `**Risk class:** ${meta.riskClass} · **Charter:** ${CHARTERS[meta.riskClass]} · **Head:** ${meta.head}`,
     "",
-    `No findings were posted: ${reason}. Read the log of the review workflow run.`,
+    `No findings were posted: ${reason}. Read the log of ${run}.`,
   ].join("\n");
   return { body, comments: [] };
 }

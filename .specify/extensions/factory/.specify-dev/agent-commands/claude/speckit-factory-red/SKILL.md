@@ -12,7 +12,7 @@ disable-model-invocation: false
 
 # Red: write the failing tests first
 
-Write one test for each scenario. Prove that each test fails for the stated reason. Commit the tests alone. Read `docs/factory/README.md` (factory §5) for the rules.
+Write one test for each scenario. Prove that each test fails for the stated reason. Commit the tests with their test map and the spec status, and nothing else. Read `docs/factory/README.md` (factory §5) for the rules.
 
 ## User input
 
@@ -36,7 +36,7 @@ $ARGUMENTS
 3. **Write.** Write the tests that phase 1 of `tasks.md` lists.
 4. **Run.** Run each new test. Each one MUST fail. Each failure MUST show the reason that the scenario states, such as a missing element. A failure from a syntax error or a bad import does not count. Correct the test and run it again.
 5. **Status.** In `spec.md`, change `**Status:** draft.` to `**Status:** current.`
-6. **Commit.** Commit the tests, `test-map.json` and `spec.md` in one commit. End the message with the trailer `Factory-Step: red`. The commit changes no other file.
+6. **Commit.** Commit the tests, `test-map.json` and `spec.md` in one commit. End the message with the trailer `Factory-Step: red`. In `spec.md`, the commit changes only the status, from draft to current. It changes no other file.
 7. **Check.** Run `mise run factory:check`. CI runs `mise run factory:red-first`, which runs the tests at this commit and expects them to fail. Its output must name each scenario token, such as `001/S-001`. A run that a signal stops, or that fails before the tests run, does not count.
 
 ## Output

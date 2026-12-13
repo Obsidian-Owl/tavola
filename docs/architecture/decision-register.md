@@ -1,8 +1,8 @@
 # Tavola v1 decision register
 
-**Status:** current. **Purpose:** the final status and title of each of the 133 decision ids, and the owner decisions U1 to U24. **Owner:** specification editor.
+**Status:** current. **Purpose:** the final status and title of each of the 133 decision ids, and the owner decisions U1 to U25. **Owner:** specification editor.
 
-This register lists every decision id from the nine analyses, with its final status, and the 24 owner decisions. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C70) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
+This register lists every decision id from the nine analyses, with its final status, and the 25 owner decisions. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C70) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
 
 To find one row, search for `^| SEC-07 |`.
 
@@ -253,6 +253,7 @@ These decisions override every analysis. "Question" names the question that each
 | U22 | End-to-end and integration tests prove features | End-to-end (Playwright) and integration tests are critical. Unit tests guard regressions but prove little on their own. | Factory brief, 11 December 2026 | [factory §5](../factory/README.md#5-proof-by-tests); ENG-23 |
 | U23 | Pins budget of 5,500 words | Raise the pins word budget from 5,000 to 5,500 for the factory tool versions. | Pins budget question; owner answer of 12 December 2026 | [STANDARD §7](../STANDARD.md#7-budgets) |
 | U24 | Admin bypass on pull requests while solo | While one maintainer works alone, repository admins may bypass the main ruleset, on pull requests only. Remove the bypass when a second maintainer joins. | Ruleset question; owner answer of 12 December 2026 | [engineering §7](engineering.md#7-ci-on-github-actions); ENG-21 |
+| U25 | No required approval while solo | While one maintainer works alone, the main ruleset needs no code owner review. The required checks, the merge queue and the review panel gate each merge. The maintainer approves a pull request when they add it to the merge queue. Turn code owner review back on when a second maintainer joins. | Merge approval question; owner answer of 13 December 2026 | [engineering §7](engineering.md#7-ci-on-github-actions), [factory §10](../factory/README.md#10-risk-classes-and-merge); ENG-21; U16, U24 |
 
 U14 confirms the REV-05 answer to RQ3: Go and Python wrappers over one native binary ship in v1, built in M1. No U row answers RQ6. REV-08 decides it: the safety claim holds in embedded mode only with a `frame-src` rule in the host page, else restricted mode. It stands as decided. U13 and U14 close open item O19.
 

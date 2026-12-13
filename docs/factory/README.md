@@ -82,8 +82,8 @@ End-to-end tests and integration tests prove a feature. Unit tests guard against
 Rules:
 
 1. **Each scenario has a proof.** Each scenario id in a spec, such as `S-004`, maps to a conformance case or a browser test. The test name holds the id. A script builds the trace matrix, and CI fails when a scenario has no test that passes.
-2. **Red before green.** The `test-author` agent commits the tests first. CI runs them on that commit and expects a failure.
-3. **Separate duties.** The implementer never edits a scenario test. A hook blocks the edit. A CI check fails a change to a scenario test that has no change to its spec.
+2. **Red before green.** The `test-author` agent commits the tests first. That commit changes only tests, the test map and the spec status, from draft to current. CI runs the tests on that commit and expects a failure.
+3. **Separate duties.** The implementer never edits a scenario test. A hook blocks the edit. A CI check fails a change to a scenario test unless its spec changes after the red commit.
 4. **No skipped tests.** `test.skip`, `.only` and `fixme` fail CI.
 5. **Visual evidence.** Each browser test saves a screenshot. The PR steward puts the screenshots in the pull request.
 6. **One trace.** The trace matrix extends [traceability](../architecture/traceability.md). It links requirement, decision, rule id, scenario and test.
@@ -155,7 +155,7 @@ The panel follows the [review standard](../REVIEW-STANDARD.md#11-ai-reviewers): 
 | Fixer | The `pr-steward` agent. It never verifies its own fix. |
 | Verifier | The `refuter` agent |
 | Approver, low risk | The class charter. The review closes only by Route A. A design question, a risk acceptance or a Route B close goes to a person. |
-| Approver, medium and high risk | A code owner who is not the author |
+| Approver, medium and high risk | A code owner who is not the author. While one maintainer works alone, that maintainer approves when they add the pull request to the merge queue (U25). |
 
 The review workflow runs the panel in CI, in three jobs. No job runs code from the pull request.
 
@@ -163,7 +163,7 @@ The review workflow runs the panel in CI, in three jobs. No job runs code from t
 |---|---|---|
 | Bundle | A read-only GitHub token | Copies the changed files at the head into an artifact. It skips drafts and forks. |
 | Panel | The Claude token, in the `factory-review` environment | Runs the panel over the bundle. Claude can only read files. The job blocks every host but the named ones. |
-| Post | A short-lived GitHub App token | Checks each finding and its quote against the bundle, then posts one comment review. It withholds output that looks like a secret. |
+| Post | A short-lived GitHub App token | Checks each finding and its quote against the bundle, then posts one comment review. It withholds output that looks like a secret. If the panel fails, it posts a note with a link to the run. |
 
 A pull request starts a review when it leaves draft, or when someone adds the `review` label.
 
@@ -177,7 +177,7 @@ Paths set the risk class (ENG-21, U16). The diff and the agent can raise the cla
 | Medium | Other folders in `packages/` and `tools/`; `go/`, `python/`, `extensions/`; expected results in `conformance/`; agents and Spec Kit files; `package.json` and the lockfile | A code owner approves |
 | Low | Other files in `docs/`; `examples/`; `features/`; new tests that change no expected result | Automatic, after every gate passes and the review closes by Route A |
 
-The ruleset needs no approval count. It needs a code owner review, and CODEOWNERS lists only the high and medium paths. Thus a person approves each high or medium change. The merge queue and the three required checks of [engineering §6](../architecture/engineering.md#6-pull-request-gates) stay as they are.
+The ruleset needs no approval count. With a second maintainer, it needs a code owner review, and CODEOWNERS lists only the high and medium paths. Thus a person approves each high or medium change. While one maintainer works alone, code owner review is off (U25). The maintainer approves a change when they add it to the merge queue. The merge queue and the three required checks of [engineering §6](../architecture/engineering.md#6-pull-request-gates) stay as they are.
 
 ## 11. Audits and release checks
 
@@ -218,6 +218,7 @@ Phase 1 adds the factory tool versions to [pins §7](../architecture/pins.md#7-t
 | [ENG-29](../architecture/decision-register.md#09-engineering-platform-eng) | Scheduled audits that open issues |
 | [C70](../architecture/conflict-log.md) | Automatic merge for low-risk changes |
 | [U15 to U22](../architecture/decision-register.md#owner-decisions-u) | Owner decisions on the factory |
+| [U25](../architecture/decision-register.md#owner-decisions-u) | No required approval while solo |
 
 ## 14. Read next
 

@@ -186,6 +186,7 @@ describe("review bundle", () => {
       { user: { type: "User" }, body: `${marker}\na person copied the marker` },
       { user: { type: "Bot" }, body: `${marker}\nround two` },
       { user: { type: "Bot" }, body: "another bot" },
+      { user: { type: "Bot" }, body: "<!-- tavola-review-failed -->\na failed run" },
     ];
     const { out } = await bundle(api);
     const meta: unknown = JSON.parse(readFileSync(join(out, "meta.json"), "utf8"));
@@ -305,6 +306,31 @@ describe("review post", () => {
     assert.match(broken.stderr, /the review output is not valid/);
     const failed = await post(new FakeApi([], [], {}), { is_error: true, result: "boom" });
     assert.match(failed.stderr, /the review run failed/);
+  });
+
+  it("posts a note with the run link when the panel job left no output", async () => {
+    const api = new FakeApi([], [], {});
+    const { out } = await bundle(new FakeApi([pr()], FILES, CONTENTS));
+    const runEnv = {
+      ...env,
+      GITHUB_SERVER_URL: "https://github.com",
+      GITHUB_RUN_ID: "99",
+    };
+    const missing = join(out, "..", "no-output.json");
+    const result = await runAsync(
+      ["review-post", "--bundle", out, "--file", missing],
+      new Repo().root,
+      { api, env: runEnv },
+    );
+    assert.equal(result.code, 1);
+    assert.match(result.stderr, /the panel job produced no output/);
+    const { body } = sent(api);
+    assert.match(body, /No findings were posted: the panel job produced no output/);
+    assert.ok(
+      body.includes("[the review workflow run](https://github.com/acme/tavola/actions/runs/99)"),
+      body,
+    );
+    assert.match(body, /^<!-- tavola-review-failed -->/);
   });
 
   it("reads the result text when no structured output exists", async () => {
