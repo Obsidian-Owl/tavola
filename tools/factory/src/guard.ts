@@ -11,8 +11,8 @@ export function isRedCommit(commit: Commit): boolean {
 
 /**
  * Scenario tests change only in red commits, unless the spec of their feature changes after
- * its red commit. A red commit changes only test files, test maps and the spec of a feature
- * whose test map it holds, for the status change (factory overview §5, rules 2 and 3).
+ * its red commit. A red commit changes only test files, test maps and the status line of the
+ * spec of a feature whose test map it holds (factory overview §5, rules 2 and 3).
  */
 export function guardScenarioTests(
   root: string,
@@ -26,11 +26,10 @@ export function guardScenarioTests(
   return list.flatMap((commit) => {
     const short = commit.sha.slice(0, 8);
     if (isRedCommit(commit)) {
-      return commit.files
-        .filter((file) => !allowedInRed(config, commit, file))
-        .map(
-          (file) => `${short}: red commit changes ${file}, which is not a test file or a test map`,
-        );
+      return commit.files.flatMap((file) => {
+        const problem = redProblem(root, config, commit, file);
+        return problem === undefined ? [] : [`${short}: red commit changes ${file}${problem}`];
+      });
     }
     return commit.files.flatMap((file) => {
       const feature = owner.get(file);
@@ -42,12 +41,38 @@ export function guardScenarioTests(
   });
 }
 
-/** A test file, a test map, or the spec of a feature whose test map the same commit holds. */
-function allowedInRed(config: FactoryConfig, commit: Commit, file: string): boolean {
-  if (matchesAny(file, config.testFiles) || file.endsWith("/test-map.json")) return true;
-  return (
-    file.endsWith("/spec.md") && commit.files.includes(file.replace(/spec\.md$/, "test-map.json"))
-  );
+/**
+ * Why a red commit may not change the file, or undefined when it may: a test file, a test map,
+ * or the status line of the spec of a feature whose test map the same commit holds.
+ */
+function redProblem(
+  root: string,
+  config: FactoryConfig,
+  commit: Commit,
+  file: string,
+): string | undefined {
+  if (matchesAny(file, config.testFiles) || file.endsWith("/test-map.json")) return undefined;
+  const ownSpec =
+    file.endsWith("/spec.md") && commit.files.includes(file.replace(/spec\.md$/, "test-map.json"));
+  if (!ownSpec) return ", which is not a test file or a test map";
+  const before = withoutStatus(fileAt(root, `${commit.sha}^`, file));
+  const after = withoutStatus(fileAt(root, commit.sha, file));
+  return before !== undefined && before === after ? undefined : " beyond its status line";
+}
+
+const STATUS_WORD = /^(\*\*Status:\*\*\s*)[a-z]+\./m;
+
+function withoutStatus(text: string | undefined): string | undefined {
+  return text?.replace(STATUS_WORD, "$1.");
+}
+
+/** The file at a revision, or undefined when the revision does not hold it. */
+function fileAt(root: string, rev: string, file: string): string | undefined {
+  try {
+    return git(root, ["show", "--end-of-options", `${rev}:${file}`]);
+  } catch {
+    return undefined;
+  }
 }
 
 /** Whether a commit that is not red changes the feature's spec after its last red commit. */

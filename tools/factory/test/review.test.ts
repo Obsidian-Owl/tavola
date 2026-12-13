@@ -326,7 +326,10 @@ describe("review post", () => {
     assert.match(result.stderr, /the panel job produced no output/);
     const { body } = sent(api);
     assert.match(body, /No findings were posted: the panel job produced no output/);
-    assert.match(body, /https:\/\/github.com\/acme\/tavola\/actions\/runs\/99/);
+    assert.ok(
+      body.includes("[the review workflow run](https://github.com/acme/tavola/actions/runs/99)"),
+      body,
+    );
     assert.match(body, /^<!-- tavola-review-failed -->/);
   });
 

@@ -59,6 +59,20 @@ describe("scenario test guard", () => {
     );
   });
 
+  it("fails a red commit that changes its spec beyond the status", () => {
+    const repo = featureRepo()
+      .write({
+        [`${F}/test-map.json`]: testMap([{ scenario: "S-001", layer: 5, file: TEST }]),
+        [TEST]: 'test("001/S-001 a", () => {});\n',
+        [`${F}/spec.md`]: spec(["S-001", "S-002"], "current"),
+      })
+      .commit("test(001): S-001\n\nFactory-Step: red");
+    assert.match(
+      run(["check", "--base", "main"], repo.root).stderr,
+      /red commit changes features\/001-deck-view\/spec.md beyond its status line/,
+    );
+  });
+
   it("fails a later change to a scenario test when the spec did not change", () => {
     const repo = red(featureRepo())
       .write({ [TEST]: 'test("001/S-001 a", () => { /* weaker */ });\n' })
