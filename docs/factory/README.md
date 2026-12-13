@@ -163,7 +163,7 @@ The review workflow runs the panel in CI, in three jobs. No job runs code from t
 |---|---|---|
 | Bundle | A read-only GitHub token | Copies the changed files at the head into an artifact. It skips drafts and forks. |
 | Panel | The Claude token, in the `factory-review` environment | Runs the panel over the bundle. Claude can only read files. The job blocks every host but the named ones. |
-| Post | A short-lived GitHub App token | Checks each finding and its quote against the bundle, then posts one comment review. It withholds output that looks like a secret. |
+| Post | A short-lived GitHub App token | Checks each finding and its quote against the bundle, then posts one comment review. It withholds output that looks like a secret. If the panel fails, it posts a note with a link to the run. |
 
 A pull request starts a review when it leaves draft, or when someone adds the `review` label.
 
