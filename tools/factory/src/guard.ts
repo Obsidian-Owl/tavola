@@ -1,7 +1,7 @@
 import type { FactoryConfig } from "./config.ts";
 import type { Feature } from "./features.ts";
 import { matchesAny } from "./files.ts";
-import { changedFiles, type Commit, commits, git } from "./git.ts";
+import { type Commit, commits, git } from "./git.ts";
 
 const RED_TRAILER = /^Factory-Step:\s*red\s*$/im;
 
@@ -10,8 +10,9 @@ export function isRedCommit(commit: Commit): boolean {
 }
 
 /**
- * Scenario tests change only in red commits, unless the spec of their feature changes too.
- * A red commit changes only test files and test maps (factory overview §5, rules 2 and 3).
+ * Scenario tests change only in red commits, unless the spec of their feature changes after
+ * its red commit. A red commit changes only test files, test maps and the spec of a feature
+ * whose test map it holds, for the status change (factory overview §5, rules 2 and 3).
  */
 export function guardScenarioTests(
   root: string,
@@ -21,30 +22,42 @@ export function guardScenarioTests(
 ): string[] {
   const owner = new Map<string, Feature>();
   for (const f of features) for (const t of f.tests) owner.set(t.file, f);
-  const changed = new Set(changedFiles(root, base));
-  const problems: string[] = [];
-  for (const commit of commits(root, base)) {
+  const list = commits(root, base);
+  return list.flatMap((commit) => {
     const short = commit.sha.slice(0, 8);
     if (isRedCommit(commit)) {
-      for (const file of commit.files) {
-        if (!matchesAny(file, config.testFiles) && !file.endsWith("/test-map.json")) {
-          problems.push(
-            `${short}: red commit changes ${file}, which is not a test file or a test map`,
-          );
-        }
-      }
-      continue;
-    }
-    for (const file of commit.files) {
-      const feature = owner.get(file);
-      if (feature !== undefined && !changed.has(`${feature.dir}/spec.md`)) {
-        problems.push(
-          `${short}: changes scenario test ${file} outside a red commit, and ${feature.dir}/spec.md did not change`,
+      return commit.files
+        .filter((file) => !allowedInRed(config, commit, file))
+        .map(
+          (file) => `${short}: red commit changes ${file}, which is not a test file or a test map`,
         );
-      }
     }
-  }
-  return problems;
+    return commit.files.flatMap((file) => {
+      const feature = owner.get(file);
+      if (feature === undefined || specChangedAfterRed(list, feature)) return [];
+      return [
+        `${short}: changes scenario test ${file} outside a red commit, and ${feature.dir}/spec.md did not change after its red commit`,
+      ];
+    });
+  });
+}
+
+/** A test file, a test map, or the spec of a feature whose test map the same commit holds. */
+function allowedInRed(config: FactoryConfig, commit: Commit, file: string): boolean {
+  if (matchesAny(file, config.testFiles) || file.endsWith("/test-map.json")) return true;
+  return (
+    file.endsWith("/spec.md") && commit.files.includes(file.replace(/spec\.md$/, "test-map.json"))
+  );
+}
+
+/** Whether a commit that is not red changes the feature's spec after its last red commit. */
+function specChangedAfterRed(list: readonly Commit[], feature: Feature): boolean {
+  const lastRed = list.findLastIndex(
+    (c) => isRedCommit(c) && c.files.includes(`${feature.dir}/test-map.json`),
+  );
+  return list
+    .slice(lastRed + 1)
+    .some((c) => !isRedCommit(c) && c.files.includes(`${feature.dir}/spec.md`));
 }
 
 /**

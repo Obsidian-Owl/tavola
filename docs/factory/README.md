@@ -83,7 +83,7 @@ Rules:
 
 1. **Each scenario has a proof.** Each scenario id in a spec, such as `S-004`, maps to a conformance case or a browser test. The test name holds the id. A script builds the trace matrix, and CI fails when a scenario has no test that passes.
 2. **Red before green.** The `test-author` agent commits the tests first. CI runs them on that commit and expects a failure.
-3. **Separate duties.** The implementer never edits a scenario test. A hook blocks the edit. A CI check fails a change to a scenario test that has no change to its spec.
+3. **Separate duties.** The implementer never edits a scenario test. A hook blocks the edit. A CI check fails a change to a scenario test unless its spec changes after the red commit.
 4. **No skipped tests.** `test.skip`, `.only` and `fixme` fail CI.
 5. **Visual evidence.** Each browser test saves a screenshot. The PR steward puts the screenshots in the pull request.
 6. **One trace.** The trace matrix extends [traceability](../architecture/traceability.md). It links requirement, decision, rule id, scenario and test.

@@ -4,7 +4,7 @@ description: "Write the scenario tests and the test map, prove that each one fai
 
 # Red: write the failing tests first
 
-Write one test for each scenario. Prove that each test fails for the stated reason. Commit the tests alone. Read `docs/factory/README.md` (factory §5) for the rules.
+Write one test for each scenario. Prove that each test fails for the stated reason. Commit the tests with their test map and the spec status, and nothing else. Read `docs/factory/README.md` (factory §5) for the rules.
 
 ## User input
 
