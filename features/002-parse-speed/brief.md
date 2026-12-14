@@ -5,7 +5,7 @@
 > - **Who:** the core lead, who sets the parser strategy and the body byte limit, and the project lead who approves this brief.
 > - **Decision:** an experiment slice in the Small lane. Two weeks of effort, and 400 changed lines merged to `main`. Slice SL-04.
 
-**Status:** draft. **Read next:** [EXP-06](../../docs/architecture/experiments.md#1-product-experiments), [time budgets](../../docs/architecture/pins.md#9-time-budgets).
+**Status:** current. **Read next:** [EXP-06](../../docs/architecture/experiments.md#1-product-experiments), [time budgets](../../docs/architecture/pins.md#9-time-budgets).
 
 ## 1. Problem
 
