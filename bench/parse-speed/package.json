@@ -1,0 +1,14 @@
+{
+  "name": "@tavola-bench/parse-speed",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "description": "EXP-06 speed harness (SL-04). Throw-away: this branch never merges.",
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "micromark": "4.0.3",
+    "micromark-extension-gfm": "3.0.0",
+    "playwright": "1.65.2",
+    "yaml": "2.9.1"
+  }
+}

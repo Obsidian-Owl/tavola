@@ -1,0 +1,6 @@
+{
+  "main": "dist/binary.cjs",
+  "output": "dist/tavola-bench",
+  "disableExperimentalSEAWarning": true,
+  "useCodeCache": true
+}
