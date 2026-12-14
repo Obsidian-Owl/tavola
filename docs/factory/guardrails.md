@@ -81,7 +81,7 @@ The `review-simplicity` agent asks five questions:
 1. Does each new file, type, option and dependency trace to a scenario?
 2. Can fewer parts or code already in the repository do the job?
 3. Does the diff copy code that exists elsewhere?
-4. Does the diff stay inside the non-goals and the appetite?
+4. Does the diff stay inside the non-goals? Does it give a reason for its size over the appetite?
 5. Which part can go with no scenario test failure?
 
 Each finding names one deletion or one simpler form. General advice is not a finding ([review standard §6.2](../REVIEW-STANDARD.md#62-acceptance-tests)).
