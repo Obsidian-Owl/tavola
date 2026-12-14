@@ -43,6 +43,8 @@ The [glossary](../glossary.md#1-how-to-use-this-glossary) is the lexicon. A name
 
 Each verb at the start of a function or method name has one meaning and one result shape. The table holds the TypeScript form. Go and Python use the same verbs.
 
+The table is open. A specific verb that is not in it, such as `present` or `exportPdf`, is allowed. It keeps one meaning in all the code, and it is never a vague verb of the second table.
+
 | Verb | Meaning | Result |
 |---|---|---|
 | `parse*` | Text or bytes to a typed value | The value, such as `parse(bytes): Tree` ([implementation §2](../architecture/implementation.md#2-one-core)). It does not throw for bad input. |
@@ -72,7 +74,7 @@ Each verb at the start of a function or method name has one meaning and one resu
 | Rule | Detail |
 |---|---|
 | Full words | Use full words. Use an abbreviation only if [glossary §5](../glossary.md#5-abbreviations-and-units) lists it, such as `csv`, `pdf` or `url`. |
-| Common short names | `id`, `i` and `j` (a loop index), `T` (a type parameter), and the Go names `err`, `ctx`, `ok` and short receivers |
+| Common short names | Allowed: `id`, `i` and `j` (a loop index), `T` (a type parameter), and the Go names `err`, `ctx`, `ok` and short receivers |
 | Generic names | Never name a value only `data`, `info`, `item`, `obj`, `temp`, `tmp`, `val`, `value2` or `result2`. Name what it holds. |
 | Generic modules | Never name a file or a module `utils`, `helpers`, `common`, `misc`, `shared` or `lib`. Name it after its concept. |
 | One-letter names | Only a loop index, a type parameter or a Go receiver. A callback parameter is a word: `(feature) => …`, not `(f) => …`. |
@@ -150,11 +152,11 @@ Each rule that a script can check has a CI check, as [guardrails §1](guardrails
 | TypeScript file case | oxlint `unicorn/filename-case`, `kebabCase` | Planned: SL-50 |
 | Short and generic names (§4) | oxlint `id-length` and `id-denylist` | Planned: SL-50 |
 | TypeScript case rules and the verb lexicon (§3, §5.1) | `mise run factory:names`, with the TypeScript compiler API. Oxlint has no case rule for each kind of name. | Planned: SL-50 |
-| Lexicon and typos (§2, §4) | cspell on identifiers, with a dictionary that a script builds from the glossary. The synonym list is in `factory:names`. | Planned: SL-50 |
+| Lexicon and typos (§2, §4) | `factory:names` splits each identifier into words. It checks each word against a list that it builds from the glossary, and against the synonym list. No new dependency (U32). | Planned: SL-50 |
 | Folders, docs and other files (§5.3) | `factory:names` with a glob table in `tools/factory/factory.config.json` (U30) | Planned: SL-50 |
 | Format keys (§5.2) | `factory:names` reads each schema in `docs/spec/schemas/` and `schemas/` | Planned: SL-50 |
 | Commit messages (§5.3) | `factory:names --commits` in `ci-ok` | Planned: SL-50 |
-| Go names | golangci-lint `revive` `var-naming`, with the initialisms of §4, and staticcheck `ST1003` | Planned: SL-14 |
+| Go names | golangci-lint `revive` `var-naming`, with the initialisms of [glossary §5](../glossary.md#5-abbreviations-and-units), and staticcheck `ST1003` | Planned: SL-14 |
 | Python names | ruff `N` rules (pep8-naming) | Planned: SL-15 |
 | Fast stop | A `PostToolUse` hook runs `factory:names` on the edited file only | Planned: SL-50 |
 | Meaning of a name | `review-docs` (§6) | Active |
@@ -168,6 +170,7 @@ Each rule that a script can check has a CI check, as [guardrails §1](guardrails
 | [U28](../architecture/decision-register.md#owner-decisions-u) | Document is the code word for a Tavola file |
 | [U29](../architecture/decision-register.md#owner-decisions-u) | Verbs split by result |
 | [U30](../architecture/decision-register.md#owner-decisions-u) | Path names checked by a project script |
+| [U32](../architecture/decision-register.md#owner-decisions-u) | Word check in the factory script |
 | [C71](../architecture/conflict-log.md) | Format keys in kebab-case |
 
 ## 9. Read next

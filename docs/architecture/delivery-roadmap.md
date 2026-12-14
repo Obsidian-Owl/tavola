@@ -55,6 +55,7 @@ The topic files and `docs/spec/` hold the rules. A row never copies a rule. It l
 | One home for needs | The Needs column is the one home of the needs of a slice. A diagram is a partial view of it. |
 | One status home | The Status column of this file is the one home of the status of a slice. A Git conflict here is a status cell: keep both changes. |
 | Stable ids | Never reuse or renumber an `SL-` id. A dropped slice keeps its row, with Status Dropped and the reason. |
+| Ids are labels | An `SL-` id gives no order. The Needs column sets the order. Each table lists its slices in the order of their needs, so a new slice can come before a lower id. |
 
 ### Status values
 
@@ -120,6 +121,8 @@ flowchart LR
 
 | Id | Slice: the outcome | Needs | Owns | Done when | Status |
 |---|---|---|---|---|---|
+| SL-50 | Name checks: `mise run factory:names`, the oxlint name rules, a word check against the glossary, the Names check of `/speckit-analyze` and a `PostToolUse` hook | None | `tools/factory/`, `.oxlintrc.json`, `.claude/`, `mise.toml` | Each SL-50 check of [names §7](../factory/names.md#7-checks) runs in `ci-ok`, with a ratchet baseline of the old faults | Ready |
+| SL-51 | Name fixes: the verbs, one-letter names and file names of `tools/factory`, and the `mise` task `test:factory`, which becomes `factory:test` | SL-50 | `tools/factory/`, `mise.toml`, `.github/` | The ratchet baseline of `factory:names` is zero. One `tools/factory` module is the TypeScript [exemplar module](../factory/names.md#6-names-in-the-factory-flow). | Not ready |
 | SL-01 | End-to-end skeleton: an empty `@tavola/core` builds, and one test of each runner runs in `ci-ok` | SL-50 | Root workspace files, `packages/core/` | `ci-ok` runs the tests on a pull request | Not ready |
 | SL-02 | Conformance harness: JSON cases run through a Node adapter and write results | SL-01 | `conformance/`, `tools/conformance/` | The harness runs the [case format](../spec/conformance.md#2-conformance-case) and [results](../spec/conformance.md#4-adapters-and-results) | Not ready |
 | SL-03 | Schemas and tree types: one schema package and the types of the Tavola tree and diagnostics | SL-01 | `schemas/`, `packages/schemas/` | Each schema in `docs/spec/schemas/` validates its examples. The [tree types](../spec/tree-types.md) compile. | Not ready |
@@ -128,8 +131,6 @@ flowchart LR
 | SL-06 | Plain tools and YAML: EXP-02 and EXP-18 | None | A branch | Both experiments report | Ready |
 | SL-07 | Mermaid subset: EXP-08 | None | A branch | EXP-08 reports, and O17 closes | Ready |
 | SL-08 | Draft 0.1 decisions: EXP-19, the names on npm and PyPI, and O3, O10, O15, O18, O33 | SL-04 to SL-07 | `docs/` records | Every M0 row of [roadmap §2.1](roadmap.md#21-milestone-exit-criteria) holds | Not ready |
-| SL-50 | Name checks: `mise run factory:names`, the oxlint name rules, cspell with a dictionary from the glossary, the Names check of `/speckit-analyze` and a `PostToolUse` hook | None | `tools/factory/`, `.oxlintrc.json`, `.claude/`, `mise.toml`; the shared `package.json` and lockfile for cspell, with a pins row | Each SL-50 check of [names §7](../factory/names.md#7-checks) runs in `ci-ok`, with a ratchet baseline of the old faults | Ready |
-| SL-51 | Name fixes: the verbs, one-letter names and file names of `tools/factory`, and the `mise` task `test:factory`, which becomes `factory:test` | SL-50 | `tools/factory/`, `mise.toml`, `.github/` | The ratchet baseline of `factory:names` is zero. One `tools/factory` module is the TypeScript [exemplar module](../factory/names.md#6-names-in-the-factory-flow). | Not ready |
 
 The repository part of the M0 [platform gate](roadmap.md#22-platform-gates) exists: rulesets, the merge queue, `ci-ok`, zizmor, actionlint and harden-runner. SL-04 gives its calibration factor.
 

@@ -177,7 +177,7 @@ Organisation policy is viewer configuration, never file content. A file cannot c
 | `prompt` | Ask on the block each time the reader asks for live data. |
 | `locked` | An admin rule. The reader cannot override it. |
 | `default` | The action when no rule matches. |
-| Unknown keys | Viewers ignore them, so 1.x can add keys. |
+| Unknown keys | Viewers ignore them, so 1.x can add keys. The policy gate warns about each unknown top-level key: "Document info" shows it, and the decision report lists it in `ignored` (§6.4, U31). A mistyped key, such as `externalData`, then does not drop rules with no sign. |
 | Size | The rule count and the `match` length have limits in [pins](pins.md#10-resource-limits). |
 
 ### 6.2 Precedence
@@ -210,7 +210,7 @@ The policy gate reports each decision. The host page gets the report through the
 
 | Field | Value |
 |---|---|
-| `policy` | The policy `id` and the SHA-256 of the policy file |
+| `policy` | The policy `id`, the SHA-256 of the policy file, and `ignored`: each unknown top-level key of the policy file (§6.1) |
 | `origin` | The policy source (§6.3): `host`, `settings` or `managed-build` |
 | `source`, `url` | The data source name and its exact URL |
 | `rule` | The `match` of the rule that decided, or none |
@@ -266,6 +266,7 @@ The [decision register](decision-register.md) and the [conflict log](conflict-lo
 | [C68](conflict-log.md) | Extension rules in standalone mode |
 | [U11](decision-register.md#owner-decisions-u) | Policy design in v1, enforcement in v1.1 |
 | [U13](decision-register.md#owner-decisions-u) | Public standalone viewer fetches no data in v1 |
+| [U31](decision-register.md#owner-decisions-u) | Warn on unknown policy keys |
 
 ## Why this design
 

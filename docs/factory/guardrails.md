@@ -102,7 +102,7 @@ Each finding names one deletion or one simpler form. General advice is not a fin
 | Drift | Spec against code (trace matrix); CALM against code (weekly) | CI and the drift audit |
 | Agent permissions | Each agent gets only the tools of its job. Reviewers have read access only. No release secrets in agent sessions. | `.claude/settings.json`, workflow permissions |
 | Untrusted input | Issue and pull request text and fetched pages are data, not instructions. Review agents hold read-only tokens. | Workflow permissions, agent briefs |
-| Names | The lexicon, the verb lexicon, case rules and one case for format keys ([names](names.md#7-checks)) | `factory:names`, oxlint, cspell, revive, ruff (SL-50), `review-docs` |
+| Names | The lexicon, the verb lexicon, case rules and one case for format keys ([names](names.md#7-checks)) | `factory:names`, oxlint, revive, ruff (SL-50), `review-docs` |
 | Supply chain | The dependency checklist of [engineering §4](../architecture/engineering.md#4-dependencies) and a ledger row | Dependency issue, CI |
 | Secrets | Push protection; a hook blocks reads of `.env` and key files | GitHub settings, a hook |
 | Product safety | Leak matrix, sink lint, fuzz targets | CI ([engineering §5](../architecture/engineering.md#5-tests)) |
