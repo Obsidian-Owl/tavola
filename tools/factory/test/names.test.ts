@@ -14,6 +14,7 @@ const NAMES_CONFIG: FactoryConfig = {
   ...BASE_CONFIG,
   names: {
     paths: [
+      { glob: "src/**/*.ts", case: "kebab-case" },
       { glob: "docs/**/*.md", case: "kebab-case" },
       { glob: "features/*/", case: "NNN-kebab-case" },
     ],
@@ -66,8 +67,9 @@ describe("name checks", () => {
     assert.deepEqual(faultsOf({ "src/result.ts": text }), ["parse_tree", "max_depth"]);
   });
 
-  it("gives no fault for a file that does not parse", () => {
-    assert.deepEqual(faultsOf({ "src/broken.ts": "const parse_tree = (;\n" }), []);
+  it("gives no fault, not even a path fault, for a file that does not parse", () => {
+    assert.deepEqual(faultsOf({ "src/BrokenFile.ts": "const parse_tree = (;\n" }), []);
+    assert.deepEqual(faultsOf({ "src/GoodFile.ts": "export const ONE = 1;\n" }), ["GoodFile"]);
   });
 
   it("checks each dot-separated part of a file name", () => {
