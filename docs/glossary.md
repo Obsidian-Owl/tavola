@@ -253,13 +253,17 @@ Homes: [factory](factory/README.md), [guardrails](factory/guardrails.md), [code 
 | Contract slice | A slice that freezes a seam, such as a schema or a protocol, before other slices build on it |
 | Brief | One page that scopes an idea: problem, user, lane, appetite, non-goals |
 | Lane | Fix, Small, Feature or Experiment: how much process a change gets |
-| Appetite | The maximum diff size that a brief allows |
+| Appetite | The target size, in changed lines of code, config and tests, that a brief sets (U36). [Factory §2](factory/README.md#2-lanes) gives the rule. |
 | Non-goal | A thing that a brief or spec says the change does not do |
 | Scenario | A given, when, then case in a spec, with an id such as `S-004` |
 | Trace matrix | The table from requirement to decision, rule id, scenario and test |
 | Red-first | Tests fail on their own commit before the code exists |
 | Complexity ledger | The `plan.md` table that gives the scenario behind each new part |
 | Ratchet | A CI check that a metric is no worse than on `main` |
+| Ratchet baseline | The committed list of old faults that a ratchet allows, such as `tools/factory/names-baseline.json` |
+| Name check | One check of a name rule of [names §7](factory/names.md#7-checks), run by `factory:names` |
+| Symbol | A named thing in code, such as a function, type, class, constant or variable |
+| Commit | One git commit, with a message in the form of [names §5.3](factory/names.md#53-commands-files-and-records) |
 | Risk class | High, medium or low, set by the paths that a change touches |
 | Class charter | A review charter that the owner approves once for one risk class |
 | Review panel | The six review agents, each with one lens |
@@ -324,13 +328,23 @@ Homes: [factory](factory/README.md), [guardrails](factory/guardrails.md), [code 
 | above, higher (heading) | With a smaller heading level number: level 1 is above level 2 | "deeper" or "less" for a heading, with no level number |
 
 
+### 3.1 Synonyms not used in code
+
+A name in code never uses a word of the first column. It uses the glossary term of the second column, in the case of its language (U33). `factory:names` reads this table.
+
+| Synonym | Term |
+|---|---|
+| presentation | deck |
+| slideshow | deck |
+| frontmatter | front matter |
+
 ## 4. Id families
 
 | Id | Meaning | Home |
 |---|---|---|
 | K1 to K15 | The 15 key decisions | [overview §2](architecture/README.md#2-the-15-key-decisions) |
 | SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids by area: syntax, blocks, views, security, agents, packaging, PowerPoint, browser, engineering | [decision register](architecture/decision-register.md) |
-| U1 to U32 | Owner decisions. They override every other decision. | [decision register](architecture/decision-register.md#owner-decisions-u) |
+| U1 to U37 | Owner decisions. They override every other decision. | [decision register](architecture/decision-register.md#owner-decisions-u) |
 | C01 to C71 | Conflicts between earlier decisions, and their resolutions | [conflict log](architecture/conflict-log.md) |
 | EXP-01 to EXP-21 | Validation experiments | [experiments](architecture/experiments.md#1-product-experiments) |
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |

@@ -49,7 +49,10 @@ jobs:
     permissions:
       contents: read
     env:
-      BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+      # The scenario test guard and red-first check the commits of a pull request. The merge
+      # queue squashes them into one commit, so it runs neither (factory §5).
+      BASE: ${{ github.event.pull_request.base.sha }}
+      SUBJECT_BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
     steps:
       - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
@@ -70,6 +73,11 @@ jobs:
       - name: Red-first
         if: env.BASE != ''
         run: mise run factory:red-first
+      - name: Name checks against the baseline
+        run: mise run factory:names -- --ratchet
+      - name: Commit subjects
+        if: env.SUBJECT_BASE != ''
+        run: mise run factory:names -- --commits --base "$SUBJECT_BASE"
       - name: Trace matrix in the job summary
         run: |
           {

@@ -195,6 +195,9 @@ catalogs:
     knip:
       specifier: 6.52.0
       version: 6.52.0
+    oxc-parser:
+      specifier: 0.161.0
+      version: 0.161.0
     oxlint:
       specifier: 1.96.0
       version: 1.96.0
@@ -233,6 +236,9 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
+      oxc-parser:
+        specifier: 'catalog:'
+        version: 0.161.0
 
 packages:
 

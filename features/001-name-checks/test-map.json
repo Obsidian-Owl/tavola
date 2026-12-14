@@ -1,0 +1,69 @@
+{
+  "tests": [
+    {
+      "scenario": "S-001",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/names-rules.test.ts"
+    },
+    {
+      "scenario": "S-002",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/names-rules.test.ts"
+    },
+    {
+      "scenario": "S-003",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/names-rules.test.ts"
+    },
+    {
+      "scenario": "S-004",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/names-rules.test.ts"
+    },
+    {
+      "scenario": "S-005",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/names-rules.test.ts"
+    },
+    {
+      "scenario": "S-006",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/names-rules.test.ts"
+    },
+    {
+      "scenario": "S-007",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/names-commits.test.ts"
+    },
+    {
+      "scenario": "S-008",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/names-find.test.ts"
+    },
+    {
+      "scenario": "S-009",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/names-ratchet.test.ts"
+    },
+    {
+      "scenario": "S-010",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/names-ratchet.test.ts"
+    },
+    {
+      "scenario": "S-011",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/names-lint.test.ts"
+    },
+    {
+      "scenario": "S-012",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/names-hook.test.ts"
+    },
+    {
+      "scenario": "S-013",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/names-plan.test.ts"
+    }
+  ]
+}
