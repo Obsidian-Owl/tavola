@@ -39,7 +39,7 @@ The lane sets how much process a change gets. The brief sets the lane.
 | Small | New behaviour with 1 to 3 scenarios and no architecture change | A spec of one page, then tests and code |
 | Feature | More scenarios, or any architecture change | The full flow of §3, a CALM update and a decision record |
 
-The brief also states an appetite: the lane and a maximum diff size, such as "Small, 300 changed lines". A change that exceeds its appetite stops and goes back to the project lead. [Guardrails §2](guardrails.md#2-guardrails-against-excess-complexity) gives the other limits.
+The brief also states an appetite: the lane and a target diff size, such as "Small, 300 changed lines". The appetite is a target for parsimony, not a gate (U36). Over it, the agent records a warning, a reason and the simplest cut that it considered. Over twice the appetite, the change goes back to the project lead. [Guardrails §2](guardrails.md#2-guardrails-against-excess-complexity) gives the other limits.
 
 ## 3. Steps and gates
 
@@ -224,6 +224,7 @@ Phase 1 adds the factory tool versions to [pins §7](../architecture/pins.md#7-t
 | [U25](../architecture/decision-register.md#owner-decisions-u) | No required approval while solo |
 | [U26](../architecture/decision-register.md#owner-decisions-u) | Latest Opus for Audit reviews, latest Sonnet for the rest |
 | [U27 to U30, U32, U33, U35](../architecture/decision-register.md#owner-decisions-u) | Owner decisions on names |
+| [U36](../architecture/decision-register.md#owner-decisions-u) | Appetite as a guide |
 
 ## 14. Read next
 

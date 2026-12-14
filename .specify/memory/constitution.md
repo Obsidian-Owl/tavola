@@ -7,7 +7,7 @@
 
 **Status:** current. **Read next:** [software factory](../../docs/factory/README.md), [guardrails](../../docs/factory/guardrails.md).
 
-**Version:** 1.1.0. **Ratified:** 2026-12-12. **Last amended:** 2026-12-14.
+**Version:** 2.0.0. **Ratified:** 2026-12-12. **Last amended:** 2026-12-14.
 
 ## 1. How to use this constitution
 
@@ -35,7 +35,7 @@ Gate: `mise run factory:check`. Home: [factory §5](../../docs/factory/README.md
 
 ### Article 4. Simplicity
 
-Build for the scenarios in the spec, not for a future need. Stay inside the appetite in the brief. Add no unused option, parameter, extension point or commented-out code.
+Build for the scenarios in the spec, not for a future need. Aim for the appetite in the brief, and give a reason for each diff over it. Add no unused option, parameter, extension point or commented-out code.
 
 Gate: the plan's gates table and the reviewers. Home: [guardrails §2](../../docs/factory/guardrails.md#2-guardrails-against-excess-complexity).
 
