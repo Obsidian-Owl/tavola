@@ -53,6 +53,11 @@ provides:
       file: "commands/speckit.implement.md"
       description: "Tavola rules for implement: red-first and scenario tests that stay unchanged"
       strategy: "prepend"
+    - type: "command"
+      name: "speckit.analyze"
+      file: "commands/speckit.analyze.md"
+      description: "Tavola rules for analyze: the names check of the plan"
+      strategy: "prepend"
 
 tags:
   - "tavola"

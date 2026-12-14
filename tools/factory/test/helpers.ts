@@ -16,6 +16,7 @@ export const BASE_CONFIG: FactoryConfig = {
     decisionRegister: "docs/register.md",
   },
   codeOwner: "@owner",
+  names: { paths: [], exclude: [], schemaCases: {}, externalKeys: [] },
 };
 
 /** A temporary git repository with the factory config and the given files in one commit. */
