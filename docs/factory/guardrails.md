@@ -34,7 +34,7 @@ Agent code tends to grow by copies, not by reuse. [One study](https://thenewstac
 ### 2.1 Size the work (scope step)
 
 - **Lanes** keep small work small ([overview §2](README.md#2-lanes)).
-- **Appetite.** The brief states a target diff size ([overview §2](README.md#2-lanes) says what it counts). Over it, the agent records a warning, a reason and the simplest cut that it considered. Over twice the target, the change goes back to the project lead (U36).
+- **Appetite.** The brief states a target diff size. [Overview §2](README.md#2-lanes) says what it counts and what happens over it (U36).
 - **Non-goals.** Each brief and spec lists what the change does not do. Reviewers use the list to reject extra work.
 - **Spec size.** A Small spec has one page. A Feature spec has three pages or fewer.
 
@@ -57,7 +57,7 @@ These additions need a ledger row: a dependency, package, service, interface or 
 ### 2.3 Stay inside the task (code step)
 
 - Each task in `tasks.md` lists the files that it expects to change. A hook warns on an edit to another file. CI lists such files in the pull request.
-- The pull request shows its diff size against the appetite. A larger diff needs a one-line reason.
+- The pull request shows its diff size against the appetite, with the reason and the simplest cut of [overview §2](README.md#2-lanes) when it is over.
 - No code for later: no unused option, unused parameter, commented-out code or empty extension point.
 
 ### 2.4 Measure and ratchet (CI)
