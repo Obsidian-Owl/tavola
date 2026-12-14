@@ -177,7 +177,8 @@ Organisation policy is viewer configuration, never file content. A file cannot c
 | `prompt` | Ask on the block each time the reader asks for live data. |
 | `locked` | An admin rule. The reader cannot override it. |
 | `default` | The action when no rule matches. |
-| Unknown keys | Viewers ignore them, so 1.x can add keys. The policy gate warns about each unknown top-level key: "Document info" shows it, and the decision report lists it in `ignored` (§6.4, U31). A mistyped key, such as `externalData`, then does not drop rules with no sign. |
+| Unknown keys | Viewers ignore them, so 1.x can add keys. Each mode that loads a policy file reports `policy.unknown-key` (warning) for each unknown key at any level, with its JSON Pointer (U31). |
+| Where the warning shows | "Document info" shows it. The renderer passes it to `onDiagnostics`. `tavola ext install` prints it. The decision report repeats the pointers in `ignored` (§6.4). |
 | Size | The rule count and the `match` length have limits in [pins](pins.md#10-resource-limits). |
 
 ### 6.2 Precedence
@@ -210,7 +211,7 @@ The policy gate reports each decision. The host page gets the report through the
 
 | Field | Value |
 |---|---|
-| `policy` | The policy `id`, the SHA-256 of the policy file, and `ignored`: each unknown top-level key of the policy file (§6.1) |
+| `policy` | The policy `id`, the SHA-256 of the policy file, and `ignored`: the JSON Pointer of each unknown key (§6.1), or an empty list. The list holds at most the [pins](pins.md#10-resource-limits) count, and the diagnostics hold the rest. |
 | `origin` | The policy source (§6.3): `host`, `settings` or `managed-build` |
 | `source`, `url` | The data source name and its exact URL |
 | `rule` | The `match` of the rule that decided, or none |

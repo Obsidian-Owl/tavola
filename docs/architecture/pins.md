@@ -277,7 +277,7 @@ Most rows are the safety ceilings for every viewer (SEC-17, C23). A row named "b
 | Extension call | 2 s; 64 MiB of memory; a new instance; at most 1 MiB of JSON output | SEC-09, C33 |
 | Scene | 1 MiB; 10,000 nodes; depth 32; 200,000 path commands; 100,000 text characters | CMP-15, SEC-17 |
 | Index text | 64 KiB for each block | CMP-18 |
-| Organisation policy file | 1,000 rules in each of `external-data` and `extensions`. A data `match` has at most 2,048 characters, and an extension `match` 71. The `id` has at most 64. | SEC-08 |
+| Organisation policy file | 1,000 rules in each of `external-data` and `extensions`. A data `match` has at most 2,048 characters, and an extension `match` 71. The `id` has at most 64. A decision report lists at most 32 ignored keys, each 256 characters or fewer. | SEC-08 |
 | Blocks that draw at the same time | 4 | CMP-19 |
 | External data sources | 10 for each file; fetch timeout 10 s | SEC-07, SEC-17 |
 | Response size of an external data source, `max-bytes` | Default 1 MiB; ceiling 5 MiB | SEC-07 |

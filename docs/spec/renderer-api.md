@@ -63,7 +63,7 @@ export declare function render(
 | `rendererOrigin` | An `https:` web origin. `isolation: "origin"` needs it. |
 | `idMode` | The form of the DOM ids. The browser mode sets it (C05): embedded mode always uses `prefixed`, with the `tav-` prefix, and ignores this option. The standalone viewer and the pre-render build pass `plain`, which keeps the author ids. |
 | `slide` | The heading id of the first slide to show. The deck view only. |
-| `onDiagnostics` | The renderer calls it with the diagnostics of the validator stages that it runs. |
+| `onDiagnostics` | The renderer calls it with the diagnostics of the validator stages that it runs, and with `policy.unknown-key` for the `policy` option ([data policy §6.1](../architecture/data-policy.md#61-rules-and-actions)). |
 | `onLink` | The renderer calls it on a click on a link, after the link rules of [security §3](../architecture/security.md#3-links). A return value of `false` cancels the navigation. The callback cannot open a target that the link rules block. |
 | `onPolicyDecision` | The renderer calls it with each decision report ([data policy §6.4](../architecture/data-policy.md#64-decision-report)). |
 

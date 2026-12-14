@@ -43,7 +43,7 @@ The [glossary](../glossary.md#1-how-to-use-this-glossary) is the lexicon. A name
 
 Each verb at the start of a function or method name has one meaning and one result shape. The table holds the TypeScript form. Go and Python use the same verbs.
 
-The table is open. A specific verb that is not in it, such as `present` or `exportPdf`, is allowed. It keeps one meaning in all the code, and it is never a vague verb of the second table.
+The table is open. A specific verb that is not in it, such as `present*`, is allowed. It keeps one meaning in all the code, and it is never a vague verb of the second table.
 
 | Verb | Meaning | Result |
 |---|---|---|
@@ -64,7 +64,7 @@ The table is open. A specific verb that is not in it, such as `present` or `expo
 
 | Do not write | Write |
 |---|---|
-| `handle*`, `process*`, `manage*`, `do*`, `perform*` | The verb of the table that says what the function does. Event handlers use `on*`. |
+| `handle*`, `process*`, `manage*`, `do*`, `perform*` | A specific verb that says what the function does. Event handlers use `on*`. |
 | `validate*` that throws, or `check*` in product code | `assert*` or `validate*` |
 | `issues`, `errors` or `failures` for a list of faults | `diagnostics` in product code; `problems` in `tools/factory` |
 | `error` for a fault that is not thrown | A diagnostic with the severity `error` |
@@ -152,7 +152,7 @@ Each rule that a script can check has a CI check, as [guardrails §1](guardrails
 | TypeScript file case | oxlint `unicorn/filename-case`, `kebabCase` | Planned: SL-50 |
 | Short and generic names (§4) | oxlint `id-length` and `id-denylist` | Planned: SL-50 |
 | TypeScript case rules and the verb lexicon (§3, §5.1) | `mise run factory:names`, with the TypeScript compiler API. Oxlint has no case rule for each kind of name. | Planned: SL-50 |
-| Lexicon and typos (§2, §4) | `factory:names` splits each identifier into words. It checks each word against a list that it builds from the glossary, and against the synonym list. No new dependency (U32). | Planned: SL-50 |
+| Lexicon (§2, §4) | `factory:names` splits each identifier into words. A word fails if it is on the synonym list or is a generic name of §4. It also fails if it is a short form, such as `cfg` or `msg`, that glossary §5 does not list. No new dependency (U32). | Planned: SL-50 |
 | Folders, docs and other files (§5.3) | `factory:names` with a glob table in `tools/factory/factory.config.json` (U30) | Planned: SL-50 |
 | Format keys (§5.2) | `factory:names` reads each schema in `docs/spec/schemas/` and `schemas/` | Planned: SL-50 |
 | Commit messages (§5.3) | `factory:names --commits` in `ci-ok` | Planned: SL-50 |

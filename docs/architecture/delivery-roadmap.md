@@ -55,7 +55,7 @@ The topic files and `docs/spec/` hold the rules. A row never copies a rule. It l
 | One home for needs | The Needs column is the one home of the needs of a slice. A diagram is a partial view of it. |
 | One status home | The Status column of this file is the one home of the status of a slice. A Git conflict here is a status cell: keep both changes. |
 | Stable ids | Never reuse or renumber an `SL-` id. A dropped slice keeps its row, with Status Dropped and the reason. |
-| Ids are labels | An `SL-` id gives no order. The Needs column sets the order. Each table lists its slices in the order of their needs, so a new slice can come before a lower id. |
+| Ids are labels | An `SL-` id gives no order. The Needs column sets the order. Each table lists its slices in the order of their needs, so a new slice can come before a lower id. A Needs cell lists each id, never a range. A new slice that a release slice needs joins that Needs cell. |
 
 ### Status values
 
@@ -130,7 +130,7 @@ flowchart LR
 | SL-05 | Agent output: EXP-01 | None | A branch | EXP-01 reports against [pins §11](pins.md#11-quality-targets-for-v1) | Ready |
 | SL-06 | Plain tools and YAML: EXP-02 and EXP-18 | None | A branch | Both experiments report | Ready |
 | SL-07 | Mermaid subset: EXP-08 | None | A branch | EXP-08 reports, and O17 closes | Ready |
-| SL-08 | Draft 0.1 decisions: EXP-19, the names on npm and PyPI, and O3, O10, O15, O18, O33 | SL-04 to SL-07 | `docs/` records | Every M0 row of [roadmap §2.1](roadmap.md#21-milestone-exit-criteria) holds | Not ready |
+| SL-08 | Draft 0.1 decisions: EXP-19, the names on npm and PyPI, and O3, O10, O15, O18, O33 | SL-04, SL-05, SL-06, SL-07 | `docs/` records | Every M0 row of [roadmap §2.1](roadmap.md#21-milestone-exit-criteria) holds | Not ready |
 
 The repository part of the M0 [platform gate](roadmap.md#22-platform-gates) exists: rulesets, the merge queue, `ci-ok`, zizmor, actionlint and harden-runner. SL-04 gives its calibration factor.
 
@@ -203,7 +203,7 @@ flowchart LR
 | SL-28 | LSP | SL-27 | `packages/lsp/` | The LSP speed budget of [pins §9](pins.md#9-time-budgets) holds | Not ready |
 | SL-29 | Agent Skill and agent view | SL-27 | `skill/tavola/` | The [Agent Skill](validator.md#7-agent-skill) and the [agent view](validator.md#8-agent-view) cases pass | Not ready |
 | SL-30 | Policy and consent: the policy gate, the decision report and the data prompt | SL-21 | Policy code in `packages/view/` | The [policy rules](data-policy.md#6-organisation-policy) show their decision report (U11). EXP-04 reports. | Not ready |
-| SL-31 | Release 0.5.0: the M2 platform gate | SL-21 to SL-30 | `.github/` | The M2 rows of the [platform gate](roadmap.md#22-platform-gates) hold | Not ready |
+| SL-31 | Release 0.5.0: the M2 platform gate | SL-21, SL-22, SL-23, SL-24, SL-25, SL-26, SL-27, SL-28, SL-29, SL-30 | `.github/` | The M2 rows of the [platform gate](roadmap.md#22-platform-gates) hold | Not ready |
 | SL-32 | VS Code client | SL-28 | `packages/vscode/` | O31 closes "yes", and the client ships. Else Dropped. | Not ready |
 
 ## 7. M3: deck, PDF and pre-rendered mode
@@ -230,7 +230,7 @@ flowchart LR
 | SL-35 | PDF export: `tavola pdf` writes tagged PDF | SL-33, SL-13 | `packages/export-pdf/` | The Exporter class passes. EXP-10 passes. | Not ready |
 | SL-36 | Pre-rendered mode: `tavola build` and the publish action | SL-21, SL-13 | `publish-action/`, build code in `packages/cli/` | The pre-rendered [mode tests](browser.md#8-tests-for-each-browser-mode) pass. EXP-15 reports. | Not ready |
 | SL-37 | Viewer web app | SL-26 | The web app folder that its plan names | The Browser Viewer class passes for the app. O6 closes. | Not ready |
-| SL-38 | Release 0.7.0: the M3 platform gate | SL-33 to SL-37 | `.github/` | The M3 rows of the platform gate hold | Not ready |
+| SL-38 | Release 0.7.0: the M3 platform gate | SL-33, SL-34, SL-35, SL-36, SL-37 | `.github/` | The M3 rows of the platform gate hold | Not ready |
 
 ## 8. M4 to v1.1: search, extensions, signature and release
 
@@ -260,7 +260,7 @@ flowchart LR
 | SL-40 | MCP server | SL-39 | MCP code in `packages/index/` | The [MCP tools](search-and-citations.md#6-mcp-server) answer. O25 closes. | Not ready |
 | SL-41 | Extension host, local install and two sample extensions | SL-17, SL-21 | `packages/exthost/`, `extensions/` | Both sample extensions pass the Viewer class with the extension host. O28 closes. | Not ready |
 | SL-42 | Signature verifier | SL-09 | Signature code in `packages/core/` | The [signature line](../spec/signature-line.md) cases pass. EXP-13 passes. | Not ready |
-| SL-43 | Release 0.9.0: the M4 platform gate | SL-39 to SL-42 | `.github/`, `tools/fuzz/` | The M4 rows of the platform gate hold. Specification 0.9 freezes. | Not ready |
+| SL-43 | Release 0.9.0: the M4 platform gate | SL-39, SL-40, SL-41, SL-42 | `.github/`, `tools/fuzz/` | The M4 rows of the platform gate hold. Specification 0.9 freezes. | Not ready |
 | SL-44 | Hidden content check: EXP-14 on real multilingual text | SL-21, SL-29 | A branch | EXP-14 passes | Not ready |
 | SL-45 | Security review, with each finding closed or fixed | SL-19, SL-31, SL-38, SL-43, SL-44 | Fix lane changes only | No HIGH finding is open (M5 exit) | Not ready |
 | SL-46 | Release candidate: governance texts, an outside run of the suite and `1.0.0-rc.1` | SL-45 | `governance/`, `.github/` | The M5 rows of [roadmap §2](roadmap.md#2-exit-criteria-and-platform-gates) hold. EXP-16 reports. | Not ready |

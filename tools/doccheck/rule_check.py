@@ -8,7 +8,7 @@ names any severity of that cell.
 import re, sys, pathlib
 root = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else '.')
 rules = root/'docs/spec/rules.md'
-cats = ['syntax','asset','fence','meta','id','schema','ref','content','safety','limit','a11y','deck','theme','export']
+cats = ['syntax','asset','fence','meta','id','schema','ref','content','safety','limit','a11y','deck','theme','policy','export']
 idre = re.compile(r'`((?:%s)\.[a-z0-9]+(?:-[a-z0-9]+)*)`' % '|'.join(cats))
 reg = {}
 aliases = set()
