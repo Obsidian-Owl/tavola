@@ -221,10 +221,13 @@ describe("review bundle", () => {
     assert.match(result.stdout, /"riskClass":"high"/);
   });
 
-  it("names the latest Sonnet for a low risk review, and the latest Opus for an Audit", async () => {
+  it("names the latest Sonnet for Light and Standard reviews, and the latest Opus for an Audit", async () => {
     const docs = [{ filename: "docs/new.md", status: "added" }];
     const low = await bundle(new FakeApi([pr()], docs, CONTENTS));
     assert.match(low.result.stdout, /"riskClass":"low","model":"sonnet"/);
+    const tool = [{ filename: "packages/other/new.ts", status: "added" }];
+    const medium = await bundle(new FakeApi([pr()], tool, CONTENTS));
+    assert.match(medium.result.stdout, /"riskClass":"medium","model":"sonnet"/);
     const high = await bundle(new FakeApi([pr()], FILES, CONTENTS));
     assert.match(high.result.stdout, /"riskClass":"high","model":"opus"/);
   });
