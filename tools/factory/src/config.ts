@@ -17,6 +17,27 @@ export interface FactoryConfig {
   };
   /** The GitHub owner of every high and medium risk path. */
   readonly codeOwner: string;
+  /** The settings of the name checks (names §7, U30). */
+  readonly names: NamesConfig;
+}
+
+/** The case that a path or a format key must have. */
+export type NameCase = "kebab-case" | "camelCase";
+
+interface PathRule {
+  /** A glob that ends with `/` matches folders. Any other glob matches files. */
+  readonly glob: string;
+  readonly case: NameCase;
+}
+
+interface NamesConfig {
+  readonly paths: readonly PathRule[];
+  /** Globs of the files and folders that no name check reads. */
+  readonly exclude: readonly string[];
+  /** The case of the format keys of each schema, by its path. */
+  readonly schemaCases: Readonly<Record<string, NameCase>>;
+  /** Keys of an external standard, such as `$defs` or DTCG `colorSpace`, in any case (names §5.2). */
+  readonly externalKeys: readonly string[];
 }
 
 const CONFIG_PATH = "tools/factory/factory.config.json";
@@ -32,7 +53,13 @@ const CHECKS: readonly ((v: unknown) => boolean)[] = [
   (v) => typeof field(field(v, "calm"), "model") === "string",
   (v) => isStringArray(field(field(v, "calm"), "ignoreFolders")),
   (v) => typeof field(field(v, "calm"), "decisionRegister") === "string",
+  (v) => isPathRules(field(field(v, "names"), "paths")),
+  (v) => isStringArray(field(field(v, "names"), "exclude")),
+  (v) => isCaseRecord(field(field(v, "names"), "schemaCases")),
+  (v) => isStringArray(field(field(v, "names"), "externalKeys")),
 ];
+
+const CASES: ReadonlySet<string> = new Set(["kebab-case", "camelCase"]);
 
 export function loadConfig(root: string): FactoryConfig {
   const raw: unknown = JSON.parse(readFileSync(join(root, CONFIG_PATH), "utf8"));
@@ -46,4 +73,17 @@ function isConfig(value: unknown): value is FactoryConfig {
 
 function isNumberArray(value: unknown): value is number[] {
   return Array.isArray(value) && value.every((v) => typeof v === "number");
+}
+
+function isPathRules(value: unknown): boolean {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (rule) => typeof field(rule, "glob") === "string" && CASES.has(String(field(rule, "case"))),
+    )
+  );
+}
+
+function isCaseRecord(value: unknown): boolean {
+  return isRecord(value) && Object.values(value).every((v) => CASES.has(String(v)));
 }

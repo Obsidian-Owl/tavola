@@ -5,7 +5,7 @@
 > - **Who:** each agent and person who adds code, files or commits, and the project lead, who reviews this spec.
 > - **Decision:** `factory:names` reports each name fault with its file, line, rule and fix. A ratchet in `ci-ok` fails only new faults.
 
-**Status:** draft. **Read next:** [brief](brief.md#1-problem), the plan (`plan.md`, next step).
+**Status:** current. **Read next:** [brief](brief.md#1-problem), the plan (`plan.md`, next step).
 
 ## 1. Journey
 

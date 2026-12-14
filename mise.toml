@@ -45,6 +45,10 @@ run = "node --test --experimental-test-coverage --test-coverage-lines=85 --test-
 description = "Run the factory gates: trace matrix, skipped tests, CALM, CODEOWNERS; with BASE, the scenario test guard"
 run = 'node tools/factory/src/cli.ts check ${BASE:+--base "$BASE"}'
 
+[tasks."factory:names"]
+description = "Check names against docs/factory/names.md; pass TERM, --ratchet, --write, --commits --base REF, --plan FILE or --hook"
+run = "node tools/factory/src/cli.ts names"
+
 [tasks."factory:trace"]
 description = "Write the trace matrix of each feature"
 run = "node tools/factory/src/cli.ts trace"

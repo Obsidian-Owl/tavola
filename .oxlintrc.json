@@ -27,7 +27,32 @@
         "max": 12
       }
     ],
-    "max-depth": ["error", 4]
+    "max-depth": ["error", 4],
+    "unicorn/filename-case": [
+      "error",
+      {
+        "case": "kebabCase"
+      }
+    ],
+    "id-length": [
+      "error",
+      {
+        "min": 2,
+        "exceptions": ["i", "j", "T"]
+      }
+    ],
+    "id-denylist": [
+      "error",
+      "data",
+      "info",
+      "item",
+      "obj",
+      "temp",
+      "tmp",
+      "val",
+      "value2",
+      "result2"
+    ]
   },
   "ignorePatterns": ["node_modules", "tools/doccheck", ".specify", "docs/archive"],
   "overrides": [
@@ -35,6 +60,13 @@
       "files": ["**/test/**/*.ts", "**/*.test.ts"],
       "rules": {
         "typescript/no-floating-promises": "off"
+      }
+    },
+    {
+      "files": ["tools/factory/**/*.ts"],
+      "rules": {
+        "id-length": "off",
+        "id-denylist": "off"
       }
     }
   ]

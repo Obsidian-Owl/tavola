@@ -1,0 +1,87 @@
+[
+  {
+    "rule": "names §4",
+    "file": "tools/factory/src/calm.ts",
+    "name": "item"
+  },
+  {
+    "rule": "names §4",
+    "file": "tools/factory/src/calm.ts",
+    "name": "item"
+  },
+  {
+    "rule": "names §4",
+    "file": "tools/factory/src/calm.ts",
+    "name": "item"
+  },
+  {
+    "rule": "names §4",
+    "file": "tools/factory/src/prbody.ts",
+    "name": "checkPrBody"
+  },
+  {
+    "rule": "names §4",
+    "file": "tools/factory/src/review.ts",
+    "name": "item"
+  },
+  {
+    "rule": "names §4",
+    "file": "tools/factory/src/review.ts",
+    "name": "pr"
+  },
+  {
+    "rule": "names §4",
+    "file": "tools/factory/src/review.ts",
+    "name": "pr"
+  },
+  {
+    "rule": "names §4",
+    "file": "tools/factory/src/review.ts",
+    "name": "pr"
+  },
+  {
+    "rule": "names §4",
+    "file": "tools/factory/src/review.ts",
+    "name": "pr"
+  },
+  {
+    "rule": "names §4",
+    "file": "tools/factory/src/review.ts",
+    "name": "pr"
+  },
+  {
+    "rule": "names §4",
+    "file": "tools/factory/test/helpers.ts",
+    "name": "helpers"
+  },
+  {
+    "rule": "names §4",
+    "file": "tools/factory/test/review.test.ts",
+    "name": "pr"
+  },
+  {
+    "rule": "names §4",
+    "file": "tools/factory/test/review.test.ts",
+    "name": "PrOptions"
+  },
+  {
+    "rule": "names §4",
+    "file": "tools/factory/test/review.test.ts",
+    "name": "prs"
+  },
+  {
+    "rule": "names §4",
+    "file": "tools/factory/test/review.test.ts",
+    "name": "prs"
+  },
+  {
+    "rule": "names §5.1",
+    "file": "tools/factory/test/calm.test.ts",
+    "name": "register"
+  },
+  {
+    "rule": "names §5.1",
+    "file": "tools/factory/test/calm.test.ts",
+    "name": "workspace"
+  }
+]

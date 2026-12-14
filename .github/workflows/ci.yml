@@ -70,6 +70,11 @@ jobs:
       - name: Red-first
         if: env.BASE != ''
         run: mise run factory:red-first
+      - name: Name checks against the baseline
+        run: mise run factory:names -- --ratchet
+      - name: Commit subjects
+        if: env.BASE != ''
+        run: mise run factory:names -- --commits --base "$BASE"
       - name: Trace matrix in the job summary
         run: |
           {

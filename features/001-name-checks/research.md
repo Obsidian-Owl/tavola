@@ -11,7 +11,7 @@
 
 | Topic | Decision | Reason | Options that lost |
 |---|---|---|---|
-| Parser | `ts.createSourceFile` on each file, with no type checker | No program load, so the hook meets FR-009. Syntax kinds give the case rule of each name. | A full `ts.Program`: slow. Oxlint: it has no case rule for each kind of name (names §7). |
+| Parser | `oxc-parser` `parseSync` on each file, with no type checker (U37) | No program load, so the hook meets FR-009. Node types give the case rule of each name. | The TypeScript compiler API: TypeScript 7 has none in JavaScript. Oxlint: it has no case rule for each kind of name (names §7). |
 | Rule source | Parse the tables of names §3 and §4, glossary §5 and the synonym table | One fact, one place. A docs edit changes the check with no code change. | A copy of the lists in the config: a second home. |
 | Synonym home | A glossary table, "Synonyms not used in code" (U33) | The glossary is the lexicon. | The config file; the "Do not write" column of glossary §3, which is prose. |
 | Module constant | A `const` at module level with a literal or `as const` value | Names §5.1 asks `UPPER_SNAKE` for a module constant. A `const` that holds a function is a function. | Every top-level `const`: false faults. |
