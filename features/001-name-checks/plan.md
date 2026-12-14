@@ -29,7 +29,7 @@ flowchart LR
 | Item | Value |
 |---|---|
 | CALM change | None. The model sets `ignoreFolders: ["tools/**"]`, and no package changes. |
-| Decision records | U33: the synonym table is in the glossary. U34: layer 3 tests prove the scenarios of a factory tool. U35: the commit scope `features`. |
+| Decision records | U33: the synonym table is in the glossary. U34: layer 3 tests prove the scenarios of a factory tool. U35: the commit scope `features`. U37: `oxc-parser` parses TypeScript for `factory:names`. |
 | Impact | `tools/factory/`, `.oxlintrc.json`, `mise.toml`, `.github/workflows/ci.yml`, `.claude/settings.json`, the analyze preset, glossary, names §7, decision register |
 
 ## 3. Test strategy
@@ -78,7 +78,7 @@ Follow [names](../../docs/factory/names.md#2-the-lexicon). The glossary rows com
 |---|---|
 | Simplicity: no structure for a future need | Pass. Go and Python checks wait for SL-14 and SL-15. The modes map to scenarios. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. The parser is used directly. One `NameProblem` type serves each mode. |
-| Appetite: estimate of changed lines | About 1,050 lines outside this folder and 450 inside, against 1,200. The owner answer of 14 December 2026 makes the appetite a guide, not a gate. The plan keeps each part that a scenario needs. |
+| Appetite: estimate of changed lines | About 1,050 lines outside this folder and 450 inside, against 1,200. The real diff is about 1,700 lines of code, config and tests; the pull request gives the reason. The owner answer of 14 December 2026 makes the appetite a guide, not a gate. PR #13 records it as U36. The plan keeps each part that a scenario needs. |
 
 ## 7. Risks
 

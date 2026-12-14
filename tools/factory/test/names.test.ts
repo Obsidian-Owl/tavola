@@ -17,14 +17,14 @@ const NAMES_CONFIG: FactoryConfig = {
       { glob: "docs/**/*.md", case: "kebab-case" },
       { glob: "features/*/", case: "NNN-kebab-case" },
     ],
-    exclude: [],
+    exclude: ["docs/archive/**"],
     schemaCases: { "schemas/deck.schema.json": "kebab-case" },
     externalKeys: [],
   },
 };
 
-function faultsOf(files: Record<string, string>): string[] {
-  const repo = new Repo(
+function rulesRepo(files: Record<string, string>): Repo {
+  return new Repo(
     {
       ...files,
       "docs/factory/names.md": readFileSync(join(REPOSITORY, "docs/factory/names.md"), "utf8"),
@@ -32,6 +32,10 @@ function faultsOf(files: Record<string, string>): string[] {
     },
     NAMES_CONFIG,
   );
+}
+
+function faultsOf(files: Record<string, string>): string[] {
+  const repo = rulesRepo(files);
   const lexicon = loadLexicon(repo.root);
   return checkNames(repo.root, NAMES_CONFIG, lexicon, Object.keys(files)).map(
     (problem) => problem.name,
@@ -52,12 +56,6 @@ describe("ratchet", () => {
     const result = checkRatchet([fault("handleNew")], baseline);
     assert.deepEqual(result.failures, []);
     assert.deepEqual(result.advice, []);
-  });
-
-  it("lists every fault of a rule above the baseline when each one is in it", () => {
-    const baseline = [{ rule: "names §3", file: "src/a.ts", name: "handleOld" }];
-    const result = checkRatchet([fault("handleOld"), fault("handleOld")], baseline);
-    assert.equal(result.failures.length, 2);
   });
 });
 
@@ -120,11 +118,44 @@ describe("plan Names check", () => {
     assert.match(run.output, /loadPresentation: "presentation" is a synonym/);
   });
 
+  it("names the missing glossary word on its own", () => {
+    const plan = PLAN.replace("loadPresentation", "loadZorble");
+    const repo = namesRepo({ "features/001-fixture/plan.md": plan });
+    const run = runNames(repo, ["--plan", "features/001-fixture/plan.md"]);
+    assert.match(run.output, /loadZorble: "zorble" has no glossary row/);
+  });
+
   it("stops with a usage error for a missing plan or a plan with no Names table", () => {
     const repo = namesRepo({ "features/001-fixture/plan.md": "# Plan\n" });
     assert.equal(runNames(repo, ["--plan", "features/001-fixture/nope.md"]).code, 2);
     const run = runNames(repo, ["--plan", "features/001-fixture/plan.md"]);
     assert.equal(run.code, 2);
     assert.match(run.output, /has no Names table/);
+  });
+});
+
+describe("baseline", () => {
+  it("counts each key, so a second fault of a known name still fails", () => {
+    const baseline = [{ rule: "names §3", file: "src/a.ts", name: "handleOld" }];
+    const result = checkRatchet([fault("handleOld"), fault("handleOld")], baseline);
+    assert.equal(result.failures.length, 1);
+  });
+
+  it("lets the hook skip a baseline fault and an excluded file, and report a new fault", () => {
+    const text = "export function handleOld(): void {}\nexport function handleNew(): void {}\n";
+    const repo = rulesRepo({
+      "src/old.ts": text,
+      "docs/archive/Old.md": "# Old\n",
+      "tools/factory/names-baseline.json": JSON.stringify([
+        { rule: "names §3", file: "src/old.ts", name: "handleOld" },
+      ]),
+    });
+    const hook = (file: string) =>
+      runNames(repo, ["--hook"], JSON.stringify({ tool_input: { file_path: file } }));
+    const run = hook(join(repo.root, "src/old.ts"));
+    assert.equal(run.code, 2, run.output);
+    assert.match(run.output, /handleNew/);
+    assert.doesNotMatch(run.output, /handleOld/);
+    assert.equal(hook("docs/archive/Old.md").code, 0);
   });
 });

@@ -108,7 +108,6 @@ export function checkRatchet(
   problems: readonly NameProblem[],
   baseline: RatchetBaseline,
 ): { readonly failures: NameProblem[]; readonly advice: string[] } {
-  const known = new Set(baseline.map(keyOf));
   const failures: NameProblem[] = [];
   const advice: string[] = [];
   const rules = new Set([...problems, ...baseline].map((problem) => problem.rule));
@@ -116,8 +115,7 @@ export function checkRatchet(
     const now = problems.filter((problem) => problem.rule === rule);
     const before = baseline.filter((problem) => problem.rule === rule).length;
     if (now.length > before) {
-      const fresh = now.filter((problem) => !known.has(keyOf(problem)));
-      failures.push(...(fresh.length > 0 ? fresh : now));
+      failures.push(...withoutBaseline(now, baseline));
     } else if (now.length < before) {
       advice.push(
         `${rule}: ${now.length} faults, and the baseline holds ${before}. Run factory:names --write to lower the baseline to ${now.length}, and commit it.`,
@@ -153,8 +151,13 @@ export function withoutBaseline(
   problems: readonly NameProblem[],
   baseline: RatchetBaseline,
 ): NameProblem[] {
-  const known = new Set(baseline.map(keyOf));
-  return problems.filter((problem) => !known.has(keyOf(problem)));
+  const left = new Map<string, number>();
+  for (const entry of baseline) left.set(keyOf(entry), (left.get(keyOf(entry)) ?? 0) + 1);
+  return problems.filter((problem) => {
+    const count = left.get(keyOf(problem)) ?? 0;
+    left.set(keyOf(problem), count - 1);
+    return count <= 0;
+  });
 }
 
 /**

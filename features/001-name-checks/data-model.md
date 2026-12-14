@@ -27,7 +27,7 @@
 
 ## 3. Rule ids
 
-The rule id is the names section that the fault breaks: `names §2`, `names §3`, `names §4`, `names §5.1`, `names §5.2` and `names §5.3`. The baseline keys use these ids. The output links each id to its section.
+The rule id is the names section that the fault breaks: `names §2`, `names §3`, `names §4`, `names §5.1`, `names §5.2` and `names §5.3`. The baseline keys use these ids. The output prints each id as plain text.
 
 ## 4. Ratchet states
 
