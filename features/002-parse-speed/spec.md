@@ -28,7 +28,7 @@ This slice is in the Experiment lane ([factory §2](../../docs/factory/README.md
 
 | Id | Given | When | Then | Test |
 |---|---|---|---|---|
-| S-001 | The corpus of FR-003 and a CI runner | The harness runs | The report gives the median and the 95th percentile of each measure of FR-004 to FR-006, with a verdict against [pins §9](../../docs/architecture/pins.md#9-time-budgets) | `report.md`: budgets |
+| S-001 | The generated files of FR-003 and a CI runner | The harness runs | The report gives the median and the 95th percentile of each measure of FR-004 to FR-006, with a verdict against [pins §9](../../docs/architecture/pins.md#9-time-budgets) | `report.md`: budgets |
 | S-002 | The CPU throttle of FR-007 | The harness parses files of growing size | The report gives the largest body that parses in less than 2 s. That size is the proposed body byte limit. | `report.md`: body byte limit |
 | S-003 | Timings from the CI runner and from the laptop of FR-008 | The harness compares them | The report gives the calibration factor and the spread of its samples | `report.md`: calibration |
 
@@ -38,7 +38,7 @@ This slice is in the Experiment lane ([factory §2](../../docs/factory/README.md
 |---|---|
 | FR-001 | The prototype MUST parse with micromark and its GFM extensions, plus front matter and rich block YAML, as [C08](../../docs/architecture/conflict-log.md) plans. It MUST expose `parse(bytes)`. |
 | FR-002 | Each measure MUST run 5 warm-up rounds, then 30 samples. The report MUST give the median and the 95th percentile. |
-| FR-003 | A seeded generator MUST write the corpus: prose, tables and a mix, at 20 KiB, 50 KiB, 100 KiB, 256 KiB and 1 MiB. One worst-case file MUST stay inside each limit of [pins §10](../../docs/architecture/pins.md#10-resource-limits). |
+| FR-003 | A seeded generator MUST write the test files: prose, tables and a mix, at 20 KiB, 50 KiB, 100 KiB, 256 KiB and 1 MiB. One worst-case file MUST stay inside each limit of [pins §10](../../docs/architecture/pins.md#10-resource-limits). |
 | FR-004 | Core parse MUST time one call of `parse(bytes)` on each 50 KiB file, in Node.js and in headless Chromium. |
 | FR-005 | The LSP measure MUST time a re-parse of the changed top-level block after a one-line edit, on files up to 1 MiB. |
 | FR-006 | The binary measure MUST time one check request to a Node.js SEA over standard I/O, with its start-up included. |
