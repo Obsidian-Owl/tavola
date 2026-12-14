@@ -253,7 +253,7 @@ Homes: [factory](factory/README.md), [guardrails](factory/guardrails.md), [code 
 | Contract slice | A slice that freezes a seam, such as a schema or a protocol, before other slices build on it |
 | Brief | One page that scopes an idea: problem, user, lane, appetite, non-goals |
 | Lane | Fix, Small or Feature: how much process a change gets |
-| Appetite | The target diff size that a brief sets. Over it, the agent gives a reason. Over twice it, the project lead decides (U36). |
+| Appetite | The target size, in changed lines of code, config and tests, that a brief sets. Over it, the agent gives a reason. Over twice it, the project lead decides (U36). |
 | Non-goal | A thing that a brief or spec says the change does not do |
 | Scenario | A given, when, then case in a spec, with an id such as `S-004` |
 | Trace matrix | The table from requirement to decision, rule id, scenario and test |

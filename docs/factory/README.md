@@ -39,7 +39,9 @@ The lane sets how much process a change gets. The brief sets the lane.
 | Small | New behaviour with 1 to 3 scenarios and no architecture change | A spec of one page, then tests and code |
 | Feature | More scenarios, or any architecture change | The full flow of §3, a CALM update and a decision record |
 
-The brief also states an appetite: the lane and a target diff size, such as "Small, 300 changed lines". The appetite is a target for parsimony, not a gate (U36). Over it, the agent records a warning, a reason and the simplest cut that it considered. Over twice the appetite, the change goes back to the project lead. [Guardrails §2](guardrails.md#2-guardrails-against-excess-complexity) gives the other limits.
+The brief also states an appetite: the lane and a target diff size, such as "Small, 300 changed lines". The appetite is a target for parsimony, not a gate (U36). Over it, the agent records a warning, a reason and the simplest cut that it considered. Over twice the appetite, the change goes back to the project lead.
+
+The appetite counts the changed lines of code, config and tests. It leaves out the feature folder, the docs, generated files and lockfiles. The plan checks the appetite again against the spec, at about 100 lines for each layer 3 scenario. A brief with more than three separate parts proposes a split into slices. [Guardrails §2](guardrails.md#2-guardrails-against-excess-complexity) gives the other limits.
 
 ## 3. Steps and gates
 
