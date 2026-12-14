@@ -6,6 +6,7 @@ These rules come first. Where they differ from the text below, they win.
 - **Impact.** List the CALM nodes that the change touches, and put them in a Mermaid diagram in the plan.
 - **Complexity ledger.** Each new dependency, package, service, interface, layer, config option, feature flag, plugin point or generic helper gets a ledger row with its scenario id. An addition with no scenario id needs the project lead's approval. Otherwise remove it.
 - **Gates.** Check the simplicity gate and the anti-abstraction gate of the constitution. Record the result in the plan.
+- **Names.** List each new public name in the Names table, with its glossary term. Use the verb lexicon of `docs/factory/names.md`. A new word needs a glossary row first.
 - **Test strategy.** Give each scenario its test layer (3, 5 or 6) and its test file.
 - **Appetite.** Estimate the changed lines. If the estimate exceeds the appetite of the brief, stop and ask the project lead.
 - **Writing.** Follow `docs/STANDARD.md`. Run `tools/doccheck/run.sh`.

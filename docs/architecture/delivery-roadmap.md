@@ -55,6 +55,7 @@ The topic files and `docs/spec/` hold the rules. A row never copies a rule. It l
 | One home for needs | The Needs column is the one home of the needs of a slice. A diagram is a partial view of it. |
 | One status home | The Status column of this file is the one home of the status of a slice. A Git conflict here is a status cell: keep both changes. |
 | Stable ids | Never reuse or renumber an `SL-` id. A dropped slice keeps its row, with Status Dropped and the reason. |
+| Ids are labels | An `SL-` id gives no order. The Needs column sets the order. Each table lists its slices in the order of their needs, so a new slice can come before a lower id. A Needs cell lists each id, never a range. A new slice that a release slice needs joins that Needs cell. |
 
 ### Status values
 
@@ -83,8 +84,9 @@ The longest chain of needs sets the earliest date of v1.0. Other slices fit arou
 ```mermaid
 flowchart LR
   accTitle: Critical path to v1.0
-  accDescr: The end-to-end skeleton leads to the conformance harness and the schema contracts. These lead to core parse, then rich blocks, then the doc view, with the frame sandbox. The doc view leads to the deck view, then PDF export, which also needs the native binary. PDF export leads to the 0.7.0 release, then the security review, the release candidate and the public review.
-  S01["SL-01 End-to-end skeleton"] --> S02{{"SL-02 Conformance harness"}}
+  accDescr: The name checks lead to the end-to-end skeleton. The skeleton leads to the conformance harness and the schema contracts. These lead to core parse, then rich blocks, then the doc view, with the frame sandbox. The doc view leads to the deck view, then PDF export, which also needs the native binary. PDF export leads to the 0.7.0 release, then the security review, the release candidate and the public review.
+  S50["SL-50 Name checks"] --> S01["SL-01 End-to-end skeleton"]
+  S01 --> S02{{"SL-02 Conformance harness"}}
   S01 --> S03{{"SL-03 Schemas and tree types"}}
   S02 --> S09["SL-09 Core parse"]
   S03 --> S09
@@ -106,8 +108,10 @@ flowchart LR
 ```mermaid
 flowchart LR
   accTitle: M0 slices
-  accDescr: The end-to-end skeleton leads to two contracts, the conformance harness and the schemas. Four experiments, on parse speed, agent output, plain tools and the Mermaid subset, feed the draft 0.1 decisions.
-  S01["SL-01 End-to-end skeleton"] --> S02{{"SL-02 Conformance harness"}}
+  accDescr: The name checks lead to the end-to-end skeleton and to the name fixes in the factory tools. The skeleton leads to two contracts, the conformance harness and the schemas. Four experiments, on parse speed, agent output, plain tools and the Mermaid subset, feed the draft 0.1 decisions.
+  S50["SL-50 Name checks"] --> S01["SL-01 End-to-end skeleton"]
+  S50 --> S51["SL-51 Name fixes"]
+  S01 --> S02{{"SL-02 Conformance harness"}}
   S01 --> S03{{"SL-03 Schemas and tree types"}}
   S04(["SL-04 Parse speed"]) --> S08[/"SL-08 Draft 0.1 decisions"/]
   S05(["SL-05 Agent output"]) --> S08
@@ -117,14 +121,16 @@ flowchart LR
 
 | Id | Slice: the outcome | Needs | Owns | Done when | Status |
 |---|---|---|---|---|---|
-| SL-01 | End-to-end skeleton: an empty `@tavola/core` builds, and one test of each runner runs in `ci-ok` | None | Root workspace files, `packages/core/` | `ci-ok` runs the tests on a pull request | Ready |
+| SL-50 | Name checks: `mise run factory:names`, the oxlint name rules, a word check against the glossary, the Names check of `/speckit-analyze` and a `PostToolUse` hook | None | `tools/factory/`, `.oxlintrc.json`, `.claude/`, `mise.toml` | Each SL-50 check of [names §7](../factory/names.md#7-checks) runs in `ci-ok`, with a ratchet baseline of the old faults | Ready |
+| SL-51 | Name fixes: the verbs, one-letter names and file names of `tools/factory`, and the `mise` task `test:factory`, which becomes `factory:test` | SL-50 | `tools/factory/`, `mise.toml`, `.github/` | The ratchet baseline of `factory:names` is zero. One `tools/factory` module is the TypeScript [exemplar module](../factory/names.md#6-names-in-the-factory-flow). | Not ready |
+| SL-01 | End-to-end skeleton: an empty `@tavola/core` builds, and one test of each runner runs in `ci-ok` | SL-50 | Root workspace files, `packages/core/` | `ci-ok` runs the tests on a pull request | Not ready |
 | SL-02 | Conformance harness: JSON cases run through a Node adapter and write results | SL-01 | `conformance/`, `tools/conformance/` | The harness runs the [case format](../spec/conformance.md#2-conformance-case) and [results](../spec/conformance.md#4-adapters-and-results) | Not ready |
 | SL-03 | Schemas and tree types: one schema package and the types of the Tavola tree and diagnostics | SL-01 | `schemas/`, `packages/schemas/` | Each schema in `docs/spec/schemas/` validates its examples. The [tree types](../spec/tree-types.md) compile. | Not ready |
 | SL-04 | Parse speed: EXP-06 | None | A branch | EXP-06 reports, and O16 closes | Ready |
 | SL-05 | Agent output: EXP-01 | None | A branch | EXP-01 reports against [pins §11](pins.md#11-quality-targets-for-v1) | Ready |
 | SL-06 | Plain tools and YAML: EXP-02 and EXP-18 | None | A branch | Both experiments report | Ready |
 | SL-07 | Mermaid subset: EXP-08 | None | A branch | EXP-08 reports, and O17 closes | Ready |
-| SL-08 | Draft 0.1 decisions: EXP-19, the names on npm and PyPI, and O3, O10, O15, O18, O33 | SL-04 to SL-07 | `docs/` records | Every M0 row of [roadmap §2.1](roadmap.md#21-milestone-exit-criteria) holds | Not ready |
+| SL-08 | Draft 0.1 decisions: EXP-19, the names on npm and PyPI, and O3, O10, O15, O18, O33 | SL-04, SL-05, SL-06, SL-07 | `docs/` records | Every M0 row of [roadmap §2.1](roadmap.md#21-milestone-exit-criteria) holds | Not ready |
 
 The repository part of the M0 [platform gate](roadmap.md#22-platform-gates) exists: rulesets, the merge queue, `ci-ok`, zizmor, actionlint and harden-runner. SL-04 gives its calibration factor.
 
@@ -154,8 +160,8 @@ flowchart LR
 | SL-11 | Assets: the asset section with verified hashes | SL-09 | `packages/assets/` | The cases for the [asset section](../spec/assets-section.md) pass | Not ready |
 | SL-12 | Canonical writer: a canonical save that keeps unknown content | SL-10, SL-11 | Writer code in `packages/core/` | The Producer class passes. A second format run changes no byte. | Not ready |
 | SL-13 | Binary and serve protocol: `tavola` on six targets, with `version` and `serve --stdio` | SL-09 | `packages/cli/`: the build, `version` and `serve` | The [protocol](implementation.md#32-the-binary) answers `parse`. X-ENG-1 and X-ENG-3 pass. | Not ready |
-| SL-14 | Go wrapper | SL-13 | `go/` | All parser cases pass through the Go adapter | Not ready |
-| SL-15 | Python wrapper | SL-13 | `python/` | All parser cases pass through the Python adapter | Not ready |
+| SL-14 | Go wrapper | SL-13 | `go/` | All parser cases pass through the Go adapter. The revive rule `var-naming` and staticcheck `ST1003` run in `ci-ok`, and the Go [exemplar module](../factory/names.md#6-names-in-the-factory-flow) exists. | Not ready |
+| SL-15 | Python wrapper | SL-13 | `python/` | All parser cases pass through the Python adapter. The ruff `N` rules run in `ci-ok`, and the Python [exemplar module](../factory/names.md#6-names-in-the-factory-flow) exists. | Not ready |
 | SL-16 | Frame sandbox: Diagram and Scene frames, with the leak matrix in Chromium | SL-01 | `packages/view/` frames, `conformance/browser/` | The Chromium part of EXP-03 passes | Not ready |
 | SL-17 | Extension runtime: EXP-12 | SL-16 | A branch | EXP-12 reports | Not ready |
 | SL-18 | Fuzz and coverage: F1 to F4 nightly, and the coverage ratchet | SL-09 | `tools/fuzz/`, `.github/` | The coverage and fuzz rows of the M1 [platform gate](roadmap.md#22-platform-gates) hold | Not ready |
@@ -197,7 +203,7 @@ flowchart LR
 | SL-28 | LSP | SL-27 | `packages/lsp/` | The LSP speed budget of [pins §9](pins.md#9-time-budgets) holds | Not ready |
 | SL-29 | Agent Skill and agent view | SL-27 | `skill/tavola/` | The [Agent Skill](validator.md#7-agent-skill) and the [agent view](validator.md#8-agent-view) cases pass | Not ready |
 | SL-30 | Policy and consent: the policy gate, the decision report and the data prompt | SL-21 | Policy code in `packages/view/` | The [policy rules](data-policy.md#6-organisation-policy) show their decision report (U11). EXP-04 reports. | Not ready |
-| SL-31 | Release 0.5.0: the M2 platform gate | SL-21 to SL-30 | `.github/` | The M2 rows of the [platform gate](roadmap.md#22-platform-gates) hold | Not ready |
+| SL-31 | Release 0.5.0: the M2 platform gate | SL-21, SL-22, SL-23, SL-24, SL-25, SL-26, SL-27, SL-28, SL-29, SL-30 | `.github/` | The M2 rows of the [platform gate](roadmap.md#22-platform-gates) hold | Not ready |
 | SL-32 | VS Code client | SL-28 | `packages/vscode/` | O31 closes "yes", and the client ships. Else Dropped. | Not ready |
 
 ## 7. M3: deck, PDF and pre-rendered mode
@@ -224,7 +230,7 @@ flowchart LR
 | SL-35 | PDF export: `tavola pdf` writes tagged PDF | SL-33, SL-13 | `packages/export-pdf/` | The Exporter class passes. EXP-10 passes. | Not ready |
 | SL-36 | Pre-rendered mode: `tavola build` and the publish action | SL-21, SL-13 | `publish-action/`, build code in `packages/cli/` | The pre-rendered [mode tests](browser.md#8-tests-for-each-browser-mode) pass. EXP-15 reports. | Not ready |
 | SL-37 | Viewer web app | SL-26 | The web app folder that its plan names | The Browser Viewer class passes for the app. O6 closes. | Not ready |
-| SL-38 | Release 0.7.0: the M3 platform gate | SL-33 to SL-37 | `.github/` | The M3 rows of the platform gate hold | Not ready |
+| SL-38 | Release 0.7.0: the M3 platform gate | SL-33, SL-34, SL-35, SL-36, SL-37 | `.github/` | The M3 rows of the platform gate hold | Not ready |
 
 ## 8. M4 to v1.1: search, extensions, signature and release
 
@@ -254,7 +260,7 @@ flowchart LR
 | SL-40 | MCP server | SL-39 | MCP code in `packages/index/` | The [MCP tools](search-and-citations.md#6-mcp-server) answer. O25 closes. | Not ready |
 | SL-41 | Extension host, local install and two sample extensions | SL-17, SL-21 | `packages/exthost/`, `extensions/` | Both sample extensions pass the Viewer class with the extension host. O28 closes. | Not ready |
 | SL-42 | Signature verifier | SL-09 | Signature code in `packages/core/` | The [signature line](../spec/signature-line.md) cases pass. EXP-13 passes. | Not ready |
-| SL-43 | Release 0.9.0: the M4 platform gate | SL-39 to SL-42 | `.github/`, `tools/fuzz/` | The M4 rows of the platform gate hold. Specification 0.9 freezes. | Not ready |
+| SL-43 | Release 0.9.0: the M4 platform gate | SL-39, SL-40, SL-41, SL-42 | `.github/`, `tools/fuzz/` | The M4 rows of the platform gate hold. Specification 0.9 freezes. | Not ready |
 | SL-44 | Hidden content check: EXP-14 on real multilingual text | SL-21, SL-29 | A branch | EXP-14 passes | Not ready |
 | SL-45 | Security review, with each finding closed or fixed | SL-19, SL-31, SL-38, SL-43, SL-44 | Fix lane changes only | No HIGH finding is open (M5 exit) | Not ready |
 | SL-46 | Release candidate: governance texts, an outside run of the suite and `1.0.0-rc.1` | SL-45 | `governance/`, `.github/` | The M5 rows of [roadmap §2](roadmap.md#2-exit-criteria-and-platform-gates) hold. EXP-16 reports. | Not ready |

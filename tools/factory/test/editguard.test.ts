@@ -180,6 +180,29 @@ describe("antigravity guard hook", () => {
         .decision,
       "deny",
     );
+    for (const expanded of [
+      "cat .env*",
+      "cat .e?v",
+      "cat certs/*.pem",
+      "cat ~/.a*/credentials",
+      'cat "$(printf ~/.aws/credentials)"',
+      "cat `printf .env`",
+    ]) {
+      assert.equal(
+        agyGuard(repo, { name: "run_command", args: { CommandLine: expanded } }).decision,
+        "deny",
+        `expected deny for expanded secret command: ${expanded}`,
+      );
+    }
+    repo.write({ ".env": "SECRET=1\n", "docs/note.md": "ok\n" });
+    assert.equal(
+      agyGuard(repo, { name: "run_command", args: { CommandLine: "cat *" } }).decision,
+      "deny",
+    );
+    assert.equal(
+      agyGuard(repo, { name: "run_command", args: { CommandLine: "cat docs/*" } }).decision,
+      "allow",
+    );
   });
 
   it("denies absolute home credential paths and symlinks escaping into credential folders", () => {
@@ -317,21 +340,30 @@ describe("antigravity subagent generator", () => {
         "",
         "Follow the plan.",
       ].join("\n"),
-      ".claude/agents/reviewer.md": [
+      ".claude/agents/review-docs.md": [
         "---",
-        "name: reviewer",
-        "description: Reviews code.",
+        "name: review-docs",
+        "description: Reviews docs.",
         "tools: Read, Glob, Bash",
         "---",
         "",
         "Read only.",
+      ].join("\n"),
+      ".claude/agents/verifier.md": [
+        "---",
+        "name: verifier",
+        "description: Runs every factory gate.",
+        "tools: Read, Glob, Bash",
+        "---",
+        "",
+        "Run gates.",
       ].join("\n"),
     });
 
     assert.equal(run(["agents"], repo.root).code, 1);
     const wrote = run(["agents", "--write"], repo.root);
     assert.equal(wrote.code, 0);
-    assert.match(wrote.stdout, /wrote 2 agent\(s\)/);
+    assert.match(wrote.stdout, /wrote 3 agent\(s\)/);
     assert.equal(run(["agents"], repo.root).code, 0);
 
     const impl = readFileSync(
@@ -342,10 +374,16 @@ describe("antigravity subagent generator", () => {
     assert.match(impl, /tools: \[read_file, edit_file, write_file, run_command, manage_task\]/);
 
     const rev = readFileSync(
-      join(repo.root, ".agents/plugins/tavola-factory/agents/reviewer.md"),
+      join(repo.root, ".agents/plugins/tavola-factory/agents/review-docs.md"),
       "utf8",
     );
-    assert.match(rev, /tools: \[read_file, run_command, manage_task\]/);
+    assert.match(rev, /tools: \[read_file\]/);
+
+    const ver = readFileSync(
+      join(repo.root, ".agents/plugins/tavola-factory/agents/verifier.md"),
+      "utf8",
+    );
+    assert.match(ver, /tools: \[read_file, run_command, manage_task\]/);
 
     repo.write({ ".agents/plugins/tavola-factory/agents/stale.md": "---\nname: stale\n---\n" });
     assert.equal(run(["agents"], repo.root).code, 1);

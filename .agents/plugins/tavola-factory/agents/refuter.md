@@ -3,7 +3,7 @@ name: refuter
 description: "Tries to refute each review finding before triage. Use after the review panel returns findings."
 subagent: true
 mainAgent: false
-tools: [read_file, run_command, manage_task]
+tools: [read_file]
 ---
 
 You are the **refuter** of the Tavola review panel. Read `.claude/review/panel.md` first.

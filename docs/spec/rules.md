@@ -23,6 +23,7 @@ A rule id has the form `category.name`. It matches `^[a-z][a-z0-9]*\.[a-z0-9]+(-
 | [`a11y`](#a11y-rules) | Text alternatives and descriptions | No |
 | [`deck`](#deck-rules) | Markers, layouts and deck fit | No |
 | [`theme`](#theme-rules) | Theme names and theme files | No |
+| [`policy`](#policy-rules) | Organisation policy files | No |
 | [`export`](#export-rules) | PDF export | No |
 
 The conformance set is every `error` rule in a category marked Yes. The error form of a rule with a split severity, such as `safety.bidi-unbalanced` in code, is also in the set. The conformance suite tests each one, and configuration MUST NOT lower it.
@@ -129,7 +130,7 @@ Severity is `error`, `warning` or `note`; the [validator](../architecture/valida
 | Rule id | Severity | Stage | Trigger | Fix | Home |
 |---|---|---|---|---|---|
 | `schema.body-parse` | error | Schema | A block body or the YAML [front matter](../architecture/format.md#6-front-matter) does not parse as YAML or JSON, or is not one mapping or object. | — | [tavola-grammar](tavola-grammar.md#4-rich-blocks) |
-| `schema.required` | error | Schema | A required property is absent, such as `y` of a chart, `accTitle` or `accDescr` of a `mermaid` diagram, or `currency` in a `numberFormat` with `style: currency`. The absent-key table of [rule ids](#rule-ids) names the keys that other rules report. | `hasPlaceholders` | [components](../architecture/components.md#2-catalogue-entries-and-versions) |
+| `schema.required` | error | Schema | A required property is absent, such as `y` of a chart, `accTitle` or `accDescr` of a `mermaid` diagram, or `currency` in a `number-format` with `style: currency`. The absent-key table of [rule ids](#rule-ids) names the keys that other rules report. | `hasPlaceholders` | [components](../architecture/components.md#2-catalogue-entries-and-versions) |
 | `schema.enum` | error; note in a file of a newer minor version | Schema | A value is not in the allowed list, such as `type: bars`. The block shows its placeholder. | `maybeIncorrect` nearest value | [components](../architecture/components.md#2-catalogue-entries-and-versions) |
 | `schema.value` | error | Schema | A value breaks the type, pattern or range of its schema, such as `slide-level: 5`. The [one problem, one id](#rule-ids) table gives an `id` pattern, the `tavola` value and a pin limit to other rules. | — | [components](../architecture/components.md#2-catalogue-entries-and-versions) |
 | `schema.unknown-property` | error; note in a file of a newer minor version | Schema | A top-level body property is not in the schema, so the block shows its placeholder. Keys under `hints` are exempt. | `maybeIncorrect` nearest name | [components](../architecture/components.md#2-catalogue-entries-and-versions) |
@@ -157,7 +158,7 @@ Severity is `error`, `warning` or `note`; the [validator](../architecture/valida
 | `content.csv-header` | error | Content | The `fields` keys differ from the CSV header names. Or a header name is empty, a duplicate, holds a control character, or is over the length in [pins](../architecture/pins.md#10-resource-limits). | — | [dataset CSV](dataset-csv.md#1-dialect) |
 | `content.value-type` | error | Content | A cell does not match the one lexical form of its field type in [dataset CSV](dataset-csv.md#2-field-types), such as `1,200` in a `number` field. Or a cell is not in the `categories` list of its field. The validator never guesses. | `maybeIncorrect` for thousands separators | [dataset CSV](dataset-csv.md#2-field-types) |
 | `content.field-type` | error | Content | A chart puts a field on an axis that does not allow its type in that chart type, such as a `string` `y`. The swapped pair is not valid either. | — | [components](../architecture/components.md#4-the-chart-block) |
-| `content.chart-option` | error | Content | A key stands where its context does not allow it. The chart type does not allow it, such as `sort` on a `line` or `stack: false` on an `area`. Or `series` stands with a `y` list. Or a `numberFormat` stands on a field that is not `number` or `integer`. | — | [components](../architecture/components.md#4-the-chart-block) |
+| `content.chart-option` | error | Content | A key stands where its context does not allow it. The chart type does not allow it, such as `sort` on a `line` or `stack: false` on an `area`. Or `series` stands with a `y` list. Or a `number-format` stands on a field that is not `number` or `integer`. | — | [components](../architecture/components.md#4-the-chart-block) |
 | `content.duplicate-point` | error | Content | In a `bar`, `line`, `area`, `pie` or `donut` chart with no `aggregate`, two rows have the same `x` and `series`. | — | [components](../architecture/components.md#4-the-chart-block) |
 | `content.group-count` | error | Content | A chart other than a `pie` or `donut` needs more than 8 colour groups. | — | [components](../architecture/components.md#4-the-chart-block) |
 | `content.pie-data` | error | Content | A `pie` or `donut` has fewer than 2 or more than 6 slices, a negative value or a zero sum. | — | [components](../architecture/components.md#4-the-chart-block) |
@@ -242,6 +243,12 @@ Stage 8, Deck fit, runs only with `--profile deck` or in the deck view ([validat
 | `theme.required-token` | error | Schema | After the `light` context resolves, a theme file has no value for a required token. | — | [themes-and-pdf](../architecture/themes-and-pdf.md#2-theme-file) |
 | `theme.value` | error | Schema | A theme file breaks its schema, or rules 1 to 3 or 5 to 9 of the theme file. These rules cover shape, type, range, colour and font name. An absent required token gives `theme.required-token` instead. | — | [themes-and-pdf](../architecture/themes-and-pdf.md#2-theme-file) |
 | `theme.contrast` | error | Schema | The `hex` values of a contrast pair in a theme file are below its minimum, in a `mode` context, so the viewer uses `tavola`. | — | [themes-and-pdf](../architecture/themes-and-pdf.md#2-theme-file) |
+
+### Policy rules
+
+| Rule id | Severity | Stage | Trigger | Fix | Home |
+|---|---|---|---|---|---|
+| `policy.unknown-key` | warning | Schema | A policy file has a key that its schema does not define, at any level. The diagnostic gives the JSON Pointer of the key. The policy gate ignores the key and applies the rest of the file. | — | [data-policy](../architecture/data-policy.md#61-rules-and-actions) |
 
 ### Export rules
 

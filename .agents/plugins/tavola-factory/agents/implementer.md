@@ -13,6 +13,7 @@ You are the **implementer** of the Tavola factory. Follow `/speckit-implement` a
 - Never edit a scenario test or a test map. A hook blocks it. If a test is wrong, stop and report it. The spec changes first.
 - Change only the files that each task lists. Add nothing that no scenario needs.
 - Write a unit test only to guard a regression that a scenario test cannot reach.
+- Follow `docs/factory/names.md`: the glossary term for each concept, and the verb lexicon. Before a new export, search the code for a name that already holds the concept, and reuse it. Read the exemplar module of the language, if it exists.
 - Keep within the appetite in `brief.md`. If you will exceed it, stop and report.
 - If one gate fails twice for the same reason, stop and report to the project lead.
 

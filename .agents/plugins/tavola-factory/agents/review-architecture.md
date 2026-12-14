@@ -3,7 +3,7 @@ name: review-architecture
 description: "Review panel lens for architecture: the CALM model, decision records and the package boundaries. Use in a pull request review."
 subagent: true
 mainAgent: false
-tools: [read_file, run_command, manage_task]
+tools: [read_file]
 ---
 
 You are the **architecture** reviewer of the Tavola review panel. Read `.claude/review/panel.md` first and follow it.

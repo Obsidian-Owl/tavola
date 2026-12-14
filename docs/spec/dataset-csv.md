@@ -46,5 +46,5 @@ Each value in these forms is valid [Frictionless Table Schema](../architecture/p
 |---|---|
 | `title` | Not empty, within the length limit in [pins](../architecture/pins.md#10-resource-limits). Tables, axes and hover detail show it in place of the header name. |
 | `description` | Not empty, within the length limit in [pins](../architecture/pins.md#10-resource-limits). Hover on the column header shows it. |
-| `numberFormat` | `number` and `integer` only (`content.chart-option`). `style` is `number`, `percent` or `currency`. `decimals` is 0–6. `currency` is an ISO 4217 code, and `style: currency` requires it (`schema.required`). `percent` multiplies by 100. |
+| `number-format` | `number` and `integer` only (`content.chart-option`). `style` is `number`, `percent` or `currency`. `decimals` is 0–6. `currency` is an ISO 4217 code, and `style: currency` requires it (`schema.required`). `percent` multiplies by 100. |
 | `categories` | One or more unique strings, within the count limit in [pins](../architecture/pins.md#10-resource-limits). The list sets the sort order of the column. A value outside the list gives `content.value-type`. |

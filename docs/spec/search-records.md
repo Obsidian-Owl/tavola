@@ -96,7 +96,7 @@ This result is for a query over a folder that holds [the example file](../archit
           "slug": "revenue-grew-12-in-q4",
           "targetKind": "section",
           "targetHash": "sha256:7a35d913965e3af2",
-          "docUpdated": "2026-12-11"
+          "documentUpdated": "2026-12-11"
         }
       },
       "provenance": {

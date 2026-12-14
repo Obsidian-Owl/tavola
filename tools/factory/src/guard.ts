@@ -1,4 +1,4 @@
-import { existsSync, realpathSync } from "node:fs";
+import { existsSync, readdirSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import type { FactoryConfig } from "./config.ts";
@@ -25,7 +25,9 @@ export function guardScenarioTests(
   base: string,
 ): string[] {
   const owner = new Map<string, Feature>();
-  for (const f of features) for (const t of f.tests) owner.set(t.file, f);
+  for (const feature of features) {
+    for (const testCase of feature.tests) owner.set(testCase.file, feature);
+  }
   const list = commits(root, base);
   return list.flatMap((commit) => {
     const short = commit.sha.slice(0, 8);
@@ -89,11 +91,11 @@ function fileAt(root: string, rev: string, file: string): string | undefined {
 /** Whether a commit that is not red changes the feature's spec after its last red commit. */
 function specChangedAfterRed(list: readonly Commit[], feature: Feature): boolean {
   const lastRed = list.findLastIndex(
-    (c) => isRedCommit(c) && c.files.includes(`${feature.dir}/test-map.json`),
+    (commit) => isRedCommit(commit) && commit.files.includes(`${feature.dir}/test-map.json`),
   );
   return list
     .slice(lastRed + 1)
-    .some((c) => !isRedCommit(c) && c.files.includes(`${feature.dir}/spec.md`));
+    .some((commit) => !isRedCommit(commit) && commit.files.includes(`${feature.dir}/spec.md`));
 }
 
 /**
@@ -108,11 +110,13 @@ export function editBlockReason(
   file: string,
 ): string | undefined {
   const feature = features.find(
-    (f) => file === `${f.dir}/test-map.json` || f.tests.some((t) => t.file === file),
+    (entry) =>
+      file === `${entry.dir}/test-map.json` ||
+      entry.tests.some((testCase) => testCase.file === file),
   );
   if (feature === undefined) return undefined;
   const red = commits(root, base).findLast(
-    (c) => isRedCommit(c) && c.files.includes(`${feature.dir}/test-map.json`),
+    (commit) => isRedCommit(commit) && commit.files.includes(`${feature.dir}/test-map.json`),
   );
   if (red === undefined || specChangedSince(root, red.sha, `${feature.dir}/spec.md`)) {
     return undefined;
@@ -129,7 +133,17 @@ function specChangedSince(root: string, sha: string, spec: string): boolean {
 }
 
 const CREDENTIAL_DIRS = [".ssh", ".aws", ".config/gh"];
+const SECRET_NAME_PROBES = [
+  ".env",
+  ".env.local",
+  "secret.pem",
+  "secret.key",
+  "secret.p12",
+  "id_rsa",
+  "id_ed25519",
+];
 const TOKEN_PATTERN = /&&|\|\||[;&|\n]|(?:"(?:[^"\\]|\\.)*"|'[^']*'|[^\s;&|"'`])+/g;
+const SUBSTITUTION_PATTERN = /\$\(([^()]+)\)|`([^`]+)`/g;
 const SHELL_SEPARATORS = new Set([";", "&", "&&", "|", "||", "\n"]);
 const SUBSHELLS = new Set(["sh", "bash", "zsh", "dash", "ksh"]);
 const GIT_VALUE_FLAGS = new Set([
@@ -167,80 +181,101 @@ export function antigravityBlockReason(
   return undefined;
 }
 
-function commandBlockReason(root: string, home: string, cmd: unknown): string | undefined {
-  if (typeof cmd !== "string") return "Malformed run_command call: missing CommandLine.";
-  const tokens = shellTokens(cmd);
+function commandBlockReason(root: string, home: string, command: unknown): string | undefined {
+  if (typeof command !== "string") return "Malformed run_command call: missing CommandLine.";
+  const tokens = shellTokens(command);
   if (hasForcePush(tokens)) {
     return "Force pushes (--force, --force-with-lease, -f or a +refspec) are blocked by Tavola guardrails.";
   }
   return commandSecretReason(root, home, tokens);
 }
 
-function shellTokens(cmd: string, depth: number = 0): string[] {
-  const raw = cmd.match(TOKEN_PATTERN) ?? [];
-  const tokens = raw.map(unquoteToken);
-  if (depth >= 2) return tokens;
+function shellTokens(command: string, depth: number = 0): string[] {
+  const rawTokens = command.match(TOKEN_PATTERN) ?? [];
+  const tokens = rawTokens.map(unquoteToken);
+  if (depth >= 3) return tokens;
+  const expanded = expandSubshellTokens(tokens, depth);
+  for (const inner of extractSubstitutions(command)) {
+    expanded.push(";", ...shellTokens(inner, depth + 1));
+  }
+  return expanded;
+}
+
+function expandSubshellTokens(tokens: readonly string[], depth: number): string[] {
   const expanded: string[] = [];
   for (let i = 0; i < tokens.length; i++) {
-    const tok = tokens[i] ?? "";
-    expanded.push(tok);
-    if (isShellExecFlag(tokens[i - 1], tok) && tokens[i + 1] !== undefined) {
+    const token = tokens[i] ?? "";
+    expanded.push(token);
+    if (isShellExecFlag(tokens[i - 1], token) && tokens[i + 1] !== undefined) {
       expanded.push(";", ...shellTokens(tokens[i + 1] ?? "", depth + 1));
     }
   }
   return expanded;
 }
 
-function isShellExecFlag(prev: string | undefined, tok: string): boolean {
-  const base = prev === undefined ? "" : basename(prev);
-  return SUBSHELLS.has(base) && /^-[A-Za-z]*c$/.test(tok);
+function extractSubstitutions(command: string): string[] {
+  const found: string[] = [];
+  for (const match of command.matchAll(SUBSTITUTION_PATTERN)) {
+    const inner = match[1] ?? match[2];
+    if (inner !== undefined && inner.trim() !== "") found.push(inner);
+  }
+  return found;
+}
+
+function isShellExecFlag(previous: string | undefined, token: string): boolean {
+  const baseName = previous === undefined ? "" : basename(previous);
+  return SUBSHELLS.has(baseName) && /^-[A-Za-z]*c$/.test(token);
 }
 
 function unquoteToken(token: string): string {
   if (SHELL_SEPARATORS.has(token)) return token;
-  return token.replace(/"((?:[^"\\]|\\.)*)"|'([^']*)'/g, (_m, d?: string, s?: string) =>
-    d !== undefined ? d.replace(/\\(.)/g, "$1") : (s ?? ""),
+  return token.replace(
+    /"((?:[^"\\]|\\.)*)"|'([^']*)'/g,
+    (_match, doubleQuoted?: string, singleQuoted?: string) =>
+      doubleQuoted !== undefined ? doubleQuoted.replace(/\\(.)/g, "$1") : (singleQuoted ?? ""),
   );
 }
 
 function hasForcePush(tokens: readonly string[]): boolean {
   for (let i = 0; i < tokens.length; i++) {
-    const tok = tokens[i] ?? "";
-    if (tok !== "git" && !tok.endsWith("/git")) continue;
-    const pushIdx = findGitPushSubcommand(tokens, i + 1);
-    if (pushIdx !== -1 && pushSegmentIsForce(tokens, pushIdx + 1)) return true;
+    const token = tokens[i] ?? "";
+    if (token !== "git" && !token.endsWith("/git")) continue;
+    const pushIndex = findGitPushSubcommand(tokens, i + 1);
+    if (pushIndex !== -1 && pushSegmentIsForce(tokens, pushIndex + 1)) return true;
   }
   return false;
 }
 
 function findGitPushSubcommand(tokens: readonly string[], start: number): number {
   for (let i = start; i < tokens.length; i++) {
-    const tok = tokens[i] ?? "";
-    if (SHELL_SEPARATORS.has(tok)) return -1;
-    if (GIT_VALUE_FLAGS.has(tok)) {
+    const token = tokens[i] ?? "";
+    if (SHELL_SEPARATORS.has(token)) return -1;
+    if (GIT_VALUE_FLAGS.has(token)) {
       i++;
       continue;
     }
-    if (tok.startsWith("-")) continue;
-    return tok === "push" ? i : -1;
+    if (token.startsWith("-")) continue;
+    return token === "push" ? i : -1;
   }
   return -1;
 }
 
 function pushSegmentIsForce(tokens: readonly string[], start: number): boolean {
   for (let i = start; i < tokens.length; i++) {
-    const tok = tokens[i] ?? "";
-    if (SHELL_SEPARATORS.has(tok)) return false;
-    if (tok === "--") continue;
-    if (isForcePushToken(tok)) return true;
+    const token = tokens[i] ?? "";
+    if (SHELL_SEPARATORS.has(token)) return false;
+    if (token === "--") continue;
+    if (isForcePushToken(token)) return true;
   }
   return false;
 }
 
-function isForcePushToken(tok: string): boolean {
-  if (tok === "--force" || tok.startsWith("--force-") || tok.startsWith("--force=")) return true;
-  if (/^-[A-Za-z]+$/.test(tok) && tok.includes("f")) return true;
-  return tok.startsWith("+") && tok.length > 1;
+function isForcePushToken(token: string): boolean {
+  if (token === "--force" || token.startsWith("--force-") || token.startsWith("--force=")) {
+    return true;
+  }
+  if (/^-[A-Za-z]+$/.test(token) && token.includes("f")) return true;
+  return token.startsWith("+") && token.length > 1;
 }
 
 function commandSecretReason(
@@ -248,8 +283,8 @@ function commandSecretReason(
   home: string,
   tokens: readonly string[],
 ): string | undefined {
-  for (const raw of tokens) {
-    for (const candidate of tokenPathCandidates(raw)) {
+  for (const rawToken of tokens) {
+    for (const candidate of tokenPathCandidates(rawToken)) {
       const reason = candidateSecretReason(root, home, candidate);
       if (reason !== undefined) return reason;
     }
@@ -259,15 +294,55 @@ function commandSecretReason(
 
 function tokenPathCandidates(token: string): string[] {
   if (token === "" || SHELL_SEPARATORS.has(token) || /^https?:\/\//i.test(token)) return [];
-  const eq = token.indexOf("=");
-  const stripped = eq > 0 ? token.slice(eq + 1) : token;
+  const equalIndex = token.indexOf("=");
+  const stripped = equalIndex > 0 ? token.slice(equalIndex + 1) : token;
   return stripped === token || stripped === "" ? [token] : [token, stripped];
 }
 
-function candidateSecretReason(root: string, home: string, raw: string): string | undefined {
-  const clean = raw.replace(/^[<>]+/, "").replace(/^\$\{?HOME\}?(?=\/|$)/, "~");
+function candidateSecretReason(root: string, home: string, rawPath: string): string | undefined {
+  const clean = rawPath.replace(/^[<>]+/, "").replace(/^\$\{?HOME\}?(?=\/|$)/, "~");
   if (clean === "" || clean.startsWith("-")) return undefined;
+  if (hasWildcard(clean)) return globSecretReason(root, home, clean);
   return secretFileReason(home, resolvePath(root, home, clean));
+}
+
+function hasWildcard(pathText: string): boolean {
+  return /[*?[\]]/.test(pathText);
+}
+
+function globSecretReason(root: string, home: string, rawPattern: string): string | undefined {
+  const cleanHome = toPosix(resolveRealPath(resolve(home))).replace(/\/+$/, "");
+  const fullPattern = toPosix(
+    resolveRawPath(resolveRealPath(resolve(root)), cleanHome, rawPattern),
+  );
+  const lowerFull = fullPattern.toLowerCase();
+  const basePattern = basename(fullPattern);
+  const lowerBase = basePattern.toLowerCase();
+  for (const folder of CREDENTIAL_DIRS) {
+    const probes = [`${cleanHome}/${folder}`, `${cleanHome}/${folder}/${basePattern}`];
+    if (probes.some((probe) => matchesAny(probe.toLowerCase(), [lowerFull]))) {
+      return `Access to ~/${folder} is blocked by Tavola guardrails.`;
+    }
+  }
+  const diskSecret = existingGlobSecret(fullPattern);
+  if (diskSecret !== undefined) return diskSecret;
+  if (basePattern === "*") return undefined;
+  const matched = SECRET_NAME_PROBES.find((probe) => matchesAny(probe, [lowerBase]));
+  return matched === undefined
+    ? undefined
+    : `Access to secret or key pattern ${basePattern} is blocked by Tavola guardrails.`;
+}
+
+function existingGlobSecret(fullPattern: string): string | undefined {
+  const parentDirectory = dirname(fullPattern);
+  if (hasWildcard(parentDirectory) || !existsSync(parentDirectory)) return undefined;
+  const basePattern = basename(fullPattern).toLowerCase();
+  for (const entry of readdirSync(parentDirectory)) {
+    if (matchesAny(entry.toLowerCase(), [basePattern]) && isSecretName(entry)) {
+      return `Access to secret or key file ${entry} is blocked by Tavola guardrails.`;
+    }
+  }
+  return undefined;
 }
 
 function fileBlockReason(
@@ -291,16 +366,16 @@ function fileBlockReason(
     : editBlockReason(root, features, base, rel);
 }
 
-function resolvePath(root: string, home: string, raw: string): string {
-  const target =
-    raw === "~"
-      ? resolve(home)
-      : raw.startsWith("~/") || raw.startsWith("~\\")
-        ? resolve(home, raw.slice(2))
-        : isAbsolute(raw)
-          ? resolve(raw)
-          : resolve(root, raw);
-  return resolveRealPath(target);
+function resolveRawPath(root: string, home: string, rawPath: string): string {
+  if (rawPath === "~") return resolve(home);
+  if (rawPath.startsWith("~/") || rawPath.startsWith("~\\")) {
+    return resolve(home, rawPath.slice(2));
+  }
+  return isAbsolute(rawPath) ? resolve(rawPath) : resolve(root, rawPath);
+}
+
+function resolvePath(root: string, home: string, rawPath: string): string {
+  return resolveRealPath(resolveRawPath(root, home, rawPath));
 }
 
 function resolveRealPath(target: string): string {
@@ -316,10 +391,10 @@ function resolveRealPath(target: string): string {
 function secretFileReason(home: string, full: string): string | undefined {
   const cleanHome = toPosix(resolveRealPath(resolve(home))).replace(/\/+$/, "");
   const cleanFull = toPosix(full);
-  for (const dir of CREDENTIAL_DIRS) {
-    const prefix = `${cleanHome}/${dir}`;
+  for (const folder of CREDENTIAL_DIRS) {
+    const prefix = `${cleanHome}/${folder}`;
     if (cleanFull === prefix || cleanFull.startsWith(`${prefix}/`)) {
-      return `Access to ~/${dir} is blocked by Tavola guardrails.`;
+      return `Access to ~/${folder} is blocked by Tavola guardrails.`;
     }
   }
   const name = basename(cleanFull);
@@ -341,6 +416,6 @@ function isSecretName(name: string): boolean {
   );
 }
 
-function toPosix(path: string): string {
-  return path.split(sep).join("/");
+function toPosix(pathText: string): string {
+  return pathText.split(sep).join("/");
 }

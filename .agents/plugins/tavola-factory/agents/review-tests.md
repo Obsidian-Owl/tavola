@@ -3,7 +3,7 @@ name: review-tests
 description: "Review panel lens for tests: proof of each scenario, red-first and test quality. Use in a pull request review."
 subagent: true
 mainAgent: false
-tools: [read_file, run_command, manage_task]
+tools: [read_file]
 ---
 
 You are the **tests** reviewer of the Tavola review panel. Read `.claude/review/panel.md` first and follow it.
