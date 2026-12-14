@@ -35,8 +35,9 @@ The [glossary](../glossary.md#1-how-to-use-this-glossary) is the lexicon. A name
 
 | Glossary term | Code name | Reason |
 |---|---|---|
-| Tavola document | `Document`, `document` | "Tavola" is the namespace of each package. |
+| Tavola document, Tavola file | `Document`, `document` | "Tavola" is the namespace of each package. A Tavola file is a document in code (U28). |
 | Tavola tree | `Tree` | The same reason. Not `TypedTree`. |
+| Doc view, doc model, doc PDF | `DocumentView`, `DocumentModel`, `DocumentPdf` | U28 bans `doc` in names. |
 
 ## 3. The verb lexicon
 
@@ -44,7 +45,7 @@ Each verb at the start of a function or method name has one meaning and one resu
 
 | Verb | Meaning | Result |
 |---|---|---|
-| `parse*` | Text or bytes to a typed value | The value and its diagnostics. It does not throw for bad input. |
+| `parse*` | Text or bytes to a typed value | The value, such as `parse(bytes): Tree` ([implementation §2](../architecture/implementation.md#2-one-core)). It does not throw for bad input. |
 | `validate*` | Check a value against the rules | `Diagnostic[]`. An empty list means valid. It does not throw. |
 | `assert*` | Stop on a broken precondition or bad argument | Throws. Returns nothing, or its input with a narrower type. |
 | `check*` | Run one factory gate, in `tools/factory` only | A gate result with its list of problems |
@@ -75,8 +76,8 @@ Each verb at the start of a function or method name has one meaning and one resu
 | Generic names | Never name a value only `data`, `info`, `item`, `obj`, `temp`, `tmp`, `val`, `value2` or `result2`. Name what it holds. |
 | Generic modules | Never name a file or a module `utils`, `helpers`, `common`, `misc`, `shared` or `lib`. Name it after its concept. |
 | One-letter names | Only a loop index, a type parameter or a Go receiver. A callback parameter is a word: `(feature) => …`, not `(f) => …`. |
-| `doc` | Only in the view terms of the glossary: doc view, doc model, doc profile and doc PDF. A Tavola document is `document`. |
-| `file` | Only for a path or bytes on disk. The content that a Tavola tool reads is a `document` (U28). |
+| `doc` | Never in a name in code (U28). Spell out the view terms: `DocumentView`, not `DocView`. The CLI value `--profile doc` is a value, not a name. |
+| `file` | Only for a path, bytes on disk, or a glossary term with "file", such as `ThemeFile`. A Tavola file is a `Document` (U28). |
 | Negative booleans | Name a boolean for the true case: `isSigned`, not `isNotSigned`. |
 | Type in the name | No `I` prefix, and no `Type`, `Interface`, `Class`, `Enum` or `Impl` suffix |
 
@@ -103,6 +104,7 @@ A format key is a key in a file that a person writes. Its case is part of the fo
 |---|---|---|
 | Front matter, rich block bodies, theme keys that Tavola owns, policy files | `kebab-case` | `slide-level`, `x-title`, `number-format`, `max-bytes`, `tavola-policy` |
 | Enum values and names in those files | `kebab-case` | `show-data`, `built-in`, `category-1` |
+| A policy or a theme, wherever it goes: a file, a message or an API option, such as the renderer option `policy` | `kebab-case`, as in its schema | `external-data`, `theme-version` |
 | Developer contracts: extension manifest, catalogue entry, protocol messages, diagnostics, search records, renderer API | `camelCase`, the same as the TypeScript type | `datasetRefs`, `byteStart`, `formatVersion` |
 | Keys of an external standard | The case of that standard | DTCG `colorSpace`, Mermaid `maxEdges`, JSON Schema `$defs` |
 | Rule ids | `category.kebab-name` | `content.chart-option` |
@@ -115,7 +117,7 @@ A format key is a key in a file that a person writes. Its case is part of the fo
 | CLI commands | One lower-case word | `tavola check` |
 | CLI flags | `--kebab-case` | `--build-sea` |
 | Environment variables | `TAVOLA_UPPER_SNAKE` | `TAVOLA_BIN` |
-| `mise` tasks | `area:verb`, or `area` alone | `factory:check`, `docs:check` |
+| `mise` tasks | `area:name`: the area, then the action or the output. Or `area` alone. | `factory:check`, `factory:metrics`, `calm:validate` |
 | Folders | `kebab-case` | `review-runner` |
 | Docs | `kebab-case.md`. Only `README`, `AGENTS`, `STANDARD`, `REVIEW-STANDARD` and `SKILL` use capitals. | `delivery-roadmap.md` |
 | Feature folders | `features/NNN-kebab-name/` | `features/004-core-parse/` |
@@ -133,7 +135,7 @@ Names are a design choice. The factory makes the choice before the code exists, 
 | Step | What happens to names |
 |---|---|
 | Plan | `plan.md` has a Names table: each new public name, its glossary term and the current names that the author searched. From SL-50, `/speckit-analyze` checks each row against the glossary. |
-| Red tests | The scenario tests import the public names. Only the test author changes a scenario test, so the red commit freezes the public API. |
+| Red tests | Scenario tests prove what a user sees, and do not import code names. The plan's Names table holds the public names, and the review checks the code against it. |
 | Code | Before a new export, the implementer searches for the term. From SL-50, `mise run factory:names TERM` does the search. It lists each symbol that uses the term, so the implementer reuses a name and does not copy it. |
 | Exemplar | One short module in each language follows every rule of this file. SL-51, SL-14 and SL-15 add them. The agent briefs point to them. |
 | Review | The `review-docs` agent asks three questions. Does each new name use a glossary term? Does each verb match §3? Does a name repeat a named concept? Each finding names the replacement. |
