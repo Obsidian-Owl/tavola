@@ -37,6 +37,7 @@ jobs:
       actions: read # reads the job result of the review-request run
     outputs:
       run: ${{ steps.bundle.outputs.run }}
+      model: ${{ steps.bundle.outputs.model }}
     steps:
       - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
@@ -62,6 +63,8 @@ jobs:
           cat bundle-result.json
           run="$(node -p 'JSON.parse(require("node:fs").readFileSync("bundle-result.json", "utf8")).run')"
           echo "run=${run}" >> "${GITHUB_OUTPUT}"
+          model="$(node -p 'JSON.parse(require("node:fs").readFileSync("bundle-result.json", "utf8")).model ?? ""')"
+          echo "model=${model}" >> "${GITHUB_OUTPUT}"
       - name: Upload the review bundle
         if: steps.bundle.outputs.run == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -124,9 +127,18 @@ jobs:
           DISABLE_AUTOUPDATER: "1"
           DISABLE_TELEMETRY: "1"
           DISABLE_ERROR_REPORTING: "1"
+          # An alias for the latest model of a family: opus for an Audit, sonnet for the rest.
+          PANEL_MODEL: ${{ needs.bundle.outputs.model }}
         run: |
+          case "${PANEL_MODEL}" in
+            opus | sonnet) ;;
+            *) echo "unknown panel model: ${PANEL_MODEL}" >&2; exit 1 ;;
+          esac
+          # The panel agents name no model and take the model of the session. Set it for them as well.
+          export CLAUDE_CODE_SUBAGENT_MODEL="${PANEL_MODEL}"
           node tools/review-runner/node_modules/@anthropic-ai/claude-code/cli-wrapper.cjs \
             -p "$(cat tools/review-runner/prompt.md)" \
+            --model "${PANEL_MODEL}" \
             --tools "Read,Grep,Glob,Agent" \
             --settings tools/review-runner/settings.json \
             --permission-mode dontAsk \
