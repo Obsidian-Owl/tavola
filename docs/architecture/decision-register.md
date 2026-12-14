@@ -1,6 +1,6 @@
 # Tavola v1 decision register
 
-**Status:** current. **Purpose:** the final status and title of each of the 143 decision ids, and the owner decisions U1 to U32. **Owner:** specification editor.
+**Status:** current. **Purpose:** the final status and title of each of the 143 decision ids, and the owner decisions U1 to U34. **Owner:** specification editor.
 
 This register lists every decision id from the nine analyses, with its final status, and the 32 owner decisions. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C71) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
 
@@ -262,6 +262,8 @@ These decisions override every analysis. "Question" names the question that each
 | U30 | Path names checked by a project script | "A glob table in factory.config.json, checked by tools/factory. No new dependency or ledger row." | Path linter question; owner answer of 14 December 2026 | [names §7](../factory/names.md#7-checks); ENG-30 |
 | U31 | Warn on unknown policy keys | A viewer warns on an unknown policy key: "Add a diagnostic for an unknown top-level policy key." A second answer widened it: "One diagnostic (e.g. policy.unknown-key, warning) on load in every mode, for unknown keys at any depth, by JSON path. Shown in Document info and sent to the host via onDiagnostics." | Policy key questions from the security reviews of PR 10 and PR 11; owner answers of 14 December 2026 | [data policy §6.1](data-policy.md#61-rules-and-actions); SEC-08 |
 | U32 | Word check in the factory script | The word and synonym check of code names runs in `factory:names`, not cspell: "factory:names already reads every name; no new dependency to admit." | Word check question from the simplicity review of PR 10; owner answer of 14 December 2026 | [names §7](../factory/names.md#7-checks); ENG-30 |
+| U33 | Synonym table in the glossary | The synonym list of the word check is a glossary table, "Synonyms not used in code". Each row gives a synonym and its term. | Synonym list question from the SL-50 spec; owner answer of 14 December 2026 | [SL-50 spec §6](../../features/001-name-checks/spec.md#6-answers); ENG-30 |
+| U34 | Layer 3 proof for factory tools | A layer 3 integration test proves each scenario of a factory tool. It runs the real command on a fixture folder. | Test layer question from the SL-50 spec; owner answer of 14 December 2026 | [SL-50 spec §6](../../features/001-name-checks/spec.md#6-answers); [factory §5](../factory/README.md#5-proof-by-tests) |
 
 U14 confirms the REV-05 answer to RQ3: Go and Python wrappers over one native binary ship in v1, built in M1. No U row answers RQ6. REV-08 decides it: the safety claim holds in embedded mode only with a `frame-src` rule in the host page, else restricted mode. It stands as decided. U13 and U14 close open item O19.
 

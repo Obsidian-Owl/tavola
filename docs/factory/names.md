@@ -171,6 +171,7 @@ Each rule that a script can check has a CI check, as [guardrails §1](guardrails
 | [U29](../architecture/decision-register.md#owner-decisions-u) | Verbs split by result |
 | [U30](../architecture/decision-register.md#owner-decisions-u) | Path names checked by a project script |
 | [U32](../architecture/decision-register.md#owner-decisions-u) | Word check in the factory script |
+| [U33](../architecture/decision-register.md#owner-decisions-u) | Synonym table in the glossary |
 | [C71](../architecture/conflict-log.md) | Format keys in kebab-case |
 
 ## 9. Read next
