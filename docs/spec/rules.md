@@ -23,6 +23,7 @@ A rule id has the form `category.name`. It matches `^[a-z][a-z0-9]*\.[a-z0-9]+(-
 | [`a11y`](#a11y-rules) | Text alternatives and descriptions | No |
 | [`deck`](#deck-rules) | Markers, layouts and deck fit | No |
 | [`theme`](#theme-rules) | Theme names and theme files | No |
+| [`policy`](#policy-rules) | Organisation policy files | No |
 | [`export`](#export-rules) | PDF export | No |
 
 The conformance set is every `error` rule in a category marked Yes. The error form of a rule with a split severity, such as `safety.bidi-unbalanced` in code, is also in the set. The conformance suite tests each one, and configuration MUST NOT lower it.
@@ -242,6 +243,12 @@ Stage 8, Deck fit, runs only with `--profile deck` or in the deck view ([validat
 | `theme.required-token` | error | Schema | After the `light` context resolves, a theme file has no value for a required token. | — | [themes-and-pdf](../architecture/themes-and-pdf.md#2-theme-file) |
 | `theme.value` | error | Schema | A theme file breaks its schema, or rules 1 to 3 or 5 to 9 of the theme file. These rules cover shape, type, range, colour and font name. An absent required token gives `theme.required-token` instead. | — | [themes-and-pdf](../architecture/themes-and-pdf.md#2-theme-file) |
 | `theme.contrast` | error | Schema | The `hex` values of a contrast pair in a theme file are below its minimum, in a `mode` context, so the viewer uses `tavola`. | — | [themes-and-pdf](../architecture/themes-and-pdf.md#2-theme-file) |
+
+### Policy rules
+
+| Rule id | Severity | Stage | Trigger | Fix | Home |
+|---|---|---|---|---|---|
+| `policy.unknown-key` | warning | Schema | A policy file has a key that its schema does not define, at any level. The diagnostic gives the JSON Pointer of the key. The policy gate ignores the key and applies the rest of the file. | — | [data-policy](../architecture/data-policy.md#61-rules-and-actions) |
 
 ### Export rules
 

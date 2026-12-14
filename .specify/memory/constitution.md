@@ -79,7 +79,7 @@ Gate: `/speckit-factory-verify`. Home: [factory §3](../../docs/factory/README.m
 
 Name each concept with its glossary term, in the case of the language. Use each verb only with the meaning of the verb lexicon. Choose public names in the plan, and add a glossary row before the code uses a new word.
 
-Gate: the plan's Names table, `/speckit-analyze` and the `review-docs` agent. `mise run factory:names` joins the gate when SL-50 merges. Home: [names](../../docs/factory/names.md#2-the-lexicon).
+Gate: the plan's Names table, `/speckit-analyze` and the `review-docs` agent. When SL-50 merges, `mise run factory:names` and the glossary check of the Names table join the gate. Home: [names](../../docs/factory/names.md#2-the-lexicon).
 
 ## 3. Changes to this constitution
 
