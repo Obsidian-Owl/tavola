@@ -52,7 +52,7 @@ x: quarter
 y: revenue
 series: region
 stack: true
-yTitle: Revenue (AUD m)
+y-title: Revenue (AUD m)
 ```
 
 > [!notes-only]
@@ -96,7 +96,7 @@ data: sales-2026
 x: quarter
 y: deals
 aggregate: sum
-yTitle: Closed deals (all regions)
+y-title: Closed deals (all regions)
 ```
 
 The average deal size stayed near AUD 8.5 million. Thus the growth came from more deals, not from larger deals.
@@ -165,7 +165,7 @@ fields:
   revenue:
     type: number
     title: Revenue (AUD m)
-    numberFormat:
+    number-format:
       decimals: 1
   deals:
     type: integer

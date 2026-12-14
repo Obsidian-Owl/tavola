@@ -42,7 +42,7 @@ A theme is data. The renderer has one versioned style sheet, and the theme only 
 | 7 | For `srgb`, each colour channel times 255, rounded, MUST equal the related `hex` byte. |
 | 8 | Dimensions MUST use `px`. Each `size.*` design token MUST be within its range in [pins §15](pins.md#15-view-and-theme-sizes). So no deck size is below its text minimum in [pins §14](pins.md#14-deck-budgets). |
 | 9 | Font names MUST match `^[A-Za-z0-9 -]{1,64}$`. |
-| 10 | Tavola reads only `org.tavola.theme` in `$extensions` of the base set, and ignores other keys. Its one key, `themeVersion`, is the theme version in SemVer. |
+| 10 | Tavola reads only `org.tavola.theme` in `$extensions` of the base set, and ignores other keys. Its one key, `theme-version`, is the theme version in SemVer. |
 | 11 | After the `light` context resolves, the theme MUST have the eight colour roles below, `chart.category-1` to `chart.category-8`, `font.heading` and `font.body`. |
 
 | Colour role | View need |

@@ -43,6 +43,7 @@ A script that the project owns rebuilds the graph for each commit. The graph lin
 | Which tests must run? | CI, an agent | The browser and conformance tests of the affected scenarios |
 | Does the code match the architecture? | CI | "`view` imports `index`. No CALM relationship declares this." |
 | What is not in use? | CI ratchet, weekly audit | Dead exports, unused dependencies, code that no scenario runs |
+| Which names use this term? | An agent before a new export; `review-docs` | "`validateDocument` and `DocumentDiagnostic` use `document`. No symbol uses `doc`." |
 | What changes with this file? | An agent, a reviewer | Files that changed with it in 60% or more of past commits |
 
 Call graphs miss files that change together. Git history adds that link.
@@ -57,6 +58,7 @@ Each task is a `mise` task ([engineering §3](../architecture/engineering.md#3-l
 | `mise run factory:check` | Changed files only | All files. A job of `ci-ok`. |
 | `mise run factory:security` | Sink lint and Tavola queries on changed files | The full set of §4 |
 | `mise run factory:metrics` | None | Saves the metrics of each `main` commit |
+| `mise run factory:names [TERM]` | With a term: lists each symbol that uses it. With no term: the name checks on changed files. | The name checks of [names §7](names.md#7-checks) on all files. A job of `ci-ok` from SL-50. |
 
 The metrics file holds dependency count, dead code, duplication, complexity, CALM conformance, scenario coverage, test time and open security findings. The ratchets of [guardrails §2.4](guardrails.md#24-measure-and-ratchet-ci) compare with it. The factory health report draws its trends.
 

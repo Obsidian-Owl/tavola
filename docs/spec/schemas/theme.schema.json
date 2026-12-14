@@ -87,7 +87,7 @@
             "org.tavola.theme": {
               "type": "object",
               "properties": {
-                "themeVersion": {
+                "theme-version": {
                   "type": "string",
                   "description": "The version of this theme, in SemVer.",
                   "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
@@ -721,7 +721,7 @@
         "base": {
           "$extensions": {
             "org.tavola.theme": {
-              "themeVersion": "1.0.0"
+              "theme-version": "1.0.0"
             }
           },
           "sources": [

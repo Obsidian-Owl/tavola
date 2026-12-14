@@ -5,16 +5,16 @@
   "title": "Tavola organisation policy",
   "description": "Viewer configuration, never file content. Viewers ignore unknown keys.",
   "type": "object",
-  "required": ["tavola_policy", "id"],
+  "required": ["tavola-policy", "id"],
   "properties": {
-    "tavola_policy": { "const": 1, "description": "Policy schema version." },
+    "tavola-policy": { "const": 1, "description": "Policy schema version." },
     "id": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
       "maxLength": 64,
       "description": "Policy id. The decision report names it, with the SHA-256 of the policy file."
     },
-    "external_data": {
+    "external-data": {
       "type": "object",
       "description": "Rules for declared external data sources. Within one policy layer (docs/architecture/data-policy.md section 6.2), the longest match wins; on a tie, deny beats prompt, and prompt beats allow.",
       "properties": {

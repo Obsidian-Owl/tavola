@@ -224,10 +224,10 @@
             "$ref": "#/$defs/id"
           }
         },
-        "max_bytes": {
+        "max-bytes": {
           "$ref": "#/$defs/sourceMaxBytes"
         },
-        "cache_minutes": {
+        "cache-minutes": {
           "$ref": "#/$defs/sourceCacheMinutes"
         }
       }
@@ -250,10 +250,10 @@
         "purpose": {
           "$ref": "#/$defs/sourcePurpose"
         },
-        "max_bytes": {
+        "max-bytes": {
           "$ref": "#/$defs/sourceMaxBytes"
         },
-        "cache_minutes": {
+        "cache-minutes": {
           "$ref": "#/$defs/sourceCacheMinutes"
         }
       }

@@ -57,7 +57,7 @@ A `dataset` block holds typed data. The renderer shows it as a sortable table. S
 | `description` | Optional |
 | `source` | Optional provenance text. It is never a URL that a viewer fetches. |
 | `display` | `table` (default) or `none`. With `none`, at least one chart MUST use the dataset, and the charts together MUST use each column (`ref.dataset-unused`). |
-| `fields` | Required map. Each key equals a CSV header name. Each value is a type name, or a mapping with `type`, `title`, `description`, `numberFormat` and `categories`. |
+| `fields` | Required map. Each key equals a CSV header name. Each value is a type name, or a mapping with `type`, `title`, `description`, `number-format` and `categories`. |
 | `csv` | Required YAML literal block |
 | `hints` | Optional. Version 1.0 defines no hint keys. A viewer ignores unknown keys, and the validator reports `safety.hints` ([packaging §5](packaging.md#5-unknown-content-and-fallback)). |
 
@@ -91,7 +91,7 @@ csv: |
 - The caption is the `title`, the `description`, then "Source: …".
 - Each column header is a sort button with `aria-sort`. Presses cycle from low to high, high to low, and file order. The sort is stable, and absent values go last.
 - The sort uses number value, date order, `false` before `true`, the `categories` list order, or `Intl.Collator` in the document language.
-- `number` and `integer` columns align right, with digits of equal width. `numberFormat` adds group separators in the document language, and `percent` multiplies by 100. Other values show as written.
+- `number` and `integer` columns align right, with digits of equal width. `number-format` adds group separators in the document language, and `percent` multiplies by 100. Other values show as written.
 - Hover or focus on a table cell shows the first value of its row, the column title and the cell value. An example is "Q1 — Revenue (AUD m): 402.5". A column header shows its title, type and description.
 - The doc view shows the first rows, up to the doc view limit in [pins](pins.md#10-resource-limits), then "Show all 1,234 rows". "Copy as CSV" copies the rows as CSV text.
 - "Copy as CSV" puts each field in double quotes and doubles each `"` in it (RFC 4180). It writes a typed value in its lexical form, so `-12` stays a number (C69).
@@ -117,8 +117,8 @@ A `chart` block draws one chart from typed data. Schema: [chart.schema.json](../
 | `stack` | Optional: `true`, `false` or `percent`. `bar` and `area` only. Default `false` for `bar` and `true` for `area` |
 | `horizontal` | Optional, `bar` only: categories on the vertical axis |
 | `sort` | Optional: `data` (default), `ascending` or `descending`, by value. `bar`, `pie` and `donut` only |
-| `xTitle`, `yTitle` | Optional. Default: the column `title` |
-| `numberFormat` | Optional: as in [dataset CSV](../spec/dataset-csv.md#3-field-options) |
+| `x-title`, `y-title` | Optional. Default: the column `title` |
+| `number-format` | Optional: as in [dataset CSV](../spec/dataset-csv.md#3-field-options) |
 | `labels` | Optional value labels. `bar`, `line`, `pie` and `donut` only. Default `true` for `pie` and `donut`, else `false` |
 | `zero` | Optional, default `true`. Only `line` and `scatter` can set `false`. |
 | `hints` | Optional. Version 1.0 defines no hint keys. A viewer ignores unknown keys, and the validator reports `safety.hints` ([packaging §5](packaging.md#5-unknown-content-and-fallback)). |

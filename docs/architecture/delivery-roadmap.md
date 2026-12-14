@@ -83,8 +83,9 @@ The longest chain of needs sets the earliest date of v1.0. Other slices fit arou
 ```mermaid
 flowchart LR
   accTitle: Critical path to v1.0
-  accDescr: The end-to-end skeleton leads to the conformance harness and the schema contracts. These lead to core parse, then rich blocks, then the doc view, with the frame sandbox. The doc view leads to the deck view, then PDF export, which also needs the native binary. PDF export leads to the 0.7.0 release, then the security review, the release candidate and the public review.
-  S01["SL-01 End-to-end skeleton"] --> S02{{"SL-02 Conformance harness"}}
+  accDescr: The name checks lead to the end-to-end skeleton. The skeleton leads to the conformance harness and the schema contracts. These lead to core parse, then rich blocks, then the doc view, with the frame sandbox. The doc view leads to the deck view, then PDF export, which also needs the native binary. PDF export leads to the 0.7.0 release, then the security review, the release candidate and the public review.
+  S50["SL-50 Name checks"] --> S01["SL-01 End-to-end skeleton"]
+  S01 --> S02{{"SL-02 Conformance harness"}}
   S01 --> S03{{"SL-03 Schemas and tree types"}}
   S02 --> S09["SL-09 Core parse"]
   S03 --> S09
@@ -106,8 +107,10 @@ flowchart LR
 ```mermaid
 flowchart LR
   accTitle: M0 slices
-  accDescr: The end-to-end skeleton leads to two contracts, the conformance harness and the schemas. Four experiments, on parse speed, agent output, plain tools and the Mermaid subset, feed the draft 0.1 decisions.
-  S01["SL-01 End-to-end skeleton"] --> S02{{"SL-02 Conformance harness"}}
+  accDescr: The name checks lead to the end-to-end skeleton and to the name fixes in the factory tools. The skeleton leads to two contracts, the conformance harness and the schemas. Four experiments, on parse speed, agent output, plain tools and the Mermaid subset, feed the draft 0.1 decisions.
+  S50["SL-50 Name checks"] --> S01["SL-01 End-to-end skeleton"]
+  S50 --> S51["SL-51 Name fixes"]
+  S01 --> S02{{"SL-02 Conformance harness"}}
   S01 --> S03{{"SL-03 Schemas and tree types"}}
   S04(["SL-04 Parse speed"]) --> S08[/"SL-08 Draft 0.1 decisions"/]
   S05(["SL-05 Agent output"]) --> S08
@@ -117,7 +120,7 @@ flowchart LR
 
 | Id | Slice: the outcome | Needs | Owns | Done when | Status |
 |---|---|---|---|---|---|
-| SL-01 | End-to-end skeleton: an empty `@tavola/core` builds, and one test of each runner runs in `ci-ok` | None | Root workspace files, `packages/core/` | `ci-ok` runs the tests on a pull request | Ready |
+| SL-01 | End-to-end skeleton: an empty `@tavola/core` builds, and one test of each runner runs in `ci-ok` | SL-50 | Root workspace files, `packages/core/` | `ci-ok` runs the tests on a pull request | Not ready |
 | SL-02 | Conformance harness: JSON cases run through a Node adapter and write results | SL-01 | `conformance/`, `tools/conformance/` | The harness runs the [case format](../spec/conformance.md#2-conformance-case) and [results](../spec/conformance.md#4-adapters-and-results) | Not ready |
 | SL-03 | Schemas and tree types: one schema package and the types of the Tavola tree and diagnostics | SL-01 | `schemas/`, `packages/schemas/` | Each schema in `docs/spec/schemas/` validates its examples. The [tree types](../spec/tree-types.md) compile. | Not ready |
 | SL-04 | Parse speed: EXP-06 | None | A branch | EXP-06 reports, and O16 closes | Ready |
@@ -125,6 +128,8 @@ flowchart LR
 | SL-06 | Plain tools and YAML: EXP-02 and EXP-18 | None | A branch | Both experiments report | Ready |
 | SL-07 | Mermaid subset: EXP-08 | None | A branch | EXP-08 reports, and O17 closes | Ready |
 | SL-08 | Draft 0.1 decisions: EXP-19, the names on npm and PyPI, and O3, O10, O15, O18, O33 | SL-04 to SL-07 | `docs/` records | Every M0 row of [roadmap §2.1](roadmap.md#21-milestone-exit-criteria) holds | Not ready |
+| SL-50 | Name checks: `mise run factory:names`, the oxlint name rules, cspell with a dictionary from the glossary, the Names check of `/speckit-analyze` and a `PostToolUse` hook | None | `tools/factory/`, `.oxlintrc.json`, `.claude/`, `mise.toml`; the shared `package.json` and lockfile for cspell, with a pins row | Each SL-50 check of [names §7](../factory/names.md#7-checks) runs in `ci-ok`, with a ratchet baseline of the old faults | Ready |
+| SL-51 | Name fixes: the verbs, one-letter names and file names of `tools/factory`, and the `mise` task `test:factory`, which becomes `factory:test` | SL-50 | `tools/factory/`, `mise.toml`, `.github/` | The ratchet baseline of `factory:names` is zero. One `tools/factory` module is the TypeScript [exemplar module](../factory/names.md#6-names-in-the-factory-flow). | Not ready |
 
 The repository part of the M0 [platform gate](roadmap.md#22-platform-gates) exists: rulesets, the merge queue, `ci-ok`, zizmor, actionlint and harden-runner. SL-04 gives its calibration factor.
 
@@ -154,8 +159,8 @@ flowchart LR
 | SL-11 | Assets: the asset section with verified hashes | SL-09 | `packages/assets/` | The cases for the [asset section](../spec/assets-section.md) pass | Not ready |
 | SL-12 | Canonical writer: a canonical save that keeps unknown content | SL-10, SL-11 | Writer code in `packages/core/` | The Producer class passes. A second format run changes no byte. | Not ready |
 | SL-13 | Binary and serve protocol: `tavola` on six targets, with `version` and `serve --stdio` | SL-09 | `packages/cli/`: the build, `version` and `serve` | The [protocol](implementation.md#32-the-binary) answers `parse`. X-ENG-1 and X-ENG-3 pass. | Not ready |
-| SL-14 | Go wrapper | SL-13 | `go/` | All parser cases pass through the Go adapter | Not ready |
-| SL-15 | Python wrapper | SL-13 | `python/` | All parser cases pass through the Python adapter | Not ready |
+| SL-14 | Go wrapper | SL-13 | `go/` | All parser cases pass through the Go adapter. The revive rule `var-naming` and staticcheck `ST1003` run in `ci-ok`, and the Go [exemplar module](../factory/names.md#6-names-in-the-factory-flow) exists. | Not ready |
+| SL-15 | Python wrapper | SL-13 | `python/` | All parser cases pass through the Python adapter. The ruff `N` rules run in `ci-ok`, and the Python [exemplar module](../factory/names.md#6-names-in-the-factory-flow) exists. | Not ready |
 | SL-16 | Frame sandbox: Diagram and Scene frames, with the leak matrix in Chromium | SL-01 | `packages/view/` frames, `conformance/browser/` | The Chromium part of EXP-03 passes | Not ready |
 | SL-17 | Extension runtime: EXP-12 | SL-16 | A branch | EXP-12 reports | Not ready |
 | SL-18 | Fuzz and coverage: F1 to F4 nightly, and the coverage ratchet | SL-09 | `tools/fuzz/`, `.github/` | The coverage and fuzz rows of the M1 [platform gate](roadmap.md#22-platform-gates) hold | Not ready |

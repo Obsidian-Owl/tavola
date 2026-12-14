@@ -1,8 +1,8 @@
 # Tavola v1 decision register
 
-**Status:** current. **Purpose:** the final status and title of each of the 133 decision ids, and the owner decisions U1 to U26. **Owner:** specification editor.
+**Status:** current. **Purpose:** the final status and title of each of the 143 decision ids, and the owner decisions U1 to U30. **Owner:** specification editor.
 
-This register lists every decision id from the nine analyses, with its final status, and the 26 owner decisions. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C70) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
+This register lists every decision id from the nine analyses, with its final status, and the 30 owner decisions. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C71) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
 
 To find one row, search for `^| SEC-07 |`.
 
@@ -27,8 +27,8 @@ To find one row, search for `^| SEC-07 |`.
 | 06 PKG | 21 | 6 | 3 | 12 | 0 | 0 |
 | 07 PPT | 6 | 6 | 0 | 0 | 0 | 0 |
 | 08 BRW | 8 | 5 | 0 | 3 | 0 | 0 |
-| 09 ENG | 29 | 28 | 0 | 1 | 0 | 0 |
-| **Total** | **142** | **78** | **13** | **50** | **1** | **0** |
+| 09 ENG | 30 | 29 | 0 | 1 | 0 | 0 |
+| **Total** | **143** | **79** | **13** | **50** | **1** | **0** |
 
 v1 drops eleven parts of decisions: it withdraws them, another decision supersedes them, or they wait for an open item. v1 defers nine to 1.x. The end of this register lists them, after the owner decisions.
 
@@ -54,11 +54,11 @@ v1 drops eleven parts of decisions: it withdraws them, another decision supersed
 | ID | Title | Status | Final statement |
 |---|---|---|---|
 | CMP-01 | One catalogue entry for each block type | Changed by review | Define each block type by a catalogue entry with a JSON Schema; change it only by additions. The `export` field keeps only `pdf` (C21). An unknown top-level block field is the error `schema.unknown-property`, except under `hints` (C32, REV-16). |
-| CMP-02 | A small `chart` block | Accepted | Use a small Tavola `chart` block with Vega-Lite field names. |
+| CMP-02 | A small `chart` block | Accepted | Use a small Tavola `chart` block with Vega-Lite field names. Its own keys, such as `x-title`, use kebab-case (C71). |
 | CMP-03 | Six chart types | Changed by review | Support `bar`, `line`, `area`, `scatter`, `pie` and `donut`; limit pie and donut to 2–6 slices. `line` and `area` accept `date`, `datetime`, `yearmonth`, `year`, `integer`, `number` or `string` on `x` (REV-04). A `y` list has at most 8 columns (C43). `line` takes `labels` and not `stack`; `area` takes `stack` and not `labels` (C63). The rationale no longer cites PowerPoint (C21). |
 | CMP-04 | Charts compiled to locked Vega-Lite | Changed by review | Compile charts in the renderer to a locked Vega-Lite 6 profile: inline values, aliased fields, no transforms, no expressions. A conformance test checks that no file string reaches a `signal` or `expr` property (REV-17). The profile sets `aria: false`, and the renderer writes the mark labels from the scene (C65). Each unit spec has an `order` channel on `_row` (C66). |
 | CMP-05 | Chart interaction in the renderer | Accepted | Draw chart hover detail, keyboard focus and "Show data" in the renderer, from a row key on each mark. |
-| CMP-06 | The `dataset` block | Accepted | Use a `dataset` block with a YAML body: a `fields` map and a `csv` literal (C15). |
+| CMP-06 | The `dataset` block | Accepted | Use a `dataset` block with a YAML body: a `fields` map and a `csv` literal (C15). Field options, such as `number-format`, use kebab-case (C71). |
 | CMP-07 | One CSV dialect and nine field types | Accepted | Use RFC 4180 CSV and nine Frictionless v2 types, each with one strict lexical form. |
 | CMP-08 | Each dataset shows as a sortable table | Accepted | Show each dataset as a sortable table, with right-aligned numbers and renderer hover detail. |
 | CMP-09 | GFM pipe tables for display only | Accepted | Keep GFM pipe tables for display only. |
@@ -88,7 +88,7 @@ v1 drops eleven parts of decisions: it withdraws them, another decision supersed
 | VIE-07 | One page contract for each view | Changed by integration | Specify both views as a view model and one page contract, for native rendering only. The converter column is void (C22). |
 | VIE-08 | Responsive doc view with a contents list | Accepted | Show the doc view as one responsive column with a contents list and print rules. |
 | VIE-09 | The deck presents in the browser | Accepted | Present the deck in the browser with keyboard control, fullscreen and a presenter window. |
-| VIE-10 | One DTCG theme file, view roles, 8 colours | Changed by review | Store a theme as one DTCG 2025.10 resolver file with view roles and 8 chart colours. Any DTCG colour space, with a required `hex` fallback (PPT-A02). A theme sets `size.deck-title` from 36 to 72 px and each other `size.deck-*` design token from 24 to 72 px (C61). |
+| VIE-10 | One DTCG theme file, view roles, 8 colours | Changed by review | Store a theme as one DTCG 2025.10 resolver file with view roles and 8 chart colours. Any DTCG colour space, with a required `hex` fallback (PPT-A02). A theme sets `size.deck-title` from 36 to 72 px and each other `size.deck-*` design token from 24 to 72 px (C61). The Tavola key `theme-version` uses kebab-case (C71). |
 | VIE-11 | One fixed table compiles the design tokens | Accepted | Compile design tokens through one fixed table to CSS, Vega-Lite and Mermaid. |
 | VIE-12 | The dark colour scheme is a `mode` modifier | Accepted | Express the dark colour scheme as a `mode` modifier with `light-dark()` pairs. |
 | VIE-13 | Front matter names the theme, never fetched | Changed by review | Name the theme in front matter and never fetch it; names are `name` or `prefix.name` (C24). Forced, then installed themes win; a file theme needs an `x-` name (REV-17). |
@@ -105,8 +105,8 @@ v1 drops eleven parts of decisions: it withdraws them, another decision supersed
 | SEC-04 | No raw HTML; comments as markers | Changed by integration | Never output raw HTML; map four tags, not five; show comments as "Hidden comment" markers (C13). |
 | SEC-05 | Four link kinds; navigate only on click | Changed by review | Allow four link kinds: in-document `#` links, web links (`https:`, `http:`), `mailto:` links and library links. Show the real destination, and navigate only on a click. An in-document link SHOULD name an anchor that exists (C60). |
 | SEC-06 | Checked raster images; remote images need consent | Changed by review | Show embedded raster images only, after a size, hash and magic-byte check. SVG is not an asset type in v1. No `blob:` or `data:` URL for SVG, HTML or XML. Remote images load only with consent, and only from a declared `image` data source (REV-01, C49). |
-| SEC-07 | Exact declared HTTPS `GET` sources | Changed by review | Declare external data sources as exact HTTPS GET URLs. The renderer fetches them; the core does no I/O (C44). Each declaration names its blocks in a `blocks` list (C25). The prompt shows the full URL. Private Network Access covers names that resolve to private addresses (REV-17). The public standalone viewer never fetches in v1. A v1.1 managed viewer build fetches only from the origins that its locked policy approves (C39). A data source has no `refresh` key: after approval, it loads on open (C50). A data source name is a Tavola id (C59). |
-| SEC-08 | Static data first; four policy layers | Changed by review | Show the static fallback first. The renderer decides each data source by four policy layers (C44): locked admin rules, reader choice, organisation defaults, then the document request. Organisation policy may pre-approve with no prompt. v1 ships the `tavola_policy` schema with `locked`, one policy gate and a decision report. Enforcement through a managed viewer build follows in v1.1 (U11, C39). In v1, data policy applies in embedded mode only, because the public standalone viewer never fetches. The standalone viewer applies the extension rules of a policy file that the reader imports (C68). The policy file keeps the `rules` shape (C55). The consent prompt does not show the signature state (C59). |
+| SEC-07 | Exact declared HTTPS `GET` sources | Changed by review | Declare external data sources as exact HTTPS GET URLs. The renderer fetches them; the core does no I/O (C44). Each declaration names its blocks in a `blocks` list (C25). The prompt shows the full URL. Private Network Access covers names that resolve to private addresses (REV-17). The public standalone viewer never fetches in v1. A v1.1 managed viewer build fetches only from the origins that its locked policy approves (C39). A data source has no `refresh` key: after approval, it loads on open (C50). A data source name is a Tavola id (C59). Its keys, such as `max-bytes`, use kebab-case (C71). |
+| SEC-08 | Static data first; four policy layers | Changed by review | Show the static fallback first. The renderer decides each data source by four policy layers (C44): locked admin rules, reader choice, organisation defaults, then the document request. Organisation policy may pre-approve with no prompt. v1 ships the `tavola-policy` schema (C71) with `locked`, one policy gate and a decision report. Enforcement through a managed viewer build follows in v1.1 (U11, C39). In v1, data policy applies in embedded mode only, because the public standalone viewer never fetches. The standalone viewer applies the extension rules of a policy file that the reader imports (C68). The policy file keeps the `rules` shape (C55). The consent prompt does not show the signature state (C59). |
 | SEC-09 | Pinned Wasm extensions within call limits | Changed by review | Run extensions as Wasm 2.0 core modules with zero imports, within the extension call limits of [pins](pins.md#10-resource-limits). Pin the published module, and check the pin before any transform. Canonical fuel moves to 1.x (C33, REV-06). |
 | SEC-10 | Extension Wasm in an opaque-origin frame | Changed by review | Run the Wasm in a Worker inside an opaque-origin frame in browsers, and in the native `tavola` binary elsewhere (REV-05). The four CSPs that C41 lists add `'wasm-unsafe-eval'` (C41). |
 | SEC-11 | Only pinned extensions run | Accepted | Run only pinned extensions; trust decides whether code runs, never what it can do. |
@@ -222,6 +222,7 @@ v1 drops eleven parts of decisions: it withdraws them, another decision supersed
 | ENG-27 | Factory graph on open formats | Accepted | Build one graph from SCIP, CALM, SARIF, git history and scenario coverage with project scripts. Run it through `mise` factory tasks. Give agents Serena (U18). |
 | ENG-28 | Tavola security queries and threat model | Accepted | Add Tavola CodeQL queries, STRIDE threats in CALM and a `review-security` agent that reads SARIF. Add no Semgrep and no gitleaks. |
 | ENG-29 | Scheduled audits that open issues | Accepted | Run weekly drift, simplicity and security audits and monthly docs and factory health audits. Audits only open issues. |
+| ENG-30 | Name rules and lexicon checks | Accepted | Name each concept with its glossary term, and each function with a verb of one meaning. Check case, lexicon, paths, format keys and commits in CI, with a ratchet ([names](../factory/names.md#7-checks), U27 to U30, C71). |
 
 ## Owner decisions (U)
 
@@ -255,6 +256,10 @@ These decisions override every analysis. "Question" names the question that each
 | U24 | Admin bypass on pull requests while solo | While one maintainer works alone, repository admins may bypass the main ruleset, on pull requests only. Remove the bypass when a second maintainer joins. | Ruleset question; owner answer of 12 December 2026 | [engineering §7](engineering.md#7-ci-on-github-actions); ENG-21 |
 | U25 | No required approval while solo | While one maintainer works alone, the main ruleset needs no code owner review. The required checks, the merge queue and the review panel gate each merge. The maintainer approves a pull request when they add it to the merge queue. Turn code owner review back on when a second maintainer joins. | Merge approval question; owner answer of 13 December 2026 | [engineering §7](engineering.md#7-ci-on-github-actions), [factory §10](../factory/README.md#10-risk-classes-and-merge); ENG-21; U16, U24 |
 | U26 | Latest Opus for Audit reviews, latest Sonnet for the rest | The review panel uses the latest Claude Opus for an Audit, and the latest Claude Sonnet for Standard and Light. It names each model by its family alias, not by a fixed version. | Panel model question; owner answer of 14 December 2026 | [factory §9](../factory/README.md#9-reviews); ENG-25 |
+| U27 | Kebab-case format keys | Every key that an author writes uses kebab-case: "Matches theme tokens and CSS custom properties, and reads well in YAML." | Key case question; owner answer of 14 December 2026 | [names §5.2](../factory/names.md#52-format-keys-and-values); ENG-30; C71 |
+| U28 | Document is the code word for a Tavola file | "document": "Reads naturally in the API (validateDocument). Ban 'doc' in identifiers; keep 'file' only for bytes on disk." | File term question; owner answer of 14 December 2026 | [names §4](../factory/names.md#4-words-to-avoid); ENG-30 |
+| U29 | Verbs split by result | "validate* returns Diagnostic[]; assert* throws; check* runs a factory gate and returns a gate result; verify is reserved for the factory verify step and signatures." | Verb question; owner answer of 14 December 2026 | [names §3](../factory/names.md#3-the-verb-lexicon); ENG-30 |
+| U30 | Path names checked by a project script | "A glob table in factory.config.json, checked by tools/factory. No new dependency or ledger row." | Path linter question; owner answer of 14 December 2026 | [names §7](../factory/names.md#7-checks); ENG-30 |
 
 U14 confirms the REV-05 answer to RQ3: Go and Python wrappers over one native binary ship in v1, built in M1. No U row answers RQ6. REV-08 decides it: the safety claim holds in embedded mode only with a `frame-src` rule in the host page, else restricted mode. It stands as decided. U13 and U14 close open item O19.
 

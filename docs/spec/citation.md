@@ -44,7 +44,7 @@ Revenue rose in each quarter of 2026. The Q4 increase was the largest of the yea
     "slug": "revenue-grew-12-in-q4",
     "targetKind": "section",
     "targetHash": "sha256:7a35d913965e3af2",
-    "docUpdated": "2026-12-11"
+    "documentUpdated": "2026-12-11"
   }
 }
 ```
@@ -65,7 +65,7 @@ One anchor can have several search chunks, such as a long section, or a section 
 | `tavola.slug` | The heading slug of a section target. A rich block target has no slug. |
 | `tavola.targetKind` | The kind of the target search chunk, for example `section` or `chart` |
 | `tavola.targetHash` | The hash of the target search chunk when the tool made the citation |
-| `tavola.docUpdated` | The `updated` front matter field, else the file time |
+| `tavola.documentUpdated` | The `updated` front matter field, else the file time |
 | `tavola.moduleDigest` | Only for an extension block target: `sha256:` and the 64 hex digits of the module that made the index text ([search and citations](../architecture/search-and-citations.md#23-index-text-of-an-extension-block)) |
 
 A citation MUST carry both the id and the slug when both exist. A URL holds one fragment, so each link uses one of them. A link with a slug that matches no explicit id works on GitHub ([fragment grammar](fragment.md#fragment-resolution)). A link with an explicit id works in the viewer and in a pre-rendered page.
