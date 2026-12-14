@@ -30,7 +30,7 @@ Phases 1 to 3 run on the branch `test/exp-06-parse-speed`. Phase 4 runs on the f
 
 ## Phase 3: runs (experiment branch)
 
-- [ ] T012 [S-001] [S-002] Push the branch. Check that the job passes and that each measure has 30 samples. Files: none
+- [x] T012 [S-001] [S-002] Push the branch. Check that the job passes and that each measure has 30 samples. Files: none
 - [ ] T013 [S-003] Ask the project lead to run [quickstart §2](quickstart.md#2-run-on-the-laptop) and send `results-laptop.json` and the laptop model. Files: none
 - [ ] T014 [S-001] [S-003] The next day, re-run the job for the second CI run (research row "Runner"). Files: none
 
