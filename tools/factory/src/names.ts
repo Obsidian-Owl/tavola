@@ -204,8 +204,9 @@ type AstNode = Record<string, unknown>;
 
 /** The declared names of a source file. With `symbolsOnly`, only module and class members. */
 function declarationsOf(file: string, text: string, symbolsOnly = false): Declaration[] {
-  const program: unknown = parseSync(file, text).program;
-  if (!isRecord(program)) return [];
+  const result = parseSync(file, text);
+  const program: unknown = result.program;
+  if (!isRecord(program) || result.errors.length > 0) return [];
   const lineStarts = [0, ...[...text.matchAll(/\n/g)].map((match) => match.index + 1)];
   const lineOf = (node: AstNode): number => {
     const offset = Number(node["start"]);
@@ -250,6 +251,9 @@ function namesOf(node: AstNode, parents: readonly AstNode[]): NameEntry[] {
   if (type === "TSTypeParameter") return [[node["name"], "type parameter", ["PascalCase"], false]];
   if (type === "MethodDefinition") {
     return node["kind"] === "constructor" ? [] : [[node["key"], "method", ["camelCase"], true]];
+  }
+  if (type === "PropertyDefinition" || type === "TSPropertySignature") {
+    return node["computed"] === true ? [] : [[node["key"], "property", ["camelCase"], false]];
   }
   if (type === "VariableDeclarator") return variableNames(node, parents);
   return FUNCTION_TYPES.has(type) ? functionNames(node, type) : [];
@@ -481,13 +485,14 @@ function checkPaths(
       (row) => row.glob.endsWith("/") === isFolder && matchesAny(path, [row.glob]),
     );
     if (rule === undefined) continue;
+    const base =
+      path
+        .slice(0, isFolder ? -1 : undefined)
+        .split("/")
+        .pop() ?? "";
+    const segments = isFolder ? [base] : base.split(".").slice(0, -1);
     const name =
-      (
-        path
-          .slice(0, isFolder ? -1 : undefined)
-          .split("/")
-          .pop() ?? ""
-      ).split(".")[0] ?? "";
+      segments.find((segment) => !PATH_CASES[rule.case].test(segment)) ?? segments[0] ?? "";
     const wanted = joinPath(splitWords(name), rule.case);
     if (!PATH_CASES[rule.case].test(name)) {
       const fix = `rename to ${wanted}. The glob table row ${rule.glob} wants ${rule.case}.`;

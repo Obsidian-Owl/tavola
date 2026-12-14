@@ -9,6 +9,16 @@ const NAMES = "docs/factory/names.md";
 /** Scopes that are not a CALM node or a docs topic file (names §5.3, U35). */
 const FIXED_SCOPES: readonly string[] = ["factory", "review", "features"];
 
+/** Imperative verbs that end like a past tense or an -ing form. */
+const NOT_PAST: ReadonlySet<string> = new Set([
+  "embed",
+  "shed",
+  "shred",
+  "bring",
+  "string",
+  "ping",
+]);
+
 /**
  * Checks the subject of each commit from `base` to `HEAD` against names §5.3: Conventional
  * Commits, a type of the list, a known scope and a lower-case summary. Merge and revert commits
@@ -46,6 +56,10 @@ function subjectFault(
     return `"${scope}" is not a scope: use a CALM node, factory, review, features or a docs topic file`;
   }
   if (/^[A-Z]/.test(summary)) return "start the summary in lower case";
+  const verb = summary.split(" ")[0] ?? "";
+  if (/(?<!e)ed$|ing$/.test(verb) && !NOT_PAST.has(verb)) {
+    return `"${verb}" is not imperative: write the summary as a command, such as "add"`;
+  }
   return undefined;
 }
 

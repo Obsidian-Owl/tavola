@@ -51,6 +51,16 @@
   },
   {
     "rule": "names §4",
+    "file": "tools/factory/src/review.ts",
+    "name": "pr"
+  },
+  {
+    "rule": "names §4",
+    "file": "tools/factory/src/review.ts",
+    "name": "pr"
+  },
+  {
+    "rule": "names §4",
     "file": "tools/factory/test/helpers.ts",
     "name": "helpers"
   },
@@ -63,6 +73,11 @@
     "rule": "names §4",
     "file": "tools/factory/test/review.test.ts",
     "name": "PrOptions"
+  },
+  {
+    "rule": "names §4",
+    "file": "tools/factory/test/review.test.ts",
+    "name": "prs"
   },
   {
     "rule": "names §4",
