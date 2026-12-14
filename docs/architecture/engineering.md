@@ -209,6 +209,7 @@ The release managers are the GitHub team that creates release tags and approves 
 | Fork pull requests need approval before the first run, and get no secrets and a read-only `GITHUB_TOKEN`. | Repository settings |
 | npm and PyPI use OIDC, and no long-lived publish token exists. | Trusted publisher settings |
 | The secrets for code signatures live only in the environment `release-signing`, with 2 release manager approvals. | Environment protection |
+| The panel and post jobs of the [review workflow](../factory/README.md#9-reviews) run in the environment `factory-review`, so each job can read every secret of it. Each job names only the secret that it needs. GitHub lists each run of these jobs as a deployment. | Environment secrets; `review.yml` |
 | Network egress is `audit` in M0, then `block` with an allow-list from M1. | harden-runner |
 | A change to `.github/` needs the security lead. | CODEOWNERS |
 
