@@ -75,7 +75,7 @@ The harness code never merges, so these names are not public. They still follow 
 |---|---|
 | Simplicity: no structure for a future need | Pass. One folder, no package, no options beyond the seed and the output path. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. Each measure calls micromark, Playwright or the SEA directly. One sample model ([data model](data-model.md#1-entities)). |
-| Appetite: estimate of changed lines merged to `main` | About 570 of 400. Brief and spec 185, plan files 230, report 130, records 25. Over the appetite: the project lead decides. |
+| Appetite: estimate of changed lines merged to `main` | About 510 of 400. Now 352: the brief, the spec, the plan files and the Experiment lane. Then the report, about 130, and the records, about 25. Over the appetite: the project lead decides. |
 
 ## 7. Read next
 
