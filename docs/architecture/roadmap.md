@@ -5,7 +5,7 @@
 > - **Who:** the project owner, the specification editor, the four leads, reviewers and implementers who plan work.
 > - **Decision:** the plan tests the format first, because the format is the hardest thing to change after release. v1.0 ships after 48 weeks. Policy enforcement follows in v1.1.
 
-**Status:** current. **Read next:** [pins](pins.md#12-quality-gates), [experiments](experiments.md), [open-items](open-items.md), [glossary](../glossary.md).
+**Status:** current. **Read next:** [delivery roadmap](delivery-roadmap.md#1-how-to-use-this-roadmap), [pins](pins.md#12-quality-gates), [experiments](experiments.md), [open-items](open-items.md), [glossary](../glossary.md).
 
 ## 1. Milestones
 
@@ -116,6 +116,7 @@ The format is the hardest thing to change after release. So M0 tests parse speed
 
 ## Read next
 
+- [Delivery roadmap](delivery-roadmap.md#1-how-to-use-this-roadmap): the slices that build each milestone, and which ones are ready.
 - [pins](pins.md#12-quality-gates): the budgets, quality targets and coverage targets that the gates use.
 - [experiments](experiments.md): the method and pass criterion of each experiment.
 - [open-items](open-items.md): the open items and their due milestones.

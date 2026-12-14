@@ -242,13 +242,15 @@ Homes: [implementation](architecture/implementation.md), [engineering](architect
 
 ### 2.6 Software factory
 
-Homes: [factory](factory/README.md), [guardrails](factory/guardrails.md), [code intelligence](factory/code-intelligence.md).
+Homes: [factory](factory/README.md), [guardrails](factory/guardrails.md), [code intelligence](factory/code-intelligence.md), [delivery roadmap](architecture/delivery-roadmap.md).
 
 | Term | Meaning |
 |---|---|
 | Software factory | The agents, gates and records that take a change from idea to release |
 | Spec Kit | The GitHub toolkit for spec-driven work: spec, plan, tasks, then code |
 | Preset, Spec Kit extension | Local parts that change or add Spec Kit commands and templates |
+| Slice | One outcome on the [delivery roadmap](architecture/delivery-roadmap.md#1-how-to-use-this-roadmap) that one feature folder builds, from brief to merge |
+| Contract slice | A slice that freezes a seam, such as a schema or a protocol, before other slices build on it |
 | Brief | One page that scopes an idea: problem, user, lane, appetite, non-goals |
 | Lane | Fix, Small or Feature: how much process a change gets |
 | Appetite | The maximum diff size that a brief allows |
@@ -330,6 +332,7 @@ Homes: [factory](factory/README.md), [guardrails](factory/guardrails.md), [code 
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |
 | O1 to O33 | Open items, each with an owner role and a due milestone | [open items](architecture/open-items.md) |
 | RK1 to RK7 | Main risks | [roadmap §3](architecture/roadmap.md#3-main-risks) |
+| SL-01 to SL-49 | Delivery roadmap slices | [delivery roadmap](architecture/delivery-roadmap.md#2-rules-for-the-slice-graph) |
 | `S-NNN` | Scenario ids, unique within one feature folder | [factory §5](factory/README.md#5-proof-by-tests) |
 | `R-<AREA>-<NNN>` | Requirement ids: one for each BCP 14 requirement of the specification, such as `R-PKG-001` | [implementation §4.3](architecture/implementation.md#43-language-policy) |
 | M0 to M5 | Milestones before v1.0 | [roadmap](architecture/roadmap.md#1-milestones) |
