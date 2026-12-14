@@ -223,7 +223,7 @@ Phase 1 adds the factory tool versions to [pins §7](../architecture/pins.md#7-t
 | [U15 to U22](../architecture/decision-register.md#owner-decisions-u) | Owner decisions on the factory |
 | [U25](../architecture/decision-register.md#owner-decisions-u) | No required approval while solo |
 | [U26](../architecture/decision-register.md#owner-decisions-u) | Latest Opus for Audit reviews, latest Sonnet for the rest |
-| [U27 to U30, U32, U33, U35](../architecture/decision-register.md#owner-decisions-u) | Owner decisions on names |
+| [U27 to U30, U32, U33, U35, U37](../architecture/decision-register.md#owner-decisions-u) | Owner decisions on names |
 
 ## 14. Read next
 

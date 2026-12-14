@@ -149,16 +149,16 @@ Each rule that a script can check has a CI check, as [guardrails §1](guardrails
 
 | Rule | Check | Status |
 |---|---|---|
-| TypeScript file case | oxlint `unicorn/filename-case`, `kebabCase` | Planned: SL-50 |
-| Short and generic names (§4) | oxlint `id-length` and `id-denylist` | Planned: SL-50 |
-| TypeScript case rules and the verb lexicon (§3, §5.1) | `mise run factory:names`, with the TypeScript compiler API. Oxlint has no case rule for each kind of name. | Planned: SL-50 |
-| Lexicon (§2, §4) | `factory:names` splits each identifier into words. A word fails if it is on the synonym list or is a generic name of §4. It also fails if it is a short form, such as `cfg` or `msg`, that glossary §5 does not list. No new dependency (U32). | Planned: SL-50 |
-| Folders, docs and other files (§5.3) | `factory:names` with a glob table in `tools/factory/factory.config.json` (U30) | Planned: SL-50 |
-| Format keys (§5.2) | `factory:names` reads each schema in `docs/spec/schemas/` and `schemas/` | Planned: SL-50 |
-| Commit messages (§5.3) | `factory:names --commits` in `ci-ok` | Planned: SL-50 |
+| TypeScript file case | oxlint `unicorn/filename-case`, `kebabCase` | Active |
+| Short and generic names (§4) | oxlint `id-length` and `id-denylist` | Active |
+| TypeScript case rules and the verb lexicon (§3, §5.1) | `mise run factory:names`, with `oxc-parser` (U37). Oxlint has no case rule for each kind of name. | Active |
+| Lexicon (§2, §4) | `factory:names` splits each identifier into words. A word fails if it is on the [synonym list](../glossary.md#31-synonyms-not-used-in-code) or is a generic name of §4. It also fails if it is a short form, such as `cfg` or `msg`, that glossary §5 does not list. No new dependency (U32). | Active |
+| Folders, docs and other files (§5.3) | `factory:names` with a glob table in `tools/factory/factory.config.json` (U30) | Active |
+| Format keys (§5.2) | `factory:names` reads each schema in `docs/spec/schemas/` and `schemas/` | Active |
+| Commit messages (§5.3) | `factory:names --commits` in `ci-ok` | Active |
 | Go names | golangci-lint `revive` `var-naming`, with the initialisms of [glossary §5](../glossary.md#5-abbreviations-and-units), and staticcheck `ST1003` | Planned: SL-14 |
 | Python names | ruff `N` rules (pep8-naming) | Planned: SL-15 |
-| Fast stop | A `PostToolUse` hook runs `factory:names` on the edited file only | Planned: SL-50 |
+| Fast stop | A `PostToolUse` hook runs `factory:names` on the edited file only | Active |
 | Meaning of a name | `review-docs` (§6) | Active |
 
 ## 8. Decisions
@@ -173,6 +173,7 @@ Each rule that a script can check has a CI check, as [guardrails §1](guardrails
 | [U32](../architecture/decision-register.md#owner-decisions-u) | Word check in the factory script |
 | [U33](../architecture/decision-register.md#owner-decisions-u) | Synonym table in the glossary |
 | [U35](../architecture/decision-register.md#owner-decisions-u) | Commit scope for feature folders |
+| [U37](../architecture/decision-register.md#owner-decisions-u) | Parser for the TypeScript name check |
 | [C71](../architecture/conflict-log.md) | Format keys in kebab-case |
 
 ## 9. Read next
