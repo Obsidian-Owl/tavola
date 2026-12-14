@@ -50,7 +50,9 @@ The topic files and `docs/spec/` hold the rules. A row never copies a rule. It l
 | Contracts first | A contract slice (hexagon) freezes a seam that other slices build on. Its fan-out waits for its merge. |
 | Own your paths | A slice changes only the paths in its Owns cell. A shared path is `package.json`, the lockfile, `.github/`, `schemas/` or `spec/`. A brief that must change a shared path says so. |
 | Limit the work in flight | The project lead sets the limit. The start value is 4 slices in flight. Review time, not agent time, sets the limit. |
+| Release slices close a milestone | A release slice needs every other slice of its milestone that its platform gate checks. |
 | Integrate on `main` | Each merge runs the conformance suite and the [example file](implementation.md#41-classes) on `main`. A clean Git merge is not proof. |
+| One home for needs | The Needs column is the one home of the needs of a slice. A diagram is a partial view of it. |
 | One status home | The Status column of this file is the one home of the status of a slice. A Git conflict here is a status cell: keep both changes. |
 | Stable ids | Never reuse or renumber an `SL-` id. A dropped slice keeps its row, with Status Dropped and the reason. |
 
@@ -81,7 +83,7 @@ The longest chain of needs sets the earliest date of v1.0. Other slices fit arou
 ```mermaid
 flowchart LR
   accTitle: Critical path to v1.0
-  accDescr: The end-to-end skeleton leads to the conformance harness and the schema contracts. These lead to core parse, then rich blocks, then the doc view, with the frame sandbox. The doc view leads to the deck view, then PDF export, which also needs the native binary. PDF export leads to the security review, the release candidate and the public review.
+  accDescr: The end-to-end skeleton leads to the conformance harness and the schema contracts. These lead to core parse, then rich blocks, then the doc view, with the frame sandbox. The doc view leads to the deck view, then PDF export, which also needs the native binary. PDF export leads to the 0.7.0 release, then the security review, the release candidate and the public review.
   S01["SL-01 End-to-end skeleton"] --> S02{{"SL-02 Conformance harness"}}
   S01 --> S03{{"SL-03 Schemas and tree types"}}
   S02 --> S09["SL-09 Core parse"]
@@ -93,7 +95,8 @@ flowchart LR
   S21 --> S33["SL-33 Deck view"]
   S33 --> S35["SL-35 PDF export"]
   S13 --> S35
-  S35 --> S45["SL-45 Security review"]
+  S35 --> S38[["SL-38 Release 0.7.0"]]
+  S38 --> S45["SL-45 Security review"]
   S45 --> S46["SL-46 Release candidate"]
   S46 --> S47["SL-47 Public review, 1.0.0"]
 ```
@@ -149,8 +152,8 @@ flowchart LR
 | SL-09 | Core parse: bytes to the version, the front matter and the Tavola tree for base syntax | SL-02, SL-03, SL-04 | `packages/core/` | The parser cases for [base syntax](format.md#2-base-syntax) and [front matter](format.md#6-front-matter) pass on Node | Not ready |
 | SL-10 | Rich blocks and ids: fences, YAML bodies, heading ids and slugs | SL-09 | `packages/core/` | The cases for [rich blocks](format.md#4-rich-blocks) and [ids](format.md#7-ids) pass | Not ready |
 | SL-11 | Assets: the asset section with verified hashes | SL-09 | `packages/assets/` | The cases for the [asset section](../spec/assets-section.md) pass | Not ready |
-| SL-12 | Canonical writer: a canonical save that keeps unknown content | SL-10, SL-11 | `packages/core/` | The Producer class passes. A second format run changes no byte. | Not ready |
-| SL-13 | Binary and serve protocol: `tavola` on six targets, with `version` and `serve --stdio` | SL-09 | `packages/cli/` | The [protocol](implementation.md#32-the-binary) answers `parse`. X-ENG-1 and X-ENG-3 pass. | Not ready |
+| SL-12 | Canonical writer: a canonical save that keeps unknown content | SL-10, SL-11 | Writer code in `packages/core/` | The Producer class passes. A second format run changes no byte. | Not ready |
+| SL-13 | Binary and serve protocol: `tavola` on six targets, with `version` and `serve --stdio` | SL-09 | `packages/cli/`: the build, `version` and `serve` | The [protocol](implementation.md#32-the-binary) answers `parse`. X-ENG-1 and X-ENG-3 pass. | Not ready |
 | SL-14 | Go wrapper | SL-13 | `go/` | All parser cases pass through the Go adapter | Not ready |
 | SL-15 | Python wrapper | SL-13 | `python/` | All parser cases pass through the Python adapter | Not ready |
 | SL-16 | Frame sandbox: Diagram and Scene frames, with the leak matrix in Chromium | SL-01 | `packages/view/` frames, `conformance/browser/` | The Chromium part of EXP-03 passes | Not ready |
@@ -164,7 +167,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   accTitle: M2 slices
-  accDescr: The doc view needs rich blocks and the frame sandbox. Theme, chart, Mermaid, placeholder, browser modes and policy slices build on the doc view. The validator needs rich blocks, and the LSP and Agent Skill build on it. The M2 platform gate follows browser modes.
+  accDescr: The doc view needs rich blocks and the frame sandbox. Theme, chart, Mermaid, placeholder, browser modes and policy slices build on the doc view. The validator needs rich blocks and the binary, and the LSP and Agent Skill build on it. The 0.5.0 release follows the renderer slices and the LSP.
   S10["SL-10 Rich blocks"] --> S21["SL-21 Doc view"]
   S16["SL-16 Frame sandbox"] --> S21
   S21 --> S22["SL-22 Theme file"]
@@ -173,8 +176,10 @@ flowchart LR
   S21 --> S25["SL-25 Placeholder and access"]
   S21 --> S26["SL-26 Browser modes"]
   S21 --> S30["SL-30 Policy and consent"]
-  S26 --> S31[["SL-31 Release 0.5.0"]]
+  S26 & S25 & S30 --> S31[["SL-31 Release 0.5.0"]]
+  S28 --> S31
   S10 --> S27["SL-27 Validator"]
+  S13{{"SL-13 Binary"}} --> S27
   S27 --> S28["SL-28 LSP"]
   S27 --> S29["SL-29 Agent Skill"]
   S28 --> S32["SL-32 VS Code client"]
@@ -183,16 +188,16 @@ flowchart LR
 | Id | Slice: the outcome | Needs | Owns | Done when | Status |
 |---|---|---|---|---|---|
 | SL-21 | Doc view: `@tavola/view` shows a file in the standalone viewer | SL-10, SL-16 | `packages/view/` | The [doc view contract](views-and-deck.md#8-page-contract-doc-view-and-deck-view) holds in Chromium. EXP-07 reports. | Not ready |
-| SL-22 | Theme file: a DTCG theme styles every page | SL-21 | `packages/view/` theme code | The [theme rules](themes-and-pdf.md#2-theme-file) hold. EXP-20 can run. | Not ready |
+| SL-22 | Theme file: a DTCG theme styles every page | SL-21 | `packages/view/` theme code | The theme cases for the [theme rules](themes-and-pdf.md#2-theme-file) pass, with the contrast gate | Not ready |
 | SL-23 | Dataset and chart blocks | SL-21 | `packages/chart/` | The [chart](components.md#4-the-chart-block) and [dataset](components.md#3-the-dataset-block) cases pass | Not ready |
 | SL-24 | Mermaid block | SL-21, SL-07 | `packages/diagram/` | The [Mermaid block](components.md#5-the-mermaid-block) cases pass within its chunk budget | Not ready |
 | SL-25 | Placeholder, fallback and accessibility | SL-21 | `packages/view/` fallback code | The axe-core gate passes. EXP-11 reports. | Not ready |
 | SL-26 | Browser modes: embedded, restricted and three browser engines | SL-21 | `packages/view/` entry points | The [mode tests](browser.md#8-tests-for-each-browser-mode) pass. EXP-03 passes in Firefox and WebKit. O4 closes. | Not ready |
-| SL-27 | Validator: diagnostics, fixes, fence repair, SARIF and `tavola check` | SL-10 | Validator code in `packages/core/`, `packages/cli/` | The Validator class passes. Each [rule](../spec/rules.md) has a case. | Not ready |
+| SL-27 | Validator: diagnostics, fixes, fence repair, SARIF and `tavola check` | SL-10, SL-13 | Validator code in `packages/core/`, the `check` commands in `packages/cli/` | The Validator class passes. Each [rule](../spec/rules.md) has a case. | Not ready |
 | SL-28 | LSP | SL-27 | `packages/lsp/` | The LSP speed budget of [pins §9](pins.md#9-time-budgets) holds | Not ready |
 | SL-29 | Agent Skill and agent view | SL-27 | `skill/tavola/` | The [Agent Skill](validator.md#7-agent-skill) and the [agent view](validator.md#8-agent-view) cases pass | Not ready |
 | SL-30 | Policy and consent: the policy gate, the decision report and the data prompt | SL-21 | Policy code in `packages/view/` | The [policy rules](data-policy.md#6-organisation-policy) show their decision report (U11). EXP-04 reports. | Not ready |
-| SL-31 | Release 0.5.0: the M2 platform gate | SL-26 | `.github/` | The M2 rows of the [platform gate](roadmap.md#22-platform-gates) hold | Not ready |
+| SL-31 | Release 0.5.0: the M2 platform gate | SL-21 to SL-30 | `.github/` | The M2 rows of the [platform gate](roadmap.md#22-platform-gates) hold | Not ready |
 | SL-32 | VS Code client | SL-28 | `packages/vscode/` | O31 closes "yes", and the client ships. Else Dropped. | Not ready |
 
 ## 7. M3: deck, PDF and pre-rendered mode
@@ -200,7 +205,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   accTitle: M3 slices
-  accDescr: The deck view needs the doc view and the theme. The presenter window and PDF export build on the deck view, and PDF export also needs the binary. Pre-rendered mode needs the doc view and the binary. The viewer web app needs the browser modes.
+  accDescr: The deck view needs the doc view and the theme. The presenter window and PDF export build on the deck view, and PDF export also needs the binary. Pre-rendered mode needs the doc view and the binary. The viewer web app needs the browser modes. The 0.7.0 release follows them all.
   S21["SL-21 Doc view"] --> S33["SL-33 Deck view"]
   S22["SL-22 Theme file"] --> S33
   S33 --> S34["SL-34 Presenter window"]
@@ -209,17 +214,17 @@ flowchart LR
   S21 --> S36["SL-36 Pre-rendered mode"]
   S13 --> S36
   S26["SL-26 Browser modes"] --> S37["SL-37 Viewer web app"]
-  S36 --> S38[["SL-38 Release 0.7.0"]]
+  S35 & S36 & S37 --> S38[["SL-38 Release 0.7.0"]]
 ```
 
 | Id | Slice: the outcome | Needs | Owns | Done when | Status |
 |---|---|---|---|---|---|
 | SL-33 | Deck view: slides, markers, layouts and overflow | SL-21, SL-22 | Deck code in `packages/view/` | The [deck rules](views-and-deck.md#2-slide-boundaries) hold. EXP-09 reports. | Not ready |
-| SL-34 | Presenter window | SL-33 | Presenter code in `packages/view/` | The presenter window stays in sync (EXP-09) | Not ready |
+| SL-34 | Presenter window | SL-33 | Presenter code in `packages/view/` | The presenter criterion of EXP-09 holds | Not ready |
 | SL-35 | PDF export: `tavola pdf` writes tagged PDF | SL-33, SL-13 | `packages/export-pdf/` | The Exporter class passes. EXP-10 passes. | Not ready |
 | SL-36 | Pre-rendered mode: `tavola build` and the publish action | SL-21, SL-13 | `publish-action/`, build code in `packages/cli/` | The pre-rendered [mode tests](browser.md#8-tests-for-each-browser-mode) pass. EXP-15 reports. | Not ready |
 | SL-37 | Viewer web app | SL-26 | The web app folder that its plan names | The Browser Viewer class passes for the app. O6 closes. | Not ready |
-| SL-38 | Release 0.7.0: the M3 platform gate | SL-36 | `.github/` | The M3 rows of the platform gate hold | Not ready |
+| SL-38 | Release 0.7.0: the M3 platform gate | SL-33 to SL-37 | `.github/` | The M3 rows of the platform gate hold | Not ready |
 
 ## 8. M4 to v1.1: search, extensions, signature and release
 
@@ -228,11 +233,11 @@ The indexer and the signature need only core parse. A session MAY start them bef
 ```mermaid
 flowchart LR
   accTitle: M4 to v1.1 slices
-  accDescr: The indexer leads to the MCP server. The extension host needs the extension runtime experiment and the doc view. The signature verifier needs core parse. The security review needs all v1 slices, then the release candidate and the public review follow. The managed viewer build needs the policy slice and leads to the policy profile.
+  accDescr: The indexer leads to the MCP server. The extension host needs the extension runtime experiment and the doc view. The signature verifier needs core parse. The security review needs the 0.9.0 release, the hidden content check and the earlier releases, then the release candidate and the public review follow. The managed viewer build needs the policy slice and leads to the policy profile.
   S39["SL-39 Indexer and citations"] --> S40["SL-40 MCP server"]
   S17(["SL-17 Extension runtime"]) --> S41["SL-41 Extension host"]
   S42["SL-42 Signature verifier"]
-  S40 --> S43[["SL-43 Release 0.9.0"]]
+  S39 & S40 --> S43[["SL-43 Release 0.9.0"]]
   S41 --> S43
   S42 --> S43
   S43 --> S45["SL-45 Security review"]
@@ -247,11 +252,11 @@ flowchart LR
 |---|---|---|---|---|---|
 | SL-39 | Indexer and citations: search chunks, fragments and re-anchor | SL-10 | `packages/index/` | The Indexer class passes. EXP-05 and EXP-17 report. | Not ready |
 | SL-40 | MCP server | SL-39 | MCP code in `packages/index/` | The [MCP tools](search-and-citations.md#6-mcp-server) answer. O25 closes. | Not ready |
-| SL-41 | Extension host, local install and two sample extensions | SL-17, SL-21 | `packages/exthost/`, `extensions/` | Two sample extensions work. O28 closes. | Not ready |
+| SL-41 | Extension host, local install and two sample extensions | SL-17, SL-21 | `packages/exthost/`, `extensions/` | Both sample extensions pass the Viewer class with the extension host. O28 closes. | Not ready |
 | SL-42 | Signature verifier | SL-09 | Signature code in `packages/core/` | The [signature line](../spec/signature-line.md) cases pass. EXP-13 passes. | Not ready |
-| SL-43 | Release 0.9.0: the M4 platform gate | SL-40, SL-41, SL-42 | `.github/`, `tools/fuzz/` | The M4 rows of the platform gate hold. Specification 0.9 freezes. | Not ready |
+| SL-43 | Release 0.9.0: the M4 platform gate | SL-39 to SL-42 | `.github/`, `tools/fuzz/` | The M4 rows of the platform gate hold. Specification 0.9 freezes. | Not ready |
 | SL-44 | Hidden content check: EXP-14 on real multilingual text | SL-21, SL-29 | A branch | EXP-14 passes | Not ready |
-| SL-45 | Security review, with each finding closed or fixed | SL-43, SL-44 | Fix lane changes only | No HIGH finding is open (M5 exit) | Not ready |
+| SL-45 | Security review, with each finding closed or fixed | SL-19, SL-31, SL-38, SL-43, SL-44 | Fix lane changes only | No HIGH finding is open (M5 exit) | Not ready |
 | SL-46 | Release candidate: governance texts, an outside run of the suite and `1.0.0-rc.1` | SL-45 | `governance/`, `.github/` | The M5 rows of [roadmap §2](roadmap.md#2-exit-criteria-and-platform-gates) hold. EXP-16 reports. | Not ready |
 | SL-47 | Public review and `1.0.0` | SL-46 | Fix lane changes only | The v1.0 platform gate holds | Not ready |
 | SL-48 | Managed viewer build: locked rules show `enforced` | SL-30 | The build folder that its plan names | EXP-21 passes | Not ready |
