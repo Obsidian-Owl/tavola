@@ -15,7 +15,7 @@
 | Measure | `name` (`parse`, `edit`, `request` or `sweep`), `host` (`node`, `chromium` or `binary`), `throttle` (1 or 4) | One measure for each row of FR-004 to FR-007 |
 | Samples | `measure`, `testFile`, `warmUp` (5), `milliseconds` (30 numbers) | The report reads only this list (FR-002) |
 | Summary | `median`, `percentile95`, `budget`, `verdict` (`meets` or `misses`), `marginPercent` | `marginPercent` is (budget − value) ÷ budget × 100 |
-| Run | `runner`, `cpu`, `node`, `chromium`, `harnessCommit`, `date`, `samples[]` | FR-009. One run is one `results.json`. |
+| Run | `runner`, `cpu`, `node`, `chromium`, `harnessCommit`, `date`, `samples[]`, `bodyByteLimits` | FR-009. One run is one `results.json`. `bodyByteLimits` maps each file kind to its sweep limit, or `null` under 256 KiB. |
 | Calibration | `ciMedian`, `laptopMedian`, `factor`, `laptopModel`, `spread` | `factor` is `ciMedian` ÷ `laptopMedian` on the 50 KiB prose file (FR-008) |
 
 ## 2. Flow
