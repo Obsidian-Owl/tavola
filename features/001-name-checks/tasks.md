@@ -30,16 +30,16 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 - [X] T014 [S-009, S-010] Write `checkRatchet` and the baseline write (data-model.md `RatchetBaseline`), with the states of [data model §4](data-model.md#4-ratchet-states). Files: `tools/factory/src/names.ts`
 - [X] T015 [S-012, S-013] Write `checkPlanNames`. Add the command `names` with the modes of the [contract](contracts/names-command.md#1-usage). Files: `tools/factory/src/names.ts`, `tools/factory/src/cli.ts`
 - [X] T016 [S-009] Run `names --write` and commit the baseline of the current faults. Files: `tools/factory/names-baseline.json`
-- [X] T017 [S-011] Add `unicorn/filename-case` (`kebabCase`), `id-length` and `id-denylist` (names §4). Turn `id-length` off for `tools/factory/**` until SL-51. Files: `.oxlintrc.json`
+- [X] T017 [S-011] Add `unicorn/filename-case` (`kebabCase`), `id-length` and `id-denylist` (names §4). Turn `id-length` and `id-denylist` off for `tools/factory/**` until SL-51. Files: `.oxlintrc.json`
 - [X] T018 [S-007, S-009] Add the `mise` task `factory:names`. Add CI steps for `--ratchet` and `--commits --base "$BASE"` to the factory gates job. Files: `mise.toml`, `.github/workflows/ci.yml`
 - [X] T019 [S-012] Add the `PostToolUse` hook on `Edit|MultiEdit|Write` that runs `names --hook`. Files: `.claude/settings.json`
 - [X] T020 [S-013] Add the preset command `speckit.analyze.md` (prepend) that runs `factory:names --plan` and reports each fault as critical. Install it, so that `speckit:drift` passes. Files: `tools/speckit/tavola-preset/commands/speckit.analyze.md`, `tools/speckit/tavola-preset/preset.yml`, `.specify/presets/tavola-preset/commands/speckit.analyze.md`, `.specify/presets/tavola-preset/preset.yml`, `.specify/presets/tavola-preset/.composed/speckit.analyze.md`, `.claude/skills/speckit-analyze/SKILL.md`
-- [X] T021 [S-001 to S-013] Set each SL-50 row of names §7 to "Active" (FR-012). Files: `docs/factory/names.md`
+- [X] T021 [S-001 to S-013] Set each SL-50 row of names §7 to "Active" (FR-012). Record U33 to U35 and U37. Files: `docs/factory/names.md`, `docs/factory/README.md`, `docs/architecture/decision-register.md`, `docs/architecture/pins.md`, `docs/architecture/delivery-roadmap.md`, `docs/README.md`
 
 ## Phase 3: checks (verifier)
 
 - [X] T022 Run each command of the [quickstart](quickstart.md#1-run-the-checks).
-- [X] T023 Run `/speckit-factory-verify`. Record the diff size against the appetite, with a reason for each line over it (U36).
+- [X] T023 Run `/speckit-factory-verify`. Record the diff size against the appetite, with a reason for each line over it.
 
 ## Order and parallel work
 

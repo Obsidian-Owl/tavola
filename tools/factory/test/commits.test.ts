@@ -38,6 +38,16 @@ describe("commit subjects", () => {
     assert.equal(faults.length, 3);
   });
 
+  it("fails a summary in the past tense or the -ing form, but not embed", () => {
+    const faults = subjectsAfterBase(
+      "feat(factory): added a check",
+      "fix(factory): dropping a row",
+      "fix(factory): embed the fixture",
+      "feat(factory): proceed with the plan",
+    );
+    assert.equal(faults.length, 2);
+  });
+
   it("rejects a base that git would read as an option", () => {
     const repo = new Repo();
     assert.throws(() => checkCommits(repo.root, BASE_CONFIG, "--output=x"), /not a valid revision/);

@@ -17,7 +17,7 @@
 | `names --write` | Writes the counts to the baseline | 0 |
 | `names --commits --base REF` | Checks each commit subject from REF to `HEAD` | 0, or 1 with faults |
 | `names --plan FILE` | Checks each name of the Names table of a plan | 0, or 1 with faults |
-| `names --hook` | Reads the hook JSON on standard input, and checks `tool_input.file_path` only | 0, or 2 with faults on standard error |
+| `names --hook` | Reads the hook JSON on standard input, and checks `tool_input.file_path` only. It skips an excluded file and each fault of the baseline. | 0, or 2 with faults on standard error |
 
 The `mise` task `factory:names` passes its arguments to the command.
 

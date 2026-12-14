@@ -34,7 +34,7 @@ Each scenario has a layer 3 integration test. It runs the real command on a fixt
 | S-001 | A TypeScript file that obeys every rule of names §2 to §5 | A user runs `mise run factory:names` on it | The command exits 0 and prints no fault | 3, from the plan |
 | S-002 | A TypeScript file with a type `parse_tree` and a module constant `maxBytes` | A user runs `factory:names` | One fault for each name, each with the file, line, rule (§5.1) and the name in the right case | 3, from the plan |
 | S-003 | A function `handleBlock`, and a `check*` function outside `tools/factory` | A user runs `factory:names` | Two faults that cite §3. Each tells the user to use a verb of the lexicon. | 3, from the plan |
-| S-004 | Names `docView`, `cfg`, `data` and a synonym of a glossary term | A user runs `factory:names` | Four faults that cite §4 or §2, each with its replacement, such as `documentView` | 3, from the plan |
+| S-004 | Names `docView`, `cfg`, `data` and a synonym of a glossary term | A user runs `factory:names` | Four faults that cite §4 or §2. A banned word or a synonym gives its replacement, such as `documentView` | 3, from the plan |
 | S-005 | A doc `docs/DeliveryRoadmap.md` and a folder `review_runner` | A user runs `factory:names` | Two faults that cite §5.3 and the glob table row that each breaks | 3, from the plan |
 | S-006 | A front matter schema key `slideLevel`, and a developer contract key `byteStart` | A user runs `factory:names` | One fault for `slideLevel` that cites §5.2. No fault for `byteStart`. | 3, from the plan |
 | S-007 | Commits `Added stuff` and `fix(factory): drop the empty row` since the base | A user runs `factory:names --commits` | One fault for the first commit that cites §5.3. No fault for the second. | 3, from the plan |
@@ -49,8 +49,8 @@ Each scenario has a layer 3 integration test. It runs the real command on a fixt
 
 | Id | Rule |
 |---|---|
-| FR-001 | `factory:names` MUST check each rule of names §7 that has the status "Planned: SL-50". |
-| FR-002 | Each fault MUST give the file, the line, the rule as a link to its names section, the name and a fix. |
+| FR-001 | `factory:names` MUST check each rule of names §7 that the brief lists. |
+| FR-002 | Each fault MUST give the file, the line, the rule id, such as `names §5.1`, the name and a fix. |
 | FR-003 | The word check MUST split each identifier into words, and read the allowed short forms from glossary §5. |
 | FR-004 | The path check MUST read its glob table from `tools/factory/factory.config.json` (U30). |
 | FR-005 | The format key check MUST read each schema in `docs/spec/schemas/` and `schemas/`. |
@@ -58,7 +58,7 @@ Each scenario has a layer 3 integration test. It runs the real command on a fixt
 | FR-007 | `ci-ok` MUST fail when the count of faults for any rule is above the baseline. It MUST pass, with advice, when the count is below. |
 | FR-008 | The baseline MUST be a committed file. Each change to it MUST show in the diff of the pull request. |
 | FR-009 | The hook MUST check only the edited file, in 2 seconds or less for a file of 1,000 lines. |
-| FR-010 | The checks MUST add no new dependency (U30, U32). |
+| FR-010 | The checks MUST add no new dependency except `oxc-parser`, the TypeScript parser (U30, U32, U37). |
 | FR-011 | `/speckit-analyze` MUST run the Names check on `plan.md` through `factory:names`, not by a model's reading. |
 | FR-012 | When this slice merges, each SL-50 row of names §7 MUST show the status "Active". |
 | FR-013 | The synonym list MUST be a glossary table that gives each synonym and its term. `factory:names` MUST read it there ([answer 1](#6-answers)). |
@@ -68,7 +68,7 @@ Each scenario has a layer 3 integration test. It runs the real command on a fixt
 
 - No fix of the current faults. SL-51 clears the baseline to zero.
 - No Go or Python name checks. SL-14 and SL-15 add them.
-- No exemplar module, no new dependency and no change to the rules of names §2 to §5.
+- No exemplar module, no new dependency except `oxc-parser` (U37), and no change to the rules of names §2 to §5.
 - No check of the meaning of a name. The `review-docs` agent keeps that job.
 - No check of branch names. The agent platform sets them (§5.3).
 

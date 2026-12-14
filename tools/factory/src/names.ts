@@ -71,12 +71,20 @@ export function checkNames(
     }
   }
   problems.push(...checkPaths(files, config, lexicon));
-  for (const [schema, nameCase] of Object.entries(config.names.schemaCases)) {
-    if (!files.includes(schema)) continue;
+  for (const schema of files.filter((file) => SCHEMA_PATH.test(file))) {
+    const nameCase = config.names.schemaCases[schema];
+    if (nameCase === undefined) {
+      const fix = "a schema with no case. Add it to names.schemaCases in factory.config.json.";
+      problems.push({ file: schema, line: 1, rule: "names §5.2", name: schema, fix });
+      continue;
+    }
     problems.push(...checkSchema(schema, readText(root, schema) ?? "{}", nameCase, config));
   }
   return problems;
 }
+
+/** The schemas of the formats (FR-005). */
+const SCHEMA_PATH = /^(docs\/spec\/)?schemas\/[^/]+\.schema\.json$/;
 
 /** Each symbol whose words hold the words of `term`, such as `parseDocument` for `document`. */
 export function findSymbols(root: string, config: FactoryConfig, term: string): SymbolRow[] {
@@ -133,12 +141,11 @@ export function loadBaseline(root: string): RatchetBaseline {
 }
 
 /** Writes the faults as the new baseline, sorted, with no lines, so an edit above a fault changes nothing. */
-export function writeBaseline(root: string, problems: readonly NameProblem[]): number {
+export function writeBaseline(root: string, problems: readonly NameProblem[]): void {
   const entries = problems
     .map((problem) => ({ rule: problem.rule, file: problem.file, name: problem.name }))
     .toSorted((first, second) => keyOf(first).localeCompare(keyOf(second)));
   writeFileSync(join(root, BASELINE_PATH), `${JSON.stringify(entries, null, 2)}\n`);
-  return entries.length;
 }
 
 /** The faults that the baseline does not hold. */
@@ -155,27 +162,34 @@ export function withoutBaseline(
  * first word of a function name is a verb, and names §3 leaves the verbs open.
  */
 export function checkPlanNames(root: string, lexicon: Lexicon, plan: string): NameProblem[] {
-  const lines = (readText(root, plan) ?? "").split("\n");
+  const text = readText(root, plan);
+  if (text === undefined) throw new Error(`${plan} does not exist`);
+  const lines = text.split("\n");
   const header = lines.findIndex((line) => line.startsWith("| New public name |"));
-  if (header === -1) return [];
+  if (header === -1) throw new Error(`${plan} has no Names table "| New public name |"`);
   const problems: NameProblem[] = [];
   for (let index = header + 2; lines[index]?.startsWith("|") === true; index += 1) {
     const cell = (lines[index] ?? "").split("|")[1] ?? "";
     for (const name of codeWords(cell)) {
-      const words = splitWords(name);
-      const checked = /^[a-z]+[A-Z]/.test(name) ? words.slice(1) : words;
-      const unknown = checked.find((word) => !isKnownWord(word, lexicon));
-      if (unknown === undefined) continue;
-      problems.push({
-        file: plan,
-        line: index + 1,
-        rule: "names §2",
-        name,
-        fix: `"${unknown}" has no glossary row. Add the row before the code uses the word.`,
-      });
+      const fix = planWordFault(name, lexicon);
+      if (fix !== undefined)
+        problems.push({ file: plan, line: index + 1, rule: "names §2", name, fix });
     }
   }
   return problems;
+}
+
+/** A synonym in any word, or a word with no glossary row. The verb table is open (names §3). */
+function planWordFault(name: string, lexicon: Lexicon): string | undefined {
+  const words = splitWords(name);
+  const synonym = words.find((word) => lexicon.synonyms.has(word));
+  if (synonym !== undefined) {
+    return `"${synonym}" is a synonym. Use the glossary term "${lexicon.synonyms.get(synonym)}".`;
+  }
+  const nouns = /^[a-z]+[A-Z]/.test(name) ? words.slice(1) : words;
+  const unknown = nouns.find((word) => !isKnownWord(word, lexicon));
+  if (unknown === undefined) return undefined;
+  return `"${unknown}" has no glossary row. Add the row before the code uses the word.`;
 }
 
 function isKnownWord(word: string, lexicon: Lexicon): boolean {
@@ -204,8 +218,9 @@ type AstNode = Record<string, unknown>;
 
 /** The declared names of a source file. With `symbolsOnly`, only module and class members. */
 function declarationsOf(file: string, text: string, symbolsOnly = false): Declaration[] {
-  const program: unknown = parseSync(file, text).program;
-  if (!isRecord(program)) return [];
+  const result = parseSync(file, text);
+  const program: unknown = result.program;
+  if (!isRecord(program) || result.errors.length > 0) return [];
   const lineStarts = [0, ...[...text.matchAll(/\n/g)].map((match) => match.index + 1)];
   const lineOf = (node: AstNode): number => {
     const offset = Number(node["start"]);
@@ -250,6 +265,9 @@ function namesOf(node: AstNode, parents: readonly AstNode[]): NameEntry[] {
   if (type === "TSTypeParameter") return [[node["name"], "type parameter", ["PascalCase"], false]];
   if (type === "MethodDefinition") {
     return node["kind"] === "constructor" ? [] : [[node["key"], "method", ["camelCase"], true]];
+  }
+  if (type === "PropertyDefinition" || type === "TSPropertySignature") {
+    return node["computed"] === true ? [] : [[node["key"], "property", ["camelCase"], false]];
   }
   if (type === "VariableDeclarator") return variableNames(node, parents);
   return FUNCTION_TYPES.has(type) ? functionNames(node, type) : [];
@@ -464,6 +482,7 @@ function joinWords(words: readonly string[], nameCase: CodeCase): string {
 const PATH_CASES: Readonly<Record<NameCase, RegExp>> = {
   "kebab-case": /^[a-z0-9]+(-[a-z0-9]+)*$/,
   camelCase: /^[a-z][a-zA-Z0-9]*$/,
+  "NNN-kebab-case": /^\d{3}-[a-z0-9]+(-[a-z0-9]+)*$/,
 };
 
 /** Checks each file and folder against the first row of the glob table that it matches (U30). */
@@ -481,13 +500,14 @@ function checkPaths(
       (row) => row.glob.endsWith("/") === isFolder && matchesAny(path, [row.glob]),
     );
     if (rule === undefined) continue;
+    const base =
+      path
+        .slice(0, isFolder ? -1 : undefined)
+        .split("/")
+        .pop() ?? "";
+    const segments = isFolder ? [base] : base.split(".").slice(0, -1);
     const name =
-      (
-        path
-          .slice(0, isFolder ? -1 : undefined)
-          .split("/")
-          .pop() ?? ""
-      ).split(".")[0] ?? "";
+      segments.find((segment) => !PATH_CASES[rule.case].test(segment)) ?? segments[0] ?? "";
     const wanted = joinPath(splitWords(name), rule.case);
     if (!PATH_CASES[rule.case].test(name)) {
       const fix = `rename to ${wanted}. The glob table row ${rule.glob} wants ${rule.case}.`;
@@ -511,7 +531,8 @@ function foldersOf(files: readonly string[]): string[] {
 }
 
 function joinPath(words: readonly string[], nameCase: NameCase): string {
-  return nameCase === "kebab-case" ? words.join("-") : joinWords(words, "camelCase");
+  if (nameCase === "camelCase") return joinWords(words, "camelCase");
+  return nameCase === "kebab-case" ? words.join("-") : `NNN-${words.join("-")}`;
 }
 
 /** Checks the property keys, and in a kebab-case schema the enum values, of one schema (names §5.2). */

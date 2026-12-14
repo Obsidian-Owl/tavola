@@ -22,7 +22,7 @@ export interface FactoryConfig {
 }
 
 /** The case that a path or a format key must have. */
-export type NameCase = "kebab-case" | "camelCase";
+export type NameCase = "kebab-case" | "camelCase" | "NNN-kebab-case";
 
 interface PathRule {
   /** A glob that ends with `/` matches folders. Any other glob matches files. */
@@ -59,7 +59,7 @@ const CHECKS: readonly ((v: unknown) => boolean)[] = [
   (v) => isStringArray(field(field(v, "names"), "externalKeys")),
 ];
 
-const CASES: ReadonlySet<string> = new Set(["kebab-case", "camelCase"]);
+const CASES: ReadonlySet<string> = new Set(["kebab-case", "camelCase", "NNN-kebab-case"]);
 
 export function loadConfig(root: string): FactoryConfig {
   const raw: unknown = JSON.parse(readFileSync(join(root, CONFIG_PATH), "utf8"));
