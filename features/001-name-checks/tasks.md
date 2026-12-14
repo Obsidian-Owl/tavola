@@ -11,7 +11,7 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 
 ## Phase 1: red tests (test author)
 
-- [ ] T001 [P] [S-001, S-002, S-003, S-004, S-005, S-006] Write six tests, `001/S-001 …` to `001/S-006 …`, one for each row of spec §2. The fixtures copy the real glossary and names docs, and add a synonym row. Files: `tools/factory/test/scenarios/names-rules.test.ts`
+- [ ] T001 [P] [S-001, S-002, S-003, S-004, S-005, S-006] Write six tests, `001/S-001 …` to `001/S-006 …`, one for each row of spec §2. The fixtures copy the real glossary and names docs, and add a synonym row. Files: `tools/factory/test/scenarios/names-rules.test.ts`, `tools/factory/test/scenarios/names-fixture.ts`
 - [ ] T002 [P] [S-007] Write `001/S-007 …`: two commits after the base, then `names --commits --base`. Files: `tools/factory/test/scenarios/names-commits.test.ts`
 - [ ] T003 [P] [S-008] Write `001/S-008 …`: `names document` lists both symbols as `kind name file:line`. Files: `tools/factory/test/scenarios/names-find.test.ts`
 - [ ] T004 [P] [S-009, S-010] Write `001/S-009 …` and `001/S-010 …` with a baseline of five faults. Assert that S-009 names only the new fault. Files: `tools/factory/test/scenarios/names-ratchet.test.ts`
@@ -27,7 +27,7 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 - [ ] T011 [S-002, S-003, S-004, S-013] Write `loadLexicon` and `splitWords`. Fill each field of data-model.md `Lexicon` from its doc table. Stop with the file and line when a table does not parse. Files: `tools/factory/src/lexicon.ts`, `tools/factory/test/lexicon.test.ts`
 - [ ] T012 [S-001 to S-006, S-008] Write `checkNames` and `findSymbols` with `ts.createSourceFile`. Each fault is a data-model.md `NameProblem` (`file`, `line`, `rule`, `name`, `fix`). Check paths with `names.paths` and format keys with `names.schemaCases`. Files: `tools/factory/src/names.ts`, `tools/factory/test/names.test.ts`
 - [ ] T013 [S-007] Write `checkCommits`. Read the scopes from the CALM node ids, `factory`, `review`, `features` (U35) and the docs topic files. Skip merge and revert commits. Files: `tools/factory/src/commits.ts`, `tools/factory/test/commits.test.ts`
-- [ ] T014 [S-009, S-010] Write `checkRatchet` and the baseline write (data-model.md `RatchetBaseline`), with the states of [data model §3](data-model.md#3-ratchet-states). Files: `tools/factory/src/names.ts`
+- [ ] T014 [S-009, S-010] Write `checkRatchet` and the baseline write (data-model.md `RatchetBaseline`), with the states of [data model §4](data-model.md#4-ratchet-states). Files: `tools/factory/src/names.ts`
 - [ ] T015 [S-012, S-013] Write `checkPlanNames`. Add the command `names` with the modes of the [contract](contracts/names-command.md#1-usage). Files: `tools/factory/src/names.ts`, `tools/factory/src/cli.ts`
 - [ ] T016 [S-009] Run `names --write` and commit the baseline of the current faults. Files: `tools/factory/names-baseline.json`
 - [ ] T017 [S-011] Add `unicorn/filename-case` (`kebabCase`), `id-length` and `id-denylist` (names §4). Turn `id-length` off for `tools/factory/**` until SL-51. Files: `.oxlintrc.json`
