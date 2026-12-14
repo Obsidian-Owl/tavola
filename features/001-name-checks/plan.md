@@ -78,7 +78,7 @@ Follow [names](../../docs/factory/names.md#2-the-lexicon). The glossary rows com
 |---|---|
 | Simplicity: no structure for a future need | Pass. Go and Python checks wait for SL-14 and SL-15. The modes map to scenarios. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. The parser is used directly. One `NameProblem` type serves each mode. |
-| Appetite: estimate of changed lines | About 1,050 lines outside this folder and 450 inside, against 1,200. The real diff is about 1,700 lines of code, config and tests; the pull request gives the reason. The owner answer of 14 December 2026 makes the appetite a guide, not a gate. PR #13 records it as U36. The plan keeps each part that a scenario needs. |
+| Appetite: estimate of changed lines | Counted as factory §2 says (code, config and tests): about 1,700 lines against 1,200. The first estimate, about 1,050 lines outside this folder, mixed in docs. The pull request gives the reason for the size. The owner answer of 14 December 2026 makes the appetite a guide, not a gate. PR #13 records it as U36. The plan keeps each part that a scenario needs. |
 
 ## 7. Risks
 
