@@ -53,6 +53,7 @@ All rows sit on the experiment branch. None reaches `main`.
 |---|---|---|
 | `micromark` 4.0.3 and `micromark-extension-gfm` 3.0.0 | S-001, S-002: the parser under test ([pins §6](../../docs/architecture/pins.md#6-libraries)) | None. They are the subject of EXP-06. |
 | `yaml` 2.9.1, as a stand-in for the Tavola YAML parser | S-001: C08 counts a YAML parse in each rich block | No YAML parse. It would hide a real cost. |
+| esbuild 0.28.2 ([pins §7.1](../../docs/architecture/pins.md#71-pinned-tools)) | S-001, S-002: one bundle for Chromium and its Worker, and one for the SEA (FR-004, FR-006) | Import maps over `node_modules`: the CommonJS parts of the tree break, and the SEA needs one file anyway. |
 | Playwright 1.66.0 | S-001, S-002: headless Chromium and its CPU throttle | A browser without a throttle. It cannot stand in for the slowest device. |
 | A GitHub Actions workflow on the branch | S-001, S-003: timings from a CI runner | This container. It is not the runner that pins §9 calibrates. |
 
