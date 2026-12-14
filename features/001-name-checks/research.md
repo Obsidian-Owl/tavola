@@ -16,7 +16,7 @@
 | Synonym home | A glossary table, "Synonyms not used in code" (U33) | The glossary is the lexicon. | The config file; the "Do not write" column of glossary §3, which is prose. |
 | Module constant | A `const` at module level with a literal or `as const` value | Names §5.1 asks `UPPER_SNAKE` for a module constant. A `const` that holds a function is a function. | Every top-level `const`: false faults. |
 | Format keys | Keys under `properties`, and string `enum` values, of each schema that the config names | Names §5.2. JSON Schema keywords, such as `$defs`, are not format keys. | All keys in the file: false faults. |
-| Commit scopes | The CALM node ids, `factory`, `review` and the base names of the docs topic files | The scope list of names §5.3 | A fixed list: drifts from the model |
+| Commit scopes | The CALM node ids, `factory`, `review`, `features` (U35) and the base names of the docs topic files | The scope list of names §5.3 | A fixed list: drifts from the model |
 | Commits that Git writes | Skip merge commits and `Revert "…"` subjects | Spec §5 | Check all: false faults |
 | Baseline | Each old fault as `rule file name`, with no line, in `tools/factory/names-baseline.json` | S-009 names only the new fault. With no line, an edit above a fault does not change the file. | Counts only: cannot name the new fault. Lines too: churn on each edit. |
 | Hook | `PostToolUse` on `Edit`, `Write` and `MultiEdit`. Exit 2 with the faults on standard error, so the agent reads them. | Claude Code feeds exit 2 stderr back to the agent. A post hook cannot undo the edit. | `PreToolUse`: the new text is not on disk yet. |

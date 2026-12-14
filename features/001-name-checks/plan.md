@@ -29,7 +29,7 @@ flowchart LR
 | Item | Value |
 |---|---|
 | CALM change | None. The model sets `ignoreFolders: ["tools/**"]`, and no package changes. |
-| Decision records | U33: the synonym table is in the glossary. U34: layer 3 tests prove the scenarios of a factory tool. |
+| Decision records | U33: the synonym table is in the glossary. U34: layer 3 tests prove the scenarios of a factory tool. U35: the commit scope `features`. |
 | Impact | `tools/factory/`, `.oxlintrc.json`, `mise.toml`, `.github/workflows/ci.yml`, `.claude/settings.json`, the analyze preset, glossary, names §7, decision register |
 
 ## 3. Test strategy
@@ -78,13 +78,13 @@ Follow [names](../../docs/factory/names.md#2-the-lexicon). The glossary rows com
 |---|---|
 | Simplicity: no structure for a future need | Pass. Go and Python checks wait for SL-14 and SL-15. The modes map to scenarios. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. The compiler API is direct. One `NameProblem` type serves each mode. |
-| Appetite: estimate of changed lines | About 1,050 lines of code, tests, config and docs outside this folder, of 1,200. This folder adds about 450 lines. |
+| Appetite: estimate of changed lines | About 1,050 lines outside this folder and 450 inside, against 1,200. The owner treats the appetite as a guide, not a gate. The plan keeps each part that a scenario needs. |
 
 ## 7. Risks
 
 | Risk | Response |
 |---|---|
-| The first commit of this branch has the scope `features`, so `--commits` fails it | The project lead chooses: squash merge with a correct title and skip commits before the check exists, or accept the fault once |
+| A rule in names §3 to §5 changes | The check reads the rule from its doc home, so the docs edit changes the check |
 | The rules parse Markdown tables, and an edit to a table breaks the parse | A unit test loads the real glossary and names docs. A parse failure stops the command with the file and line. |
 
 ## 8. Read next

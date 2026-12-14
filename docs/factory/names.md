@@ -124,7 +124,7 @@ A format key is a key in a file that a person writes. Its case is part of the fo
 | Docs | `kebab-case.md`. Only `README`, `AGENTS`, `STANDARD`, `REVIEW-STANDARD` and `SKILL` use capitals. | `delivery-roadmap.md` |
 | Feature folders | `features/NNN-kebab-name/` | `features/004-core-parse/` |
 | Branches | `type/kebab-topic`, or the name that the agent platform sets | `fix/fence-repair` |
-| Commits | [Conventional Commits 1.0](https://www.conventionalcommits.org/en/v1.0.0/): `type(scope): summary`. The scope is a CALM node, `factory`, `review` or a docs topic file. The summary is in the imperative and in lower case. | `fix(factory): …` |
+| Commits | [Conventional Commits 1.0](https://www.conventionalcommits.org/en/v1.0.0/): `type(scope): summary`. The scope is a CALM node, `factory`, `review`, `features` (a change to feature folders only) or a docs topic file. The summary is in the imperative and in lower case. | `fix(factory): …` |
 | Commit types | `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `build`, `ci`, `chore`, `revert` | |
 | Scenario tests | The name starts with the scenario token ([factory §5](README.md#5-proof-by-tests)) | `001/S-004 …` |
 | Other tests | The unit, then the behaviour, as a sentence | `parseDocument rejects a BOM` |
@@ -172,6 +172,7 @@ Each rule that a script can check has a CI check, as [guardrails §1](guardrails
 | [U30](../architecture/decision-register.md#owner-decisions-u) | Path names checked by a project script |
 | [U32](../architecture/decision-register.md#owner-decisions-u) | Word check in the factory script |
 | [U33](../architecture/decision-register.md#owner-decisions-u) | Synonym table in the glossary |
+| [U35](../architecture/decision-register.md#owner-decisions-u) | Commit scope for feature folders |
 | [C71](../architecture/conflict-log.md) | Format keys in kebab-case |
 
 ## 9. Read next
