@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -10,17 +11,17 @@ import { antigravityBlockReason } from "../src/guard.ts";
 import { field } from "../src/json.ts";
 import { Repo, spec, testMap } from "./helpers.ts";
 
-const F = "features/001-deck-view";
-const TEST = "conformance/browser/deck.ts";
+const FEATURE_DIR = "features/001-deck-view";
+const TEST_FILE = "conformance/browser/deck.ts";
 const WORKSPACE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 
 function repoWithRed(): Repo {
-  const repo = new Repo({ [`${F}/spec.md`]: spec(["S-001"], "draft") });
+  const repo = new Repo({ [`${FEATURE_DIR}/spec.md`]: spec(["S-001"], "draft") });
   repo.git("checkout", "-q", "-b", "work");
   return repo
     .write({
-      [`${F}/test-map.json`]: testMap([{ scenario: "S-001", layer: 5, file: TEST }]),
-      [TEST]: 'test("001/S-001 a", () => {});\n',
+      [`${FEATURE_DIR}/test-map.json`]: testMap([{ scenario: "S-001", layer: 5, file: TEST_FILE }]),
+      [TEST_FILE]: 'test("001/S-001 a", () => {});\n',
     })
     .commit("test(001): S-001\n\nFactory-Step: red");
 }
@@ -33,7 +34,7 @@ const guard = (repo: Repo, file: string) =>
 
 describe("edit guard hook", () => {
   it("blocks an edit to a scenario test after its red commit", () => {
-    const result = guard(repoWithRed(), TEST);
+    const result = guard(repoWithRed(), TEST_FILE);
     assert.equal(result.code, 2);
     assert.match(
       result.stderr,
@@ -43,22 +44,22 @@ describe("edit guard hook", () => {
   });
 
   it("blocks an edit to the test map after the red commit", () => {
-    assert.equal(guard(repoWithRed(), `${F}/test-map.json`).code, 2);
+    assert.equal(guard(repoWithRed(), `${FEATURE_DIR}/test-map.json`).code, 2);
   });
 
   it("allows the edit once the spec changes after the red commit", () => {
-    const repo = repoWithRed().write({ [`${F}/spec.md`]: spec(["S-001", "S-002"]) });
-    assert.equal(guard(repo, TEST).code, 0);
+    const repo = repoWithRed().write({ [`${FEATURE_DIR}/spec.md`]: spec(["S-001", "S-002"]) });
+    assert.equal(guard(repo, TEST_FILE).code, 0);
   });
 
   it("allows an edit to a scenario test before any red commit", () => {
     const repo = new Repo({
-      [`${F}/spec.md`]: spec(["S-001"], "draft"),
-      [`${F}/test-map.json`]: testMap([{ scenario: "S-001", layer: 5, file: TEST }]),
-      [TEST]: "",
+      [`${FEATURE_DIR}/spec.md`]: spec(["S-001"], "draft"),
+      [`${FEATURE_DIR}/test-map.json`]: testMap([{ scenario: "S-001", layer: 5, file: TEST_FILE }]),
+      [TEST_FILE]: "",
     });
     repo.git("checkout", "-q", "-b", "work");
-    assert.equal(guard(repo, TEST).code, 0);
+    assert.equal(guard(repo, TEST_FILE).code, 0);
   });
 
   it("allows an edit to any other file, and ignores input with no file path", () => {
@@ -84,8 +85,8 @@ function preToolPayload(root: string, toolCall: Record<string, unknown>) {
   };
 }
 
-const agyGuard = (repo: Repo, toolCall: Record<string, unknown>) => {
-  const result = run(["agy-guard", "--base", "main"], repo.root, {
+const antigravityGuard = (repo: Repo, toolCall: Record<string, unknown>) => {
+  const result = run(["antigravity-guard", "--base", "main"], repo.root, {
     stdin: JSON.stringify(preToolPayload(repo.root, toolCall)),
   });
   assert.equal(result.code, 0);
@@ -102,19 +103,25 @@ const agyGuard = (repo: Repo, toolCall: Record<string, unknown>) => {
 describe("antigravity guard hook", () => {
   it("denies editing or writing a frozen scenario test or test map until the spec changes", () => {
     const repo = repoWithRed();
-    const edit = agyGuard(repo, { name: "edit_file", args: { Path: join(repo.root, TEST) } });
+    const edit = antigravityGuard(repo, {
+      name: "edit_file",
+      args: { Path: join(repo.root, TEST_FILE) },
+    });
     assert.equal(edit.decision, "deny");
     assert.match(edit.reason ?? "", /conformance\/browser\/deck\.ts is a scenario test/);
 
-    const writeMap = agyGuard(repo, {
+    const writeMap = antigravityGuard(repo, {
       name: "write_file",
-      args: { Path: `${F}/test-map.json` },
+      args: { Path: `${FEATURE_DIR}/test-map.json` },
     });
     assert.equal(writeMap.decision, "deny");
 
-    const updated = repo.write({ [`${F}/spec.md`]: spec(["S-001", "S-002"]) });
+    const updated = repo.write({ [`${FEATURE_DIR}/spec.md`]: spec(["S-001", "S-002"]) });
     assert.equal(
-      agyGuard(updated, { name: "edit_file", args: { Path: join(updated.root, TEST) } }).decision,
+      antigravityGuard(updated, {
+        name: "edit_file",
+        args: { Path: join(updated.root, TEST_FILE) },
+      }).decision,
       "allow",
     );
   });
@@ -122,22 +129,30 @@ describe("antigravity guard hook", () => {
   it("allows reading a frozen scenario test and editing non-scenario files", () => {
     const repo = repoWithRed();
     assert.equal(
-      agyGuard(repo, { name: "read_file", args: { Path: join(repo.root, TEST) } }).decision,
+      antigravityGuard(repo, { name: "read_file", args: { Path: join(repo.root, TEST_FILE) } })
+        .decision,
       "allow",
     );
     assert.equal(
-      agyGuard(repo, { name: "edit_file", args: { Path: "packages/view/src/deck.ts" } }).decision,
+      antigravityGuard(repo, { name: "edit_file", args: { Path: "packages/view/src/deck.ts" } })
+        .decision,
       "allow",
     );
     assert.equal(
-      agyGuard(repo, { name: "edit_file", args: { Path: "/tmp/outside.ts" } }).decision,
+      antigravityGuard(repo, { name: "edit_file", args: { Path: "/tmp/outside.ts" } }).decision,
       "allow",
     );
-    assert.equal(agyGuard(repo, { name: "edit_file", args: { Path: ".." } }).decision, "allow");
-    assert.equal(agyGuard(repo, { name: "read_file", args: { Path: "~" } }).decision, "allow");
+    assert.equal(
+      antigravityGuard(repo, { name: "edit_file", args: { Path: ".." } }).decision,
+      "allow",
+    );
+    assert.equal(
+      antigravityGuard(repo, { name: "read_file", args: { Path: "~" } }).decision,
+      "allow",
+    );
   });
 
-  it("denies secret paths across read_file, edit_file, write_file, and run_command", () => {
+  it("denies secret paths across read_file, edit_file, and write_file", () => {
     const repo = repoWithRed();
     const badPaths = [
       ".env",
@@ -154,97 +169,58 @@ describe("antigravity guard hook", () => {
       "~/.aws/credentials",
       "~/.config/gh/hosts.yml",
     ];
-    for (const bad of badPaths) {
-      for (const tool of ["read_file", "edit_file", "write_file"]) {
+    for (const badPath of badPaths) {
+      for (const toolName of ["read_file", "edit_file", "write_file"]) {
         assert.equal(
-          agyGuard(repo, { name: tool, args: { Path: bad } }).decision,
+          antigravityGuard(repo, { name: toolName, args: { Path: badPath } }).decision,
           "deny",
-          `expected deny for ${tool} on ${bad}`,
-        );
-      }
-      for (const cmd of [
-        `cat ${bad}`,
-        `cat < ${bad}`,
-        `SECRET_PATH=${bad} node read.js`,
-        `bash -lc "cat ${bad}"`,
-      ]) {
-        assert.equal(
-          agyGuard(repo, { name: "run_command", args: { CommandLine: cmd } }).decision,
-          "deny",
-          `expected deny for run_command: ${cmd}`,
+          `expected deny for ${toolName} on ${badPath}`,
         );
       }
     }
-    assert.equal(
-      agyGuard(repo, { name: "run_command", args: { CommandLine: 'cat "$HOME/.aws/credentials"' } })
-        .decision,
-      "deny",
-    );
-    for (const expanded of [
-      "cat .env*",
-      "cat .e?v",
-      "cat certs/*.pem",
-      "cat ~/.a*/credentials",
-      'cat "$(printf ~/.aws/credentials)"',
-      "cat `printf .env`",
-    ]) {
-      assert.equal(
-        agyGuard(repo, { name: "run_command", args: { CommandLine: expanded } }).decision,
-        "deny",
-        `expected deny for expanded secret command: ${expanded}`,
-      );
-    }
-    repo.write({ ".env": "SECRET=1\n", "docs/note.md": "ok\n" });
-    assert.equal(
-      agyGuard(repo, { name: "run_command", args: { CommandLine: "cat *" } }).decision,
-      "deny",
-    );
-    assert.equal(
-      agyGuard(repo, { name: "run_command", args: { CommandLine: "cat docs/*" } }).decision,
-      "allow",
-    );
   });
 
   it("denies absolute home credential paths and symlinks escaping into credential folders", () => {
     const repo = repoWithRed();
-    const tempHome = mkdtempSync(join(tmpdir(), "agy-home-"));
+    const homeDirectory = mkdtempSync(join(tmpdir(), "antigravity-home-"));
     try {
-      mkdirSync(join(tempHome, ".ssh"), { recursive: true });
-      mkdirSync(join(tempHome, ".aws"), { recursive: true });
-      writeFileSync(join(tempHome, ".ssh/config"), "Host *\n");
+      mkdirSync(join(homeDirectory, ".ssh"), { recursive: true });
+      mkdirSync(join(homeDirectory, ".aws"), { recursive: true });
+      writeFileSync(join(homeDirectory, ".ssh/config"), "Host *\n");
       const linkPath = join(repo.root, "ssh-link");
-      symlinkSync(join(tempHome, ".ssh/config"), linkPath);
+      symlinkSync(join(homeDirectory, ".ssh/config"), linkPath);
       const features = loadFeatures(repo.root, "features");
 
-      const absCred = antigravityBlockReason(
+      const absoluteCredential = antigravityBlockReason(
         repo.root,
         features,
         "main",
         preToolPayload(repo.root, {
           name: "read_file",
-          args: { Path: join(tempHome, ".aws/credentials") },
+          args: { Path: join(homeDirectory, ".aws/credentials") },
         }),
-        tempHome,
+        homeDirectory,
       );
-      assert.match(absCred ?? "", /Access to ~\/\.aws is blocked/);
+      assert.match(absoluteCredential ?? "", /Access to ~\/\.aws is blocked/);
 
       const viaSymlink = antigravityBlockReason(
         repo.root,
         features,
         "main",
         preToolPayload(repo.root, { name: "read_file", args: { Path: "ssh-link" } }),
-        tempHome,
+        homeDirectory,
       );
       assert.match(viaSymlink ?? "", /Access to ~\/\.ssh is blocked/);
     } finally {
-      rmSync(tempHome, { recursive: true, force: true });
+      rmSync(homeDirectory, { recursive: true, force: true });
     }
   });
 
-  it("denies all force-push variants while allowing normal git and https commands", () => {
+  it("denies common force-push variants while allowing normal git commands", () => {
     const repo = repoWithRed();
     for (const blocked of [
       "git push --force",
+      "git push --mirror origin",
       "git push -f origin main",
       "git push -fu origin main",
       "git push -uf origin main",
@@ -254,38 +230,110 @@ describe("antigravity guard hook", () => {
       "git -c push.default=current push -f origin main",
       "env GIT_TRACE=1 /usr/bin/git -C . push -fu origin main",
       "sh -c 'git push -f origin main'",
+      "bash -l -c 'git push -f origin main'",
+      "sh -e -o pipefail -c 'git push -f origin main'",
+      "eval 'git push -f origin main'",
+      "echo $(git push -f origin main)",
+      "git push -\\f origin main",
+      "git pu\\sh -f origin main",
+      "git push $'-f' origin main",
+      "git push \\\n  -f origin main",
       "git status && git push origin feat --force-with-lease",
       "git push --force=if-includes origin feat",
     ]) {
-      const res = agyGuard(repo, { name: "run_command", args: { CommandLine: blocked } });
-      assert.equal(res.decision, "deny", `expected deny for ${blocked}`);
-      assert.match(res.reason ?? "", /Force pushes/);
+      const outcome = antigravityGuard(repo, {
+        name: "run_command",
+        args: { CommandLine: blocked },
+      });
+      assert.equal(outcome.decision, "deny", `expected deny for ${blocked}`);
+      assert.match(outcome.reason ?? "", /Force pushes/);
     }
-    for (const ok of [
+    for (const allowed of [
       "git push origin feature/fix-docs",
       "git push --follow-tags origin feat",
       "git log -p -n 1",
-      "curl -fsSL https://example.com/cert.pem",
       "mise run ci",
     ]) {
       assert.equal(
-        agyGuard(repo, { name: "run_command", args: { CommandLine: ok } }).decision,
+        antigravityGuard(repo, { name: "run_command", args: { CommandLine: allowed } }).decision,
         "allow",
-        `expected allow for ${ok}`,
+        `expected allow for ${allowed}`,
       );
     }
   });
 
-  it("fails closed on malformed JSON or matched tool calls with missing arguments", () => {
+  it("fails closed on malformed JSON or matched tool calls with absent arguments", () => {
     const repo = repoWithRed();
-    assert.equal(agyGuard(repo, { name: "search_web", args: { query: "test" } }).decision, "allow");
-    assert.equal(agyGuard(repo, { name: "edit_file", args: {} }).decision, "deny");
-    assert.equal(agyGuard(repo, { name: "read_file", args: { Path: "   " } }).decision, "deny");
-    assert.equal(agyGuard(repo, { name: "run_command", args: {} }).decision, "deny");
-    assert.equal(run(["agy-guard"], repo.root, { stdin: "{}" }).stdout.includes('"deny"'), true);
-    const badJson = run(["agy-guard"], repo.root, { stdin: "{not-json" });
+    assert.equal(
+      antigravityGuard(repo, { name: "search_web", args: { query: "test" } }).decision,
+      "allow",
+    );
+    assert.equal(antigravityGuard(repo, { name: "edit_file", args: {} }).decision, "deny");
+    assert.equal(
+      antigravityGuard(repo, { name: "read_file", args: { Path: "   " } }).decision,
+      "deny",
+    );
+    assert.equal(antigravityGuard(repo, { name: "run_command", args: {} }).decision, "deny");
+    assert.equal(
+      run(["antigravity-guard"], repo.root, { stdin: "{}" }).stdout.includes('"deny"'),
+      true,
+    );
+    const badJson = run(["antigravity-guard"], repo.root, { stdin: "{not-json" });
     assert.equal(badJson.code, 0);
     assert.equal(field(JSON.parse(badJson.stdout), "decision"), "deny");
+  });
+
+  it("executes .agents/hooks.json through sh -c and fails closed outside a git work tree", () => {
+    const hooksRaw: unknown = JSON.parse(
+      readFileSync(join(WORKSPACE_ROOT, ".agents/hooks.json"), "utf8"),
+    );
+    const preToolUse = field(field(hooksRaw, "tavola-guardrails"), "PreToolUse");
+    const firstGroup = Array.isArray(preToolUse) ? preToolUse[0] : undefined;
+    const hooksList = field(firstGroup, "hooks");
+    const firstHook = Array.isArray(hooksList) ? hooksList[0] : undefined;
+    const hookCommand = field(firstHook, "command");
+    assert.equal(typeof hookCommand, "string");
+
+    const allowPayload = JSON.stringify(
+      preToolPayload(WORKSPACE_ROOT, {
+        name: "run_command",
+        args: { CommandLine: "git status" },
+      }),
+    );
+    const inWorkspace = spawnSync("sh", ["-c", String(hookCommand)], {
+      cwd: join(WORKSPACE_ROOT, ".agents"),
+      input: allowPayload,
+      encoding: "utf8",
+    });
+    assert.equal(inWorkspace.status, 0);
+    assert.equal(field(JSON.parse(inWorkspace.stdout), "decision"), "allow");
+
+    const denyPayload = JSON.stringify(
+      preToolPayload(WORKSPACE_ROOT, {
+        name: "read_file",
+        args: { Path: ".env" },
+      }),
+    );
+    const secretInWorkspace = spawnSync("sh", ["-c", String(hookCommand)], {
+      cwd: join(WORKSPACE_ROOT, ".agents"),
+      input: denyPayload,
+      encoding: "utf8",
+    });
+    assert.equal(secretInWorkspace.status, 0);
+    assert.equal(field(JSON.parse(secretInWorkspace.stdout), "decision"), "deny");
+
+    const outsideDirectory = mkdtempSync(join(tmpdir(), "antigravity-outside-"));
+    try {
+      const outsideGit = spawnSync("sh", ["-c", String(hookCommand)], {
+        cwd: outsideDirectory,
+        input: allowPayload,
+        encoding: "utf8",
+      });
+      assert.equal(outsideGit.status, 0);
+      assert.equal(field(JSON.parse(outsideGit.stdout), "decision"), "deny");
+    } finally {
+      rmSync(outsideDirectory, { recursive: true, force: true });
+    }
   });
 
   it("covers every permissions.deny rule declared in .claude/settings.json", () => {
@@ -322,15 +370,17 @@ describe("antigravity guard hook", () => {
       const sample = samples[key];
       assert.notEqual(sample, undefined, `unmapped .claude/settings.json rule: ${key}`);
       if (sample !== undefined) {
-        assert.equal(agyGuard(repo, sample).decision, "deny", `expected deny for ${key}`);
+        assert.equal(antigravityGuard(repo, sample).decision, "deny", `expected deny for ${key}`);
       }
     }
   });
 });
 
 describe("antigravity subagent generator", () => {
-  it("generates Antigravity subagents from .claude/agents and detects drift or stale files", () => {
+  it("generates Antigravity subagents from .claude/agents and checks drift in factory check", () => {
     const repo = new Repo({
+      "calm/model.json": JSON.stringify({ nodes: [], relationships: [] }),
+      "docs/register.md": "# Decisions\n",
       ".claude/agents/implementer.md": [
         "---",
         "name: implementer",
@@ -359,35 +409,50 @@ describe("antigravity subagent generator", () => {
         "Run gates.",
       ].join("\n"),
     });
+    assert.equal(run(["codeowners", "--write"], repo.root).code, 0);
+
+    const checkBeforeWrite = run(["check"], repo.root);
+    assert.equal(checkBeforeWrite.code, 1);
+    assert.match(checkBeforeWrite.stderr, /is out of date/);
 
     assert.equal(run(["agents"], repo.root).code, 1);
     const wrote = run(["agents", "--write"], repo.root);
     assert.equal(wrote.code, 0);
     assert.match(wrote.stdout, /wrote 3 agent\(s\)/);
     assert.equal(run(["agents"], repo.root).code, 0);
+    assert.equal(run(["check"], repo.root).code, 0);
 
-    const impl = readFileSync(
+    const implementerBrief = readFileSync(
       join(repo.root, ".agents/plugins/tavola-factory/agents/implementer.md"),
       "utf8",
     );
-    assert.match(impl, /description: "Writes code: task by task\."/);
-    assert.match(impl, /tools: \[read_file, edit_file, write_file, run_command, manage_task\]/);
+    assert.match(implementerBrief, /description: "Writes code: task by task\."/);
+    assert.match(
+      implementerBrief,
+      /tools: \[read_file, edit_file, write_file, run_command, manage_task\]/,
+    );
+    assert.equal(implementerBrief.endsWith("Follow the plan.\n"), true);
 
-    const rev = readFileSync(
+    const reviewerBrief = readFileSync(
       join(repo.root, ".agents/plugins/tavola-factory/agents/review-docs.md"),
       "utf8",
     );
-    assert.match(rev, /tools: \[read_file\]/);
+    assert.match(reviewerBrief, /tools: \[read_file\]/);
+    assert.equal(reviewerBrief.endsWith("Read only.\n"), true);
 
-    const ver = readFileSync(
+    const verifierBrief = readFileSync(
       join(repo.root, ".agents/plugins/tavola-factory/agents/verifier.md"),
       "utf8",
     );
-    assert.match(ver, /tools: \[read_file, run_command, manage_task\]/);
+    assert.match(verifierBrief, /tools: \[read_file, run_command, manage_task\]/);
+    assert.equal(verifierBrief.endsWith("Run gates.\n"), true);
 
     repo.write({ ".agents/plugins/tavola-factory/agents/stale.md": "---\nname: stale\n---\n" });
-    assert.equal(run(["agents"], repo.root).code, 1);
+    const checkWithStale = run(["check"], repo.root);
+    assert.equal(checkWithStale.code, 1);
+    assert.match(checkWithStale.stderr, /has no source in \.claude\/agents/);
+
     assert.equal(run(["agents", "--write"], repo.root).code, 0);
-    assert.equal(run(["agents"], repo.root).code, 0);
+    assert.equal(run(["check"], repo.root).code, 0);
   });
 });

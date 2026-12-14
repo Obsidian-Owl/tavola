@@ -10,11 +10,8 @@ const TOOL_MAP: Readonly<Record<string, readonly string[]>> = {
   Grep: ["read_file"],
   Glob: ["read_file"],
   Edit: ["edit_file"],
-  MultiEdit: ["edit_file"],
   Write: ["write_file"],
   Bash: ["run_command", "manage_task"],
-  WebSearch: ["search_web"],
-  WebFetch: ["search_web"],
 };
 
 const TOOL_ORDER = [

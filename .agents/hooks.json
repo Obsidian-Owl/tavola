@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "export PATH=\"$HOME/.local/share/mise/installs/node/26.15.0/bin:$HOME/.local/share/mise/shims:$HOME/.local/bin:/opt/homebrew/bin:$PATH\"; root=\"$(git rev-parse --show-toplevel 2>/dev/null)\" && [ -n \"$root\" ] && cd \"$root\" && node tools/factory/src/cli.ts agy-guard || printf '%s\\n' '{\"decision\":\"deny\",\"reason\":\"Tavola agy-guard failed to run; refusing tool call.\"}'",
+            "command": "export PATH=\"$HOME/.local/share/mise/shims:$HOME/.local/bin:/opt/homebrew/bin:$PATH\"; root=\"$(git rev-parse --show-toplevel 2>/dev/null)\" && [ -n \"$root\" ] && cd \"$root\" && node tools/factory/src/cli.ts antigravity-guard || printf '%s\\n' '{\"decision\":\"deny\",\"reason\":\"Tavola antigravity-guard failed to run; refusing tool call.\"}'",
             "timeout": 30
           }
         ]

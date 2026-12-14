@@ -1,8 +1,8 @@
 # Tavola v1 decision register
 
-**Status:** current. **Purpose:** the final status and title of each of the 143 decision ids, and the owner decisions U1 to U32. **Owner:** specification editor.
+**Status:** current. **Purpose:** the final status and title of each of the 144 decision ids, and the owner decisions U1 to U33. **Owner:** specification editor.
 
-This register lists every decision id from the nine analyses, with its final status, and the 32 owner decisions. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C71) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
+This register lists every decision id from the nine analyses, with its final status, and the 33 owner decisions. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C71) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
 
 To find one row, search for `^| SEC-07 |`.
 
@@ -223,6 +223,7 @@ v1 drops eleven parts of decisions: it withdraws them, another decision supersed
 | ENG-28 | Tavola security queries and threat model | Accepted | Add Tavola CodeQL queries, STRIDE threats in CALM and a `review-security` agent that reads SARIF. Add no Semgrep and no gitleaks. |
 | ENG-29 | Scheduled audits that open issues | Accepted | Run weekly drift, simplicity and security audits and monthly docs and factory health audits. Audits only open issues. |
 | ENG-30 | Name rules and lexicon checks | Accepted | Name each concept with its glossary term, and each function with a verb of one meaning. Check case, lexicon, paths, format keys and commits in CI, with a ratchet ([names](../factory/names.md#7-checks), U27 to U30, C71). |
+| ENG-31 | Antigravity workspace layout and guardrails | Accepted | Configure Antigravity in `.agents/`: share `.claude/skills/`, generate subagents from `.claude/agents/` with a drift check in `factory:check`, enforce `PreToolUse` blocks with `antigravity-guard` and verify the cloud `mise` archive SHA-256 ([factory §8](../factory/README.md#8-agents), U33). |
 
 ## Owner decisions (U)
 
@@ -262,7 +263,7 @@ These decisions override every analysis. "Question" names the question that each
 | U30 | Path names checked by a project script | "A glob table in factory.config.json, checked by tools/factory. No new dependency or ledger row." | Path linter question; owner answer of 14 December 2026 | [names §7](../factory/names.md#7-checks); ENG-30 |
 | U31 | Warn on unknown policy keys | A viewer warns on an unknown policy key: "Add a diagnostic for an unknown top-level policy key." A second answer widened it: "One diagnostic (e.g. policy.unknown-key, warning) on load in every mode, for unknown keys at any depth, by JSON path. Shown in Document info and sent to the host via onDiagnostics." | Policy key questions from the security reviews of PR 10 and PR 11; owner answers of 14 December 2026 | [data policy §6.1](data-policy.md#61-rules-and-actions); SEC-08 |
 | U32 | Word check in the factory script | The word and synonym check of code names runs in `factory:names`, not cspell: "factory:names already reads every name; no new dependency to admit." | Word check question from the simplicity review of PR 10; owner answer of 14 December 2026 | [names §7](../factory/names.md#7-checks); ENG-30 |
-| U33 | Antigravity as a second agent environment | Support Google Antigravity in `.agents/` alongside Claude Code, with generated subagents, shared Spec Kit skills, a `PreToolUse` guardrail hook and a pinned cloud bootstrap. | Owner request of 14 December 2026 | [factory §8](../factory/README.md#8-agents), [guardrails §3](../factory/guardrails.md#3-guardrail-matrix); ENG-25 |
+| U33 | Antigravity as a second agent environment | Support Google Antigravity locally and in the cloud with the same guardrails: "Clone tavola and setup the local machine with all required skills, hooks, etc. Can we also configure an Antigravity cloud env with the same guardrails?" and "In-repo .agents/ on a new git branch". | Local and cloud setup question in PR 9; owner answers of 14 December 2026 | [factory §8](../factory/README.md#8-agents), [guardrails §3](../factory/guardrails.md#3-guardrail-matrix); ENG-25, ENG-31 |
 
 U14 confirms the REV-05 answer to RQ3: Go and Python wrappers over one native binary ship in v1, built in M1. No U row answers RQ6. REV-08 decides it: the safety claim holds in embedded mode only with a `frame-src` rule in the host page, else restricted mode. It stands as decided. U13 and U14 close open item O19.
 

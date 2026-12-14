@@ -81,9 +81,10 @@ Commands:
   calm                      Check the workspace package graph against the CALM model
   edit-guard [--base REF]   Claude Code PreToolUse hook: block an edit to a frozen scenario
                             test. Reads the hook JSON on standard input. Exit 2 blocks.
-  agy-guard [--base REF]    Antigravity PreToolUse hook: block frozen scenario test edits,
+  antigravity-guard [--base REF]
+                            Antigravity PreToolUse hook: block frozen scenario test edits,
                             secret or credential file access, and force pushes
-                            (--force, --force-with-lease, -f or a +refspec).
+                            (--force, --force-with-lease, --mirror, -f or a +refspec).
   review-bundle --head SHA --out DIR [--request-run ID]
                             Copy the changed files of the open pull request at SHA into DIR.
                             With --request-run, first check that the request job of that
@@ -195,7 +196,7 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
       ? { code: 0, stdout: "", stderr: "" }
       : { code: 2, stdout: "", stderr: `${reason}\n` };
   },
-  "agy-guard"(root, config, options) {
+  "antigravity-guard"(root, config, options) {
     let input: unknown;
     try {
       input = JSON.parse(options.stdin ?? "{}");
@@ -218,7 +219,7 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
 export function run(argv: readonly string[], root: string, input: RunInput = {}): RunResult {
   const parsed = parse(argv, input);
   if ("code" in parsed) return parsed;
-  const handler = COMMANDS[parsed.command];
+  const handler = COMMANDS[parsed.command === "agy-guard" ? "antigravity-guard" : parsed.command];
   if (handler === undefined) return usageError(`unknown command "${parsed.command}"`);
   try {
     return handler(root, loadConfig(root), parsed.options);
@@ -236,7 +237,8 @@ export async function runAsync(
 ): Promise<RunResult> {
   const parsed = parse(argv, input);
   if ("code" in parsed) return parsed;
-  const handler = ASYNC_COMMANDS[parsed.command];
+  const handler =
+    ASYNC_COMMANDS[parsed.command === "agy-guard" ? "antigravity-guard" : parsed.command];
   if (handler === undefined) return run(argv, root, input);
   const env = input.env ?? process.env;
   const api = (): GitHubApi => input.api ?? restApi(needEnv(env, "GH_TOKEN"));
@@ -425,7 +427,11 @@ function report(problems: readonly string[], warnings: readonly string[], ok: st
 
 if (import.meta.main) {
   const argv = process.argv.slice(2);
-  const readsStdin = argv[0] === "edit-guard" || argv[0] === "agy-guard" || argv.includes("-");
+  const readsStdin =
+    argv[0] === "edit-guard" ||
+    argv[0] === "antigravity-guard" ||
+    argv[0] === "agy-guard" ||
+    argv.includes("-");
   const stdin = readsStdin ? readFileSync(0, "utf8") : undefined;
   const result = await runAsync(argv, process.cwd(), stdin === undefined ? {} : { stdin });
   process.stdout.write(result.stdout);
