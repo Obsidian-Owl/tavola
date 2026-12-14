@@ -49,6 +49,12 @@ export function loadLexicon(root: string): Lexicon {
     if (spelled !== undefined) bannedWords.set(word, splitWords(spelled)[0] ?? word);
   }
   const glossaryRows = allTableRows(glossary);
+  const synonyms = new Map(
+    tableRows(glossary, GLOSSARY, "Synonyms not used in code", "Synonym").map((row) => [
+      (row[0] ?? "").toLowerCase(),
+      (row[1] ?? "").toLowerCase(),
+    ]),
+  );
   return {
     verbs: new Set(verbRows.flatMap((row) => verbsOf(row[0] ?? ""))),
     factoryVerbs: new Set(
@@ -70,13 +76,10 @@ export function loadLexicon(root: string): Lexicon {
         wordsOf(row[0] ?? ""),
       ),
     ),
-    synonyms: new Map(
-      tableRows(glossary, GLOSSARY, "Synonyms not used in code", "Synonym").map((row) => [
-        (row[0] ?? "").toLowerCase(),
-        (row[1] ?? "").toLowerCase(),
-      ]),
+    synonyms,
+    terms: new Set(
+      glossaryRows.flatMap((row) => wordsOf(row[0] ?? "")).filter((word) => !synonyms.has(word)),
     ),
-    terms: new Set(glossaryRows.flatMap((row) => wordsOf(row[0] ?? ""))),
   };
 }
 

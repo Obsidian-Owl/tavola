@@ -194,7 +194,7 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
     const input: unknown = JSON.parse(options.stdin ?? "{}");
     const path = field(field(input, "tool_input"), "file_path");
     if (typeof path !== "string") return { code: 0, stdout: "", stderr: "" };
-    const file = isAbsolute(path) ? relative(root, path) : path;
+    const file = repoPath(root, path);
     const features = loadFeatures(root, config.featuresDir);
     const reason = editBlockReason(root, features, options.base ?? "origin/main", file);
     return reason === undefined
@@ -206,13 +206,17 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
       return reportNames(checkCommits(root, config, needBase("names --commits", options)));
     }
     const lexicon = loadLexicon(root);
-    if (options.plan !== undefined) return reportNames(checkPlanNames(root, lexicon, options.plan));
+    if (options.plan !== undefined) return reportNames(checkPlan(root, lexicon, options.plan));
     if (options.term !== undefined) return listSymbols(findSymbols(root, config, options.term));
     if (options.hook) return namesHook(root, config, lexicon, options.stdin);
     const problems = checkNames(root, config, lexicon);
     if (options.write) {
-      const count = writeBaseline(root, problems);
-      return { code: 0, stdout: `wrote ${BASELINE_PATH}: ${count} fault(s)\n`, stderr: "" };
+      writeBaseline(root, problems);
+      return {
+        code: 0,
+        stdout: `wrote ${BASELINE_PATH}: ${problems.length} fault(s)\n`,
+        stderr: "",
+      };
     }
     if (options.ratchet) return ratchetResult(problems, loadBaseline(root));
     return reportNames(problems);
@@ -465,13 +469,25 @@ function namesHook(
 ): RunResult {
   const path = field(field(JSON.parse(stdin ?? "{}"), "tool_input"), "file_path");
   if (typeof path !== "string") return { code: 0, stdout: "", stderr: "" };
-  const file = isAbsolute(path) ? relative(root, path) : path;
-  if (file.startsWith("..") || !existsSync(join(root, file)))
-    return { code: 0, stdout: "", stderr: "" };
+  const file = repoPath(root, path);
   if (!listFiles(root, config).includes(file)) return { code: 0, stdout: "", stderr: "" };
   const problems = withoutBaseline(checkNames(root, config, lexicon, [file]), loadBaseline(root));
   if (problems.length === 0) return { code: 0, stdout: "", stderr: "" };
   return { code: 2, stdout: "", stderr: problems.map((p) => `${renderProblem(p)}\n`).join("") };
+}
+
+/** The plan Names check. A plan that does not exist, or that has no Names table, is a usage error. */
+function checkPlan(root: string, lexicon: Lexicon, plan: string): NameProblem[] {
+  try {
+    return checkPlanNames(root, lexicon, repoPath(root, plan));
+  } catch (error) {
+    throw new UsageError(error instanceof Error ? error.message : String(error));
+  }
+}
+
+/** A path from a hook or a command line, relative to the repository root. */
+function repoPath(root: string, path: string): string {
+  return isAbsolute(path) ? relative(root, path) : path;
 }
 
 function needBase(command: string, options: Options): string {

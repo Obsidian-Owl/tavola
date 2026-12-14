@@ -3,13 +3,13 @@
 > **Summary**
 > - **What:** a new `names` command in `tools/factory` checks names with `oxc-parser` (U37), and reads its rules from the docs.
 > - **Who:** the implementer, and the reviewer of this plan.
-> - **Decision:** one command with four modes, a committed ratchet baseline, and no new dependency. Layer 3 tests run the command on fixture folders.
+> - **Decision:** one command with four modes, a committed ratchet baseline, and one new dev dependency, `oxc-parser` (U37). Layer 3 tests run the command on fixture folders.
 
 **Status:** draft. **Read next:** [spec](spec.md#2-scenarios), [research](research.md#1-decisions), [data model](data-model.md#1-entities), [command contract](contracts/names-command.md#1-usage), [quickstart](quickstart.md#1-run-the-checks).
 
 ## 1. Approach
 
-The factory CLI gets one command, `names`. It reads the rules from their homes: the verbs of names §3, the generic names of names §4, the short forms of glossary §5 and the new synonym table. It parses each TypeScript file with `oxc-parser`, with no type checker, so the hook stays fast. A glob table in `factory.config.json` sets the case of each path and schema (U30). A committed baseline lists each old fault. `--ratchet` fails when a rule has more faults than the baseline, and names the new ones. Oxlint adds three rules. Until SL-51, an override turns off `id-length` for the current faults of `tools/factory`.
+The factory CLI gets one command, `names`. It reads the rules from their homes: the verbs of names §3, the generic names of names §4, the short forms of glossary §5 and the new synonym table. It parses each TypeScript file with `oxc-parser`, with no type checker, so the hook stays fast. A glob table in `factory.config.json` sets the case of each path and schema (U30). A committed baseline lists each old fault. `--ratchet` fails when a rule has more faults than the baseline, and names the new ones. Oxlint adds three rules. Until SL-51, an override turns off `id-length` and `id-denylist` for the current faults of `tools/factory`.
 
 ## 2. Architecture
 
@@ -54,7 +54,7 @@ Each test runs `node tools/factory/src/cli.ts names` as a process on a fixture f
 | Command `names` with `--commits`, `--plan`, `--ratchet`, `--write`, `--hook` | S-007, S-013, S-009, S-010, S-012 | Five commands. One command shares the lexicon load and the output format. |
 | Config block `names` | S-005, S-006 | Fixed paths in code. U30 puts the glob table in the config. |
 | File `tools/factory/names-baseline.json` | S-009, S-010 | A count from `main` at run time. That needs a second checkout in each run, and FR-008 wants the change in the diff. |
-| Oxlint override: `id-length` off for `tools/factory/**` | S-011 | Fix 63 one-letter names now. SL-51 owns that work. |
+| Oxlint override: `id-length` and `id-denylist` off for `tools/factory/**` | S-011 | Fix 63 one-letter names now. SL-51 owns that work. |
 | Preset command `speckit.analyze.md` | S-013 | An edit to the installed skill. `speckit:drift` rejects it. |
 
 ## 5. Names
@@ -78,7 +78,7 @@ Follow [names](../../docs/factory/names.md#2-the-lexicon). The glossary rows com
 |---|---|
 | Simplicity: no structure for a future need | Pass. Go and Python checks wait for SL-14 and SL-15. The modes map to scenarios. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. The parser is used directly. One `NameProblem` type serves each mode. |
-| Appetite: estimate of changed lines | About 1,050 lines outside this folder and 450 inside, against 1,200. The owner treats the appetite as a guide, not a gate. The plan keeps each part that a scenario needs. |
+| Appetite: estimate of changed lines | About 1,050 lines outside this folder and 450 inside, against 1,200. The owner answer of 14 December 2026 makes the appetite a guide, not a gate. The plan keeps each part that a scenario needs. |
 
 ## 7. Risks
 
