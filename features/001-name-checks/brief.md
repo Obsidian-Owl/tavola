@@ -5,7 +5,7 @@
 > - **Who:** each agent and person who adds code, files or records, and the project lead, who approves this brief.
 > - **Decision:** Feature lane, with an appetite of 1,200 changed lines.
 
-**Status:** draft. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [names §7](../../docs/factory/names.md#7-checks).
+**Status:** current. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [names §7](../../docs/factory/names.md#7-checks).
 
 ## 1. Problem
 
