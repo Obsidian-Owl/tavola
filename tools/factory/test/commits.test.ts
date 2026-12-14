@@ -45,7 +45,10 @@ describe("commit subjects", () => {
       "fix(factory): embed the fixture",
       "feat(factory): proceed with the plan",
     );
-    assert.equal(faults.length, 2);
+    assert.deepEqual(faults.toSorted(), [
+      "feat(factory): added a check",
+      "fix(factory): dropping a row",
+    ]);
   });
 
   it("rejects a base that git would read as an option", () => {

@@ -14,7 +14,7 @@
 | `names` | Checks every file that the config does not exclude | 0, or 1 with faults |
 | `names TERM` | Lists each symbol whose words hold TERM: `kind name file:line` | 0 |
 | `names --ratchet` | Counts faults by rule against the baseline | 0, or 1 when a count is above |
-| `names --write` | Writes the counts to the baseline | 0 |
+| `names --write` | Writes each current fault to the baseline | 0 |
 | `names --commits --base REF` | Checks each commit subject from REF to `HEAD` | 0, or 1 with faults |
 | `names --plan FILE` | Checks each name of the Names table of a plan | 0, or 1 with faults |
 | `names --hook` | Reads the hook JSON on standard input, and checks `tool_input.file_path` only. It skips an excluded file and each fault of the baseline. | 0, or 2 with faults on standard error |

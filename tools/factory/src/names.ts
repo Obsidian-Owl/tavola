@@ -64,13 +64,21 @@ export function checkNames(
   files: readonly string[] = listFiles(root, config),
 ): NameProblem[] {
   const problems: NameProblem[] = [];
+  const broken = new Set<string>();
   for (const file of files.filter(isSourceFile)) {
-    const text = readText(root, file) ?? "";
-    for (const declaration of declarationsOf(file, text)) {
+    const declarations = declarationsOf(file, readText(root, file) ?? "");
+    if (declarations === undefined) broken.add(file);
+    for (const declaration of declarations ?? []) {
       problems.push(...checkDeclaration(file, declaration, lexicon));
     }
   }
-  problems.push(...checkPaths(files, config, lexicon));
+  problems.push(
+    ...checkPaths(
+      files.filter((file) => !broken.has(file)),
+      config,
+      lexicon,
+    ),
+  );
   for (const schema of files.filter((file) => SCHEMA_PATH.test(file))) {
     const nameCase = config.names.schemaCases[schema];
     if (nameCase === undefined) {
@@ -92,7 +100,7 @@ export function findSymbols(root: string, config: FactoryConfig, term: string): 
   return listFiles(root, config)
     .filter(isSourceFile)
     .flatMap((file) =>
-      declarationsOf(file, readText(root, file) ?? "", true)
+      (declarationsOf(file, readText(root, file) ?? "", true) ?? [])
         .filter((symbol) => ` ${splitWords(symbol.name).join(" ")} `.includes(` ${wanted} `))
         .map((symbol) => ({ kind: symbol.kind, name: symbol.name, file, line: symbol.line })),
     );
@@ -108,7 +116,6 @@ export function checkRatchet(
   problems: readonly NameProblem[],
   baseline: RatchetBaseline,
 ): { readonly failures: NameProblem[]; readonly advice: string[] } {
-  const known = new Set(baseline.map(keyOf));
   const failures: NameProblem[] = [];
   const advice: string[] = [];
   const rules = new Set([...problems, ...baseline].map((problem) => problem.rule));
@@ -116,8 +123,7 @@ export function checkRatchet(
     const now = problems.filter((problem) => problem.rule === rule);
     const before = baseline.filter((problem) => problem.rule === rule).length;
     if (now.length > before) {
-      const fresh = now.filter((problem) => !known.has(keyOf(problem)));
-      failures.push(...(fresh.length > 0 ? fresh : now));
+      failures.push(...withoutBaseline(now, baseline));
     } else if (now.length < before) {
       advice.push(
         `${rule}: ${now.length} faults, and the baseline holds ${before}. Run factory:names --write to lower the baseline to ${now.length}, and commit it.`,
@@ -153,8 +159,13 @@ export function withoutBaseline(
   problems: readonly NameProblem[],
   baseline: RatchetBaseline,
 ): NameProblem[] {
-  const known = new Set(baseline.map(keyOf));
-  return problems.filter((problem) => !known.has(keyOf(problem)));
+  const left = new Map<string, number>();
+  for (const entry of baseline) left.set(keyOf(entry), (left.get(keyOf(entry)) ?? 0) + 1);
+  return problems.filter((problem) => {
+    const count = left.get(keyOf(problem)) ?? 0;
+    left.set(keyOf(problem), count - 1);
+    return count <= 0;
+  });
 }
 
 /**
@@ -216,11 +227,18 @@ function isSourceFile(file: string): boolean {
 
 type AstNode = Record<string, unknown>;
 
-/** The declared names of a source file. With `symbolsOnly`, only module and class members. */
-function declarationsOf(file: string, text: string, symbolsOnly = false): Declaration[] {
+/**
+ * The declared names of a source file, or `undefined` when it does not parse. With
+ * `symbolsOnly`, only module and class members.
+ */
+function declarationsOf(
+  file: string,
+  text: string,
+  symbolsOnly = false,
+): Declaration[] | undefined {
   const result = parseSync(file, text);
   const program: unknown = result.program;
-  if (!isRecord(program) || result.errors.length > 0) return [];
+  if (!isRecord(program) || result.errors.length > 0) return undefined;
   const lineStarts = [0, ...[...text.matchAll(/\n/g)].map((match) => match.index + 1)];
   const lineOf = (node: AstNode): number => {
     const offset = Number(node["start"]);
