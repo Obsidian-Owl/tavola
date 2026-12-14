@@ -152,7 +152,12 @@ describe("review bundle", () => {
     const api = new FakeApi([pr()], FILES, CONTENTS);
     const { out, result } = await bundle(api);
     assert.equal(result.code, 0);
-    assert.deepEqual(JSON.parse(result.stdout), { run: true, pr: 7, riskClass: "high" });
+    assert.deepEqual(JSON.parse(result.stdout), {
+      run: true,
+      pr: 7,
+      riskClass: "high",
+      model: "opus",
+    });
     const meta: unknown = JSON.parse(readFileSync(join(out, "meta.json"), "utf8"));
     assert.deepEqual(meta, {
       repository: REPO,
@@ -214,6 +219,14 @@ describe("review bundle", () => {
     ];
     const { result } = await bundle(new FakeApi([pr()], renamed, CONTENTS));
     assert.match(result.stdout, /"riskClass":"high"/);
+  });
+
+  it("names the latest Sonnet for a low risk review, and the latest Opus for an Audit", async () => {
+    const docs = [{ filename: "docs/new.md", status: "added" }];
+    const low = await bundle(new FakeApi([pr()], docs, CONTENTS));
+    assert.match(low.result.stdout, /"riskClass":"low","model":"sonnet"/);
+    const high = await bundle(new FakeApi([pr()], FILES, CONTENTS));
+    assert.match(high.result.stdout, /"riskClass":"high","model":"opus"/);
   });
 
   it("skips a draft, a fork and a head with no open pull request", async () => {

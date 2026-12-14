@@ -48,8 +48,23 @@ export interface BundleFile {
   readonly note?: string;
 }
 
+/** A Claude Code model alias. Each alias names the latest model of its family. */
+type PanelModel = "opus" | "sonnet";
+
+/** The model of each charter: Opus for an Audit, Sonnet for Standard and Light. */
+const PANEL_MODELS: Readonly<Record<RiskClass, PanelModel>> = {
+  high: "opus",
+  medium: "sonnet",
+  low: "sonnet",
+};
+
 export type BundleResult =
-  | { readonly run: true; readonly pr: number; readonly riskClass: RiskClass }
+  | {
+      readonly run: true;
+      readonly pr: number;
+      readonly riskClass: RiskClass;
+      readonly model: PanelModel;
+    }
   | { readonly run: false; readonly reason: string };
 
 export function checkRepository(repository: string): string {
@@ -95,7 +110,7 @@ export async function writeBundle(
   };
   writeFileSync(join(out, "meta.json"), `${JSON.stringify(meta, null, 2)}\n`);
   writeFileSync(join(out, "files.json"), `${JSON.stringify(files, null, 2)}\n`);
-  return { run: true, pr: pr.number, riskClass };
+  return { run: true, pr: pr.number, riskClass, model: PANEL_MODELS[riskClass] };
 }
 
 /** Whether the request job of the run that triggered the review passed. Skipped means no request. */
