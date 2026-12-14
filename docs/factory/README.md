@@ -151,7 +151,7 @@ The panel follows the [review standard](../REVIEW-STANDARD.md#11-ai-reviewers): 
 | Profile | Light for low risk. Standard for medium risk. Audit for high risk. |
 | Charter | A class charter for each risk class. The project lead approves each one once. The pull request body names the charter and the baseline. |
 | Reviewers | The six panel agents, each with one lens. Each reads only the diff and the files that the factory graph names. |
-| Model | The latest Opus for an Audit, and the latest Sonnet for Standard and Light (U26). The panel job passes the alias `opus` or `sonnet`. The pinned Claude Code version decides which model each alias names. |
+| Model | As [U26](../architecture/decision-register.md#owner-decisions-u) says. The panel job passes the alias `opus` or `sonnet`. The pinned Claude Code version decides which model each alias names. |
 | Coordinator | The `merge-steward` agent |
 | Fixer | The `pr-steward` agent. It never verifies its own fix. |
 | Verifier | The `refuter` agent |
