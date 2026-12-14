@@ -311,11 +311,12 @@ function variableNames(node: AstNode, parents: readonly AstNode[]): NameEntry[] 
   if (field(id, "type") !== "Identifier") {
     return bindingsOf(id).map((binding) => [binding, "variable", ["camelCase"], false] as const);
   }
-  const moduleConstant = isModuleConstant(parents);
+  const moduleLevel = isModuleLevel(parents);
+  const moduleConstant = moduleLevel && parents.at(-1)?.["kind"] === "const";
   if (valueType === "ArrowFunctionExpression" || valueType === "FunctionExpression") {
-    return [[id, "function", ["camelCase"], moduleConstant]];
+    return [[id, "function", ["camelCase"], moduleLevel]];
   }
-  if (!moduleConstant) return [[id, "variable", ["camelCase"], false]];
+  if (!moduleConstant) return [[id, "variable", ["camelCase"], moduleLevel]];
   const cases: CodeCase[] = isLiteral(value) ? ["UPPER_SNAKE"] : ["UPPER_SNAKE", "camelCase"];
   return [[id, "constant", cases, true]];
 }
@@ -343,13 +344,20 @@ function bindingsOf(pattern: unknown): unknown[] {
   }
 }
 
-/** A `const` in a statement at the top of the module, exported or not. */
-function isModuleConstant(parents: readonly AstNode[]): boolean {
+/** A variable statement at the top of the module, exported or not. */
+function isModuleLevel(parents: readonly AstNode[]): boolean {
   const [declaration, outer, top] = parents.toReversed();
-  if (declaration?.["type"] !== "VariableDeclaration" || declaration["kind"] !== "const")
-    return false;
+  if (declaration?.["type"] !== "VariableDeclaration") return false;
   if (outer?.["type"] === "Program") return true;
   return outer?.["type"] === "ExportNamedDeclaration" && top?.["type"] === "Program";
+}
+
+/** An `as const` assertion: research calls its value a module constant. */
+function isConstAssertion(node: AstNode): boolean {
+  const type = node["typeAnnotation"];
+  return (
+    field(type, "type") === "TSTypeReference" && field(field(type, "typeName"), "name") === "const"
+  );
 }
 
 function isLiteral(node: unknown): boolean {
@@ -360,6 +368,7 @@ function isLiteral(node: unknown): boolean {
     case "TemplateLiteral":
       return asArray(node["expressions"]).length === 0;
     case "TSAsExpression":
+      return isConstAssertion(node) || isLiteral(node["expression"]);
     case "ParenthesizedExpression":
       return isLiteral(node["expression"]);
     case "UnaryExpression":
@@ -584,7 +593,13 @@ function checkSchema(
     }
     Object.values(value).forEach(visitValue);
   };
-  visitValue(JSON.parse(text));
+  let schema: unknown;
+  try {
+    schema = JSON.parse(text);
+  } catch {
+    return [];
+  }
+  visitValue(schema);
   return problems;
 }
 
