@@ -27,7 +27,7 @@ $ARGUMENTS
 3. **Trace.** Run `mise run factory:trace`. Each scenario MUST have a test.
 4. **Risk.** Run `node tools/factory/src/cli.ts risk --base origin/main`. Record the risk class.
 5. **Scope.** Compare the changed files with the `Files:` lists in `tasks.md`. List each file outside the lists.
-6. **Size.** Count the changed lines that `docs/factory/README.md` §2 counts: `git diff --shortstat origin/main...HEAD -- . ':!features' ':!docs' ':!.specify' ':!.claude/skills' ':!pnpm-lock.yaml'`. Take off the other generated files that §2 names. Compare the count with the appetite in `brief.md`. Over it, give the reason and the simplest cut. Over twice it, the next step is the project lead.
+6. **Size.** Count the changed lines that `docs/factory/README.md` §2 counts: `git diff --shortstat origin/main...HEAD -- . ':!features' ':!docs' ':!.specify' ':!.claude/skills' ':(exclude,glob)**/*-lock.*' ':(exclude,glob)**/*.lock'`. Take off the other generated files that §2 names. Compare the count with the appetite in `brief.md`. Over it, give the reason and the simplest cut. Over twice it, the next step is the project lead.
 
 ## Limits
 
