@@ -2,6 +2,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { antigravityAgentProblems, writeAntigravityAgents } from "./agents.ts";
 import { checkCalm } from "./calm.ts";
 import { type FactoryConfig, loadConfig } from "./config.ts";
 import { loadFeatures } from "./features.ts";
@@ -9,7 +10,7 @@ import { readText } from "./files.ts";
 import { field } from "./json.ts";
 import { changedFiles } from "./git.ts";
 import { type GitHubApi, restApi } from "./github.ts";
-import { editBlockReason, guardScenarioTests } from "./guard.ts";
+import { antigravityBlockReason, editBlockReason, guardScenarioTests } from "./guard.ts";
 import { checkPrBody } from "./prbody.ts";
 import { quoteProblems } from "./quotes.ts";
 import { checkRedFirst } from "./redfirst.ts";
@@ -75,10 +76,14 @@ Commands:
                             Check that each review finding's quote is in its file at REF;
                             FILE "-" reads the findings from standard input
   codeowners [--write]      Print or write .github/CODEOWNERS from the risk classes
+  agents [--write]          Check or write .agents/plugins/tavola-factory/agents from .claude/agents
   pr-body --file FILE       Check the layout of a pull request body
   calm                      Check the workspace package graph against the CALM model
   edit-guard [--base REF]   Claude Code PreToolUse hook: block an edit to a frozen scenario
                             test. Reads the hook JSON on standard input. Exit 2 blocks.
+  agy-guard [--base REF]    Antigravity PreToolUse hook: block frozen scenario test edits,
+                            secret or credential file access, and force pushes
+                            (--force, --force-with-lease, -f or a +refspec).
   review-bundle --head SHA --out DIR [--request-run ID]
                             Copy the changed files of the open pull request at SHA into DIR.
                             With --request-run, first check that the request job of that
@@ -101,6 +106,7 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
       ...findSkips(root, config.testFiles),
       ...calm.errors,
       ...codeownersProblems(root, config, config.codeOwner),
+      ...antigravityAgentProblems(root),
       ...guard,
     ];
     return report(
@@ -142,6 +148,21 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
     writeFileSync(join(root, ".github/CODEOWNERS"), text);
     return { code: 0, stdout: "wrote .github/CODEOWNERS\n", stderr: "" };
   },
+  agents(root, _config, options) {
+    if (!options.write) {
+      return report(
+        antigravityAgentProblems(root),
+        [],
+        "agents: Antigravity subagents match .claude/agents",
+      );
+    }
+    const count = writeAntigravityAgents(root);
+    return {
+      code: 0,
+      stdout: `wrote ${count} agent(s) to .agents/plugins/tavola-factory/agents\n`,
+      stderr: "",
+    };
+  },
   "pr-body"(root, _config, options) {
     if (options.file === undefined) throw new UsageError("pr-body needs --file FILE");
     const body = readText(root, options.file);
@@ -173,6 +194,19 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
     return reason === undefined
       ? { code: 0, stdout: "", stderr: "" }
       : { code: 2, stdout: "", stderr: `${reason}\n` };
+  },
+  "agy-guard"(root, config, options) {
+    let input: unknown;
+    try {
+      input = JSON.parse(options.stdin ?? "{}");
+    } catch {
+      const deny = { decision: "deny", reason: "Malformed PreToolUse hook JSON input." };
+      return { code: 0, stdout: `${JSON.stringify(deny)}\n`, stderr: "" };
+    }
+    const features = loadFeatures(root, config.featuresDir);
+    const reason = antigravityBlockReason(root, features, options.base ?? "origin/main", input);
+    const out = reason === undefined ? { decision: "allow" } : { decision: "deny", reason };
+    return { code: 0, stdout: `${JSON.stringify(out)}\n`, stderr: "" };
   },
   calm(root, config) {
     const calm = checkCalm(root, config);
@@ -391,7 +425,7 @@ function report(problems: readonly string[], warnings: readonly string[], ok: st
 
 if (import.meta.main) {
   const argv = process.argv.slice(2);
-  const readsStdin = argv[0] === "edit-guard" || argv.includes("-");
+  const readsStdin = argv[0] === "edit-guard" || argv[0] === "agy-guard" || argv.includes("-");
   const stdin = readsStdin ? readFileSync(0, "utf8") : undefined;
   const result = await runAsync(argv, process.cwd(), stdin === undefined ? {} : { stdin });
   process.stdout.write(result.stdout);

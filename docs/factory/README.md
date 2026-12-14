@@ -124,7 +124,7 @@ When the Tavola viewer can show charts and diagrams, specs and pull request summ
 
 ## 8. Agents
 
-Agents live in `.claude/agents/` and skills in `.claude/skills/`. Each agent has one job, the tools of that job only, and a definition of done.
+Agents live in `.claude/agents/` and skills in `.claude/skills/`. `.agents/` shares those skills and holds generated subagents, `agy-guard` hooks and a cloud bootstrap for Antigravity (U26). Each agent has one job, the tools of that job only, and a definition of done.
 
 | Agent | Job | Writes |
 |---|---|---|
@@ -219,6 +219,7 @@ Phase 1 adds the factory tool versions to [pins §7](../architecture/pins.md#7-t
 | [C70](../architecture/conflict-log.md) | Automatic merge for low-risk changes |
 | [U15 to U22](../architecture/decision-register.md#owner-decisions-u) | Owner decisions on the factory |
 | [U25](../architecture/decision-register.md#owner-decisions-u) | No required approval while solo |
+| [U26](../architecture/decision-register.md#owner-decisions-u) | Antigravity as a second agent environment |
 
 ## 14. Read next
 

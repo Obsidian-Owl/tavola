@@ -61,6 +61,10 @@ run = "node tools/factory/src/cli.ts risk --base ${BASE:-origin/main}"
 description = "Write .github/CODEOWNERS from the risk classes in tools/factory/factory.config.json"
 run = "node tools/factory/src/cli.ts codeowners --write"
 
+[tasks."factory:agents"]
+description = "Write .agents/plugins/tavola-factory/agents from .claude/agents"
+run = "node tools/factory/src/cli.ts agents --write"
+
 [tasks."speckit:drift"]
 description = "Check that the installed Spec Kit preset and extension match their sources in tools/speckit"
 run = [

@@ -1,0 +1,3 @@
+{
+  "install": "sh .agents/bootstrap-cloud.sh"
+}

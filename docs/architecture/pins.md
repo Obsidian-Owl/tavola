@@ -112,7 +112,7 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | Area | Tool | Version | Purpose | Id |
 |---|---|---|---|---|
 | PDF and pre-render | Chrome for Testing `chrome-headless-shell` | In `tavola-release.json`, with its SHA-256 | Headless browser that prints the PDF and writes the pre-render | ENG-03 |
-| Tool pins and tasks | mise | 2026.12.6 | Pins tool versions and runs tasks from `mise.toml` | ENG-08 |
+| Tool pins and tasks | mise | 2026.12.6 (Linux SHA-256: x64 `073b574ef96a105ce36b0a7cfd714f5f2030b4da6639a5189e08cf95d32377a8`, arm64 `b9feb492d97f0005cb26c6f3be4a7f217cd14937be6d3eae1214254e1cf2a8b6`) | Pins tool versions and runs tasks from `mise.toml` | ENG-08, U26 |
 | Tool pins and tasks | `mise-action` | Commit SHA (§13) | Runs the `mise.toml` tasks in CI | ENG-08 |
 | Workspaces | pnpm | 12.29.0 | JavaScript package manager with workspaces | ENG-06 |
 | Types | `tsc` | 7.0.2 | TypeScript type checker and compiler | ENG-06 |

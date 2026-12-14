@@ -263,6 +263,7 @@ Homes: [factory](factory/README.md), [guardrails](factory/guardrails.md), [code 
 | Review panel | The six review agents, each with one lens |
 | Factory graph | The JSON graph from symbol to file, CALM node and scenario |
 | CALM conformance | The check that code dependencies match CALM relationships |
+| Antigravity | Google's local and cloud agent environment, configured in `.agents/` alongside Claude Code (U26) |
 
 ## 3. Words with one meaning
 
