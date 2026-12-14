@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** no one has measured whether the planned TypeScript core meets the speed budgets, so the body byte limit is still a guess.
 > - **Who:** the core lead, who sets the parser strategy and the body byte limit, and the project lead who approves this brief.
-> - **Decision:** the Experiment lane. Two weeks of effort, and 400 changed lines merged to `main`. Slice SL-04.
+> - **Decision:** the Experiment lane. Two weeks of effort, and 550 changed lines merged to `main`. Slice SL-04.
 
 **Status:** current. **Read next:** [EXP-06](../../docs/architecture/experiments.md#1-product-experiments), [time budgets](../../docs/architecture/pins.md#9-time-budgets).
 
@@ -17,7 +17,7 @@
 |---|---|
 | Roadmap slice | SL-04 ([delivery roadmap](../../docs/architecture/delivery-roadmap.md#4-m0-experiments-and-draft-01)) |
 | Lane | Experiment ([factory §2](../../docs/factory/README.md#2-lanes)). No CALM change. |
-| Appetite | Two weeks, the EXP-06 effort. 400 changed lines merged to `main`. The harness code stays on a branch and has no line limit. |
+| Appetite | Two weeks, the EXP-06 effort. 550 changed lines merged to `main`, raised from 400 at the plan step. The harness code stays on a branch and has no line limit. |
 | Risk class | Low for the report in `features/`. High for the record changes in `docs/architecture/pins.md` and the open items. |
 
 The experiment measures four budgets of [pins §9](../../docs/architecture/pins.md#9-time-budgets), each with the EXP-06 proof:

@@ -9,7 +9,7 @@
 
 ## 1. Approach
 
-The harness lives in `bench/parse-speed/` on the branch `test/exp-06-parse-speed`, which never merges. A seeded generator writes the test files of FR-003. One prototype `parse(bytes)` splits the front matter, parses the body with micromark and GFM, and parses each rich block body as YAML. Three measures time it in Node.js, in headless Chromium and through a Node.js SEA (FR-004 to FR-006). A sweep grows the body in Chromium with a 4 times CPU throttle until a parse takes 2 s (FR-007). A GitHub Actions job runs it all on a `ubuntu-24.04` runner and uploads `results.json`. The session writes `report.md` from it, and merges only the report and the record changes of FR-010.
+The harness lives in `bench/parse-speed/` on the branch `test/exp-06-parse-speed`, which never merges. The project lead approved the branch. A seeded generator writes the test files of FR-003. One prototype `parse(bytes)` splits the front matter, parses the body with micromark and GFM, and parses each rich block body as YAML. Three measures time it in Node.js, in headless Chromium and through a Node.js SEA (FR-004 to FR-006). A sweep grows the body in Chromium with a 4 times CPU throttle until a parse takes 2 s (FR-007). A GitHub Actions job runs it all on a `ubuntu-24.04` runner and uploads `results.json`. The session writes `report.md` from it, and merges only the report and the record changes of FR-010.
 
 ## 2. Architecture
 
@@ -75,7 +75,7 @@ The harness code never merges, so these names are not public. They still follow 
 |---|---|
 | Simplicity: no structure for a future need | Pass. One folder, no package, no options beyond the seed and the output path. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. Each measure calls micromark, Playwright or the SEA directly. One sample model ([data model](data-model.md#1-entities)). |
-| Appetite: estimate of changed lines merged to `main` | About 510 of 400. Now 352: the brief, the spec, the plan files and the Experiment lane. Then the report, about 130, and the records, about 25. Over the appetite: the project lead decides. |
+| Appetite: estimate of changed lines merged to `main` | About 510 of 550. Now 352: the brief, the spec, the plan files and the Experiment lane. Then the report, about 130, and the records, about 25. The project lead raised the appetite from 400. |
 
 ## 7. Read next
 
