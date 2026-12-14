@@ -38,8 +38,8 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 
 ## Phase 3: checks (verifier)
 
-- [ ] T022 Run each command of the [quickstart](quickstart.md#1-run-the-checks).
-- [ ] T023 Run `/speckit-factory-verify`. Record the diff size against the appetite, with a reason for each line over it (U36).
+- [X] T022 Run each command of the [quickstart](quickstart.md#1-run-the-checks).
+- [X] T023 Run `/speckit-factory-verify`. Record the diff size against the appetite, with a reason for each line over it (U36).
 
 ## Order and parallel work
 
