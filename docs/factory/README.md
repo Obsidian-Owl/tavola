@@ -38,6 +38,7 @@ The lane sets how much process a change gets. The brief sets the lane.
 | Fix | A bug or a small change with no new behaviour | An issue, a failed test, then the fix. No spec. |
 | Small | New behaviour with 1 to 3 scenarios and no architecture change | A spec of one page, then tests and code |
 | Feature | More scenarios, or any architecture change | The full flow of §3, a CALM update and a decision record |
+| Experiment | An experiment slice of the [delivery roadmap](../architecture/delivery-roadmap.md#shapes-in-the-diagrams) | A brief, a spec of one page and a report. The report proves each scenario, so the spec stays draft. The code stays on a branch. |
 
 The brief also states an appetite: the lane and a maximum diff size, such as "Small, 300 changed lines". A change that exceeds its appetite stops and goes back to the project lead. [Guardrails §2](guardrails.md#2-guardrails-against-excess-complexity) gives the other limits.
 

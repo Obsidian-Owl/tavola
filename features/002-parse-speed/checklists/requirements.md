@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** the quality check of the SL-04 spec before the plan.
 > - **Who:** the project lead and the session that writes the plan.
-> - **Decision:** the spec is ready for the plan once the project lead answers Q1 and Q2.
+> - **Decision:** the spec is ready for the plan.
 
 **Status:** current. **Read next:** [spec](../spec.md#2-scenarios), [brief](../brief.md#1-problem).
 
@@ -18,7 +18,7 @@
 
 ## Requirement completeness
 
-- [ ] No open questions remain. Q1 and Q2 wait for the project lead (spec §6).
+- [x] No open questions remain. The project lead answered Q1 and Q2 (spec §6).
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable: the budgets of pins §9, and FR-002 and FR-007
 - [x] All acceptance scenarios are defined: S-001 to S-003, the Small lane limit
@@ -30,8 +30,8 @@
 
 - [x] Each rule maps to a scenario: FR-001 to FR-006 and FR-009 to S-001, FR-007 to S-002, FR-008 to S-003, FR-010 to the merged change
 - [x] Scenarios cover the primary flow
-- [ ] Each scenario has a test. It waits for Q1.
+- [x] Each scenario has its proof in the report, as the Experiment lane requires.
 
 ## Notes
 
-- Q1 is a factory question. Its answer may also need a row in [factory §2](../../../docs/factory/README.md#2-lanes) for experiment slices.
+- The answer to Q1 added the Experiment lane to [factory §2](../../../docs/factory/README.md#2-lanes).

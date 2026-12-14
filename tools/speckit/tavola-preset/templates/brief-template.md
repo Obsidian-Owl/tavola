@@ -16,7 +16,7 @@
 | Field | Value |
 |---|---|
 | Roadmap slice | [the `SL-` id, or none] ([delivery roadmap](../../docs/architecture/delivery-roadmap.md#1-how-to-use-this-roadmap)) |
-| Lane | [Fix, Small or Feature] ([factory §2](../../docs/factory/README.md#2-lanes)) |
+| Lane | [Fix, Small, Feature or Experiment] ([factory §2](../../docs/factory/README.md#2-lanes)) |
 | Appetite | [the most changed lines we accept, such as 300] |
 | Risk class | [high, medium or low, from the paths that the change touches] |
 

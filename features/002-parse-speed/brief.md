@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** no one has measured whether the planned TypeScript core meets the speed budgets, so the body byte limit is still a guess.
 > - **Who:** the core lead, who sets the parser strategy and the body byte limit, and the project lead who approves this brief.
-> - **Decision:** an experiment slice in the Small lane. Two weeks of effort, and 400 changed lines merged to `main`. Slice SL-04.
+> - **Decision:** the Experiment lane. Two weeks of effort, and 400 changed lines merged to `main`. Slice SL-04.
 
 **Status:** current. **Read next:** [EXP-06](../../docs/architecture/experiments.md#1-product-experiments), [time budgets](../../docs/architecture/pins.md#9-time-budgets).
 
@@ -16,7 +16,7 @@
 | Field | Value |
 |---|---|
 | Roadmap slice | SL-04 ([delivery roadmap](../../docs/architecture/delivery-roadmap.md#4-m0-experiments-and-draft-01)) |
-| Lane | Small: an experiment slice. It follows the method of EXP-06, not the spec flow ([roadmap §2](../../docs/architecture/delivery-roadmap.md#shapes-in-the-diagrams)). No CALM change. |
+| Lane | Experiment ([factory §2](../../docs/factory/README.md#2-lanes)). No CALM change. |
 | Appetite | Two weeks, the EXP-06 effort. 400 changed lines merged to `main`. The harness code stays on a branch and has no line limit. |
 | Risk class | Low for the report in `features/`. High for the record changes in `docs/architecture/pins.md` and the open items. |
 
@@ -53,4 +53,4 @@ What merges to `main`:
 
 ## 5. Next step
 
-The project lead approves the lane and the appetite. Then write the EXP-06 method in the report, and run it on a branch.
+The project lead approved the lane and the appetite. The spec sets the method of EXP-06.

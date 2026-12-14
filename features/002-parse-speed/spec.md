@@ -24,13 +24,13 @@ journey
 
 ## 2. Scenarios
 
-Each scenario has one browser test (layer 5 or 6) or conformance test (layer 3). Its test name starts with its token, such as `002/S-001`.
+This slice is in the Experiment lane ([factory §2](../../docs/factory/README.md#2-lanes)). The report proves each scenario, so this spec stays draft.
 
 | Id | Given | When | Then | Test |
 |---|---|---|---|---|
-| S-001 | The corpus of FR-003 and a CI runner | The harness runs | The report gives the median and the 95th percentile of each measure of FR-004 to FR-006, with a verdict against [pins §9](../../docs/architecture/pins.md#9-time-budgets) | [NEEDS CLARIFICATION: Q1] |
-| S-002 | The CPU throttle of FR-007 | The harness parses files of growing size | The report gives the largest body that parses in less than 2 s. That size is the proposed body byte limit. | [NEEDS CLARIFICATION: Q1] |
-| S-003 | Timings from the CI runner and from the laptop of FR-008 | The harness compares them | The report gives the calibration factor and the spread of its samples | [NEEDS CLARIFICATION: Q1] |
+| S-001 | The corpus of FR-003 and a CI runner | The harness runs | The report gives the median and the 95th percentile of each measure of FR-004 to FR-006, with a verdict against [pins §9](../../docs/architecture/pins.md#9-time-budgets) | `report.md`: budgets |
+| S-002 | The CPU throttle of FR-007 | The harness parses files of growing size | The report gives the largest body that parses in less than 2 s. That size is the proposed body byte limit. | `report.md`: body byte limit |
+| S-003 | Timings from the CI runner and from the laptop of FR-008 | The harness compares them | The report gives the calibration factor and the spread of its samples | `report.md`: calibration |
 
 ## 3. Rules
 
@@ -43,7 +43,7 @@ Each scenario has one browser test (layer 5 or 6) or conformance test (layer 3).
 | FR-005 | The LSP measure MUST time a re-parse of the changed top-level block after a one-line edit, on files up to 1 MiB. |
 | FR-006 | The binary measure MUST time one check request to a Node.js SEA over standard I/O, with its start-up included. |
 | FR-007 | The body byte measure MUST run in headless Chromium with a 4 times CPU throttle, the slowest device of pins §9. It MUST grow the body in 256 KiB steps up to the 32 MiB file limit. |
-| FR-008 | The calibration factor MUST be the ratio of the median core parse on the CI runner to that on the laptop. [NEEDS CLARIFICATION: Q2] |
+| FR-008 | The calibration factor MUST be the ratio of the median core parse on the CI runner to that on the laptop. The project lead runs the harness once on their own 2024 laptop. The report names its model, and the factor stays provisional until O20 closes. |
 | FR-009 | The report MUST name the runner, the CPU, the Node.js and Chromium versions, the throttle and the commit of the harness. |
 | FR-010 | The merged change MUST set the body byte limit in pins §10 and the calibration factor in pins §9, and close O16. |
 
@@ -64,10 +64,12 @@ Each scenario has one browser test (layer 5 or 6) or conformance test (layer 3).
 
 ## 6. Open questions
 
-At most three. Each one blocks the plan until the project lead answers.
+None. The project lead answered both questions on 14 December 2026.
 
-- Q1. The harness stays on a branch, but each scenario needs a layer 3, 5 or 6 test that passes on `main`. How does an experiment slice prove its scenarios?
-- Q2. O20 names no reference laptop, so the calibration factor has no laptop to compare with. Which machine stands in?
+| Question | Answer |
+|---|---|
+| Q1. How does an experiment slice prove its scenarios? | The report proves them, and the spec stays draft. [Factory §2](../../docs/factory/README.md#2-lanes) adds the Experiment lane. |
+| Q2. Which laptop stands in for the reference laptop of O20? | The project lead's own 2024 laptop (FR-008) |
 
 ## 7. Read next
 

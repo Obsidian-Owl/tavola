@@ -252,7 +252,7 @@ Homes: [factory](factory/README.md), [guardrails](factory/guardrails.md), [code 
 | Slice | One outcome on the [delivery roadmap](architecture/delivery-roadmap.md#1-how-to-use-this-roadmap) that one feature folder builds, from brief to merge |
 | Contract slice | A slice that freezes a seam, such as a schema or a protocol, before other slices build on it |
 | Brief | One page that scopes an idea: problem, user, lane, appetite, non-goals |
-| Lane | Fix, Small or Feature: how much process a change gets |
+| Lane | Fix, Small, Feature or Experiment: how much process a change gets |
 | Appetite | The maximum diff size that a brief allows |
 | Non-goal | A thing that a brief or spec says the change does not do |
 | Scenario | A given, when, then case in a spec, with an id such as `S-004` |

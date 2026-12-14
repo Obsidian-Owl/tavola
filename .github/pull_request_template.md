@@ -3,7 +3,7 @@
 <!-- What changed, for whom, and the decision that the reader must make. Three lines at most. -->
 
 **Risk class:** <!-- high, medium or low: run `node tools/factory/src/cli.ts risk --base origin/main` -->
-**Lane and appetite:** <!-- Fix, Small or Feature; changed lines against the appetite in brief.md -->
+**Lane and appetite:** <!-- Fix, Small, Feature or Experiment; changed lines against the appetite in brief.md -->
 **Feature:** <!-- features/NNN-name, or "none" -->
 **Review charter:** <!-- Light, Standard or Audit, from .claude/review/panel.md §1 -->
 

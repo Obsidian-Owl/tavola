@@ -73,7 +73,7 @@ The topic files and `docs/spec/` hold the rules. A row never copies a rule. It l
 |---|---|---|
 | `[ ]` rectangle | Build: product code | The full factory flow |
 | `{{ }}` hexagon | Contract: a seam that others build on | The full flow, and a person approves (high risk) |
-| `([ ])` stadium | Experiment: a question with a criterion in [experiments](experiments.md#1-product-experiments) | A brief, then the method of the experiment. Code stays on a branch. |
+| `([ ])` stadium | Experiment: a question with a criterion in [experiments](experiments.md#1-product-experiments) | The Experiment lane of [factory §2](../factory/README.md#2-lanes) |
 | `[/ /]` slant | Decision: open items that a role closes | A record change, not the factory |
 | `[[ ]]` double | Platform: the platform gate of a milestone | The full flow, high risk |
 
