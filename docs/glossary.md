@@ -154,7 +154,7 @@ Homes: [browser](architecture/browser.md), [security](architecture/security.md),
 | Static data | The rows that a block holds in the file. The block shows them before live data, or in place of it. |
 | Data source | A URL for live data that the front matter `sources` map declares. Also "external" or "declared" data source. |
 | Document key | The key of a remembered data answer: signer key and `id`, or the file SHA-256 if unsigned |
-| Organisation policy | A `tavola_policy` file of `allow`, `deny` and `prompt` rules for external data sources and extensions |
+| Organisation policy | A `tavola-policy` file of `allow`, `deny` and `prompt` rules for external data sources and extensions |
 | Locked rule | A policy rule with `locked: true`, which the reader cannot change |
 | Policy layer | One of the four ordered rule sets of the policy gate: admin rules, reader choice, organisation defaults, the request of the file |
 | Decision report | The record of each policy decision ([data policy §6.4](architecture/data-policy.md#64-decision-report)) |
@@ -242,7 +242,7 @@ Homes: [implementation](architecture/implementation.md), [engineering](architect
 
 ### 2.6 Software factory
 
-Homes: [factory](factory/README.md), [guardrails](factory/guardrails.md), [code intelligence](factory/code-intelligence.md), [delivery roadmap](architecture/delivery-roadmap.md).
+Homes: [factory](factory/README.md), [guardrails](factory/guardrails.md), [code intelligence](factory/code-intelligence.md), [names](factory/names.md), [delivery roadmap](architecture/delivery-roadmap.md).
 
 | Term | Meaning |
 |---|---|
@@ -265,6 +265,9 @@ Homes: [factory](factory/README.md), [guardrails](factory/guardrails.md), [code 
 | Review panel | The six review agents, each with one lens |
 | Factory graph | The JSON graph from symbol to file, CALM node and scenario |
 | CALM conformance | The check that code dependencies match CALM relationships |
+| Lexicon | The glossary terms, which each name in code uses, in the case of its language ([names §2](factory/names.md#2-the-lexicon)) |
+| Verb lexicon | The verbs that start a function name, each with one meaning and one result ([names §3](factory/names.md#3-the-verb-lexicon)) |
+| Exemplar module | A short module in each language that follows every name rule. Agents read it before they write code. |
 
 ## 3. Words with one meaning
 
@@ -297,6 +300,7 @@ Homes: [factory](factory/README.md), [guardrails](factory/guardrails.md), [code 
 | doc profile | The default validator option, `--profile doc`. Stage 8 does not run with it. | "profile" alone |
 | deck profile | The validator option `--profile deck`. Stage 8 runs as [validator §1](architecture/validator.md#1-stages) gives. | "profile" alone |
 | document, Tavola document | Any Markdown file that a Tavola tool reads, in either parse mode. This repository has "docs"; YAML has "YAML document". | "document" for a doc |
+| file, in code | A path or the bytes on disk. A name in code calls the content that a Tavola tool reads `document` (U28). | `file` or `doc` for a parsed document |
 | file region | One of the three regions of a file, in order: front matter (with the optional line 2 signature), body, asset section | "region" alone, if it could mean a slide region |
 | slide region | A fixed area of the slide canvas that a layout fills ([deck model §1](spec/deck-model.md#1-region-geometry)) | "region" alone, if it could mean a file region |
 | slide cell | A group of slide items that a layout places in one slide region | "cell" alone, if it could mean a table cell |
@@ -326,13 +330,13 @@ Homes: [factory](factory/README.md), [guardrails](factory/guardrails.md), [code 
 |---|---|---|
 | K1 to K15 | The 15 key decisions | [overview §2](architecture/README.md#2-the-15-key-decisions) |
 | SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids by area: syntax, blocks, views, security, agents, packaging, PowerPoint, browser, engineering | [decision register](architecture/decision-register.md) |
-| U1 to U26 | Owner decisions. They override every other decision. | [decision register](architecture/decision-register.md#owner-decisions-u) |
-| C01 to C70 | Conflicts between earlier decisions, and their resolutions | [conflict log](architecture/conflict-log.md) |
+| U1 to U30 | Owner decisions. They override every other decision. | [decision register](architecture/decision-register.md#owner-decisions-u) |
+| C01 to C71 | Conflicts between earlier decisions, and their resolutions | [conflict log](architecture/conflict-log.md) |
 | EXP-01 to EXP-21 | Validation experiments | [experiments](architecture/experiments.md#1-product-experiments) |
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |
 | O1 to O33 | Open items, each with an owner role and a due milestone | [open items](architecture/open-items.md) |
 | RK1 to RK7 | Main risks | [roadmap §3](architecture/roadmap.md#3-main-risks) |
-| SL-01 to SL-49 | Delivery roadmap slices | [delivery roadmap](architecture/delivery-roadmap.md#2-rules-for-the-slice-graph) |
+| SL-01 to SL-51 | Delivery roadmap slices | [delivery roadmap](architecture/delivery-roadmap.md#2-rules-for-the-slice-graph) |
 | `S-NNN` | Scenario ids, unique within one feature folder | [factory §5](factory/README.md#5-proof-by-tests) |
 | `R-<AREA>-<NNN>` | Requirement ids: one for each BCP 14 requirement of the specification, such as `R-PKG-001` | [implementation §4.3](architecture/implementation.md#43-language-policy) |
 | M0 to M5 | Milestones before v1.0 | [roadmap](architecture/roadmap.md#1-milestones) |

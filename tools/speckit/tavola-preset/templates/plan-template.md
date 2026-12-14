@@ -38,7 +38,15 @@ flowchart LR
 |---|---|---|
 | [new dependency, interface, option, layer] | [S-00N] | [option] |
 
-## 5. Gates
+## 5. Names
+
+Follow [names](../../docs/factory/names.md#2-the-lexicon). Add a glossary row before a new word.
+
+| New public name | Glossary term | Existing names searched |
+|---|---|---|
+| [`validateDocument`] | [document] | [the symbols that `mise run factory:names TERM` lists, or "none"] |
+
+## 6. Gates
 
 | Gate | Result |
 |---|---|
@@ -46,6 +54,6 @@ flowchart LR
 | Anti-abstraction: the framework directly, one model for each concept | [pass, or the reason] |
 | Appetite: estimate of changed lines | [estimate] of [appetite] |
 
-## 6. Read next
+## 7. Read next
 
 - [Tasks](tasks.md): the red tests, then the code.

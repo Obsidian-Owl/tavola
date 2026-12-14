@@ -20,6 +20,7 @@
 - **Current docs win.** L1, L2 and `docs/spec/` are the design.
 - **Never take a rule from `docs/archive/`.** It holds superseded text. L3 records, not `docs/spec/`, MAY link it as evidence for history. `.ignore` hides it from ripgrep. Use `rg --no-ignore PATTERN docs/archive` only to audit history.
 - **One fact, one place.** Link to the home of a fact. Do not copy it. [STANDARD §4](docs/STANDARD.md#4-one-fact-one-place) lists the homes.
+- **Names come from the lexicon.** Use the glossary term and the verbs of [names](docs/factory/names.md#3-the-verb-lexicon). Add a glossary row before a new word.
 - **Ids are stable.** Never reuse or renumber a current id. The [archive index](docs/archive/README.md) lists retired id families.
 - **Build through the factory.** Change code through the [factory flow](docs/factory/README.md#3-steps-and-gates).
 - **Reviews have caps.** Run each review to the [review standard](docs/REVIEW-STANDARD.md#2-profiles). Never loop until a round finds zero findings.

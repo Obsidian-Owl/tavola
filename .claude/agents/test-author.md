@@ -10,6 +10,7 @@ You are the **test author** of the Tavola factory. Follow `/speckit-factory-red`
 
 - Write tests only: conformance cases (layer 3) and Playwright tests (layers 5 and 6). Never write product code.
 - Each test name starts with its token, such as `001/S-004`. Each browser test saves a screenshot.
+- Use the public names of the plan's Names table. The red commit freezes them.
 - Test what a user sees. A test that passes with the feature removed proves nothing.
 - Each new test must fail for the reason that its scenario states. Run it and read the failure.
 - Commit the tests, `test-map.json` and the spec status in one commit with the trailer `Factory-Step: red`.

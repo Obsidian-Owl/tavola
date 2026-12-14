@@ -76,8 +76,8 @@ sources:
 | `format` | Required. `csv`, `json` or `image`. |
 | `purpose` | Required. Plain text within the length limits in [pins](pins.md#10-resource-limits). The prompt shows it as "The author says". |
 | `blocks` | Required for `csv` and `json`; not allowed for `image`. A list of block ids that the data source refreshes. |
-| `max_bytes` | Optional. The largest response the renderer accepts. The default and the ceiling are in [pins](pins.md#10-resource-limits). |
-| `cache_minutes` | Optional. How long the renderer keeps validated data. The default and the ceiling are in [pins](pins.md#10-resource-limits). |
+| `max-bytes` | Optional. The largest response the renderer accepts. The default and the ceiling are in [pins](pins.md#10-resource-limits). |
+| `cache-minutes` | Optional. How long the renderer keeps validated data. The default and the ceiling are in [pins](pins.md#10-resource-limits). |
 
 - Each `blocks` entry MUST name a dataset, or a chart with inline `data.fields`, in the same file. The response MUST fit those fields.
 - A `source` key on a `dataset` is provenance text only. It never names a data source.
@@ -107,7 +107,7 @@ A public name can resolve to a private address. The network host check cannot se
 The renderer checks each response before it shows any value:
 
 1. The status is 200, and the media type matches `format`.
-2. The size is `max_bytes` or less.
+2. The size is `max-bytes` or less.
 3. The Tavola CSV or JSON parser reads the body, under the same limits as file data.
 4. The data fits the `fields` of each named block. An image passes the size and magic-byte checks of an embedded asset.
 5. Each value becomes text or a typed number. The renderer never parses a value as Markdown or HTML.
@@ -146,13 +146,13 @@ The prompt does not show the signature state (C59).
 
 ## 6. Organisation policy
 
-Organisation policy is viewer configuration, never file content. A file cannot change it. The [policy schema](../spec/schemas/policy.schema.json) defines the policy file. In v1 the policy file has two sections, `external_data` and `extensions` ([C55](conflict-log.md)). A fetch proxy, private-network data sources and one confirmation rule for all external links are open item [O30](open-items.md). The trust store for signature keys is open item [O24](open-items.md).
+Organisation policy is viewer configuration, never file content. A file cannot change it. The [policy schema](../spec/schemas/policy.schema.json) defines the policy file. In v1 the policy file has two sections, `external-data` and `extensions` ([C55](conflict-log.md)). A fetch proxy, private-network data sources and one confirmation rule for all external links are open item [O30](open-items.md). The trust store for signature keys is open item [O24](open-items.md).
 
 ```json
 {
-  "tavola_policy": 1,
+  "tavola-policy": 1,
   "id": "example-corp-2027-01",
-  "external_data": {
+  "external-data": {
     "default": "prompt",
     "rules": [
       { "match": "https://data.example.com/v2/", "action": "allow" },

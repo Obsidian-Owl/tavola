@@ -7,7 +7,7 @@
 
 **Status:** current. **Read next:** [software factory](../../docs/factory/README.md), [guardrails](../../docs/factory/guardrails.md).
 
-**Version:** 1.0.0. **Ratified:** 2026-12-12. **Last amended:** 2026-12-12.
+**Version:** 1.1.0. **Ratified:** 2026-12-12. **Last amended:** 2026-12-14.
 
 ## 1. How to use this constitution
 
@@ -74,6 +74,12 @@ Gate: the reviewers. Home: [STANDARD §4](../../docs/STANDARD.md#4-one-fact-one-
 A claim needs evidence: a command and its output. A gate that fails twice for the same reason stops the work, and the agent reports to the project lead.
 
 Gate: `/speckit-factory-verify`. Home: [factory §3](../../docs/factory/README.md#3-steps-and-gates).
+
+### Article 11. Names from the lexicon
+
+Name each concept with its glossary term, in the case of the language. Use each verb only with the meaning of the verb lexicon. Choose public names in the plan, and add a glossary row before the code uses a new word.
+
+Gate: the plan's Names table, `/speckit-analyze` and the `review-docs` agent. `mise run factory:names` joins the gate when SL-50 merges. Home: [names](../../docs/factory/names.md#2-the-lexicon).
 
 ## 3. Changes to this constitution
 

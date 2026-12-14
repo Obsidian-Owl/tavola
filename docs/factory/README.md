@@ -47,7 +47,7 @@ The brief also states an appetite: the lane and a maximum diff size, such as "Sm
 |---|---|---|---|
 | Scope | `/speckit-factory-scope` and the project lead | The project lead approves the brief | `features/NNN-name/brief.md` |
 | Spec | `/speckit-specify`, `/speckit-clarify` | No open question; each scenario has an id; `doccheck` passes | `spec.md` |
-| Plan | `/speckit-plan`, `architect` agent | `calm validate --strict` passes; a decision record for each new decision | `plan.md`, CALM change |
+| Plan | `/speckit-plan`, `architect` agent | `calm validate --strict` passes; a decision record for each new decision; a Names row for each new public name ([names §6](names.md#6-names-in-the-factory-flow)) | `plan.md`, CALM change |
 | Tasks | `/speckit-tasks`, `/speckit-analyze` | Each scenario id has a test task in layer 3, 5 or 6 | `tasks.md`, test map |
 | Red tests | `test-author` agent | The new tests fail for the stated reason | One test commit |
 | Code | `/speckit-implement`, `implementer` agent | The red tests pass. The scenario tests did not change. | Code commits |
@@ -187,7 +187,7 @@ The ruleset needs no approval count. With a second maintainer, it needs a code o
 | Architecture drift: discovered model against CALM | Weekly | An issue with a diagram of each gap |
 | Simplicity: dead code, duplication, unused dependencies | Weekly | One Fix lane issue for each item |
 | Security: tool trends and a long fuzz run | Weekly | An issue for each finding |
-| Docs: specs that no longer match the code; broken links | Monthly | An issue list |
+| Docs: specs that no longer match the code; broken links; code words with no glossary row ([names §6](names.md#6-names-in-the-factory-flow)) | Monthly | An issue list |
 | Factory health: gate failure rates, false findings, time from spec to merge | Monthly | A report with charts |
 
 Audits only open issues. The project lead chooses which issues become briefs.
@@ -198,7 +198,7 @@ Release checks add two items to [engineering §8](../architecture/engineering.md
 
 | Phase | Content | Result |
 |---|---|---|
-| 1. Spine | Spec Kit with the preset, the extension and the constitution. CI jobs for the test map, red-first and the trace matrix. The CALM baseline, the review panel, the ENG-21 ruleset and the `mise` factory tasks. | A first feature goes from spec to merge with proof |
+| 1. Spine | Spec Kit with the preset, the extension and the constitution. CI jobs for the test map, red-first and the trace matrix. The CALM baseline, the review panel, the ENG-21 ruleset and the `mise` factory tasks. The name checks (SL-50, SL-51). | A first feature goes from spec to merge with proof |
 | 2. Stewards | `scout`, `pr-steward`, `merge-steward`, risk class script, impact report, Serena | Less work for a person on each pull request |
 | 3. Operations | `release-captain`, audits, metrics history, factory health report, Tavola files for specs | The factory checks itself |
 
@@ -217,13 +217,17 @@ Phase 1 adds the factory tool versions to [pins §7](../architecture/pins.md#7-t
 | [ENG-27](../architecture/decision-register.md#09-engineering-platform-eng) | Factory graph on open formats |
 | [ENG-28](../architecture/decision-register.md#09-engineering-platform-eng) | Tavola security queries and threat model |
 | [ENG-29](../architecture/decision-register.md#09-engineering-platform-eng) | Scheduled audits that open issues |
+| [ENG-30](../architecture/decision-register.md#09-engineering-platform-eng) | Name rules and lexicon checks |
 | [C70](../architecture/conflict-log.md) | Automatic merge for low-risk changes |
+| [C71](../architecture/conflict-log.md) | Format keys in kebab-case |
 | [U15 to U22](../architecture/decision-register.md#owner-decisions-u) | Owner decisions on the factory |
 | [U25](../architecture/decision-register.md#owner-decisions-u) | No required approval while solo |
 | [U26](../architecture/decision-register.md#owner-decisions-u) | Latest Opus for Audit reviews, latest Sonnet for the rest |
+| [U27 to U30](../architecture/decision-register.md#owner-decisions-u) | Owner decisions on names |
 
 ## 14. Read next
 
 - [Guardrails](guardrails.md#1-where-guardrails-sit): scope, simplicity and the guardrail matrix.
 - [Code intelligence](code-intelligence.md#2-the-factory-graph): the factory graph, CALM conformance and security tools.
+- [Names](names.md#2-the-lexicon): the lexicon, the verb lexicon and the name checks.
 - [Review standard](../REVIEW-STANDARD.md#2-profiles): profiles, roles and exit routes.
