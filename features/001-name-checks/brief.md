@@ -46,7 +46,7 @@ The slice delivers each SL-50 row of names §7:
 |---|---|---|
 | The word check gives false faults | Agents stop on good names, or the baseline hides real faults | Each fault names the rule and the glossary row. The spec gives test cases for each rule. |
 | The `PostToolUse` hook is slow | Each agent edit waits | The hook checks the edited file only. The spec sets a time budget. |
-| The diff exceeds the appetite | The review takes too long | Stop and go back to the project lead. Split the `/speckit-analyze` check and the hook to a new slice. |
+| The diff exceeds the appetite | The review takes too long | Over the appetite, record the reason and the simplest cut, such as moving the `/speckit-analyze` check and the hook to a new slice. Over twice it, go back to the project lead (U36). |
 
 ## 5. Next step
 

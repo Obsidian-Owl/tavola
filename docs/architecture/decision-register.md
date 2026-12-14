@@ -1,8 +1,8 @@
 # Tavola v1 decision register
 
-**Status:** current. **Purpose:** the final status and title of each of the 143 decision ids, and the owner decisions U1 to U35 and U37. **Owner:** specification editor.
+**Status:** current. **Purpose:** the final status and title of each of the 143 decision ids, and the owner decisions U1 to U37. **Owner:** specification editor.
 
-This register lists every decision id from the nine analyses, with its final status, and the 36 owner decisions. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C71) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
+This register lists every decision id from the nine analyses, with its final status, and the 37 owner decisions. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C71) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
 
 To find one row, search for `^| SEC-07 |`.
 
@@ -265,6 +265,7 @@ These decisions override every analysis. "Question" names the question that each
 | U33 | Synonym table in the glossary | The synonym list of the word check is a glossary table, "Synonyms not used in code". Each row gives a synonym and its term. | Synonym list question from the SL-50 spec; owner answer of 14 December 2026 | [SL-50 spec §6](../../features/001-name-checks/spec.md#6-answers); ENG-30 |
 | U34 | Layer 3 proof for factory tools | A layer 3 integration test proves each scenario of a factory tool. It runs the real command on a fixture folder. | Test layer question from the SL-50 spec; owner answer of 14 December 2026 | [SL-50 spec §6](../../features/001-name-checks/spec.md#6-answers); [factory §5](../factory/README.md#5-proof-by-tests) |
 | U35 | Commit scope for feature folders | A commit that changes only feature folders uses the scope `features`. | Commit scope question from the SL-50 plan; owner answer of 14 December 2026 | [names §5.3](../factory/names.md#53-commands-files-and-records); ENG-30 |
+| U36 | Appetite as a guide | The appetite is a target for parsimony, not a gate. Over it, the agent records a warning and a reason. Over twice it, the project lead decides. It counts code, config and tests only. The plan checks it again against the spec, and a brief with more than three parts proposes a split. | Appetite question from the SL-50 plan: "a guideline and warning to try to get AI to think about parsimony. Not a hard gate"; owner answers of 14 December 2026, the second after the SL-50 size review | [factory §2](../factory/README.md#2-lanes); [guardrails §2.1](../factory/guardrails.md#21-size-the-work-scope-step); ENG-26 |
 | U37 | Parser for the TypeScript name check | `factory:names` reads TypeScript with `oxc-parser`. TypeScript 7 has no compiler API in JavaScript. | Parser question from the SL-50 code step; owner answer of 14 December 2026 | [names §7](../factory/names.md#7-checks); ENG-30 |
 
 U14 confirms the REV-05 answer to RQ3: Go and Python wrappers over one native binary ship in v1, built in M1. No U row answers RQ6. REV-08 decides it: the safety claim holds in embedded mode only with a `frame-src` rule in the host page, else restricted mode. It stands as decided. U13 and U14 close open item O19.

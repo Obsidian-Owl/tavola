@@ -34,7 +34,7 @@ Agent code tends to grow by copies, not by reuse. [One study](https://thenewstac
 ### 2.1 Size the work (scope step)
 
 - **Lanes** keep small work small ([overview §2](README.md#2-lanes)).
-- **Appetite.** The brief states the maximum diff size. A change that exceeds it stops and goes back to the project lead.
+- **Appetite.** The brief states a target diff size. [Overview §2](README.md#2-lanes) says what it counts and what happens over it (U36).
 - **Non-goals.** Each brief and spec lists what the change does not do. Reviewers use the list to reject extra work.
 - **Spec size.** A Small spec has one page. A Feature spec has three pages or fewer.
 
@@ -57,7 +57,7 @@ These additions need a ledger row: a dependency, package, service, interface or 
 ### 2.3 Stay inside the task (code step)
 
 - Each task in `tasks.md` lists the files that it expects to change. A hook warns on an edit to another file. CI lists such files in the pull request.
-- The pull request shows its diff size against the appetite. A larger diff needs a one-line reason.
+- The pull request shows its diff size against the appetite, with the reason and the simplest cut of [overview §2](README.md#2-lanes) when it is over.
 - No code for later: no unused option, unused parameter, commented-out code or empty extension point.
 
 ### 2.4 Measure and ratchet (CI)
@@ -81,7 +81,7 @@ The `review-simplicity` agent asks five questions:
 1. Does each new file, type, option and dependency trace to a scenario?
 2. Can fewer parts or code already in the repository do the job?
 3. Does the diff copy code that exists elsewhere?
-4. Does the diff stay inside the non-goals and the appetite?
+4. Does the diff stay inside the non-goals? Does it give a reason for its size over the appetite?
 5. Which part can go with no scenario test failure?
 
 Each finding names one deletion or one simpler form. General advice is not a finding ([review standard §6.2](../REVIEW-STANDARD.md#62-acceptance-tests)).
