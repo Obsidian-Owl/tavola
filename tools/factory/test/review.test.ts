@@ -257,6 +257,8 @@ describe("review post", () => {
     );
     const items = field(field(field(schema, "properties"), "findings"), "items");
     assert.deepEqual(field(items, "required"), [...FINDING_FIELDS]);
+    // Claude Code rejects a `--json-schema` that names a draft its validator has not loaded.
+    assert.equal(Object.hasOwn(Object(schema), "$schema"), false);
   });
 
   it("posts one COMMENT review with an inline comment for each blocking or should finding", async () => {

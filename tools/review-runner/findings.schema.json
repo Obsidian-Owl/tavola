@@ -1,5 +1,4 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Tavola review panel output",
   "description": "The findings of one review round. The post step checks each field again and drops a finding whose quote is not in the bundle.",
   "type": "object",
