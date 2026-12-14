@@ -29,7 +29,7 @@
 | implementation | Which `tavola` commands exist? [§3.2](architecture/implementation.md#32-the-binary). How do I install the binary? [§3.3](architecture/implementation.md#33-install). How do I validate from Go or Python? [§3.4](architecture/implementation.md#34-validate-a-file-from-python-or-go). How do I export a PDF from Python or Go? [§3.5](architecture/implementation.md#35-export-a-pdf-from-python-or-go). |
 | implementation | Which conformance classes exist? [§4.1](architecture/implementation.md#41-classes). Which licences apply? [§5.2](architecture/implementation.md#52-licences-and-name). Who maintains which code? [§5.3](architecture/implementation.md#53-roles). |
 | engineering | Which tests run? [§5](architecture/engineering.md#5-tests). What gates a pull request? [§6](architecture/engineering.md#6-pull-request-gates). What runs in CI? [§7](architecture/engineering.md#7-ci-on-github-actions). How does the project build and sign a release? [§8](architecture/engineering.md#8-releases). |
-| roadmap | What does each milestone build? [§1](architecture/roadmap.md#1-milestones). What closes a milestone? [§2](architecture/roadmap.md#2-exit-criteria-and-platform-gates). Which open items gate a milestone? The Gates column of [open items](architecture/open-items.md). What are the main risks? [§3](architecture/roadmap.md#3-main-risks). |
+| roadmap | What does each milestone build? [§1](architecture/roadmap.md#1-milestones). What closes a milestone? [§2](architecture/roadmap.md#2-exit-criteria-and-platform-gates). Which open items gate a step? [Gates](architecture/open-items.md). What are the risks? [§3](architecture/roadmap.md#3-main-risks). Next slice? [Slices](architecture/delivery-roadmap.md). |
 | pins | Which version of a standard, library or tool? [§3](architecture/pins.md#3-standards) to [§7](architecture/pins.md#7-tools). Which budget: bundle size [§8](architecture/pins.md#8-bundle-chunk-budgets), time [§9](architecture/pins.md#9-time-budgets) or deck [§14](architecture/pins.md#14-deck-budgets)? Which limit? [§10](architecture/pins.md#10-resource-limits). Which quality target or coverage? [§11](architecture/pins.md#11-quality-targets-for-v1), [§12](architecture/pins.md#12-quality-gates). Which view or theme size? [§15](architecture/pins.md#15-view-and-theme-sizes). |
 | factory | How does a change go from idea to merge? [§3](factory/README.md#3-steps-and-gates) |
 | glossary | What does a term, an id or an abbreviation mean? [§1](glossary.md#1-how-to-use-this-glossary) |
@@ -41,7 +41,7 @@
 
 | File | Layer | Content |
 |---|---|---|
-| decision-register | L3 | Each decision id, with its title, status and statement. What did the owner decide? [U1 to U25](architecture/decision-register.md#owner-decisions-u) |
+| decision-register | L3 | Each decision id, with its title, status and statement. What did the owner decide? [U1 to U27](architecture/decision-register.md#owner-decisions-u) |
 | conflict-log | L3 | [Conflicts C01 to C70](architecture/conflict-log.md). A register row cites its conflicts. |
 | experiments | L3 | Which experiment checks a target, and in which milestone? [EXP-01 to EXP-21](architecture/experiments.md#1-product-experiments), [X-ENG-1 to X-ENG-8](architecture/experiments.md#2-platform-experiments) |
 | open-items | L3 | [Open items O1 to O33](architecture/open-items.md) |

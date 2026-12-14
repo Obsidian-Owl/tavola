@@ -1,8 +1,8 @@
 # Tavola v1 decision register
 
-**Status:** current. **Purpose:** the final status and title of each of the 133 decision ids, and the owner decisions U1 to U25. **Owner:** specification editor.
+**Status:** current. **Purpose:** the final status and title of each of the 133 decision ids, and the owner decisions U1 to U26. **Owner:** specification editor.
 
-This register lists every decision id from the nine analyses, with its final status, and the 25 owner decisions. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C70) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
+This register lists every decision id from the nine analyses, with its final status, and the 26 owner decisions. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C70) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
 
 To find one row, search for `^| SEC-07 |`.
 
@@ -217,7 +217,7 @@ v1 drops eleven parts of decisions: it withdraws them, another decision supersed
 | ENG-22 | Spec Kit with a local preset and extension | Accepted | Run feature work through Spec Kit in `features/`, with three lanes. Change its behaviour only through the local `tavola-preset` and `tavola-factory` extension (U17, U19). |
 | ENG-23 | Each scenario proven by a browser or conformance test | Accepted | Map each scenario id to a layer 3, 5 or 6 test. CI checks the trace matrix, the red-first commit and that only the test author changed a scenario test (U22). |
 | ENG-24 | CALM model of the architecture in CI | Accepted | Keep a FINOS CALM model in `calm/`. Each node names its folders. CI runs `calm validate --strict` and the CALM conformance check in `ci-ok`. |
-| ENG-25 | Agent team and review panel | Accepted | Give each agent one job and the tools of that job. Run reviews to the review standard, tailored for factory pull requests ([factory §9](../factory/README.md#9-reviews), U15, U21, U26). |
+| ENG-25 | Agent team and review panel | Accepted | Give each agent one job and the tools of that job. Run reviews to the review standard, tailored for factory pull requests ([factory §9](../factory/README.md#9-reviews), U15, U21, U26, U27). |
 | ENG-26 | Simplicity guardrails | Accepted | Require lanes, an appetite, non-goals and a complexity ledger. Ratchet dead code, duplication and complexity against `main`. Add the `review-simplicity` agent. |
 | ENG-27 | Factory graph on open formats | Accepted | Build one graph from SCIP, CALM, SARIF, git history and scenario coverage with project scripts. Run it through `mise` factory tasks. Give agents Serena (U18). |
 | ENG-28 | Tavola security queries and threat model | Accepted | Add Tavola CodeQL queries, STRIDE threats in CALM and a `review-security` agent that reads SARIF. Add no Semgrep and no gitleaks. |
@@ -254,7 +254,8 @@ These decisions override every analysis. "Question" names the question that each
 | U23 | Pins budget of 5,500 words | Raise the pins word budget from 5,000 to 5,500 for the factory tool versions. | Pins budget question; owner answer of 12 December 2026 | [STANDARD §7](../STANDARD.md#7-budgets) |
 | U24 | Admin bypass on pull requests while solo | While one maintainer works alone, repository admins may bypass the main ruleset, on pull requests only. Remove the bypass when a second maintainer joins. | Ruleset question; owner answer of 12 December 2026 | [engineering §7](engineering.md#7-ci-on-github-actions); ENG-21 |
 | U25 | No required approval while solo | While one maintainer works alone, the main ruleset needs no code owner review. The required checks, the merge queue and the review panel gate each merge. The maintainer approves a pull request when they add it to the merge queue. Turn code owner review back on when a second maintainer joins. | Merge approval question; owner answer of 13 December 2026 | [engineering §7](engineering.md#7-ci-on-github-actions), [factory §10](../factory/README.md#10-risk-classes-and-merge); ENG-21; U16, U24 |
-| U26 | Antigravity as a second agent environment | Support Google Antigravity in `.agents/` alongside Claude Code, with generated subagents, shared Spec Kit skills, a `PreToolUse` guardrail hook and a pinned cloud bootstrap. | Owner request of 14 December 2026 | [factory §8](../factory/README.md#8-agents), [guardrails §3](../factory/guardrails.md#3-guardrail-matrix); ENG-25 |
+| U26 | Latest Opus for Audit reviews, latest Sonnet for the rest | The review panel uses the latest Claude Opus for an Audit, and the latest Claude Sonnet for Standard and Light. It names each model by its family alias, not by a fixed version. | Panel model question; owner answer of 14 December 2026 | [factory §9](../factory/README.md#9-reviews); ENG-25 |
+| U27 | Antigravity as a second agent environment | Support Google Antigravity in `.agents/` alongside Claude Code, with generated subagents, shared Spec Kit skills, a `PreToolUse` guardrail hook and a pinned cloud bootstrap. | Owner request of 14 December 2026 | [factory §8](../factory/README.md#8-agents), [guardrails §3](../factory/guardrails.md#3-guardrail-matrix); ENG-25 |
 
 U14 confirms the REV-05 answer to RQ3: Go and Python wrappers over one native binary ship in v1, built in M1. No U row answers RQ6. REV-08 decides it: the safety claim holds in embedded mode only with a `frame-src` rule in the host page, else restricted mode. It stands as decided. U13 and U14 close open item O19.
 

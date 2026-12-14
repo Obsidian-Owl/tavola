@@ -124,7 +124,7 @@ When the Tavola viewer can show charts and diagrams, specs and pull request summ
 
 ## 8. Agents
 
-Agents live in `.claude/agents/` and skills in `.claude/skills/`. `.agents/` shares those skills and holds generated subagents, `agy-guard` hooks and a cloud bootstrap for Antigravity (U26). Each agent has one job, the tools of that job only, and a definition of done.
+Agents live in `.claude/agents/` and skills in `.claude/skills/`. `.agents/` shares those skills and holds generated subagents, `agy-guard` hooks and a cloud bootstrap for Antigravity (U27). Each agent has one job, the tools of that job only, and a definition of done.
 
 | Agent | Job | Writes |
 |---|---|---|
@@ -151,6 +151,7 @@ The panel follows the [review standard](../REVIEW-STANDARD.md#11-ai-reviewers): 
 | Profile | Light for low risk. Standard for medium risk. Audit for high risk. |
 | Charter | A class charter for each risk class. The project lead approves each one once. The pull request body names the charter and the baseline. |
 | Reviewers | The six panel agents, each with one lens. Each reads only the diff and the files that the factory graph names. |
+| Model | As [U26](../architecture/decision-register.md#owner-decisions-u) says. The panel job passes the alias `opus` or `sonnet`. The pinned Claude Code version decides which model each alias names. |
 | Coordinator | The `merge-steward` agent |
 | Fixer | The `pr-steward` agent. It never verifies its own fix. |
 | Verifier | The `refuter` agent |
@@ -219,7 +220,8 @@ Phase 1 adds the factory tool versions to [pins §7](../architecture/pins.md#7-t
 | [C70](../architecture/conflict-log.md) | Automatic merge for low-risk changes |
 | [U15 to U22](../architecture/decision-register.md#owner-decisions-u) | Owner decisions on the factory |
 | [U25](../architecture/decision-register.md#owner-decisions-u) | No required approval while solo |
-| [U26](../architecture/decision-register.md#owner-decisions-u) | Antigravity as a second agent environment |
+| [U26](../architecture/decision-register.md#owner-decisions-u) | Latest Opus for Audit reviews, latest Sonnet for the rest |
+| [U27](../architecture/decision-register.md#owner-decisions-u) | Antigravity as a second agent environment |
 
 ## 14. Read next
 
