@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import type { FactoryConfig } from "../src/config.ts";
 import { loadLexicon } from "../src/lexicon.ts";
-import { checkNames, checkRatchet, type NameProblem } from "../src/names.ts";
+import { checkNames, checkRatchet, findSymbols, type NameProblem } from "../src/names.ts";
 import { BASE_CONFIG, Repo } from "./helpers.ts";
 import { namesRepo, runNames } from "./scenarios/names-fixture.ts";
 
@@ -70,6 +70,29 @@ describe("name checks", () => {
   it("gives no fault, not even a path fault, for a file that does not parse", () => {
     assert.deepEqual(faultsOf({ "src/BrokenFile.ts": "const parse_tree = (;\n" }), []);
     assert.deepEqual(faultsOf({ "src/GoodFile.ts": "export const ONE = 1;\n" }), ["GoodFile"]);
+  });
+
+  it("needs UPPER_SNAKE for a module constant asserted as const", () => {
+    const text =
+      'export const defaultOptions = { depth: 1 } as const;\nconst stepNames = ["red"] as const;\nexport const parseOptions = { depth: 1 };\n';
+    assert.deepEqual(faultsOf({ "src/options.ts": text }), ["defaultOptions", "stepNames"]);
+  });
+
+  it("finds a module let or var as a symbol", () => {
+    const repo = rulesRepo({
+      "src/state.ts": "export let documentState = 1;\nvar documentCount = 0;\n",
+    });
+    const names = findSymbols(repo.root, NAMES_CONFIG, "document").map((symbol) => symbol.name);
+    assert.deepEqual(names, ["documentState", "documentCount"]);
+  });
+
+  it("reports a schema that is not valid JSON, which the hook skips", () => {
+    assert.deepEqual(faultsOf({ "schemas/deck.schema.json": "{\n" }), ["schemas/deck.schema.json"]);
+    const repo = rulesRepo({ "schemas/deck.schema.json": "{\n" });
+    const input = JSON.stringify({ tool_input: { file_path: "schemas/deck.schema.json" } });
+    const run = runNames(repo, ["--hook"], input);
+    assert.equal(run.code, 0, run.output);
+    assert.equal(run.output.trim(), "");
   });
 
   it("checks each dot-separated part of a file name", () => {
