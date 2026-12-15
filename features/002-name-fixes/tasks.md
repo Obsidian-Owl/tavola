@@ -28,4 +28,4 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 ## Phase 3: checks (verifier)
 
 - [X] T011 Run `/speckit-factory-verify`. Count the changed lines against the appetite of 400.
-- [X] T012 In the last pull request, set SL-51 to Done in the roadmap (FR-008). Files: `docs/architecture/delivery-roadmap.md`
+- [X] T012 In the last pull request, set SL-51 to Done in the roadmap. The brief pull request set SL-50 to Done and SL-01 to Ready (FR-008). Files: `docs/architecture/delivery-roadmap.md`

@@ -26,13 +26,13 @@ flowchart LR
 
 | Item | Value |
 |---|---|
-| CALM change | None. The model sets `ignoreFolders: ["tools/**"]`, and no package changes. |
-| Decision records | None. The slice applies the rules of names §3 to §5 and U36. It makes no new decision. |
+| CALM change | None. `calm.ignoreFolders` in `tools/factory/factory.config.json` holds `tools/**`, and no package changes. |
+| Decision records | None new. One exemption from U34: the scenario tests read the real repository, not a fixture folder. The outcome is a fact about this repository, so a fixture cannot show it ([research](research.md#1-decisions)). A U34 amendment needs the project lead. |
 | Impact | `tools/factory/`, `.oxlintrc.json`, `mise.toml`, `.github/workflows/ci.yml`, two glossary rows, names §6 and §7, `.claude/agents/implementer.md`, the roadmap row of SL-51 |
 
 ## 3. Test strategy
 
-The scenario tests run the real tools in the repository root, as the SL-50 lint test does. The existing unit and scenario tests of `tools/factory` guard FR-004 and FR-005.
+The scenario tests run the real tools in the repository root, on the real `tools/factory` folder. The existing unit and scenario tests of `tools/factory` guard FR-004 and FR-005.
 
 | Scenario | Layer | Test file |
 |---|---|---|
