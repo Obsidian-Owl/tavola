@@ -266,6 +266,8 @@ Homes: [factory](factory/README.md), [guardrails](factory/guardrails.md), [code 
 | Name check | One check of a name rule of [names §7](factory/names.md#7-checks), run by `factory:names` |
 | Symbol | A named thing in code, such as a function, type, class, constant or variable |
 | Commit | One git commit, with a message in the form of [names §5.3](factory/names.md#53-commands-files-and-records) |
+| Repository | A Git repository on GitHub, named `owner/name` |
+| Workflow run | One run of a GitHub Actions workflow, with a numeric run id |
 | Risk class | High, medium or low, set by the paths that a change touches |
 | Class charter | A review charter that the owner approves once for one risk class |
 | Review panel | The six review agents, each with one lens |
