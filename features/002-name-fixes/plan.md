@@ -76,7 +76,7 @@ The new public names. Each uses a current glossary term or a full English word t
 |---|---|
 | Simplicity: no structure for a future need | Pass. The slice only renames, and removes an override. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. No new type or helper. |
-| Appetite: estimate of changed lines | About 330 of 400: 101 one-letter and 7 denied names at 1 to 2 lines each, 20 baseline faults with their uses, about 25 import lines, 15 lines in `risk.ts` and its callers, 70 test lines and 10 config lines. |
+| Appetite: estimate of changed lines | Warning: about 530 changed lines in the code step against 400. The first estimate was about 330. Reason: longer callback names push about 100 lines past the width, so Biome wraps them. Simplest cut considered: move the exemplar to its own slice. It saves about 20 lines, so the plan keeps it. Under twice the appetite (U36). |
 
 ## 8. Risks
 
@@ -84,6 +84,7 @@ The new public names. Each uses a current glossary term or a full English word t
 |---|---|
 | A rename hits a string, such as the `pr-body` command or an output message | Rename symbols only. The existing CLI tests compare the output text. |
 | `knip` or the type check finds a stale import after a file rename | Run `mise run types` and `mise run knip` after each file rename. |
+| The names check flags the `pr` key of the review bundle | Rename the key to `pullRequest`, and record the exception in FR-004. Only `review.ts` reads it, and the review workflow reads only `run` and `model`. |
 
 ## 9. Read next
 

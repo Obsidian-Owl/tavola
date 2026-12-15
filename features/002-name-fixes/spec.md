@@ -41,7 +41,7 @@ Each scenario has a layer 3 integration test under `tools/factory/test/scenarios
 | FR-001 | Each fault in `tools/factory/names-baseline.json` MUST get a new name from the glossary or from names §4 and §5. The baseline MUST then hold an empty list. |
 | FR-002 | Each one-letter and denied name in `tools/factory` MUST get a name that says what the value holds. The exceptions of `.oxlintrc.json`, `i`, `j` and `T`, stay. |
 | FR-003 | A file name in `tools/factory` that joins two words, such as `prbody.ts`, `redfirst.ts` or `editguard.test.ts`, MUST split them with a hyphen. |
-| FR-004 | A rename MUST NOT change any command, flag, exit code or output text of the factory tool. |
+| FR-004 | A rename MUST NOT change any command, flag, exit code or output text of the factory tool. One exception: the `pr` key of the review bundle (`meta.json` and the `review-bundle` output) becomes `pullRequest`. Only `review.ts` reads that key. |
 | FR-005 | Each existing factory test MUST pass after the renames, with the coverage gates of `mise.toml` unchanged. |
 | FR-006 | The task `test:factory` MUST become `factory:test` in `mise.toml`, the `depends` list of the CI task and `.github/workflows/ci.yml`. |
 | FR-007 | Names §6 MUST link one `tools/factory` module as the TypeScript exemplar. The `implementer` agent brief MUST point to it. |
