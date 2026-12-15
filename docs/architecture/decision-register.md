@@ -27,8 +27,8 @@ To find one row, search for `^| SEC-07 |`.
 | 06 PKG | 21 | 6 | 3 | 12 | 0 | 0 |
 | 07 PPT | 6 | 6 | 0 | 0 | 0 | 0 |
 | 08 BRW | 8 | 5 | 0 | 3 | 0 | 0 |
-| 09 ENG | 30 | 29 | 0 | 1 | 0 | 0 |
-| **Total** | **143** | **79** | **13** | **50** | **1** | **0** |
+| 09 ENG | 31 | 30 | 0 | 1 | 0 | 0 |
+| **Total** | **144** | **80** | **13** | **50** | **1** | **0** |
 
 v1 drops eleven parts of decisions: it withdraws them, another decision supersedes them, or they wait for an open item. v1 defers nine to 1.x. The end of this register lists them, after the owner decisions.
 

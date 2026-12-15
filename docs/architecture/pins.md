@@ -199,7 +199,7 @@ The docs name these tools and services. A Tavola release pins none of them. `too
 | qmd | None | Search tool for local Markdown files, with an MCP server |
 | Turborepo | None | Monorepo build cache |
 | ruamel.yaml, goccy/go-yaml, PyYAML | None | Python and Go YAML parsers, references for fuzz target F3 |
-| Google Antigravity | None | Local and cloud agent platform configured in `.agents/` (ENG-31, U33) |
+| Google Antigravity | None | Local and cloud agent platform configured in `.agents/` (ENG-31, U38) |
 | js-yaml, go-yaml | None | Generic YAML tools that EXP-18 tests |
 | ripgrep (`rg`) | None | Text search tool. The `.ignore` file hides `docs/archive/` from it. |
 | npm CLI | None | Node.js package manager: `npm install` and `npm audit signatures`, which checks npm provenance |

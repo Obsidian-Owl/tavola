@@ -80,8 +80,8 @@ export function antigravityAgentProblems(root: string): string[] {
 
 function toAntigravityAgent(fileName: string, rawText: string): string {
   const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/.exec(rawText);
-  if (match === null) throw new Error(`${CLAUDE_AGENTS_DIR}/${fileName} has no YAML frontmatter`);
-  const metadata = parseFrontmatter(match[1] ?? "");
+  if (match === null) throw new Error(`${CLAUDE_AGENTS_DIR}/${fileName} has no YAML front matter`);
+  const metadata = parseFrontMatter(match[1] ?? "");
   const agentName = metadata.get("name") ?? fileName.replace(/\.md$/, "");
   const description = metadata.get("description") ?? "";
   const tools = isReviewPanelAgent(agentName) ? ["read_file"] : mapTools(metadata.get("tools"));
@@ -105,7 +105,7 @@ function isReviewPanelAgent(agentName: string): boolean {
   return agentName === "refuter" || agentName.startsWith("review-");
 }
 
-function parseFrontmatter(block: string): Map<string, string> {
+function parseFrontMatter(block: string): Map<string, string> {
   const fields = new Map<string, string>();
   for (const line of block.split(/\r?\n/)) {
     const colonIndex = line.indexOf(":");

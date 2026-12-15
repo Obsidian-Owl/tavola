@@ -272,7 +272,7 @@ Homes: [factory](factory/README.md), [guardrails](factory/guardrails.md), [code 
 | Lexicon | The glossary terms, which each name in code uses, in the case of its language ([names §2](factory/names.md#2-the-lexicon)) |
 | Verb lexicon | The verbs that start a function name, each with one meaning and one result ([names §3](factory/names.md#3-the-verb-lexicon)) |
 | Exemplar module | A short module in each language that follows every name rule. Agents read it before they write code. |
-| Antigravity | Google's agent platform ([pins §7.2](architecture/pins.md#72-other-named-tools-and-services), U33) |
+| Antigravity | Google's agent platform ([pins §7.2](architecture/pins.md#72-other-named-tools-and-services), U38) |
 
 ## 3. Words with one meaning
 

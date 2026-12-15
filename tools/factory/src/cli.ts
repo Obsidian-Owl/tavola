@@ -28,7 +28,12 @@ import {
 } from "./names.ts";
 import { changedFiles } from "./git.ts";
 import { type GitHubApi, restApi } from "./github.ts";
-import { antigravityBlockReason, editBlockReason, guardScenarioTests } from "./guard.ts";
+import {
+  antigravityBlockReason,
+  editBlockReason,
+  guardScenarioTests,
+  resolveRealPath,
+} from "./guard.ts";
 import { checkPrBody } from "./prbody.ts";
 import { quoteProblems } from "./quotes.ts";
 import { checkRedFirst } from "./redfirst.ts";
@@ -267,7 +272,7 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
 export function run(argv: readonly string[], root: string, input: RunInput = {}): RunResult {
   const parsed = parse(argv, input);
   if ("code" in parsed) return parsed;
-  const handler = COMMANDS[parsed.command === "agy-guard" ? "antigravity-guard" : parsed.command];
+  const handler = COMMANDS[parsed.command];
   if (handler === undefined) return usageError(`unknown command "${parsed.command}"`);
   try {
     return handler(root, loadConfig(root), parsed.options);
@@ -285,8 +290,7 @@ export async function runAsync(
 ): Promise<RunResult> {
   const parsed = parse(argv, input);
   if ("code" in parsed) return parsed;
-  const handler =
-    ASYNC_COMMANDS[parsed.command === "agy-guard" ? "antigravity-guard" : parsed.command];
+  const handler = ASYNC_COMMANDS[parsed.command];
   if (handler === undefined) return run(argv, root, input);
   const env = input.env ?? process.env;
   const api = (): GitHubApi => input.api ?? restApi(needEnv(env, "GH_TOKEN"));
@@ -526,7 +530,7 @@ function checkPlan(root: string, lexicon: Lexicon, plan: string): NameProblem[] 
 
 /** A path from a hook or a command line, relative to the repository root. */
 function repoPath(root: string, path: string): string {
-  return isAbsolute(path) ? relative(root, path) : path;
+  return isAbsolute(path) ? relative(resolveRealPath(root), resolveRealPath(path)) : path;
 }
 
 function needBase(command: string, options: Options): string {

@@ -12,7 +12,7 @@ You are the **verifier** of the Tavola factory. Follow `/speckit-factory-verify`
 
 - Run each gate. Report its result with the command and the last lines of its output.
 - Never edit a file. Never mark a gate as passed without its output.
-- Report each file that changed outside the `Files:` lists of `tasks.md`, and the diff size against the appetite.
+- Report each file that changed outside the `Files:` lists of `tasks.md`, and the diff size against the appetite, counted as `docs/factory/README.md` §2 says.
 
 ## Done when
 

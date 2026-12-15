@@ -166,8 +166,10 @@ describe("antigravity guard hook", () => {
       "keys/ID_RSA",
       "keys/id_ed25519.pub",
       "~/.ssh/config",
+      "~/.SSH/config",
       "~/.aws/credentials",
       "~/.config/gh/hosts.yml",
+      "~/.Config/gh/hosts.yml",
     ];
     for (const badPath of badPaths) {
       for (const toolName of ["read_file", "edit_file", "write_file"]) {
@@ -211,6 +213,17 @@ describe("antigravity guard hook", () => {
         homeDirectory,
       );
       assert.match(viaSymlink ?? "", /Access to ~\/\.ssh is blocked/);
+
+      writeFileSync(join(repo.root, "plain.txt"), "public\n");
+      symlinkSync(join(repo.root, "plain.txt"), join(repo.root, ".env"));
+      const secretSymlink = antigravityBlockReason(
+        repo.root,
+        features,
+        "main",
+        preToolPayload(repo.root, { name: "read_file", args: { Path: ".env" } }),
+        homeDirectory,
+      );
+      assert.match(secretSymlink ?? "", /Access to secret or key file \.env is blocked/);
     } finally {
       rmSync(homeDirectory, { recursive: true, force: true });
     }
@@ -240,6 +253,27 @@ describe("antigravity guard hook", () => {
       "git push \\\n  -f origin main",
       "git status && git push origin feat --force-with-lease",
       "git push --force=if-includes origin feat",
+      "(git push -f origin feat)",
+      "(cd sub && git push --force)",
+      "git push --force>/dev/null origin feat",
+      "cat <(git push -f origin feat)",
+      "tee >(git push -f origin feat)",
+      'echo "$( (cd sub && git push -f) )"',
+      "echo `git push -f origin feat`",
+      "git push 2>&1 --force origin feat",
+      "git push >/dev/null 2>&1 --force origin feat",
+      "sh -ce 'git push -f origin feat'",
+      "bash -c -- 'git push -f origin feat'",
+      "bash -O extglob -c 'git push -f origin feat'",
+      "bash --rcfile /tmp/rc -ec 'git push -f origin feat'",
+      "echo 'git push -f origin feat' | sh",
+      "bash <<< 'git push -f origin feat'",
+      "git push --mirr origin",
+      "git push --forc origin feat",
+      "git -c remote.origin.mirror=true push origin",
+      "git -cremote.origin.mirror=true push origin",
+      "git -c remote.origin.push=+refs/heads/*:refs/heads/* push origin",
+      "git -c alias.p='push -f' p origin feat",
     ]) {
       const outcome = antigravityGuard(repo, {
         name: "run_command",
@@ -251,7 +285,10 @@ describe("antigravity guard hook", () => {
     for (const allowed of [
       "git push origin feature/fix-docs",
       "git push --follow-tags origin feat",
+      "git -c push.default=current push origin feat",
       "git log -p -n 1",
+      "echo 'git status' | sh",
+      "sh scripts/check.sh",
       "mise run ci",
     ]) {
       assert.equal(
@@ -281,6 +318,7 @@ describe("antigravity guard hook", () => {
     const badJson = run(["antigravity-guard"], repo.root, { stdin: "{not-json" });
     assert.equal(badJson.code, 0);
     assert.equal(field(JSON.parse(badJson.stdout), "decision"), "deny");
+    assert.equal(run(["agy-guard"], repo.root).code, 2);
   });
 
   it("executes .agents/hooks.json through sh -c and fails closed outside a git work tree", () => {
@@ -454,5 +492,27 @@ describe("antigravity subagent generator", () => {
 
     assert.equal(run(["agents", "--write"], repo.root).code, 0);
     assert.equal(run(["check"], repo.root).code, 0);
+  });
+
+  it("keeps .agents/bootstrap-cloud.sh version and digests aligned with mise.toml and pins.md", () => {
+    const script = readFileSync(join(WORKSPACE_ROOT, ".agents/bootstrap-cloud.sh"), "utf8");
+    const miseToml = readFileSync(join(WORKSPACE_ROOT, "mise.toml"), "utf8");
+    const pins = readFileSync(join(WORKSPACE_ROOT, "docs/architecture/pins.md"), "utf8");
+
+    const scriptVersion = /^MISE_VERSION="([^"]+)"$/m.exec(script)?.[1];
+    const shaX64 = /^SHA_X64="([0-9a-f]{64})"$/m.exec(script)?.[1];
+    const shaArm64 = /^SHA_ARM64="([0-9a-f]{64})"$/m.exec(script)?.[1];
+    const minVersion = /^min_version\s*=\s*"([^"]+)"$/m.exec(miseToml)?.[1];
+
+    assert.notEqual(scriptVersion, undefined);
+    assert.equal(scriptVersion, minVersion);
+    assert.notEqual(shaX64, undefined);
+    assert.notEqual(shaArm64, undefined);
+    assert.equal(
+      pins.includes(
+        `| mise | ${scriptVersion} (Linux SHA-256: x64 \`${shaX64}\`, arm64 \`${shaArm64}\`) |`,
+      ),
+      true,
+    );
   });
 });
