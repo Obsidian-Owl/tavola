@@ -31,7 +31,7 @@ Each scenario has a layer 3 integration test under `tools/factory/test/scenarios
 | Id | Given | When | Then | Test |
 |---|---|---|---|---|
 | S-001 | The `tools/factory` folder of this branch | A user runs `factory:names --ratchet` | The command exits 0 and reports 0 faults. The baseline file holds no fault. | 3, from the plan |
-| S-002 | The `tools/factory` folder of this branch and `.oxlintrc.json` | A user runs `mise run lint` | Lint reports no `id-length` or `id-denylist` fault. No override turns off either rule for `tools/factory`. | 3, from the plan |
+| S-002 | The `tools/factory` folder of this branch and `.oxlintrc.json` | A user runs `mise run lint` | Lint exits 0 and reports no `id-length` or `id-denylist` fault. No override turns off either rule for `tools/factory`. | 3, from the plan |
 | S-003 | `mise.toml` and the CI workflow | A user lists the `mise` tasks, and CI runs | The task `factory:test` runs the factory tests with the current coverage gates. No task, `depends` list or workflow step names `test:factory`. | 3, from the plan |
 
 ## 3. Rules
