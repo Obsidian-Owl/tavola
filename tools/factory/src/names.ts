@@ -1,6 +1,7 @@
 import { existsSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join } from "node:path";
-import { parseSync } from "oxc-parser";
+import type { parseSync } from "oxc-parser";
 import type { FactoryConfig, NameCase } from "./config.ts";
 import { matchesAny, readText } from "./files.ts";
 import { git } from "./git.ts";
@@ -236,7 +237,7 @@ function declarationsOf(
   text: string,
   symbolsOnly = false,
 ): Declaration[] | undefined {
-  const result = parseSync(file, text);
+  const result = parseSource(file, text);
   const program: unknown = result.program;
   if (!isRecord(program) || result.errors.length > 0) return undefined;
   const lineStarts = [0, ...[...text.matchAll(/\n/g)].map((match) => match.index + 1)];
@@ -256,6 +257,26 @@ function declarationsOf(
     for (const [id, kind, cases, symbol] of namesOf(node, parents)) add(id, kind, cases, symbol);
   });
   return found;
+}
+
+type ParseSource = typeof parseSync;
+let parser: ParseSource | undefined;
+
+/**
+ * Parses with `oxc-parser`, loaded on first use. The review jobs run the CLI with no installed
+ * packages, and no command that they run parses code.
+ */
+function parseSource(file: string, text: string): ReturnType<ParseSource> {
+  if (parser === undefined) {
+    const loaded = field(createRequire(import.meta.url)("oxc-parser"), "parseSync");
+    if (!isParser(loaded)) throw new Error("oxc-parser has no parseSync function");
+    parser = loaded;
+  }
+  return parser(file, text);
+}
+
+function isParser(value: unknown): value is ParseSource {
+  return typeof value === "function";
 }
 
 type NameEntry = readonly [unknown, string, readonly CodeCase[], boolean];
