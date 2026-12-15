@@ -3,7 +3,7 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { run } from "../src/cli.ts";
-import { BASE_CONFIG, Repo, spec, testMap } from "./fixture.ts";
+import { BASE_CONFIG, Fixture, spec, testMap } from "./fixture.ts";
 
 const FEATURE_DIR = "features/001-deck-view";
 const TEST = "conformance/browser/deck.ts";
@@ -20,13 +20,13 @@ const BROKEN = 'console.error("SyntaxError: Unexpected token");\nprocess.exit(1)
 // A runner that a signal stops.
 const KILLED = 'process.kill(process.pid, "SIGKILL");\n';
 
-function repoWithRunner(config: object = BASE_CONFIG, runner = RUNNER): Repo {
-  const repo = new Repo(
+function repoWithRunner(config: object = BASE_CONFIG, runner = RUNNER): Fixture {
+  const fixture = new Fixture(
     { [`${FEATURE_DIR}/spec.md`]: spec(["S-001"], "draft"), "run-tests.mjs": runner },
     config,
   );
-  repo.git("checkout", "-q", "-b", "work");
-  return repo;
+  fixture.git("checkout", "-q", "-b", "work");
+  return fixture;
 }
 
 const redFiles = {
@@ -36,42 +36,42 @@ const redFiles = {
 
 describe("red-first", () => {
   it("passes when the tests fail at the red commit and the code comes later", () => {
-    const repo = repoWithRunner()
+    const fixture = repoWithRunner()
       .write(redFiles)
       .commit("test\n\nFactory-Step: red")
       .write({ "packages/view/deck.js": "" })
       .commit("feat");
-    mkdirSync(join(repo.root, "node_modules"));
-    const result = run(["red-first", "--base", "main"], repo.root);
+    mkdirSync(join(fixture.root, "node_modules"));
+    const result = run(["red-first", "--base", "main"], fixture.root);
     assert.equal(result.code, 0, result.stderr);
     assert.match(result.stdout, /layer 5: exit 1: node run-tests.mjs '001\/S-001'/);
   });
 
   it("fails when the tests already pass at the red commit", () => {
-    const repo = repoWithRunner()
+    const fixture = repoWithRunner()
       .write({ "packages/view/deck.js": "" })
       .commit("code first")
       .write(redFiles)
       .commit("test\n\nFactory-Step: red");
-    const result = run(["red-first", "--base", "main"], repo.root);
+    const result = run(["red-first", "--base", "main"], fixture.root);
     assert.equal(result.code, 1);
     assert.match(result.stderr, /tests passed before the code existed/);
   });
 
   it("fails a red run whose output does not name the scenario, such as a syntax error", () => {
-    const repo = repoWithRunner(BASE_CONFIG, BROKEN)
+    const fixture = repoWithRunner(BASE_CONFIG, BROKEN)
       .write(redFiles)
       .commit("test\n\nFactory-Step: red");
-    const result = run(["red-first", "--base", "main"], repo.root);
+    const result = run(["red-first", "--base", "main"], fixture.root);
     assert.equal(result.code, 1);
     assert.match(result.stderr, /layer 5 output does not name 001\/S-001/);
   });
 
   it("fails a red run that a signal stopped", () => {
-    const repo = repoWithRunner(BASE_CONFIG, KILLED)
+    const fixture = repoWithRunner(BASE_CONFIG, KILLED)
       .write(redFiles)
       .commit("test\n\nFactory-Step: red");
-    const result = run(["red-first", "--base", "main"], repo.root);
+    const result = run(["red-first", "--base", "main"], fixture.root);
     assert.equal(result.code, 1);
     assert.match(result.stderr, /layer 5 was stopped by SIGKILL/);
   });
@@ -94,7 +94,7 @@ describe("red-first", () => {
   });
 
   it("needs --base", () => {
-    const result = run(["red-first"], new Repo().root);
+    const result = run(["red-first"], new Fixture().root);
     assert.equal(result.code, 2);
     assert.match(result.stderr, /red-first needs --base REF/);
   });

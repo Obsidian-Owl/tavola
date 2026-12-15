@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import type { FactoryConfig } from "../src/config.ts";
 import { loadLexicon } from "../src/lexicon.ts";
 import { checkNames, checkRatchet, findSymbols, type NameProblem } from "../src/names.ts";
-import { BASE_CONFIG, Repo } from "./fixture.ts";
+import { BASE_CONFIG, Fixture } from "./fixture.ts";
 import { namesRepo, runNames } from "./scenarios/names-fixture.ts";
 
 const REPOSITORY = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -24,8 +24,8 @@ const NAMES_CONFIG: FactoryConfig = {
   },
 };
 
-function rulesRepo(files: Record<string, string>): Repo {
-  return new Repo(
+function rulesRepo(files: Record<string, string>): Fixture {
+  return new Fixture(
     {
       ...files,
       "docs/factory/names.md": readFileSync(join(REPOSITORY, "docs/factory/names.md"), "utf8"),
@@ -36,9 +36,9 @@ function rulesRepo(files: Record<string, string>): Repo {
 }
 
 function faultsOf(files: Record<string, string>): string[] {
-  const repo = rulesRepo(files);
-  const lexicon = loadLexicon(repo.root);
-  return checkNames(repo.root, NAMES_CONFIG, lexicon, Object.keys(files)).map(
+  const fixture = rulesRepo(files);
+  const lexicon = loadLexicon(fixture.root);
+  return checkNames(fixture.root, NAMES_CONFIG, lexicon, Object.keys(files)).map(
     (problem) => problem.name,
   );
 }
@@ -79,18 +79,18 @@ describe("name checks", () => {
   });
 
   it("finds a module let or var as a symbol", () => {
-    const repo = rulesRepo({
+    const fixture = rulesRepo({
       "src/state.ts": "export let documentState = 1;\nvar documentCount = 0;\n",
     });
-    const names = findSymbols(repo.root, NAMES_CONFIG, "document").map((symbol) => symbol.name);
+    const names = findSymbols(fixture.root, NAMES_CONFIG, "document").map((symbol) => symbol.name);
     assert.deepEqual(names, ["documentState", "documentCount"]);
   });
 
   it("reports a schema that is not valid JSON, which the hook skips", () => {
     assert.deepEqual(faultsOf({ "schemas/deck.schema.json": "{\n" }), ["schemas/deck.schema.json"]);
-    const repo = rulesRepo({ "schemas/deck.schema.json": "{\n" });
+    const fixture = rulesRepo({ "schemas/deck.schema.json": "{\n" });
     const input = JSON.stringify({ tool_input: { file_path: "schemas/deck.schema.json" } });
-    const run = runNames(repo, ["--hook"], input);
+    const run = runNames(fixture, ["--hook"], input);
     assert.equal(run.code, 0, run.output);
     assert.equal(run.output.trim(), "");
   });
@@ -137,23 +137,23 @@ const PLAN = `# Plan
 
 describe("plan Names check", () => {
   it("reads an absolute plan path, and reports a synonym in a row", () => {
-    const repo = namesRepo({ "features/001-fixture/plan.md": PLAN });
-    const run = runNames(repo, ["--plan", join(repo.root, "features/001-fixture/plan.md")]);
+    const fixture = namesRepo({ "features/001-fixture/plan.md": PLAN });
+    const run = runNames(fixture, ["--plan", join(fixture.root, "features/001-fixture/plan.md")]);
     assert.equal(run.code, 1, run.output);
     assert.match(run.output, /loadPresentation: "presentation" is a synonym/);
   });
 
   it("names the missing glossary word on its own", () => {
     const plan = PLAN.replace("loadPresentation", "loadZorble");
-    const repo = namesRepo({ "features/001-fixture/plan.md": plan });
-    const run = runNames(repo, ["--plan", "features/001-fixture/plan.md"]);
+    const fixture = namesRepo({ "features/001-fixture/plan.md": plan });
+    const run = runNames(fixture, ["--plan", "features/001-fixture/plan.md"]);
     assert.match(run.output, /loadZorble: "zorble" has no glossary row/);
   });
 
   it("stops with a usage error for a missing plan or a plan with no Names table", () => {
-    const repo = namesRepo({ "features/001-fixture/plan.md": "# Plan\n" });
-    assert.equal(runNames(repo, ["--plan", "features/001-fixture/nope.md"]).code, 2);
-    const run = runNames(repo, ["--plan", "features/001-fixture/plan.md"]);
+    const fixture = namesRepo({ "features/001-fixture/plan.md": "# Plan\n" });
+    assert.equal(runNames(fixture, ["--plan", "features/001-fixture/nope.md"]).code, 2);
+    const run = runNames(fixture, ["--plan", "features/001-fixture/plan.md"]);
     assert.equal(run.code, 2);
     assert.match(run.output, /has no Names table/);
   });
@@ -168,7 +168,7 @@ describe("baseline", () => {
 
   it("lets the hook skip a baseline fault and an excluded file, and report a new fault", () => {
     const text = "export function handleOld(): void {}\nexport function handleNew(): void {}\n";
-    const repo = rulesRepo({
+    const fixture = rulesRepo({
       "src/old.ts": text,
       "docs/archive/Old.md": "# Old\n",
       "tools/factory/names-baseline.json": JSON.stringify([
@@ -176,8 +176,8 @@ describe("baseline", () => {
       ]),
     });
     const hook = (file: string) =>
-      runNames(repo, ["--hook"], JSON.stringify({ tool_input: { file_path: file } }));
-    const run = hook(join(repo.root, "src/old.ts"));
+      runNames(fixture, ["--hook"], JSON.stringify({ tool_input: { file_path: file } }));
+    const run = hook(join(fixture.root, "src/old.ts"));
     assert.equal(run.code, 2, run.output);
     assert.match(run.output, /handleNew/);
     assert.doesNotMatch(run.output, /handleOld/);

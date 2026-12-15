@@ -196,7 +196,7 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
     const input: unknown = JSON.parse(options.stdin ?? "{}");
     const path = field(field(input, "tool_input"), "file_path");
     if (typeof path !== "string") return { code: 0, stdout: "", stderr: "" };
-    const file = repoPath(root, path);
+    const file = toRepositoryFile(root, path);
     const features = loadFeatures(root, config.featuresDir);
     const reason = editBlockReason(root, features, options.base ?? "origin/main", file);
     return reason === undefined
@@ -473,7 +473,7 @@ function namesHook(
 ): RunResult {
   const path = field(field(JSON.parse(stdin ?? "{}"), "tool_input"), "file_path");
   if (typeof path !== "string") return { code: 0, stdout: "", stderr: "" };
-  const file = repoPath(root, path);
+  const file = toRepositoryFile(root, path);
   if (!listFiles(root, config).includes(file) || isBrokenSchema(root, file)) {
     return { code: 0, stdout: "", stderr: "" };
   }
@@ -489,14 +489,14 @@ function namesHook(
 /** The plan Names check. A plan that does not exist, or that has no Names table, is a usage error. */
 function checkPlan(root: string, lexicon: Lexicon, plan: string): NameProblem[] {
   try {
-    return checkPlanNames(root, lexicon, repoPath(root, plan));
+    return checkPlanNames(root, lexicon, toRepositoryFile(root, plan));
   } catch (error) {
     throw new UsageError(error instanceof Error ? error.message : String(error));
   }
 }
 
 /** A path from a hook or a command line, relative to the repository root. */
-function repoPath(root: string, path: string): string {
+function toRepositoryFile(root: string, path: string): string {
   return isAbsolute(path) ? relative(root, path) : path;
 }
 

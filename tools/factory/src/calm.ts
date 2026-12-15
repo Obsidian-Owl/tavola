@@ -32,12 +32,12 @@ export function checkCalm(root: string, config: FactoryConfig): CalmResult {
   const { nodeOf, errors } = bindPackages(model, packages);
   errors.push(...decisionProblems(root, config.calm.decisionRegister, model));
   const used = new Set<string>();
-  for (const pkg of packages) {
-    for (const edge of packageEdges(pkg, nodeOf)) {
+  for (const packageJson of packages) {
+    for (const edge of packageEdges(packageJson, nodeOf)) {
       used.add(edge.key);
       if (!edges.has(edge.key)) {
         errors.push(
-          `${pkg.name} depends on ${edge.dep}, but no CALM relationship connects ${edge.key.replace("->", " to ")}`,
+          `${packageJson.name} depends on ${edge.dep}, but no CALM relationship connects ${edge.key.replace("->", " to ")}`,
         );
       }
     }
@@ -94,23 +94,23 @@ function bindPackages(
   const nodes: unknown[] = Array.isArray(raw) ? raw : [];
   const nodeOf = new Map<string, string>();
   const errors: string[] = [];
-  for (const pkg of packages) {
+  for (const packageJson of packages) {
     const node = nodes.find((candidate) =>
-      matchesAny(`${pkg.dir}/package.json`, foldersOf(candidate)),
+      matchesAny(`${packageJson.dir}/package.json`, foldersOf(candidate)),
     );
     const id = field(node, "unique-id");
-    if (typeof id === "string") nodeOf.set(pkg.name, id);
-    else errors.push(`${pkg.dir} (${pkg.name}): no CALM node names this folder`);
+    if (typeof id === "string") nodeOf.set(packageJson.name, id);
+    else errors.push(`${packageJson.dir} (${packageJson.name}): no CALM node names this folder`);
   }
   return { nodeOf, errors };
 }
 
 function packageEdges(
-  pkg: WorkspacePackage,
+  packageJson: WorkspacePackage,
   nodeOf: ReadonlyMap<string, string>,
 ): { key: string; dep: string }[] {
-  const from = nodeOf.get(pkg.name);
-  return pkg.deps.flatMap((dep) => {
+  const from = nodeOf.get(packageJson.name);
+  return packageJson.deps.flatMap((dep) => {
     const to = nodeOf.get(dep);
     return from === undefined || to === undefined || from === to
       ? []

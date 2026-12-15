@@ -7,7 +7,7 @@ import { runAsync } from "../src/cli.ts";
 import type { GitHubApi } from "../src/github.ts";
 import { field } from "../src/json.ts";
 import { FINDING_FIELDS } from "../src/review.ts";
-import { Repo } from "./fixture.ts";
+import { Fixture } from "./fixture.ts";
 
 const REPO = "acme/tavola";
 const HEAD = "a".repeat(40);
@@ -96,7 +96,7 @@ async function bundle(
   api: FakeApi,
   extra: string[] = [],
 ): Promise<{ out: string; result: { code: number; stdout: string } }> {
-  const root = new Repo().root;
+  const root = new Fixture().root;
   const out = mkdtempSync(join(tmpdir(), "bundle-"));
   const result = await runAsync(["review-bundle", "--head", HEAD, "--out", out, ...extra], root, {
     api,
@@ -126,7 +126,7 @@ async function post(
   const { out } = await bundle(new FakeApi([pullRequest()], FILES, CONTENTS));
   const file = join(out, "..", `output-${Math.random()}.json`);
   writeFileSync(file, JSON.stringify(output));
-  return runAsync(["review-post", "--bundle", out, "--file", file, ...extra], new Repo().root, {
+  return runAsync(["review-post", "--bundle", out, "--file", file, ...extra], new Fixture().root, {
     api,
     env,
   });
@@ -254,7 +254,7 @@ describe("review bundle", () => {
   });
 
   it("rejects a head that is not a full SHA, and a missing repository", async () => {
-    const root = new Repo().root;
+    const root = new Fixture().root;
     const api = new FakeApi([], [], {});
     const bad = await runAsync(["review-bundle", "--head", "main", "--out", "x"], root, {
       api,
@@ -340,7 +340,7 @@ describe("review post", () => {
     const missing = join(out, "..", "no-output.json");
     const result = await runAsync(
       ["review-post", "--bundle", out, "--file", missing],
-      new Repo().root,
+      new Fixture().root,
       { api, env: runEnv },
     );
     assert.equal(result.code, 1);
@@ -400,7 +400,7 @@ describe("review post", () => {
   });
 
   it("scans the raw output for secrets before the panel job uploads it", async () => {
-    const root = new Repo().root;
+    const root = new Fixture().root;
     const file = join(mkdtempSync(join(tmpdir(), "scan-")), "out.json");
     writeFileSync(file, JSON.stringify({ result: `ghp_${"a".repeat(36)}` }));
     const leak = await runAsync(["review-scan", "--file", file], root);
