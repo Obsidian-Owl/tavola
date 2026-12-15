@@ -46,6 +46,7 @@ Each scenario has a layer 3 integration test under `tools/factory/test/scenarios
 | FR-006 | The task `test:factory` MUST become `factory:test` in `mise.toml`, the `depends` list of the CI task and `.github/workflows/ci.yml`. |
 | FR-007 | Names §6 MUST link one `tools/factory` module as the TypeScript exemplar. The `implementer` agent brief MUST point to it. |
 | FR-008 | Names §7 MUST drop each "until SL-51" note. The roadmap MUST show SL-50 and SL-51 as Done and SL-01 as Ready when this slice merges. |
+| FR-009 | The short forms `Repo`, `repo`, `repoPath` and `pkg` in `tools/factory` MUST get full words (names §4). The scenario tests of SL-50 keep theirs, because only a change to their spec may edit them. |
 
 ## 4. Non-goals
 

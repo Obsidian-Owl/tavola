@@ -58,6 +58,7 @@ The new public names. Each uses a current glossary term or a full English word t
 | File `test/fixture.ts` | Fixture (new glossary row) | `names-fixture.ts`, `class Repo` |
 | `renderCodeowners`, `checkCodeowners`, `getRiskClass` in `risk.ts` | Risk class, CODEOWNERS | `codeowners`, `codeownersProblems`, `classOf`: the old names |
 | `assertRepository`, `assertRunId`, `assertSha` in `review.ts` | `assert*` (names §3) | `checkRepository`, `checkRunId`, `checkSha`: the old names |
+| `class Fixture` in `test/fixture.ts`, `toRepositoryFile` in `cli.ts` | Fixture, repository | `Repo`, `repoPath`: the old names |
 
 ## 6. Rename map
 
@@ -71,6 +72,7 @@ The new public names. Each uses a current glossary term or a full English word t
 | `_` placeholder parameters | A `for` loop with `index`, or the named parameter. The one in the SL-50 hook test changes in the red commit (Article 3). |
 | `helpers.ts`, `prbody.ts`, `redfirst.ts`, `editguard.test.ts` | The file names of §5 |
 | `checkRepository`, `checkRunId`, `checkSha`, which throw | `assertRepository`, `assertRunId`, `assertSha` |
+| `Repo`, a local `repo`, `repoPath`, `pkg` (R3-DOC-01) | `Fixture`, `fixture`, `toRepositoryFile`, `packageJson`. The SL-50 scenario tests keep `repo`, so `namesRepo` and `REPO_ROOT` keep their names. |
 
 ## 7. Gates
 
