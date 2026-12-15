@@ -593,14 +593,27 @@ function checkSchema(
     }
     Object.values(value).forEach(visitValue);
   };
-  let schema: unknown;
-  try {
-    schema = JSON.parse(text);
-  } catch {
-    return [];
+  const schema = parseJson(text);
+  if (schema === undefined) {
+    return [
+      { file, line: 1, rule: "names §5.2", name: file, fix: "a schema that is not valid JSON" },
+    ];
   }
   visitValue(schema);
   return problems;
+}
+
+/** A schema that is not valid JSON, such as one in the middle of an edit. The hook skips it. */
+export function isBrokenSchema(root: string, file: string): boolean {
+  return SCHEMA_PATH.test(file) && parseJson(readText(root, file) ?? "{}") === undefined;
+}
+
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
 }
 
 /** An enum value that is a name, not a number, a media type or a sentence. */

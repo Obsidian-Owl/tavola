@@ -86,8 +86,13 @@ describe("name checks", () => {
     assert.deepEqual(names, ["documentState", "documentCount"]);
   });
 
-  it("gives no fault for a schema that is not valid JSON", () => {
-    assert.deepEqual(faultsOf({ "schemas/deck.schema.json": "{\n" }), []);
+  it("reports a schema that is not valid JSON, which the hook skips", () => {
+    assert.deepEqual(faultsOf({ "schemas/deck.schema.json": "{\n" }), ["schemas/deck.schema.json"]);
+    const repo = rulesRepo({ "schemas/deck.schema.json": "{\n" });
+    const input = JSON.stringify({ tool_input: { file_path: "schemas/deck.schema.json" } });
+    const run = runNames(repo, ["--hook"], input);
+    assert.equal(run.code, 0, run.output);
+    assert.equal(run.output.trim(), "");
   });
 
   it("checks each dot-separated part of a file name", () => {
