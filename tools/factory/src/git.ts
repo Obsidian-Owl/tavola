@@ -38,6 +38,6 @@ export function commits(root: string, base: string, head = "HEAD"): Commit[] {
 function lines(text: string): string[] {
   return text
     .split("\n")
-    .map((l) => l.trim())
-    .filter((l) => l.length > 0);
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
 }

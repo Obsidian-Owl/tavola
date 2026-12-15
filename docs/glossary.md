@@ -258,12 +258,16 @@ Homes: [factory](factory/README.md), [guardrails](factory/guardrails.md), [code 
 | Scenario | A given, when, then case in a spec, with an id such as `S-004` |
 | Trace matrix | The table from requirement to decision, rule id, scenario and test |
 | Red-first | Tests fail on their own commit before the code exists |
+| Edit guard | The `PreToolUse` hook, `factory edit-guard`, that blocks an edit to a frozen scenario test |
+| Fixture | A temporary folder or Git repository that a factory test builds, with the files that the test needs |
 | Complexity ledger | The `plan.md` table that gives the scenario behind each new part |
 | Ratchet | A CI check that a metric is no worse than on `main` |
 | Ratchet baseline | The committed list of old faults that a ratchet allows, such as `tools/factory/names-baseline.json` |
 | Name check | One check of a name rule of [names §7](factory/names.md#7-checks), run by `factory:names` |
 | Symbol | A named thing in code, such as a function, type, class, constant or variable |
 | Commit | One git commit, with a message in the form of [names §5.3](factory/names.md#53-commands-files-and-records) |
+| Repository | A Git repository: this one, a fixture, or one on GitHub, named `owner/name` |
+| Workflow run | One run of a GitHub Actions workflow, with a numeric run id |
 | Risk class | High, medium or low, set by the paths that a change touches |
 | Class charter | A review charter that the owner approves once for one risk class |
 | Review panel | The six review agents, each with one lens |
@@ -344,7 +348,7 @@ A name in code never uses a word of the first column. It uses the glossary term 
 |---|---|---|
 | K1 to K15 | The 15 key decisions | [overview §2](architecture/README.md#2-the-15-key-decisions) |
 | SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids by area: syntax, blocks, views, security, agents, packaging, PowerPoint, browser, engineering | [decision register](architecture/decision-register.md) |
-| U1 to U37 | Owner decisions. They override every other decision. | [decision register](architecture/decision-register.md#owner-decisions-u) |
+| U1 to U38 | Owner decisions. They override every other decision. | [decision register](architecture/decision-register.md#owner-decisions-u) |
 | C01 to C71 | Conflicts between earlier decisions, and their resolutions | [conflict log](architecture/conflict-log.md) |
 | EXP-01 to EXP-21 | Validation experiments | [experiments](architecture/experiments.md#1-product-experiments) |
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |

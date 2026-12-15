@@ -9,7 +9,7 @@ export function field(value: unknown, key: string): unknown {
 }
 
 export function isStringArray(value: unknown): value is string[] {
-  return Array.isArray(value) && value.every((v) => typeof v === "string");
+  return Array.isArray(value) && value.every((entry) => typeof entry === "string");
 }
 
 /** The keys of `value` when it is an object, else none. */

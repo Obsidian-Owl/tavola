@@ -20,7 +20,7 @@ export const BASE_CONFIG: FactoryConfig = {
 };
 
 /** A temporary git repository with the factory config and the given files in one commit. */
-export class Repo {
+export class Fixture {
   readonly root: string;
 
   constructor(files: Record<string, string> = {}, config: object = BASE_CONFIG) {
@@ -60,7 +60,7 @@ export function spec(scenarios: string[], status = "current"): string {
     "",
     "| Id | Given | When | Then |",
     "|---|---|---|---|",
-    ...scenarios.map((s) => `| ${s} | a | b | c |`),
+    ...scenarios.map((scenario) => `| ${scenario} | a | b | c |`),
     "",
   ].join("\n");
 }

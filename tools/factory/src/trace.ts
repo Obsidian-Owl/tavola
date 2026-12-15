@@ -23,7 +23,7 @@ export function buildTrace(
   features: readonly Feature[],
 ): TraceResult {
   const rows: TraceRow[] = [];
-  const problems: string[] = features.flatMap((f) => f.problems);
+  const problems: string[] = features.flatMap((feature) => feature.problems);
   for (const feature of features) {
     problems.push(...unknownScenarios(feature));
     const needsProof = !feature.draft && feature.tests.length > 0;
@@ -42,10 +42,10 @@ export function buildTrace(
 }
 
 function unknownScenarios(feature: Feature): string[] {
-  const known = new Set(feature.scenarios.map((s) => s.id));
+  const known = new Set(feature.scenarios.map((scenario) => scenario.id));
   return feature.tests
-    .filter((t) => !known.has(t.scenario))
-    .map((t) => `${feature.dir}/test-map.json: ${t.scenario} is not a scenario in spec.md`);
+    .filter((ref) => !known.has(ref.scenario))
+    .map((ref) => `${feature.dir}/test-map.json: ${ref.scenario} is not a scenario in spec.md`);
 }
 
 function proofsOf(
@@ -57,7 +57,7 @@ function proofsOf(
 ): string[] {
   const token = `${feature.id}/${scenario}`;
   const proofs: string[] = [];
-  for (const ref of feature.tests.filter((t) => t.scenario === scenario)) {
+  for (const ref of feature.tests.filter((candidate) => candidate.scenario === scenario)) {
     const body = readText(root, ref.file);
     if (!config.scenarioLayers.includes(ref.layer)) {
       problems.push(`${token}: layer ${ref.layer} cannot prove a scenario (${ref.file})`);
@@ -75,7 +75,7 @@ function proofsOf(
 export function traceMarkdown(rows: readonly TraceRow[]): string {
   const head = "| Feature | Scenario | Proof |\n|---|---|---|\n";
   const body = rows.map(
-    (r) => `| ${r.feature} | ${r.scenario} | ${r.tests.join("; ") || "None"} |`,
+    (row) => `| ${row.feature} | ${row.scenario} | ${row.tests.join("; ") || "None"} |`,
   );
   return `${head}${body.join("\n")}\n`;
 }

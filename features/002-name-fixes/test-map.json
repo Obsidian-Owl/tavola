@@ -1,0 +1,19 @@
+{
+  "tests": [
+    {
+      "scenario": "S-001",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/name-fixes.test.ts"
+    },
+    {
+      "scenario": "S-002",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/name-fixes.test.ts"
+    },
+    {
+      "scenario": "S-003",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/name-fixes.test.ts"
+    }
+  ]
+}

@@ -35,8 +35,8 @@ export function loadFeatures(root: string, featuresDir: string): Feature[] {
   const base = join(root, featuresDir);
   if (!existsSync(base)) return [];
   return readdirSync(base, { withFileTypes: true })
-    .filter((e) => e.isDirectory())
-    .map((e) => e.name)
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
     .toSorted()
     .flatMap((name) => {
       const match = FEATURE_DIR.exec(name);
@@ -52,13 +52,17 @@ function loadFeature(root: string, dir: string, id: string): Feature {
   const ids = spec
     .split("\n")
     .map((line) => SCENARIO_ROW.exec(line)?.[1])
-    .filter((s): s is string => s !== undefined);
+    .filter((scenarioId): scenarioId is string => scenarioId !== undefined);
   const seen = new Set<string>();
-  for (const s of ids) {
-    if (seen.has(s)) problems.push(`${dir}/spec.md: scenario ${s} appears twice`);
-    seen.add(s);
+  for (const scenarioId of ids) {
+    if (seen.has(scenarioId)) problems.push(`${dir}/spec.md: scenario ${scenarioId} appears twice`);
+    seen.add(scenarioId);
   }
-  const scenarios = [...seen].map((s) => ({ feature: id, id: s, token: `${id}/${s}` }));
+  const scenarios = [...seen].map((scenarioId) => ({
+    feature: id,
+    id: scenarioId,
+    token: `${id}/${scenarioId}`,
+  }));
   return {
     id,
     dir,

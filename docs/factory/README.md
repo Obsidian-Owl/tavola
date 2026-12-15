@@ -83,7 +83,7 @@ End-to-end tests and integration tests prove a feature. Unit tests guard against
 
 Rules:
 
-1. **Each scenario has a proof.** Each scenario id in a spec, such as `S-004`, maps to a conformance case or a browser test. A factory tool scenario maps to a layer 3 test that runs the command on a fixture folder (U34). The test name holds the id. A script builds the trace matrix, and CI fails when a scenario has no test that passes.
+1. **Each scenario has a proof.** Each scenario id in a spec, such as `S-004`, maps to a conformance case or a browser test. A factory tool scenario maps to a layer 3 test that runs the command on a fixture folder (U34). A test of a fact about this repository MAY run on the real repository (U38). The test name holds the id. A script builds the trace matrix, and CI fails when a scenario has no test that passes.
 2. **Red before green.** The `test-author` agent commits the tests first. That commit changes only tests, the test map and the spec status, from draft to current. CI runs the tests on that commit and expects a failure.
 3. **Separate duties.** The implementer never edits a scenario test. A hook blocks the edit. A CI check fails a change to a scenario test unless its spec changes after the red commit.
    CI checks rules 2 and 3 on the commits of a pull request. The merge queue squashes them into one commit, so it skips these two checks.
@@ -228,6 +228,7 @@ Phase 1 adds the factory tool versions to [pins §7](../architecture/pins.md#7-t
 | [U26](../architecture/decision-register.md#owner-decisions-u) | Latest Opus for Audit reviews, latest Sonnet for the rest |
 | [U27 to U30, U32, U33, U35, U37](../architecture/decision-register.md#owner-decisions-u) | Owner decisions on names |
 | [U34](../architecture/decision-register.md#owner-decisions-u) | Layer 3 proof for factory tools |
+| [U38](../architecture/decision-register.md#owner-decisions-u) | Layer 3 proof of a repository fact |
 | [U36](../architecture/decision-register.md#owner-decisions-u) | Appetite as a guide |
 
 ## 14. Read next

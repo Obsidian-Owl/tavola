@@ -21,7 +21,7 @@ export function guardScenarioTests(
   base: string,
 ): string[] {
   const owner = new Map<string, Feature>();
-  for (const f of features) for (const t of f.tests) owner.set(t.file, f);
+  for (const feature of features) for (const ref of feature.tests) owner.set(ref.file, feature);
   const list = commits(root, base);
   return list.flatMap((commit) => {
     const short = commit.sha.slice(0, 8);
@@ -85,11 +85,11 @@ function fileAt(root: string, rev: string, file: string): string | undefined {
 /** Whether a commit that is not red changes the feature's spec after its last red commit. */
 function specChangedAfterRed(list: readonly Commit[], feature: Feature): boolean {
   const lastRed = list.findLastIndex(
-    (c) => isRedCommit(c) && c.files.includes(`${feature.dir}/test-map.json`),
+    (commit) => isRedCommit(commit) && commit.files.includes(`${feature.dir}/test-map.json`),
   );
   return list
     .slice(lastRed + 1)
-    .some((c) => !isRedCommit(c) && c.files.includes(`${feature.dir}/spec.md`));
+    .some((commit) => !isRedCommit(commit) && commit.files.includes(`${feature.dir}/spec.md`));
 }
 
 /**
@@ -104,11 +104,12 @@ export function editBlockReason(
   file: string,
 ): string | undefined {
   const feature = features.find(
-    (f) => file === `${f.dir}/test-map.json` || f.tests.some((t) => t.file === file),
+    (candidate) =>
+      file === `${candidate.dir}/test-map.json` || candidate.tests.some((ref) => ref.file === file),
   );
   if (feature === undefined) return undefined;
   const red = commits(root, base).findLast(
-    (c) => isRedCommit(c) && c.files.includes(`${feature.dir}/test-map.json`),
+    (commit) => isRedCommit(commit) && commit.files.includes(`${feature.dir}/test-map.json`),
   );
   if (red === undefined || specChangedSince(root, red.sha, `${feature.dir}/spec.md`)) {
     return undefined;

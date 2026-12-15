@@ -139,7 +139,7 @@ Names are a design choice. The factory makes the choice before the code exists, 
 | Plan | `plan.md` has a Names table: each new public name, its glossary term and the current names that the author searched. From SL-50, `/speckit-analyze` checks each row against the glossary. |
 | Red tests | Scenario tests prove what a user sees, and do not import code names. The plan's Names table holds the public names, and the review checks the code against it. |
 | Code | Before a new export, the implementer searches for the term. From SL-50, `mise run factory:names TERM` does the search. It lists each symbol that uses the term, so the implementer reuses a name and does not copy it. |
-| Exemplar | One short module in each language follows every rule of this file. SL-51, SL-14 and SL-15 add them. The agent briefs point to them. |
+| Exemplar | One short module in each language follows every rule of this file. For TypeScript, it is [`tools/factory/src/risk.ts`](../../tools/factory/src/risk.ts), from SL-51. SL-14 and SL-15 add the Go and Python exemplars. The agent briefs point to them. |
 | Review | The `review-docs` agent asks three questions. Does each new name use a glossary term? Does each verb match §3? Does a name repeat a named concept? Each finding names the replacement. |
 | Audit | From factory phase 3, the monthly docs audit lists code words with no glossary row, and glossary terms with no use in code ([factory §11](README.md#11-audits-and-release-checks)). |
 
@@ -150,7 +150,7 @@ Each rule that a script can check has a CI check, as [guardrails §1](guardrails
 | Rule | Check | Status |
 |---|---|---|
 | TypeScript file case | oxlint `unicorn/filename-case`, `kebabCase` | Active |
-| Short and generic names (§4) | oxlint `id-length` and `id-denylist`. Both are off for `tools/factory` until SL-51. There, `factory:names` checks the generic names of §4, and one-letter names stay unchecked. | Active |
+| Short and generic names (§4) | oxlint `id-length` and `id-denylist`. | Active |
 | TypeScript case rules and the verb lexicon (§3, §5.1) | `mise run factory:names`, with `oxc-parser` (U37). Oxlint has no case rule for each kind of name. | Active |
 | Lexicon (§2, §4) | `factory:names` splits each identifier into words. A word fails if it is on the [synonym list](../glossary.md#31-synonyms-not-used-in-code) or is a generic name of §4. It also fails if it is a short form, such as `cfg` or `msg`, that glossary §5 does not list. No new dependency (U32). | Active |
 | Folders, docs and other files (§5.3) | `factory:names` with a glob table in `tools/factory/factory.config.json` (U30) | Active |

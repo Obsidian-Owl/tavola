@@ -4,19 +4,19 @@ import { dirname, join, resolve } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { checkCommits } from "../src/commits.ts";
-import { BASE_CONFIG, Repo } from "./helpers.ts";
+import { BASE_CONFIG, Fixture } from "./fixture.ts";
 
 const REPOSITORY = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const NAMES_PAGE = readFileSync(join(REPOSITORY, "docs/factory/names.md"), "utf8");
 
 function subjectsAfterBase(...subjects: string[]) {
-  const repo = new Repo({
+  const fixture = new Fixture({
     "docs/factory/names.md": NAMES_PAGE,
     "docs/glossary.md": "# Glossary\n",
   });
-  const base = repo.git("rev-parse", "HEAD").trim();
-  for (const subject of subjects) repo.commit(subject);
-  return checkCommits(repo.root, BASE_CONFIG, base).map((problem) => problem.name);
+  const base = fixture.git("rev-parse", "HEAD").trim();
+  for (const subject of subjects) fixture.commit(subject);
+  return checkCommits(fixture.root, BASE_CONFIG, base).map((problem) => problem.name);
 }
 
 describe("commit subjects", () => {
@@ -52,7 +52,10 @@ describe("commit subjects", () => {
   });
 
   it("rejects a base that git would read as an option", () => {
-    const repo = new Repo();
-    assert.throws(() => checkCommits(repo.root, BASE_CONFIG, "--output=x"), /not a valid revision/);
+    const fixture = new Fixture();
+    assert.throws(
+      () => checkCommits(fixture.root, BASE_CONFIG, "--output=x"),
+      /not a valid revision/,
+    );
   });
 });

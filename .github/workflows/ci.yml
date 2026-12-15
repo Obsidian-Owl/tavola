@@ -67,7 +67,7 @@ jobs:
           install_args: node pnpm
       - run: mise run install
       - name: Factory tool tests
-        run: mise run test:factory
+        run: mise run factory:test
       - name: Trace matrix, scenario test guard, skipped tests, CALM, CODEOWNERS
         run: mise run factory:check
       - name: Red-first

@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { BASE_CONFIG, Repo } from "../helpers.ts";
+import { BASE_CONFIG, Fixture } from "../fixture.ts";
 
 /** The repository that holds these tests. The fixtures copy its real rule docs. */
 export const REPO_ROOT: string = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");
@@ -47,8 +47,8 @@ function fixtureGlossary(): string {
 }
 
 /** A fixture repository with the real rule docs, a CALM model, the names config and the given files. */
-export function namesRepo(files: Record<string, string> = {}): Repo {
-  return new Repo(
+export function namesRepo(files: Record<string, string> = {}): Fixture {
+  return new Fixture(
     {
       "docs/glossary.md": fixtureGlossary(),
       "docs/factory/names.md": readFileSync(join(REPO_ROOT, "docs/factory/names.md"), "utf8"),
@@ -68,10 +68,10 @@ export interface NamesRun {
 }
 
 /** Runs `node tools/factory/src/cli.ts names ARGS` as a process in the fixture repository. */
-export function runNames(repo: Repo, args: string[], stdin?: string): NamesRun {
+export function runNames(fixture: Fixture, args: string[], stdin?: string): NamesRun {
   const start = performance.now();
   const result = spawnSync(process.execPath, [CLI, "names", ...args], {
-    cwd: repo.root,
+    cwd: fixture.root,
     encoding: "utf8",
     input: stdin ?? "",
   });
