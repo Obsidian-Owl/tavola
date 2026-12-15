@@ -9,7 +9,7 @@ const REQUIRED = [
 const RISK = /\*\*Risk class:\*\*\s*(high|medium|low)\b/i;
 
 /** Checks the layout of a pull request body (factory overview §7). */
-export function checkPrBody(body: string): string[] {
+export function checkPullRequestBody(body: string): string[] {
   const problems = REQUIRED.filter((h) => !body.split("\n").some((l) => l.trim() === h)).map(
     (h) => `the body has no "${h}" heading`,
   );

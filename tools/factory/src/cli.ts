@@ -27,9 +27,9 @@ import {
 import { changedFiles } from "./git.ts";
 import { type GitHubApi, restApi } from "./github.ts";
 import { editBlockReason, guardScenarioTests } from "./guard.ts";
-import { checkPrBody } from "./prbody.ts";
+import { checkPullRequestBody } from "./pull-request-body.ts";
 import { quoteProblems } from "./quotes.ts";
-import { checkRedFirst } from "./redfirst.ts";
+import { checkRedFirst } from "./red-first.ts";
 import {
   checkFindings,
   checkRepository,
@@ -173,7 +173,7 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
     if (options.file === undefined) throw new UsageError("pr-body needs --file FILE");
     const body = readText(root, options.file);
     if (body === undefined) throw new UsageError(`${options.file} does not exist`);
-    return report(checkPrBody(body), [], "pr-body: the layout is complete");
+    return report(checkPullRequestBody(body), [], "pr-body: the layout is complete");
   },
   quotes(root, _config, options) {
     if (options.file === undefined) throw new UsageError("quotes needs --file FILE");
