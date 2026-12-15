@@ -43,6 +43,13 @@ function isOffSetting(setting: unknown): boolean {
   return severity === "off" || severity === "allow" || severity === 0;
 }
 
+/** The value of one key of a parsed JSON object, or undefined. */
+function findField(value: unknown, key: string): unknown {
+  if (typeof value !== "object" || value === null) return undefined;
+  const entry = Object.entries(value).find(([name]) => name === key);
+  return entry === undefined ? undefined : (entry[1] as unknown);
+}
+
 /** The overrides of an oxlint config that turn off a name rule. */
 function findNameExemptions(config: unknown): unknown[] {
   if (typeof config !== "object" || config === null || !("overrides" in config)) return [];
@@ -63,21 +70,33 @@ describe("name fixes in tools/factory", () => {
     assert.deepEqual(baseline, [], "tools/factory/names-baseline.json still lists old faults");
   });
 
-  it("002/S-002 lint reports no id-length or id-denylist fault, with no override for tools/factory", () => {
+  it("002/S-002 lint checks tools/factory with both name rules on, and reports no name fault", () => {
     const config: unknown = JSON.parse(readRepositoryText(".oxlintrc.json"));
+    const topRules = findField(config, "rules");
+    for (const rule of NAME_RULES) {
+      const setting = findField(topRules, rule);
+      assert.ok(
+        setting !== undefined && !isOffSetting(setting),
+        `.oxlintrc.json turns off ${rule}`,
+      );
+    }
     const exemptions = findNameExemptions(config);
     assert.deepEqual(exemptions, [], "an .oxlintrc.json override turns off a name rule");
     const result = spawnSync(
       join(REPO_ROOT, "node_modules/.bin/oxlint"),
-      ["-c", OXLINT_CONFIG, "-f", "unix", "tools/factory"],
+      ["-c", OXLINT_CONFIG, "-f", "json", "tools/factory"],
       { cwd: REPO_ROOT, encoding: "utf8" },
     );
     const output = `${result.stdout}\n${result.stderr}`;
     assert.equal(result.status, 0, output);
-    const faults = output
-      .split("\n")
-      .filter((line) => NAME_RULES.some((rule) => line.includes(`(${rule})`)));
-    assert.deepEqual(faults, []);
+    const report: unknown = JSON.parse(result.stdout);
+    const fileCount = findField(report, "number_of_files");
+    assert.ok(typeof fileCount === "number" && fileCount > 0, "oxlint checked no file");
+    const diagnostics = findField(report, "diagnostics");
+    const faults = (Array.isArray(diagnostics) ? diagnostics : []).filter((diagnostic) =>
+      NAME_RULES.some((rule) => String(findField(diagnostic, "code")).includes(`(${rule})`)),
+    );
+    assert.deepEqual(faults, [], output);
   });
 
   it("002/S-003 the factory:test task runs the factory tests, and nothing names test:factory", () => {
