@@ -13,7 +13,7 @@ const COVERAGE_GATES: readonly string[] = [
   "--test-coverage-functions=85",
 ];
 
-function readRepoText(path: string): string {
+function readRepositoryText(path: string): string {
   return readFileSync(join(REPO_ROOT, path), "utf8");
 }
 
@@ -33,8 +33,14 @@ function isNameExemption(override: unknown): boolean {
   const { rules } = override;
   if (typeof rules !== "object" || rules === null) return false;
   return Object.entries(rules).some(
-    ([rule, setting]) => NAME_RULES.includes(rule) && setting === "off",
+    ([rule, setting]) => NAME_RULES.includes(rule) && isOffSetting(setting),
   );
+}
+
+/** Whether an oxlint rule setting turns the rule off: "off", "allow" or 0, alone or first in a list. */
+function isOffSetting(setting: unknown): boolean {
+  const severity: unknown = Array.isArray(setting) ? setting[0] : setting;
+  return severity === "off" || severity === "allow" || severity === 0;
 }
 
 /** The overrides of an oxlint config that turn off a name rule. */
@@ -53,12 +59,12 @@ describe("name fixes in tools/factory", () => {
     const output = `${result.stdout}\n${result.stderr}`;
     assert.equal(result.status, 0, output);
     assert.match(result.stdout, /^factory names: 0 fault\(s\)/m, output);
-    const baseline: unknown = JSON.parse(readRepoText("tools/factory/names-baseline.json"));
+    const baseline: unknown = JSON.parse(readRepositoryText("tools/factory/names-baseline.json"));
     assert.deepEqual(baseline, [], "tools/factory/names-baseline.json still lists old faults");
   });
 
   it("002/S-002 lint reports no id-length or id-denylist fault, with no override for tools/factory", () => {
-    const config: unknown = JSON.parse(readRepoText(".oxlintrc.json"));
+    const config: unknown = JSON.parse(readRepositoryText(".oxlintrc.json"));
     const exemptions = findNameExemptions(config);
     assert.deepEqual(exemptions, [], "an .oxlintrc.json override turns off a name rule");
     const result = spawnSync(
@@ -75,9 +81,11 @@ describe("name fixes in tools/factory", () => {
   });
 
   it("002/S-003 the factory:test task runs the factory tests, and nothing names test:factory", () => {
-    const mise = readRepoText("mise.toml");
+    const mise = readRepositoryText("mise.toml");
     const task = findTaskBody(mise, "factory:test");
     assert.ok(task !== undefined, "mise.toml has no task factory:test");
+    assert.match(task, /^dir = "tools\/factory"$/m, "factory:test does not run in tools/factory");
+    assert.ok(task.includes("'test/**/*.test.ts'"), "factory:test does not run the factory tests");
     for (const gate of COVERAGE_GATES) assert.ok(task.includes(gate), `factory:test lacks ${gate}`);
     const ciTask = findTaskBody(mise, "ci") ?? "";
     assert.match(
@@ -91,10 +99,10 @@ describe("name fixes in tools/factory", () => {
     const callers = [
       ...(mise.includes("test:factory") ? ["mise.toml"] : []),
       ...workflows
-        .filter((name) => readRepoText(`.github/workflows/${name}`).includes("test:factory"))
+        .filter((name) => readRepositoryText(`.github/workflows/${name}`).includes("test:factory"))
         .map((name) => `.github/workflows/${name}`),
     ];
     assert.deepEqual(callers, [], "these files still name test:factory");
-    assert.match(readRepoText(".github/workflows/ci.yml"), /mise run factory:test\b/);
+    assert.match(readRepositoryText(".github/workflows/ci.yml"), /mise run factory:test\b/);
   });
 });
