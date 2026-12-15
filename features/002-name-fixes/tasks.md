@@ -11,9 +11,9 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 
 ## Phase 1: red tests (test author)
 
-- [ ] T001 [S-001, S-002, S-003] Write three tests, `002/S-001 …` to `002/S-003 …`, one for each row of spec §2. They run in the repository root, with `REPO_ROOT` from `names-fixture.ts`. S-001 runs `cli.ts names --ratchet`, and reads the baseline. S-002 runs `node_modules/.bin/oxlint` on `tools/factory`, and reads the overrides of `.oxlintrc.json`. S-003 reads `mise.toml` and `.github/workflows/*.yml`. Files: `tools/factory/test/scenarios/name-fixes.test.ts`
-- [ ] T002 [S-002] Replace the `_` parameter in the SL-50 hook test with a named one. Only a red commit may change that scenario test. Files: `tools/factory/test/scenarios/names-hook.test.ts`
-- [ ] T003 Write `test-map.json`: one layer 3 entry for each scenario. Set the spec status to `current`. Run `node --test tools/factory/test/scenarios/name-fixes.test.ts`, and confirm that each test fails for its stated reason: faults remain, the override exists, and `test:factory` exists. Commit with the trailer `Factory-Step: red`. Files: `features/002-name-fixes/spec.md`, `features/002-name-fixes/test-map.json`
+- [X] T001 [S-001, S-002, S-003] Write three tests, `002/S-001 …` to `002/S-003 …`, one for each row of spec §2. They run in the repository root, with `REPO_ROOT` from `names-fixture.ts`. S-001 runs `cli.ts names --ratchet`, and reads the baseline. S-002 runs `node_modules/.bin/oxlint` on `tools/factory`, and reads the overrides of `.oxlintrc.json`. S-003 reads `mise.toml` and `.github/workflows/*.yml`. Files: `tools/factory/test/scenarios/name-fixes.test.ts`
+- [X] T002 [S-002] Replace the `_` parameter in the SL-50 hook test with a named one. Only a red commit may change that scenario test. Files: `tools/factory/test/scenarios/names-hook.test.ts`
+- [X] T003 Write `test-map.json`: one layer 3 entry for each scenario. Set the spec status to `current`. Run `node --test tools/factory/test/scenarios/name-fixes.test.ts`, and confirm that each test fails for its stated reason: faults remain, the override exists, and `test:factory` exists. Commit with the trailer `Factory-Step: red`. Files: `features/002-name-fixes/spec.md`, `features/002-name-fixes/test-map.json`
 
 ## Phase 2: code (implementer)
 
