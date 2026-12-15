@@ -80,7 +80,7 @@ The new public names. Each uses a current glossary term or a full English word t
 |---|---|
 | Simplicity: no structure for a future need | Pass. The slice only renames, and removes an override. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. No new type or helper. |
-| Appetite: estimate of changed lines | Warning: 685 changed lines measured against 400 (427 insertions, 258 deletions), with the 127-line scenario test file and the review fixes. The code step alone was about 530. The first estimate was about 330. Reason: longer callback names push about 100 lines past the width, so Biome wraps them. Simplest cut considered: move the exemplar to its own slice. It saves about 20 lines, so the plan keeps it. Under twice the appetite (U36). |
+| Appetite: estimate of changed lines | Warning: 685 changed lines measured against 400 (427 insertions, 258 deletions) before round 3, with the 127-line scenario test file and the review fixes. The code step alone was about 530. The first estimate was about 330. Reason: longer callback names push about 100 lines past the width, so Biome wraps them. Simplest cut considered: move the exemplar to its own slice. It saves about 20 lines, so the plan keeps it. The R3-DOC-01 renames then raised it to 1,111 (647 insertions, 464 deletions), over twice the appetite. The project lead accepted that on 15 December 2026 (U36). |
 
 ## 8. Risks
 
