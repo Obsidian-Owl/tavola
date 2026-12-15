@@ -150,7 +150,7 @@ Each rule that a script can check has a CI check, as [guardrails §1](guardrails
 | Rule | Check | Status |
 |---|---|---|
 | TypeScript file case | oxlint `unicorn/filename-case`, `kebabCase` | Active |
-| Short and generic names (§4) | oxlint `id-length` and `id-denylist`. Both are off for `tools/factory` until SL-51. There, `factory:names` checks the generic names of §4, and one-letter names stay unchecked. | Active |
+| Short and generic names (§4) | oxlint `id-length` and `id-denylist`. | Active |
 | TypeScript case rules and the verb lexicon (§3, §5.1) | `mise run factory:names`, with `oxc-parser` (U37). Oxlint has no case rule for each kind of name. | Active |
 | Lexicon (§2, §4) | `factory:names` splits each identifier into words. A word fails if it is on the [synonym list](../glossary.md#31-synonyms-not-used-in-code) or is a generic name of §4. It also fails if it is a short form, such as `cfg` or `msg`, that glossary §5 does not list. No new dependency (U32). | Active |
 | Folders, docs and other files (§5.3) | `factory:names` with a glob table in `tools/factory/factory.config.json` (U30) | Active |
