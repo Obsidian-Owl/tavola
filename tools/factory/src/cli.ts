@@ -4,10 +4,28 @@ import { isAbsolute, join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { antigravityAgentProblems, writeAntigravityAgents } from "./agents.ts";
 import { checkCalm } from "./calm.ts";
+import { checkCommits } from "./commits.ts";
 import { type FactoryConfig, loadConfig } from "./config.ts";
 import { loadFeatures } from "./features.ts";
 import { readText } from "./files.ts";
 import { field } from "./json.ts";
+import { type Lexicon, loadLexicon } from "./lexicon.ts";
+import {
+  BASELINE_PATH,
+  checkNames,
+  checkPlanNames,
+  checkRatchet,
+  findSymbols,
+  isBrokenSchema,
+  listFiles,
+  loadBaseline,
+  type NameProblem,
+  type RatchetBaseline,
+  renderProblem,
+  type SymbolRow,
+  withoutBaseline,
+  writeBaseline,
+} from "./names.ts";
 import { changedFiles } from "./git.ts";
 import { type GitHubApi, restApi } from "./github.ts";
 import { antigravityBlockReason, editBlockReason, guardScenarioTests } from "./guard.ts";
@@ -48,6 +66,12 @@ interface Options {
   readonly out: string | undefined;
   readonly requestRun: string | undefined;
   readonly json: boolean;
+  /** The term of `names TERM`. */
+  readonly term: string | undefined;
+  readonly commits: boolean;
+  readonly ratchet: boolean;
+  readonly hook: boolean;
+  readonly plan: string | undefined;
   readonly write: boolean;
   readonly dryRun: boolean;
   readonly stdin: string | undefined;
@@ -79,6 +103,10 @@ Commands:
   agents [--write]          Check or write .agents/plugins/tavola-factory/agents from .claude/agents
   pr-body --file FILE       Check the layout of a pull request body
   calm                      Check the workspace package graph against the CALM model
+  names [TERM] [--ratchet] [--write] [--commits --base REF] [--plan FILE] [--hook]
+                            Check names against docs/factory/names.md. TERM lists each symbol
+                            that uses the term. --ratchet fails only faults above the baseline;
+                            --write writes the baseline. --hook is the PostToolUse hook.
   edit-guard [--base REF]   Claude Code PreToolUse hook: block an edit to a frozen scenario
                             test. Reads the hook JSON on standard input. Exit 2 blocks.
   antigravity-guard [--base REF]
@@ -189,7 +217,7 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
     const input: unknown = JSON.parse(options.stdin ?? "{}");
     const path = field(field(input, "tool_input"), "file_path");
     if (typeof path !== "string") return { code: 0, stdout: "", stderr: "" };
-    const file = isAbsolute(path) ? relative(root, path) : path;
+    const file = repoPath(root, path);
     const features = loadFeatures(root, config.featuresDir);
     const reason = editBlockReason(root, features, options.base ?? "origin/main", file);
     return reason === undefined
@@ -208,6 +236,26 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
     const reason = antigravityBlockReason(root, features, options.base ?? "origin/main", input);
     const out = reason === undefined ? { decision: "allow" } : { decision: "deny", reason };
     return { code: 0, stdout: `${JSON.stringify(out)}\n`, stderr: "" };
+  },
+  names(root, config, options) {
+    if (options.commits) {
+      return reportNames(checkCommits(root, config, needBase("names --commits", options)));
+    }
+    const lexicon = loadLexicon(root);
+    if (options.plan !== undefined) return reportNames(checkPlan(root, lexicon, options.plan));
+    if (options.term !== undefined) return listSymbols(findSymbols(root, config, options.term));
+    if (options.hook) return namesHook(root, config, lexicon, options.stdin);
+    const problems = checkNames(root, config, lexicon);
+    if (options.write) {
+      writeBaseline(root, problems);
+      return {
+        code: 0,
+        stdout: `wrote ${BASELINE_PATH}: ${problems.length} fault(s)\n`,
+        stderr: "",
+      };
+    }
+    if (options.ratchet) return ratchetResult(problems, loadBaseline(root));
+    return reportNames(problems);
   },
   calm(root, config) {
     const calm = checkCalm(root, config);
@@ -266,6 +314,10 @@ function parse(
       out: { type: "string" },
       "request-run": { type: "string" },
       json: { type: "boolean", default: false },
+      commits: { type: "boolean", default: false },
+      ratchet: { type: "boolean", default: false },
+      hook: { type: "boolean", default: false },
+      plan: { type: "string" },
       write: { type: "boolean", default: false },
       "dry-run": { type: "boolean", default: false },
       help: { type: "boolean", default: false },
@@ -285,6 +337,11 @@ function parse(
       out: values.out,
       requestRun: values["request-run"],
       json: values.json,
+      term: positionals[1],
+      commits: values.commits,
+      ratchet: values.ratchet,
+      hook: values.hook,
+      plan: values.plan,
       write: values.write,
       dryRun: values["dry-run"],
       stdin: input.stdin,
@@ -407,6 +464,71 @@ function errorLines(messages: readonly string[]): string {
   return messages.length === 0 ? "" : `${messages.map((m) => `error: ${m}`).join("\n")}\n`;
 }
 
+function reportNames(problems: readonly NameProblem[]): RunResult {
+  const summary = `factory names: ${problems.length} fault(s)\n`;
+  if (problems.length === 0) return { code: 0, stdout: summary, stderr: "" };
+  return {
+    code: 1,
+    stdout: problems.map((p) => `${renderProblem(p)}\n`).join(""),
+    stderr: summary,
+  };
+}
+
+function listSymbols(rows: readonly SymbolRow[]): RunResult {
+  const lines = rows.map((row) => `${row.kind} ${row.name} ${row.file}:${row.line}\n`);
+  return { code: 0, stdout: lines.join(""), stderr: "" };
+}
+
+function ratchetResult(problems: readonly NameProblem[], baseline: RatchetBaseline): RunResult {
+  const result = checkRatchet(problems, baseline);
+  const advice = result.advice.map((line) => `${line}\n`).join("");
+  if (result.failures.length === 0) {
+    return {
+      code: 0,
+      stdout: `factory names: ${problems.length} fault(s), none above the baseline\n${advice}`,
+      stderr: "",
+    };
+  }
+  const lines = result.failures.map((p) => `${renderProblem(p)}\n`).join("");
+  const summary = `factory names: ${result.failures.length} new fault(s) above the baseline in ${BASELINE_PATH}\n`;
+  return { code: 1, stdout: lines + advice, stderr: summary };
+}
+
+/**
+ * The Claude Code PostToolUse hook: checks the edited file only, and skips the faults of the
+ * baseline. Exit 2 gives the faults to the agent on standard error.
+ */
+function namesHook(
+  root: string,
+  config: FactoryConfig,
+  lexicon: Lexicon,
+  stdin: string | undefined,
+): RunResult {
+  const path = field(field(JSON.parse(stdin ?? "{}"), "tool_input"), "file_path");
+  if (typeof path !== "string") return { code: 0, stdout: "", stderr: "" };
+  const file = repoPath(root, path);
+  if (!listFiles(root, config).includes(file) || isBrokenSchema(root, file)) {
+    return { code: 0, stdout: "", stderr: "" };
+  }
+  const problems = withoutBaseline(checkNames(root, config, lexicon, [file]), loadBaseline(root));
+  if (problems.length === 0) return { code: 0, stdout: "", stderr: "" };
+  return { code: 2, stdout: "", stderr: problems.map((p) => `${renderProblem(p)}\n`).join("") };
+}
+
+/** The plan Names check. A plan that does not exist, or that has no Names table, is a usage error. */
+function checkPlan(root: string, lexicon: Lexicon, plan: string): NameProblem[] {
+  try {
+    return checkPlanNames(root, lexicon, repoPath(root, plan));
+  } catch (error) {
+    throw new UsageError(error instanceof Error ? error.message : String(error));
+  }
+}
+
+/** A path from a hook or a command line, relative to the repository root. */
+function repoPath(root: string, path: string): string {
+  return isAbsolute(path) ? relative(root, path) : path;
+}
+
 function needBase(command: string, options: Options): string {
   if (options.base === undefined) throw new UsageError(`${command} needs --base REF`);
   return options.base;
@@ -430,8 +552,8 @@ if (import.meta.main) {
   const readsStdin =
     argv[0] === "edit-guard" ||
     argv[0] === "antigravity-guard" ||
-    argv[0] === "agy-guard" ||
-    argv.includes("-");
+    argv.includes("-") ||
+    argv.includes("--hook");
   const stdin = readsStdin ? readFileSync(0, "utf8") : undefined;
   const result = await runAsync(argv, process.cwd(), stdin === undefined ? {} : { stdin });
   process.stdout.write(result.stdout);

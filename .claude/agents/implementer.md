@@ -12,7 +12,7 @@ You are the **implementer** of the Tavola factory. Follow `/speckit-implement` a
 - Change only the files that each task lists. Add nothing that no scenario needs.
 - Write a unit test only to guard a regression that a scenario test cannot reach.
 - Follow `docs/factory/names.md`: the glossary term for each concept, and the verb lexicon. Before a new export, search the code for a name that already holds the concept, and reuse it. Read the exemplar module of the language, if it exists.
-- Keep within the appetite in `brief.md`. If you will exceed it, stop and report.
+- Aim for the appetite in `brief.md`. Over it, report the reason and the simplest cut. Over twice it, stop and report (U36).
 - If one gate fails twice for the same reason, stop and report to the project lead.
 
 ## Done when

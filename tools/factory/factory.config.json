@@ -5,11 +5,12 @@
     "packages/**/*.test.ts",
     "packages/**/*.spec.ts",
     "go/**/*_test.go",
-    "python/**/test_*.py"
+    "python/**/test_*.py",
+    "tools/factory/test/scenarios/**/*.ts"
   ],
   "scenarioLayers": [3, 5, 6],
   "layerCommands": {
-    "3": "pnpm run conformance --grep {grep}",
+    "3": "node --test --test-name-pattern {grep} 'tools/factory/test/scenarios/*.test.ts'",
     "5": "pnpm exec playwright test --grep {grep}",
     "6": "pnpm exec playwright test --grep {grep}"
   },
@@ -67,5 +68,69 @@
     "ignoreFolders": ["tools/**"],
     "decisionRegister": "docs/architecture/decision-register.md"
   },
-  "codeOwner": "@MacAttak"
+  "codeOwner": "@MacAttak",
+  "names": {
+    "paths": [
+      {
+        "glob": "packages/**/*.ts",
+        "case": "kebab-case"
+      },
+      {
+        "glob": "tools/**/*.ts",
+        "case": "kebab-case"
+      },
+      {
+        "glob": "docs/**/*.md",
+        "case": "kebab-case"
+      },
+      {
+        "glob": "packages/**/",
+        "case": "kebab-case"
+      },
+      {
+        "glob": "tools/**/",
+        "case": "kebab-case"
+      },
+      {
+        "glob": "docs/**/",
+        "case": "kebab-case"
+      },
+      {
+        "glob": "features/*/",
+        "case": "NNN-kebab-case"
+      }
+    ],
+    "exclude": [
+      "docs/archive/**",
+      "**/README.md",
+      "**/AGENTS.md",
+      "**/STANDARD.md",
+      "**/REVIEW-STANDARD.md",
+      "**/SKILL.md",
+      "tools/factory/test/scenarios/**"
+    ],
+    "schemaCases": {
+      "docs/spec/schemas/front-matter.schema.json": "kebab-case",
+      "docs/spec/schemas/chart.schema.json": "kebab-case",
+      "docs/spec/schemas/dataset.schema.json": "kebab-case",
+      "docs/spec/schemas/policy.schema.json": "kebab-case",
+      "docs/spec/schemas/theme.schema.json": "kebab-case",
+      "docs/spec/schemas/diagnostic.schema.json": "camelCase",
+      "docs/spec/schemas/extension-manifest.schema.json": "camelCase"
+    },
+    "externalKeys": [
+      "$schema",
+      "$id",
+      "$ref",
+      "$defs",
+      "$comment",
+      "$type",
+      "$value",
+      "$description",
+      "$extensions",
+      "colorSpace",
+      "resolutionOrder",
+      "org.tavola.theme"
+    ]
+  }
 }

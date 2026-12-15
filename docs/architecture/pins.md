@@ -124,6 +124,7 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | Package checks | publint | 0.3.25 | Checks the files and exports of each npm package | ENG-06 |
 | Package checks | `@arethetypeswrong/cli` | 0.18.5 | Checks the TypeScript types of each package export | ENG-06 |
 | Package checks | knip | 6.52.0 | Finds unused files, exports and dependencies | ENG-06 |
+| Name checks | `oxc-parser` | 0.161.0 | Parses TypeScript for `factory:names` | U37 |
 | Package checks | reuse | 6.3.0 | Checks the REUSE 3.3 licence data of each file | ENG-06 |
 | Changelog | Changesets (`@changesets/cli`) | 3.2.0 | Records package changes and writes the changelog | ENG-16 |
 | Unit tests | Vitest | 5.1.2 | TypeScript unit test runner | ENG-10 |
