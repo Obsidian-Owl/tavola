@@ -258,6 +258,8 @@ Homes: [factory](factory/README.md), [guardrails](factory/guardrails.md), [code 
 | Scenario | A given, when, then case in a spec, with an id such as `S-004` |
 | Trace matrix | The table from requirement to decision, rule id, scenario and test |
 | Red-first | Tests fail on their own commit before the code exists |
+| Edit guard | The `PreToolUse` hook, `factory edit-guard`, that blocks an edit to a frozen scenario test |
+| Fixture | A temporary folder or Git repository that a factory test builds, with the files that the test needs |
 | Complexity ledger | The `plan.md` table that gives the scenario behind each new part |
 | Ratchet | A CI check that a metric is no worse than on `main` |
 | Ratchet baseline | The committed list of old faults that a ratchet allows, such as `tools/factory/names-baseline.json` |
