@@ -67,7 +67,7 @@ The new public names. Each uses a current glossary term or a full English word t
 | `register`, `workspace` in `calm.test.ts` | `REGISTER`, `WORKSPACE` (names §5.1) |
 | `F` in test files | `FEATURE_DIR` |
 | One-letter callback parameters | The singular of the list: `(feature) =>`, `(line) =>`, `(problem) =>` |
-| `_` placeholder parameters | A `for` loop with `index`, or the named parameter |
+| `_` placeholder parameters | A `for` loop with `index`, or the named parameter. The one in the SL-50 hook test changes in the red commit (Article 3). |
 | `helpers.ts`, `prbody.ts`, `redfirst.ts`, `editguard.test.ts` | The file names of §5 |
 
 ## 7. Gates
