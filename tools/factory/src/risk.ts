@@ -30,7 +30,7 @@ export function codeowners(config: FactoryConfig, owner: string): string {
     "# Paths not listed here are low risk and can merge with no person (ENG-21).",
   ];
   const patterns = [...config.riskClasses.medium, ...config.riskClasses.high].map(toCodeowners);
-  return [...header, ...patterns.map((p) => `${p} ${owner}`)].join("\n") + "\n";
+  return [...header, ...patterns.map((pattern) => `${pattern} ${owner}`)].join("\n") + "\n";
 }
 
 export function codeownersProblems(root: string, config: FactoryConfig, owner: string): string[] {

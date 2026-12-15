@@ -42,21 +42,21 @@ interface NamesConfig {
 
 const CONFIG_PATH = "tools/factory/factory.config.json";
 
-const CHECKS: readonly ((v: unknown) => boolean)[] = [
-  (v) => typeof field(v, "featuresDir") === "string",
-  (v) => typeof field(v, "codeOwner") === "string",
-  (v) => isStringArray(field(v, "testFiles")),
-  (v) => isNumberArray(field(v, "scenarioLayers")),
-  (v) => isRecord(field(v, "layerCommands")),
-  (v) => isStringArray(field(field(v, "riskClasses"), "high")),
-  (v) => isStringArray(field(field(v, "riskClasses"), "medium")),
-  (v) => typeof field(field(v, "calm"), "model") === "string",
-  (v) => isStringArray(field(field(v, "calm"), "ignoreFolders")),
-  (v) => typeof field(field(v, "calm"), "decisionRegister") === "string",
-  (v) => isPathRules(field(field(v, "names"), "paths")),
-  (v) => isStringArray(field(field(v, "names"), "exclude")),
-  (v) => isCaseRecord(field(field(v, "names"), "schemaCases")),
-  (v) => isStringArray(field(field(v, "names"), "externalKeys")),
+const CHECKS: readonly ((value: unknown) => boolean)[] = [
+  (value) => typeof field(value, "featuresDir") === "string",
+  (value) => typeof field(value, "codeOwner") === "string",
+  (value) => isStringArray(field(value, "testFiles")),
+  (value) => isNumberArray(field(value, "scenarioLayers")),
+  (value) => isRecord(field(value, "layerCommands")),
+  (value) => isStringArray(field(field(value, "riskClasses"), "high")),
+  (value) => isStringArray(field(field(value, "riskClasses"), "medium")),
+  (value) => typeof field(field(value, "calm"), "model") === "string",
+  (value) => isStringArray(field(field(value, "calm"), "ignoreFolders")),
+  (value) => typeof field(field(value, "calm"), "decisionRegister") === "string",
+  (value) => isPathRules(field(field(value, "names"), "paths")),
+  (value) => isStringArray(field(field(value, "names"), "exclude")),
+  (value) => isCaseRecord(field(field(value, "names"), "schemaCases")),
+  (value) => isStringArray(field(field(value, "names"), "externalKeys")),
 ];
 
 const CASES: ReadonlySet<string> = new Set(["kebab-case", "camelCase", "NNN-kebab-case"]);
@@ -72,7 +72,7 @@ function isConfig(value: unknown): value is FactoryConfig {
 }
 
 function isNumberArray(value: unknown): value is number[] {
-  return Array.isArray(value) && value.every((v) => typeof v === "number");
+  return Array.isArray(value) && value.every((entry) => typeof entry === "number");
 }
 
 function isPathRules(value: unknown): boolean {
@@ -85,5 +85,5 @@ function isPathRules(value: unknown): boolean {
 }
 
 function isCaseRecord(value: unknown): boolean {
-  return isRecord(value) && Object.values(value).every((v) => CASES.has(String(v)));
+  return isRecord(value) && Object.values(value).every((entry) => CASES.has(String(entry)));
 }

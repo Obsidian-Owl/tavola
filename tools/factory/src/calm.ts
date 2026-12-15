@@ -26,7 +26,8 @@ export function checkCalm(root: string, config: FactoryConfig): CalmResult {
   const model: unknown = JSON.parse(text);
   const edges = connectsEdges(model);
   const packages = workspacePackages(root).filter(
-    (p) => !matchesAny(`${p.dir}/package.json`, config.calm.ignoreFolders),
+    (workspacePackage) =>
+      !matchesAny(`${workspacePackage.dir}/package.json`, config.calm.ignoreFolders),
   );
   const { nodeOf, errors } = bindPackages(model, packages);
   errors.push(...decisionProblems(root, config.calm.decisionRegister, model));
@@ -43,8 +44,8 @@ export function checkCalm(root: string, config: FactoryConfig): CalmResult {
   }
   const bound = new Set(nodeOf.values());
   const warnings = [...edges]
-    .filter((e) => !used.has(e) && e.split("->").every((n) => bound.has(n)))
-    .map((e) => `CALM relationship ${e} has no code dependency`);
+    .filter((edge) => !used.has(edge) && edge.split("->").every((nodeId) => bound.has(nodeId)))
+    .map((edge) => `CALM relationship ${edge} has no code dependency`);
   return { errors, warnings };
 }
 
@@ -76,8 +77,8 @@ function connectsEdges(model: unknown): Set<string> {
   const relationships = field(model, "relationships");
   const list: unknown[] = Array.isArray(relationships) ? relationships : [];
   return new Set(
-    list.flatMap((r) => {
-      const connects = field(field(r, "relationship-type"), "connects");
+    list.flatMap((relationship) => {
+      const connects = field(field(relationship, "relationship-type"), "connects");
       const from = field(field(connects, "source"), "node");
       const to = field(field(connects, "destination"), "node");
       return typeof from === "string" && typeof to === "string" ? [`${from}->${to}`] : [];
@@ -94,7 +95,9 @@ function bindPackages(
   const nodeOf = new Map<string, string>();
   const errors: string[] = [];
   for (const pkg of packages) {
-    const node = nodes.find((n) => matchesAny(`${pkg.dir}/package.json`, foldersOf(n)));
+    const node = nodes.find((candidate) =>
+      matchesAny(`${pkg.dir}/package.json`, foldersOf(candidate)),
+    );
     const id = field(node, "unique-id");
     if (typeof id === "string") nodeOf.set(pkg.name, id);
     else errors.push(`${pkg.dir} (${pkg.name}): no CALM node names this folder`);
@@ -118,8 +121,8 @@ function packageEdges(
 function foldersOf(node: unknown): string[] {
   const metadata = field(node, "metadata");
   const entries: unknown[] = Array.isArray(metadata) ? metadata : [metadata];
-  return entries.flatMap((m) => {
-    const folders = field(m, "tavola-folders");
+  return entries.flatMap((entry) => {
+    const folders = field(entry, "tavola-folders");
     return isStringArray(folders) ? folders : [];
   });
 }
@@ -130,8 +133,8 @@ function workspacePackages(root: string): WorkspacePackage[] {
     const text = readText(root, `${dir}/package.json`);
     if (text === undefined) return [];
     const json: unknown = JSON.parse(text);
-    const deps = ["dependencies", "devDependencies", "peerDependencies"].flatMap((k) =>
-      keysOf(field(json, k)),
+    const deps = ["dependencies", "devDependencies", "peerDependencies"].flatMap((section) =>
+      keysOf(field(json, section)),
     );
     const name = field(json, "name");
     return isRecord(json) && typeof name === "string" ? [{ name, dir, deps }] : [];
@@ -156,6 +159,6 @@ function expandDirs(root: string, glob: string): string[] {
   const parent = glob.slice(0, -2);
   if (!existsSync(join(root, parent))) return [];
   return readdirSync(join(root, parent), { withFileTypes: true })
-    .filter((e) => e.isDirectory())
-    .map((e) => `${parent}/${e.name}`);
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => `${parent}/${entry.name}`);
 }

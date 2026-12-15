@@ -20,11 +20,11 @@ interface PullRequestOptions {
   readonly state?: string;
 }
 
-const pullRequest = (o: PullRequestOptions = {}): object => ({
+const pullRequest = (options: PullRequestOptions = {}): object => ({
   number: 7,
-  state: o.state ?? "open",
-  draft: o.draft ?? false,
-  head: { sha: HEAD, repo: { full_name: o.fork === true ? "evil/tavola" : REPO } },
+  state: options.state ?? "open",
+  draft: options.draft ?? false,
+  head: { sha: HEAD, repo: { full_name: options.fork === true ? "evil/tavola" : REPO } },
   base: { sha: BASE },
 });
 
@@ -139,8 +139,8 @@ const output = (findings: object[], exit = "Exit: Route A"): object => ({
 });
 
 /** The body and inline comments of the nth review that the fake API received. */
-function sent(api: FakeApi, n = 0): { body: string; comments: unknown[] } {
-  const posted = api.calls.filter((c) => c.method === "POST")[n]?.body;
+function sent(api: FakeApi, index = 0): { body: string; comments: unknown[] } {
+  const posted = api.calls.filter((call) => call.method === "POST")[index]?.body;
   const body = field(posted, "body");
   const comments = field(posted, "comments");
   assert.ok(typeof body === "string" && Array.isArray(comments), "no review was posted");
@@ -170,7 +170,7 @@ describe("review bundle", () => {
     const files: unknown = JSON.parse(readFileSync(join(out, "files.json"), "utf8"));
     assert.ok(Array.isArray(files));
     assert.deepEqual(
-      files.map((f) => [field(f, "path"), field(f, "content")]),
+      files.map((file) => [field(file, "path"), field(file, "content")]),
       [
         ["packages/view/gate.ts", "files/0.txt"],
         ["docs/new.md", "files/1.txt"],
@@ -180,7 +180,7 @@ describe("review bundle", () => {
     );
     assert.equal(field(files[2], "note"), "binary");
     assert.equal(readFileSync(join(out, "files/0.txt"), "utf8"), GATE);
-    assert.ok(api.calls.every((c) => c.method === "GET"));
+    assert.ok(api.calls.every((call) => call.method === "GET"));
   });
 
   it("counts the earlier panel reviews and keeps the last one for the caps", async () => {
@@ -290,14 +290,14 @@ describe("review post", () => {
     });
     const result = await post(api, output([finding(), nit]));
     assert.equal(result.code, 0, result.stderr);
-    const posts = api.calls.filter((c) => c.method === "POST");
+    const posts = api.calls.filter((call) => call.method === "POST");
     assert.equal(posts.length, 1);
     assert.equal(posts[0]?.path, `/repos/${REPO}/pulls/7/reviews`);
     const body = sent(api);
     assert.equal(field(posts[0]?.body, "event"), "COMMENT");
     assert.equal(field(posts[0]?.body, "commit_id"), HEAD);
     assert.deepEqual(
-      body.comments.map((c) => [field(c, "path"), field(c, "line")]),
+      body.comments.map((comment) => [field(comment, "path"), field(comment, "line")]),
       [["packages/view/gate.ts", 2]],
     );
     assert.match(body.body, /<!-- tavola-review -->/);
@@ -394,7 +394,7 @@ describe("review post", () => {
     api.failReviewWithComments = true;
     const result = await post(api, output([finding()]));
     assert.equal(result.code, 0, result.stderr);
-    const posts = api.calls.filter((c) => c.method === "POST");
+    const posts = api.calls.filter((call) => call.method === "POST");
     assert.equal(posts.length, 2);
     assert.deepEqual(sent(api, 1).comments, []);
   });

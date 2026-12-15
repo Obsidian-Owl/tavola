@@ -28,7 +28,7 @@ export function findFiles(root: string, globs: readonly string[]): string[] {
  */
 export function matchesAny(path: string, globs: readonly string[]): boolean {
   const target = undot(path);
-  return globs.some((g) => matchesGlob(target, undot(g)));
+  return globs.some((glob) => matchesGlob(target, undot(glob)));
 }
 
 const DOT = "\u2024";
@@ -36,7 +36,11 @@ const DOT = "\u2024";
 function undot(path: string): string {
   return path
     .split("/")
-    .map((s) => (s.startsWith(".") && s !== "." && s !== ".." ? `${DOT}${s.slice(1)}` : s))
+    .map((segment) =>
+      segment.startsWith(".") && segment !== "." && segment !== ".."
+        ? `${DOT}${segment.slice(1)}`
+        : segment,
+    )
     .join("/");
 }
 

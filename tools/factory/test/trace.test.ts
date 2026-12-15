@@ -3,13 +3,13 @@ import { describe, it } from "node:test";
 import { run } from "../src/cli.ts";
 import { Repo, spec, testMap } from "./fixture.ts";
 
-const F = "features/001-deck-view";
+const FEATURE_DIR = "features/001-deck-view";
 
 describe("trace matrix", () => {
   it("passes when each scenario has a browser test that holds its token", () => {
     const repo = new Repo({
-      [`${F}/spec.md`]: spec(["S-001", "S-002"]),
-      [`${F}/test-map.json`]: testMap([
+      [`${FEATURE_DIR}/spec.md`]: spec(["S-001", "S-002"]),
+      [`${FEATURE_DIR}/test-map.json`]: testMap([
         { scenario: "S-001", layer: 5, file: "conformance/browser/deck.ts" },
         { scenario: "S-002", layer: 3, file: "conformance/cases/deck.ts" },
       ]),
@@ -23,8 +23,8 @@ describe("trace matrix", () => {
 
   it("fails when a test lacks the token, a file is missing, or the layer is a unit layer", () => {
     const repo = new Repo({
-      [`${F}/spec.md`]: spec(["S-001", "S-002", "S-003"]),
-      [`${F}/test-map.json`]: testMap([
+      [`${FEATURE_DIR}/spec.md`]: spec(["S-001", "S-002", "S-003"]),
+      [`${FEATURE_DIR}/test-map.json`]: testMap([
         { scenario: "S-001", layer: 5, file: "conformance/browser/deck.ts" },
         { scenario: "S-002", layer: 5, file: "conformance/browser/missing.ts" },
         { scenario: "S-003", layer: 1, file: "packages/core/deck.test.ts" },
@@ -49,16 +49,16 @@ describe("trace matrix", () => {
   });
 
   it("fails a built feature with no test map, but skips a draft spec", () => {
-    const built = new Repo({ [`${F}/spec.md`]: spec(["S-001"]) });
+    const built = new Repo({ [`${FEATURE_DIR}/spec.md`]: spec(["S-001"]) });
     assert.match(run(["trace"], built.root).stderr, /no test-map.json, so no scenario has a proof/);
-    const draft = new Repo({ [`${F}/spec.md`]: spec(["S-001"], "draft") });
+    const draft = new Repo({ [`${FEATURE_DIR}/spec.md`]: spec(["S-001"], "draft") });
     assert.equal(run(["trace"], draft.root).code, 0);
   });
 
   it("reports a repeated scenario id and a test map that is not JSON", () => {
     const repo = new Repo({
-      [`${F}/spec.md`]: spec(["S-001", "S-001"], "draft"),
-      [`${F}/test-map.json`]: "{ not json",
+      [`${FEATURE_DIR}/spec.md`]: spec(["S-001", "S-001"], "draft"),
+      [`${FEATURE_DIR}/test-map.json`]: "{ not json",
       "features/002-other/spec.md": spec([], "draft"),
       "features/002-other/test-map.json": JSON.stringify({ tests: [{ scenario: 1 }] }),
       "features/notes.md": "not a feature folder",

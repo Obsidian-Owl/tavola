@@ -543,7 +543,9 @@ function foldersOf(files: readonly string[]): string[] {
   const folders = new Set<string>();
   for (const file of files) {
     const parts = file.split("/").slice(0, -1);
-    parts.forEach((_, index) => folders.add(`${parts.slice(0, index + 1).join("/")}/`));
+    for (let index = 1; index <= parts.length; index++) {
+      folders.add(`${parts.slice(0, index).join("/")}/`);
+    }
   }
   return [...folders].toSorted();
 }

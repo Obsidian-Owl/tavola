@@ -3,11 +3,11 @@ import { describe, it } from "node:test";
 import { run } from "../src/cli.ts";
 import { Repo, spec, testMap } from "./fixture.ts";
 
-const F = "features/001-deck-view";
+const FEATURE_DIR = "features/001-deck-view";
 const TEST = "conformance/browser/deck.ts";
 
 function featureRepo(): Repo {
-  const repo = new Repo({ [`${F}/spec.md`]: spec(["S-001"], "draft") });
+  const repo = new Repo({ [`${FEATURE_DIR}/spec.md`]: spec(["S-001"], "draft") });
   repo.git("checkout", "-q", "-b", "work");
   return repo;
 }
@@ -16,9 +16,9 @@ function featureRepo(): Repo {
 const red = (repo: Repo): Repo =>
   repo
     .write({
-      [`${F}/test-map.json`]: testMap([{ scenario: "S-001", layer: 5, file: TEST }]),
+      [`${FEATURE_DIR}/test-map.json`]: testMap([{ scenario: "S-001", layer: 5, file: TEST }]),
       [TEST]: 'test("001/S-001 a", () => {});\n',
-      [`${F}/spec.md`]: spec(["S-001"], "current"),
+      [`${FEATURE_DIR}/spec.md`]: spec(["S-001"], "current"),
     })
     .commit("test(001): S-001\n\nFactory-Step: red");
 
@@ -34,7 +34,7 @@ describe("scenario test guard", () => {
   it("fails a red commit that also changes source code", () => {
     const repo = featureRepo()
       .write({
-        [`${F}/test-map.json`]: testMap([{ scenario: "S-001", layer: 5, file: TEST }]),
+        [`${FEATURE_DIR}/test-map.json`]: testMap([{ scenario: "S-001", layer: 5, file: TEST }]),
         [TEST]: 'test("001/S-001 a", () => {});\n',
         "packages/view/src/deck.ts": "export {};\n",
       })
@@ -48,7 +48,7 @@ describe("scenario test guard", () => {
   it("fails a red commit that changes the spec of another feature", () => {
     const other = "features/002-other";
     const repo = new Repo({
-      [`${F}/spec.md`]: spec(["S-001"], "draft"),
+      [`${FEATURE_DIR}/spec.md`]: spec(["S-001"], "draft"),
       [`${other}/spec.md`]: spec(["S-001"], "draft"),
     });
     repo.git("checkout", "-q", "-b", "work");
@@ -62,9 +62,9 @@ describe("scenario test guard", () => {
   it("fails a red commit that changes its spec beyond the status change", () => {
     const repo = featureRepo()
       .write({
-        [`${F}/test-map.json`]: testMap([{ scenario: "S-001", layer: 5, file: TEST }]),
+        [`${FEATURE_DIR}/test-map.json`]: testMap([{ scenario: "S-001", layer: 5, file: TEST }]),
         [TEST]: 'test("001/S-001 a", () => {});\n',
-        [`${F}/spec.md`]: spec(["S-001", "S-002"], "current"),
+        [`${FEATURE_DIR}/spec.md`]: spec(["S-001", "S-002"], "current"),
       })
       .commit("test(001): S-001\n\nFactory-Step: red");
     assert.match(
@@ -74,13 +74,13 @@ describe("scenario test guard", () => {
   });
 
   it("fails a red commit that moves its spec back to draft", () => {
-    const repo = new Repo({ [`${F}/spec.md`]: spec(["S-001"], "current") });
+    const repo = new Repo({ [`${FEATURE_DIR}/spec.md`]: spec(["S-001"], "current") });
     repo.git("checkout", "-q", "-b", "work");
     repo
       .write({
-        [`${F}/test-map.json`]: testMap([{ scenario: "S-001", layer: 5, file: TEST }]),
+        [`${FEATURE_DIR}/test-map.json`]: testMap([{ scenario: "S-001", layer: 5, file: TEST }]),
         [TEST]: 'test("001/S-001 a", () => {});\n',
-        [`${F}/spec.md`]: spec(["S-001"], "draft"),
+        [`${FEATURE_DIR}/spec.md`]: spec(["S-001"], "draft"),
       })
       .commit("test(001): S-001\n\nFactory-Step: red");
     assert.match(
@@ -103,7 +103,7 @@ describe("scenario test guard", () => {
     const repo = red(featureRepo())
       .write({
         [TEST]: 'test("001/S-001 b", () => {});\n',
-        [`${F}/spec.md`]: `${spec(["S-001"], "draft")}\nChanged.\n`,
+        [`${FEATURE_DIR}/spec.md`]: `${spec(["S-001"], "draft")}\nChanged.\n`,
       })
       .commit("spec: change S-001");
     assert.doesNotMatch(run(["check", "--base", "main"], repo.root).stderr, /outside a red commit/);

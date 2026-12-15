@@ -87,7 +87,7 @@ describe("CALM conformance", () => {
   it("reads the decision in a control config", () => {
     const control = {
       "unique-id": "x",
-      controls: { c: { requirements: [{ config: { decision: "ENG-77" } }] } },
+      controls: { trust: { requirements: [{ config: { decision: "ENG-77" } }] } },
     };
     const result = run(["calm"], repo([connects("view", "core"), control]).root);
     assert.match(result.stderr, /CALM names decision ENG-77/);

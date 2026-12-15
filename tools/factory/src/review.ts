@@ -95,7 +95,9 @@ export async function writeBundle(
   const listed = await listFiles(api, repository, pullRequest.number);
   mkdirSync(join(out, "files"), { recursive: true });
   const files = await copyFiles(api, repository, head, listed, out);
-  const paths = listed.flatMap((f) => (f.previous === undefined ? [f.path] : [f.path, f.previous]));
+  const paths = listed.flatMap((file) =>
+    file.previous === undefined ? [file.path] : [file.path, file.previous],
+  );
   const { riskClass } = classify(config, paths);
   const earlier = await earlierReviews(api, repository, pullRequest.number);
   const last = earlier.at(-1);
@@ -133,9 +135,9 @@ async function earlierReviews(
   pullRequest: number,
 ): Promise<string[]> {
   const reviews = await api.json(`/repos/${repository}/pulls/${pullRequest}/reviews?per_page=100`);
-  return (Array.isArray(reviews) ? reviews : []).flatMap((r) => {
-    const body = field(r, "body");
-    const bot = field(field(r, "user"), "type") === "Bot";
+  return (Array.isArray(reviews) ? reviews : []).flatMap((review) => {
+    const body = field(review, "body");
+    const bot = field(field(review, "user"), "type") === "Bot";
     return bot && typeof body === "string" && body.startsWith(MARKER) ? [body] : [];
   });
 }
@@ -148,7 +150,7 @@ async function findPullRequest(
 ): Promise<{ number: number; base: string } | string> {
   const pulls = await api.json(`/repos/${repository}/commits/${head}/pulls`);
   const pullRequest = (Array.isArray(pulls) ? pulls : []).find(
-    (p) => field(p, "state") === "open" && field(field(p, "head"), "sha") === head,
+    (pull) => field(pull, "state") === "open" && field(field(pull, "head"), "sha") === head,
   );
   const number = field(pullRequest, "number");
   if (typeof number !== "number") return `no open pull request has the head ${head}`;
@@ -372,7 +374,7 @@ export function checkFindings(
   files: readonly BundleFile[],
   findings: readonly unknown[],
 ): Checked {
-  const byPath = new Map(files.map((f) => [f.path, f]));
+  const byPath = new Map(files.map((file) => [file.path, file]));
   const kept: Checked["kept"][number][] = [];
   const dropped: string[] = [];
   for (const [index, raw] of findings.entries()) {
@@ -431,8 +433,8 @@ function quoteFound(dir: string, file: BundleFile, evidence: string): boolean {
   }
   const patch = (file.patch ?? "")
     .split("\n")
-    .filter((l) => !l.startsWith("@@"))
-    .map((l) => l.slice(1))
+    .filter((line) => !line.startsWith("@@"))
+    .map((line) => line.slice(1))
     .join("\n");
   return squash(patch).includes(quote);
 }
@@ -457,28 +459,28 @@ function plain(text: string): string {
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
-    .replace(/[\\`*_[\]()!|#~{}]/g, (c) => `\\${c}`)
+    .replace(/[\\`*_[\]()!|#~{}]/g, (character) => `\\${character}`)
     .replace(/^([+-]|\d+[.)])/, "\\$1")
     .replaceAll("@", "@​");
 }
 
 function fenced(text: string): string {
-  const longest = Math.max(0, ...[...text.matchAll(/~+/g)].map((m) => m[0].length));
+  const longest = Math.max(0, ...[...text.matchAll(/~+/g)].map((match) => match[0].length));
   const fence = "~".repeat(Math.max(4, longest + 1));
   return `${fence}text\n${text.replace(/\n+$/, "")}\n${fence}`;
 }
 
-function renderFinding(f: Finding): string {
+function renderFinding(finding: Finding): string {
   return [
-    `**${plain(f.id)}** · ${f.severity} · ${f.type} · ${f.confidence} confidence · ${plain(f.location)}`,
+    `**${plain(finding.id)}** · ${finding.severity} · ${finding.type} · ${finding.confidence} confidence · ${plain(finding.location)}`,
     "",
-    ...(f.expectation === "" ? [] : [`**Expectation:** ${plain(f.expectation)}`, ""]),
+    ...(finding.expectation === "" ? [] : [`**Expectation:** ${plain(finding.expectation)}`, ""]),
     "**Evidence:**",
     "",
-    fenced(f.evidence),
+    fenced(finding.evidence),
     "",
-    ...(f.consequence === "" ? [] : [`**Consequence:** ${plain(f.consequence)}`, ""]),
-    ...(f.fix === "" ? [] : [`**Fix:** ${plain(f.fix)}`, ""]),
+    ...(finding.consequence === "" ? [] : [`**Consequence:** ${plain(finding.consequence)}`, ""]),
+    ...(finding.fix === "" ? [] : [`**Fix:** ${plain(finding.fix)}`, ""]),
   ].join("\n");
 }
 
@@ -488,9 +490,11 @@ export interface ReviewPost {
 }
 
 export function renderReview(meta: BundleMeta, review: Review, checked: Checked): ReviewPost {
-  const count = (s: string): number => checked.kept.filter((k) => k.finding.severity === s).length;
+  const count = (severity: string): number =>
+    checked.kept.filter((kept) => kept.finding.severity === severity).length;
   const refuted = review.refuted.map(
-    (r) => `- ${plain(String(field(r, "id")))}: ${plain(String(field(r, "reason")))}`,
+    (refutation) =>
+      `- ${plain(String(field(refutation, "id")))}: ${plain(String(field(refutation, "reason")))}`,
   );
   const body = [
     MARKER,
@@ -504,18 +508,31 @@ export function renderReview(meta: BundleMeta, review: Review, checked: Checked)
     "",
     ...(checked.kept.length === 0
       ? ["No findings.", ""]
-      : checked.kept.map((k) => renderFinding(k.finding))),
+      : checked.kept.map((kept) => renderFinding(kept.finding))),
     ...(refuted.length === 0 ? [] : ["### Refuted", "", ...refuted, ""]),
     ...(checked.dropped.length === 0
       ? []
-      : ["### Dropped by the post check", "", ...checked.dropped.map((d) => `- ${plain(d)}`), ""]),
+      : [
+          "### Dropped by the post check",
+          "",
+          ...checked.dropped.map((reason) => `- ${plain(reason)}`),
+          "",
+        ]),
     `**Exit:** ${plain(review.exit)}`,
     "",
     "AI review: each finding is a proposal. A person decides.",
   ].join("\n");
-  const comments = checked.kept.flatMap((k) =>
-    (k.finding.severity === "blocking" || k.finding.severity === "should") && k.line !== undefined
-      ? [{ path: k.path, line: k.line, side: "RIGHT" as const, body: renderFinding(k.finding) }]
+  const comments = checked.kept.flatMap((kept) =>
+    (kept.finding.severity === "blocking" || kept.finding.severity === "should") &&
+    kept.line !== undefined
+      ? [
+          {
+            path: kept.path,
+            line: kept.line,
+            side: "RIGHT" as const,
+            body: renderFinding(kept.finding),
+          },
+        ]
       : [],
   );
   return { body, comments };

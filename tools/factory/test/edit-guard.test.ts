@@ -4,15 +4,15 @@ import { describe, it } from "node:test";
 import { run } from "../src/cli.ts";
 import { Repo, spec, testMap } from "./fixture.ts";
 
-const F = "features/001-deck-view";
+const FEATURE_DIR = "features/001-deck-view";
 const TEST = "conformance/browser/deck.ts";
 
 function repoWithRed(): Repo {
-  const repo = new Repo({ [`${F}/spec.md`]: spec(["S-001"], "draft") });
+  const repo = new Repo({ [`${FEATURE_DIR}/spec.md`]: spec(["S-001"], "draft") });
   repo.git("checkout", "-q", "-b", "work");
   return repo
     .write({
-      [`${F}/test-map.json`]: testMap([{ scenario: "S-001", layer: 5, file: TEST }]),
+      [`${FEATURE_DIR}/test-map.json`]: testMap([{ scenario: "S-001", layer: 5, file: TEST }]),
       [TEST]: 'test("001/S-001 a", () => {});\n',
     })
     .commit("test(001): S-001\n\nFactory-Step: red");
@@ -36,18 +36,18 @@ describe("edit guard hook", () => {
   });
 
   it("blocks an edit to the test map after the red commit", () => {
-    assert.equal(guard(repoWithRed(), `${F}/test-map.json`).code, 2);
+    assert.equal(guard(repoWithRed(), `${FEATURE_DIR}/test-map.json`).code, 2);
   });
 
   it("allows the edit once the spec changes after the red commit", () => {
-    const repo = repoWithRed().write({ [`${F}/spec.md`]: spec(["S-001", "S-002"]) });
+    const repo = repoWithRed().write({ [`${FEATURE_DIR}/spec.md`]: spec(["S-001", "S-002"]) });
     assert.equal(guard(repo, TEST).code, 0);
   });
 
   it("allows an edit to a scenario test before any red commit", () => {
     const repo = new Repo({
-      [`${F}/spec.md`]: spec(["S-001"], "draft"),
-      [`${F}/test-map.json`]: testMap([{ scenario: "S-001", layer: 5, file: TEST }]),
+      [`${FEATURE_DIR}/spec.md`]: spec(["S-001"], "draft"),
+      [`${FEATURE_DIR}/test-map.json`]: testMap([{ scenario: "S-001", layer: 5, file: TEST }]),
       [TEST]: "",
     });
     repo.git("checkout", "-q", "-b", "work");

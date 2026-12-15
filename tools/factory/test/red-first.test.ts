@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 import { run } from "../src/cli.ts";
 import { BASE_CONFIG, Repo, spec, testMap } from "./fixture.ts";
 
-const F = "features/001-deck-view";
+const FEATURE_DIR = "features/001-deck-view";
 const TEST = "conformance/browser/deck.ts";
 // A stand-in test runner: the scenario passes only when the implementation file exists.
 // Like a real runner, it names each failed test.
@@ -22,7 +22,7 @@ const KILLED = 'process.kill(process.pid, "SIGKILL");\n';
 
 function repoWithRunner(config: object = BASE_CONFIG, runner = RUNNER): Repo {
   const repo = new Repo(
-    { [`${F}/spec.md`]: spec(["S-001"], "draft"), "run-tests.mjs": runner },
+    { [`${FEATURE_DIR}/spec.md`]: spec(["S-001"], "draft"), "run-tests.mjs": runner },
     config,
   );
   repo.git("checkout", "-q", "-b", "work");
@@ -30,7 +30,7 @@ function repoWithRunner(config: object = BASE_CONFIG, runner = RUNNER): Repo {
 }
 
 const redFiles = {
-  [`${F}/test-map.json`]: testMap([{ scenario: "S-001", layer: 5, file: TEST }]),
+  [`${FEATURE_DIR}/test-map.json`]: testMap([{ scenario: "S-001", layer: 5, file: TEST }]),
   [TEST]: 'test("001/S-001 a", () => {});\n',
 };
 

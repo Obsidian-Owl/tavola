@@ -60,7 +60,7 @@ export function spec(scenarios: string[], status = "current"): string {
     "",
     "| Id | Given | When | Then |",
     "|---|---|---|---|",
-    ...scenarios.map((s) => `| ${s} | a | b | c |`),
+    ...scenarios.map((scenario) => `| ${scenario} | a | b | c |`),
     "",
   ].join("\n");
 }

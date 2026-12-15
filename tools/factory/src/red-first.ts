@@ -31,12 +31,12 @@ export function checkRedFirst(
   for (const commit of commits(root, base).filter(isRedCommit)) {
     const short = commit.sha.slice(0, 8);
     const byLayer = new Map<string, Set<string>>();
-    for (const f of features) {
-      for (const t of f.tests) {
-        if (!commit.files.includes(t.file)) continue;
-        const tokens = byLayer.get(String(t.layer)) ?? new Set<string>();
-        tokens.add(`${f.id}/${t.scenario}`);
-        byLayer.set(String(t.layer), tokens);
+    for (const feature of features) {
+      for (const ref of feature.tests) {
+        if (!commit.files.includes(ref.file)) continue;
+        const tokens = byLayer.get(String(ref.layer)) ?? new Set<string>();
+        tokens.add(`${feature.id}/${ref.scenario}`);
+        byLayer.set(String(ref.layer), tokens);
       }
     }
     if (byLayer.size === 0) {
@@ -94,7 +94,9 @@ function redProblems(
 /** A shell reports a child that a signal stopped with the exit code 128 plus the signal number. */
 function signalOfShellExit(status: number | null): string | undefined {
   if (status === null || status <= 128) return undefined;
-  return Object.entries(constants.signals).find(([, n]) => n === status - 128)?.[0];
+  return Object.entries(constants.signals).find(
+    ([, signalNumber]) => signalNumber === status - 128,
+  )?.[0];
 }
 
 function shellQuote(value: string): string {
