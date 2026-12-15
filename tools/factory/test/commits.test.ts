@@ -4,7 +4,7 @@ import { dirname, join, resolve } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { checkCommits } from "../src/commits.ts";
-import { BASE_CONFIG, Repo } from "./helpers.ts";
+import { BASE_CONFIG, Repo } from "./fixture.ts";
 
 const REPOSITORY = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const NAMES_PAGE = readFileSync(join(REPOSITORY, "docs/factory/names.md"), "utf8");

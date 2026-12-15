@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { run } from "../src/cli.ts";
-import { Repo } from "./helpers.ts";
+import { Repo } from "./fixture.ts";
 
 const SOURCE = "export function gate(url: string) {\n  return fetch(url);\n}\n";
 

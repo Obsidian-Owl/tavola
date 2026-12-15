@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { BASE_CONFIG, Repo } from "../helpers.ts";
+import { BASE_CONFIG, Repo } from "../fixture.ts";
 
 /** The repository that holds these tests. The fixtures copy its real rule docs. */
 export const REPO_ROOT: string = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");

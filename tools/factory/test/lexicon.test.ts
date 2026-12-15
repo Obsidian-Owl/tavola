@@ -3,7 +3,7 @@ import { dirname, resolve } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { loadLexicon, splitWords } from "../src/lexicon.ts";
-import { Repo } from "./helpers.ts";
+import { Repo } from "./fixture.ts";
 
 const REPOSITORY = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 

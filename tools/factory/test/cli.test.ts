@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 import { run } from "../src/cli.ts";
-import { Repo } from "./helpers.ts";
+import { Repo } from "./fixture.ts";
 
 const CLI = fileURLToPath(new URL("../src/cli.ts", import.meta.url));
 const GOOD_BODY = [

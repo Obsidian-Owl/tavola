@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { run } from "../src/cli.ts";
-import { Repo, spec, testMap } from "./helpers.ts";
+import { Repo, spec, testMap } from "./fixture.ts";
 
 const F = "features/001-deck-view";
 const TEST = "conformance/browser/deck.ts";

@@ -7,7 +7,7 @@ import { runAsync } from "../src/cli.ts";
 import type { GitHubApi } from "../src/github.ts";
 import { field } from "../src/json.ts";
 import { FINDING_FIELDS } from "../src/review.ts";
-import { Repo } from "./helpers.ts";
+import { Repo } from "./fixture.ts";
 
 const REPO = "acme/tavola";
 const HEAD = "a".repeat(40);

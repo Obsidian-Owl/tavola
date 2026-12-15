@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { run } from "../src/cli.ts";
-import { Repo } from "./helpers.ts";
+import { Repo } from "./fixture.ts";
 
 describe("skipped tests", () => {
   for (const line of [

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { run } from "../src/cli.ts";
-import { Repo } from "./helpers.ts";
+import { Repo } from "./fixture.ts";
 
 const workspace = 'packages:\n  - "packages/*"\n  - tools/factory\ncatalog:\n  x: 1\n';
 const pkg = (name: string, deps: Record<string, string> = {}): string =>

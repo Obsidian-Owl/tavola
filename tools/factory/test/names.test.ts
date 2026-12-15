@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import type { FactoryConfig } from "../src/config.ts";
 import { loadLexicon } from "../src/lexicon.ts";
 import { checkNames, checkRatchet, type NameProblem } from "../src/names.ts";
-import { BASE_CONFIG, Repo } from "./helpers.ts";
+import { BASE_CONFIG, Repo } from "./fixture.ts";
 import { namesRepo, runNames } from "./scenarios/names-fixture.ts";
 
 const REPOSITORY = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");

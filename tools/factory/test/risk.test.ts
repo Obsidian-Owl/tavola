@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { run } from "../src/cli.ts";
-import { Repo } from "./helpers.ts";
+import { Repo } from "./fixture.ts";
 
 function changed(files: Record<string, string>): Repo {
   const repo = new Repo();
