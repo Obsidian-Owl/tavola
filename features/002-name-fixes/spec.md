@@ -5,7 +5,7 @@
 > - **Who:** each agent and person who changes `tools/factory`, and the project lead, who reviews this spec.
 > - **Decision:** the name checks report zero faults in `tools/factory`. The test task is `factory:test`. One module is the TypeScript exemplar.
 
-**Status:** current. **Read next:** [brief](brief.md#1-problem), the plan (`plan.md`, next step).
+**Status:** current. **Read next:** [brief](brief.md#1-problem), [plan](plan.md#1-approach).
 
 ## 1. Journey
 
@@ -31,7 +31,7 @@ Each scenario has a layer 3 integration test under `tools/factory/test/scenarios
 | Id | Given | When | Then | Test |
 |---|---|---|---|---|
 | S-001 | The `tools/factory` folder of this branch | A user runs `factory:names --ratchet` | The command exits 0 and reports 0 faults. The baseline file holds no fault. | 3, from the plan |
-| S-002 | The `tools/factory` folder of this branch and `.oxlintrc.json` | A user runs `mise run lint` | Lint exits 0 and reports no `id-length` or `id-denylist` fault. No override turns off either rule for `tools/factory`. | 3, from the plan |
+| S-002 | The `tools/factory` folder of this branch and `.oxlintrc.json` | A user runs `mise run lint` | Lint exits 0, checks at least one file with both rules on, and reports no `id-length` or `id-denylist` fault. No override turns off either rule for `tools/factory`. | 3, from the plan |
 | S-003 | `mise.toml` and the CI workflow | A user lists the `mise` tasks, and CI runs | The task `factory:test` runs the factory tests with the current coverage gates. No task, `depends` list or workflow step names `test:factory`. | 3, from the plan |
 
 ## 3. Rules
@@ -70,5 +70,5 @@ None. The brief settled the scope, and the plan chooses the new names and the ex
 
 ## 7. Read next
 
-- The plan, `plan.md`, from `/speckit-plan`: the Names table, the exemplar and the test strategy.
+- [Plan](plan.md#1-approach): the Names table, the exemplar and the test strategy.
 - [Names §6](../../docs/factory/names.md#6-names-in-the-factory-flow) and [§7](../../docs/factory/names.md#7-checks): the exemplar and the checks.
