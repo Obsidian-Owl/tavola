@@ -33,9 +33,9 @@ import { quoteProblems } from "./quotes.ts";
 import { checkRedFirst } from "./red-first.ts";
 import {
   checkFindings,
-  checkRepository,
-  checkRunId,
-  checkSha,
+  assertRepository,
+  assertRunId,
+  assertSha,
   failureNote,
   parseOutput,
   postReview,
@@ -326,12 +326,12 @@ const ASYNC_COMMANDS: Readonly<Record<string, (context: AsyncContext) => Promise
     if (options.head === undefined || options.out === undefined) {
       throw new UsageError("review-bundle needs --head SHA and --out DIR");
     }
-    const head = usage(() => checkSha(options.head ?? "", "--head"));
-    const repository = usage(() => checkRepository(needEnv(env, "GITHUB_REPOSITORY")));
+    const head = usage(() => assertSha(options.head ?? "", "--head"));
+    const repository = usage(() => assertRepository(needEnv(env, "GITHUB_REPOSITORY")));
     const out = resolve(root, options.out);
     const github = api();
     if (options.requestRun !== undefined) {
-      const runId = usage(() => checkRunId(options.requestRun ?? ""));
+      const runId = usage(() => assertRunId(options.requestRun ?? ""));
       if (!(await reviewRequested(github, repository, runId))) {
         const skip = { run: false, reason: "the triggering run did not request a review" };
         return { code: 0, stdout: `${JSON.stringify(skip)}\n`, stderr: "" };
@@ -403,7 +403,7 @@ function runLink(env: Readonly<Record<string, string | undefined>>): string | un
   const id = env["GITHUB_RUN_ID"];
   if (server === undefined || repository === undefined || id === undefined) return undefined;
   if (!/^https:\/\/[\w.-]+$/.test(server) || !/^\d+$/.test(id)) return undefined;
-  return `${server}/${checkRepository(repository)}/actions/runs/${id}`;
+  return `${server}/${assertRepository(repository)}/actions/runs/${id}`;
 }
 
 function needFile(command: string, options: Options): string {

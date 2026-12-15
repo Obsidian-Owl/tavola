@@ -67,17 +67,17 @@ export type BundleResult =
     }
   | { readonly run: false; readonly reason: string };
 
-export function checkRepository(repository: string): string {
+export function assertRepository(repository: string): string {
   if (!REPOSITORY.test(repository)) throw new Error(`"${repository}" is not owner/name`);
   return repository;
 }
 
-export function checkRunId(id: string): string {
+export function assertRunId(id: string): string {
   if (!/^\d{1,20}$/.test(id)) throw new Error("--request-run must be a workflow run id");
   return id;
 }
 
-export function checkSha(sha: string, name: string): string {
+export function assertSha(sha: string, name: string): string {
   if (!SHA.test(sha)) throw new Error(`${name} must be a full commit SHA`);
   return sha;
 }
@@ -158,7 +158,7 @@ async function findPullRequest(
   if (field(field(field(pullRequest, "head"), "repo"), "full_name") !== repository) {
     return "the pull request comes from another repository";
   }
-  return { number, base: checkSha(String(field(field(pullRequest, "base"), "sha")), "the base") };
+  return { number, base: assertSha(String(field(field(pullRequest, "base"), "sha")), "the base") };
 }
 
 interface Listed {
@@ -269,10 +269,10 @@ export function readBundle(dir: string): { meta: BundleMeta; files: BundleFile[]
   }
   return {
     meta: {
-      repository: checkRepository(String(field(meta, "repository"))),
+      repository: assertRepository(String(field(meta, "repository"))),
       pullRequest,
-      base: checkSha(String(field(meta, "base")), "the base"),
-      head: checkSha(String(field(meta, "head")), "the head"),
+      base: assertSha(String(field(meta, "base")), "the base"),
+      head: assertSha(String(field(meta, "head")), "the head"),
       riskClass,
       round,
     },
