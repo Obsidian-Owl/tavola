@@ -1,6 +1,7 @@
 import { existsSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join } from "node:path";
-import { parseSync } from "oxc-parser";
+import type { parseSync } from "oxc-parser";
 import type { FactoryConfig, NameCase } from "./config.ts";
 import { matchesAny, readText } from "./files.ts";
 import { git } from "./git.ts";
@@ -236,7 +237,7 @@ function declarationsOf(
   text: string,
   symbolsOnly = false,
 ): Declaration[] | undefined {
-  const result = parseSync(file, text);
+  const result = parseSource(file, text);
   const program: unknown = result.program;
   if (!isRecord(program) || result.errors.length > 0) return undefined;
   const lineStarts = [0, ...[...text.matchAll(/\n/g)].map((match) => match.index + 1)];
@@ -256,6 +257,26 @@ function declarationsOf(
     for (const [id, kind, cases, symbol] of namesOf(node, parents)) add(id, kind, cases, symbol);
   });
   return found;
+}
+
+type ParseSource = typeof parseSync;
+let parser: ParseSource | undefined;
+
+/**
+ * Parses with `oxc-parser`, loaded on first use. The review jobs run the CLI with no installed
+ * packages, and no command that they run parses code.
+ */
+function parseSource(file: string, text: string): ReturnType<ParseSource> {
+  if (parser === undefined) {
+    const loaded = field(createRequire(import.meta.url)("oxc-parser"), "parseSync");
+    if (!isParser(loaded)) throw new Error("oxc-parser has no parseSync function");
+    parser = loaded;
+  }
+  return parser(file, text);
+}
+
+function isParser(value: unknown): value is ParseSource {
+  return typeof value === "function";
 }
 
 type NameEntry = readonly [unknown, string, readonly CodeCase[], boolean];
@@ -311,11 +332,12 @@ function variableNames(node: AstNode, parents: readonly AstNode[]): NameEntry[] 
   if (field(id, "type") !== "Identifier") {
     return bindingsOf(id).map((binding) => [binding, "variable", ["camelCase"], false] as const);
   }
-  const moduleConstant = isModuleConstant(parents);
+  const moduleLevel = isModuleLevel(parents);
+  const moduleConstant = moduleLevel && parents.at(-1)?.["kind"] === "const";
   if (valueType === "ArrowFunctionExpression" || valueType === "FunctionExpression") {
-    return [[id, "function", ["camelCase"], moduleConstant]];
+    return [[id, "function", ["camelCase"], moduleLevel]];
   }
-  if (!moduleConstant) return [[id, "variable", ["camelCase"], false]];
+  if (!moduleConstant) return [[id, "variable", ["camelCase"], moduleLevel]];
   const cases: CodeCase[] = isLiteral(value) ? ["UPPER_SNAKE"] : ["UPPER_SNAKE", "camelCase"];
   return [[id, "constant", cases, true]];
 }
@@ -343,13 +365,20 @@ function bindingsOf(pattern: unknown): unknown[] {
   }
 }
 
-/** A `const` in a statement at the top of the module, exported or not. */
-function isModuleConstant(parents: readonly AstNode[]): boolean {
+/** A variable statement at the top of the module, exported or not. */
+function isModuleLevel(parents: readonly AstNode[]): boolean {
   const [declaration, outer, top] = parents.toReversed();
-  if (declaration?.["type"] !== "VariableDeclaration" || declaration["kind"] !== "const")
-    return false;
+  if (declaration?.["type"] !== "VariableDeclaration") return false;
   if (outer?.["type"] === "Program") return true;
   return outer?.["type"] === "ExportNamedDeclaration" && top?.["type"] === "Program";
+}
+
+/** An `as const` assertion: research calls its value a module constant. */
+function isConstAssertion(node: AstNode): boolean {
+  const type = node["typeAnnotation"];
+  return (
+    field(type, "type") === "TSTypeReference" && field(field(type, "typeName"), "name") === "const"
+  );
 }
 
 function isLiteral(node: unknown): boolean {
@@ -360,6 +389,7 @@ function isLiteral(node: unknown): boolean {
     case "TemplateLiteral":
       return asArray(node["expressions"]).length === 0;
     case "TSAsExpression":
+      return isConstAssertion(node) || isLiteral(node["expression"]);
     case "ParenthesizedExpression":
       return isLiteral(node["expression"]);
     case "UnaryExpression":
@@ -586,8 +616,27 @@ function checkSchema(
     }
     Object.values(value).forEach(visitValue);
   };
-  visitValue(JSON.parse(text));
+  const schema = parseJson(text);
+  if (schema === undefined) {
+    return [
+      { file, line: 1, rule: "names §5.2", name: file, fix: "a schema that is not valid JSON" },
+    ];
+  }
+  visitValue(schema);
   return problems;
+}
+
+/** A schema that is not valid JSON, such as one in the middle of an edit. The hook skips it. */
+export function isBrokenSchema(root: string, file: string): boolean {
+  return SCHEMA_PATH.test(file) && parseJson(readText(root, file) ?? "{}") === undefined;
+}
+
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
 }
 
 /** An enum value that is a name, not a number, a media type or a sentence. */

@@ -27,6 +27,31 @@ describe("factory CLI", () => {
     assert.match(run(["nope"], root).stderr, /unknown command "nope"/);
   });
 
+  it("runs a command with no installed packages, as the review jobs do", () => {
+    const repo = new Repo({ "good.md": GOOD_BODY });
+    const noPackages = [
+      'import { registerHooks } from "node:module";',
+      "registerHooks({ resolve(specifier, context, next) {",
+      '  if (!specifier.startsWith(".") && !specifier.startsWith("node:") && !specifier.startsWith("file:"))',
+      "    throw new Error(`package ${specifier} is not installed`);",
+      "  return next(specifier, context);",
+      "} });",
+    ].join("\n");
+    const result = spawnSync(
+      process.execPath,
+      [
+        "--import",
+        `data:text/javascript,${encodeURIComponent(noPackages)}`,
+        CLI,
+        "pr-body",
+        "--file",
+        "good.md",
+      ],
+      { cwd: repo.root, encoding: "utf8" },
+    );
+    assert.equal(result.status, 0, result.stderr);
+  });
+
   it("checks a pull request body", () => {
     const repo = new Repo({ "good.md": GOOD_BODY, "bad.md": "## Summary\n" });
     assert.equal(run(["pr-body", "--file", "good.md"], repo.root).code, 0);

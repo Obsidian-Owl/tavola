@@ -15,6 +15,7 @@ import {
   checkPlanNames,
   checkRatchet,
   findSymbols,
+  isBrokenSchema,
   listFiles,
   loadBaseline,
   type NameProblem,
@@ -473,7 +474,9 @@ function namesHook(
   const path = field(field(JSON.parse(stdin ?? "{}"), "tool_input"), "file_path");
   if (typeof path !== "string") return { code: 0, stdout: "", stderr: "" };
   const file = repoPath(root, path);
-  if (!listFiles(root, config).includes(file)) return { code: 0, stdout: "", stderr: "" };
+  if (!listFiles(root, config).includes(file) || isBrokenSchema(root, file)) {
+    return { code: 0, stdout: "", stderr: "" };
+  }
   const problems = withoutBaseline(checkNames(root, config, lexicon, [file]), loadBaseline(root));
   if (problems.length === 0) return { code: 0, stdout: "", stderr: "" };
   return {
