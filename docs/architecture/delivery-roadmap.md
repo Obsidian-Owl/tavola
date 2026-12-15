@@ -73,7 +73,7 @@ The topic files and `docs/spec/` hold the rules. A row never copies a rule. It l
 |---|---|---|
 | `[ ]` rectangle | Build: product code | The full factory flow |
 | `{{ }}` hexagon | Contract: a seam that others build on | The full flow, and a person approves (high risk) |
-| `([ ])` stadium | Experiment: a question with a criterion in [experiments](experiments.md#1-product-experiments) | A brief, then the method of the experiment. Code stays on a branch. |
+| `([ ])` stadium | Experiment: a question with a criterion in [experiments](experiments.md#1-product-experiments) | The Experiment lane of [factory §2](../factory/README.md#2-lanes) |
 | `[/ /]` slant | Decision: open items that a role closes | A record change, not the factory |
 | `[[ ]]` double | Platform: the platform gate of a milestone | The full flow, high risk |
 
@@ -126,7 +126,7 @@ flowchart LR
 | SL-01 | End-to-end skeleton: an empty `@tavola/core` builds, and one test of each runner runs in `ci-ok` | SL-50 | Root workspace files, `packages/core/` | `ci-ok` runs the tests on a pull request | Ready |
 | SL-02 | Conformance harness: JSON cases run through a Node adapter and write results | SL-01 | `conformance/`, `tools/conformance/` | The harness runs the [case format](../spec/conformance.md#2-conformance-case) and [results](../spec/conformance.md#4-adapters-and-results) | Not ready |
 | SL-03 | Schemas and tree types: one schema package and the types of the Tavola tree and diagnostics | SL-01 | `schemas/`, `packages/schemas/` | Each schema in `docs/spec/schemas/` validates its examples. The [tree types](../spec/tree-types.md) compile. | Not ready |
-| SL-04 | Parse speed: EXP-06 | None | A branch | EXP-06 reports, and O16 closes | Ready |
+| SL-04 | Parse speed: EXP-06 | None | A branch | EXP-06 reports, and O16 closes | In flight: [002-parse-speed](../../features/002-parse-speed/brief.md#1-problem) |
 | SL-05 | Agent output: EXP-01 | None | A branch | EXP-01 reports against [pins §11](pins.md#11-quality-targets-for-v1) | Ready |
 | SL-06 | Plain tools and YAML: EXP-02 and EXP-18 | None | A branch | Both experiments report | Ready |
 | SL-07 | Mermaid subset: EXP-08 | None | A branch | EXP-08 reports, and O17 closes | Ready |
