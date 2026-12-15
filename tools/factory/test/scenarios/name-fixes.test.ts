@@ -27,9 +27,21 @@ function findTaskBody(mise: string, task: string): string | undefined {
   return end === -1 ? rest : rest.slice(0, end);
 }
 
-interface OxlintOverride {
-  readonly files?: readonly string[];
-  readonly rules?: Readonly<Record<string, unknown>>;
+/** Whether one `.oxlintrc.json` override turns off a name rule. */
+function isNameExemption(override: unknown): boolean {
+  if (typeof override !== "object" || override === null || !("rules" in override)) return false;
+  const { rules } = override;
+  if (typeof rules !== "object" || rules === null) return false;
+  return Object.entries(rules).some(
+    ([rule, setting]) => NAME_RULES.includes(rule) && setting === "off",
+  );
+}
+
+/** The overrides of an oxlint config that turn off a name rule. */
+function findNameExemptions(config: unknown): unknown[] {
+  if (typeof config !== "object" || config === null || !("overrides" in config)) return [];
+  const { overrides } = config;
+  return Array.isArray(overrides) ? overrides.filter((override) => isNameExemption(override)) : [];
 }
 
 describe("name fixes in tools/factory", () => {
@@ -46,12 +58,8 @@ describe("name fixes in tools/factory", () => {
   });
 
   it("002/S-002 lint reports no id-length or id-denylist fault, with no override for tools/factory", () => {
-    const config = JSON.parse(readRepoText(".oxlintrc.json")) as {
-      readonly overrides?: readonly OxlintOverride[];
-    };
-    const exemptions = (config.overrides ?? []).filter((override) =>
-      NAME_RULES.some((rule) => override.rules?.[rule] === "off"),
-    );
+    const config: unknown = JSON.parse(readRepoText(".oxlintrc.json"));
+    const exemptions = findNameExemptions(config);
     assert.deepEqual(exemptions, [], "an .oxlintrc.json override turns off a name rule");
     const result = spawnSync(
       join(REPO_ROOT, "node_modules/.bin/oxlint"),
