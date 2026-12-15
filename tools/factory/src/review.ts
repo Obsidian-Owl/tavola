@@ -90,27 +90,27 @@ export async function writeBundle(
   head: string,
   out: string,
 ): Promise<BundleResult> {
-  const pr = await findPullRequest(api, repository, head);
-  if (typeof pr === "string") return { run: false, reason: pr };
-  const listed = await listFiles(api, repository, pr.number);
+  const pullRequest = await findPullRequest(api, repository, head);
+  if (typeof pullRequest === "string") return { run: false, reason: pullRequest };
+  const listed = await listFiles(api, repository, pullRequest.number);
   mkdirSync(join(out, "files"), { recursive: true });
   const files = await copyFiles(api, repository, head, listed, out);
   const paths = listed.flatMap((f) => (f.previous === undefined ? [f.path] : [f.path, f.previous]));
   const { riskClass } = classify(config, paths);
-  const earlier = await earlierReviews(api, repository, pr.number);
+  const earlier = await earlierReviews(api, repository, pullRequest.number);
   const last = earlier.at(-1);
   if (last !== undefined) writeFileSync(join(out, "previous-review.md"), last);
   const meta: BundleMeta = {
     repository,
-    pr: pr.number,
-    base: pr.base,
+    pr: pullRequest.number,
+    base: pullRequest.base,
     head,
     riskClass,
     round: earlier.length + 1,
   };
   writeFileSync(join(out, "meta.json"), `${JSON.stringify(meta, null, 2)}\n`);
   writeFileSync(join(out, "files.json"), `${JSON.stringify(files, null, 2)}\n`);
-  return { run: true, pr: pr.number, riskClass, model: PANEL_MODELS[riskClass] };
+  return { run: true, pr: pullRequest.number, riskClass, model: PANEL_MODELS[riskClass] };
 }
 
 /** Whether the request job of the run that triggered the review passed. Skipped means no request. */
@@ -127,8 +127,12 @@ export async function reviewRequested(
 }
 
 /** The bodies of the earlier panel reviews: posted by a bot, with the marker. */
-async function earlierReviews(api: GitHubApi, repository: string, pr: number): Promise<string[]> {
-  const reviews = await api.json(`/repos/${repository}/pulls/${pr}/reviews?per_page=100`);
+async function earlierReviews(
+  api: GitHubApi,
+  repository: string,
+  pullRequest: number,
+): Promise<string[]> {
+  const reviews = await api.json(`/repos/${repository}/pulls/${pullRequest}/reviews?per_page=100`);
   return (Array.isArray(reviews) ? reviews : []).flatMap((r) => {
     const body = field(r, "body");
     const bot = field(field(r, "user"), "type") === "Bot";
@@ -143,16 +147,16 @@ async function findPullRequest(
   head: string,
 ): Promise<{ number: number; base: string } | string> {
   const pulls = await api.json(`/repos/${repository}/commits/${head}/pulls`);
-  const pr = (Array.isArray(pulls) ? pulls : []).find(
+  const pullRequest = (Array.isArray(pulls) ? pulls : []).find(
     (p) => field(p, "state") === "open" && field(field(p, "head"), "sha") === head,
   );
-  const number = field(pr, "number");
+  const number = field(pullRequest, "number");
   if (typeof number !== "number") return `no open pull request has the head ${head}`;
-  if (field(pr, "draft") === true) return "the pull request is a draft";
-  if (field(field(field(pr, "head"), "repo"), "full_name") !== repository) {
+  if (field(pullRequest, "draft") === true) return "the pull request is a draft";
+  if (field(field(field(pullRequest, "head"), "repo"), "full_name") !== repository) {
     return "the pull request comes from another repository";
   }
-  return { number, base: checkSha(String(field(field(pr, "base"), "sha")), "the base") };
+  return { number, base: checkSha(String(field(field(pullRequest, "base"), "sha")), "the base") };
 }
 
 interface Listed {
@@ -166,26 +170,28 @@ interface Listed {
 async function listFiles(
   api: GitHubApi,
   repository: string,
-  pr: number,
+  pullRequest: number,
   page = 1,
 ): Promise<Listed[]> {
-  const batch = await api.json(`/repos/${repository}/pulls/${pr}/files?per_page=100&page=${page}`);
+  const batch = await api.json(
+    `/repos/${repository}/pulls/${pullRequest}/files?per_page=100&page=${page}`,
+  );
   const items = Array.isArray(batch) ? batch : [];
   const listed = items.flatMap(toListed);
   if (items.length < 100 || page >= MAX_PAGES) return listed;
-  return [...listed, ...(await listFiles(api, repository, pr, page + 1))];
+  return [...listed, ...(await listFiles(api, repository, pullRequest, page + 1))];
 }
 
-function toListed(item: unknown): Listed[] {
-  const path = field(item, "filename");
+function toListed(entry: unknown): Listed[] {
+  const path = field(entry, "filename");
   if (typeof path !== "string") return [];
-  const previous = field(item, "previous_filename");
-  const patch = field(item, "patch");
+  const previous = field(entry, "previous_filename");
+  const patch = field(entry, "patch");
   return [
     {
       path,
       previous: typeof previous === "string" ? previous : undefined,
-      status: String(field(item, "status")),
+      status: String(field(entry, "status")),
       patch: typeof patch === "string" && patch.length <= MAX_FILE_BYTES ? patch : undefined,
     },
   ];
@@ -248,11 +254,11 @@ async function fetchFile(
 export function readBundle(dir: string): { meta: BundleMeta; files: BundleFile[] } {
   const meta: unknown = JSON.parse(readFileSync(join(dir, "meta.json"), "utf8"));
   const files: unknown = JSON.parse(readFileSync(join(dir, "files.json"), "utf8"));
-  const pr = field(meta, "pr");
+  const pullRequest = field(meta, "pr");
   const round = field(meta, "round");
   const riskClass = field(meta, "riskClass");
   if (
-    typeof pr !== "number" ||
+    typeof pullRequest !== "number" ||
     typeof round !== "number" ||
     (riskClass !== "high" && riskClass !== "medium" && riskClass !== "low") ||
     !Array.isArray(files)
@@ -262,7 +268,7 @@ export function readBundle(dir: string): { meta: BundleMeta; files: BundleFile[]
   return {
     meta: {
       repository: checkRepository(String(field(meta, "repository"))),
-      pr,
+      pr: pullRequest,
       base: checkSha(String(field(meta, "base")), "the base"),
       head: checkSha(String(field(meta, "head")), "the head"),
       riskClass,

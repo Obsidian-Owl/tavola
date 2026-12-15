@@ -14,13 +14,13 @@ const HEAD = "a".repeat(40);
 const BASE = "b".repeat(40);
 const GATE = "export function gate(url: string) {\n  return fetch(url);\n}\n";
 
-interface PrOptions {
+interface PullRequestOptions {
   readonly draft?: boolean;
   readonly fork?: boolean;
   readonly state?: string;
 }
 
-const pr = (o: PrOptions = {}): object => ({
+const pullRequest = (o: PullRequestOptions = {}): object => ({
   number: 7,
   state: o.state ?? "open",
   draft: o.draft ?? false,
@@ -34,19 +34,19 @@ class FakeApi implements GitHubApi {
   failReviewWithComments = false;
   reviews: object[] = [];
   jobs: object[] = [{ name: "review requested", conclusion: "success" }];
-  readonly prs: object[];
+  readonly pullRequests: object[];
   readonly files: object[];
   readonly contents: Record<string, string>;
 
-  constructor(prs: object[], files: object[], contents: Record<string, string>) {
-    this.prs = prs;
+  constructor(pullRequests: object[], files: object[], contents: Record<string, string>) {
+    this.pullRequests = pullRequests;
     this.files = files;
     this.contents = contents;
   }
 
   json(path: string): Promise<unknown> {
     this.calls.push({ method: "GET", path });
-    if (path === `/repos/${REPO}/commits/${HEAD}/pulls`) return Promise.resolve(this.prs);
+    if (path === `/repos/${REPO}/commits/${HEAD}/pulls`) return Promise.resolve(this.pullRequests);
     if (path.startsWith(`/repos/${REPO}/pulls/7/files?per_page=100&page=1`)) {
       return Promise.resolve(this.files);
     }
@@ -123,7 +123,7 @@ async function post(
   output: object,
   extra: string[] = [],
 ): Promise<{ code: number; stdout: string; stderr: string }> {
-  const { out } = await bundle(new FakeApi([pr()], FILES, CONTENTS));
+  const { out } = await bundle(new FakeApi([pullRequest()], FILES, CONTENTS));
   const file = join(out, "..", `output-${Math.random()}.json`);
   writeFileSync(file, JSON.stringify(output));
   return runAsync(["review-post", "--bundle", out, "--file", file, ...extra], new Repo().root, {
@@ -149,7 +149,7 @@ function sent(api: FakeApi, n = 0): { body: string; comments: unknown[] } {
 
 describe("review bundle", () => {
   it("writes the changed files of the open pull request at the head, with the risk class", async () => {
-    const api = new FakeApi([pr()], FILES, CONTENTS);
+    const api = new FakeApi([pullRequest()], FILES, CONTENTS);
     const { out, result } = await bundle(api);
     assert.equal(result.code, 0);
     assert.deepEqual(JSON.parse(result.stdout), {
@@ -184,7 +184,7 @@ describe("review bundle", () => {
   });
 
   it("counts the earlier panel reviews and keeps the last one for the caps", async () => {
-    const api = new FakeApi([pr()], FILES, CONTENTS);
+    const api = new FakeApi([pullRequest()], FILES, CONTENTS);
     const marker = "<!-- tavola-review -->";
     api.reviews = [
       { user: { type: "Bot" }, body: `${marker}\nround one` },
@@ -200,14 +200,17 @@ describe("review bundle", () => {
   });
 
   it("runs only when the request job of the triggering run passed", async () => {
-    const skipped = new FakeApi([pr()], FILES, CONTENTS);
+    const skipped = new FakeApi([pullRequest()], FILES, CONTENTS);
     skipped.jobs = [{ name: "review requested", conclusion: "skipped" }];
     const no = await bundle(skipped, ["--request-run", "42"]);
     assert.deepEqual(JSON.parse(no.result.stdout), {
       run: false,
       reason: "the triggering run did not request a review",
     });
-    const yes = await bundle(new FakeApi([pr()], FILES, CONTENTS), ["--request-run", "42"]);
+    const yes = await bundle(new FakeApi([pullRequest()], FILES, CONTENTS), [
+      "--request-run",
+      "42",
+    ]);
     assert.match(yes.result.stdout, /"run":true/);
     const bad = await bundle(new FakeApi([], [], {}), ["--request-run", "42/../1"]);
     assert.equal(bad.result.code, 2);
@@ -217,30 +220,30 @@ describe("review bundle", () => {
     const renamed = [
       { filename: "docs/new.md", status: "renamed", previous_filename: "packages/core/old.md" },
     ];
-    const { result } = await bundle(new FakeApi([pr()], renamed, CONTENTS));
+    const { result } = await bundle(new FakeApi([pullRequest()], renamed, CONTENTS));
     assert.match(result.stdout, /"riskClass":"high"/);
   });
 
   it("names the latest Sonnet for Light and Standard reviews, and the latest Opus for an Audit", async () => {
     const docs = [{ filename: "docs/new.md", status: "added" }];
-    const low = await bundle(new FakeApi([pr()], docs, CONTENTS));
+    const low = await bundle(new FakeApi([pullRequest()], docs, CONTENTS));
     assert.match(low.result.stdout, /"riskClass":"low","model":"sonnet"/);
     const tool = [{ filename: "packages/other/new.ts", status: "added" }];
-    const medium = await bundle(new FakeApi([pr()], tool, CONTENTS));
+    const medium = await bundle(new FakeApi([pullRequest()], tool, CONTENTS));
     assert.match(medium.result.stdout, /"riskClass":"medium","model":"sonnet"/);
-    const high = await bundle(new FakeApi([pr()], FILES, CONTENTS));
+    const high = await bundle(new FakeApi([pullRequest()], FILES, CONTENTS));
     assert.match(high.result.stdout, /"riskClass":"high","model":"opus"/);
   });
 
   it("skips a draft, a fork and a head with no open pull request", async () => {
     const cases: [object[], RegExp][] = [
-      [[pr({ draft: true })], /draft/],
-      [[pr({ fork: true })], /another repository/],
-      [[pr({ state: "closed" })], /no open pull request/],
+      [[pullRequest({ draft: true })], /draft/],
+      [[pullRequest({ fork: true })], /another repository/],
+      [[pullRequest({ state: "closed" })], /no open pull request/],
       [[], /no open pull request/],
     ];
     const results = await Promise.all(
-      cases.map(([prs]) => bundle(new FakeApi(prs, FILES, CONTENTS))),
+      cases.map(([pullRequests]) => bundle(new FakeApi(pullRequests, FILES, CONTENTS))),
     );
     for (const [index, { result }] of results.entries()) {
       assert.equal(result.code, 0);
@@ -328,7 +331,7 @@ describe("review post", () => {
 
   it("posts a note with the run link when the panel job left no output", async () => {
     const api = new FakeApi([], [], {});
-    const { out } = await bundle(new FakeApi([pr()], FILES, CONTENTS));
+    const { out } = await bundle(new FakeApi([pullRequest()], FILES, CONTENTS));
     const runEnv = {
       ...env,
       GITHUB_SERVER_URL: "https://github.com",

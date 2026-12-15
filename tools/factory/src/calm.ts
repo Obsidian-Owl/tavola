@@ -61,14 +61,14 @@ function decisionProblems(root: string, registerPath: string, model: unknown): s
 
 function collectDecisions(value: unknown, ids: Set<string>): void {
   if (Array.isArray(value)) {
-    for (const item of value) collectDecisions(item, ids);
+    for (const child of value) collectDecisions(child, ids);
     return;
   }
   if (!isRecord(value)) return;
-  for (const [key, item] of Object.entries(value)) {
-    if (key === "decision" && typeof item === "string") ids.add(item);
-    else if (key === "decisions" && isStringArray(item)) for (const id of item) ids.add(id);
-    else collectDecisions(item, ids);
+  for (const [key, child] of Object.entries(value)) {
+    if (key === "decision" && typeof child === "string") ids.add(child);
+    else if (key === "decisions" && isStringArray(child)) for (const id of child) ids.add(id);
+    else collectDecisions(child, ids);
   }
 }
 
@@ -144,8 +144,8 @@ function workspaceGlobs(root: string): string[] {
   let inPackages = false;
   for (const line of (readText(root, "pnpm-workspace.yaml") ?? "").split("\n")) {
     if (/^\S/.test(line)) inPackages = line.startsWith("packages:");
-    const item = /^\s+-\s+["']?([^"'\s]+)["']?\s*$/.exec(line)?.[1];
-    if (inPackages && item !== undefined) globs.push(item);
+    const glob = /^\s+-\s+["']?([^"'\s]+)["']?\s*$/.exec(line)?.[1];
+    if (inPackages && glob !== undefined) globs.push(glob);
   }
   return globs;
 }

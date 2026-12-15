@@ -3,14 +3,14 @@ import { describe, it } from "node:test";
 import { run } from "../src/cli.ts";
 import { Repo } from "./fixture.ts";
 
-const workspace = 'packages:\n  - "packages/*"\n  - tools/factory\ncatalog:\n  x: 1\n';
+const WORKSPACE = 'packages:\n  - "packages/*"\n  - tools/factory\ncatalog:\n  x: 1\n';
 const pkg = (name: string, deps: Record<string, string> = {}): string =>
   JSON.stringify({ name, dependencies: deps });
 const node = (id: string, folders: string[], decisions: string[] = ["SEC-01"]): object => ({
   "unique-id": id,
   metadata: [{ "tavola-folders": folders, decisions }],
 });
-const register = "| Id | Title |\n|---|---|\n| SEC-01 | Trust only viewer code |\n";
+const REGISTER = "| Id | Title |\n|---|---|\n| SEC-01 | Trust only viewer code |\n";
 const connects = (from: string, to: string): object => ({
   "unique-id": `${from}-${to}`,
   "relationship-type": { connects: { source: { node: from }, destination: { node: to } } },
@@ -22,7 +22,7 @@ function repo(
   coreDecisions: string[] = ["SEC-01"],
 ): Repo {
   return new Repo({
-    "pnpm-workspace.yaml": workspace,
+    "pnpm-workspace.yaml": WORKSPACE,
     "packages/core/package.json": pkg("@tavola/core"),
     "packages/view/package.json": pkg("@tavola/view", {
       "@tavola/core": "workspace:*",
@@ -37,7 +37,7 @@ function repo(
       ],
       relationships,
     }),
-    "docs/register.md": register,
+    "docs/register.md": REGISTER,
     ...extra,
   });
 }
