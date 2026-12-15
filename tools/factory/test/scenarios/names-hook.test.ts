@@ -7,7 +7,7 @@ import { namesRepo, runNames } from "./names-fixture.ts";
 function editedSource(): string {
   const constants = Array.from(
     { length: 999 },
-    (_, index) => `export const LINE_${index} = ${index};`,
+    (_unused, index) => `export const LINE_${index} = ${index};`,
   );
   return [...constants, "export function getInfo(): string { return LINE_0.toString(); }", ""].join(
     "\n",

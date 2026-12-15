@@ -5,7 +5,7 @@
 > - **Who:** each agent and person who changes `tools/factory`, and the project lead, who reviews this spec.
 > - **Decision:** the name checks report zero faults in `tools/factory`. The test task is `factory:test`. One module is the TypeScript exemplar.
 
-**Status:** draft. **Read next:** [brief](brief.md#1-problem), the plan (`plan.md`, next step).
+**Status:** current. **Read next:** [brief](brief.md#1-problem), the plan (`plan.md`, next step).
 
 ## 1. Journey
 

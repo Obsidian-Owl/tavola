@@ -1,0 +1,90 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, it } from "node:test";
+import { REPO_ROOT } from "./names-fixture.ts";
+
+const OXLINT_CONFIG = join(REPO_ROOT, ".oxlintrc.json");
+const NAME_RULES: readonly string[] = ["id-length", "id-denylist"];
+const COVERAGE_GATES: readonly string[] = [
+  "--test-coverage-lines=85",
+  "--test-coverage-branches=75",
+  "--test-coverage-functions=85",
+];
+
+function readRepoText(path: string): string {
+  return readFileSync(join(REPO_ROOT, path), "utf8");
+}
+
+/** The body of one `mise` task: the lines from its header to the next table header. */
+function findTaskBody(mise: string, task: string): string | undefined {
+  const headers = [`[tasks."${task}"]\n`, `[tasks.${task}]\n`];
+  const header = headers.find((candidate) => mise.includes(candidate));
+  if (header === undefined) return undefined;
+  const rest = mise.slice(mise.indexOf(header) + header.length);
+  const end = rest.search(/^\[/m);
+  return end === -1 ? rest : rest.slice(0, end);
+}
+
+interface OxlintOverride {
+  readonly files?: readonly string[];
+  readonly rules?: Readonly<Record<string, unknown>>;
+}
+
+describe("name fixes in tools/factory", () => {
+  it("002/S-001 the name ratchet reports 0 faults, and the baseline holds no fault", () => {
+    const result = spawnSync("node", ["tools/factory/src/cli.ts", "names", "--ratchet"], {
+      cwd: REPO_ROOT,
+      encoding: "utf8",
+    });
+    const output = `${result.stdout}\n${result.stderr}`;
+    assert.equal(result.status, 0, output);
+    assert.match(result.stdout, /^factory names: 0 fault\(s\)/m, output);
+    const baseline: unknown = JSON.parse(readRepoText("tools/factory/names-baseline.json"));
+    assert.deepEqual(baseline, [], "tools/factory/names-baseline.json still lists old faults");
+  });
+
+  it("002/S-002 lint reports no id-length or id-denylist fault, with no override for tools/factory", () => {
+    const config = JSON.parse(readRepoText(".oxlintrc.json")) as {
+      readonly overrides?: readonly OxlintOverride[];
+    };
+    const exemptions = (config.overrides ?? []).filter((override) =>
+      NAME_RULES.some((rule) => override.rules?.[rule] === "off"),
+    );
+    assert.deepEqual(exemptions, [], "an .oxlintrc.json override turns off a name rule");
+    const result = spawnSync(
+      join(REPO_ROOT, "node_modules/.bin/oxlint"),
+      ["-c", OXLINT_CONFIG, "-f", "unix", "tools/factory"],
+      { cwd: REPO_ROOT, encoding: "utf8" },
+    );
+    const faults = `${result.stdout}\n${result.stderr}`
+      .split("\n")
+      .filter((line) => NAME_RULES.some((rule) => line.includes(`(${rule})`)));
+    assert.deepEqual(faults, []);
+  });
+
+  it("002/S-003 the factory:test task runs the factory tests, and nothing names test:factory", () => {
+    const mise = readRepoText("mise.toml");
+    const task = findTaskBody(mise, "factory:test");
+    assert.ok(task !== undefined, "mise.toml has no task factory:test");
+    for (const gate of COVERAGE_GATES) assert.ok(task.includes(gate), `factory:test lacks ${gate}`);
+    const ciTask = findTaskBody(mise, "ci") ?? "";
+    assert.match(
+      ciTask,
+      /depends = \[[^\]]*"factory:test"/,
+      "the ci task does not depend on factory:test",
+    );
+    const workflows = readdirSync(join(REPO_ROOT, ".github/workflows")).filter((name) =>
+      /\.ya?ml$/.test(name),
+    );
+    const callers = [
+      ...(mise.includes("test:factory") ? ["mise.toml"] : []),
+      ...workflows
+        .filter((name) => readRepoText(`.github/workflows/${name}`).includes("test:factory"))
+        .map((name) => `.github/workflows/${name}`),
+    ];
+    assert.deepEqual(callers, [], "these files still name test:factory");
+    assert.match(readRepoText(".github/workflows/ci.yml"), /mise run factory:test\b/);
+  });
+});
