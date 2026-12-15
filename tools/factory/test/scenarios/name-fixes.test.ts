@@ -66,7 +66,9 @@ describe("name fixes in tools/factory", () => {
       ["-c", OXLINT_CONFIG, "-f", "unix", "tools/factory"],
       { cwd: REPO_ROOT, encoding: "utf8" },
     );
-    const faults = `${result.stdout}\n${result.stderr}`
+    const output = `${result.stdout}\n${result.stderr}`;
+    assert.equal(result.status, 0, output);
+    const faults = output
       .split("\n")
       .filter((line) => NAME_RULES.some((rule) => line.includes(`(${rule})`)));
     assert.deepEqual(faults, []);
