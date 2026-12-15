@@ -58,7 +58,7 @@ This slice is in the Experiment lane ([factory §2](../../docs/factory/README.md
 ## 5. Edge cases
 
 - Two CI runs differ by more than 10% in a median: the report shows both, and uses the slower one.
-- Above 256 KiB, the core parses in a Worker ([pins §9](../../docs/architecture/pins.md#9-time-budgets)). The body byte measure times the parse in the Worker, not the transfer.
+- Above 256 KiB, the core parses in a Worker ([pins §9](../../docs/architecture/pins.md#9-time-budgets)). The CDP throttle does not slow a Worker, so the body byte measure times the same parse on the page ([research](research.md#1-decisions)).
 - A measure misses its budget: the report gives the margin in per cent and the input that missed.
 - The worst-case file parses slower than the 1 MiB prose file: the limit uses the worst case.
 
