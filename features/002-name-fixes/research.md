@@ -11,7 +11,7 @@
 
 | Topic | Decision | Reason | Options that lost |
 |---|---|---|---|
-| Scenario proof | One layer 3 test file runs the real checks on the real `tools/factory` folder. This is an exemption from U34, which asks for a fixture folder. | The outcome is a fact about this repository. A fixture cannot show it. | Fixture folders: they prove the checks, which SL-50 already proved |
+| Scenario proof | One layer 3 test file runs the real checks on the real `tools/factory` folder. [U38](../../docs/architecture/decision-register.md#owner-decisions-u) allows it and amends U34, which asks for a fixture folder. | The outcome is a fact about this repository. A fixture cannot show it. | Fixture folders: they prove the checks, which SL-50 already proved |
 | Baseline | Keep `names-baseline.json` with an empty list | `--ratchet` reads the file. An empty list fails each new fault. | Delete the file and the ratchet: a change to the SL-50 checks, a non-goal |
 | Placeholder `_` | Rewrite each one as a `for` loop or a named parameter | `id-length` has no `_` exception, and spec §4 keeps the oxlint config except the override | Add `_` to the exceptions: a change to the rules |
 | Exemplar | `risk.ts`: 44 lines, with a type, an interface, exports, a doc comment and the verbs `check*`, `get*`, `render*` and `to*` | It shows most rules of names §3 to §5 in one short file | `json.ts`: too small to show the verbs. `pull-request-body.ts`: one function. |

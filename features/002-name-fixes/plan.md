@@ -27,7 +27,7 @@ flowchart LR
 | Item | Value |
 |---|---|
 | CALM change | None. `calm.ignoreFolders` in `tools/factory/factory.config.json` holds `tools/**`, and no package changes. |
-| Decision records | Pending: U34 exemption, awaiting the project lead. The exemption: the scenario tests read the real repository, not a fixture folder. The outcome is a fact about this repository, so a fixture cannot show it ([research](research.md#1-decisions)). A U34 amendment needs the project lead. |
+| Decision records | [U38](../../docs/architecture/decision-register.md#owner-decisions-u): the scenario tests read the real repository, not a fixture folder. The outcome is a fact about this repository, so a fixture cannot show it ([research](research.md#1-decisions)). U38 amends U34. |
 | Impact | `tools/factory/`, `.oxlintrc.json`, `mise.toml`, `.github/workflows/ci.yml`, two glossary rows, names §6 and §7, `.claude/agents/implementer.md`, the roadmap rows of SL-50, SL-51 and SL-01 |
 
 ## 3. Test strategy
