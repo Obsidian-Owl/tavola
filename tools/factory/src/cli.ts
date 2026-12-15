@@ -45,7 +45,7 @@ import {
   secretPatterns,
   writeBundle,
 } from "./review.ts";
-import { classify, codeowners, codeownersProblems } from "./risk.ts";
+import { checkCodeowners, classify, renderCodeowners } from "./risk.ts";
 import { findSkips } from "./skips.ts";
 import { buildTrace, traceMarkdown } from "./trace.ts";
 
@@ -127,7 +127,7 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
       ...buildTrace(root, config, features).problems,
       ...findSkips(root, config.testFiles),
       ...calm.errors,
-      ...codeownersProblems(root, config, config.codeOwner),
+      ...checkCodeowners(root, config, config.codeOwner),
       ...guard,
     ];
     return report(
@@ -164,7 +164,7 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
     return { code: 0, stdout: `${text}\n`, stderr: "" };
   },
   codeowners(root, config, options) {
-    const text = codeowners(config, config.codeOwner);
+    const text = renderCodeowners(config, config.codeOwner);
     if (!options.write) return { code: 0, stdout: text, stderr: "" };
     mkdirSync(join(root, ".github"), { recursive: true });
     writeFileSync(join(root, ".github/CODEOWNERS"), text);
