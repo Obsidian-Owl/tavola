@@ -17,8 +17,8 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 
 ## Phase 2: code (implementer)
 
-- [X] T004 [S-001] Rename `helpers.ts` to `fixture.ts`, and each import of it. Files: `tools/factory/test/helpers.ts`, `tools/factory/test/fixture.ts`, `tools/factory/test/*.test.ts`, `tools/factory/test/scenarios/names-fixture.ts`
-- [X] T005 [S-001] Rename `prbody.ts` to `pull-request-body.ts` and `checkPrBody` to `checkPullRequestBody`. Rename `redfirst.ts` to `red-first.ts`, `redfirst.test.ts` to `red-first.test.ts` and `editguard.test.ts` to `edit-guard.test.ts` (FR-003). Files: `tools/factory/src/prbody.ts`, `tools/factory/src/pull-request-body.ts`, `tools/factory/src/redfirst.ts`, `tools/factory/src/red-first.ts`, `tools/factory/src/cli.ts`, `tools/factory/test/redfirst.test.ts`, `tools/factory/test/red-first.test.ts`, `tools/factory/test/editguard.test.ts`, `tools/factory/test/edit-guard.test.ts`
+- [X] T004 [S-001] Rename `helpers.ts` to `fixture.ts`, and each import of it. Files: `docs/glossary.md`, `tools/factory/test/helpers.ts`, `tools/factory/test/fixture.ts`, `tools/factory/test/*.test.ts`, `tools/factory/test/scenarios/names-fixture.ts`
+- [X] T005 [S-001] Rename `prbody.ts` to `pull-request-body.ts` and `checkPrBody` to `checkPullRequestBody`. Rename `redfirst.ts` to `red-first.ts`, `redfirst.test.ts` to `red-first.test.ts` and `editguard.test.ts` to `edit-guard.test.ts` (FR-003). Files: `docs/glossary.md`, `tools/factory/src/prbody.ts`, `tools/factory/src/pull-request-body.ts`, `tools/factory/src/redfirst.ts`, `tools/factory/src/red-first.ts`, `tools/factory/src/cli.ts`, `tools/factory/test/redfirst.test.ts`, `tools/factory/test/red-first.test.ts`, `tools/factory/test/editguard.test.ts`, `tools/factory/test/edit-guard.test.ts`
 - [X] T006 [S-001] Rename the other baseline faults: `pr`, `prs`, `PrOptions`, `item`, `register` and `workspace`. Then run `names --write`, so the baseline holds an empty list. Files: `tools/factory/src/calm.ts`, `tools/factory/src/review.ts`, `tools/factory/test/calm.test.ts`, `tools/factory/test/review.test.ts`, `tools/factory/names-baseline.json`
 - [X] T007 [S-002] Remove the `tools/factory` override from `.oxlintrc.json`. Rename each one-letter and denied name that `mise run lint` reports (FR-002). Files: `.oxlintrc.json`, `tools/factory/src/*.ts`, `tools/factory/test/*.test.ts`, `tools/factory/test/fixture.ts`
 - [X] T008 [S-001] Make `risk.ts` the exemplar: `renderCodeowners`, `checkCodeowners`, `getRiskClass` ([plan §5](plan.md#5-names)). Name `risk.ts` in names §6, and point the implementer brief to it (FR-007). Files: `tools/factory/src/risk.ts`, `tools/factory/src/cli.ts`, `tools/factory/test/risk.test.ts`, `docs/factory/names.md`, `.claude/agents/implementer.md`
@@ -28,4 +28,4 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 ## Phase 3: checks (verifier)
 
 - [X] T011 Run `/speckit-factory-verify`. Count the changed lines against the appetite of 400.
-- [X] T012 In the last pull request, set SL-51 to Done in the roadmap. The brief pull request set SL-50 to Done and SL-01 to Ready (FR-008). Files: `docs/architecture/delivery-roadmap.md`
+- [X] T012 Set SL-50 and SL-51 to Done, and SL-01 to Ready, in the roadmap (FR-008). Files: `docs/architecture/delivery-roadmap.md`

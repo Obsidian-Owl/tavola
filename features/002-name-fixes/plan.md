@@ -27,8 +27,8 @@ flowchart LR
 | Item | Value |
 |---|---|
 | CALM change | None. `calm.ignoreFolders` in `tools/factory/factory.config.json` holds `tools/**`, and no package changes. |
-| Decision records | None new. One exemption from U34: the scenario tests read the real repository, not a fixture folder. The outcome is a fact about this repository, so a fixture cannot show it ([research](research.md#1-decisions)). A U34 amendment needs the project lead. |
-| Impact | `tools/factory/`, `.oxlintrc.json`, `mise.toml`, `.github/workflows/ci.yml`, two glossary rows, names §6 and §7, `.claude/agents/implementer.md`, the roadmap row of SL-51 |
+| Decision records | Pending: U34 exemption, awaiting the project lead. The exemption: the scenario tests read the real repository, not a fixture folder. The outcome is a fact about this repository, so a fixture cannot show it ([research](research.md#1-decisions)). A U34 amendment needs the project lead. |
+| Impact | `tools/factory/`, `.oxlintrc.json`, `mise.toml`, `.github/workflows/ci.yml`, two glossary rows, names §6 and §7, `.claude/agents/implementer.md`, the roadmap rows of SL-50, SL-51 and SL-01 |
 
 ## 3. Test strategy
 
@@ -57,6 +57,7 @@ The new public names. Each uses a current glossary term or a full English word t
 | File `red-first.ts`, `edit-guard.test.ts` | Red-first, edit guard (new glossary row) | The commands `red-first` and the module `guard.ts` |
 | File `test/fixture.ts` | Fixture (new glossary row) | `names-fixture.ts`, `class Repo` |
 | `renderCodeowners`, `checkCodeowners`, `getRiskClass` in `risk.ts` | Risk class, CODEOWNERS | `codeowners`, `codeownersProblems`, `classOf`: the old names |
+| `assertRepository`, `assertRunId`, `assertSha` in `review.ts` | `assert*` (names §3) | `checkRepository`, `checkRunId`, `checkSha`: the old names |
 
 ## 6. Rename map
 
@@ -69,6 +70,7 @@ The new public names. Each uses a current glossary term or a full English word t
 | One-letter callback parameters | The singular of the list: `(feature) =>`, `(line) =>`, `(problem) =>` |
 | `_` placeholder parameters | A `for` loop with `index`, or the named parameter. The one in the SL-50 hook test changes in the red commit (Article 3). |
 | `helpers.ts`, `prbody.ts`, `redfirst.ts`, `editguard.test.ts` | The file names of §5 |
+| `checkRepository`, `checkRunId`, `checkSha`, which throw | `assertRepository`, `assertRunId`, `assertSha` |
 
 ## 7. Gates
 
@@ -76,7 +78,7 @@ The new public names. Each uses a current glossary term or a full English word t
 |---|---|
 | Simplicity: no structure for a future need | Pass. The slice only renames, and removes an override. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. No new type or helper. |
-| Appetite: estimate of changed lines | Warning: about 530 changed lines in the code step against 400. The first estimate was about 330. Reason: longer callback names push about 100 lines past the width, so Biome wraps them. Simplest cut considered: move the exemplar to its own slice. It saves about 20 lines, so the plan keeps it. Under twice the appetite (U36). |
+| Appetite: estimate of changed lines | Warning: 685 changed lines measured against 400 (427 insertions, 258 deletions), with the 127-line scenario test file and the review fixes. The code step alone was about 530. The first estimate was about 330. Reason: longer callback names push about 100 lines past the width, so Biome wraps them. Simplest cut considered: move the exemplar to its own slice. It saves about 20 lines, so the plan keeps it. Under twice the appetite (U36). |
 
 ## 8. Risks
 

@@ -16,5 +16,5 @@
 | Placeholder `_` | Rewrite each one as a `for` loop or a named parameter | `id-length` has no `_` exception, and spec §4 keeps the oxlint config except the override | Add `_` to the exceptions: a change to the rules |
 | Exemplar | `risk.ts`: 44 lines, with a type, an interface, exports, a doc comment and the verbs `check*`, `get*`, `render*` and `to*` | It shows most rules of names §3 to §5 in one short file | `json.ts`: too small to show the verbs. `pull-request-body.ts`: one function. |
 | `pr` | `pullRequest` | Names §4 asks for full words, and `findPullRequest` already uses them | A glossary §5 row for `PR`: a new short form for one module |
-| `helpers.ts` | `fixture.ts`, with a new glossary row "Fixture" | It builds a temporary Git repository for the tests. Names §4 bans `helpers`. | `fixture-repository.ts`: "repository" has no glossary row. `test-utils.ts`: a banned word. |
+| `helpers.ts` | `fixture.ts`, with a new glossary row "Fixture" | It builds a temporary Git repository for the tests. Names §4 bans `helpers`. | `fixture-repository.ts`: longer, and the Fixture term already covers a temporary Git repository. `test-utils.ts`: a banned word. |
 | Task rename | `factory:test` in `mise.toml`, the `ci` task `depends` list and `ci.yml`, in one commit | A split commit leaves a broken caller | An alias task: a second name for one task |
