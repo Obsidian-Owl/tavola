@@ -139,7 +139,7 @@ Names are a design choice. The factory makes the choice before the code exists, 
 | Plan | `plan.md` has a Names table: each new public name, its glossary term and the current names that the author searched. From SL-50, `/speckit-analyze` checks each row against the glossary. |
 | Red tests | Scenario tests prove what a user sees, and do not import code names. The plan's Names table holds the public names, and the review checks the code against it. |
 | Code | Before a new export, the implementer searches for the term. From SL-50, `mise run factory:names TERM` does the search. It lists each symbol that uses the term, so the implementer reuses a name and does not copy it. |
-| Exemplar | One short module in each language follows every rule of this file. SL-51, SL-14 and SL-15 add them. The agent briefs point to them. |
+| Exemplar | One short module in each language follows every rule of this file. For TypeScript, it is [`tools/factory/src/risk.ts`](../../tools/factory/src/risk.ts), from SL-51. SL-14 and SL-15 add the Go and Python exemplars. The agent briefs point to them. |
 | Review | The `review-docs` agent asks three questions. Does each new name use a glossary term? Does each verb match §3? Does a name repeat a named concept? Each finding names the replacement. |
 | Audit | From factory phase 3, the monthly docs audit lists code words with no glossary row, and glossary terms with no use in code ([factory §11](README.md#11-audits-and-release-checks)). |
 
