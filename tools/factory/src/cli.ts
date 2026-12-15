@@ -390,7 +390,7 @@ const ASYNC_COMMANDS: Readonly<Record<string, (c: AsyncContext) => Promise<RunRe
       };
     }
     await postReview(api(), meta, post);
-    return report(problems, [], `review-post: posted a review on pull request ${meta.pr}`);
+    return report(problems, [], `review-post: posted a review on pull request ${meta.pullRequest}`);
   },
 };
 

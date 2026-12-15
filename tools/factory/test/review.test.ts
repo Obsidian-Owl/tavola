@@ -154,14 +154,14 @@ describe("review bundle", () => {
     assert.equal(result.code, 0);
     assert.deepEqual(JSON.parse(result.stdout), {
       run: true,
-      pr: 7,
+      pullRequest: 7,
       riskClass: "high",
       model: "opus",
     });
     const meta: unknown = JSON.parse(readFileSync(join(out, "meta.json"), "utf8"));
     assert.deepEqual(meta, {
       repository: REPO,
-      pr: 7,
+      pullRequest: 7,
       base: BASE,
       head: HEAD,
       riskClass: "high",

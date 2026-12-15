@@ -30,7 +30,7 @@ type RiskClass = "high" | "medium" | "low";
 
 export interface BundleMeta {
   readonly repository: string;
-  readonly pr: number;
+  readonly pullRequest: number;
   readonly base: string;
   readonly head: string;
   readonly riskClass: RiskClass;
@@ -61,7 +61,7 @@ const PANEL_MODELS: Readonly<Record<RiskClass, PanelModel>> = {
 export type BundleResult =
   | {
       readonly run: true;
-      readonly pr: number;
+      readonly pullRequest: number;
       readonly riskClass: RiskClass;
       readonly model: PanelModel;
     }
@@ -102,7 +102,7 @@ export async function writeBundle(
   if (last !== undefined) writeFileSync(join(out, "previous-review.md"), last);
   const meta: BundleMeta = {
     repository,
-    pr: pullRequest.number,
+    pullRequest: pullRequest.number,
     base: pullRequest.base,
     head,
     riskClass,
@@ -110,7 +110,7 @@ export async function writeBundle(
   };
   writeFileSync(join(out, "meta.json"), `${JSON.stringify(meta, null, 2)}\n`);
   writeFileSync(join(out, "files.json"), `${JSON.stringify(files, null, 2)}\n`);
-  return { run: true, pr: pullRequest.number, riskClass, model: PANEL_MODELS[riskClass] };
+  return { run: true, pullRequest: pullRequest.number, riskClass, model: PANEL_MODELS[riskClass] };
 }
 
 /** Whether the request job of the run that triggered the review passed. Skipped means no request. */
@@ -254,7 +254,7 @@ async function fetchFile(
 export function readBundle(dir: string): { meta: BundleMeta; files: BundleFile[] } {
   const meta: unknown = JSON.parse(readFileSync(join(dir, "meta.json"), "utf8"));
   const files: unknown = JSON.parse(readFileSync(join(dir, "files.json"), "utf8"));
-  const pullRequest = field(meta, "pr");
+  const pullRequest = field(meta, "pullRequest");
   const round = field(meta, "round");
   const riskClass = field(meta, "riskClass");
   if (
@@ -268,7 +268,7 @@ export function readBundle(dir: string): { meta: BundleMeta; files: BundleFile[]
   return {
     meta: {
       repository: checkRepository(String(field(meta, "repository"))),
-      pr: pullRequest,
+      pullRequest,
       base: checkSha(String(field(meta, "base")), "the base"),
       head: checkSha(String(field(meta, "head")), "the head"),
       riskClass,
@@ -542,7 +542,7 @@ export async function postReview(
   meta: BundleMeta,
   post: ReviewPost,
 ): Promise<void> {
-  const path = `/repos/${meta.repository}/pulls/${meta.pr}/reviews`;
+  const path = `/repos/${meta.repository}/pulls/${meta.pullRequest}/reviews`;
   const send = (comments: ReviewPost["comments"]): Promise<unknown> =>
     api.post(path, { commit_id: meta.head, event: "COMMENT", body: post.body, comments });
   try {
