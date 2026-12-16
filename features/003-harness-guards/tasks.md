@@ -29,8 +29,8 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 
 ## Phase 3: checks (verifier)
 
-- [ ] T013 Run each command and each live check of the [quickstart](quickstart.md#1-run-the-tests). Record a harness that is not installed as a skipped row, with the reason.
-- [ ] T014 Run `/speckit-factory-verify`. Record the diff size against the appetite, with a reason for each line over it. Confirm FR-012: `git diff --stat origin/main -- '*package.json' '*pnpm-lock.yaml'` shows no change.
+- [X] T013 Run each command and each live check of the [quickstart](quickstart.md#1-run-the-tests). Record a harness that is not installed as a skipped row, with the reason.
+- [X] T014 Run `/speckit-factory-verify`. Record the diff size against the appetite, with a reason for each line over it. Confirm FR-012: `git diff --stat origin/main -- '*package.json' '*pnpm-lock.yaml'` shows no change.
 
 ## Order and parallel work
 
