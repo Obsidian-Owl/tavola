@@ -258,7 +258,12 @@ Homes: [factory](factory/README.md), [guardrails](factory/guardrails.md), [code 
 | Scenario | A given, when, then case in a spec, with an id such as `S-004` |
 | Trace matrix | The table from requirement to decision, rule id, scenario and test |
 | Red-first | Tests fail on their own commit before the code exists |
-| Edit guard | The `PreToolUse` hook, `factory edit-guard`, that blocks an edit to a frozen scenario test |
+| Agent harness | The program that runs an agent session and gives it tools, such as Claude Code, OpenCode or Codex |
+| Hook | A command that an agent harness runs before or after a tool call |
+| Hook input | The JSON that an agent harness sends a hook on standard input: the tool and its input |
+| Edited path | A file path that a hook input names as added, changed, moved or deleted |
+| Patch | One tool input that changes several files, with a `*** Add File:`, `*** Update File:`, `*** Delete File:` or `*** Move to:` line for each path |
+| Edit guard | The hook, `factory edit-guard`, that blocks an edit to a frozen scenario test in each agent harness |
 | Fixture | A temporary folder or Git repository that a factory test builds, with the files that the test needs |
 | Complexity ledger | The `plan.md` table that gives the scenario behind each new part |
 | Ratchet | A CI check that a metric is no worse than on `main` |
