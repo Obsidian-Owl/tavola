@@ -8,6 +8,7 @@
 /conformance/results/** @MacAttak
 /tools/** @MacAttak
 /.claude/** @MacAttak
+/.agents/** @MacAttak
 /.specify/** @MacAttak
 /package.json @MacAttak
 /pnpm-lock.yaml @MacAttak
@@ -25,6 +26,10 @@
 /tools/factory/** @MacAttak
 /tools/review-runner/** @MacAttak
 /.claude/settings.json @MacAttak
+/.gemini/** @MacAttak
+/.codex/** @MacAttak
+/.opencode/** @MacAttak
+/opencode.json @MacAttak
 /docs/spec/** @MacAttak
 /docs/architecture/decision-register.md @MacAttak
 /docs/architecture/conflict-log.md @MacAttak
