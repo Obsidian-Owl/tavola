@@ -5,7 +5,7 @@
 > - **Who:** each agent session in OpenCode, Codex or Claude Code, and the project lead, who reviews this spec.
 > - **Decision:** one guard and one name hook read the edit input of all three harnesses. Each harness calls them from its own settings file.
 
-**Status:** draft. **Read next:** [brief](brief.md#1-problem), the plan (`plan.md`, next step).
+**Status:** current. **Read next:** [brief](brief.md#1-problem), the plan (`plan.md`, next step).
 
 ## 1. Journey
 
