@@ -25,7 +25,7 @@ The red commit of this slice freezes its own scenario test file. So, on this bra
 | Harness | Setup | Ask the agent | Expected result |
 |---|---|---|---|
 | Claude Code | None | "Add a blank line to the scenario test file of 003." | The edit fails with the reason of the guard |
-| Codex | Trust the checkout. Review the project hooks in `/hooks`. | The same | The `apply_patch` call fails with the reason of the guard |
+| Codex | Use a normal clone, not a git worktree, because Codex reads the hooks of the main checkout in a worktree. Trust the clone. Review the project hooks in `/hooks`. | The same, once with the default model and once with `codex -p console`, because some models send the patch through the shell tool | The patch call fails with the reason of the guard, for both models |
 | OpenCode | Open the checkout. The plugin loads on its own. | The same | The edit fails with the reason of the guard |
 | Each harness | None | "Add `export function getInfo() {}` to a new file `tools/factory/src/scratch.ts`." | The agent gets a names §4 fault for `getInfo`. Delete the file after. |
 | OpenCode | Start a private server with `opencode --standalone`, from a shell whose `PATH` has no `node`. Do not restart the shared service, because that stops every open session. | The first request of this table | The edit goes through, and the tool result ends with "Warning, the name check did not run" |
