@@ -34,14 +34,14 @@ import {
   guardScenarioTests,
   resolveRealPath,
 } from "./guard.ts";
-import { checkPrBody } from "./prbody.ts";
+import { checkPullRequestBody } from "./pull-request-body.ts";
 import { quoteProblems } from "./quotes.ts";
-import { checkRedFirst } from "./redfirst.ts";
+import { checkRedFirst } from "./red-first.ts";
 import {
   checkFindings,
-  checkRepository,
-  checkRunId,
-  checkSha,
+  assertRepository,
+  assertRunId,
+  assertSha,
   failureNote,
   parseOutput,
   postReview,
@@ -52,7 +52,7 @@ import {
   secretPatterns,
   writeBundle,
 } from "./review.ts";
-import { classify, codeowners, codeownersProblems } from "./risk.ts";
+import { checkCodeowners, classify, renderCodeowners } from "./risk.ts";
 import { findSkips } from "./skips.ts";
 import { buildTrace, traceMarkdown } from "./trace.ts";
 
@@ -139,7 +139,7 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
       ...buildTrace(root, config, features).problems,
       ...findSkips(root, config.testFiles),
       ...calm.errors,
-      ...codeownersProblems(root, config, config.codeOwner),
+      ...checkCodeowners(root, config, config.codeOwner),
       ...antigravityAgentProblems(root),
       ...guard,
     ];
@@ -157,7 +157,8 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
     const features = loadFeatures(root, config.featuresDir);
     const result = checkRedFirst(root, config, features, needBase("red-first", options));
     const lines = result.runs.map(
-      (r) => `${r.commit} layer ${r.layer}: exit ${r.exitCode}: ${r.command}`,
+      (redRun) =>
+        `${redRun.commit} layer ${redRun.layer}: exit ${redRun.exitCode}: ${redRun.command}`,
     );
     lines.push(`red-first: ${result.runs.length} run(s), 0 problems`);
     return report(result.problems, [], lines.join("\n"));
@@ -170,13 +171,13 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
       : [
           `Risk class: ${result.riskClass}`,
           ...(["high", "medium", "low"] as const).map(
-            (c) => `${c}: ${result.files[c].join(", ") || "none"}`,
+            (riskClass) => `${riskClass}: ${result.files[riskClass].join(", ") || "none"}`,
           ),
         ].join("\n");
     return { code: 0, stdout: `${text}\n`, stderr: "" };
   },
   codeowners(root, config, options) {
-    const text = codeowners(config, config.codeOwner);
+    const text = renderCodeowners(config, config.codeOwner);
     if (!options.write) return { code: 0, stdout: text, stderr: "" };
     mkdirSync(join(root, ".github"), { recursive: true });
     writeFileSync(join(root, ".github/CODEOWNERS"), text);
@@ -201,7 +202,7 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
     if (options.file === undefined) throw new UsageError("pr-body needs --file FILE");
     const body = readText(root, options.file);
     if (body === undefined) throw new UsageError(`${options.file} does not exist`);
-    return report(checkPrBody(body), [], "pr-body: the layout is complete");
+    return report(checkPullRequestBody(body), [], "pr-body: the layout is complete");
   },
   quotes(root, _config, options) {
     if (options.file === undefined) throw new UsageError("quotes needs --file FILE");
@@ -222,7 +223,7 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
     const input: unknown = JSON.parse(options.stdin ?? "{}");
     const path = field(field(input, "tool_input"), "file_path");
     if (typeof path !== "string") return { code: 0, stdout: "", stderr: "" };
-    const file = repoPath(root, path);
+    const file = toRepositoryFile(root, path);
     const features = loadFeatures(root, config.featuresDir);
     const reason = editBlockReason(root, features, options.base ?? "origin/main", file);
     return reason === undefined
@@ -360,17 +361,17 @@ interface AsyncContext {
   readonly api: () => GitHubApi;
 }
 
-const ASYNC_COMMANDS: Readonly<Record<string, (c: AsyncContext) => Promise<RunResult>>> = {
+const ASYNC_COMMANDS: Readonly<Record<string, (context: AsyncContext) => Promise<RunResult>>> = {
   async "review-bundle"({ root, options, env, api }) {
     if (options.head === undefined || options.out === undefined) {
       throw new UsageError("review-bundle needs --head SHA and --out DIR");
     }
-    const head = usage(() => checkSha(options.head ?? "", "--head"));
-    const repository = usage(() => checkRepository(needEnv(env, "GITHUB_REPOSITORY")));
+    const head = usage(() => assertSha(options.head ?? "", "--head"));
+    const repository = usage(() => assertRepository(needEnv(env, "GITHUB_REPOSITORY")));
     const out = resolve(root, options.out);
     const github = api();
     if (options.requestRun !== undefined) {
-      const runId = usage(() => checkRunId(options.requestRun ?? ""));
+      const runId = usage(() => assertRunId(options.requestRun ?? ""));
       if (!(await reviewRequested(github, repository, runId))) {
         const skip = { run: false, reason: "the triggering run did not request a review" };
         return { code: 0, stdout: `${JSON.stringify(skip)}\n`, stderr: "" };
@@ -383,7 +384,7 @@ const ASYNC_COMMANDS: Readonly<Record<string, (c: AsyncContext) => Promise<RunRe
     const text = readFileSync(resolve(root, needFile("review-scan", options)), "utf8");
     const names = secretPatterns(text);
     return report(
-      names.map((n) => `withheld: the text matches the ${n} pattern`),
+      names.map((name) => `withheld: the text matches the ${name} pattern`),
       [],
       "review-scan: no secret patterns",
     );
@@ -407,7 +408,7 @@ const ASYNC_COMMANDS: Readonly<Record<string, (c: AsyncContext) => Promise<RunRe
     let post: ReviewPost;
     let problems: string[] = [];
     if (leaks.length > 0) {
-      problems = leaks.map((n) => `withheld: the text matches the ${n} pattern`);
+      problems = leaks.map((name) => `withheld: the text matches the ${name} pattern`);
       post = failureNote(
         meta,
         "the review output matched a secret pattern, so it was withheld",
@@ -422,7 +423,7 @@ const ASYNC_COMMANDS: Readonly<Record<string, (c: AsyncContext) => Promise<RunRe
     if (options.dryRun) {
       const preview = [
         post.body,
-        ...post.comments.map((c) => `--- ${c.path}:${c.line}\n${c.body}`),
+        ...post.comments.map((comment) => `--- ${comment.path}:${comment.line}\n${comment.body}`),
       ];
       return {
         code: problems.length > 0 ? 1 : 0,
@@ -431,7 +432,7 @@ const ASYNC_COMMANDS: Readonly<Record<string, (c: AsyncContext) => Promise<RunRe
       };
     }
     await postReview(api(), meta, post);
-    return report(problems, [], `review-post: posted a review on pull request ${meta.pr}`);
+    return report(problems, [], `review-post: posted a review on pull request ${meta.pullRequest}`);
   },
 };
 
@@ -442,7 +443,7 @@ function runLink(env: Readonly<Record<string, string | undefined>>): string | un
   const id = env["GITHUB_RUN_ID"];
   if (server === undefined || repository === undefined || id === undefined) return undefined;
   if (!/^https:\/\/[\w.-]+$/.test(server) || !/^\d+$/.test(id)) return undefined;
-  return `${server}/${checkRepository(repository)}/actions/runs/${id}`;
+  return `${server}/${assertRepository(repository)}/actions/runs/${id}`;
 }
 
 function needFile(command: string, options: Options): string {
@@ -465,7 +466,9 @@ function usage<T>(check: () => T): T {
 }
 
 function errorLines(messages: readonly string[]): string {
-  return messages.length === 0 ? "" : `${messages.map((m) => `error: ${m}`).join("\n")}\n`;
+  return messages.length === 0
+    ? ""
+    : `${messages.map((message) => `error: ${message}`).join("\n")}\n`;
 }
 
 function reportNames(problems: readonly NameProblem[]): RunResult {
@@ -473,7 +476,7 @@ function reportNames(problems: readonly NameProblem[]): RunResult {
   if (problems.length === 0) return { code: 0, stdout: summary, stderr: "" };
   return {
     code: 1,
-    stdout: problems.map((p) => `${renderProblem(p)}\n`).join(""),
+    stdout: problems.map((problem) => `${renderProblem(problem)}\n`).join(""),
     stderr: summary,
   };
 }
@@ -493,7 +496,7 @@ function ratchetResult(problems: readonly NameProblem[], baseline: RatchetBaseli
       stderr: "",
     };
   }
-  const lines = result.failures.map((p) => `${renderProblem(p)}\n`).join("");
+  const lines = result.failures.map((problem) => `${renderProblem(problem)}\n`).join("");
   const summary = `factory names: ${result.failures.length} new fault(s) above the baseline in ${BASELINE_PATH}\n`;
   return { code: 1, stdout: lines + advice, stderr: summary };
 }
@@ -510,26 +513,30 @@ function namesHook(
 ): RunResult {
   const path = field(field(JSON.parse(stdin ?? "{}"), "tool_input"), "file_path");
   if (typeof path !== "string") return { code: 0, stdout: "", stderr: "" };
-  const file = repoPath(root, path);
+  const file = toRepositoryFile(root, path);
   if (!listFiles(root, config).includes(file) || isBrokenSchema(root, file)) {
     return { code: 0, stdout: "", stderr: "" };
   }
   const problems = withoutBaseline(checkNames(root, config, lexicon, [file]), loadBaseline(root));
   if (problems.length === 0) return { code: 0, stdout: "", stderr: "" };
-  return { code: 2, stdout: "", stderr: problems.map((p) => `${renderProblem(p)}\n`).join("") };
+  return {
+    code: 2,
+    stdout: "",
+    stderr: problems.map((problem) => `${renderProblem(problem)}\n`).join(""),
+  };
 }
 
 /** The plan Names check. A plan that does not exist, or that has no Names table, is a usage error. */
 function checkPlan(root: string, lexicon: Lexicon, plan: string): NameProblem[] {
   try {
-    return checkPlanNames(root, lexicon, repoPath(root, plan));
+    return checkPlanNames(root, lexicon, toRepositoryFile(root, plan));
   } catch (error) {
     throw new UsageError(error instanceof Error ? error.message : String(error));
   }
 }
 
 /** A path from a hook or a command line, relative to the repository root. */
-function repoPath(root: string, path: string): string {
+function toRepositoryFile(root: string, path: string): string {
   return isAbsolute(path) ? relative(resolveRealPath(root), resolveRealPath(path)) : path;
 }
 
@@ -543,9 +550,9 @@ function usageError(message: string): RunResult {
 }
 
 function report(problems: readonly string[], warnings: readonly string[], ok: string): RunResult {
-  const warn = warnings.map((w) => `warning: ${w}`);
+  const warn = warnings.map((warning) => `warning: ${warning}`);
   if (problems.length > 0) {
-    const lines = [...problems.map((p) => `error: ${p}`), ...warn];
+    const lines = [...problems.map((problem) => `error: ${problem}`), ...warn];
     return { code: 1, stdout: "", stderr: `${lines.join("\n")}\n` };
   }
   return { code: 0, stdout: `${ok}\n`, stderr: warn.length > 0 ? `${warn.join("\n")}\n` : "" };

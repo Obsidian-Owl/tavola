@@ -25,9 +25,7 @@ export function guardScenarioTests(
   base: string,
 ): string[] {
   const owner = new Map<string, Feature>();
-  for (const feature of features) {
-    for (const testCase of feature.tests) owner.set(testCase.file, feature);
-  }
+  for (const feature of features) for (const ref of feature.tests) owner.set(ref.file, feature);
   const list = commits(root, base);
   return list.flatMap((commit) => {
     const short = commit.sha.slice(0, 8);
@@ -110,9 +108,8 @@ export function editBlockReason(
   file: string,
 ): string | undefined {
   const feature = features.find(
-    (entry) =>
-      file === `${entry.dir}/test-map.json` ||
-      entry.tests.some((testCase) => testCase.file === file),
+    (candidate) =>
+      file === `${candidate.dir}/test-map.json` || candidate.tests.some((ref) => ref.file === file),
   );
   if (feature === undefined) return undefined;
   const red = commits(root, base).findLast(

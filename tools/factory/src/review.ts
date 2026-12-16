@@ -30,7 +30,7 @@ type RiskClass = "high" | "medium" | "low";
 
 export interface BundleMeta {
   readonly repository: string;
-  readonly pr: number;
+  readonly pullRequest: number;
   readonly base: string;
   readonly head: string;
   readonly riskClass: RiskClass;
@@ -61,23 +61,23 @@ const PANEL_MODELS: Readonly<Record<RiskClass, PanelModel>> = {
 export type BundleResult =
   | {
       readonly run: true;
-      readonly pr: number;
+      readonly pullRequest: number;
       readonly riskClass: RiskClass;
       readonly model: PanelModel;
     }
   | { readonly run: false; readonly reason: string };
 
-export function checkRepository(repository: string): string {
+export function assertRepository(repository: string): string {
   if (!REPOSITORY.test(repository)) throw new Error(`"${repository}" is not owner/name`);
   return repository;
 }
 
-export function checkRunId(id: string): string {
+export function assertRunId(id: string): string {
   if (!/^\d{1,20}$/.test(id)) throw new Error("--request-run must be a workflow run id");
   return id;
 }
 
-export function checkSha(sha: string, name: string): string {
+export function assertSha(sha: string, name: string): string {
   if (!SHA.test(sha)) throw new Error(`${name} must be a full commit SHA`);
   return sha;
 }
@@ -90,27 +90,29 @@ export async function writeBundle(
   head: string,
   out: string,
 ): Promise<BundleResult> {
-  const pr = await findPullRequest(api, repository, head);
-  if (typeof pr === "string") return { run: false, reason: pr };
-  const listed = await listFiles(api, repository, pr.number);
+  const pullRequest = await findPullRequest(api, repository, head);
+  if (typeof pullRequest === "string") return { run: false, reason: pullRequest };
+  const listed = await listFiles(api, repository, pullRequest.number);
   mkdirSync(join(out, "files"), { recursive: true });
   const files = await copyFiles(api, repository, head, listed, out);
-  const paths = listed.flatMap((f) => (f.previous === undefined ? [f.path] : [f.path, f.previous]));
+  const paths = listed.flatMap((file) =>
+    file.previous === undefined ? [file.path] : [file.path, file.previous],
+  );
   const { riskClass } = classify(config, paths);
-  const earlier = await earlierReviews(api, repository, pr.number);
+  const earlier = await earlierReviews(api, repository, pullRequest.number);
   const last = earlier.at(-1);
   if (last !== undefined) writeFileSync(join(out, "previous-review.md"), last);
   const meta: BundleMeta = {
     repository,
-    pr: pr.number,
-    base: pr.base,
+    pullRequest: pullRequest.number,
+    base: pullRequest.base,
     head,
     riskClass,
     round: earlier.length + 1,
   };
   writeFileSync(join(out, "meta.json"), `${JSON.stringify(meta, null, 2)}\n`);
   writeFileSync(join(out, "files.json"), `${JSON.stringify(files, null, 2)}\n`);
-  return { run: true, pr: pr.number, riskClass, model: PANEL_MODELS[riskClass] };
+  return { run: true, pullRequest: pullRequest.number, riskClass, model: PANEL_MODELS[riskClass] };
 }
 
 /** Whether the request job of the run that triggered the review passed. Skipped means no request. */
@@ -127,11 +129,15 @@ export async function reviewRequested(
 }
 
 /** The bodies of the earlier panel reviews: posted by a bot, with the marker. */
-async function earlierReviews(api: GitHubApi, repository: string, pr: number): Promise<string[]> {
-  const reviews = await api.json(`/repos/${repository}/pulls/${pr}/reviews?per_page=100`);
-  return (Array.isArray(reviews) ? reviews : []).flatMap((r) => {
-    const body = field(r, "body");
-    const bot = field(field(r, "user"), "type") === "Bot";
+async function earlierReviews(
+  api: GitHubApi,
+  repository: string,
+  pullRequest: number,
+): Promise<string[]> {
+  const reviews = await api.json(`/repos/${repository}/pulls/${pullRequest}/reviews?per_page=100`);
+  return (Array.isArray(reviews) ? reviews : []).flatMap((review) => {
+    const body = field(review, "body");
+    const bot = field(field(review, "user"), "type") === "Bot";
     return bot && typeof body === "string" && body.startsWith(MARKER) ? [body] : [];
   });
 }
@@ -143,16 +149,16 @@ async function findPullRequest(
   head: string,
 ): Promise<{ number: number; base: string } | string> {
   const pulls = await api.json(`/repos/${repository}/commits/${head}/pulls`);
-  const pr = (Array.isArray(pulls) ? pulls : []).find(
-    (p) => field(p, "state") === "open" && field(field(p, "head"), "sha") === head,
+  const pullRequest = (Array.isArray(pulls) ? pulls : []).find(
+    (pull) => field(pull, "state") === "open" && field(field(pull, "head"), "sha") === head,
   );
-  const number = field(pr, "number");
+  const number = field(pullRequest, "number");
   if (typeof number !== "number") return `no open pull request has the head ${head}`;
-  if (field(pr, "draft") === true) return "the pull request is a draft";
-  if (field(field(field(pr, "head"), "repo"), "full_name") !== repository) {
+  if (field(pullRequest, "draft") === true) return "the pull request is a draft";
+  if (field(field(field(pullRequest, "head"), "repo"), "full_name") !== repository) {
     return "the pull request comes from another repository";
   }
-  return { number, base: checkSha(String(field(field(pr, "base"), "sha")), "the base") };
+  return { number, base: assertSha(String(field(field(pullRequest, "base"), "sha")), "the base") };
 }
 
 interface Listed {
@@ -166,26 +172,28 @@ interface Listed {
 async function listFiles(
   api: GitHubApi,
   repository: string,
-  pr: number,
+  pullRequest: number,
   page = 1,
 ): Promise<Listed[]> {
-  const batch = await api.json(`/repos/${repository}/pulls/${pr}/files?per_page=100&page=${page}`);
+  const batch = await api.json(
+    `/repos/${repository}/pulls/${pullRequest}/files?per_page=100&page=${page}`,
+  );
   const items = Array.isArray(batch) ? batch : [];
   const listed = items.flatMap(toListed);
   if (items.length < 100 || page >= MAX_PAGES) return listed;
-  return [...listed, ...(await listFiles(api, repository, pr, page + 1))];
+  return [...listed, ...(await listFiles(api, repository, pullRequest, page + 1))];
 }
 
-function toListed(item: unknown): Listed[] {
-  const path = field(item, "filename");
+function toListed(entry: unknown): Listed[] {
+  const path = field(entry, "filename");
   if (typeof path !== "string") return [];
-  const previous = field(item, "previous_filename");
-  const patch = field(item, "patch");
+  const previous = field(entry, "previous_filename");
+  const patch = field(entry, "patch");
   return [
     {
       path,
       previous: typeof previous === "string" ? previous : undefined,
-      status: String(field(item, "status")),
+      status: String(field(entry, "status")),
       patch: typeof patch === "string" && patch.length <= MAX_FILE_BYTES ? patch : undefined,
     },
   ];
@@ -248,11 +256,11 @@ async function fetchFile(
 export function readBundle(dir: string): { meta: BundleMeta; files: BundleFile[] } {
   const meta: unknown = JSON.parse(readFileSync(join(dir, "meta.json"), "utf8"));
   const files: unknown = JSON.parse(readFileSync(join(dir, "files.json"), "utf8"));
-  const pr = field(meta, "pr");
+  const pullRequest = field(meta, "pullRequest");
   const round = field(meta, "round");
   const riskClass = field(meta, "riskClass");
   if (
-    typeof pr !== "number" ||
+    typeof pullRequest !== "number" ||
     typeof round !== "number" ||
     (riskClass !== "high" && riskClass !== "medium" && riskClass !== "low") ||
     !Array.isArray(files)
@@ -261,10 +269,10 @@ export function readBundle(dir: string): { meta: BundleMeta; files: BundleFile[]
   }
   return {
     meta: {
-      repository: checkRepository(String(field(meta, "repository"))),
-      pr,
-      base: checkSha(String(field(meta, "base")), "the base"),
-      head: checkSha(String(field(meta, "head")), "the head"),
+      repository: assertRepository(String(field(meta, "repository"))),
+      pullRequest,
+      base: assertSha(String(field(meta, "base")), "the base"),
+      head: assertSha(String(field(meta, "head")), "the head"),
       riskClass,
       round,
     },
@@ -366,7 +374,7 @@ export function checkFindings(
   files: readonly BundleFile[],
   findings: readonly unknown[],
 ): Checked {
-  const byPath = new Map(files.map((f) => [f.path, f]));
+  const byPath = new Map(files.map((file) => [file.path, file]));
   const kept: Checked["kept"][number][] = [];
   const dropped: string[] = [];
   for (const [index, raw] of findings.entries()) {
@@ -425,8 +433,8 @@ function quoteFound(dir: string, file: BundleFile, evidence: string): boolean {
   }
   const patch = (file.patch ?? "")
     .split("\n")
-    .filter((l) => !l.startsWith("@@"))
-    .map((l) => l.slice(1))
+    .filter((line) => !line.startsWith("@@"))
+    .map((line) => line.slice(1))
     .join("\n");
   return squash(patch).includes(quote);
 }
@@ -451,28 +459,28 @@ function plain(text: string): string {
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
-    .replace(/[\\`*_[\]()!|#~{}]/g, (c) => `\\${c}`)
+    .replace(/[\\`*_[\]()!|#~{}]/g, (character) => `\\${character}`)
     .replace(/^([+-]|\d+[.)])/, "\\$1")
     .replaceAll("@", "@​");
 }
 
 function fenced(text: string): string {
-  const longest = Math.max(0, ...[...text.matchAll(/~+/g)].map((m) => m[0].length));
+  const longest = Math.max(0, ...[...text.matchAll(/~+/g)].map((match) => match[0].length));
   const fence = "~".repeat(Math.max(4, longest + 1));
   return `${fence}text\n${text.replace(/\n+$/, "")}\n${fence}`;
 }
 
-function renderFinding(f: Finding): string {
+function renderFinding(finding: Finding): string {
   return [
-    `**${plain(f.id)}** · ${f.severity} · ${f.type} · ${f.confidence} confidence · ${plain(f.location)}`,
+    `**${plain(finding.id)}** · ${finding.severity} · ${finding.type} · ${finding.confidence} confidence · ${plain(finding.location)}`,
     "",
-    ...(f.expectation === "" ? [] : [`**Expectation:** ${plain(f.expectation)}`, ""]),
+    ...(finding.expectation === "" ? [] : [`**Expectation:** ${plain(finding.expectation)}`, ""]),
     "**Evidence:**",
     "",
-    fenced(f.evidence),
+    fenced(finding.evidence),
     "",
-    ...(f.consequence === "" ? [] : [`**Consequence:** ${plain(f.consequence)}`, ""]),
-    ...(f.fix === "" ? [] : [`**Fix:** ${plain(f.fix)}`, ""]),
+    ...(finding.consequence === "" ? [] : [`**Consequence:** ${plain(finding.consequence)}`, ""]),
+    ...(finding.fix === "" ? [] : [`**Fix:** ${plain(finding.fix)}`, ""]),
   ].join("\n");
 }
 
@@ -482,9 +490,11 @@ export interface ReviewPost {
 }
 
 export function renderReview(meta: BundleMeta, review: Review, checked: Checked): ReviewPost {
-  const count = (s: string): number => checked.kept.filter((k) => k.finding.severity === s).length;
+  const count = (severity: string): number =>
+    checked.kept.filter((kept) => kept.finding.severity === severity).length;
   const refuted = review.refuted.map(
-    (r) => `- ${plain(String(field(r, "id")))}: ${plain(String(field(r, "reason")))}`,
+    (refutation) =>
+      `- ${plain(String(field(refutation, "id")))}: ${plain(String(field(refutation, "reason")))}`,
   );
   const body = [
     MARKER,
@@ -498,18 +508,31 @@ export function renderReview(meta: BundleMeta, review: Review, checked: Checked)
     "",
     ...(checked.kept.length === 0
       ? ["No findings.", ""]
-      : checked.kept.map((k) => renderFinding(k.finding))),
+      : checked.kept.map((kept) => renderFinding(kept.finding))),
     ...(refuted.length === 0 ? [] : ["### Refuted", "", ...refuted, ""]),
     ...(checked.dropped.length === 0
       ? []
-      : ["### Dropped by the post check", "", ...checked.dropped.map((d) => `- ${plain(d)}`), ""]),
+      : [
+          "### Dropped by the post check",
+          "",
+          ...checked.dropped.map((reason) => `- ${plain(reason)}`),
+          "",
+        ]),
     `**Exit:** ${plain(review.exit)}`,
     "",
     "AI review: each finding is a proposal. A person decides.",
   ].join("\n");
-  const comments = checked.kept.flatMap((k) =>
-    (k.finding.severity === "blocking" || k.finding.severity === "should") && k.line !== undefined
-      ? [{ path: k.path, line: k.line, side: "RIGHT" as const, body: renderFinding(k.finding) }]
+  const comments = checked.kept.flatMap((kept) =>
+    (kept.finding.severity === "blocking" || kept.finding.severity === "should") &&
+    kept.line !== undefined
+      ? [
+          {
+            path: kept.path,
+            line: kept.line,
+            side: "RIGHT" as const,
+            body: renderFinding(kept.finding),
+          },
+        ]
       : [],
   );
   return { body, comments };
@@ -536,7 +559,7 @@ export async function postReview(
   meta: BundleMeta,
   post: ReviewPost,
 ): Promise<void> {
-  const path = `/repos/${meta.repository}/pulls/${meta.pr}/reviews`;
+  const path = `/repos/${meta.repository}/pulls/${meta.pullRequest}/reviews`;
   const send = (comments: ReviewPost["comments"]): Promise<unknown> =>
     api.post(path, { commit_id: meta.head, event: "COMMENT", body: post.body, comments });
   try {

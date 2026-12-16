@@ -73,7 +73,7 @@ The topic files and `docs/spec/` hold the rules. A row never copies a rule. It l
 |---|---|---|
 | `[ ]` rectangle | Build: product code | The full factory flow |
 | `{{ }}` hexagon | Contract: a seam that others build on | The full flow, and a person approves (high risk) |
-| `([ ])` stadium | Experiment: a question with a criterion in [experiments](experiments.md#1-product-experiments) | A brief, then the method of the experiment. Code stays on a branch. |
+| `([ ])` stadium | Experiment: a question with a criterion in [experiments](experiments.md#1-product-experiments) | The Experiment lane of [factory §2](../factory/README.md#2-lanes) |
 | `[/ /]` slant | Decision: open items that a role closes | A record change, not the factory |
 | `[[ ]]` double | Platform: the platform gate of a milestone | The full flow, high risk |
 
@@ -121,12 +121,12 @@ flowchart LR
 
 | Id | Slice: the outcome | Needs | Owns | Done when | Status |
 |---|---|---|---|---|---|
-| SL-50 | Name checks: `mise run factory:names`, the oxlint name rules, a word check against the glossary, the Names check of `/speckit-analyze` and a `PostToolUse` hook | None | `tools/factory/`, `.oxlintrc.json`, `.claude/`, `mise.toml` | Each SL-50 check of [names §7](../factory/names.md#7-checks) runs in `ci-ok`, with a ratchet baseline of the old faults | In flight: [001-name-checks](../../features/001-name-checks/brief.md#1-problem) |
-| SL-51 | Name fixes: the verbs, one-letter names and file names of `tools/factory`, and the `mise` task `test:factory`, which becomes `factory:test` | SL-50 | `tools/factory/`, `mise.toml`, `.github/` | The ratchet baseline of `factory:names` is zero. `id-length` and `id-denylist` apply to `tools/factory`. One `tools/factory` module is the TypeScript [exemplar module](../factory/names.md#6-names-in-the-factory-flow). | Not ready |
-| SL-01 | End-to-end skeleton: an empty `@tavola/core` builds, and one test of each runner runs in `ci-ok` | SL-50 | Root workspace files, `packages/core/` | `ci-ok` runs the tests on a pull request | Not ready |
+| SL-50 | Name checks: `mise run factory:names`, the oxlint name rules, a word check against the glossary, the Names check of `/speckit-analyze` and a `PostToolUse` hook | None | `tools/factory/`, `.oxlintrc.json`, `.claude/`, `mise.toml` | Each SL-50 check of [names §7](../factory/names.md#7-checks) runs in `ci-ok`, with a ratchet baseline of the old faults | Done: [001-name-checks](../../features/001-name-checks/brief.md#1-problem) |
+| SL-51 | Name fixes: the verbs, one-letter names and file names of `tools/factory`, and the `mise` task `test:factory`, which becomes `factory:test` | SL-50 | `tools/factory/`, `mise.toml`, `.github/` | The ratchet baseline of `factory:names` is zero. `id-length` and `id-denylist` apply to `tools/factory`. One `tools/factory` module is the TypeScript [exemplar module](../factory/names.md#6-names-in-the-factory-flow). | Done: [002-name-fixes](../../features/002-name-fixes/brief.md#1-problem) |
+| SL-01 | End-to-end skeleton: an empty `@tavola/core` builds, and one test of each runner runs in `ci-ok` | SL-50 | Root workspace files, `packages/core/` | `ci-ok` runs the tests on a pull request | Ready |
 | SL-02 | Conformance harness: JSON cases run through a Node adapter and write results | SL-01 | `conformance/`, `tools/conformance/` | The harness runs the [case format](../spec/conformance.md#2-conformance-case) and [results](../spec/conformance.md#4-adapters-and-results) | Not ready |
 | SL-03 | Schemas and tree types: one schema package and the types of the Tavola tree and diagnostics | SL-01 | `schemas/`, `packages/schemas/` | Each schema in `docs/spec/schemas/` validates its examples. The [tree types](../spec/tree-types.md) compile. | Not ready |
-| SL-04 | Parse speed: EXP-06 | None | A branch | EXP-06 reports, and O16 closes | Ready |
+| SL-04 | Parse speed: EXP-06 | None | A branch | EXP-06 reports, and O16 closes | In flight: [002-parse-speed](../../features/002-parse-speed/brief.md#1-problem) |
 | SL-05 | Agent output: EXP-01 | None | A branch | EXP-01 reports against [pins §11](pins.md#11-quality-targets-for-v1) | Ready |
 | SL-06 | Plain tools and YAML: EXP-02 and EXP-18 | None | A branch | Both experiments report | Ready |
 | SL-07 | Mermaid subset: EXP-08 | None | A branch | EXP-08 reports, and O17 closes | Ready |

@@ -36,7 +36,7 @@ run = "pnpm exec tsc -b"
 description = "Find unused files, exports and dependencies"
 run = "pnpm exec knip"
 
-[tasks."test:factory"]
+[tasks."factory:test"]
 description = "Run the factory tool tests with coverage gates"
 dir = "tools/factory"
 run = "node --test --experimental-test-coverage --test-coverage-lines=85 --test-coverage-branches=75 --test-coverage-functions=85 --test-coverage-exclude='test/**' 'test/**/*.test.ts'"
@@ -93,4 +93,4 @@ run = [
 
 [tasks.ci]
 description = "Run every check that CI runs"
-depends = ["format", "lint", "types", "knip", "test:factory", "factory:check", "speckit:drift", "calm:validate", "workflows:check", "docs:check"]
+depends = ["format", "lint", "types", "knip", "factory:test", "factory:check", "speckit:drift", "calm:validate", "workflows:check", "docs:check"]

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Bootstrap the pinned mise toolchain in an Antigravity Cloud Linux container (ENG-31, U38).
+# Bootstrap the pinned mise toolchain in an Antigravity Cloud Linux container (ENG-31, U39).
 # Verifies the SHA-256 digest from docs/architecture/pins.md §7.1 before extraction.
 set -eu
 

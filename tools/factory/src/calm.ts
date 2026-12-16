@@ -26,25 +26,26 @@ export function checkCalm(root: string, config: FactoryConfig): CalmResult {
   const model: unknown = JSON.parse(text);
   const edges = connectsEdges(model);
   const packages = workspacePackages(root).filter(
-    (p) => !matchesAny(`${p.dir}/package.json`, config.calm.ignoreFolders),
+    (workspacePackage) =>
+      !matchesAny(`${workspacePackage.dir}/package.json`, config.calm.ignoreFolders),
   );
   const { nodeOf, errors } = bindPackages(model, packages);
   errors.push(...decisionProblems(root, config.calm.decisionRegister, model));
   const used = new Set<string>();
-  for (const pkg of packages) {
-    for (const edge of packageEdges(pkg, nodeOf)) {
+  for (const packageJson of packages) {
+    for (const edge of packageEdges(packageJson, nodeOf)) {
       used.add(edge.key);
       if (!edges.has(edge.key)) {
         errors.push(
-          `${pkg.name} depends on ${edge.dep}, but no CALM relationship connects ${edge.key.replace("->", " to ")}`,
+          `${packageJson.name} depends on ${edge.dep}, but no CALM relationship connects ${edge.key.replace("->", " to ")}`,
         );
       }
     }
   }
   const bound = new Set(nodeOf.values());
   const warnings = [...edges]
-    .filter((e) => !used.has(e) && e.split("->").every((n) => bound.has(n)))
-    .map((e) => `CALM relationship ${e} has no code dependency`);
+    .filter((edge) => !used.has(edge) && edge.split("->").every((nodeId) => bound.has(nodeId)))
+    .map((edge) => `CALM relationship ${edge} has no code dependency`);
   return { errors, warnings };
 }
 
@@ -61,14 +62,14 @@ function decisionProblems(root: string, registerPath: string, model: unknown): s
 
 function collectDecisions(value: unknown, ids: Set<string>): void {
   if (Array.isArray(value)) {
-    for (const item of value) collectDecisions(item, ids);
+    for (const child of value) collectDecisions(child, ids);
     return;
   }
   if (!isRecord(value)) return;
-  for (const [key, item] of Object.entries(value)) {
-    if (key === "decision" && typeof item === "string") ids.add(item);
-    else if (key === "decisions" && isStringArray(item)) for (const id of item) ids.add(id);
-    else collectDecisions(item, ids);
+  for (const [key, child] of Object.entries(value)) {
+    if (key === "decision" && typeof child === "string") ids.add(child);
+    else if (key === "decisions" && isStringArray(child)) for (const id of child) ids.add(id);
+    else collectDecisions(child, ids);
   }
 }
 
@@ -76,8 +77,8 @@ function connectsEdges(model: unknown): Set<string> {
   const relationships = field(model, "relationships");
   const list: unknown[] = Array.isArray(relationships) ? relationships : [];
   return new Set(
-    list.flatMap((r) => {
-      const connects = field(field(r, "relationship-type"), "connects");
+    list.flatMap((relationship) => {
+      const connects = field(field(relationship, "relationship-type"), "connects");
       const from = field(field(connects, "source"), "node");
       const to = field(field(connects, "destination"), "node");
       return typeof from === "string" && typeof to === "string" ? [`${from}->${to}`] : [];
@@ -93,21 +94,23 @@ function bindPackages(
   const nodes: unknown[] = Array.isArray(raw) ? raw : [];
   const nodeOf = new Map<string, string>();
   const errors: string[] = [];
-  for (const pkg of packages) {
-    const node = nodes.find((n) => matchesAny(`${pkg.dir}/package.json`, foldersOf(n)));
+  for (const packageJson of packages) {
+    const node = nodes.find((candidate) =>
+      matchesAny(`${packageJson.dir}/package.json`, foldersOf(candidate)),
+    );
     const id = field(node, "unique-id");
-    if (typeof id === "string") nodeOf.set(pkg.name, id);
-    else errors.push(`${pkg.dir} (${pkg.name}): no CALM node names this folder`);
+    if (typeof id === "string") nodeOf.set(packageJson.name, id);
+    else errors.push(`${packageJson.dir} (${packageJson.name}): no CALM node names this folder`);
   }
   return { nodeOf, errors };
 }
 
 function packageEdges(
-  pkg: WorkspacePackage,
+  packageJson: WorkspacePackage,
   nodeOf: ReadonlyMap<string, string>,
 ): { key: string; dep: string }[] {
-  const from = nodeOf.get(pkg.name);
-  return pkg.deps.flatMap((dep) => {
+  const from = nodeOf.get(packageJson.name);
+  return packageJson.deps.flatMap((dep) => {
     const to = nodeOf.get(dep);
     return from === undefined || to === undefined || from === to
       ? []
@@ -118,8 +121,8 @@ function packageEdges(
 function foldersOf(node: unknown): string[] {
   const metadata = field(node, "metadata");
   const entries: unknown[] = Array.isArray(metadata) ? metadata : [metadata];
-  return entries.flatMap((m) => {
-    const folders = field(m, "tavola-folders");
+  return entries.flatMap((entry) => {
+    const folders = field(entry, "tavola-folders");
     return isStringArray(folders) ? folders : [];
   });
 }
@@ -130,8 +133,8 @@ function workspacePackages(root: string): WorkspacePackage[] {
     const text = readText(root, `${dir}/package.json`);
     if (text === undefined) return [];
     const json: unknown = JSON.parse(text);
-    const deps = ["dependencies", "devDependencies", "peerDependencies"].flatMap((k) =>
-      keysOf(field(json, k)),
+    const deps = ["dependencies", "devDependencies", "peerDependencies"].flatMap((section) =>
+      keysOf(field(json, section)),
     );
     const name = field(json, "name");
     return isRecord(json) && typeof name === "string" ? [{ name, dir, deps }] : [];
@@ -144,8 +147,8 @@ function workspaceGlobs(root: string): string[] {
   let inPackages = false;
   for (const line of (readText(root, "pnpm-workspace.yaml") ?? "").split("\n")) {
     if (/^\S/.test(line)) inPackages = line.startsWith("packages:");
-    const item = /^\s+-\s+["']?([^"'\s]+)["']?\s*$/.exec(line)?.[1];
-    if (inPackages && item !== undefined) globs.push(item);
+    const glob = /^\s+-\s+["']?([^"'\s]+)["']?\s*$/.exec(line)?.[1];
+    if (inPackages && glob !== undefined) globs.push(glob);
   }
   return globs;
 }
@@ -156,6 +159,6 @@ function expandDirs(root: string, glob: string): string[] {
   const parent = glob.slice(0, -2);
   if (!existsSync(join(root, parent))) return [];
   return readdirSync(join(root, parent), { withFileTypes: true })
-    .filter((e) => e.isDirectory())
-    .map((e) => `${parent}/${e.name}`);
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => `${parent}/${entry.name}`);
 }

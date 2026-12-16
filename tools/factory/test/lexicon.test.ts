@@ -3,7 +3,7 @@ import { dirname, resolve } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { loadLexicon, splitWords } from "../src/lexicon.ts";
-import { Repo } from "./helpers.ts";
+import { Fixture } from "./fixture.ts";
 
 const REPOSITORY = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 
@@ -23,11 +23,11 @@ describe("lexicon", () => {
   });
 
   it("stops with the file when a rule table is missing", () => {
-    const repo = new Repo({
+    const fixture = new Fixture({
       "docs/glossary.md": "# Glossary\n",
       "docs/factory/names.md": "# Names\n",
     });
-    assert.throws(() => loadLexicon(repo.root), /docs\/factory\/names\.md: no table "Verb"/);
+    assert.throws(() => loadLexicon(fixture.root), /docs\/factory\/names\.md: no table "Verb"/);
   });
 
   it("splits each case into lower-case words", () => {
