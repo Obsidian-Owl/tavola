@@ -69,7 +69,7 @@ Follow [names](../../docs/factory/names.md#2-the-lexicon). The glossary rows com
 |---|---|
 | Simplicity: no structure for a future need | Pass. No harness beyond the three. Agents and skills wait for slice 004. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. One reader for every input. Each harness uses its own hook API directly, with no shared adapter layer. |
-| Appetite: estimate of changed lines | About 330 of 350: reader and commands 60, plugin 70, `.codex/hooks.json` 30, `opencode.json` 30, config 10, tests 130. |
+| Appetite: estimate of changed lines | Estimate 330 of 350: reader and commands 60, plugin 70, `.codex/hooks.json` 30, `opencode.json` 30, config 10, tests 130. Actual: 566 counted lines, which is 1.6 times (U36). Reasons: the plugin has 133 lines, with local types and a fail-open warning; a symbolic link bug in path matching needed a fix and a test; and the unit tests cover each input shape. The simplest cut that was considered: remove the local types of the plugin (about 45 lines), which tsc does not check. The project lead chose to keep them on 16 December 2026. |
 
 ## 7. Risks
 

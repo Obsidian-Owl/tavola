@@ -6,6 +6,7 @@ import { resolve } from "node:path";
  * frozen scenario test, and the hook after a tool run gives the agent the name faults of the files
  * that the tool changed. Both run the factory CLI, as Claude Code and Codex do. A run that cannot
  * start, or that fails for any reason but a fault, lets the edit through: CI stays the authority.
+ * OpenCode gives a plugin no logger, so a name check that did not run adds a warning to the result.
  */
 
 const CLI = "tools/factory/src/cli.ts";
@@ -49,11 +50,16 @@ interface PluginContext {
   };
 }
 
-/** The result of one factory command: its exit code and the reason on standard error. */
+/**
+ * The result of one factory command: its exit code and the reason on standard error. The code
+ * `NOT_RUN` means that the command could not run, and `stderr` then holds the reason.
+ */
 interface FactoryRun {
   readonly code: number;
   readonly stderr: string;
 }
+
+const NOT_RUN = -1;
 
 /** The root of the Git repository that holds `directory`, or undefined outside one. */
 function findRoot(directory: string): string | undefined {
@@ -64,12 +70,8 @@ function findRoot(directory: string): string | undefined {
   return result.status === 0 ? result.stdout.trim() : undefined;
 }
 
-/** Runs a factory command with the hook input on standard input. Returns undefined when it cannot run. */
-function runFactory(
-  root: string,
-  args: readonly string[],
-  hookInput: object,
-): FactoryRun | undefined {
+/** Runs a factory command with the hook input on standard input. */
+function runFactory(root: string, args: readonly string[], hookInput: object): FactoryRun {
   const result = spawnSync("node", [CLI, ...args], {
     cwd: root,
     encoding: "utf8",
@@ -77,10 +79,9 @@ function runFactory(
     timeout: 30_000,
   });
   if (result.error !== undefined || (result.status !== 0 && result.status !== 2)) {
-    console.warn(
-      `${CLI} ${args.join(" ")} did not run: ${result.error?.message ?? `exit ${result.status}`}`,
-    );
-    return undefined;
+    const reason = `${CLI} ${args.join(" ")} did not run: ${result.error?.message ?? `exit ${result.status}`}`;
+    console.warn(reason);
+    return { code: NOT_RUN, stderr: reason };
   }
   return { code: result.status, stderr: result.stderr };
 }
@@ -106,7 +107,7 @@ export default {
         const run = runFactory(root, ["edit-guard"], {
           filePath: resolve(ctx.location.directory, resource),
         });
-        if (run?.code === 2) reasons.push(run.stderr.trim());
+        if (run.code === 2) reasons.push(run.stderr.trim());
       }
       if (reasons.length === 0) return;
       event.effect = "deny";
@@ -118,11 +119,14 @@ export default {
       const hookInput = toHookInput(event.input);
       if (hookInput === undefined || event.result === undefined) return;
       const run = runFactory(root, ["names", "--hook"], hookInput);
-      if (run?.code !== 2) return;
-      const faults = run.stderr.trim();
+      if (run.code !== 2 && run.code !== NOT_RUN) return;
+      const text =
+        run.code === NOT_RUN
+          ? `Warning, the name check did not run: ${run.stderr}`
+          : run.stderr.trim();
       event.result = {
-        output: `${event.result.output ?? ""}\n${faults}`,
-        content: (event.result.content ?? []).concat({ type: "text", text: faults }),
+        output: `${event.result.output ?? ""}\n${text}`,
+        content: (event.result.content ?? []).concat({ type: "text", text }),
       };
     });
   },

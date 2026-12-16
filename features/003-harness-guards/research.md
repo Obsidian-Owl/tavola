@@ -39,7 +39,7 @@ A live OpenCode 2.5.1 session gave these facts on 16 December 2026.
 - The event after a tool run has `tool`, `status`, `input` and `result`. `input` holds `path` for `edit` and `write`, not `filePath`. `result` is `{ output, content: [{ type, text }] }`.
 - A plugin file in `.opencode/plugins/` loads on its own, with no package import and no restart.
 - The `patch` tool is only for some GPT models, so no live event of it exists. The plugin reads its `patchText` field from the docs.
-- OpenCode gives a plugin no logger, and `console.warn` does not reach its log file. The plugin still writes the warning, for a run in a terminal.
+- OpenCode gives a plugin no logger, and `console.warn` does not reach its log file. So a name check that did not run adds a warning line to the tool result, where the agent and the person see it. The edit guard has no such channel, and stays silent.
 - The service `PATH` holds `/opt/homebrew/bin`, so the plugin finds `node` on this machine.
 
 ## 4. Read next
