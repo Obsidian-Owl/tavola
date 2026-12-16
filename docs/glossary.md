@@ -258,7 +258,12 @@ Homes: [factory](factory/README.md), [guardrails](factory/guardrails.md), [code 
 | Scenario | A given, when, then case in a spec, with an id such as `S-004` |
 | Trace matrix | The table from requirement to decision, rule id, scenario and test |
 | Red-first | Tests fail on their own commit before the code exists |
-| Edit guard | The `PreToolUse` hook, `factory edit-guard`, that blocks an edit to a frozen scenario test |
+| Agent harness | The program that runs an agent session and gives it tools, such as Claude Code, OpenCode or Codex |
+| Hook | A command that an agent harness runs before or after a tool call |
+| Hook input | The JSON that an agent harness sends a hook on standard input: the tool and its input |
+| Edited path | A file path that a hook input names as added, changed, moved or deleted |
+| Patch | One tool input that changes several files, with a `*** Add File:`, `*** Update File:`, `*** Delete File:` or `*** Move to:` line for each path |
+| Edit guard | The hook, `factory edit-guard`, that blocks an edit to a frozen scenario test in each agent harness |
 | Fixture | A temporary folder or Git repository that a factory test builds, with the files that the test needs |
 | Complexity ledger | The `plan.md` table that gives the scenario behind each new part |
 | Ratchet | A CI check that a metric is no worse than on `main` |
@@ -348,7 +353,7 @@ A name in code never uses a word of the first column. It uses the glossary term 
 |---|---|---|
 | K1 to K15 | The 15 key decisions | [overview §2](architecture/README.md#2-the-15-key-decisions) |
 | SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids by area: syntax, blocks, views, security, agents, packaging, PowerPoint, browser, engineering | [decision register](architecture/decision-register.md) |
-| U1 to U38 | Owner decisions. They override every other decision. | [decision register](architecture/decision-register.md#owner-decisions-u) |
+| U1 to U39 | Owner decisions. They override every other decision. | [decision register](architecture/decision-register.md#owner-decisions-u) |
 | C01 to C71 | Conflicts between earlier decisions, and their resolutions | [conflict log](architecture/conflict-log.md) |
 | EXP-01 to EXP-21 | Validation experiments | [experiments](architecture/experiments.md#1-product-experiments) |
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |

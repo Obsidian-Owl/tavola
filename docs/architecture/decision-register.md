@@ -1,8 +1,8 @@
 # Tavola v1 decision register
 
-**Status:** current. **Purpose:** the final status and title of each of the 143 decision ids, and the owner decisions U1 to U38. **Owner:** specification editor.
+**Status:** current. **Purpose:** the final status and title of each of the 144 decision ids, and the owner decisions U1 to U39. **Owner:** specification editor.
 
-This register lists every decision id from the nine analyses, with its final status, and the owner decisions U1 to U38. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C71) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
+This register lists every decision id from the nine analyses, with its final status, and the owner decisions U1 to U39. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C71) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
 
 To find one row, search for `^| SEC-07 |`.
 
@@ -27,8 +27,8 @@ To find one row, search for `^| SEC-07 |`.
 | 06 PKG | 21 | 6 | 3 | 12 | 0 | 0 |
 | 07 PPT | 6 | 6 | 0 | 0 | 0 | 0 |
 | 08 BRW | 8 | 5 | 0 | 3 | 0 | 0 |
-| 09 ENG | 30 | 29 | 0 | 1 | 0 | 0 |
-| **Total** | **143** | **79** | **13** | **50** | **1** | **0** |
+| 09 ENG | 31 | 30 | 0 | 1 | 0 | 0 |
+| **Total** | **144** | **80** | **13** | **50** | **1** | **0** |
 
 v1 drops eleven parts of decisions: it withdraws them, another decision supersedes them, or they wait for an open item. v1 defers nine to 1.x. The end of this register lists them, after the owner decisions.
 
@@ -223,6 +223,7 @@ v1 drops eleven parts of decisions: it withdraws them, another decision supersed
 | ENG-28 | Tavola security queries and threat model | Accepted | Add Tavola CodeQL queries, STRIDE threats in CALM and a `review-security` agent that reads SARIF. Add no Semgrep and no gitleaks. |
 | ENG-29 | Scheduled audits that open issues | Accepted | Run weekly drift, simplicity and security audits and monthly docs and factory health audits. Audits only open issues. |
 | ENG-30 | Name rules and lexicon checks | Accepted | Name each concept with its glossary term, and each function with a verb of one meaning. Check case, lexicon, paths, format keys and commits in CI, with a ratchet ([names](../factory/names.md#7-checks), U27 to U30, C71). |
+| ENG-31 | Edit guard in every agent harness | Accepted | Claude Code, OpenCode and Codex each call the same `edit-guard` and `names --hook` commands from their own settings file. One reader finds the edited paths of each hook input. CI stays the authority. Codex reads project hooks only in a trusted project, from the main checkout when it runs in a worktree, and each hook change needs a review in `/hooks`. Its hook also matches `Bash`, because some models send a patch through the shell tool ([guardrails §1](../factory/guardrails.md#1-where-guardrails-sit), U39). |
 
 ## Owner decisions (U)
 
@@ -268,6 +269,7 @@ These decisions override every analysis. "Question" names the question that each
 | U36 | Appetite as a guide | The appetite is a target for parsimony, not a gate. Over it, the agent records a warning and a reason. Over twice it, the project lead decides. It counts code, config and tests only. The plan checks it again against the spec, and a brief with more than three parts proposes a split. | Appetite question from the SL-50 plan: "a guideline and warning to try to get AI to think about parsimony. Not a hard gate"; owner answers of 14 December 2026, the second after the SL-50 size review | [factory §2](../factory/README.md#2-lanes); [guardrails §2.1](../factory/guardrails.md#21-size-the-work-scope-step); ENG-26 |
 | U37 | Parser for the TypeScript name check | `factory:names` reads TypeScript with `oxc-parser`. TypeScript 7 has no compiler API in JavaScript. | Parser question from the SL-50 code step; owner answer of 14 December 2026 | [names §7](../factory/names.md#7-checks); ENG-30 |
 | U38 | Layer 3 proof of a repository fact | A factory test of a fact about this repository MAY run the real command on the real repository. Name faults and task names are such facts. It amends U34. | U34 exemption question from the SL-51 review; owner answer of 15 December 2026 | [SL-51 plan §2](../../features/002-name-fixes/plan.md#2-architecture); [factory §5](../factory/README.md#5-proof-by-tests) |
+| U39 | Supported agent harnesses | The factory supports Claude Code, OpenCode and Codex with full guards. Cursor, Copilot and Gemini work through the files that they already read, and get no files of their own yet. | Harness scope question from the 003 plan; owner answer of 16 December 2026 | [003 plan §2](../../features/003-harness-guards/plan.md#2-architecture); [factory §8](../factory/README.md#8-agents) |
 
 U14 confirms the REV-05 answer to RQ3: Go and Python wrappers over one native binary ship in v1, built in M1. No U row answers RQ6. REV-08 decides it: the safety claim holds in embedded mode only with a `frame-src` rule in the host page, else restricted mode. It stands as decided. U13 and U14 close open item O19.
 

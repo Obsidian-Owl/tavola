@@ -62,4 +62,46 @@ describe("edit guard hook", () => {
     assert.equal(guard(fixture, "packages/view/src/deck.ts").code, 0);
     assert.equal(run(["edit-guard"], fixture.root, { stdin: "{}" }).code, 0);
   });
+
+  it("allows a patch that changes no frozen file", () => {
+    const fixture = repoWithRed();
+    const command = "*** Begin Patch\n*** Update File: packages/view/src/deck.ts\n*** End Patch";
+    const result = run(["edit-guard", "--base", "main"], fixture.root, {
+      stdin: JSON.stringify({ tool_name: "apply_patch", tool_input: { command } }),
+    });
+    assert.equal(result.code, 0);
+  });
+
+  it("blocks a patch that moves a frozen test, and names the old path", () => {
+    const fixture = repoWithRed();
+    const command = `*** Update File: ${TEST}\n*** Move to: conformance/browser/moved.ts`;
+    const result = run(["edit-guard", "--base", "main"], fixture.root, {
+      stdin: JSON.stringify({ tool_name: "apply_patch", tool_input: { command } }),
+    });
+    assert.equal(result.code, 2);
+    assert.match(result.stderr, /conformance\/browser\/deck.ts is a scenario test/);
+  });
+
+  it("allows an edit when the input is not valid JSON", () => {
+    const result = run(["edit-guard"], repoWithRed().root, { stdin: "not json" });
+    assert.equal(result.code, 0);
+  });
+
+  it("blocks a patch that Codex sends through the shell tool as a heredoc", () => {
+    const fixture = repoWithRed();
+    const command = `apply_patch <<'PATCH'\n*** Begin Patch\n*** Update File: ${TEST}\n*** End Patch\nPATCH`;
+    const result = run(["edit-guard", "--base", "main"], fixture.root, {
+      stdin: JSON.stringify({ tool_name: "Bash", tool_input: { command } }),
+    });
+    assert.equal(result.code, 2);
+    assert.match(result.stderr, /conformance\/browser\/deck.ts is a scenario test/);
+  });
+
+  it("allows an ordinary shell command that names a frozen test", () => {
+    const fixture = repoWithRed();
+    const result = run(["edit-guard", "--base", "main"], fixture.root, {
+      stdin: JSON.stringify({ tool_name: "Bash", tool_input: { command: `cat ${TEST}` } }),
+    });
+    assert.equal(result.code, 0);
+  });
 });
