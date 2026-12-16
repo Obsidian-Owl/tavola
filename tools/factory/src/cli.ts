@@ -7,7 +7,6 @@ import { checkCommits } from "./commits.ts";
 import { type FactoryConfig, loadConfig } from "./config.ts";
 import { loadFeatures } from "./features.ts";
 import { readText } from "./files.ts";
-import { field } from "./json.ts";
 import { type Lexicon, loadLexicon } from "./lexicon.ts";
 import {
   BASELINE_PATH,
@@ -28,6 +27,7 @@ import {
 import { changedFiles } from "./git.ts";
 import { type GitHubApi, restApi } from "./github.ts";
 import { editBlockReason, guardScenarioTests } from "./guard.ts";
+import { findEditedPaths } from "./hook-input.ts";
 import { checkPullRequestBody } from "./pull-request-body.ts";
 import { quoteProblems } from "./quotes.ts";
 import { checkRedFirst } from "./red-first.ts";
@@ -105,8 +105,8 @@ Commands:
                             Check names against docs/factory/names.md. TERM lists each symbol
                             that uses the term. --ratchet fails only faults above the baseline;
                             --write writes the baseline. --hook is the PostToolUse hook.
-  edit-guard [--base REF]   Claude Code PreToolUse hook: block an edit to a frozen scenario
-                            test. Reads the hook JSON on standard input. Exit 2 blocks.
+  edit-guard [--base REF]   Hook for Claude Code, Codex and OpenCode: block an edit to a frozen
+                            scenario test. Reads the hook JSON on standard input. Exit 2 blocks.
   review-bundle --head SHA --out DIR [--request-run ID]
                             Copy the changed files of the open pull request at SHA into DIR.
                             With --request-run, first check that the request job of that
@@ -193,15 +193,22 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
     );
   },
   "edit-guard"(root, config, options) {
-    const input: unknown = JSON.parse(options.stdin ?? "{}");
-    const path = field(field(input, "tool_input"), "file_path");
-    if (typeof path !== "string") return { code: 0, stdout: "", stderr: "" };
-    const file = toRepositoryFile(root, path);
+    let input: unknown = {};
+    try {
+      input = JSON.parse(options.stdin ?? "{}");
+    } catch {
+      return { code: 0, stdout: "", stderr: "" };
+    }
     const features = loadFeatures(root, config.featuresDir);
-    const reason = editBlockReason(root, features, options.base ?? "origin/main", file);
-    return reason === undefined
-      ? { code: 0, stdout: "", stderr: "" }
-      : { code: 2, stdout: "", stderr: `${reason}\n` };
+    const base = options.base ?? "origin/main";
+    const paths = findEditedPaths(root, input);
+    const reasons: string[] = [];
+    for (const edited of paths) {
+      const reason = editBlockReason(root, features, base, edited.path);
+      if (reason !== undefined) reasons.push(reason);
+    }
+    if (reasons.length === 0) return { code: 0, stdout: "", stderr: "" };
+    return { code: 2, stdout: "", stderr: `${reasons.join("\n")}\n` };
   },
   names(root, config, options) {
     if (options.commits) {
@@ -471,13 +478,22 @@ function namesHook(
   lexicon: Lexicon,
   stdin: string | undefined,
 ): RunResult {
-  const path = field(field(JSON.parse(stdin ?? "{}"), "tool_input"), "file_path");
-  if (typeof path !== "string") return { code: 0, stdout: "", stderr: "" };
-  const file = toRepositoryFile(root, path);
-  if (!listFiles(root, config).includes(file) || isBrokenSchema(root, file)) {
+  let input: unknown = {};
+  try {
+    input = JSON.parse(stdin ?? "{}");
+  } catch {
     return { code: 0, stdout: "", stderr: "" };
   }
-  const problems = withoutBaseline(checkNames(root, config, lexicon, [file]), loadBaseline(root));
+  const edited = findEditedPaths(root, input).filter((entry) => !entry.deleted);
+  if (edited.length === 0) return { code: 0, stdout: "", stderr: "" };
+  const problems: NameProblem[] = [];
+  for (const entry of edited) {
+    const file = toRepositoryFile(root, entry.path);
+    if (!listFiles(root, config).includes(file) || isBrokenSchema(root, file)) continue;
+    problems.push(
+      ...withoutBaseline(checkNames(root, config, lexicon, [file]), loadBaseline(root)),
+    );
+  }
   if (problems.length === 0) return { code: 0, stdout: "", stderr: "" };
   return {
     code: 2,
