@@ -18,7 +18,7 @@ Each command reads one JSON object on standard input. It reads the paths from th
 | 3 | `tool_input.command` | Codex `apply_patch`, and OpenCode `patch` through the plugin | Each path of a patch file line ([data model §2](../data-model.md#2-patch-file-lines)) |
 
 - An absolute path inside the root becomes relative to the root. A path outside the root is dropped (FR-006).
-- A `command` with no patch file line, such as a shell command, gives no path.
+- A `command` with no patch file line, such as `cat file`, gives no path. A shell command that holds a patch, such as `apply_patch <<'PATCH'`, gives its paths, because Codex sends a patch through its shell tool for some models.
 
 ## 2. Results
 
@@ -34,7 +34,7 @@ Each command reads one JSON object on standard input. It reads the paths from th
 | Harness | Before an edit | After an edit |
 |---|---|---|
 | Claude Code | `PreToolUse` in `.claude/settings.json`, no change | `PostToolUse`, no change |
-| Codex | `PreToolUse` in `.codex/hooks.json`, matcher `^(apply_patch\|Edit\|Write)$` | `PostToolUse`, the same matcher |
+| Codex | `PreToolUse` in `.codex/hooks.json`, matcher `^(apply_patch\|Edit\|Write\|Bash)$` | `PostToolUse`, the same matcher |
 | OpenCode | The permission hook of `.opencode/plugins/factory-guard.ts`: one call for each `edit` resource, with `filePath` | The tool hook after `edit`, `write` or `patch`: its `path` field sent as `filePath`, or its `patchText` sent as `command` |
 
 ## 4. Read next

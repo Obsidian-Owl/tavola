@@ -95,4 +95,11 @@ describe("hook input", () => {
     const result = findEditedPaths(real, { tool_input: { file_path: join(link, "src/new.ts") } });
     assert.deepEqual(result, [{ path: "src/new.ts", deleted: false }]);
   });
+
+  it("reads the patch of a heredoc that runs through the shell tool", () => {
+    const command =
+      "apply_patch <<'PATCH'\n*** Begin Patch\n*** Update File: src/h.ts\n*** End Patch\nPATCH";
+    const result = findEditedPaths("/repo", { tool_input: { command } });
+    assert.deepEqual(result, [{ path: "src/h.ts", deleted: false }]);
+  });
 });

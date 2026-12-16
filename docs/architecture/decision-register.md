@@ -223,7 +223,7 @@ v1 drops eleven parts of decisions: it withdraws them, another decision supersed
 | ENG-28 | Tavola security queries and threat model | Accepted | Add Tavola CodeQL queries, STRIDE threats in CALM and a `review-security` agent that reads SARIF. Add no Semgrep and no gitleaks. |
 | ENG-29 | Scheduled audits that open issues | Accepted | Run weekly drift, simplicity and security audits and monthly docs and factory health audits. Audits only open issues. |
 | ENG-30 | Name rules and lexicon checks | Accepted | Name each concept with its glossary term, and each function with a verb of one meaning. Check case, lexicon, paths, format keys and commits in CI, with a ratchet ([names](../factory/names.md#7-checks), U27 to U30, C71). |
-| ENG-31 | Edit guard in every agent harness | Accepted | Claude Code, OpenCode and Codex each call the same `edit-guard` and `names --hook` commands from their own settings file. One reader finds the edited paths of each hook input. CI stays the authority. Codex reads project hooks only in a trusted project, and each hook change needs a review in `/hooks` ([guardrails §1](../factory/guardrails.md#1-where-guardrails-sit), U39). |
+| ENG-31 | Edit guard in every agent harness | Accepted | Claude Code, OpenCode and Codex each call the same `edit-guard` and `names --hook` commands from their own settings file. One reader finds the edited paths of each hook input. CI stays the authority. Codex reads project hooks only in a trusted project, from the main checkout when it runs in a worktree, and each hook change needs a review in `/hooks`. Its hook also matches `Bash`, because some models send a patch through the shell tool ([guardrails §1](../factory/guardrails.md#1-where-guardrails-sit), U39). |
 
 ## Owner decisions (U)
 

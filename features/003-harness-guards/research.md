@@ -23,11 +23,12 @@
 | Harness | Hook file | Edit tool and path field | Block signal | Source |
 |---|---|---|---|---|
 | Claude Code | `.claude/settings.json` | `Edit`, `Write`: `tool_input.file_path` | Exit 2, reason on standard error | [Claude Code hooks](https://code.claude.com/docs/en/hooks) |
-| Codex 0.147 | `.codex/hooks.json`, in a trusted project only | `apply_patch` (matcher aliases `Edit`, `Write`): the patch body in `tool_input.command`, with no `file_path` | Exit 2, reason on standard error. A hook error or time-out lets the tool run. | [Codex hooks](https://developers.openai.com/codex/hooks) |
+| Codex 0.147 | `.codex/hooks.json`, in a trusted project only | `apply_patch` (matcher aliases `Edit`, `Write`): the patch body in `tool_input.command`, with no `file_path`. Some models run `apply_patch <<'PATCH'` through the shell tool, so the hook sees `Bash` and the same patch body in `command`. | Exit 2, reason on standard error. A hook error or time-out lets the tool run. | [Codex hooks](https://developers.openai.com/codex/hooks) |
 | OpenCode 2.5 | A plugin in `.opencode/plugins/` | `edit`, `write`, `patch`: the permission action `edit`, with each target path as a resource. `patch` has its body in `patchText`. | The permission hook sets `effect` to `deny`, with a `message` | [Plugins: server](https://opencode.ai/docs/build/plugins/server/), [tools](https://opencode.ai/docs/tools/) |
 
 - The patch lines are `*** Add File: P`, `*** Update File: P`, `*** Delete File: P` and `*** Move to: P`.
 - Codex reads a project `.codex/` folder only when the user trusts the project. Each new or changed hook needs a review in `/hooks` before it runs.
+- In a git worktree, Codex reads the `.codex/` folder of the main checkout and ignores the one in the worktree. The hooks then work only after the files reach the main checkout. A live test on 16 December 2026 showed both this and the shell tool form.
 - OpenCode does not run the hooks of `.claude/settings.json`. It reads `AGENTS.md` and `.claude/skills/`.
 - `names.ts` loads `oxc-parser` on first use. So `edit-guard` runs in a worktree with no installed dependencies, and `names --hook` fails open there.
 

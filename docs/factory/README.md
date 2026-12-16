@@ -135,7 +135,7 @@ The factory supports three agent harnesses (U39). Each calls the same two comman
 | Harness | Hook file | Notes |
 |---|---|---|
 | Claude Code | `.claude/settings.json` | Reads `AGENTS.md`, `.claude/skills/` and `.claude/agents/` |
-| Codex | `.codex/hooks.json` | Reads project hooks only in a trusted project. Review each change in `/hooks`. |
+| Codex | `.codex/hooks.json` | Reads project hooks only in a trusted project, and from the main checkout in a worktree. Review each change in `/hooks`. |
 | OpenCode | `.opencode/plugins/factory-guard.ts`, and `opencode.json` for the denies | Reads `AGENTS.md` and `.claude/skills/`, and loads the plugin on its own |
 
 Cursor, Copilot and Gemini read `AGENTS.md` and some skill folders, and have no factory hook files yet. Agents and skills for OpenCode and Codex wait for a later slice.
