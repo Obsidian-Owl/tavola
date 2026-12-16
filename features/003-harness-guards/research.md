@@ -31,12 +31,16 @@
 - OpenCode does not run the hooks of `.claude/settings.json`. It reads `AGENTS.md` and `.claude/skills/`.
 - `names.ts` loads `oxc-parser` on first use. So `edit-guard` runs in a worktree with no installed dependencies, and `names --hook` fails open there.
 
-## 3. Facts to check in the code step
+## 3. Facts found in the code step
 
-- The field names of the OpenCode tool hook after an edit: `event.tool`, `event.input` and the shape of `event.result`. The docs show them only in part. The code step logs one event in a live session first.
-- Whether oxlint and Biome check `.opencode/plugins/`. The plugin must pass both if they do.
-- Whether OpenCode writes runtime files beside a local plugin, such as `.opencode/node_modules/` or `.opencode/package.json`. If it does, `.gitignore` lists them.
-- The `PATH` of the OpenCode service. On this machine it holds `/opt/homebrew/bin`, so the plugin finds `node`.
+A live OpenCode 2.5.1 session gave these facts on 16 December 2026.
+
+- The permission event for `edit` and `write` holds `resources` with the path relative to the project, such as `["probe-file.txt"]`.
+- The event after a tool run has `tool`, `status`, `input` and `result`. `input` holds `path` for `edit` and `write`, not `filePath`. `result` is `{ output, content: [{ type, text }] }`.
+- A plugin file in `.opencode/plugins/` loads on its own, with no package import and no restart.
+- The `patch` tool is only for some GPT models, so no live event of it exists. The plugin reads its `patchText` field from the docs.
+- OpenCode gives a plugin no logger, and `console.warn` does not reach its log file. The plugin still writes the warning, for a run in a terminal.
+- The service `PATH` holds `/opt/homebrew/bin`, so the plugin finds `node` on this machine.
 
 ## 4. Read next
 

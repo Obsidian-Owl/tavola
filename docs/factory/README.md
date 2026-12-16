@@ -130,6 +130,16 @@ When the Tavola viewer can show charts and diagrams, specs and pull request summ
 
 Agents live in `.claude/agents/` and skills in `.claude/skills/`. Each agent has one job, the tools of that job only, and a definition of done.
 
+The factory supports three agent harnesses (U39). Each calls the same two commands, `edit-guard` and `names --hook`, from its own settings file (ENG-31).
+
+| Harness | Hook file | Notes |
+|---|---|---|
+| Claude Code | `.claude/settings.json` | Reads `AGENTS.md`, `.claude/skills/` and `.claude/agents/` |
+| Codex | `.codex/hooks.json` | Reads project hooks only in a trusted project. Review each change in `/hooks`. |
+| OpenCode | `.opencode/plugins/factory-guard.ts`, and `opencode.json` for the denies | Reads `AGENTS.md` and `.claude/skills/`, and loads the plugin on its own |
+
+Cursor, Copilot and Gemini read `AGENTS.md` and some skill folders, and have no factory hook files yet. Agents and skills for OpenCode and Codex wait for a later slice.
+
 | Agent | Job | Writes |
 |---|---|---|
 | `scout` | Write the brief: problem, user, lane, appetite, non-goals, risks | `brief.md` |
@@ -178,8 +188,8 @@ Paths set the risk class (ENG-21, U16). The diff and the agent can raise the cla
 
 | Class | Paths | Merge |
 |---|---|---|
-| High | `.github/`, `mise.toml`, `packages/core`, `packages/view`, `packages/exthost`, `schemas/`, `spec/`, `calm/`, `tools/factory/`, `tools/review-runner/`, `tools/doccheck/`. Lint, type, format and agent settings. `docs/spec/`, `docs/factory/`, the decision register, the conflict log and the two standards. | A code owner approves |
-| Medium | Other folders in `packages/` and `tools/`; `go/`, `python/`, `extensions/`; expected results in `conformance/`; agents and Spec Kit files; `package.json` and the lockfile | A code owner approves |
+| High | `.github/`, `mise.toml`, `packages/core`, `packages/view`, `packages/exthost`, `schemas/`, `spec/`, `calm/`, `tools/factory/`, `tools/review-runner/`, `tools/doccheck/`. Lint, type, format and agent settings, including `opencode.json`, `.opencode/`, `.codex/` and `.gemini/`. `docs/spec/`, `docs/factory/`, the decision register, the conflict log and the two standards. | A code owner approves |
+| Medium | Other folders in `packages/` and `tools/`; `go/`, `python/`, `extensions/`; expected results in `conformance/`; agents, skills (`.agents/`) and Spec Kit files; `package.json` and the lockfile | A code owner approves |
 | Low | Other files in `docs/`; `examples/`; `features/`; new tests that change no expected result | Automatic, after every gate passes and the review closes by Route A |
 
 The ruleset needs no approval count. With a second maintainer, it needs a code owner review, and CODEOWNERS lists only the high and medium paths. Thus a person approves each high or medium change. While one maintainer works alone, code owner review is off (U25). The maintainer approves a change when they add it to the merge queue. The merge queue and the three required checks of [engineering §6](../architecture/engineering.md#6-pull-request-gates) stay as they are.
@@ -222,6 +232,7 @@ Phase 1 adds the factory tool versions to [pins §7](../architecture/pins.md#7-t
 | [ENG-28](../architecture/decision-register.md#09-engineering-platform-eng) | Tavola security queries and threat model |
 | [ENG-29](../architecture/decision-register.md#09-engineering-platform-eng) | Scheduled audits that open issues |
 | [ENG-30](../architecture/decision-register.md#09-engineering-platform-eng) | Name rules and lexicon checks |
+| [ENG-31](../architecture/decision-register.md#09-engineering-platform-eng) | Edit guard in every agent harness |
 | [C70](../architecture/conflict-log.md) | Automatic merge for low-risk changes |
 | [C71](../architecture/conflict-log.md) | Format keys in kebab-case |
 | [U15 to U22](../architecture/decision-register.md#owner-decisions-u) | Owner decisions on the factory |
@@ -231,6 +242,7 @@ Phase 1 adds the factory tool versions to [pins §7](../architecture/pins.md#7-t
 | [U34](../architecture/decision-register.md#owner-decisions-u) | Layer 3 proof for factory tools |
 | [U38](../architecture/decision-register.md#owner-decisions-u) | Layer 3 proof of a repository fact |
 | [U36](../architecture/decision-register.md#owner-decisions-u) | Appetite as a guide |
+| [U39](../architecture/decision-register.md#owner-decisions-u) | Supported agent harnesses |
 
 ## 14. Read next
 

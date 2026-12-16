@@ -75,7 +75,7 @@ Follow [names](../../docs/factory/names.md#2-the-lexicon). The glossary rows com
 
 | Risk | Response |
 |---|---|
-| The OpenCode tool hook fields differ from the docs | The code step logs one live event first ([research §3](research.md#3-facts-to-check-in-the-code-step)). The guard uses the permission hook, which the docs define in full. |
+| The OpenCode hook fields change in a later release | The live events fixed the field names ([research §3](research.md#3-facts-found-in-the-code-step)). A change shows as a missing fault or a missing block, and the live check of the quickstart finds it. |
 | Codex re-trusts hooks by hash | Each change to `.codex/hooks.json` needs a review in `/hooks`. ENG-31 states it. |
 | Codex does not read `.codex/` in an untrusted checkout or worktree | ENG-31 states it. CI stays the authority. |
 

@@ -35,7 +35,7 @@ Each command reads one JSON object on standard input. It reads the paths from th
 |---|---|---|
 | Claude Code | `PreToolUse` in `.claude/settings.json`, no change | `PostToolUse`, no change |
 | Codex | `PreToolUse` in `.codex/hooks.json`, matcher `^(apply_patch\|Edit\|Write)$` | `PostToolUse`, the same matcher |
-| OpenCode | The permission hook of `.opencode/plugins/factory-guard.ts`: one call for each `edit` resource, with `filePath` | The tool hook after `edit`, `write` or `patch`: `filePath`, or `patchText` sent as `command` |
+| OpenCode | The permission hook of `.opencode/plugins/factory-guard.ts`: one call for each `edit` resource, with `filePath` | The tool hook after `edit`, `write` or `patch`: its `path` field sent as `filePath`, or its `patchText` sent as `command` |
 
 ## 4. Read next
 

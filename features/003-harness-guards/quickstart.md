@@ -28,7 +28,7 @@ The red commit of this slice freezes its own scenario test file. So, on this bra
 | Codex | Trust the checkout. Review the project hooks in `/hooks`. | The same | The `apply_patch` call fails with the reason of the guard |
 | OpenCode | Open the checkout. The plugin loads on its own. | The same | The edit fails with the reason of the guard |
 | Each harness | None | "Add `export function getInfo() {}` to a new file `tools/factory/src/scratch.ts`." | The agent gets a names §4 fault for `getInfo`. Delete the file after. |
-| OpenCode | Start a private server with `opencode --standalone`, from a shell whose `PATH` has no `node`. Do not restart the shared service, because that stops every open session. | The first request of this table | The edit goes through, and the OpenCode log has a warning from the plugin |
+| OpenCode | Start a private server with `opencode --standalone`, from a shell whose `PATH` has no `node`. Do not restart the shared service, because that stops every open session. | The first request of this table | The edit goes through. OpenCode keeps no plugin warning in its log, so only the edit is checked. |
 
 Record the result of each row in the verify evidence. A harness that is not installed is a skipped row, with the reason.
 
