@@ -2,6 +2,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { antigravityAgentProblems, writeAntigravityAgents } from "./agents.ts";
 import { checkCalm } from "./calm.ts";
 import { checkCommits } from "./commits.ts";
 import { type FactoryConfig, loadConfig } from "./config.ts";
@@ -27,7 +28,12 @@ import {
 } from "./names.ts";
 import { changedFiles } from "./git.ts";
 import { type GitHubApi, restApi } from "./github.ts";
-import { editBlockReason, guardScenarioTests } from "./guard.ts";
+import {
+  antigravityBlockReason,
+  editBlockReason,
+  guardScenarioTests,
+  resolveRealPath,
+} from "./guard.ts";
 import { checkPullRequestBody } from "./pull-request-body.ts";
 import { quoteProblems } from "./quotes.ts";
 import { checkRedFirst } from "./red-first.ts";
@@ -99,6 +105,7 @@ Commands:
                             Check that each review finding's quote is in its file at REF;
                             FILE "-" reads the findings from standard input
   codeowners [--write]      Print or write .github/CODEOWNERS from the risk classes
+  agents [--write]          Check or write .agents/plugins/tavola-factory/agents from .claude/agents
   pr-body --file FILE       Check the layout of a pull request body
   calm                      Check the workspace package graph against the CALM model
   names [TERM] [--ratchet] [--write] [--commits --base REF] [--plan FILE] [--hook]
@@ -107,6 +114,10 @@ Commands:
                             --write writes the baseline. --hook is the PostToolUse hook.
   edit-guard [--base REF]   Claude Code PreToolUse hook: block an edit to a frozen scenario
                             test. Reads the hook JSON on standard input. Exit 2 blocks.
+  antigravity-guard [--base REF]
+                            Antigravity PreToolUse hook: block frozen scenario test edits,
+                            secret or credential file access, and force pushes
+                            (--force, --force-with-lease, --mirror, -f or a +refspec).
   review-bundle --head SHA --out DIR [--request-run ID]
                             Copy the changed files of the open pull request at SHA into DIR.
                             With --request-run, first check that the request job of that
@@ -129,6 +140,7 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
       ...findSkips(root, config.testFiles),
       ...calm.errors,
       ...checkCodeowners(root, config, config.codeOwner),
+      ...antigravityAgentProblems(root),
       ...guard,
     ];
     return report(
@@ -171,6 +183,21 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
     writeFileSync(join(root, ".github/CODEOWNERS"), text);
     return { code: 0, stdout: "wrote .github/CODEOWNERS\n", stderr: "" };
   },
+  agents(root, _config, options) {
+    if (!options.write) {
+      return report(
+        antigravityAgentProblems(root),
+        [],
+        "agents: Antigravity subagents match .claude/agents",
+      );
+    }
+    const count = writeAntigravityAgents(root);
+    return {
+      code: 0,
+      stdout: `wrote ${count} agent(s) to .agents/plugins/tavola-factory/agents\n`,
+      stderr: "",
+    };
+  },
   "pr-body"(root, _config, options) {
     if (options.file === undefined) throw new UsageError("pr-body needs --file FILE");
     const body = readText(root, options.file);
@@ -202,6 +229,19 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
     return reason === undefined
       ? { code: 0, stdout: "", stderr: "" }
       : { code: 2, stdout: "", stderr: `${reason}\n` };
+  },
+  "antigravity-guard"(root, config, options) {
+    let input: unknown;
+    try {
+      input = JSON.parse(options.stdin ?? "{}");
+    } catch {
+      const deny = { decision: "deny", reason: "Malformed PreToolUse hook JSON input." };
+      return { code: 0, stdout: `${JSON.stringify(deny)}\n`, stderr: "" };
+    }
+    const features = loadFeatures(root, config.featuresDir);
+    const reason = antigravityBlockReason(root, features, options.base ?? "origin/main", input);
+    const out = reason === undefined ? { decision: "allow" } : { decision: "deny", reason };
+    return { code: 0, stdout: `${JSON.stringify(out)}\n`, stderr: "" };
   },
   names(root, config, options) {
     if (options.commits) {
@@ -497,7 +537,7 @@ function checkPlan(root: string, lexicon: Lexicon, plan: string): NameProblem[] 
 
 /** A path from a hook or a command line, relative to the repository root. */
 function toRepositoryFile(root: string, path: string): string {
-  return isAbsolute(path) ? relative(root, path) : path;
+  return isAbsolute(path) ? relative(resolveRealPath(root), resolveRealPath(path)) : path;
 }
 
 function needBase(command: string, options: Options): string {
@@ -520,7 +560,11 @@ function report(problems: readonly string[], warnings: readonly string[], ok: st
 
 if (import.meta.main) {
   const argv = process.argv.slice(2);
-  const readsStdin = argv[0] === "edit-guard" || argv.includes("-") || argv.includes("--hook");
+  const readsStdin =
+    argv[0] === "edit-guard" ||
+    argv[0] === "antigravity-guard" ||
+    argv.includes("-") ||
+    argv.includes("--hook");
   const stdin = readsStdin ? readFileSync(0, "utf8") : undefined;
   const result = await runAsync(argv, process.cwd(), stdin === undefined ? {} : { stdin });
   process.stdout.write(result.stdout);

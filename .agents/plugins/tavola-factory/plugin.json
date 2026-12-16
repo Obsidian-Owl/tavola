@@ -1,0 +1,8 @@
+{
+  "name": "tavola-factory",
+  "displayName": "Tavola Factory",
+  "version": "0.1.0",
+  "description": "Tavola software factory subagents for architectural planning, red-first testing, implementation, verification, and 6-lens pull request review.",
+  "logo": "assets/logo.svg",
+  "repository": "https://github.com/Obsidian-Owl/tavola"
+}

@@ -50,6 +50,7 @@ LAYERS = [
     (r"^\.claude/review/", "L2"),
     (r"^\.specify/", "TOOL"),
     (r"^\.claude/", "TOOL"),
+    (r"^\.agents/", "TOOL"),
     (r"^\.github/", "TOOL"),
 ]
 BUDGET = {"L0": 500, "L1": 2500, "L2": 3500}

@@ -128,7 +128,7 @@ When the Tavola viewer can show charts and diagrams, specs and pull request summ
 
 ## 8. Agents
 
-Agents live in `.claude/agents/` and skills in `.claude/skills/`. Each agent has one job, the tools of that job only, and a definition of done.
+Agents live in `.claude/agents/` and skills in `.claude/skills/`. `.agents/` shares those skills and holds generated subagents, `antigravity-guard` hooks and a cloud bootstrap for Antigravity (ENG-31, U39). Each agent has one job, the tools of that job only, and a definition of done.
 
 | Agent | Job | Writes |
 |---|---|---|
@@ -222,6 +222,7 @@ Phase 1 adds the factory tool versions to [pins §7](../architecture/pins.md#7-t
 | [ENG-28](../architecture/decision-register.md#09-engineering-platform-eng) | Tavola security queries and threat model |
 | [ENG-29](../architecture/decision-register.md#09-engineering-platform-eng) | Scheduled audits that open issues |
 | [ENG-30](../architecture/decision-register.md#09-engineering-platform-eng) | Name rules and lexicon checks |
+| [ENG-31](../architecture/decision-register.md#09-engineering-platform-eng) | Antigravity workspace layout and guardrails |
 | [C70](../architecture/conflict-log.md) | Automatic merge for low-risk changes |
 | [C71](../architecture/conflict-log.md) | Format keys in kebab-case |
 | [U15 to U22](../architecture/decision-register.md#owner-decisions-u) | Owner decisions on the factory |
@@ -231,6 +232,7 @@ Phase 1 adds the factory tool versions to [pins §7](../architecture/pins.md#7-t
 | [U34](../architecture/decision-register.md#owner-decisions-u) | Layer 3 proof for factory tools |
 | [U38](../architecture/decision-register.md#owner-decisions-u) | Layer 3 proof of a repository fact |
 | [U36](../architecture/decision-register.md#owner-decisions-u) | Appetite as a guide |
+| [U39](../architecture/decision-register.md#owner-decisions-u) | Antigravity as a second agent environment |
 
 ## 14. Read next
 
