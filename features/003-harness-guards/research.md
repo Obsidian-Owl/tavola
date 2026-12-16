@@ -1,0 +1,43 @@
+# Research: harness guards
+
+> **Summary**
+> - **What:** the facts about the hooks of Claude Code, OpenCode and Codex that the design of slice 003 rests on, and the choices made from them.
+> - **Who:** the implementer, and the reviewer of the plan.
+> - **Decision:** one input reader in the factory CLI. Codex calls the CLI from `.codex/hooks.json`. OpenCode calls it from a project plugin.
+
+**Status:** current. **Read next:** [plan](plan.md#1-approach), [hook input contract](contracts/hook-input.md#1-input-shapes).
+
+## 1. Decisions
+
+| Id | Decision | Reason | Options not chosen |
+|---|---|---|---|
+| R1 | One function in the CLI reads the edited paths of each harness input. `edit-guard` and `names --hook` both call it. | One model for the hook input. Each harness file stays a thin call. | A converter in each harness file. Codex runs plain commands, so its converter would be a second program. |
+| R2 | The patch reader reads only the four documented file lines. | The Codex and OpenCode patch formats share these lines. Other lines carry content, not paths. | A full patch parser. No scenario needs the content. |
+| R3 | `.codex/hooks.json` runs the CLI from the repository root, found by `git rev-parse --show-toplevel`. | Codex runs hooks from the session folder, which can be below the root. | The `cwd` field of the input. The CLI takes its root from the process folder. |
+| R4 | The OpenCode plugin uses the permission hook for `edit-guard`, and the tool hook after an edit for `names --hook`. | The permission hook gets each edited path of `edit`, `write` and `patch` as a resource. A deny there stops the tool before it runs. | The tool hook before an edit. Its input differs for each tool. |
+| R5 | The plugin imports no package. It exports the plugin object directly and runs the CLI with `node:child_process`. | No new dependency (FR-012). OpenCode needs only a default export with an `id` and a `setup` function. | `Plugin.define` from `@opencode/plugin`. It adds a dependency for one type check. |
+| R6 | Bad JSON or an input with no path exits 0. | A hook must not stop an agent on its own fault. CI is the authority (guardrails §1). | Exit 1. Claude Code and Codex treat it as a hook error, and some versions show it to the agent. |
+
+## 2. Facts from the harness docs
+
+| Harness | Hook file | Edit tool and path field | Block signal | Source |
+|---|---|---|---|---|
+| Claude Code | `.claude/settings.json` | `Edit`, `Write`: `tool_input.file_path` | Exit 2, reason on standard error | [Claude Code hooks](https://code.claude.com/docs/en/hooks) |
+| Codex 0.147 | `.codex/hooks.json`, in a trusted project only | `apply_patch` (matcher aliases `Edit`, `Write`): the patch body in `tool_input.command`, with no `file_path` | Exit 2, reason on standard error. A hook error or time-out lets the tool run. | [Codex hooks](https://developers.openai.com/codex/hooks) |
+| OpenCode 2.5 | A plugin in `.opencode/plugins/` | `edit`, `write`, `patch`: the permission action `edit`, with each target path as a resource. `patch` has its body in `patchText`. | The permission hook sets `effect` to `deny`, with a `message` | [Plugins: server](https://opencode.ai/docs/build/plugins/server/), [tools](https://opencode.ai/docs/tools/) |
+
+- The patch lines are `*** Add File: P`, `*** Update File: P`, `*** Delete File: P` and `*** Move to: P`.
+- Codex reads a project `.codex/` folder only when the user trusts the project. Each new or changed hook needs a review in `/hooks` before it runs.
+- OpenCode does not run the hooks of `.claude/settings.json`. It reads `AGENTS.md` and `.claude/skills/`.
+- `names.ts` loads `oxc-parser` on first use. So `edit-guard` runs in a worktree with no installed dependencies, and `names --hook` fails open there.
+
+## 3. Facts to check in the code step
+
+- The field names of the OpenCode tool hook after an edit: `event.tool`, `event.input` and the shape of `event.result`. The docs show them only in part. The code step logs one event in a live session first.
+- Whether oxlint and Biome check `.opencode/plugins/`. The plugin must pass both if they do.
+- Whether OpenCode writes runtime files beside a local plugin, such as `.opencode/node_modules/` or `.opencode/package.json`. If it does, `.gitignore` lists them.
+- The `PATH` of the OpenCode service. On this machine it holds `/opt/homebrew/bin`, so the plugin finds `node`.
+
+## 4. Read next
+
+- [Plan](plan.md#2-architecture): the parts and the test strategy.
