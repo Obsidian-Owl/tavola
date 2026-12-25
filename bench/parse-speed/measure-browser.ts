@@ -81,20 +81,26 @@ export interface SweepStep {
   readonly milliseconds: number[];
 }
 
-// Grows the body by SWEEP_STEP until the median reaches SWEEP_BUDGET. Undefined: even the first step misses.
+// Grows the body by SWEEP_STEP until the median reaches `stop` ms, by default SWEEP_BUDGET.
+// A stop above SWEEP_BUDGET lets the report apply the budget after calibration.
+// Undefined: even the first step reaches SWEEP_BUDGET.
 // The sweep times the page, not a Worker: the CDP CPU throttle slows the page but not a Worker
 // (measured: 4 times on the page, none in the Worker). The parse code is the same in both.
 export async function findBodyByteLimit(
   session: BrowserSession,
   kind: TestFileKind,
   steps: SweepStep[],
+  stop = SWEEP_BUDGET,
 ): Promise<number | undefined> {
   let limit: number | undefined;
+  let missed = false;
   for (let bytes = SWEEP_STEP; bytes <= SWEEP_CEILING; bytes += SWEEP_STEP) {
     const milliseconds = await measureParse(session, buildTestFile(kind, bytes), undefined, false);
     steps.push({ bytes, milliseconds });
-    if (buildSummary(milliseconds).median >= SWEEP_BUDGET) break;
-    limit = bytes;
+    const median = buildSummary(milliseconds).median;
+    if (median >= SWEEP_BUDGET) missed = true;
+    if (!missed) limit = bytes;
+    if (median >= stop) break;
   }
   return limit;
 }

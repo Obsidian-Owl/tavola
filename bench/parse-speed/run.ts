@@ -1,5 +1,5 @@
 // Runs the EXP-06 measures and writes one run (FR-009, data model "Run"), or prints the report.
-//   node run.ts [--only parse,edit,request,browser,sweep] [--out results.json]
+//   node run.ts [--only parse,edit,request,browser,sweep] [--out results.json] [--sweep-stop 2000]
 //   node run.ts --report results-ci.json [results-ci-2.json] [--laptop results-laptop.json]
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -45,7 +45,7 @@ function getCommit(): string {
   return spawnSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).stdout.trim() || "unknown";
 }
 
-async function measureAll(only: readonly string[]): Promise<Run> {
+async function measureAll(only: readonly string[], sweepStop: number): Promise<Run> {
   const run: Run = {
     runner: process.env.GITHUB_ACTIONS
       ? `GitHub Actions ${process.env.ImageOS ?? ""} ${process.env.ImageVersion ?? ""}`.trim()
@@ -97,7 +97,7 @@ async function measureAll(only: readonly string[]): Promise<Run> {
     for (const kind of KINDS) {
       const steps: SweepStep[] = [];
       log(`sweep chromium ${kind}`);
-      const limit = await findBodyByteLimit(session, kind, steps);
+      const limit = await findBodyByteLimit(session, kind, steps, sweepStop);
       run.bodyByteLimits[kind] = limit ?? null;
       for (const step of steps) {
         run.samples.push(toSamples("sweep", "chromium", 4, buildTestFile(kind, step.bytes), step.milliseconds));
@@ -115,6 +115,7 @@ const { values, positionals } = parseArgs({
     out: { type: "string", default: "results.json" },
     report: { type: "boolean", default: false },
     laptop: { type: "string" },
+    "sweep-stop": { type: "string", default: "2000" },
   },
 });
 
@@ -126,7 +127,7 @@ if (values.report) {
   const only = values.only.split(",");
   const unknown = only.filter((name) => !ALL_MEASURES.includes(name));
   if (unknown.length > 0) throw new Error(`unknown measure: ${unknown.join(", ")}`);
-  const run = await measureAll(only);
+  const run = await measureAll(only, Number(values["sweep-stop"]));
   writeFileSync(values.out, `${JSON.stringify(run, null, 1)}\n`);
   process.stderr.write(`wrote ${values.out}: ${run.samples.length} sample sets\n`);
 }

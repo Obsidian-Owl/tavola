@@ -38,7 +38,8 @@ jobs:
           install_args: node pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
-      - run: node run.ts --out results-ci.json
+      # Sweep on to 4 s of CI time, so the report can apply the 2 s budget after calibration (factor 1.80).
+      - run: node run.ts --out results-ci.json --sweep-stop 4000
       - run: node run.ts --report results-ci.json >> "${GITHUB_STEP_SUMMARY}"
       # The log carries the run too: some readers can reach the job log but not the artefact store.
       - name: Print the run between markers

@@ -93,17 +93,28 @@ export function renderReport(ciRuns: readonly Run[], laptop?: Run): string {
     "",
     "## Body byte limit",
     "",
-    "The largest body that parses in less than 2 s in Chromium with a 4 times CPU throttle (FR-007). Steps of 256 KiB.",
+    `The largest body that parses in less than 2 s in Chromium with a 4 times CPU throttle (FR-007), in steps of 256 KiB. The raw limit uses the CI time. The calibrated limit divides each CI median by the factor ${format(factor)} first. "At least" marks a sweep that stopped before the calibrated time reached 2 s.`,
     "",
-    "| File kind | " + ciRuns.map((_, index) => `CI ${index + 1}`).join(" | ") + " |",
-    "|---|" + ciRuns.map(() => "---|").join(""),
+    "| File kind | Run | Raw limit | Calibrated limit |",
+    "|---|---|---|---|",
   );
   for (const kind of Object.keys(ciRuns[0].bodyByteLimits)) {
-    const cells = ciRuns.map((run) => {
-      const limit = run.bodyByteLimits[kind as keyof Run["bodyByteLimits"]];
-      return limit === null || limit === undefined ? "under 256 KiB" : formatBytes(limit);
-    });
-    lines.push(`| ${kind} | ${cells.join(" | ")} |`);
+    for (const [index, run] of ciRuns.entries()) {
+      const raw = run.bodyByteLimits[kind as keyof Run["bodyByteLimits"]];
+      const steps = run.samples
+        .filter((samples) => samples.measure.name === "sweep" && samples.testFile.kind === kind)
+        .map((samples) => ({ bytes: samples.testFile.bytes, median: buildSummary(samples.milliseconds).median / factor }))
+        .sort((left, right) => left.bytes - right.bytes);
+      const firstMiss = steps.findIndex((step) => step.median >= 2000);
+      const passing = firstMiss === -1 ? steps : steps.slice(0, firstMiss);
+      const calibrated =
+        passing.length === 0
+          ? "under 256 KiB"
+          : `${firstMiss === -1 ? "at least " : ""}${formatBytes(passing[passing.length - 1].bytes)}`;
+      lines.push(
+        `| ${kind} | CI ${index + 1} | ${raw === null || raw === undefined ? "under 256 KiB" : formatBytes(raw)} | ${calibrated} |`,
+      );
+    }
   }
 
   lines.push("", "## Calibration", "");
