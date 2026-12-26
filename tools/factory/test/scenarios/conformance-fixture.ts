@@ -1,6 +1,6 @@
 /**
  * A fixture adapter for the conformance harness scenarios of feature 007.
- * Its first argument picks a mode: pass, differ, exit, noise, trailing, hang or linger.
+ * Its first argument picks a mode: pass, differ, exit, noise, bare, trailing, hang or linger.
  */
 import { createHash } from "node:crypto";
 import { createInterface } from "node:readline";
@@ -18,11 +18,15 @@ lines.on("line", (line) => {
     writeLine({ protocol: 1, implementation: "fixture", version: "1.0.0", classes: ["parser"] });
     return;
   }
-  process.stderr.write(`fixture adapter: case ${request.id}\n`);
+  process.stderr.write("fixture adapter: a case request\n");
   if (mode === "exit") process.exit(3);
   if (mode === "hang") return;
   if (mode === "linger") {
     setInterval(() => {}, 1000);
+    return;
+  }
+  if (mode === "bare") {
+    writeLine({ id: request.id });
     return;
   }
   if (mode === "noise") {

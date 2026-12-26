@@ -58,11 +58,13 @@ const PATH_CASE = buildCase(
 );
 
 /** A suite folder with the given cases, and the exact bytes of the path case under files/. */
-function buildSuite(cases: object[]): string {
+function buildSuite(cases: object[], withFiles = true): string {
   const suite = mkdtempSync(join(tmpdir(), "tavola-conformance-"));
   mkdirSync(join(suite, "cases/syn"), { recursive: true });
-  mkdirSync(join(suite, "files"));
-  writeFileSync(join(suite, "files/bytes.tavola.md"), BYTES);
+  if (withFiles) {
+    mkdirSync(join(suite, "files"));
+    writeFileSync(join(suite, "files/bytes.tavola.md"), BYTES);
+  }
   cases.forEach((value, index) => {
     writeFileSync(join(suite, `cases/syn/${index}.json`), JSON.stringify(value));
   });
@@ -161,47 +163,91 @@ describe("conformance harness", () => {
         !entry.differences.some((line) => /message|endLine|endColumn/.test(line)),
         "a member outside the four diagnostic members must not fail a case",
       );
-      assert.ok(run.output.includes(entry.id), `the output does not name ${entry.id}`);
+      assert.ok(
+        run.output.includes(`FAIL ${entry.id} (parser)`),
+        `the harness names no failed case ${entry.id}`,
+      );
+      assert.match(
+        run.output,
+        /^ {2}tree\.mode: /m,
+        "the harness output names no member that differs",
+      );
     }
   });
 
   it("007/S-003 a run stops with exit code 2 on a broken case or a broken adapter, and claims no pass", () => {
-    const stops: [string, object[], string, string[]][] = [
-      ["a case with a bad id", [{ ...TEXT_CASE, id: "Bad Id" }], fixture("pass"), []],
-      ["two cases with one id", [TEXT_CASE, TEXT_CASE], fixture("pass"), []],
+    const noFiles = { files: false };
+    const stops: [string, object[], string, string[], RegExp, { files?: boolean }?][] = [
+      [
+        "a case with a bad id",
+        [{ ...TEXT_CASE, id: "Bad Id" }],
+        fixture("pass"),
+        [],
+        /id must hold/,
+      ],
+      ["two cases with one id", [TEXT_CASE, TEXT_CASE], fixture("pass"), [], /is not unique/],
       [
         "a path outside conformance/files",
         [{ ...PATH_CASE, input: { path: "conformance/files/../cases/syn/0.json" } }],
         fixture("pass"),
         [],
+        /is outside conformance\/files/,
       ],
       [
-        "a class that the adapter does not claim",
+        "a suite with no files folder",
+        [PATH_CASE],
+        fixture("pass"),
+        [],
+        /has no files folder/,
+        noFiles,
+      ],
+      [
+        "a --classes value that the adapter does not claim",
         [TEXT_CASE],
         fixture("pass"),
         ["--classes", "validator"],
+        /does not claim the class validator/,
       ],
-      ["an adapter that exits", [TEXT_CASE], fixture("exit"), []],
-      ["an adapter that writes noise", [TEXT_CASE], fixture("noise"), []],
+      ["an adapter that exits", [TEXT_CASE], fixture("exit"), [], /exited with code 3/],
+      ["an adapter that writes noise", [TEXT_CASE], fixture("noise"), [], /not a JSON object/],
+      [
+        "a response with no tree",
+        [TEXT_CASE],
+        fixture("bare"),
+        [],
+        /no tree object or diagnostics list/,
+      ],
       [
         "an adapter that writes a line after its last response",
         [TEXT_CASE],
         fixture("trailing"),
         [],
+        /answers no request/,
       ],
-      ["an adapter that hangs", [TEXT_CASE], fixture("hang"), ["--timeout", "500"]],
+      [
+        "an adapter that hangs",
+        [TEXT_CASE],
+        fixture("hang"),
+        ["--timeout", "500"],
+        /did not answer in 500/,
+      ],
       [
         "an adapter that hangs and keeps running",
         [TEXT_CASE],
         fixture("linger"),
         ["--timeout", "500"],
+        /did not answer in 500/,
       ],
     ];
-    for (const [cause, cases, adapter, extra] of stops) {
-      const suite = buildSuite(cases);
+    for (const [cause, cases, adapter, extra, expected, options] of stops) {
+      const suite = buildSuite(cases, options?.files ?? true);
       const run = runHarness(suite, adapter, extra);
       assert.equal(run.status, 2, `${cause}: ${run.output}`);
-      assert.match(run.output, /conformance: /, `${cause}: the output names no cause`);
+      assert.match(
+        run.output,
+        new RegExp(`conformance: .*${expected.source}`),
+        `${cause}: ${run.output}`,
+      );
       assert.ok(!existsSync(join(suite, "results")), `${cause}: the run wrote a results file`);
     }
   });
