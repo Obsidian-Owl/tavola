@@ -50,7 +50,7 @@ self.onmessage = async (e: MessageEvent) => {
       const magic = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a].every((b, i) => bytes[i] === b);
       png = { ok: magic, bytes: bytes.length, ms: performance.now() - t };
     } catch (err) {
-      png = { ok: false, error: err instanceof Error ? err.message : String(err) };
+      png = { ok: false, width: scene.width, height: scene.height, error: err instanceof Error ? err.message : String(err) };
     }
     post({ id, ok: true, svg, scene, unsupported, renderMs, convertMs, png, shim: { ...shimStats } });
   } catch (err) {
