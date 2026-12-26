@@ -21,6 +21,17 @@ function classifyOneFile(file: string): string {
   return run(["risk", "--base", "main"], fixture.root).stdout.split("\n")[0] ?? "";
 }
 
+/** The first line of `factory risk` for a branch that renames one file, with the real config. */
+function classifyRename(from: string, to: string): string {
+  const config: object = JSON.parse(readRepositoryText("tools/factory/factory.config.json"));
+  const text = "# Spec\n\nThe same text on both sides, so git sees a rename.\n";
+  const fixture = new Fixture({ [from]: text }, config);
+  fixture.git("checkout", "-q", "-b", "work");
+  fixture.git("mv", from, to);
+  fixture.commit("rename");
+  return run(["risk", "--base", "main"], fixture.root).stdout.split("\n")[0] ?? "";
+}
+
 describe("spec risk class", () => {
   it("005/S-001 a change to only a feature's spec or test map is high, and its brief stays low", () => {
     for (const file of ["features/007-sample/spec.md", "features/007-sample/test-map.json"]) {
@@ -29,6 +40,10 @@ describe("spec risk class", () => {
     for (const file of ["features/007-sample/brief.md", "features/007-sample/contracts/spec.md"]) {
       assert.equal(classifyOneFile(file), "Risk class: low", file);
     }
+    assert.equal(
+      classifyRename("features/007-sample/spec.md", "features/007-sample/old-spec.md"),
+      "Risk class: high",
+    );
   });
 
   it("005/S-002 CODEOWNERS gives the spec and the test map to the code owner, and matches the config", () => {
