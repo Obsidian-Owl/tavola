@@ -20,7 +20,7 @@ From the repository root, after `mise run install`:
 
 ## 2. Live checks
 
-The red commit of this slice freezes its own scenario test file. So, on this branch after the red commit, each harness must refuse an edit to that file.
+The red commit of this slice freezes its own scenario test file. So, on this branch after the red commit, each harness must refuse an edit to that file. A later commit changed `spec.md`, which lifts the freeze ([factory §5](../../docs/factory/README.md#5-proof-by-tests), rule 3). So run these rows at a commit whose `spec.md` matches the red commit, or with that file put back.
 
 | Harness | Setup | Ask the agent | Expected result |
 |---|---|---|---|

@@ -38,6 +38,13 @@ describe("hook input", () => {
     ]);
   });
 
+  it("reads filePath when file_path is empty", () => {
+    const result = findEditedPaths("/repo", {
+      tool_input: { file_path: "", filePath: "src/b.ts" },
+    });
+    assert.deepEqual(result, [{ path: "src/b.ts", deleted: false }]);
+  });
+
   it("drops a path outside the root", () => {
     const root = "/repo";
     const result = findEditedPaths(root, {

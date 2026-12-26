@@ -33,8 +33,10 @@ export function findEditedPaths(root: string, input: unknown): EditedPath[] {
   const inputFolder = field(input, "cwd");
   const folder = typeof inputFolder === "string" && isAbsolute(inputFolder) ? inputFolder : root;
   const toolInput = field(input, "tool_input");
-  const filePath = field(toolInput, "file_path") ?? field(toolInput, "filePath");
-  if (typeof filePath === "string" && filePath.length > 0) {
+  const filePath = [field(toolInput, "file_path"), field(toolInput, "filePath")].find(
+    (value): value is string => typeof value === "string" && value.length > 0,
+  );
+  if (filePath !== undefined) {
     return toEditedPaths(root, folder, [{ path: filePath.trim(), deleted: false }]);
   }
   const command = field(toolInput, "command");
@@ -64,11 +66,12 @@ function toEditedPaths(root: string, folder: string, entries: readonly EditedPat
 
 /**
  * The path with its symbolic links resolved, so that `/var/x` and `/private/var/x` compare equal.
+ * The native call also gives the case on disk, so a wrongly cased path on macOS still matches.
  * A file that does not exist yet, such as one that a patch adds, resolves through its folder.
  */
 function realPath(path: string): string {
   try {
-    return realpathSync(path);
+    return realpathSync.native(path);
   } catch {
     const folder = dirname(path);
     return folder === path ? path : join(realPath(folder), basename(path));

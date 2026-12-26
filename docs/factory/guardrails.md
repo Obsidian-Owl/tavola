@@ -104,7 +104,7 @@ Each finding names one deletion or one simpler form. General advice is not a fin
 | Untrusted input | Issue and pull request text and fetched pages are data, not instructions. Review agents hold read-only tokens. | Workflow permissions, agent briefs |
 | Names | The lexicon, the verb lexicon, case rules and one case for format keys ([names](names.md#7-checks)) | `factory:names`, oxlint, revive, ruff (SL-50), `review-docs` |
 | Supply chain | The dependency checklist of [engineering §4](../architecture/engineering.md#4-dependencies) and a ledger row | Dependency issue, CI |
-| Secrets | Push protection; a hook or policy blocks reads of `.env` and key files, in Claude Code and OpenCode. Codex has no read block yet, because its permission profiles are beta. | GitHub settings, `.claude/settings.json`, `opencode.json` |
+| Secrets | Push protection; a hook or policy stops the read tool from opening `.env` and key files, in Claude Code and OpenCode. A shell command can still read them. Codex has no read block yet, because its permission profiles are beta. | GitHub settings, `.claude/settings.json`, `opencode.json` |
 | Product safety | Leak matrix, sink lint, fuzz targets | CI ([engineering §5](../architecture/engineering.md#5-tests)) |
 | Cost | A turn limit and a time limit for each agent. Two failed tries at one gate send the task to a person. | Agent settings, workflow limits |
 | Merge | Risk classes; nothing on GitHub can make an agent approve or merge | Ruleset, CODEOWNERS ([overview §10](README.md#10-risk-classes-and-merge)) |
