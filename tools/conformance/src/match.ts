@@ -59,7 +59,12 @@ function findDiagnosticDifferences(
     } else if (index >= actual.length) {
       differences.push(`${path}: missing ${toText(expected[index])}`);
     } else {
-      findSubsetDifferences(expected[index], getMatchedMembers(actual[index]), path, differences);
+      findSubsetDifferences(
+        getMatchedMembers(expected[index]),
+        getMatchedMembers(actual[index]),
+        path,
+        differences,
+      );
     }
   }
 }

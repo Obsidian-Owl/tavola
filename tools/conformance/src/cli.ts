@@ -6,7 +6,7 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
-import { type Adapter, endAdapter, sendRequest, startAdapter } from "./adapter.ts";
+import { type Adapter, assertRunning, endAdapter, sendRequest, startAdapter } from "./adapter.ts";
 import { CLASSES, type ConformanceCase, loadCases, RunStop } from "./case.ts";
 import { matchCase } from "./match.ts";
 
@@ -116,6 +116,7 @@ async function run(args: string[]): Promise<number> {
         }
       }
     }
+    assertRunning(adapter);
     const passed = results.filter((result) => result.outcome === "pass").length;
     const failed = results.length - passed;
     writeResults(path, { protocol: PROTOCOL, ...hello, classes, passed, failed, cases: results });

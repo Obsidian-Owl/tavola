@@ -28,7 +28,8 @@ function stopAdapter(adapter: Adapter, stop: RunStop): void {
 
 /** Start the adapter command in a shell. Its standard error passes through to the harness. */
 export function startAdapter(command: string, timeoutMilliseconds: number): Adapter {
-  const child = spawn(command, { shell: true, stdio: ["pipe", "pipe", "inherit"] });
+  // A process group of its own, so that endAdapter can end the shell and each process it started.
+  const child = spawn(command, { shell: true, detached: true, stdio: ["pipe", "pipe", "inherit"] });
   const adapter: Adapter = { child, timeoutMilliseconds, waiting: undefined, stop: undefined };
   child.stdin?.on("error", () => {});
   child.on("error", (cause) =>
@@ -85,8 +86,19 @@ export function sendRequest(adapter: Adapter, request: object): Promise<Record<s
   });
 }
 
-/** End the adapter process. */
+/** Throw the recorded stop, such as a line after the last response. */
+export function assertRunning(adapter: Adapter): void {
+  if (adapter.stop !== undefined) throw adapter.stop;
+}
+
+/** End the adapter process group, and stop reading its output. */
 export function endAdapter(adapter: Adapter): void {
-  adapter.child.stdin?.end();
-  adapter.child.kill();
+  const { child } = adapter;
+  child.stdin?.end();
+  child.stdout?.destroy();
+  try {
+    if (child.pid !== undefined) process.kill(-child.pid, "SIGKILL");
+  } catch {
+    // The group has already exited.
+  }
 }
