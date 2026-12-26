@@ -8,7 +8,7 @@ export interface EditedPath {
   readonly deleted: boolean;
 }
 
-/** The markers that a patch uses to name a file. */
+/** The markers that a patch body uses to name a file. */
 const PATCH_MARKERS = [
   { marker: "*** Add File: ", deleted: false },
   { marker: "*** Update File: ", deleted: false },
@@ -16,33 +16,39 @@ const PATCH_MARKERS = [
   { marker: "*** Move to: ", deleted: false },
 ] as const;
 
-/** Reads the edited paths from a hook input, in the shape of each harness. */
+/**
+ * Reads the edited paths from a hook input, in the shape of each harness. A relative path is
+ * relative to the `cwd` of the input, which can be below the root, or else to the root.
+ */
 export function findEditedPaths(root: string, input: unknown): EditedPath[] {
+  const inputFolder = field(input, "cwd");
+  const folder = typeof inputFolder === "string" && isAbsolute(inputFolder) ? inputFolder : root;
   const toolInput = field(input, "tool_input");
   const filePath = field(toolInput, "file_path");
   if (typeof filePath === "string" && filePath.length > 0) {
-    return toEditedPaths(root, [pathEntry(filePath, false)]);
+    return toEditedPaths(root, folder, [pathEntry(filePath, false)]);
   }
   const filePathCamel = field(toolInput, "filePath");
   if (typeof filePathCamel === "string" && filePathCamel.length > 0) {
-    return toEditedPaths(root, [pathEntry(filePathCamel, false)]);
+    return toEditedPaths(root, folder, [pathEntry(filePathCamel, false)]);
   }
   const command = field(toolInput, "command");
   if (typeof command === "string" && command.length > 0) {
-    return toEditedPaths(root, parsePatchPaths(command));
+    return toEditedPaths(root, folder, parsePatchPaths(command));
   }
   return [];
 }
 
-/** Turns a list of candidate paths into relative paths inside the root, with no duplicates. */
-function toEditedPaths(root: string, entries: readonly EditedPath[]): EditedPath[] {
+/**
+ * Turns a list of candidate paths into normalised paths relative to the root, with no
+ * duplicates. `folder` is the folder that a relative path starts from.
+ */
+function toEditedPaths(root: string, folder: string, entries: readonly EditedPath[]): EditedPath[] {
   const seen = new Set<string>();
   const result: EditedPath[] = [];
   const realRoot = realPath(root);
   for (const entry of entries) {
-    const resolved = isAbsolute(entry.path)
-      ? relative(realRoot, realPath(resolve(entry.path)))
-      : entry.path;
+    const resolved = relative(realRoot, realPath(resolve(folder, entry.path)));
     if (resolved.length === 0 || resolved.startsWith("..")) continue;
     if (seen.has(resolved)) continue;
     seen.add(resolved);
@@ -64,15 +70,18 @@ function realPath(path: string): string {
   }
 }
 
-/** A single candidate path from a patch input, before it is resolved against the root. */
+/** A single candidate path from a hook input, before it is resolved against the root. */
 function pathEntry(path: string, deleted: boolean): EditedPath {
   return { path: path.trim(), deleted };
 }
 
-/** Reads the file paths from the file lines of a patch body. */
+/**
+ * Reads the file paths from the file lines of a patch body. Codex trims the padding around a
+ * file line, so a line with padding before its marker counts too.
+ */
 export function parsePatchPaths(text: string): EditedPath[] {
   const result: EditedPath[] = [];
-  for (const line of text.split("\n")) {
+  for (const line of text.split("\n").map((each) => each.trimStart())) {
     for (const { marker, deleted } of PATCH_MARKERS) {
       if (line.startsWith(marker)) {
         const path = line.slice(marker.length).trim();

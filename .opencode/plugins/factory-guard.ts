@@ -70,12 +70,20 @@ function findRoot(directory: string): string | undefined {
   return result.status === 0 ? result.stdout.trim() : undefined;
 }
 
-/** Runs a factory command with the hook input on standard input. */
-function runFactory(root: string, args: readonly string[], hookInput: object): FactoryRun {
+/**
+ * Runs a factory command with the hook input on standard input. `directory` is the folder of the
+ * session, which a relative path starts from.
+ */
+function runFactory(
+  root: string,
+  directory: string,
+  args: readonly string[],
+  hookInput: object,
+): FactoryRun {
   const result = spawnSync("node", [CLI, ...args], {
     cwd: root,
     encoding: "utf8",
-    input: JSON.stringify({ tool_input: hookInput }),
+    input: JSON.stringify({ cwd: directory, tool_input: hookInput }),
     timeout: 30_000,
   });
   if (result.error !== undefined || (result.status !== 0 && result.status !== 2)) {
@@ -104,7 +112,7 @@ export default {
       if (event.action !== "edit") return;
       const reasons: string[] = [];
       for (const resource of event.resources) {
-        const run = runFactory(root, ["edit-guard"], {
+        const run = runFactory(root, ctx.location.directory, ["edit-guard"], {
           filePath: resolve(ctx.location.directory, resource),
         });
         if (run.code === 2) reasons.push(run.stderr.trim());
@@ -118,7 +126,7 @@ export default {
       if (event.status !== "completed" || !EDIT_TOOLS.has(event.tool)) return;
       const hookInput = toHookInput(event.input);
       if (hookInput === undefined || event.result === undefined) return;
-      const run = runFactory(root, ["names", "--hook"], hookInput);
+      const run = runFactory(root, ctx.location.directory, ["names", "--hook"], hookInput);
       if (run.code !== 2 && run.code !== NOT_RUN) return;
       const text =
         run.code === NOT_RUN
