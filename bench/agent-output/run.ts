@@ -1,6 +1,6 @@
 // The EXP-01 runner (FR-004 to FR-006, FR-010). It runs each task 5 times for each agent, in a
 // new folder with the Skill, then the repair loop, and appends one line to results.jsonl.
-// Usage: node run.ts [--agent claude] [--agent codex] [--tasks N] [--attempts N] [--out results.jsonl]
+// Usage: node run.ts [--agent claude] [--agent codex] [--tasks N] [--attempts N] [--out results.jsonl] [--profile DIR]
 import { spawn, spawnSync } from "node:child_process";
 import { appendFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -44,9 +44,28 @@ export function readTasks(): Task[] {
     .map((name) => JSON.parse(readFileSync(join(folder, name), "utf8")) as Task);
 }
 
+// With --profile DIR, each CLI runs with its own clean profile, signed in once by the project
+// lead, so no user-level skills, instructions, MCP servers or hooks load (research row "Run folder").
+let profileFolder: string | undefined;
+
+export function agentEnv(command: string): NodeJS.ProcessEnv {
+  if (profileFolder === undefined) {
+    return process.env;
+  }
+  if (command === "claude") {
+    return { ...process.env, CLAUDE_CONFIG_DIR: join(profileFolder, "claude") };
+  }
+  if (command === "codex") {
+    const home = join(profileFolder, "home");
+    mkdirSync(home, { recursive: true });
+    return { ...process.env, CODEX_HOME: join(profileFolder, "codex"), HOME: home };
+  }
+  return process.env;
+}
+
 function call(command: string, args: string[], cwd: string): Promise<{ code: number | null; stdout: string; stderr: string }> {
   return new Promise((resolve) => {
-    const child = spawn(command, args, { cwd, stdio: ["ignore", "pipe", "pipe"], env: process.env });
+    const child = spawn(command, args, { cwd, stdio: ["ignore", "pipe", "pipe"], env: agentEnv(command) });
     let stdout = "";
     let stderr = "";
     child.stdout.on("data", (chunk) => {
@@ -133,7 +152,7 @@ async function ask(agent: AgentName, prompt: string, cwd: string, sessionId: str
 }
 
 function cliVersion(agent: AgentName): string {
-  const result = spawnSync(agent, ["--version"], { encoding: "utf8" });
+  const result = spawnSync(agent, ["--version"], { encoding: "utf8", env: agentEnv(agent) });
   return (result.stdout || result.stderr || "unknown").trim();
 }
 
@@ -268,6 +287,9 @@ async function main(): Promise<void> {
   const out = valueOf("--out", join(here, "results.jsonl"));
   // Outside any repository, so that no project instructions or skills of a parent folder load.
   const runsFolder = valueOf("--runs", join(tmpdir(), "tavola-exp01-runs"));
+  if (args.includes("--profile")) {
+    profileFolder = valueOf("--profile", "");
+  }
   const allTasks = readTasks();
   // A pilot takes reports and decks in turn, so a small run covers both kinds.
   const reports = allTasks.filter((task) => task.kind === "report");
