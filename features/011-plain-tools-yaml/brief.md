@@ -1,11 +1,11 @@
 # Brief: plain tools and YAML
 
 > **Summary**
-> - **What:** no one has checked that plain Markdown tools hide and keep Tavola markup, or that generic YAML tools read Tavola YAML with the same values.
+> - **What:** no one has checked that plain Markdown tools hide and keep Tavola markup. No one has checked that YAML tools agree on Tavola values.
 > - **Who:** the specification editor, who sets the draft 0.1 rules for ids, assets and Tavola YAML, and the project lead who approves this brief.
 > - **Decision:** the Experiment lane. Ten days of effort, and no code merged to `main`. Slice SL-06.
 
-**Status:** draft. **Read next:** [EXP-02 and EXP-18](../../docs/architecture/experiments.md#1-product-experiments), [quality targets](../../docs/architecture/pins.md#11-quality-targets-for-v1).
+**Status:** current. **Read next:** [EXP-02 and EXP-18](../../docs/architecture/experiments.md#1-product-experiments), [quality targets](../../docs/architecture/pins.md#11-quality-targets-for-v1).
 
 ## 1. Problem
 
@@ -50,4 +50,4 @@ What merges to `main`: the brief, the spec, the report `features/011-plain-tools
 
 ## 5. Next step
 
-The project lead approves the lane, the appetite and the two choices. Then run `/speckit-specify`.
+The project lead approved the brief on 26 December 2026. The spec sets the method of EXP-02 and EXP-18.
