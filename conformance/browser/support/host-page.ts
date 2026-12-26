@@ -26,10 +26,17 @@ document.addEventListener("securitypolicyviolation", (event) => {
 window.tavolaHost = host;
 `;
 
-function getScriptHash(framePage: string): string {
-  const script = /<script>([\s\S]*)<\/script>/.exec(framePage)?.[1];
-  if (script === undefined) throw new Error("The frame page has no boot script");
-  return `'sha256-${createHash("sha256").update(script).digest("base64")}'`;
+/**
+ * The SHA-256 source of the boot script of a frame page, in CSP form without quotes.
+ * A frame page holds exactly one script, so the test cuts it out between the tags.
+ */
+export function getBootScriptHash(framePage: string): string {
+  const open = "<script>";
+  const start = framePage.indexOf(open);
+  const end = framePage.lastIndexOf("</script>");
+  if (start < 0 || end < start) throw new Error("The frame page has no boot script");
+  const script = framePage.slice(start + open.length, end);
+  return `sha256-${createHash("sha256").update(script).digest("base64")}`;
 }
 
 /** The host page policy for each case. "strict" holds the values of `tavola-csp.json` (browser §5.2). */
@@ -39,8 +46,8 @@ async function buildHostPolicy(csp: HostCsp): Promise<string | undefined> {
   // A dynamic import, so that a missing build fails the test with a message, not the test file.
   const { buildFramePage } = await import("../../../packages/view/dist/index.js");
   const hashes = [
-    getScriptHash(await buildFramePage("diagram")),
-    getScriptHash(await buildFramePage("scene")),
+    `'${getBootScriptHash(await buildFramePage("diagram"))}'`,
+    `'${getBootScriptHash(await buildFramePage("scene"))}'`,
   ];
   return [
     "default-src 'self'",

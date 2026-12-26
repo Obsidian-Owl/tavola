@@ -1,8 +1,7 @@
-import { createHash } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import type { FrameKind } from "../../packages/view/dist/index.js";
 import { ECHO_BUNDLE } from "./support/hostile-bundle.ts";
-import { openHostPage } from "./support/host-page.ts";
+import { getBootScriptHash, openHostPage } from "./support/host-page.ts";
 
 const KINDS: FrameKind[] = ["diagram", "scene"];
 
@@ -40,11 +39,10 @@ test("009/S-001 each frame mounts with its attributes, its own CSP and an opaque
     expect(frame.referrerpolicy).toBe("no-referrer");
     expect(frame.allow).toBe("");
     expect(frame.title?.length ?? 0).toBeGreaterThan(0);
-    const script = /<script>([\s\S]*)<\/script>/.exec(frame.srcdoc)?.[1] ?? "";
-    const hash = `sha256-${createHash("sha256").update(script).digest("base64")}`;
+    const hash = getBootScriptHash(frame.srcdoc);
     const head = `<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${getFramePolicy(kind, hash)}">`;
     expect(frame.srcdoc.startsWith(head), `${kind} frame page head`).toBe(true);
-    expect(frame.srcdoc.match(/<script/g), `${kind} frame page holds one script`).toHaveLength(1);
+    expect(frame.srcdoc.split("<script").length - 1, `${kind} frame page holds one script`).toBe(1);
   }
   const origins = await Promise.all(
     page
