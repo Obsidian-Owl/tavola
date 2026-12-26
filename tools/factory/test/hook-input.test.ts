@@ -96,6 +96,39 @@ describe("hook input", () => {
     assert.deepEqual(result, [{ path: "src/new.ts", deleted: false }]);
   });
 
+  it("resolves a relative path against the cwd of the input, or else the root (R1-SEC-01)", () => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), "hook-input-")));
+    mkdirSync(join(root, "tools"));
+    const command = "*** Update File: ../conformance/t.ts\n*** Add File: new.ts";
+    assert.deepEqual(findEditedPaths(root, { cwd: join(root, "tools"), tool_input: { command } }), [
+      { path: "conformance/t.ts", deleted: false },
+      { path: "tools/new.ts", deleted: false },
+    ]);
+    assert.deepEqual(findEditedPaths(root, { tool_input: { file_path: "./src/a.ts" } }), [
+      { path: "src/a.ts", deleted: false },
+    ]);
+  });
+
+  it("normalises each relative path, so that one file gives one entry (R1-SEC-01)", () => {
+    const command = [
+      "*** Update File: ./conformance/t.ts",
+      "*** Update File: a/../conformance/t.ts",
+      "*** Update File: conformance//t.ts",
+      "*** Update File: ../outside.ts",
+    ].join("\n");
+    assert.deepEqual(findEditedPaths("/repo", { tool_input: { command } }), [
+      { path: "conformance/t.ts", deleted: false },
+    ]);
+  });
+
+  it("reads a file line with padding before its marker, as Codex does (R1-SEC-03)", () => {
+    const text = "*** Begin Patch\n  *** Update File: src/a.ts\n\t*** Delete File: src/b.ts";
+    assert.deepEqual(parsePatchPaths(text), [
+      { path: "src/a.ts", deleted: false },
+      { path: "src/b.ts", deleted: true },
+    ]);
+  });
+
   it("reads the patch of a heredoc that runs through the shell tool", () => {
     const command =
       "apply_patch <<'PATCH'\n*** Begin Patch\n*** Update File: src/h.ts\n*** End Patch\nPATCH";

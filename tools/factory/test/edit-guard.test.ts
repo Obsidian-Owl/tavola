@@ -82,6 +82,20 @@ describe("edit guard hook", () => {
     assert.match(result.stderr, /conformance\/browser\/deck.ts is a scenario test/);
   });
 
+  it("blocks a relative patch path from a session in a subfolder of the root (R1-SEC-01)", () => {
+    const fixture = repoWithRed();
+    const command = "*** Begin Patch\n*** Update File: ./deck.ts\n*** End Patch";
+    const result = run(["edit-guard", "--base", "main"], fixture.root, {
+      stdin: JSON.stringify({
+        cwd: join(fixture.root, "conformance/browser"),
+        tool_name: "apply_patch",
+        tool_input: { command },
+      }),
+    });
+    assert.equal(result.code, 2);
+    assert.match(result.stderr, /conformance\/browser\/deck.ts is a scenario test/);
+  });
+
   it("allows an edit when the input is not valid JSON", () => {
     const result = run(["edit-guard"], repoWithRed().root, { stdin: "not json" });
     assert.equal(result.code, 0);
