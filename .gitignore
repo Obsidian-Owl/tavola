@@ -3,3 +3,4 @@ coverage/
 *.tsbuildinfo
 packages/*/dist/
 test-results/
+conformance/results/
