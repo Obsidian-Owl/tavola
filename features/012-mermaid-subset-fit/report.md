@@ -18,7 +18,7 @@
 | CI 5 | 52024573582 | AMD EPYC 9V74, 4 cores | `399dc83` | Mermaid's own ELK, after the review |
 | Local | None: a cloud session container | Intel Xeon at 2.30 GHz, 4 cores | `3bcf219` to `6ff0c18` | Review fixes: ELK loss, own ELK, chunk sizes |
 
-Each CI run used GitHub Actions `ubuntu-24.04`, image 20261129.29.1, Node.js 26.15.0 and Chromium 160.0.8195.19 (FR-012). The engines were Mermaid 12.4.1 and linkedom 0.18.15. CI 1 to CI 4 used the ELK layout package (`@mermaid-js/layout-elk`) 1.0.2. CI 5 and the Local run used Mermaid's own ELK, which loads elkjs 0.12.2. The harness lives on the branch `test/exp-08-mermaid-subset` and never merges. Each run used sample seed 8, so CI 2 to CI 4 measured the same diagrams.
+Each CI run used GitHub Actions `ubuntu-24.04`, image 20261129.29.1, Node.js 26.15.0 and Chromium 160.0.8195.19 (FR-012). The engines were Mermaid 12.4.1 and linkedom 0.18.15. CI 1 to CI 4 used the ELK layout package (`@mermaid-js/layout-elk`) 1.0.2. CI 5 used Mermaid's own ELK, which loads elkjs 0.12.2. The Local run used both, to compare them. The harness lives on the branch `test/exp-08-mermaid-subset` and never merges. Each run used sample seed 8, so CI 2 to CI 4 measured the same diagrams.
 
 Each time takes 5 warm-up rounds, then 30 samples (FR-011). Times are in milliseconds. The page times use a 4 times CPU throttle through the Chrome DevTools Protocol. Sections 2 to 5 give CI 4, and CI 2 and CI 3 match it. Rows marked Local are the exception. The Local runs used Node.js 22.24.0, Chrome for Testing 159.0.8154.112 and esbuild 0.28.2, with no throttle.
 
