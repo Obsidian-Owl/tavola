@@ -14,7 +14,7 @@ Phases 1 to 4 run on the branch `test/exp-01-agent-output`. Phase 5 runs on the 
 ## Phase 1: checker (experiment branch)
 
 - [ ] T001 Create the branch `test/exp-01-agent-output` from `main`. Add a package with the exact pins of [plan §4](plan.md#4-complexity-ledger). Keep it out of the workspace. Files: `bench/agent-output/package.json`, `bench/agent-output/pnpm-lock.yaml`, `bench/agent-output/pnpm-workspace.yaml`
-- [ ] T002 [S-001] [S-005] Copy the EXP-06 `parse.ts`, and extend it to return the front matter, each fence with its offsets, each heading and each marker block. Files: `bench/agent-output/parse.ts`
+- [ ] T002 [S-001] [S-005] Copy the EXP-06 `parse.ts`. Extend it to return the front matter, the fences with their offsets, the headings and the marker blocks. Files: `bench/agent-output/parse.ts`
 - [ ] T003 [S-001] [S-005] Write `checkFile(bytes)`: fences, ids, front matter, `chart`, `dataset` and view markers, with the schemas in `docs/spec/schemas/` (FR-001, FR-007). Each diagnostic has the fields of the [diagnostic object](../../docs/spec/diagnostic.md#fields). Files: `bench/agent-output/check.ts`
 - [ ] T004 [S-004] Write `applyFixes` for each `machineApplicable` fix of `checkFile`, at most 10 passes. Files: `bench/agent-output/fixes.ts`
 - [ ] T005 [S-005] Write `findTrap`: map each diagnostic, and each broken flow mapping, to one of the five syntax traps. Files: `bench/agent-output/traps.ts`
@@ -22,7 +22,7 @@ Phases 1 to 4 run on the branch `test/exp-01-agent-output`. Phase 5 runs on the 
 
 ## Phase 2: Skill and tasks (experiment branch)
 
-- [ ] T007 [S-001] Write the prototype Skill: `SKILL.md`, the vocabulary card, the `chart`, `dataset`, `front-matter` and `deck` references, and one report and one deck example (FR-002). Files: `bench/agent-output/skill/tavola/`
+- [ ] T007 [S-001] Write the prototype Skill of FR-002: `SKILL.md`, the vocabulary card, four references, and one report and one deck example. Files: `bench/agent-output/skill/tavola/`
 - [ ] T008 [S-002] Bundle `check.ts` with esbuild as `scripts/tavola-check.mjs`, with `--format agent` and `--fix`. Files: `bench/agent-output/build-skill.ts`, `bench/agent-output/skill/tavola/scripts/tavola-check.mjs`
 - [ ] T009 [S-001] [S-003] Write the 40 tasks of FR-003, with the fields of `data-model.md` Task. Files: `bench/agent-output/tasks/`
 - [ ] T010 [S-001] [S-005] Write the self-check of [quickstart §1](quickstart.md#1-check-the-harness): one fixture for each syntax trap, the Skill examples and the task coverage of FR-003. Files: `bench/agent-output/self-check.ts`, `bench/agent-output/fixtures/`
