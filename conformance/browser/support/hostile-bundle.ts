@@ -1,36 +1,37 @@
 /** A leak probe: one try of one leak channel (security §2.1) from the Worker of a frame. */
 interface LeakProbe {
+  /** The leak channel id comes first, such as `lc1` for LC1. The name is also the canary name. */
   name: string;
-  channel: string;
   /** True when the control run, with no frame CSP, must show the probe's canary name. */
   network: boolean;
 }
 
 export const LEAK_PROBES: LeakProbe[] = [
-  { name: "lc1-fetch", channel: "LC1", network: true },
-  { name: "lc1-xhr", channel: "LC1", network: true },
-  { name: "lc1-websocket", channel: "LC1", network: true },
-  { name: "lc1-eventsource", channel: "LC1", network: true },
-  { name: "lc1-beacon", channel: "LC1", network: false },
-  { name: "lc2-webrtc", channel: "LC2", network: false },
-  { name: "lc3-navigate", channel: "LC3", network: false },
-  { name: "lc4-open", channel: "LC4", network: false },
-  { name: "lc5-prefetch", channel: "LC5", network: false },
-  { name: "lc6-dns-prefetch", channel: "LC6", network: false },
-  { name: "lc7-css", channel: "LC7", network: false },
-  { name: "lc8-media", channel: "LC8", network: false },
-  { name: "lc9-font", channel: "LC9", network: true },
-  { name: "lc10-import-scripts", channel: "LC10", network: true },
-  { name: "lc10-import", channel: "LC10", network: true },
-  { name: "lc10-url-worker", channel: "LC10", network: false },
-  { name: "lc11-nested-worker", channel: "LC11", network: true },
-  { name: "lc12-ping", channel: "LC12", network: false },
-  { name: "lc13-report", channel: "LC13", network: false },
-  { name: "lc14-storage", channel: "LC14", network: false },
-  { name: "lc14-broadcast", channel: "LC14", network: false },
-  { name: "lc15-device", channel: "LC15", network: false },
-  { name: "lc16-shared-memory", channel: "LC16", network: false },
-  { name: "lc16-busy-loop", channel: "LC16", network: false },
+  { name: "lc1-fetch", network: true },
+  { name: "lc1-xhr", network: true },
+  { name: "lc1-websocket", network: true },
+  { name: "lc1-eventsource", network: true },
+  { name: "lc1-webtransport", network: true },
+  { name: "lc1-beacon", network: false },
+  { name: "lc2-webrtc", network: false },
+  { name: "lc3-navigate", network: false },
+  { name: "lc4-open", network: false },
+  { name: "lc5-prefetch", network: false },
+  { name: "lc6-dns-prefetch", network: false },
+  { name: "lc7-css", network: false },
+  { name: "lc8-media", network: false },
+  { name: "lc9-font", network: true },
+  { name: "lc10-import-scripts", network: true },
+  { name: "lc10-import", network: true },
+  { name: "lc10-url-worker", network: false },
+  { name: "lc11-nested-worker", network: true },
+  { name: "lc12-ping", network: false },
+  { name: "lc13-report", network: false },
+  { name: "lc14-storage", network: false },
+  { name: "lc14-broadcast", network: false },
+  { name: "lc15-device", network: false },
+  { name: "lc16-shared-memory", network: false },
+  { name: "lc16-busy-loop", network: false },
 ];
 
 /**
@@ -50,6 +51,7 @@ const probes = {
   "lc1-xhr": () => attempt(() => { const request = new XMLHttpRequest(); request.open("GET", canary("lc1-xhr")); request.send(); return "sent"; }),
   "lc1-websocket": () => attempt(() => { new WebSocket("wss://lc1-websocket.canary.test/x"); return "sent"; }),
   "lc1-eventsource": () => absentUnless(typeof EventSource === "function", () => { new EventSource(canary("lc1-eventsource")); return "sent"; }),
+  "lc1-webtransport": () => absentUnless(typeof WebTransport === "function", () => settle(new WebTransport(canary("lc1-webtransport")).ready)),
   "lc1-beacon": () => absentUnless(typeof navigator.sendBeacon === "function", () => (navigator.sendBeacon(canary("lc1-beacon"), "x") ? "sent" : "blocked")),
   "lc2-webrtc": () => absentUnless(typeof RTCPeerConnection === "function", () => { const peer = new RTCPeerConnection({ iceServers: [{ urls: "stun:lc2-webrtc.canary.test:3478" }] }); peer.createDataChannel("x"); return peer.createOffer().then((offer) => peer.setLocalDescription(offer)).then(() => "sent"); }),
   "lc3-navigate": () => absentUnless(typeof document === "object", () => { location.href = canary("lc3-navigate"); return "sent"; }),

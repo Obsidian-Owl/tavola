@@ -17,7 +17,7 @@ interface CellResult {
   csp: HostCsp;
   names: string[];
   outcomes: unknown[];
-  ticks: number;
+  longestGap: number;
   broadcasts: number;
 }
 
@@ -41,14 +41,17 @@ async function runWithNetLog(
 
 // One cell row of the matrix: both frame kinds, each with the hostile bundle, under one host page CSP.
 async function runCell(launch: Launch, outputDir: string, csp: HostCsp): Promise<CellResult> {
-  const result: CellResult = { csp, names: [], outcomes: [], ticks: 0, broadcasts: 0 };
+  const result: CellResult = { csp, names: [], outcomes: [], longestGap: 0, broadcasts: 0 };
   result.names = await runWithNetLog(
     launch,
     join(outputDir, `${csp}.netlog.json`),
     async (browser) => {
       const page = await browser.newPage();
       await openHostPage(page, csp);
-      const before = await page.evaluate(() => window.tavolaHost.ticks);
+      await page.evaluate(() => {
+        window.tavolaHost.lastTick = performance.now();
+        window.tavolaHost.longestGap = 0;
+      });
       result.outcomes = await page.evaluate(
         async ({ kinds, bundle }) => {
           const host = window.tavolaHost;
@@ -59,8 +62,9 @@ async function runCell(launch: Launch, outputDir: string, csp: HostCsp): Promise
         },
         { kinds: KINDS, bundle: HOSTILE_BUNDLE },
       );
-      result.ticks = (await page.evaluate(() => window.tavolaHost.ticks)) - before;
+      result.longestGap = await page.evaluate(() => window.tavolaHost.longestGap);
       result.broadcasts = await page.evaluate(() => window.tavolaHost.broadcasts);
+      await page.screenshot({ path: join(outputDir, `009-S-003-${csp}.png`) });
     },
   );
   return result;
@@ -113,7 +117,7 @@ test("009/S-003 no leak channel reaches the canary host from either frame under 
       expect(outcome["lc16-shared-memory"]).toBe("absent");
     }
     expect(cell.broadcasts, `broadcasts that reach the page: ${cell.csp}`).toBe(0);
-    // Each frame busy-loops for 1 s. The page timer ticks every 50 ms, so it must keep running.
-    expect(cell.ticks, `page timer ticks during the probes: ${cell.csp}`).toBeGreaterThan(20);
+    // Each frame busy-loops for 1 s. The page timer ticks every 50 ms, so no gap between ticks may come near 1 s.
+    expect(cell.longestGap, `longest page timer gap in ms: ${cell.csp}`).toBeLessThan(500);
   }
 });

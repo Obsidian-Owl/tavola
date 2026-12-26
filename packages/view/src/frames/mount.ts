@@ -5,8 +5,6 @@ import { assignFrameSource } from "./trusted-types.ts";
 export interface MountedFrame {
   /** Send one request to the frame bundle, and wait for its reply. */
   request(body: unknown): Promise<unknown>;
-  /** Take the frame out of the page. Each waiting request stays unanswered. */
-  remove(): void;
 }
 
 const TITLES: Record<FrameKind, string> = {
@@ -51,10 +49,6 @@ export async function mountFrame(
         waiting.set(id, resolve);
         channel.port1.postMessage({ id, request: body });
       });
-    },
-    remove(): void {
-      channel.port1.close();
-      frame.remove();
     },
   };
 }

@@ -49,18 +49,19 @@ Each scenario has a layer 5 Playwright test in `conformance/browser/`, in Chromi
 
 ## 4. Non-goals
 
-- No Mermaid, Vega or extension code in a frame. SL-24, SL-23 and SL-17 add them. Whether Mermaid runs in a Worker is a question for SL-07 and SL-24.
+- No Mermaid, Vega or extension code in a frame. SL-24, SL-23 and SL-17 add them. Mermaid runs in a Worker (U45). Whether Mermaid can lay out a diagram with no DOM is a question for SL-07 and SL-24.
 - No scene check and no SVG drawing from a scene. SL-21 and later slices add them.
 - No image channels LC17 and LC18. No renderer shows an image before SL-21, so SL-21 proves them.
 - No Firefox or WebKit job, no restricted mode and no start-up probe for frame navigation. SL-26 adds them.
 - No `isolation="frame"` or `isolation="origin"`, and no visual or axe-core test.
+- No CSP report endpoint (LC13). A frame `<meta>` CSP cannot name one, so hostile code cannot send a report. The LC13 probe checks only `ReportingObserver`.
 - No `tavola-csp.json` release file. The test builds the strict policy from the frame page hashes.
 
 ## 5. Edge cases
 
 - Hostile code in the Worker starts a nested Worker from a `blob:` URL (LC10, LC11). The nested Worker inherits the frame CSP, so it reaches no canary host either.
 - Hostile code in the Worker tries a channel that needs a window, such as navigation (LC3) or a link (LC12). The probe reports "absent", and the test counts it as no leak.
-- Hostile code busy-loops in a Worker (LC16). Input and timers in the page keep running.
+- Hostile code busy-loops in a Worker for 1 s (LC16). Timers in the page keep running: the longest gap between page timer ticks stays under 500 ms.
 - The frame posts a message with a function or a DOM node. Structured clone fails, so the view gets nothing.
 - The frame posts a string of HTML. The view treats it as text data and never parses it.
 - A probe throws, such as `localStorage` in an opaque origin (LC14). The probe reports "blocked", and the test counts it as no leak.

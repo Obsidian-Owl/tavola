@@ -53,6 +53,7 @@ test("009/S-001 each frame mounts with its attributes, its own CSP and an opaque
       .map((frame) => frame.evaluate(() => origin)),
   );
   expect(origins).toEqual(["null", "null"]);
+  await page.screenshot({ path: test.info().outputPath("009-S-001.png") });
 });
 
 test("009/S-002 each frame replies from its Worker, and the view drops a forged reply", async ({
@@ -77,6 +78,7 @@ test("009/S-002 each frame replies from its Worker, and the view drops a forged 
     { echo: { kind: "diagram" }, worker: true },
     { echo: { kind: "scene" }, worker: true },
   ]);
+  await page.screenshot({ path: test.info().outputPath("009-S-002.png") });
 });
 
 test("009/S-004 a strict host page with Trusted Types mounts both frames with no violation", async ({
@@ -111,4 +113,5 @@ test("009/S-004 a strict host page with Trusted Types mounts both frames with no
     }
   });
   expect(outsidePolicy).toBe("threw");
+  await page.screenshot({ path: test.info().outputPath("009-S-004.png") });
 });

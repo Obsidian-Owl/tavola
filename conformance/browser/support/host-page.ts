@@ -11,10 +11,14 @@ export type HostCsp = "none" | "lax" | "strict";
 const HOST_ORIGIN = "https://host.invalid";
 const VIEW_DIST = join(import.meta.dirname, "../../../packages/view/dist");
 
-// The host page script: it exposes the view to the test, counts timer ticks and counts broadcasts from frames.
+// The host page script: it exposes the view to the test, keeps the longest gap between timer ticks and counts broadcasts from frames.
 const HOST_SCRIPT = `import { mountFrame } from "/view/index.js";
-const host = { mountFrame, frames: {}, ticks: 0, broadcasts: 0, violations: [] };
-setInterval(() => { host.ticks += 1; }, 50);
+const host = { mountFrame, frames: {}, lastTick: performance.now(), longestGap: 0, broadcasts: 0, violations: [] };
+setInterval(() => {
+  const now = performance.now();
+  host.longestGap = Math.max(host.longestGap, now - host.lastTick);
+  host.lastTick = now;
+}, 50);
 new BroadcastChannel("tavola-canary").onmessage = () => { host.broadcasts += 1; };
 document.addEventListener("securitypolicyviolation", (event) => {
   host.violations.push(event.violatedDirective + " " + event.blockedURI);
@@ -82,7 +86,8 @@ export async function openHostPage(page: Page, csp: HostCsp): Promise<void> {
 interface TavolaHost {
   mountFrame: typeof mountFrame;
   frames: Partial<Record<FrameKind, MountedFrame>>;
-  ticks: number;
+  lastTick: number;
+  longestGap: number;
   broadcasts: number;
   violations: string[];
 }

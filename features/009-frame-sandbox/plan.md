@@ -15,7 +15,7 @@ The frame page is fixed for each frame kind, so its boot script hash is fixed to
 
 The leak test launches its own Chromium with `--no-proxy-server`, a host resolver rule that maps `*.canary.test` to `127.0.0.1`, and `--log-net-log`. Each probe uses its own canary name, such as `lc1-fetch.canary.test`. After the browser closes, the test reads the net log and lists each canary name that it holds. No probe reaches a host outside the runner (FR-009).
 
-The control run mounts the same hostile bundle in a frame with no CSP. Each network probe MUST then show its canary name, so a silent detector fails the test (FR-008).
+The control run starts the same hostile bundle in a Worker of the host page, with no frame and no CSP. Each network probe MUST then show its canary name, so a silent detector fails the test (FR-008).
 
 ## 2. Architecture
 

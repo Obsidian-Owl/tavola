@@ -273,7 +273,7 @@
       "unique-id": "view",
       "node-type": "service",
       "name": "@tavola/view",
-      "description": "The renderer: typed DOM builder, policy gate, consent, trust store and fetcher.",
+      "description": "The renderer: typed DOM builder, frames, policy gate, consent, trust store and fetcher.",
       "metadata": {
         "tavola-folders": [
           "packages/view/**"
@@ -336,7 +336,7 @@
       "unique-id": "diagram",
       "node-type": "service",
       "name": "@tavola/diagram",
-      "description": "Mermaid subset check, frame page and scene converter.",
+      "description": "Mermaid subset check, frame bundle and scene converter.",
       "metadata": {
         "tavola-folders": [
           "packages/diagram/**"

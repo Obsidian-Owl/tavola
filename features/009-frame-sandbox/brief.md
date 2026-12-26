@@ -22,7 +22,7 @@ Third-party code runs only in the Diagram frame and the Scene frame ([browser §
 
 The slice has three parts:
 
-- **Frames.** `packages/view/src/frames/` mounts each frame with the attributes of [browser §3](../../docs/architecture/browser.md#3-rules-that-the-renderer-applies). It sets `srcdoc` only through the Trusted Types policy `tavola-frame`. Each frame page holds the `<meta>` CSP of [browser §5.1](../../docs/architecture/browser.md#51-directives-for-each-browser-mode). The Scene frame runs its code in a Worker. Each frame returns data to the view by message, never HTML.
+- **Frames.** `packages/view/src/frames/` mounts each frame with the attributes of [browser §3](../../docs/architecture/browser.md#3-rules-that-the-renderer-applies). It sets `srcdoc` only through the Trusted Types policy `tavola-frame`. Each frame page holds the `<meta>` CSP of [browser §5.1](../../docs/architecture/browser.md#51-directives-for-each-browser-mode). Each frame runs its frame bundle in a Worker (U45). Each frame returns data to the view by message, never HTML.
 - **Leak harness.** `conformance/browser/` loads a hostile test bundle into each frame. The bundle probes each leak channel. A local canary host and the Chromium net log count each request and DNS query.
 - **Matrix.** The matrix runs both frames under the three host page CSPs: none, lax and strict ([browser §8](../../docs/architecture/browser.md#8-tests-for-each-browser-mode)). Each cell needs zero canary hits.
 
@@ -41,7 +41,7 @@ The four scenarios are these. Each frame mounts with its attributes and policy. 
 
 | Risk | Effect | Response |
 |---|---|---|
-| Chromium may not apply CSP to `RTCPeerConnection` (LC2). Browsers have not shipped the CSP `webrtc` directive. | Hostile frame code can send STUN traffic to the canary host. | The frame boot script removes the WebRTC interfaces before the bundle runs. A decision record states this. |
+| Chromium may not apply CSP to `RTCPeerConnection` (LC2). Browsers have not shipped the CSP `webrtc` directive. | Hostile frame code can send STUN traffic to the canary host. | Each frame runs its bundle in a Worker, which has no `RTCPeerConnection` (U45). |
 | A busy loop in the Diagram frame blocks input in the page (LC16). | A hostile diagram freezes the viewer. | Measure it. If it fails, record the finding and its fix before the PR. |
 | The net log misses a DNS-only leak, such as a prefetch (LC5, LC6). | A leak passes as clean. | A positive control: each probe also runs once in a page with no CSP, and must hit the canary. |
 | SL-02 also writes under `conformance/`. | The two pull requests conflict. | SL-16 writes only in `conformance/browser/`. The second to merge resolves. |
