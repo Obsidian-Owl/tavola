@@ -1,0 +1,23 @@
+# Research: schemas and tree types
+
+> **Summary**
+> - **What:** the design choices of the SL-03 plan, each with its reason and the options that lost.
+> - **Who:** the implementer and the reviewer of the plan.
+> - **Decision:** one build script, ajv standalone code bundled by esbuild, generated types, and examples as JSON files.
+
+**Status:** draft. **Read next:** [plan](plan.md#1-approach), [spec](spec.md#3-rules).
+
+## 1. Decisions
+
+| Topic | Decision | Reason | Options that lost |
+|---|---|---|---|
+| Home of the examples | `schemas/examples/<schema>/`, plus the `examples` keyword of a schema | The project lead chose it on 26 December 2026 (U44). The theme schema already holds an example, so the test reads it and adds no copy. | The `examples` keyword in each schema: it edits the spec. Examples from the topic files: they are YAML, and no YAML parser exists before SL-09. |
+| How the types are made | At build, from the spec | The project lead chose it on 26 December 2026 (U44). The spec stays the one home of each type. | Hand-written types with a drift test: two homes of one fact |
+| Form of an invalid example | `{ "keyword", "instance" }` | The file states the keyword that it breaks (FR-006). The instance stays a plain JSON value. | A keyword in the file name: names use kebab-case, and JSON Schema keywords use camelCase |
+| ajv runtime helpers | esbuild inlines `ucs2length` and `equal` | ajv standalone code calls `require` for them. A text limit counts code points only through `ucs2length`. | `unicode: false`: limits would count UTF-16 code units, against JSON Schema |
+| Type of the bundle | A TypeScript file with `// @ts-nocheck` and one typed export | `tsc -b` emits it with the rest of `dist/`, and `isolatedDeclarations` holds for the export | A `.js` file beside a `.d.ts` file: `tsc` does not copy it to `dist/` |
+| ajv options | `Ajv2020`, `strict: true`, `allErrors: true` | All seven schemas use draft 2020-12 and compile in strict mode. `allErrors` lists each mismatch, so an invalid example can name one keyword among several. | First error only: an example that breaks two keywords would depend on their order |
+| Pins | ajv 8.20.0, esbuild 0.28.2, json-schema-to-typescript 16.0.0 | ajv and esbuild are in pins. ajv 8.21.0 and json-schema-to-typescript 17.0.0 came out in the last 7 days, so the release age rule refuses them. | The newest releases: `pnpm install` refuses them |
+| esbuild install script | Denied in `allowBuilds` | `strictDepBuilds` fails the install on an unknown script. esbuild finds its binary in the platform package, with no script. | Allow the script: it runs code at install for no gain |
+| Tree types in which package | `@tavola/schemas` | The Owns cell of SL-03 is `packages/schemas/`. `@tavola/core` imports them in SL-09 through the `core-uses-schemas` link. | `@tavola/core`: SL-09 owns it |
+| Proof of the tree types | Each node of the §3 example becomes a constant of its interface | Nested literals of `Node[]` fail the excess property check of TypeScript for every Tavola field. | One literal for the whole tree: it fails for that reason, not for a wrong type |

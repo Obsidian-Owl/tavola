@@ -5,7 +5,7 @@
 > - **Who:** each session that builds SL-09 or a later slice on the tree, and the project lead, who approves this brief.
 > - **Decision:** Small lane, with an appetite of 450 changed lines.
 
-**Status:** draft. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [engineering §3](../../docs/architecture/engineering.md#3-languages-and-tools), [tree types](../../docs/spec/tree-types.md).
+**Status:** current. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [engineering §3](../../docs/architecture/engineering.md#3-languages-and-tools), [tree types](../../docs/spec/tree-types.md).
 
 ## 1. Problem
 
