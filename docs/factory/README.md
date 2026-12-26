@@ -130,15 +130,16 @@ When the Tavola viewer can show charts and diagrams, specs and pull request summ
 
 Agents live in `.claude/agents/` and skills in `.claude/skills/`. Each agent has one job, the tools of that job only, and a definition of done.
 
-The factory supports three agent harnesses (U39). Each calls the same two commands, `edit-guard` and `names --hook`, from its own hook file (ENG-31).
+The factory supports four agent harnesses (U39, U42). Each calls `edit-guard` from its own hook file. All but Antigravity also call `names --hook` (ENG-31).
 
 | Harness | Hook file | Notes |
 |---|---|---|
 | Claude Code | `.claude/settings.json` | Reads `AGENTS.md`, `.claude/skills/` and `.claude/agents/` |
 | Codex | `.codex/hooks.json` | Reads project hooks only in a trusted project, and from the main checkout in a worktree. Review each change in `/hooks`. |
 | OpenCode | `.opencode/plugins/factory-guard.ts`, and `opencode.json` for the denies | Reads `AGENTS.md` and `.claude/skills/`, and loads the plugin on its own |
+| Antigravity | `.agents/hooks.json` | Denies an edit when the guard cannot run. The App skips workspace hooks until you trust the folder. The Antigravity docs do not say that remote agents run them. Reads `.claude/skills/` through `.agents/skills.json`. A remote agent runs `.agents/environment.json`. |
 
-Cursor, Copilot and Gemini read `AGENTS.md` and some skill folders, and have no factory hook files yet. Agents and skills for OpenCode and Codex wait for a later slice.
+Cursor, Copilot and Gemini read `AGENTS.md` and some skill folders, and have no factory hook files yet. Agents for OpenCode, Codex and Antigravity wait for a later slice.
 
 | Agent | Job | Writes |
 |---|---|---|
@@ -188,8 +189,8 @@ Paths set the risk class (ENG-21, U16). The diff and the agent can raise the cla
 
 | Class | Paths | Merge |
 |---|---|---|
-| High | `.github/`, `mise.toml`, `packages/core`, `packages/view`, `packages/exthost`, `schemas/`, `spec/`, `calm/`, `tools/factory/`, `tools/review-runner/`, `tools/doccheck/`. Lint, type, format and agent settings, including `opencode.json`, `opencode.jsonc`, `.mcp.json`, `.opencode/`, `.codex/` and `.gemini/`. `docs/spec/`, `docs/factory/`, the decision register, the conflict log and the two standards. The `spec.md` and `test-map.json` of each feature folder (U41). | A code owner approves |
-| Medium | Other folders in `packages/` and `tools/`; `go/`, `python/`, `extensions/`; expected results in `conformance/`; agents, skills (`.agents/`) and Spec Kit files; `package.json` and the lockfile | A code owner approves |
+| High | `.github/`, `mise.toml`, `packages/core`, `packages/view`, `packages/exthost`, `schemas/`, `spec/`, `calm/`, `tools/factory/`, `tools/review-runner/`, `tools/doccheck/`. Lint, type, format and agent settings, including `opencode.json`, `opencode.jsonc`, `.mcp.json`, `.opencode/`, `.codex/`, `.gemini/`, and the hook, environment, skills and bootstrap files of `.agents/`. `docs/spec/`, `docs/factory/`, the decision register, the conflict log and the two standards. The `spec.md` and `test-map.json` of each feature folder (U41). | A code owner approves |
+| Medium | Other folders in `packages/` and `tools/`; `go/`, `python/`, `extensions/`; expected results in `conformance/`; agents, skills, other `.agents/` files, Spec Kit files; `package.json` and the lockfile | A code owner approves |
 | Low | Other files in `docs/`; `examples/`; other files in `features/`; new tests that change no expected result | Automatic, after every gate passes and the review closes by Route A |
 
 The ruleset needs no approval count. With a second maintainer, it needs a code owner review, and CODEOWNERS lists only the high and medium paths. Thus a person approves each high or medium change. While one maintainer works alone, code owner review is off (U25). The maintainer approves a change when they add it to the merge queue. The merge queue and the three required checks of [engineering §6](../architecture/engineering.md#6-pull-request-gates) stay as they are.
@@ -245,6 +246,7 @@ Phase 1 adds the factory tool versions to [pins §7](../architecture/pins.md#7-t
 | [U39](../architecture/decision-register.md#owner-decisions-u) | Supported agent harnesses |
 | [U40](../architecture/decision-register.md#owner-decisions-u) | Setup commit before the red commit |
 | [U41](../architecture/decision-register.md#owner-decisions-u) | A feature's spec and test map are high risk |
+| [U42](../architecture/decision-register.md#owner-decisions-u) | Antigravity as a fourth agent harness |
 
 ## 14. Read next
 

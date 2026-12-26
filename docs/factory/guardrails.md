@@ -21,7 +21,7 @@ flowchart LR
 | Layer | Good for | Limit |
 |---|---|---|
 | Instructions | How the project works | An agent can ignore an instruction |
-| Hooks | A fast stop for a bad edit, in Claude Code, Codex and OpenCode ([overview §8](README.md#8-agents)) | Some modes and subagent calls skip hooks. Codex skips them in an untrusted project. |
+| Hooks | A fast stop for a bad edit, in Claude Code, Codex, OpenCode and Antigravity ([overview §8](README.md#8-agents)) | Some modes and subagent calls skip hooks. Codex skips them in an untrusted project, and Antigravity in Restricted Mode. Antigravity remote agents may skip them. |
 | CI checks | Proof that the rules held | The result comes later |
 | Ruleset and a person | Judgement on risk and design | Slow, so the factory uses it for medium and high risk |
 
@@ -102,9 +102,9 @@ Each finding names one deletion or one simpler form. General advice is not a fin
 | Drift | Spec against code (trace matrix); CALM against code (weekly) | CI and the drift audit |
 | Agent permissions | Each agent gets only the tools of its job. Reviewers have read access only. No release secrets in agent sessions. | `.claude/settings.json`, `opencode.json`, workflow permissions |
 | Untrusted input | Issue and pull request text and fetched pages are data, not instructions. Review agents hold read-only tokens. | Workflow permissions, agent briefs |
-| Names | The lexicon, the verb lexicon, case rules and one case for format keys ([names](names.md#7-checks)) | `factory:names`, oxlint, revive, ruff (SL-50), `review-docs` |
+| Names | The lexicon, the verb lexicon, case rules and one case for format keys ([names](names.md#7-checks)) | `factory:names`, oxlint, revive, ruff (SL-50), `review-docs`. The name hook does not run in Antigravity (U42). |
 | Supply chain | The dependency checklist of [engineering §4](../architecture/engineering.md#4-dependencies) and a ledger row | Dependency issue, CI |
-| Secrets | Push protection; a hook or policy stops the read tool from opening `.env` and key files, in Claude Code and OpenCode. A shell command can still read them. Codex has no read block yet, because its permission profiles are beta. | GitHub settings, `.claude/settings.json`, `opencode.json` |
+| Secrets | Push protection; a hook or policy stops the read tool from opening `.env` and key files, in Claude Code and OpenCode. A shell command can still read them. Codex has no read block yet, because its permission profiles are beta. Antigravity has none yet either (U42). | GitHub settings, `.claude/settings.json`, `opencode.json` |
 | Product safety | Leak matrix, sink lint, fuzz targets | CI ([engineering §5](../architecture/engineering.md#5-tests)) |
 | Cost | A turn limit and a time limit for each agent. Two failed tries at one gate send the task to a person. | Agent settings, workflow limits |
 | Merge | Risk classes; nothing on GitHub can make an agent approve or merge | Ruleset, CODEOWNERS ([overview §10](README.md#10-risk-classes-and-merge)) |

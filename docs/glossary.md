@@ -261,7 +261,8 @@ Homes: [factory](factory/README.md), [guardrails](factory/guardrails.md), [code 
 | Trace matrix | The table from requirement to decision, rule id, scenario and test |
 | Red-first | Tests fail on their own commit before the code exists |
 | Setup commit | A commit before the red commit that holds runner files and no product source (U40) |
-| Agent harness | The program that runs an agent session and gives it tools, such as Claude Code, OpenCode or Codex |
+| Agent harness | The program that runs an agent session and gives it tools, such as Claude Code, OpenCode, Codex or Antigravity |
+| Antigravity | The agent harness of Google: an app, a CLI and IDE extensions, with remote agents ([factory §8](factory/README.md#8-agents), U42) |
 | Hook | A command that an agent harness runs before or after a tool call |
 | Hook input | The JSON that an agent harness sends a hook on standard input: the tool and its input |
 | Edited path | A file path that a hook input names as added, changed, moved or deleted |
@@ -356,7 +357,7 @@ A name in code never uses a word of the first column. It uses the glossary term 
 |---|---|---|
 | K1 to K15 | The 15 key decisions | [overview §2](architecture/README.md#2-the-15-key-decisions) |
 | SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids by area: syntax, blocks, views, security, agents, packaging, PowerPoint, browser, engineering | [decision register](architecture/decision-register.md) |
-| U1 to U41 | Owner decisions. They override every other decision. | [decision register](architecture/decision-register.md#owner-decisions-u) |
+| U1 to U42 | Owner decisions. They override every other decision. | [decision register](architecture/decision-register.md#owner-decisions-u) |
 | C01 to C71 | Conflicts between earlier decisions, and their resolutions | [conflict log](architecture/conflict-log.md) |
 | EXP-01 to EXP-21 | Validation experiments | [experiments](architecture/experiments.md#1-product-experiments) |
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |
