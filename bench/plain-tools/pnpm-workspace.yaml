@@ -1,0 +1,6 @@
+# A root of its own, outside the Tavola workspace (SL-06).
+# The supply chain settings copy engineering §4.
+minimumReleaseAge: 10080
+trustPolicy: no-downgrade
+blockExoticSubdeps: true
+strictDepBuilds: true
