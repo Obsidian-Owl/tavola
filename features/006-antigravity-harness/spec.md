@@ -44,7 +44,7 @@ Each scenario has a layer 3 integration test under `tools/factory/test/scenarios
 | FR-006 | `.agents/skills.json` MUST list `.claude/skills` as the one skill folder. No skill file is copied. |
 | FR-007 | `.agents/environment.json` MUST run `.agents/bootstrap-cloud.sh`. The script MUST check the SHA-256 of the `mise` archive against pins §7.1 before it extracts it. |
 | FR-008 | `.agents/hooks.json`, `.agents/environment.json`, `.agents/skills.json` and `.agents/bootstrap-cloud.sh` MUST be high risk. The rest of `.agents/` stays medium risk. |
-| FR-009 | U42, ENG-31, factory §8, the guardrail matrix and pins §7 MUST name Antigravity and its hook file. The matrix MUST record that Antigravity has no secret read block and no name hook. |
+| FR-009 | U42, ENG-31, factory §8, the guardrail matrix and pins §7 MUST name Antigravity. Factory §8 MUST name its hook file. The matrix MUST record that Antigravity has no secret read block and no name hook. |
 | FR-010 | The change MUST add no new dependency. |
 
 ## 4. Non-goals
@@ -63,6 +63,7 @@ Each scenario has a layer 3 integration test under `tools/factory/test/scenarios
 - Restricted Mode skips workspace hooks until the project lead trusts the folder. Factory §8 states the trust step.
 - The Antigravity docs do not say whether remote agents run workspace hooks. Factory §8 says so, and CI stays the authority.
 - Remote agents read committed skills from `.agents/skills/`. The quickstart live check finds out whether they also read `.agents/skills.json`. If not, the fallback is a folder of links (research R6).
+- The guard runs for more than the 30 seconds of the hook time-out. Antigravity then ignores the hook, so the edit goes through. The guard reads only local git history, and macOS has no `timeout` command for an inner limit. CI stays the authority.
 - `mise` is already on the path. The bootstrap skips the download and uses it.
 
 ## 6. Answers

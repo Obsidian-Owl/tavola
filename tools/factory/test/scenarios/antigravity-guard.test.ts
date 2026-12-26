@@ -4,27 +4,12 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { findPreToolUseCommand } from "../agents-hooks.ts";
-import { Fixture, spec, testMap } from "../fixture.ts";
+import { FROZEN_TEST, findPreToolUseCommand, fixtureWithFrozenTest } from "../agents-hooks.ts";
 import { field } from "../../src/json.ts";
 import { REPO_ROOT } from "./names-fixture.ts";
 
 const CLI = join(REPO_ROOT, "tools/factory/src/cli.ts");
 const BOOTSTRAP = join(REPO_ROOT, ".agents/bootstrap-cloud.sh");
-const FEATURE = "features/001-deck-view";
-const FROZEN_TEST = "conformance/t.test.ts";
-
-/** A fixture whose red commit froze the scenario test `t.test.ts` of its feature. */
-function fixtureWithFrozenTest(): Fixture {
-  const fixture = new Fixture({ [`${FEATURE}/spec.md`]: spec(["S-001"], "draft") });
-  fixture.git("checkout", "-q", "-b", "work");
-  return fixture
-    .write({
-      [`${FEATURE}/test-map.json`]: testMap([{ scenario: "S-001", layer: 3, file: FROZEN_TEST }]),
-      [FROZEN_TEST]: 'test("001/S-001 a", () => {});\n',
-    })
-    .commit("test(001): S-001\n\nFactory-Step: red");
-}
 
 /** The `PreToolUse` input of an Antigravity file tool, with the fields of its hooks docs. */
 function antigravityInput(root: string, tool: string, path: string): string {

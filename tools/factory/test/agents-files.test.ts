@@ -1,32 +1,17 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync, symlinkSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { field } from "../src/json.ts";
-import { findPreToolUseCommand, readPreToolUseEntries } from "./agents-hooks.ts";
-import { Fixture, spec, testMap } from "./fixture.ts";
+import {
+  FROZEN_TEST,
+  findPreToolUseCommand,
+  fixtureWithFrozenTest,
+  readPreToolUseEntries,
+} from "./agents-hooks.ts";
+import type { Fixture } from "./fixture.ts";
 import { REPO_ROOT } from "./scenarios/names-fixture.ts";
-
-const FEATURE = "features/001-deck-view";
-const FROZEN_TEST = "conformance/t.test.ts";
-
-/**
- * A fixture whose red commit froze `t.test.ts`, with a link to the real `tools/` folder, so that
- * the hook command finds the CLI. With `withBase`, `origin/main` names the base commit.
- */
-function fixtureWithCli(withBase: boolean): Fixture {
-  const fixture = new Fixture({ [`${FEATURE}/spec.md`]: spec(["S-001"], "draft") });
-  symlinkSync(join(REPO_ROOT, "tools"), join(fixture.root, "cli-tools"));
-  if (withBase) fixture.git("update-ref", "refs/remotes/origin/main", "main");
-  fixture.git("checkout", "-q", "-b", "work");
-  return fixture
-    .write({
-      [`${FEATURE}/test-map.json`]: testMap([{ scenario: "S-001", layer: 3, file: FROZEN_TEST }]),
-      [FROZEN_TEST]: 'test("001/S-001 a", () => {});\n',
-    })
-    .commit("test(001): S-001\n\nFactory-Step: red");
-}
 
 /**
  * Runs the real `edit_file` hook command in the fixture, with `node` on the path. The command
@@ -60,7 +45,7 @@ describe("Antigravity workspace files", () => {
   });
 
   it("passes the deny of the guard through unchanged, and {} for a file that is not frozen", () => {
-    const fixture = fixtureWithCli(true);
+    const fixture = fixtureWithFrozenTest({ linkCli: true, withBase: true });
     const denied = runHook(fixture, FROZEN_TEST);
     assert.equal(denied.code, 0);
     const output: unknown = JSON.parse(denied.stdout);
@@ -72,7 +57,7 @@ describe("Antigravity workspace files", () => {
 
   it("denies the edit when the guard runs and then exits with an error (FR-005)", () => {
     // With no origin/main, the guard throws when it reads the history of the frozen test.
-    const result = runHook(fixtureWithCli(false), FROZEN_TEST);
+    const result = runHook(fixtureWithFrozenTest({ linkCli: true }), FROZEN_TEST);
     assert.equal(result.code, 0);
     const output: unknown = JSON.parse(result.stdout);
     assert.equal(field(output, "decision"), "deny");

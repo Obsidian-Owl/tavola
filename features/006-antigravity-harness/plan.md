@@ -41,7 +41,7 @@ Each scenario test runs a real process on a fixture repository from the `Fixture
 - S-002 reads the `PreToolUse` command from the real `.agents/hooks.json`. It runs it with `/bin/sh` in the fixture, with `HOME` in a temporary folder and a `PATH` that holds only `git`.
 - S-003 runs the real `.agents/bootstrap-cloud.sh` with `HOME` in a temporary folder, and a stub `curl` first on `PATH` (R7).
 
-Unit tests guard the edge cases of [spec §5](spec.md#5-edge-cases). `hook-input.test.ts` covers a relative `Path` and an input with no `Path`. `edit-guard.test.ts` covers the `{}` output and bad JSON with `--json`. A new `agents-files.test.ts` checks that the hook matches only `edit_file` and `write_file`, and that `skills.json` names `.claude/skills`. `risk.test.ts` covers the four high risk paths. The live checks are in the [quickstart](quickstart.md#2-live-checks).
+Unit tests guard the edge cases of [spec §5](spec.md#5-edge-cases). `hook-input.test.ts` covers a relative `Path` and an input with no `Path`. `edit-guard.test.ts` covers the `{}` output and bad JSON with `--json`. A new `agents-files.test.ts` checks that the hook matches only `edit_file` and `write_file`, and that `skills.json` names `.claude/skills`. `risk.test.ts` covers the four high risk paths. `agents-hooks.ts` holds the one reader of the hook file and the one fixture builder, which both test files use. The live checks are in the [quickstart](quickstart.md#2-live-checks).
 
 ## 4. Complexity ledger
 
