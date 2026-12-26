@@ -40,7 +40,7 @@ function folderWithOnlyGit(): string {
 }
 
 /** The tools that the bootstrap runs before it extracts the archive, apart from `curl`. */
-const BOOTSTRAP_TOOLS = ["uname", "mktemp", "rm", "sha256sum", "tar", "mkdir", "install"];
+const BOOTSTRAP_TOOLS = ["uname", "mktemp", "rm", "sha256sum", "shasum", "tar", "mkdir", "install"];
 
 /**
  * A temporary folder with a stub `curl` that writes bytes that are not the `mise` archive, and

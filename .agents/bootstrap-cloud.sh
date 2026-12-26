@@ -27,7 +27,12 @@ if ! command -v mise >/dev/null 2>&1; then
   archive="$tmp/mise.tar.gz"
   url="https://github.com/jdx/mise/releases/download/v${MISE_VERSION}/mise-v${MISE_VERSION}-linux-${arch}.tar.gz"
   curl -fsSL -o "$archive" "$url"
-  printf '%s  %s\n' "$sha" "$archive" | sha256sum -c -
+  # macOS has shasum and no sha256sum, so the check also runs on a laptop.
+  if command -v sha256sum >/dev/null 2>&1; then
+    printf '%s  %s\n' "$sha" "$archive" | sha256sum -c -
+  else
+    printf '%s  %s\n' "$sha" "$archive" | shasum -a 256 -c -
+  fi
   tar -xzf "$archive" -C "$tmp"
   mkdir -p "$HOME/.local/bin"
   install -m 0755 "$tmp/mise/bin/mise" "$HOME/.local/bin/mise"
