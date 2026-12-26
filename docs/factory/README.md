@@ -188,7 +188,7 @@ Paths set the risk class (ENG-21, U16). The diff and the agent can raise the cla
 
 | Class | Paths | Merge |
 |---|---|---|
-| High | `.github/`, `mise.toml`, `packages/core`, `packages/view`, `packages/exthost`, `schemas/`, `spec/`, `calm/`, `tools/factory/`, `tools/review-runner/`, `tools/doccheck/`. Lint, type, format and agent settings, including `opencode.json`, `.opencode/`, `.codex/` and `.gemini/`. `docs/spec/`, `docs/factory/`, the decision register, the conflict log and the two standards. | A code owner approves |
+| High | `.github/`, `mise.toml`, `packages/core`, `packages/view`, `packages/exthost`, `schemas/`, `spec/`, `calm/`, `tools/factory/`, `tools/review-runner/`, `tools/doccheck/`. Lint, type, format and agent settings, including `opencode.json`, `opencode.jsonc`, `.opencode/`, `.codex/` and `.gemini/`. `docs/spec/`, `docs/factory/`, the decision register, the conflict log and the two standards. | A code owner approves |
 | Medium | Other folders in `packages/` and `tools/`; `go/`, `python/`, `extensions/`; expected results in `conformance/`; agents, skills (`.agents/`) and Spec Kit files; `package.json` and the lockfile | A code owner approves |
 | Low | Other files in `docs/`; `examples/`; `features/`; new tests that change no expected result | Automatic, after every gate passes and the review closes by Route A |
 

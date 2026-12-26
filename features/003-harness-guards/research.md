@@ -13,7 +13,7 @@
 |---|---|---|---|
 | R1 | One function in the CLI reads the edited paths of each harness input. `edit-guard` and `names --hook` both call it. | One model for the hook input. Each harness file stays a thin call. | A converter in each harness file. Codex runs plain commands, so its converter would be a second program. |
 | R2 | The patch reader reads only the four documented file lines. | The Codex and OpenCode patch formats share these lines. Other lines carry content, not paths. | A full patch parser. No scenario needs the content. |
-| R3 | `.codex/hooks.json` runs the CLI from the repository root, found by `git rev-parse --show-toplevel`. | Codex runs hooks from the session folder, which can be below the root. | The `cwd` field of the input. The CLI takes its root from the process folder. |
+| R3 | `.codex/hooks.json` runs the CLI from the repository root, found by `git rev-parse --show-toplevel`. | Codex runs hooks from the session folder, which can be below the root. | The `cwd` field of the input as the root. The CLI takes its root from the process folder. It uses `cwd` only as the start of a relative path. |
 | R4 | The OpenCode plugin uses the permission hook for `edit-guard`, and the tool hook after an edit for `names --hook`. | The permission hook gets each edited path of `edit`, `write` and `patch` as a resource. A deny there stops the tool before it runs. | The tool hook before an edit. Its input differs for each tool. |
 | R5 | The plugin imports no package. It exports the plugin object directly and runs the CLI with `node:child_process`. | No new dependency (FR-012). OpenCode needs only a default export with an `id` and a `setup` function. | `Plugin.define` from `@opencode/plugin`. It adds a dependency for one type check. |
 | R6 | Bad JSON or an input with no path exits 0. | A hook must not stop an agent on its own fault. CI is the authority (guardrails §1). | Exit 1. Claude Code and Codex treat it as a hook error, and some versions show it to the agent. |
@@ -29,6 +29,7 @@
 - The patch lines are `*** Add File: P`, `*** Update File: P`, `*** Delete File: P` and `*** Move to: P`.
 - Codex reads a project `.codex/` folder only when the user trusts the project. Each new or changed hook needs a review in `/hooks` before it runs.
 - In a git worktree, Codex reads the `.codex/` folder of the main checkout and ignores the one in the worktree. The hooks then work only after the files reach the main checkout. A live test on 16 December 2026 showed both this and the shell tool form.
+- OpenCode 2 reads `opencode.json` or `opencode.jsonc`. A `tool.use` policy has the resource `<action>:<value>`, such as `read:*.env`, and hard-denies each matching check, after agent rules and saved approvals. `*` matches any characters, including `/`. A statement that fails validation is dropped, with a warning in the server log ([Policies](https://opencode.ai/docs/policies/), [Permissions](https://opencode.ai/docs/permissions/), read on 26 December 2026).
 - OpenCode does not run the hooks of `.claude/settings.json`. It reads `AGENTS.md` and `.claude/skills/`.
 - `names.ts` loads `oxc-parser` on first use. So `edit-guard` runs in a worktree with no installed dependencies, and `names --hook` fails open there.
 

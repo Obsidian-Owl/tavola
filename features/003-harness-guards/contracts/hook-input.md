@@ -13,11 +13,12 @@ Each command reads one JSON object on standard input. It reads the paths from th
 
 | Order | Field | Harness | Paths |
 |---|---|---|---|
-| 1 | `tool_input.file_path` | Claude Code | One path, absolute or relative to the root |
-| 2 | `tool_input.filePath` | OpenCode, through the plugin | One path, absolute or relative to the root |
+| 1 | `tool_input.file_path` | Claude Code | One path, absolute or relative |
+| 2 | `tool_input.filePath` | OpenCode, through the plugin | One path, absolute or relative |
 | 3 | `tool_input.command` | Codex `apply_patch`, and OpenCode `patch` through the plugin | Each path of a patch file line ([data model §2](../data-model.md#2-patch-file-lines)) |
 
-- An absolute path inside the root becomes relative to the root. A path outside the root is dropped (FR-006).
+- A relative path starts from the `cwd` field of the input, which can be below the root, or else from the root. The OpenCode plugin sends its session folder as `cwd`.
+- Each path is normalised and made relative to the root. A path outside the root is dropped (FR-006).
 - A `command` with no patch file line, such as `cat file`, gives no path. A shell command that holds a patch, such as `apply_patch <<'PATCH'`, gives its paths, because Codex sends a patch through its shell tool for some models.
 
 ## 2. Results

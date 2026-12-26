@@ -58,10 +58,10 @@ Follow [names](../../docs/factory/names.md#2-the-lexicon). The glossary rows com
 | New public name | Glossary term | Existing names searched |
 |---|---|---|
 | `findEditedPaths` | Edited path (new row) | `repoPath`, `editBlockReason`, `namesHook`: no clash |
-| `parsePatchPaths` | Patch (new row); `parse*` of names §3 | `factory:names patch`: none |
+| `parsePatchPaths` | Patch body (new row); `parse*` of names §3 | `factory:names patch`: none |
 | `EditedPath` | Edited path | `factory:names path`: `PathRule`, `CONFIG_PATH`; no clash |
 | `factory-guard.ts`, plugin id `tavola-factory-guard` | Edit guard (existing row; this slice makes it name every harness) | `guard.ts`, `editBlockReason` |
-| Glossary rows: Agent harness, Hook, Hook input, Edited path, Patch | New | `glossary.md` has none of them. It has "Conformance harness", a different concept, and an "Edit guard" row that names only `PreToolUse`. |
+| Glossary rows: Agent harness, Hook, Hook input, Edited path, Patch body | New | `glossary.md` has none of them. It has "Conformance harness", a different concept, and an "Edit guard" row that names only `PreToolUse`. |
 
 ## 6. Gates
 
