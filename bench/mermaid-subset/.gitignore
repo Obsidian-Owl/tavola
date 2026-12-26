@@ -1,7 +1,7 @@
-node_modules/
+node_modules
 dist/
 dist-pkg/
 dist-own/
 results*.json
-cache/
+cache
 size/split/out/
