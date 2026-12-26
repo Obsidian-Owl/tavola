@@ -1,8 +1,8 @@
 # Tavola v1 decision register
 
-**Status:** current. **Purpose:** the final status and title of each of the 144 decision ids, and the owner decisions U1 to U39. **Owner:** specification editor.
+**Status:** current. **Purpose:** the final status and title of each of the 144 decision ids, and the owner decisions U1 to U40. **Owner:** specification editor.
 
-This register lists every decision id from the nine analyses, with its final status, and the owner decisions U1 to U39. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C71) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
+This register lists every decision id from the nine analyses, with its final status, and the owner decisions U1 to U40. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C71) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
 
 To find one row, search for `^| SEC-07 |`.
 
@@ -270,6 +270,7 @@ These decisions override every analysis. "Question" names the question that each
 | U37 | Parser for the TypeScript name check | `factory:names` reads TypeScript with `oxc-parser`. TypeScript 7 has no compiler API in JavaScript. | Parser question from the SL-50 code step; owner answer of 14 December 2026 | [names §7](../factory/names.md#7-checks); ENG-30 |
 | U38 | Layer 3 proof of a repository fact | A factory test of a fact about this repository MAY run the real command on the real repository. Name faults and task names are such facts. It amends U34. | U34 exemption question from the SL-51 review; owner answer of 15 December 2026 | [SL-51 plan §2](../../features/002-name-fixes/plan.md#2-architecture); [factory §5](../factory/README.md#5-proof-by-tests) |
 | U39 | Supported agent harnesses | The factory supports Claude Code, OpenCode and Codex with the edit guard and the name hook (ENG-31). Codex has no secret read block yet ([guardrails §3](../factory/guardrails.md#3-guardrail-matrix)). Cursor, Copilot and Gemini work through the files that they already read, and get no files of their own yet. | Harness scope question from the 003 plan; owner answer of 16 December 2026 | [003 plan §2](../../features/003-harness-guards/plan.md#2-architecture); [factory §8](../factory/README.md#8-agents) |
+| U40 | Setup commit before the red commit | A slice MAY add a setup commit before its red commit. It holds no product source. Examples of what it holds: runner pins, the lockfile, runner, build and lint config, ignore files, `mise` tasks, CI jobs, the factory risk config, CODEOWNERS and package manifests. So [Article 2](../../.specify/memory/constitution.md#article-2-red-before-green) counts it as not code. | Commit order question from the SL-01 analysis; owner answer of 26 December 2026 | [SL-01 research](../../features/004-end-to-end-skeleton/research.md#1-decisions); [factory §5](../factory/README.md#5-proof-by-tests) |
 
 U14 confirms the REV-05 answer to RQ3: Go and Python wrappers over one native binary ship in v1, built in M1. No U row answers RQ6. REV-08 decides it: the safety claim holds in embedded mode only with a `frame-src` rule in the host page, else restricted mode. It stands as decided. U13 and U14 close open item O19.
 

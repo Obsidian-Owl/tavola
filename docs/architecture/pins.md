@@ -128,6 +128,7 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | Package checks | reuse | 6.3.0 | Checks the REUSE 3.3 licence data of each file | ENG-06 |
 | Changelog | Changesets (`@changesets/cli`) | 3.2.0 | Records package changes and writes the changelog | ENG-16 |
 | Unit tests | Vitest | 5.1.2 | TypeScript unit test runner | ENG-10 |
+| Unit tests | Vite | 8.4.4 | Build tool that Vitest needs as a peer dependency | ENG-10 |
 | Unit tests | `go test` | Go toolchain (§4) | Go unit tests and fuzz tests | ENG-10, ENG-11 |
 | Unit tests | pytest, pytest-cov, coverage | 9.2.0, 7.1.0, 7.18.0 | Python test runner, its coverage plugin and coverage tool | ENG-10 |
 | Browser tests | Playwright Test | 1.66.0 | Browser tests in Chromium, Firefox and WebKit | ENG-10 |

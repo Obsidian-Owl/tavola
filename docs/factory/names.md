@@ -94,7 +94,7 @@ The table is open. A specific verb that is not in it, such as `present*`, is all
 | Constant | `UPPER_SNAKE` for a module constant | `MixedCaps` | `UPPER_SNAKE` |
 | Initialism | One word: `parseUrl`, `CsvTable` | Fixed case: `ParseURL`, `CSVTable`, `ID` | One word: `parse_url` |
 | Source file | `kebab-case.ts` | `snake_case.go`, `_test.go` | `snake_case.py` |
-| Test file | `name.test.ts` for `name.ts` | `name_test.go` | `test_name.py` |
+| Test file | `name.test.ts` for `name.ts`; `name.spec.ts` for a browser test | `name_test.go` | `test_name.py` |
 | Package or module | `@tavola/kebab-case`, folder `kebab-case` | Short, lower case, one word, no stutter: `tavola.Validate`, not `tavola.TavolaValidate` | `tavola`, `snake_case` modules |
 | Getter | `get*` only if §3 allows it | No `Get` prefix: `Owner()` | A property |
 

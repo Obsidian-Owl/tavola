@@ -217,6 +217,8 @@ Homes: [implementation](architecture/implementation.md), [engineering](architect
 | Adapter | A program that connects an implementation to the conformance harness by JSON lines |
 | Corpus | `conformance/corpus/`: real documents that CI checks ([engineering §2](architecture/engineering.md#2-repository-layout)) |
 | Hermetic test | A test that uses no network |
+| Unit test | A test of test layer 1, run by Vitest, `go test` or pytest ([engineering §5.1](architecture/engineering.md#51-test-layers)) |
+| Browser test | A test of test layer 5, run by Playwright Test in a browser engine ([engineering §5.1](architecture/engineering.md#51-test-layers)) |
 | Property test | A test that checks one rule on many generated inputs |
 | Differential test | A test that gives one input to two implementations and compares their output |
 | Mutation score | The share of injected code faults that the tests detect |
@@ -258,6 +260,7 @@ Homes: [factory](factory/README.md), [guardrails](factory/guardrails.md), [code 
 | Scenario | A given, when, then case in a spec, with an id such as `S-004` |
 | Trace matrix | The table from requirement to decision, rule id, scenario and test |
 | Red-first | Tests fail on their own commit before the code exists |
+| Setup commit | A commit before the red commit that holds runner files and no product source (U40) |
 | Agent harness | The program that runs an agent session and gives it tools, such as Claude Code, OpenCode or Codex |
 | Hook | A command that an agent harness runs before or after a tool call |
 | Hook input | The JSON that an agent harness sends a hook on standard input: the tool and its input |
@@ -353,7 +356,7 @@ A name in code never uses a word of the first column. It uses the glossary term 
 |---|---|---|
 | K1 to K15 | The 15 key decisions | [overview §2](architecture/README.md#2-the-15-key-decisions) |
 | SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids by area: syntax, blocks, views, security, agents, packaging, PowerPoint, browser, engineering | [decision register](architecture/decision-register.md) |
-| U1 to U39 | Owner decisions. They override every other decision. | [decision register](architecture/decision-register.md#owner-decisions-u) |
+| U1 to U40 | Owner decisions. They override every other decision. | [decision register](architecture/decision-register.md#owner-decisions-u) |
 | C01 to C71 | Conflicts between earlier decisions, and their resolutions | [conflict log](architecture/conflict-log.md) |
 | EXP-01 to EXP-21 | Validation experiments | [experiments](architecture/experiments.md#1-product-experiments) |
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |

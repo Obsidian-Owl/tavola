@@ -5,6 +5,10 @@
       "entry": [],
       "project": []
     },
+    "packages/core": {
+      "entry": ["test/**/*.test.ts", "test/**/*.spec.ts"],
+      "project": ["src/**/*.ts", "test/**/*.ts"]
+    },
     "tools/factory": {
       "entry": ["test/**/*.test.ts"],
       "project": ["src/**/*.ts", "test/**/*.ts"]
