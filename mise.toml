@@ -52,10 +52,11 @@ run = "pnpm exec playwright test"
 
 [tasks."factory:test"]
 description = "Run the factory tool tests with coverage gates"
-# S-001 deletes and rebuilds packages/core/dist, so wait for the tasks that build or read it.
+# The 004 and 008 scenarios delete and rebuild packages/*/dist, so wait for the tasks that build or read it.
+# Node passes its coverage folder to child processes, so keep the package builds that they load out of the gates.
 wait_for = ["types", "test:browser"]
 dir = "tools/factory"
-run = "node --test --experimental-test-coverage --test-coverage-lines=85 --test-coverage-branches=75 --test-coverage-functions=85 --test-coverage-exclude='test/**' 'test/**/*.test.ts'"
+run = "node --test --experimental-test-coverage --test-coverage-lines=85 --test-coverage-branches=75 --test-coverage-functions=85 --test-coverage-exclude='test/**' --test-coverage-exclude='../../packages/**' 'test/**/*.test.ts'"
 
 [tasks."factory:check"]
 description = "Run the factory gates: trace matrix, skipped tests, CALM, CODEOWNERS; with BASE, the scenario test guard"
