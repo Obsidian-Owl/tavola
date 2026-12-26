@@ -73,7 +73,7 @@ flowchart LR
 |---|---|
 | Simplicity: no structure for a future need | Pass. No adapter error member, no parallel runs, no schema, no results page. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. Node's `child_process` and `readline`, and one type for each protocol member. |
-| Appetite: estimate of changed lines | Warning: about 520 of 450. Harness about 260, Node adapter 20, config and CI about 60, tests and fixture about 180. The reason: S-003 has five stop causes. The simplest cut considered: drop `--timeout` and test a hang at the default limit. It saves 10 lines and costs 10 seconds in each run, so it is not taken. |
+| Appetite: changed lines | Warning: 797 of 450, under twice the appetite. Harness 486 (with the Node adapter), tests and fixture 248, config and CI 63. The reason: Biome wraps the long member checks, and S-003 has seven stop causes. The simplest cut considered: drop the `path` input and its bytes check. It saves about 40 lines but leaves a member of conformance §2 untested, so it is not taken. |
 
 ## 7. Read next
 
