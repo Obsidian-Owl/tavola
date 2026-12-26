@@ -40,7 +40,7 @@ function getMatchedMembers(value: unknown): unknown {
 /** Each difference of the full diagnostic list, on the four matched members of each side. */
 function findDiagnosticDifferences(expected: ExpectedDiagnostic[], actual: unknown[]): string[] {
   const count = Math.max(expected.length, actual.length);
-  return Array.from({ length: count }, (_item, index) => {
+  return [...Array.from({ length: count }).keys()].flatMap((index) => {
     const path = `diagnostics[${index}]`;
     if (index >= expected.length)
       return [`${path}: unexpected ${toText(getMatchedMembers(actual[index]))}`];
@@ -51,7 +51,7 @@ function findDiagnosticDifferences(expected: ExpectedDiagnostic[], actual: unkno
       getMatchedMembers(actual[index]),
       path,
     );
-  }).flat();
+  });
 }
 
 /** Each member of the response that does not match the case. An empty list is a pass. */
