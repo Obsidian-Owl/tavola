@@ -31,6 +31,8 @@ S-001 and S-002 have a layer 3 test of a repository fact ([U38](../../docs/archi
 |---|---|---|---|---|
 | S-001 | The workspace of this branch, after `mise run install` | A user runs `mise run types` | The command exits 0 and writes the JavaScript and the declarations of `@tavola/core`. Node loads the package by its name, through its `exports` entry, with no error. | 3, from the plan |
 | S-002 | The workspace of this branch and the CI workflow | A user runs the unit test task, and reads `ci.yml` | Vitest runs at least one test of `@tavola/core`, and each test passes. `ci-ok` needs a `unit` job and a `browser` job, and each runs its `mise` task. | 3, from the plan |
+
+S-002 checks the runner and its wiring in one row, because the slice outcome is one claim: the unit test runs in `ci-ok`.
 | S-003 | A build of `@tavola/core` | Playwright opens a page in Chromium that imports the built entry | The import succeeds, and the page logs no error. | 5, from the plan |
 
 ## 3. Rules
@@ -59,7 +61,7 @@ S-001 and S-002 have a layer 3 test of a repository fact ([U38](../../docs/archi
 
 - The red commit holds tests only, so the runner config does not exist yet. Each red run MUST still name its scenario token and fail for the stated reason.
 - A build output is missing when the browser test runs. The test fails with a clear message, not a time-out.
-- Chromium is not installed on a laptop. The browser task says how to install it.
+- Chromium is not installed on a laptop. Playwright's own error names the install command, so the task adds no message.
 - A test file under `packages/` uses `.only` or `.skip`. The skipped test check of `factory:check` fails it.
 
 ## 6. Open questions
