@@ -85,8 +85,8 @@ function runHarness(suite: string, adapter: string, extra: string[] = []): Harne
   return { status: run.status, output: `${run.stdout}\n${run.stderr}` };
 }
 
-function fixture(mode: string): string {
-  return `"${process.execPath}" "${FIXTURE_ADAPTER}" ${mode}`;
+function fixture(behaviour: string): string {
+  return `"${process.execPath}" "${FIXTURE_ADAPTER}" ${behaviour}`;
 }
 
 function readResults(suite: string): {
@@ -167,10 +167,13 @@ describe("conformance harness", () => {
         run.output.includes(`FAIL ${entry.id} (parser)`),
         `the harness names no failed case ${entry.id}`,
       );
+      const block = run.output
+        .split("FAIL ")
+        .find((part) => part.startsWith(`${entry.id} (parser)`));
       assert.match(
-        run.output,
+        block ?? "",
         /^ {2}tree\.mode: /m,
-        "the harness output names no member that differs",
+        `the output names no member that differs for ${entry.id}`,
       );
     }
   });
@@ -221,6 +224,13 @@ describe("conformance harness", () => {
         "an adapter that writes a line after its last response",
         [TEXT_CASE],
         fixture("trailing"),
+        [],
+        /answers no request/,
+      ],
+      [
+        "an adapter that writes a line some time after its last response",
+        [TEXT_CASE],
+        fixture("late"),
         [],
         /answers no request/,
       ],

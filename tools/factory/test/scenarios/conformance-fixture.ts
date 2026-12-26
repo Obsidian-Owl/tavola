@@ -1,11 +1,11 @@
 /**
  * A fixture adapter for the conformance harness scenarios of feature 007.
- * Its first argument picks a mode: pass, differ, exit, noise, bare, trailing, hang or linger.
+ * Its first argument picks a behaviour: pass, differ, exit, noise, bare, trailing, late, hang or linger.
  */
 import { createHash } from "node:crypto";
 import { createInterface } from "node:readline";
 
-const mode = process.argv[2] ?? "pass";
+const behaviour = process.argv[2] ?? "pass";
 const lines = createInterface({ input: process.stdin });
 
 function writeLine(value: unknown): void {
@@ -19,17 +19,17 @@ lines.on("line", (line) => {
     return;
   }
   process.stderr.write("fixture adapter: a case request\n");
-  if (mode === "exit") process.exit(3);
-  if (mode === "hang") return;
-  if (mode === "linger") {
+  if (behaviour === "exit") process.exit(3);
+  if (behaviour === "hang") return;
+  if (behaviour === "linger") {
     setInterval(() => {}, 1000);
     return;
   }
-  if (mode === "bare") {
+  if (behaviour === "bare") {
     writeLine({ id: request.id });
     return;
   }
-  if (mode === "noise") {
+  if (behaviour === "noise") {
     process.stdout.write("this line is not a response\n");
     return;
   }
@@ -42,7 +42,7 @@ lines.on("line", (line) => {
     message: "A member outside the four diagnostic members.",
     location: { startLine: 1, startColumn: 1, endLine: 1 },
   };
-  if (mode === "differ") {
+  if (behaviour === "differ") {
     writeLine({
       id: request.id,
       tree: { type: "root", sha256 },
@@ -59,6 +59,8 @@ lines.on("line", (line) => {
     diagnostics: [diagnostic],
   };
   // trailing: a valid response, then a line that answers no request, in one write.
-  const tail = mode === "trailing" ? "this line answers no request\n" : "";
+  const tail = behaviour === "trailing" ? "this line answers no request\n" : "";
   process.stdout.write(`${JSON.stringify(response)}\n${tail}`);
+  // late: a line that answers no request, after the harness has the last response.
+  if (behaviour === "late") setTimeout(() => process.stdout.write("a late line\n"), 200);
 });
