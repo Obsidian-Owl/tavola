@@ -137,6 +137,14 @@ export function renderReport(r: any, header?: any): string {
   for (const row of [...new Set(shown)]) say(`| ${row.name} | ${row.dom.toFixed(1)} | ${row.worker.toFixed(1)} | ${row.scaled.toFixed(1)} |`);
   say(`Slowest DOM p95: ${worst(rows, "dom").dom.toFixed(1)} ms (${worst(rows, "dom").name}); of the real diagrams ${worst(real, "dom").dom.toFixed(1)} ms. Slowest scaled Worker p95: ${worst(rows, "scaled").scaled.toFixed(1)} ms; of the real diagrams ${worst(real, "scaled").scaled.toFixed(1)} ms. Limit 300 ms.`);
   say(`Real diagrams over 300 ms: DOM ${real.filter((x: any) => x.dom > 300).length}, Worker scaled ${real.filter((x: any) => x.scaled > 300).length}, of ${real.length}.`);
+  const pageDraw = drawn.map((d: any) => d.dom.drawMs).filter((x: any) => typeof x === "number");
+  if (pageDraw.length) say(`Page draw time (Mermaid in the DOM), no throttle: median ${median(pageDraw).toFixed(1)} ms, p95 ${p95(pageDraw).toFixed(1)} ms.`);
+  const pngs = drawn.map((d: any) => d.worker?.png).filter(Boolean);
+  if (pngs.length) {
+    const ok = pngs.filter((p: any) => p.ok);
+    say(`PNG in the Worker (O39): ${ok.length} of ${pngs.length} encoded, with the PNG magic bytes; time median ${median(ok.map((p: any) => p.ms)).toFixed(1)} ms, p95 ${p95(ok.map((p: any) => p.ms)).toFixed(1)} ms; size median ${median(ok.map((p: any) => p.bytes))} bytes, p95 ${p95(ok.map((p: any) => p.bytes))} bytes.`);
+    for (const l of r.limits ?? []) if (l.worker?.png) say(`- PNG of ${l.name}, ${l.layout}: ${JSON.stringify(l.worker.png)}`);
+  }
   const render = drawn.filter((d: any) => d.worker?.ok).map((d: any) => d.worker.renderMs);
   say(`Worker draw time, no throttle: median ${median(render).toFixed(1)} ms, p95 ${p95(render).toFixed(1)} ms.`);
   return `${lines.join("\n")}\n`;

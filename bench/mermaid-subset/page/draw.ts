@@ -82,7 +82,7 @@ async function measureWorker(text: string, layout: "dagre" | "elk" = "dagre") {
   const svg = place(r.svg as string);
   const scene = r.scene as Scene;
   const out = {
-    ok: true, renderMs: r.renderMs, convertMs: r.convertMs, shim: r.shim, sceneBytes: JSON.stringify(scene).length, unsupported: [...new Set(r.unsupported as string[])],
+    ok: true, renderMs: r.renderMs, convertMs: r.convertMs, png: r.png, shim: r.shim, sceneBytes: JSON.stringify(scene).length, unsupported: [...new Set(r.unsupported as string[])],
     sceneProblems: checkScene(scene), sceneNodes: scene.nodes.length, loss: findLoss(svg, scene, host), overflow: countOverflow(svg),
   };
   host.innerHTML = "";
@@ -100,8 +100,9 @@ async function measure(text: string, options: { layouts: ("dagre" | "elk")[]; lo
   const out: Record<string, unknown> = {};
   for (const layout of options.layouts) {
     try {
+      const t0 = performance.now();
       const svg = await drawDiagram(text, layout);
-      const r: Record<string, unknown> = { ok: true };
+      const r: Record<string, unknown> = { ok: true, drawMs: performance.now() - t0 };
       if (options.defects !== false && svg.classList.contains("flowchart") || svg.getAttribute("aria-roledescription")?.startsWith("flowchart")) r.defects = countDefects(svg);
       r.overflow = countOverflow(svg);
       if (options.loss) {
@@ -153,8 +154,8 @@ async function selfTest(text: string) {
   return result;
 }
 
-async function snapshot(text: string) {
-  const svg = await drawDiagram(text, "dagre");
+async function snapshot(text: string, layout: "dagre" | "elk" = "dagre") {
+  const svg = await drawDiagram(text, layout);
   const { scene } = convertToScene(svg);
   const { drawScene } = await import("./loss.ts");
   host.appendChild(drawScene(scene));

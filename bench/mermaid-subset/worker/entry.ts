@@ -4,6 +4,7 @@ import mermaid from "mermaid";
 import elkLayouts from "@mermaid-js/layout-elk";
 import { convertToScene } from "../page/convert.ts";
 import { makeWorkerEnvironment } from "./env-worker.ts";
+import { drawPng } from "./png.ts";
 
 mermaid.registerLayoutLoaders(elkLayouts);
 let counter = 0;
@@ -41,7 +42,17 @@ self.onmessage = async (e: MessageEvent) => {
     }
     t = performance.now();
     const { scene, unsupported } = convertToScene(el, makeWorkerEnvironment(el));
-    post({ id, ok: true, svg, scene, unsupported, renderMs, convertMs: performance.now() - t, shim: { ...shimStats } });
+    const convertMs = performance.now() - t;
+    let png: Record<string, unknown>;
+    try {
+      t = performance.now();
+      const bytes = await drawPng(scene);
+      const magic = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a].every((b, i) => bytes[i] === b);
+      png = { ok: magic, bytes: bytes.length, ms: performance.now() - t };
+    } catch (err) {
+      png = { ok: false, error: err instanceof Error ? err.message : String(err) };
+    }
+    post({ id, ok: true, svg, scene, unsupported, renderMs, convertMs, png, shim: { ...shimStats } });
   } catch (err) {
     post({ id, ok: false, error: (err instanceof Error ? err.message : String(err)).split("\n")[0].slice(0, 200) });
   }
