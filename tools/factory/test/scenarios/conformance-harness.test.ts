@@ -38,7 +38,8 @@ function buildCase(id: string, input: object, sha: string): object {
         {
           rule: "meta.self-describing",
           severity: "warning",
-          location: { startLine: 1, startColumn: 1 },
+          message: "A member that the harness does not match.",
+          location: { startLine: 1, startColumn: 1, endColumn: 9 },
         },
       ],
     },
@@ -157,7 +158,7 @@ describe("conformance harness", () => {
         entry.differences.join("\n"),
       );
       assert.ok(
-        !entry.differences.some((line) => line.includes("message") || line.includes("endLine")),
+        !entry.differences.some((line) => /message|endLine|endColumn/.test(line)),
         "a member outside the four diagnostic members must not fail a case",
       );
       assert.ok(run.output.includes(entry.id), `the output does not name ${entry.id}`);
@@ -182,7 +183,19 @@ describe("conformance harness", () => {
       ],
       ["an adapter that exits", [TEXT_CASE], fixture("exit"), []],
       ["an adapter that writes noise", [TEXT_CASE], fixture("noise"), []],
+      [
+        "an adapter that writes a line after its last response",
+        [TEXT_CASE],
+        fixture("trailing"),
+        [],
+      ],
       ["an adapter that hangs", [TEXT_CASE], fixture("hang"), ["--timeout", "500"]],
+      [
+        "an adapter that hangs and keeps running",
+        [TEXT_CASE],
+        fixture("linger"),
+        ["--timeout", "500"],
+      ],
     ];
     for (const [cause, cases, adapter, extra] of stops) {
       const suite = buildSuite(cases);

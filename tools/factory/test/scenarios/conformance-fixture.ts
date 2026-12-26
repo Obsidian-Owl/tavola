@@ -1,6 +1,6 @@
 /**
  * A fixture adapter for the conformance harness scenarios of feature 007.
- * Its first argument picks a mode: pass, differ, exit, noise or hang.
+ * Its first argument picks a mode: pass, differ, exit, noise, trailing, hang or linger.
  */
 import { createHash } from "node:crypto";
 import { createInterface } from "node:readline";
@@ -21,6 +21,10 @@ lines.on("line", (line) => {
   process.stderr.write(`fixture adapter: case ${request.id}\n`);
   if (mode === "exit") process.exit(3);
   if (mode === "hang") return;
+  if (mode === "linger") {
+    setInterval(() => {}, 1000);
+    return;
+  }
   if (mode === "noise") {
     process.stdout.write("this line is not a response\n");
     return;
@@ -45,9 +49,12 @@ lines.on("line", (line) => {
     });
     return;
   }
-  writeLine({
+  const response = {
     id: request.id,
     tree: { type: "root", mode: "tavola", sha256, extra: true },
     diagnostics: [diagnostic],
-  });
+  };
+  // trailing: a valid response, then a line that answers no request, in one write.
+  const tail = mode === "trailing" ? "this line answers no request\n" : "";
+  process.stdout.write(`${JSON.stringify(response)}\n${tail}`);
 });
