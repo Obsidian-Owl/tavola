@@ -1,18 +1,18 @@
 # Report: plain tools and YAML (EXP-02 and EXP-18)
 
 > **Summary**
-> - **What:** GitHub hides the Tavola comments, but its heading anchors differ from Tavola slugs. PyYAML and go-yaml read plain dates as timestamps.
+> - **What:** GitHub, GitLab, VS Code and the Obsidian reading view hide the Tavola comments. Obsidian Live Preview shows them. GitHub and GitLab anchors differ from Tavola slugs. PyYAML and go-yaml read plain dates as timestamps.
 > - **Who:** the specification editor, who takes the proposed fixes to SL-08, and the project lead, who reviews this report.
-> - **Decision:** SL-08 decides three fixes: the slug rule, a timestamp row in the hazard table, and the advice on mdformat.
+> - **Decision:** SL-08 decides four fixes: the slug rule, a timestamp hazard, the mdformat advice and the Obsidian wording of pins §11.
 
-**Status:** draft. The app checks of [quickstart §2](quickstart.md#2-run-on-the-project-leads-computer) are still open. **Read next:** [spec](spec.md#2-scenarios), [research](research.md#1-decisions).
+**Status:** current. **Read next:** [spec](spec.md#2-scenarios), [research](research.md#1-decisions).
 
 ## 1. Runs
 
 | Run | Where | Harness commit | Result lines |
 |---|---|---|---|
 | Cloud | The cloud container, on 26 December 2026, with Node.js 22.24.0, Python 3.13 and Go 1.27.5 | `be32398` on `test/exp-02-18-plain-tools` | 1,461 |
-| Apps | The project lead's Mac, on 27 December 2026 (Sydney time), by computer use and Claude's browser | `2ed0ff5` | 8, with screenshots in `evidence/` |
+| Apps | The project lead's Mac, on 27 December 2026 (Sydney time), by computer use and Claude's browser | `37e1dcf` | 14, with screenshots in `evidence/` |
 
 The tool versions are in the [ledger](plan.md#4-complexity-ledger). GitHub rendered each file through the contents API on the harness branch.
 
@@ -24,7 +24,8 @@ The tool versions are in the [ledger](plan.md#4-complexity-ledger). GitHub rende
 | VS Code stand-in: markdown-it with HTML and links on | Preview set-up | 5 of 5 | Pass. The real app agrees. |
 | GitLab | File view, in a private project | 5 of 5 | Pass |
 | VS Code | Markdown preview | 2 of 2 checked: the heading file and the example file with its asset section | Pass |
-| Obsidian | Reading view and Live Preview | Open | Open |
+| Obsidian 1.16.2 | Reading view | 2 of 2 checked: the heading file and the file with two assets | Pass |
+| Obsidian 1.16.2 | Live Preview | 0 of 2 checked | Fail. Each id comment and the whole asset section show as dimmed text. |
 
 ## 3. Save (S-002)
 
@@ -32,9 +33,12 @@ The tool versions are in the [ledger](plan.md#4-complexity-ledger). GitHub rende
 |---|---|---|---|
 | Prettier 3.10.3 | 18 of 18 | 2 of 2 | It writes `***` as `---`, against W06. It pads table cells to one width. |
 | mdformat 1.0.0 | 18 of 18 | 2 of 2 | It breaks the front matter in 5 of 5 files. The first `---` becomes a thematic break, and the YAML becomes a heading. |
-| VS Code, Obsidian | Open | Open | Open. Computer use cannot type or edit in VS Code, and Obsidian is not installed. |
+| VS Code | 2 of 2 | 1 of 1 | None. The project lead added `!` to one line and saved. Only that line changed. |
+| Obsidian 1.16.2 | 2 of 2 | 1 of 1 | None. The same edit in Live Preview gave the same bytes as the VS Code save. |
 
-Both formatters keep each Tavola comment byte for byte. mdformat needs the `mdformat-frontmatter` plugin to keep front matter, and its defaults do not load it.
+All four tools keep each comment byte for byte. mdformat needs the `mdformat-frontmatter` plugin to keep front matter, and its defaults do not load it.
+
+So S-001 holds for each tool but Obsidian Live Preview. Live Preview is Obsidian's default editing view, so an Obsidian user sees the comments while editing. Pins §11 says Obsidian hides them, so SL-08 decides whether to name the reading view only.
 
 ## 4. Slugs (S-003)
 

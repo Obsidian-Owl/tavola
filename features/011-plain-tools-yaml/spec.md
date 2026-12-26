@@ -67,8 +67,8 @@ This slice is in the Experiment lane ([factory §2](../../docs/factory/README.md
 
 | Question | Answer |
 |---|---|
-| Q1. How does the harness reach GitLab, VS Code and Obsidian? | Open. The project lead has a choice on the thread. The spec assumes the real apps on the lead's computer. |
-| Q2. What formatter does S-006 use? | Open. The spec assumes the throw-away writer of FR-009. |
+| Q1. How does the harness reach GitLab, VS Code and Obsidian? | Answered 26 December 2026. The project lead chose the real apps on their computer. |
+| Q2. What formatter does S-006 use? | Answered. S-006 uses the throw-away writer of FR-009. |
 
 ## 7. Read next
 
