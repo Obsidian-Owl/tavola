@@ -1,5 +1,6 @@
 packages:
   - packages/core
+  - packages/view
   - tools/factory
 
 # Exact pins for every workspace (ENG-05). Versions: docs/architecture/pins.md.

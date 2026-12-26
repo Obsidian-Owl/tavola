@@ -254,6 +254,8 @@ importers:
 
   packages/core: {}
 
+  packages/view: {}
+
   tools/factory:
     devDependencies:
       '@types/node':

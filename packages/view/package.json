@@ -1,0 +1,16 @@
+{
+  "name": "@tavola/view",
+  "private": true,
+  "version": "0.0.0",
+  "description": "The Tavola renderer: typed DOM builder, frames, policy gate, consent, trust store and fetcher",
+  "type": "module",
+  "engines": {
+    "node": "^24.11.0 || >=26.0.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  }
+}
