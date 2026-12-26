@@ -46,7 +46,7 @@ Each scenario has a layer 3 integration test. It runs the real command on a fixt
 | FR-007 | `.codex/hooks.json` MUST call `edit-guard` before each file edit and `names --hook` after it. |
 | FR-008 | An OpenCode project plugin MUST deny each edit that `edit-guard` blocks, with its reason. It MUST give the agent the faults of `names --hook` after each edit. |
 | FR-009 | `opencode.json` MUST deny the reads and the force pushes that `.claude/settings.json` denies. |
-| FR-010 | `opencode.json`, `.opencode/`, `.codex/` and `.gemini/` MUST be high risk, like `.claude/settings.json`. `.agents/` MUST be medium risk, like `.claude/`. |
+| FR-010 | `opencode.json`, `opencode.jsonc`, `.opencode/`, `.codex/` and `.gemini/` MUST be high risk, like `.claude/settings.json`. `.agents/` MUST be medium risk, like `.claude/`. |
 | FR-011 | A decision record, factory §8 and the guardrail matrix MUST name the three harnesses and the hook of each. |
 | FR-012 | The change MUST add no new dependency. |
 

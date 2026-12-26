@@ -28,7 +28,7 @@ flowchart LR
 |---|---|
 | CALM change | None. The model sets `ignoreFolders: ["tools/**"]`, and the harness files are not part of the product. |
 | Decision records | ENG-31: one factory guard for each agent harness. U39: the factory supports Claude Code, OpenCode and Codex, and slice 004 adds their agents and skills. |
-| Impact | `tools/factory/src/cli.ts`, `tools/factory/src/hook-input.ts` (new), `tools/factory/test/hook-input.test.ts` (new), `tools/factory/factory.config.json`, `.github/CODEOWNERS`, `.codex/hooks.json`, `.opencode/plugins/`, `opencode.json`, factory §8 and §10, guardrails §1 and §3, glossary, decision register |
+| Impact | `tools/factory/src/cli.ts`, `tools/factory/src/hook-input.ts` (new), `tools/factory/test/hook-input.test.ts` (new), `tools/factory/test/opencode-plugin.test.ts` (new), `tools/factory/test/risk.test.ts`, `tools/factory/factory.config.json`, `.github/CODEOWNERS`, `.codex/hooks.json`, `.opencode/plugins/`, `opencode.json`, factory §8 and §10, guardrails §1 and §3, glossary, decision register |
 
 ## 3. Test strategy
 
@@ -49,7 +49,7 @@ Unit tests guard the edge cases of [spec §5](spec.md#5-edge-cases). `tools/fact
 | File `.codex/hooks.json` | S-001, S-003 | None. Codex does not read `.claude/settings.json`. |
 | Plugin `.opencode/plugins/factory-guard.ts` | S-002 | None. OpenCode does not run the hooks of other harnesses. |
 | File `opencode.json` with denies | FR-009, no scenario. The brief lists it, and the project lead approved the brief on 16 December 2026. | Leave OpenCode open. It would read `.env` files that Claude Code denies. |
-| Five risk class globs in `factory.config.json` | FR-010, no scenario. The brief lists it, and the project lead approved it. | No class. A hook change would merge with no person. |
+| Six risk class globs in `factory.config.json`, with `opencode.jsonc` from review round 1 | FR-010, no scenario. The brief lists it, and the project lead approved it. | No class. A hook change would merge with no person. |
 
 ## 5. Names
 

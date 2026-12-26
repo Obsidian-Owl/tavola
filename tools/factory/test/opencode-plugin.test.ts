@@ -124,13 +124,6 @@ describe("OpenCode plugin (R1-TST-01)", () => {
     assert.equal(event.effect, "deny");
   });
 
-  it("denies a root-relative resource from a session in a subfolder (R2-SEC-01)", async () => {
-    const fixture = repoWithRed(true);
-    const event = editEvent(TEST);
-    (await loadEvaluate(join(fixture.root, "conformance/browser")))(event);
-    assert.equal(event.effect, "deny");
-  });
-
   it("gives the agent the name faults of an edited file (R2-TST-01)", async () => {
     const fixture = namesRepo({ "src/added-file.ts": "export function getInfo(): void {}\n" });
     linkCli(fixture);

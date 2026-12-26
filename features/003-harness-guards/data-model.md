@@ -18,7 +18,7 @@
 
 ## 2. Patch file lines
 
-A line of a patch body gives a path only when it starts with one of these markers, after any padding. Codex trims the same padding. The path is the rest of the line, with spaces trimmed.
+A line of a patch body gives a path only when it starts with one of these markers, after any padding. Codex trims the same padding ([research §2](research.md#2-facts-from-the-harness-docs)). The path is the rest of the line, with spaces trimmed.
 
 | Marker | Edited path |
 |---|---|
