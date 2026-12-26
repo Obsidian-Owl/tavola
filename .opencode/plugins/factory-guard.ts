@@ -111,10 +111,15 @@ export default {
     await ctx.permission.hook("evaluate", (event) => {
       if (event.action !== "edit") return;
       const reasons: string[] = [];
-      for (const resource of event.resources) {
-        const run = runFactory(root, ctx.location.directory, ["edit-guard"], {
-          filePath: resolve(ctx.location.directory, resource),
-        });
+      // A resource may be relative to the session folder or to the root, so check both paths.
+      const paths = new Set(
+        event.resources.flatMap((resource) => [
+          resolve(ctx.location.directory, resource),
+          resolve(root, resource),
+        ]),
+      );
+      for (const filePath of paths) {
+        const run = runFactory(root, ctx.location.directory, ["edit-guard"], { filePath });
         if (run.code === 2) reasons.push(run.stderr.trim());
       }
       if (reasons.length === 0) return;
