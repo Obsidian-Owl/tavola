@@ -7,7 +7,8 @@ const ORIGIN = "https://tavola.invalid";
 const DIST_DIR = join(import.meta.dirname, "../../dist");
 const PAGE = `<!doctype html><script type="module">
 import * as core from "${ORIGIN}/index.js";
-window.coreExports = Object.keys(core);
+document.body.textContent = "@tavola/core loaded: " + Object.keys(core).length + " exports";
+window.coreLoaded = true;
 </script>`;
 
 test("004/S-003 Chromium imports the built @tavola/core with no error", async ({ page }) => {
@@ -29,6 +30,7 @@ test("004/S-003 Chromium imports the built @tavola/core with no error", async ({
     return route.abort();
   });
   await page.goto(`${ORIGIN}/`);
-  await expect.poll(() => page.evaluate(() => Reflect.get(window, "coreExports"))).toEqual([]);
+  await expect.poll(() => page.evaluate(() => Reflect.get(window, "coreLoaded"))).toBe(true);
+  await page.screenshot({ path: test.info().outputPath("004-S-003.png") });
   expect(errors).toEqual([]);
 });

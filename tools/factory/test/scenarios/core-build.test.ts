@@ -39,8 +39,12 @@ function findJobBody(workflow: string, job: string): string | undefined {
 }
 
 describe("end-to-end skeleton", () => {
-  it("004/S-001 tsc builds @tavola/core, and Node loads it by its name", () => {
-    const build = spawnSync(join(REPO_ROOT, "node_modules/.bin/tsc"), ["-b", "packages/core"], {
+  it("004/S-001 the types task builds @tavola/core, and Node loads it by its name", () => {
+    const run = /^run = "(.+)"$/m.exec(
+      findTaskBody(readRepositoryText("mise.toml"), "types") ?? "",
+    )?.[1];
+    assert.ok(run !== undefined, "mise.toml has no run line for the task types");
+    const build = spawnSync("sh", ["-c", run], {
       cwd: REPO_ROOT,
       encoding: "utf8",
       env: childEnvironment(),
