@@ -80,7 +80,23 @@ describe("trace matrix", () => {
     symlinkSync("../../docs/shared.md", join(fixture.root, FEATURE_DIR, "spec.md"));
     symlinkSync("../../docs/shared.json", join(fixture.root, FEATURE_DIR, "test-map.json"));
     const result = run(["trace"], fixture.root);
-    assert.match(result.stderr, /001-deck-view\/spec.md: a symbolic link/);
-    assert.match(result.stderr, /001-deck-view\/test-map.json: a symbolic link/);
+    assert.match(result.stderr, /001-deck-view\/spec.md: a symbolic link leads here/);
+    assert.match(result.stderr, /001-deck-view\/test-map.json: a symbolic link leads here/);
+  });
+
+  it("reports a feature folder or a features folder that is a symbolic link (FR-006)", () => {
+    const linkedFeature = new Fixture({ "store/001-deck-view/spec.md": spec(["S-001"], "draft") });
+    mkdirSync(join(linkedFeature.root, "features"));
+    symlinkSync("../store/001-deck-view", join(linkedFeature.root, FEATURE_DIR));
+    assert.match(
+      run(["trace"], linkedFeature.root).stderr,
+      /features\/001-deck-view: a symbolic link leads here/,
+    );
+    const linkedFeatures = new Fixture({ "store/001-deck-view/spec.md": spec(["S-001"], "draft") });
+    symlinkSync("store", join(linkedFeatures.root, "features"));
+    assert.match(
+      run(["trace"], linkedFeatures.root).stderr,
+      /features\/001-deck-view\/spec.md: a symbolic link leads here/,
+    );
   });
 });

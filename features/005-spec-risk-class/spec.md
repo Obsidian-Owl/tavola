@@ -40,7 +40,7 @@ Each scenario has a layer 3 test of a repository fact ([U38](../../docs/architec
 | FR-003 | `mise run factory:codeowners` MUST write `.github/CODEOWNERS`, and the file MUST match the config. |
 | FR-004 | The §10 table of the factory overview MUST name both files in its High row. Owner decision U41 MUST record the reason. |
 | FR-005 | `factory risk` MUST classify both the old and the new path of a renamed file. |
-| FR-006 | `factory check` MUST report a feature's `spec.md` or `test-map.json` that is a symbolic link. A link would let a low-risk file change the scenarios. |
+| FR-006 | `factory check` MUST report a feature folder, `spec.md` or `test-map.json` that a symbolic link leads to, at any level. A link would let a low-risk file change the scenarios. |
 
 ## 4. Non-goals
 

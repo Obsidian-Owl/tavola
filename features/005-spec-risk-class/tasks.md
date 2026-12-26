@@ -27,4 +27,4 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 ## Phase 4: review round 1 fixes
 
 - [X] T007 [S-001] Add a rename case to S-001 in a red commit. Then pass `--no-renames` to the diff of `changedFiles`, so `factory risk` sees the old path (R1-SEC-01, FR-005). Files: `tools/factory/test/scenarios/spec-risk-class.test.ts`, `tools/factory/src/git.ts`
-- [X] T008 Report a `spec.md` or `test-map.json` that is a symbolic link, with a unit test (R1-SEC-02, FR-006). Files: `tools/factory/src/features.ts`, `tools/factory/test/trace.test.ts`
+- [X] T008 Report a feature folder, `spec.md` or `test-map.json` that a symbolic link leads to, with a unit test (R1-SEC-02, FR-006). Files: `tools/factory/src/features.ts`, `tools/factory/test/trace.test.ts`
