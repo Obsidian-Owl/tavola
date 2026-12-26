@@ -217,6 +217,8 @@ Homes: [implementation](architecture/implementation.md), [engineering](architect
 | Adapter | A program that connects an implementation to the conformance harness by JSON lines |
 | Corpus | `conformance/corpus/`: real documents that CI checks ([engineering §2](architecture/engineering.md#2-repository-layout)) |
 | Hermetic test | A test that uses no network |
+| Unit test | A test of test layer 1, run by Vitest, `go test` or pytest ([engineering §5.1](architecture/engineering.md#51-test-layers)) |
+| Browser test | A test of test layer 5, run by Playwright Test in a browser engine ([engineering §5.1](architecture/engineering.md#51-test-layers)) |
 | Property test | A test that checks one rule on many generated inputs |
 | Differential test | A test that gives one input to two implementations and compares their output |
 | Mutation score | The share of injected code faults that the tests detect |
