@@ -13,7 +13,7 @@ Phases 1 to 4 run on the branch `test/exp-02-18-plain-tools`. Phase 5 runs on th
 
 ## Phase 1: harness base (experiment branch)
 
-- [x] T001 Create the branch `test/exp-02-18-plain-tools` from `main`. Add exact pins of the [ledger](plan.md#4-complexity-ledger) tools. Keep the folder out of the workspace, with its own `pnpm-workspace.yaml` that copies the engineering §4 settings. Files: `bench/plain-tools/package.json`, `bench/plain-tools/pnpm-workspace.yaml`, `bench/plain-tools/pnpm-lock.yaml`, `bench/plain-tools/requirements.txt`, `bench/plain-tools/read-go/go.mod`, `bench/plain-tools/read-go/go.sum`
+- [x] T001 Create the branch `test/exp-02-18-plain-tools` from `main`. Add exact pins of the [ledger](plan.md#4-complexity-ledger) tools. Keep the folder out of the workspace, with its own `pnpm-workspace.yaml` that copies the engineering §4 settings. Pin the full Python tree with hashes. Files: `bench/plain-tools/package.json`, `bench/plain-tools/pnpm-workspace.yaml`, `bench/plain-tools/pnpm-lock.yaml`, `bench/plain-tools/requirements.txt`, `bench/plain-tools/read-go/go.mod`, `bench/plain-tools/read-go/go.sum`
 - [x] T002 [P] [S-001] [S-002] [S-004] Write the five sample files of FR-001, each with unique id probes. Files: `bench/plain-tools/samples/*.tavola.md`
 - [x] T003 [P] [S-003] Write the ten slug headings of FR-004, and `slugs.ts`, which compares GitHub anchors with github-slugger. Files: `bench/plain-tools/samples/slugs.tavola.md`, `bench/plain-tools/slugs.ts`
 
@@ -39,7 +39,7 @@ Phases 1 to 4 run on the branch `test/exp-02-18-plain-tools`. Phase 5 runs on th
 
 - [x] T013 [S-001] [S-002] [S-003] [S-004] [S-005] [S-006] Write the report from both runs, with one section for each scenario. Name the harness commit. Files: `features/011-plain-tools-yaml/report.md`
 - [x] T014 Run `tools/doccheck/run.sh`, `factory:check` and `factory:names -- --commits`. Files: none
-- [x] T015 Set SL-06 to Done in the delivery roadmap (FR-011). Set SL-08 to Ready only if SL-05 and SL-07 are Done too. Files: `docs/architecture/delivery-roadmap.md`
+- [x] T015 Set SL-06 to Done in the delivery roadmap (FR-011). Set SL-08 to Ready only if SL-05 and SL-07 are Done too. Add O35 to O38 for the proposed fixes, list them in the SL-08 row, and update the traceability status. Files: `docs/architecture/delivery-roadmap.md`, `docs/architecture/open-items.md`, `docs/architecture/traceability.md`, `docs/glossary.md`, `docs/README.md`
 
 ## Order
 

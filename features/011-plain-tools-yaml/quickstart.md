@@ -10,7 +10,7 @@
 ## 1. Run in the cloud
 
 1. Check out the branch `test/exp-02-18-plain-tools`.
-2. In `bench/plain-tools`, run `pnpm install --frozen-lockfile` and `pip install -r requirements.txt`.
+2. In `bench/plain-tools`, run `pnpm install --frozen-lockfile` and `pip install --require-hashes -r requirements.txt`.
 3. In `bench/plain-tools/read-go`, run `go build -o ../out/read-go .`. This step downloads the Go modules too.
 4. Back in `bench/plain-tools`, run `node run.ts --out results-cloud.jsonl`.
 

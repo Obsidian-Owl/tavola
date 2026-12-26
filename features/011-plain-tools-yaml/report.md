@@ -1,7 +1,7 @@
 # Report: plain tools and YAML (EXP-02 and EXP-18)
 
 > **Summary**
-> - **What:** GitHub, GitLab, VS Code and the Obsidian reading view hide the Tavola comments. Obsidian Live Preview shows them. GitHub and GitLab heading ids differ from Tavola slugs. PyYAML and go-yaml read plain dates as timestamps.
+> - **What:** GitHub and GitLab hide the Tavola comments. VS Code and the Obsidian reading view hide them in the 2 files that ran. Obsidian Live Preview shows them. GitHub and GitLab heading ids differ from Tavola slugs. PyYAML and go-yaml read plain dates as timestamps.
 > - **Who:** the specification editor, who takes the proposed fixes to SL-08, and the project lead, who reviews this report.
 > - **Decision:** SL-08 decides four open items: O35 to O38 of [open items](../../docs/architecture/open-items.md).
 
@@ -35,13 +35,13 @@ S-001 holds for each tool but Obsidian Live Preview. It holds in part for VS Cod
 |---|---|---|---|
 | Prettier 3.10.3 | 18 of 18 | 2 of 2 | It writes `***` as `---`, against W06. It pads table cells to one width. |
 | mdformat 1.0.0 | 18 of 18 | 2 of 2 | It breaks the front matter in 5 of 5 files. The first `---` becomes a thematic break, and the YAML becomes a heading. |
-| VS Code | 2 of 2 | 1 of 1 | None. The project lead added `!` to one line of the file with two assets and saved. Only that line changed. |
-| Obsidian 1.16.2 | 2 of 2 | 1 of 1 | None. The same edit in Live Preview gave the same bytes as the VS Code save. |
+| VS Code | 2 of 2 | 1 of 1 | Pass, in part: 1 of 5 files. The project lead added `!` to one line of the file with two assets and saved. Only that line changed. |
+| Obsidian 1.16.2 | 2 of 2 | 1 of 1 | Pass, in part: 1 of 5 files. The same edit in Live Preview gave the same bytes as the VS Code save. |
 
-All four tools keep each comment byte for byte. So S-002 passes for the Tavola comments. The two formatters change other Tavola text, and O38 holds both faults:
+All four tools keep each comment byte for byte. So S-002 passes for Prettier and mdformat on 5 of 5 files. It passes in part for VS Code and Obsidian, which saved 1 of 5 files. The two formatters change other Tavola text, and O38 holds both faults:
 
-- Prettier: a Prettier save breaks W06. Proposed fix: the core writer accepts `---` as a thematic break, and the reformat rule leaves it alone.
-- mdformat: it needs the `mdformat-frontmatter` plugin to keep front matter, and its defaults do not load it. Proposed fix: the agent tools guide tells users to add that plugin.
+- Prettier: a Prettier save breaks W06. Options: keep W06, and advise users not to run Prettier on Tavola files. Or change W06 to allow `---`, and say why its hazard no longer applies.
+- mdformat: it needs the `mdformat-frontmatter` plugin to keep front matter, and its defaults do not load it. Proposed fix: Tavola docs tell users to add that plugin. O38 picks the doc that holds the advice.
 
 ## 4. Slugs (S-003)
 
@@ -63,7 +63,16 @@ S-003 fails. GitHub keeps the space before the id comment in its id, so `## Reve
 
 All ten headings of FR-004 differ, and the control is equal. GitLab gives the same 11 ids as GitHub.
 
-So a link `#revenue` works in a Tavola viewer but not on GitHub or GitLab. Two fixes exist. Tavola can apply GitHub's rule, with the space, or a writer can omit the space. Format §7 requires the space, so either fix changes a rule. O35 holds the choice.
+The differences have two causes:
+
+1. GitHub keeps the space before the id comment. This gives the trailing `-` in the first seven rows after the control.
+2. Format §7 moves a slug that equals another node's explicit id to a `-N` suffix. GitHub knows no explicit ids, so it does not. This gives the last three rows. The second of them has cause 1 too.
+
+So a link `#revenue` opens the first heading in a Tavola viewer, but the plain `## Revenue` heading on GitHub and GitLab. Format §7 requires the space before the comment. O35 holds the choice between these options:
+
+- Apply GitHub's rule, with the space. This fixes cause 1 only.
+- Have the canonical writer omit the space. This fixes cause 1 only.
+- Drop the explicit-id step from the slug suffix rule, so slugs count only earlier slugs. This fixes cause 2, and needs one of the first two options as well. A slug can then equal an explicit id, so the fragment rules must say which one wins.
 
 The result also makes these statements false, and O35 corrects them:
 

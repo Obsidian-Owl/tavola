@@ -13,7 +13,7 @@ The harness lives in `bench/plain-tools/` on the branch `test/exp-02-18-plain-to
 
 The Markdown half holds the sample files of FR-001 and the slug set of FR-004. It renders them through GitHub, markdown-it and micromark, then reads the visible text in headless Chromium (FR-002). It formats them with Prettier and mdformat, and compares the bytes (FR-005). The session checks VS Code, Obsidian and GitLab on the project lead's computer, by [quickstart §2](quickstart.md#2-run-on-the-project-leads-computer).
 
-The YAML half builds the 200 canonical cases of FR-006 with a seed. Three small readers, in Node.js, Python and Go, load each case and print typed JSON (FR-007, FR-008). A throw-away canonical writer formats each case twice (FR-009). The session writes `report.md` from the results, and merges only the report and the roadmap row.
+The YAML half builds the 200 canonical cases of FR-006 with a seed. Three small readers, in Node.js, Python and Go, load each case and print typed JSON (FR-007, FR-008). A throw-away canonical writer formats each case twice (FR-009). The session writes `report.md` from the results. It merges the report, the roadmap rows, the open items O35 to O38 and the traceability status.
 
 ## 2. Architecture
 
@@ -37,7 +37,7 @@ flowchart LR
 |---|---|
 | CALM change | None. The harness is not a product node, and it never merges. |
 | Decision records | None. The report proposes fixes, and SL-08 decides them. |
-| Impact | No CALM node. Merged paths: `features/011-plain-tools-yaml/`, `docs/architecture/delivery-roadmap.md`. |
+| Impact | No CALM node. Merged paths: `features/011-plain-tools-yaml/`, `docs/architecture/delivery-roadmap.md`, `docs/architecture/open-items.md`, `docs/architecture/traceability.md`, `docs/glossary.md`, `docs/README.md`. |
 
 ## 3. Test strategy
 
@@ -84,7 +84,7 @@ The harness code never merges, so these names are not public. They still follow 
 |---|---|
 | Simplicity: no structure for a future need | Pass. One folder and no package. `run.ts` has two flags, `--out` and `--report` (T010), and no other options. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. Each check calls its tool directly. One result row model ([research](research.md#1-decisions), row "Results"). |
-| Appetite: changed lines of code merged to `main` | Zero. Only `features/` and one roadmap row merge, and the appetite leaves both out. |
+| Appetite: changed lines of code merged to `main` | Zero. Only docs merge: `features/`, two roadmap rows, four open items, one traceability cell and two counts. The appetite leaves docs out. |
 
 ## 7. Read next
 

@@ -10,7 +10,7 @@ The requirements list 16 features in five groups.
 
 | Group | Feature | Topic files | Decisions | Proof | Status |
 |---|---|---|---|---|---|
-| "Writing" | "Markdown at heart" | [format](format.md) | SYN-01, SYN-03, SYN-08, PKG-06 | EXP-02, EXP-18 | Designed (EXP-02, EXP-18) |
+| "Writing" | "Markdown at heart" | [format](format.md) | SYN-01, SYN-03, SYN-08, PKG-06 | EXP-02, EXP-18 | Reported with faults: O35 to O38 ([EXP-02 and EXP-18 report](../../features/011-plain-tools-yaml/report.md#1-runs)) |
 | "Writing" | "Rich blocks by name" | [format](format.md), [components](components.md) | SYN-02, SYN-04, CMP-02, CMP-06, CMP-11 | EXP-01 | Designed (EXP-01) |
 | "Writing" | "Check before sharing" | [validator](validator.md) | AGT-01 to AGT-07, SEC-16, SEC-17 | EXP-01 | Designed (EXP-01) |
 | "Writing" | "Predictable for agents" | [validator](validator.md), [format](format.md) | SYN-11, AGT-06, AGT-08, CMP-01 | EXP-01 | Designed (EXP-01) |

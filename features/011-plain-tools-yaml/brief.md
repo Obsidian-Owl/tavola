@@ -29,7 +29,7 @@ The report proves six scenarios:
 5. js-yaml, PyYAML and go-yaml give identical values for 200 canonical cases.
 6. A second format run changes no byte.
 
-What merges to `main`: the brief, the spec, the report `features/011-plain-tools-yaml/report.md`, and the SL-06 roadmap row.
+What merges to `main`: the brief, the spec, the report `features/011-plain-tools-yaml/report.md`, the roadmap rows, and one open item for each proposed fix.
 
 ## 3. Non-goals
 
