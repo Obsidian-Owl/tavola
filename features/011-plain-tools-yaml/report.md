@@ -12,7 +12,7 @@
 | Run | Where | Harness commit | Result lines |
 |---|---|---|---|
 | Cloud | The cloud container, on 26 December 2026, with Node.js 22.24.0, Python 3.13 and Go 1.27.5 | `be32398` on `test/exp-02-18-plain-tools` | 1,461 |
-| Apps | The project lead's Mac, on 27 December 2026 (Sydney time), by computer use | `0e9aeb0` | 2, with screenshots in `evidence/` |
+| Apps | The project lead's Mac, on 27 December 2026 (Sydney time), by computer use and Claude's browser | `2ed0ff5` | 8, with screenshots in `evidence/` |
 
 The tool versions are in the [ledger](plan.md#4-complexity-ledger). GitHub rendered each file through the contents API on the harness branch.
 
@@ -22,7 +22,7 @@ The tool versions are in the [ledger](plan.md#4-complexity-ledger). GitHub rende
 |---|---|---|---|
 | GitHub | File view | 5 of 5 | Pass |
 | VS Code stand-in: markdown-it with HTML and links on | Preview set-up | 5 of 5 | Pass. The real app agrees. |
-| GitLab | File view | Open | Open |
+| GitLab | File view, in a private project | 5 of 5 | Pass |
 | VS Code | Markdown preview | 2 of 2 checked: the heading file and the example file with its asset section | Pass |
 | Obsidian | Reading view and Live Preview | Open | Open |
 
@@ -47,9 +47,9 @@ S-003 fails. GitHub keeps the space before the id comment in its slug, so `## Re
 | `## Revenue`, after the heading above | `revenue-1` | `revenue` |
 | `## Parse call`, after `## The parse call <!-- id: parse-call -->` | `parse-call-1` | `parse-call` |
 
-All 10 headings with or after an id comment differ. The H1 with no comment is the one control, and it is equal. The harness has each row.
+All 10 headings with or after an id comment differ. The H1 with no comment is the one control, and it is equal. GitLab gives the same 11 anchors as GitHub. The harness has each row.
 
-So a link `#revenue` works in a Tavola viewer but not on GitHub. Two fixes exist. Tavola can apply GitHub's rule, with the space, or a writer can omit the space. Format §7 requires the space, so either fix changes a rule. SL-08 decides.
+So a link `#revenue` works in a Tavola viewer but not on GitHub or GitLab. Two fixes exist. Tavola can apply GitHub's rule, with the space, or a writer can omit the space. Format §7 requires the space, so either fix changes a rule. SL-08 decides.
 
 ## 5. Escaped HTML (S-004)
 
