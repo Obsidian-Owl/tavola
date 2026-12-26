@@ -16,7 +16,7 @@ The CLI gets one reader, `findEditedPaths`, that turns each hook input into a li
 ```mermaid
 flowchart LR
   accTitle: Parts that this change touches
-  accDescr: Claude Code, Codex and OpenCode each call the factory CLI from their own settings file. The CLI reads the edited paths once, then runs the guard and the name check. No CALM node changes, because the CALM model ignores tools.
+  accDescr: Claude Code, Codex and OpenCode each call the factory CLI from their own hook file. The CLI reads the edited paths once, then runs the guard and the name check. No CALM node changes, because the CALM model ignores tools.
   CC["Claude Code: .claude/settings.json"] --> R["findEditedPaths"]
   CX["Codex: .codex/hooks.json"] --> R
   OC["OpenCode: .opencode/plugins/factory-guard.ts"] --> R
@@ -28,7 +28,7 @@ flowchart LR
 |---|---|
 | CALM change | None. The model sets `ignoreFolders: ["tools/**"]`, and the harness files are not part of the product. |
 | Decision records | ENG-31: one factory guard for each agent harness. U39: the factory supports Claude Code, OpenCode and Codex, and slice 004 adds their agents and skills. |
-| Impact | `tools/factory/src/cli.ts`, `tools/factory/src/hook-input.ts` (new), `tools/factory/factory.config.json`, `.github/CODEOWNERS`, `.codex/hooks.json`, `.opencode/plugins/`, `opencode.json`, factory §8 and §10, guardrails §1 and §3, glossary, decision register |
+| Impact | `tools/factory/src/cli.ts`, `tools/factory/src/hook-input.ts` (new), `tools/factory/test/hook-input.test.ts` (new), `tools/factory/factory.config.json`, `.github/CODEOWNERS`, `.codex/hooks.json`, `.opencode/plugins/`, `opencode.json`, factory §8 and §10, guardrails §1 and §3, glossary, decision register |
 
 ## 3. Test strategy
 
@@ -39,7 +39,7 @@ Each test runs the real command as a process on a fixture repository from the `F
 | S-001, S-002 | 3 | `tools/factory/test/scenarios/harness-guard.test.ts` |
 | S-003 | 3 | `tools/factory/test/scenarios/harness-names.test.ts` |
 
-Unit tests in `tools/factory/test/edit-guard.test.ts` guard the edge cases of [spec §5](spec.md#5-edge-cases): a move, a patch with no frozen file, no path, bad JSON and a path outside the root. The live check of each harness is in the [quickstart](quickstart.md#2-live-checks).
+Unit tests guard the edge cases of [spec §5](spec.md#5-edge-cases). `tools/factory/test/edit-guard.test.ts` covers a move, a patch with no frozen file, no path and bad JSON. `tools/factory/test/hook-input.test.ts` covers a path outside the root. The live check of each harness is in the [quickstart](quickstart.md#2-live-checks).
 
 ## 4. Complexity ledger
 

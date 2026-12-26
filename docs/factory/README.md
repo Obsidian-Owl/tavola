@@ -130,7 +130,7 @@ When the Tavola viewer can show charts and diagrams, specs and pull request summ
 
 Agents live in `.claude/agents/` and skills in `.claude/skills/`. Each agent has one job, the tools of that job only, and a definition of done.
 
-The factory supports three agent harnesses (U39). Each calls the same two commands, `edit-guard` and `names --hook`, from its own settings file (ENG-31).
+The factory supports three agent harnesses (U39). Each calls the same two commands, `edit-guard` and `names --hook`, from its own hook file (ENG-31).
 
 | Harness | Hook file | Notes |
 |---|---|---|

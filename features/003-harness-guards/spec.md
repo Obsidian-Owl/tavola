@@ -3,9 +3,9 @@
 > **Summary**
 > - **What:** the scenario test guard and the name hook work in OpenCode and Codex as well as in Claude Code, and the settings of each harness get a risk class.
 > - **Who:** each agent session in OpenCode, Codex or Claude Code, and the project lead, who reviews this spec.
-> - **Decision:** one guard and one name hook read the edit input of all three harnesses. Each harness calls them from its own settings file.
+> - **Decision:** one guard and one name hook read the edit input of all three harnesses. Each harness calls them from its own hook file.
 
-**Status:** current. **Read next:** [brief](brief.md#1-problem), the plan (`plan.md`, next step).
+**Status:** current. **Read next:** [brief](brief.md#1-problem), [plan](plan.md#1-approach).
 
 ## 1. Journey
 
@@ -73,5 +73,5 @@ No question is open. The brief settles the scope. The split of the risk classes 
 
 ## 7. Read next
 
-- The plan, `plan.md`, from `/speckit-plan`: the design and the test strategy.
+- [Plan](plan.md#1-approach): the design and the test strategy.
 - [Guardrails §1](../../docs/factory/guardrails.md#1-where-guardrails-sit): why hooks repeat CI checks for speed.
