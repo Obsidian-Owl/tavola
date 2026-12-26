@@ -46,3 +46,4 @@
 /.oxlintrc.json @MacAttak
 /biome.json @MacAttak
 /knip.json @MacAttak
+/playwright.config.ts @MacAttak

@@ -1,8 +1,8 @@
 # Tavola v1 decision register
 
-**Status:** current. **Purpose:** the final status and title of each of the 144 decision ids, and the owner decisions U1 to U39. **Owner:** specification editor.
+**Status:** current. **Purpose:** the final status and title of each of the 144 decision ids, and the owner decisions U1 to U40. **Owner:** specification editor.
 
-This register lists every decision id from the nine analyses, with its final status, and the owner decisions U1 to U39. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C71) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
+This register lists every decision id from the nine analyses, with its final status, and the owner decisions U1 to U40. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C71) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
 
 To find one row, search for `^| SEC-07 |`.
 

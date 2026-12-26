@@ -48,7 +48,8 @@
       "tsconfig.base.json",
       ".oxlintrc.json",
       "biome.json",
-      "knip.json"
+      "knip.json",
+      "playwright.config.ts"
     ],
     "medium": [
       "packages/**",

@@ -78,4 +78,4 @@ The unit test `packages/core/test/unit/index.test.ts` is layer 1. It guards the 
 ## 7. Read next
 
 - [Research](research.md#1-decisions) and [quickstart](quickstart.md#1-run-the-checks).
-- Tasks: `/speckit-tasks` writes `tasks.md` and the test map.
+- [Tasks](tasks.md): the ordered tasks and the test map.

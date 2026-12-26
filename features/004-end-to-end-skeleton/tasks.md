@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** the ordered tasks: a setup commit, red tests, then code, then checks.
 > - **Who:** the implementer, the test author and the verifier.
-> - **Decision:** each scenario has a red test before any product code. The setup commit before it holds only runner config.
+> - **Decision:** each scenario has a red test before any product code. The setup commit before it holds no product source ([U40](../../docs/architecture/decision-register.md#owner-decisions-u)).
 
 **Status:** draft. **Read next:** [plan](plan.md#3-test-strategy), [research](research.md#1-decisions). The red commit adds `test-map.json`.
 
@@ -18,7 +18,7 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 - [X] T003 [P] [S-003] Add `playwright.config.ts`: `testDir` `packages/core/test/browser`, `testMatch` `*.spec.ts`, one Chromium project, `forbidOnly`, no `webServer`. Files: `playwright.config.ts`
 - [X] T004 [S-002, S-003] Add the tasks `test:unit` (`NO_COLOR=1 pnpm exec vitest run --dir packages/core/test/unit --reporter=verbose`, so the output names each test file in plain text) and `test:browser` (`pnpm exec playwright test`, which `depends` on `types`). Add both to the `ci` task. Files: `mise.toml`
 - [X] T005 [S-002] Add the jobs `unit` and `browser`, with the controls of FR-006, and add both to the `needs` of `ci-ok`. The `browser` job runs `pnpm exec playwright install --with-deps chromium` before its task. The `factory` job runs the same install before red-first, so the S-003 red run reaches its own check. Files: `.github/workflows/ci.yml`
-- [X] T006 [P] Ignore `packages/*/dist/` in Git, Biome, oxlint and knip. Add the `packages/core` workspace to knip. Files: `.gitignore`, `biome.json`, `.oxlintrc.json`, `knip.json`
+- [X] T006 [P] Ignore `packages/*/dist/` in Git, Biome, oxlint and knip, and `test-results/` in Git and Biome. Make `playwright.config.ts` a high-risk path, and write CODEOWNERS. Add the `packages/core` workspace to knip. Files: `.gitignore`, `biome.json`, `.oxlintrc.json`, `knip.json`, `tools/factory/factory.config.json`, `.github/CODEOWNERS`
 - [X] T007 Run `mise run format`, `mise run workflows:check` and `mise run calm:validate`. Commit as `build(core): add the runners, tasks and CI jobs of the skeleton`.
 
 ## Phase 1: red tests (test author)
