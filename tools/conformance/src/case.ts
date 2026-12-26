@@ -63,7 +63,12 @@ function isDiagnostic(value: unknown): value is ExpectedDiagnostic {
 /** The exact bytes of a `path` input, which MUST resolve inside the files folder of the suite. */
 function readPathInput(suite: string, path: string, file: string): Buffer {
   assertRule(path.startsWith(FILES_PREFIX), file, `input.path must start with ${FILES_PREFIX}`);
-  const filesFolder = realpathSync(join(suite, "files"));
+  let filesFolder: string;
+  try {
+    filesFolder = realpathSync(join(suite, "files"));
+  } catch {
+    throw new RunStop(`${file}: the suite has no files folder`);
+  }
   let target: string;
   try {
     target = realpathSync(join(filesFolder, path.slice(FILES_PREFIX.length)));

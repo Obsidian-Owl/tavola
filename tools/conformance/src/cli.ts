@@ -7,7 +7,7 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 import { type Adapter, assertRunning, endAdapter, sendRequest, startAdapter } from "./adapter.ts";
-import { CLASSES, type ConformanceCase, loadCases, RunStop } from "./case.ts";
+import { CLASSES, type ConformanceCase, isRecord, loadCases, RunStop } from "./case.ts";
 import { matchCase } from "./match.ts";
 
 const PROTOCOL = 1;
@@ -44,7 +44,7 @@ function assertHello(response: Record<string, unknown>): Hello {
   return { implementation: String(implementation), version: String(version), classes };
 }
 
-function getRunClasses(requested: string | undefined, claimed: string[]): string[] {
+function assertRunClasses(requested: string | undefined, claimed: string[]): string[] {
   if (requested === undefined) return claimed;
   const classes = requested.split(",").filter((name) => name !== "");
   for (const name of classes) {
@@ -67,6 +67,9 @@ async function runCase(
   });
   if (response.id !== entry.id)
     throw new RunStop(`the adapter answered ${String(response.id)} for the case ${entry.id}`);
+  if (!isRecord(response.tree) || !Array.isArray(response.diagnostics)) {
+    throw new RunStop(`the adapter answer for ${entry.id} has no tree object or diagnostics list`);
+  }
   const differences = matchCase(entry, response.tree, response.diagnostics);
   return {
     id: entry.id,
@@ -102,7 +105,7 @@ async function run(args: string[]): Promise<number> {
   const adapter = startAdapter(values.adapter, timeoutMilliseconds);
   try {
     const hello = assertHello(await sendRequest(adapter, { protocol: PROTOCOL, type: "hello" }));
-    const classes = getRunClasses(values.classes, hello.classes);
+    const classes = assertRunClasses(values.classes, hello.classes);
     const path = join(values.suite, "results", hello.implementation, `${hello.version}.json`);
     rmSync(path, { force: true });
     const results: CaseResult[] = [];
@@ -130,7 +133,8 @@ async function run(args: string[]): Promise<number> {
 try {
   process.exitCode = await run(process.argv.slice(2));
 } catch (cause) {
-  if (!(cause instanceof RunStop)) throw cause;
-  console.error(`conformance: ${cause.message}`);
+  // Any fault stops the run with exit code 2, never 1, which means a failed case.
+  const message = cause instanceof Error ? cause.message : String(cause);
+  console.error(`conformance: ${message}`);
   process.exitCode = 2;
 }

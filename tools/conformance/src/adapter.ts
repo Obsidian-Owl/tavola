@@ -16,7 +16,7 @@ export interface Adapter {
   stop: RunStop | undefined;
 }
 
-function stopAdapter(adapter: Adapter, stop: RunStop): void {
+function recordStop(adapter: Adapter, stop: RunStop): void {
   adapter.stop ??= stop;
   const { waiting } = adapter;
   adapter.waiting = undefined;
@@ -33,16 +33,16 @@ export function startAdapter(command: string, timeoutMilliseconds: number): Adap
   const adapter: Adapter = { child, timeoutMilliseconds, waiting: undefined, stop: undefined };
   child.stdin?.on("error", () => {});
   child.on("error", (cause) =>
-    stopAdapter(adapter, new RunStop(`the adapter did not start: ${cause.message}`)),
+    recordStop(adapter, new RunStop(`the adapter did not start: ${cause.message}`)),
   );
   child.on("exit", (code, signal) =>
-    stopAdapter(adapter, new RunStop(`the adapter exited with ${signal ?? `code ${code}`}`)),
+    recordStop(adapter, new RunStop(`the adapter exited with ${signal ?? `code ${code}`}`)),
   );
   if (child.stdout !== null) {
     createInterface({ input: child.stdout }).on("line", (line) => {
       const { waiting } = adapter;
       if (waiting === undefined) {
-        stopAdapter(adapter, new RunStop("the adapter wrote a line that answers no request"));
+        recordStop(adapter, new RunStop("the adapter wrote a line that answers no request"));
         return;
       }
       let response: unknown;
@@ -52,7 +52,7 @@ export function startAdapter(command: string, timeoutMilliseconds: number): Adap
         response = undefined;
       }
       if (!isRecord(response)) {
-        stopAdapter(
+        recordStop(
           adapter,
           new RunStop(`the adapter wrote a line that is not a JSON object: ${line.slice(0, 80)}`),
         );
@@ -75,7 +75,7 @@ export function sendRequest(adapter: Adapter, request: object): Promise<Record<s
     }
     const timer = setTimeout(
       () =>
-        stopAdapter(
+        recordStop(
           adapter,
           new RunStop(`the adapter did not answer in ${adapter.timeoutMilliseconds} ms`),
         ),
