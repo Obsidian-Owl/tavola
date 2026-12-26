@@ -44,13 +44,10 @@ function assertHello(response: Record<string, unknown>): Hello {
   return { implementation: String(implementation), version: String(version), classes };
 }
 
-function assertRunClasses(requested: string | undefined, claimed: string[]): string[] {
-  if (requested === undefined) return claimed;
-  const classes = requested.split(",").filter((name) => name !== "");
+function assertClaimed(classes: string[], claimed: string[]): void {
   for (const name of classes) {
     if (!claimed.includes(name)) throw new RunStop(`the adapter does not claim the class ${name}`);
   }
-  return classes;
 }
 
 async function runCase(
@@ -105,7 +102,8 @@ async function run(args: string[]): Promise<number> {
   const adapter = startAdapter(values.adapter, timeoutMilliseconds);
   try {
     const hello = assertHello(await sendRequest(adapter, { protocol: PROTOCOL, type: "hello" }));
-    const classes = assertRunClasses(values.classes, hello.classes);
+    const classes = values.classes?.split(",").filter((name) => name !== "") ?? hello.classes;
+    assertClaimed(classes, hello.classes);
     const path = join(values.suite, "results", hello.implementation, `${hello.version}.json`);
     rmSync(path, { force: true });
     const results: CaseResult[] = [];
@@ -119,6 +117,7 @@ async function run(args: string[]): Promise<number> {
         }
       }
     }
+    await endAdapter(adapter);
     assertRunning(adapter);
     const passed = results.filter((result) => result.outcome === "pass").length;
     const failed = results.length - passed;
@@ -126,7 +125,7 @@ async function run(args: string[]): Promise<number> {
     console.log(`conformance: ${passed} passed, ${failed} failed; results in ${path}`);
     return failed === 0 ? 0 : 1;
   } finally {
-    endAdapter(adapter);
+    await endAdapter(adapter);
   }
 }
 

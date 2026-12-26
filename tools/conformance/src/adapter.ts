@@ -14,6 +14,8 @@ export interface Adapter {
   timeoutMilliseconds: number;
   waiting: Waiting | undefined;
   stop: RunStop | undefined;
+  ending: boolean;
+  closed: Promise<void>;
 }
 
 function recordStop(adapter: Adapter, stop: RunStop): void {
@@ -30,14 +32,23 @@ function recordStop(adapter: Adapter, stop: RunStop): void {
 export function startAdapter(command: string, timeoutMilliseconds: number): Adapter {
   // A process group of its own, so that endAdapter can end the shell and each process it started.
   const child = spawn(command, { shell: true, detached: true, stdio: ["pipe", "pipe", "inherit"] });
-  const adapter: Adapter = { child, timeoutMilliseconds, waiting: undefined, stop: undefined };
+  const closed = new Promise<void>((resolve) => child.on("close", () => resolve()));
+  const adapter: Adapter = {
+    child,
+    timeoutMilliseconds,
+    waiting: undefined,
+    stop: undefined,
+    ending: false,
+    closed,
+  };
   child.stdin?.on("error", () => {});
   child.on("error", (cause) =>
     recordStop(adapter, new RunStop(`the adapter did not start: ${cause.message}`)),
   );
-  child.on("exit", (code, signal) =>
-    recordStop(adapter, new RunStop(`the adapter exited with ${signal ?? `code ${code}`}`)),
-  );
+  child.on("exit", (code, signal) => {
+    if (!adapter.ending)
+      recordStop(adapter, new RunStop(`the adapter exited with ${signal ?? `code ${code}`}`));
+  });
   if (child.stdout !== null) {
     createInterface({ input: child.stdout }).on("line", (line) => {
       const { waiting } = adapter;
@@ -91,10 +102,20 @@ export function assertRunning(adapter: Adapter): void {
   if (adapter.stop !== undefined) throw adapter.stop;
 }
 
-/** End the adapter process group, and stop reading its output. */
-export function endAdapter(adapter: Adapter): void {
+/**
+ * Close standard input, and wait within the time limit for the adapter to exit, so that a late line still stops the run.
+ * Then end the adapter process group, and stop reading its output.
+ */
+export async function endAdapter(adapter: Adapter): Promise<void> {
   const { child } = adapter;
+  adapter.ending = true;
   child.stdin?.end();
+  let timer: NodeJS.Timeout | undefined;
+  const limit = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, adapter.timeoutMilliseconds);
+  });
+  await Promise.race([adapter.closed, limit]);
+  clearTimeout(timer);
   child.stdout?.destroy();
   try {
     if (child.pid !== undefined) process.kill(-child.pid, "SIGKILL");
