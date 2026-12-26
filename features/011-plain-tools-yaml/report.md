@@ -67,7 +67,7 @@ So a link `#revenue` works in a Tavola viewer but not on GitHub or GitLab. Two f
 
 The result also makes these statements false, and O35 corrects them:
 
-- The [glossary](../../docs/glossary.md) row "Slug" says a slug is the GitHub id of a heading.
+- The [glossary](../../docs/glossary.md#21-format-and-packaging) row "Slug" says a slug is the GitHub id of a heading.
 - The [format](../../docs/architecture/format.md#7-ids) row "Heading slug" and its namespace example, and rule 2 of [fragment resolution](../../docs/spec/fragment.md#fragment-resolution), expect GitHub to agree.
 - The format section "Why this design" says current GitHub links still work.
 
