@@ -1,6 +1,6 @@
 # Open items
 
-**Status:** current. **Purpose:** the open items O1 to O34, each with one owner role, one due milestone and the gate that needs it. **Owner:** specification editor.
+**Status:** current. **Purpose:** the open items O1 to O41, each with one owner role, one due milestone and the gate that needs it. **Owner:** specification editor.
 
 Each open item has one owner role and one due milestone. If the owner role cannot close an item by its due milestone, it records a new date here. A closed item names the file that closes it. The [roadmap](roadmap.md) gives the milestones.
 
@@ -24,7 +24,7 @@ The Gates column names the exit criterion or platform gate of [roadmap §2](road
 | O14 | How can the public standalone viewer show reader-approved live data in 1.x? In v1 it never fetches, and an external data block shows static data and a note (C39). The v1.1 managed viewer build does not wait for this item. | Security lead | 1.x | None | Open |
 | O15 | Which domain holds the schema `$id` values, rule pages and package paths (U10)? | Specification editor | M0 | M0 exit: project domain | Open |
 | O16 | What was the body byte limit? EXP-06 measured it. | Core lead | M0 | M0 exit: body byte limit | Closed: 512 KiB ([EXP-06 report](../../features/002-parse-speed/report.md#3-body-byte-limit)). O20 can still change it. |
-| O17 | Does EXP-08 choose dagre or ELK? What SVG-to-scene conversion cost is too high, so that the Diagram frame returns PNG bytes for all diagrams ([components §5](components.md#5-the-mermaid-block), C62)? | Renderer lead | M0 | M2 exit: bundle chunk budgets | Open |
+| O17 | Does EXP-08 choose dagre or ELK? What SVG-to-scene conversion cost is too high, so that the Diagram frame returns PNG bytes for all diagrams ([components §5](components.md#5-the-mermaid-block), C62)? | Renderer lead | M0 | M2 exit: bundle chunk budgets | Closed: ELK, and the limit of [U48](decision-register.md#owner-decisions-u) ([EXP-08 report](../../features/012-mermaid-subset-fit/report.md#6-cost)). O41 holds the Worker cost. |
 | O18 | Must Tavola mode require `topics` and `audience`? Until then, the design covers the self-describing requirement only in part. | Specification editor | M0 | M0 exit: draft 0.1 rules | Open |
 | O19 | Does the project owner confirm two decisions that have no U row? First, Go and Python wrappers ship in v1, built in M1 (REV-05). Second, the safety claim in embedded mode needs a `frame-src` rule in the host page, else restricted mode (REV-08). Does the project owner also confirm C39? | Specification editor; the project owner decides | M0 | None | Closed: [U13 and U14](decision-register.md#owner-decisions-u) answer the C39 and wrapper questions. The owner gave no answer on REV-08, which stands as decided. |
 | O20 | Which reference laptop and reference phone do the time budgets use? | Specification editor | M0 | M2 exit: time budgets | Open |
@@ -42,3 +42,4 @@ The Gates column names the exit criterion or platform gate of [roadmap §2](road
 | O32 | Which fonts does a theme get? A theme names fonts only (`font.heading`, `font.body`, `font.mono`). SEC-03 loads fonts only from the viewer origin, never from the file. Options: the reader's installed fonts with a generic fallback, or font files that the viewer ships. The answer also sets how the frames, the `static` pre-render and the PDF get the fonts ([browser §5.1](browser.md#51-directives-for-each-browser-mode) `font-src`). | Renderer lead | M2 | None | Open |
 | O33 | What does a viewer show for a file that is not valid UTF-8 (`syntax.encoding`), and what Tavola tree does `@tavola/core` build from it? | Specification editor | M0 | M0 exit: draft 0.1 rules | Open |
 | O34 | Which extensions run under a policy file that has no `extensions` section? Today the default is `allow` ([data policy §6.5](data-policy.md#65-extension-rules)). Options: keep `allow`, or `prompt`. Decide before SL-30 builds the policy gate. | Security lead | M2 | None | Open |
+| O41 | Can a DOM shim run pinned Mermaid in a Worker within the O17 limit of U48? The linkedom shim adds 107 KiB gzip, and the flowchart at the block limits takes up to 877 ms ([EXP-08 report](../../features/012-mermaid-subset-fit/report.md#7-worker)). SL-24 MAY lower the `mermaid` block limits to meet it. | Renderer lead | M2 | M2 exit: bundle chunk budgets | Open |

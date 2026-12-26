@@ -1,0 +1,143 @@
+# Report: Mermaid subset fit (EXP-08)
+
+> **Summary**
+> - **What:** the EXP-08 results of four CI runs on 500 public diagrams, 50 grouped flowcharts and two diagrams at the block limits.
+> - **Who:** the renderer lead, who owns O17, and the project lead.
+> - **Decision:** the subset fits 70.4% of real diagrams. ELK replaces dagre. The page converter meets the O17 limit, but the Worker path does not yet (U48).
+
+**Status:** current. **Read next:** [spec](spec.md#2-scenarios), [Mermaid subset](../../docs/spec/mermaid-subset.md#1-accepted-constructs), [scene format](../../docs/spec/scene-format.md#2-scene-types).
+
+## 1. Runs
+
+| Run | CI run | CPU | Harness commit | What changed |
+|---|---|---|---|---|
+| CI 1 | 52013425975 | AMD EPYC 7763, 4 cores | `c0e57a8` | First full run, dagre timing only |
+| CI 2 | 52014803443 | AMD EPYC 7763, 4 cores | `9a6d076` | Layout set from the whole pool |
+| CI 3 | 52016519550 | AMD EPYC 9V45, 4 cores | `a95deb2` | ELK timing added |
+| CI 4 | 52017736215 | AMD EPYC 9V74, 4 cores | `6234ffe` | PNG check in the Worker |
+
+Each run used GitHub Actions `ubuntu-24.04`, image 20261129.29.1, Node.js 26.15.0 and Chromium 160.0.8195.19 (FR-012). The engines were Mermaid 12.4.1, ELK layout (`@mermaid-js/layout-elk`) 1.0.2 and linkedom 0.18.15. The harness lives on the branch `test/exp-08-mermaid-subset` and never merges. Each run used sample seed 8, so CI 2 to CI 4 measured the same diagrams.
+
+Each time takes 5 warm-up rounds, then 30 samples (FR-011). Times are in milliseconds. The page times use a 4 times CPU throttle through the Chrome DevTools Protocol. Sections 2 to 5 give CI 4, and CI 2 and CI 3 match it.
+
+## 2. Fit
+
+S-001. The sample holds 250 flowcharts and 250 sequence diagrams, one from each repository (FR-001). Mermaid drew 490 of them; the 10 others are left out (FR-004).
+
+| Type | Drawn | Pass, fit reading | Pass, strict reading |
+|---|---|---|---|
+| Flowchart | 243 | 139 (57.2%) | 0 |
+| Sequence diagram | 247 | 206 (83.4%) | 0 |
+| Both | 490 | 345 (70.4%) | 0 |
+
+Verdict: **meets** the 70% target. The margin is small, and flowcharts alone miss it. No real diagram has an `id` header, so none passes the strict reading.
+
+Reject reasons of the fit reading, as the share of the drawn diagrams of the type. A diagram can have more than one reason.
+
+| Reason | Flowchart | Sequence diagram |
+|---|---|---|
+| Syntax outside the grammar | 86 (35.4%) | 29 (11.7%) |
+| `style`, `classDef`, `class` or `:::` | 35 (14.4%) | 8 (3.2%) |
+| HTML or Markdown in a label | 8 | 6 |
+| `click` or a link | 2 | 0 |
+| Front matter key other than `id` | 2 | 0 |
+| `%%{init}%%` directive | 1 | 0 |
+| Feature outside the subset | 0 | 1 |
+
+The syntax rejects, by their first faulty line, show what SL-08 could add to the grammar:
+
+| Form | Diagrams |
+|---|---|
+| Edge text between dashes, such as `A -- text --> B` | 33 |
+| Subgraph title form, such as `subgraph Title with spaces` | 20 |
+| Participant id form, such as a quoted id or a space | 20 |
+| A line that ends in `;` | 14 |
+| A space before an edge label | 6 |
+| Keyword letter case, such as `Participant` | 5 |
+| Other forms, each in 3 diagrams or fewer | 18 |
+
+Real diagrams sit far below the `mermaid` block limits of [pins §10](../../docs/architecture/pins.md#10-resource-limits). The largest flowchart has 72 nodes and 53 edges; the 99th percentile has 32 and 27. The largest sequence diagram has 12 participants and 38 messages.
+
+## 3. Header
+
+S-002. Headless Chromium opened a test file with an `id: approval-flow` header on github.com. GitHub drew the diagram with all 6 node labels, and did not show the header text. Verdict: **meets**.
+
+## 4. Layout
+
+S-003. The layout set holds the first 50 grouped flowcharts that pass the fit reading, so none needed the top-up of FR-005. Both layouts drew all 50.
+
+| Layout | Crossings | Edge through a node | Edge through a group | Total |
+|---|---|---|---|---|
+| Dagre | 53 | 31 | 2 | 86 |
+| ELK | 21 | 1 | 0 | 22 |
+
+Dagre passes at 25 or fewer, which is 1.1 times the ELK total, rounded up (FR-007). Verdict: **dagre is worse**, so ELK replaces it. ELK has fewer defects in 17 diagrams, and the same in 33. Dagre is never better.
+
+## 5. Loss
+
+S-004. The prototype converter turned each SVG into a scene, and the scene check passed for each one (FR-008).
+
+| Set | Layout | Diagrams | Nodes lost | Edges lost | Labels lost |
+|---|---|---|---|---|---|
+| Flowcharts that pass | Dagre | 139 | 0 of 1,202 | 0 of 1,161 | 0 of 2,659 |
+| Sequence diagrams that pass | Dagre | 206 | 0 of 2,003 | 0 of 2,018 | 0 of 4,587 |
+| Layout set | Dagre | 50 | 0 of 697 | 0 of 526 | 0 of 1,697 |
+| Layout set | ELK | 50 | 0 of 697 | 0 of 526 | 0 of 1,697 |
+
+Verdict: **lossless** by FR-009, for each diagram. One dagre diagram names an arrowhead marker that its SVG does not hold, so neither the SVG nor the scene draws it. The ELK drawing of that diagram has the arrowhead.
+
+The generated flowchart at the block limits gives a scene of 2.28 MB with dagre, so it fails the 1 MiB scene limit. With ELK its scene is 0.79 MB and passes. The generated sequence diagram gives 0.27 MB. The largest real scene is 0.27 MB, and the median is 13 KB.
+
+## 6. Cost
+
+S-005. The O17 limit has two parts (FR-010). The converter adds 3.8 KiB gzip, which is within the 45 KiB limit. The time is the 95th percentile with a 4 times throttle.
+
+| Diagram | Layout | CI 1 | CI 2 | CI 3 | CI 4 | Verdict |
+|---|---|---|---|---|---|---|
+| Flowchart at the block limits | Dagre | 310.4 | 314.3 | 148.0 | 219.4 | fails |
+| Flowchart at the block limits | ELK | Not run | Not run | 76.3 | 106.8 | meets |
+| Sequence diagram at the block limits | Dagre | 92.5 | 83.9 | 45.7 | 65.2 | meets |
+| Sequence diagram at the block limits | ELK | Not run | Not run | 45.3 | 57.8 | meets |
+| Slowest of the 50 real diagrams | Dagre | 36.2 | 31.2 | 16.5 | 23.8 | meets |
+| Slowest of the 50 real diagrams | ELK | Not run | Not run | 15.8 | 22.8 | meets |
+
+Each verdict uses the slowest run (spec §5). Dagre fails on the EPYC 7763 runners. ELK keeps a margin of 64% on its slowest run, so it needed no second run. Verdict: with ELK, the page converter **meets** the O17 limit.
+
+ELK grows `diagram.js`. Mermaid 12.4.1 already holds the ELK engine, elkjs, in its full build. There, the ELK layout package adds 123 KiB gzip. All of elkjs is 440 KiB gzip. So `diagram.js` with ELK takes at most about 700 KiB, within its 750 KiB budget ([pins §8](../../docs/architecture/pins.md#8-bundle-chunk-budgets)).
+
+## 7. Worker
+
+S-006. Mermaid ran in a dedicated Worker with linkedom and an `OffscreenCanvas` shim (FR-014). The converter read styles from Mermaid's `<style>` element (FR-015).
+
+| Check | Result | Verdict |
+|---|---|---|
+| Diagrams that draw in the page and in the Worker | 490 of 490 | meets |
+| Loss against the Worker's SVG, for each set of §5 | 0 nodes, edges or labels lost | meets |
+| Gzip size: converter 4.2 KiB, shim 107.3 KiB | 111.5 KiB in all; limit 45 KiB | fails |
+| Slowest real diagram, scaled time | 199.0 (dagre, CI 1); 62.3 (ELK, CI 4) | meets |
+| Flowchart at the block limits, scaled time | 877.5 (dagre, CI 1); 393.2 (ELK, CI 4) | fails |
+
+The throttle does not slow a Worker, so each Worker time is multiplied by the throttle ratio of its run (FR-016). The ratio is 4.30 to 5.00. Verdict: the Worker path **fails** the O17 limit. Only linkedom's size and the diagram at the block limits miss.
+
+Two more findings for the shim:
+- The Worker measures text with `OffscreenCanvas`, not the DOM. So 24 of 1,364 flowchart labels overflow their shape by more than 1 px. In the page, none does.
+- A smaller shim needs only what Mermaid 12.4.1 calls: element create, attributes, `querySelector`, `<style>` rules, `getBBox`, `getComputedTextLength` and `getTotalLength`.
+
+O39 asks whether pinned Mermaid lays out in a Worker with no DOM, and whether that Worker draws the PNG fallback of C62. Both hold. The Worker drew each scene on an `OffscreenCanvas` at 2 times scale and encoded a PNG, with no new library.
+
+| PNG measure | Result |
+|---|---|
+| Diagrams encoded, with the PNG magic bytes | 490 of 490 |
+| Time, median and 95th percentile | 14.5 and 51.2 |
+| Size, median and 95th percentile | 166 KiB and 569 KiB |
+| Sequence diagram at the block limits | 8.7 MiB in 1,041 ms |
+| Flowchart at the block limits | fails: the canvas of 17,580 by 55,948 pixels is over the Chromium limit |
+
+So the PNG path must cap its scale or its canvas size. A full page draw of the flowchart at the block limits also takes 1.5 s with ELK, and 4.0 s with dagre. The display limit is 3 s.
+
+## 8. Records
+
+The merged change closes O17 (FR-013). U48 records the ELK layout and the Worker result. These records change with it:
+- [Open items](../../docs/architecture/open-items.md): O17 closes, and O41 asks SL-24 for a Worker shim within the O17 limit.
+- [Pins](../../docs/architecture/pins.md#5-drawing-engines): Mermaid uses ELK layout 1.0.2, and `diagram.js` has a 750 KiB budget.
+- [Engine configuration](../../docs/spec/engine-config.md#11-configuration): `layout` is `elk`.

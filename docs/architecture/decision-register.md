@@ -1,8 +1,8 @@
 # Tavola v1 decision register
 
-**Status:** current. **Purpose:** the final status and title of each of the 144 decision ids, and the owner decisions U1 to U42. **Owner:** specification editor.
+**Status:** current. **Purpose:** the final status and title of each of the 144 decision ids, and the owner decisions U1 to U48. **Owner:** specification editor.
 
-This register lists every decision id from the nine analyses, with its final status, and the owner decisions U1 to U42. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C71) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
+This register lists every decision id from the nine analyses, with its final status, and the owner decisions U1 to U48. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C71) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
 
 To find one row, search for `^| SEC-07 |`.
 
@@ -20,7 +20,7 @@ To find one row, search for `^| SEC-07 |`.
 | Analysis | Decisions | Accepted | Changed by integration | Changed by review | Superseded | Rejected |
 |---|---|---|---|---|---|---|
 | 01 SYN | 12 | 7 | 1 | 3 | 1 | 0 |
-| 02 CMP | 19 | 9 | 3 | 7 | 0 | 0 |
+| 02 CMP | 19 | 9 | 2 | 8 | 0 | 0 |
 | 03 VIE | 15 | 8 | 2 | 5 | 0 | 0 |
 | 04 SEC | 19 | 3 | 2 | 14 | 0 | 0 |
 | 05 AGT | 13 | 6 | 2 | 5 | 0 | 0 |
@@ -28,7 +28,7 @@ To find one row, search for `^| SEC-07 |`.
 | 07 PPT | 6 | 6 | 0 | 0 | 0 | 0 |
 | 08 BRW | 8 | 5 | 0 | 3 | 0 | 0 |
 | 09 ENG | 31 | 30 | 0 | 1 | 0 | 0 |
-| **Total** | **144** | **80** | **13** | **50** | **1** | **0** |
+| **Total** | **144** | **80** | **12** | **51** | **1** | **0** |
 
 v1 drops eleven parts of decisions: it withdraws them, another decision supersedes them, or they wait for an open item. v1 defers nine to 1.x. The end of this register lists them, after the owner decisions.
 
@@ -64,7 +64,7 @@ v1 drops eleven parts of decisions: it withdraws them, another decision supersed
 | CMP-09 | GFM pipe tables for display only | Accepted | Keep GFM pipe tables for display only. |
 | CMP-10 | Charts share a dataset by id | Accepted | Let several charts use one dataset by id; aggregate in the renderer. |
 | CMP-11 | A Mermaid subset | Changed by review | Accept a Tavola Mermaid subset: `flowchart` and `sequenceDiagram`; the header holds only `id` (C16). Plain mode draws a block that passes the subset check; `--fix` adds an absent `id` header (REV-09). |
-| CMP-12 | Mermaid with a locked configuration | Changed by integration | Draw Mermaid with a locked configuration and a theme map. Reference Mermaid 12.4.1, exact pins in each release, `layout: "dagre"`, `maxEdges: 300`, no Office slot names (C06, C21, C23). |
+| CMP-12 | Mermaid with a locked configuration | Changed by review | Draw Mermaid with a locked configuration and a theme map. Reference Mermaid 12.4.1, exact pins in each release, `layout: "elk"` (U48), `maxEdges: 300`, no Office slot names (C06, C21, C23). |
 | CMP-13 | Source and outline as diagram fallback | Accepted | Use the source and a generated outline as the diagram fallback and long text alternative. |
 | CMP-14 | Extensions as zero-import Wasm modules | Changed by review | Define an extension as a WebAssembly 2.0 core module with zero imports. The canonical ABI lifts its exports to the `block-renderer` WIT world (C33, REV-06). Requests and results are canonical JSON (RFC 8785), and an error is `{code, message, path, hint}` (C42). |
 | CMP-15 | One inert scene format | Changed by integration | Use one inert scene format for charts and extensions; paint uses the VIE-10 colour roles (C26). |
@@ -110,7 +110,7 @@ v1 drops eleven parts of decisions: it withdraws them, another decision supersed
 | SEC-09 | Pinned Wasm extensions within call limits | Changed by review | Run extensions as Wasm 2.0 core modules with zero imports, within the extension call limits of [pins](pins.md#10-resource-limits). Pin the published module, and check the pin before any transform. Canonical fuel moves to 1.x (C33, REV-06). |
 | SEC-10 | Extension Wasm in an opaque-origin frame | Changed by review | Run the Wasm in a Worker inside an opaque-origin frame in browsers, and in the native `tavola` binary elsewhere (REV-05). The four CSPs that C41 lists add `'wasm-unsafe-eval'` (C41). |
 | SEC-11 | Only pinned extensions run | Accepted | Run only pinned extensions; trust decides whether code runs, never what it can do. |
-| SEC-12 | Mermaid in an opaque-origin frame | Changed by review | Run pinned Mermaid in an opaque-origin frame. The frame converts its SVG to a checked scene, or to PNG. The two-level pin policy and dagre apply (C03, C06, C62, REV-01). |
+| SEC-12 | Mermaid in an opaque-origin frame | Changed by review | Run pinned Mermaid in an opaque-origin frame. The frame converts its SVG to a checked scene, or to PNG. The two-level pin policy and the ELK layout apply (C03, C06, C62, REV-01, U48). |
 | SEC-13 | Vega in a sandboxed Worker | Accepted | Compile charts to a locked Vega-Lite profile, run Vega headless in a sandboxed Worker, and accept a scene. |
 | SEC-14 | One optional signature line | Changed by review | Put one optional signature comment on line 2, with a strict grammar. It holds the labels, then base64url only, at most 64 KiB. In v1, one scheme ships: Ed25519 over DSSE PAE. It also reserves the `C2PA MANIFEST` label in the C2PA A.9 shape. SSH, JWS and C2PA verification move to 1.x (C10, REV-03, REV-11, U6). |
 | SEC-15 | Five signature states in the toolbar | Changed by review | Show five signature states in the viewer's own toolbar. A signature never changes safety. Embedded mode shows no signer names (REV-08). |
@@ -183,7 +183,7 @@ v1 drops eleven parts of decisions: it withdraws them, another decision supersed
 | BRW-01 | Native rendering; pre-render only as a cache | Accepted | Use native rendering; pre-render with the same renderer only as a cache (C01). |
 | BRW-02 | Shadow root and sandboxed `srcdoc` frames | Changed by review | Put the document in the host page DOM in an open shadow root. Run each drawing engine in a sandboxed `srcdoc` frame with its own CSP. Each frame also needs a `frame-src` rule in the host page (REV-02). |
 | BRW-03 | TypeScript core behind a parser interface | Accepted | Keep a TypeScript core in the browser, behind a parser interface (C08). |
-| BRW-04 | Lazy bundle chunks from one release | Changed by review | Ship drawing engines as lazy bundle chunks of the same release, from the renderer's own base URL; Mermaid with dagre. The bundle chunk budgets are in KiB ([pins §8](pins.md#8-bundle-chunk-budgets), C64). |
+| BRW-04 | Lazy bundle chunks from one release | Changed by review | Ship drawing engines as lazy bundle chunks of the same release, from the renderer's own base URL; Mermaid with the ELK layout (U48). The bundle chunk budgets are in KiB ([pins §8](pins.md#8-bundle-chunk-budgets), C64). |
 | BRW-05 | All interaction in renderer code | Accepted | Put all interaction in renderer code, and give a useful static base. |
 | BRW-06 | Fullscreen deck and presenter window | Accepted | Present with the Fullscreen API, and control a presenter window from the main window. |
 | BRW-07 | Five ways in, each one step | Accepted | Offer five ways in, each one step. |
@@ -273,6 +273,7 @@ These decisions override every analysis. "Question" names the question that each
 | U40 | Setup commit before the red commit | A slice MAY add a setup commit before its red commit. It holds no product source. Examples of what it holds: runner pins, the lockfile, runner, build and lint config, ignore files, `mise` tasks, CI jobs, the factory risk config, CODEOWNERS and package manifests. So [Article 2](../../.specify/memory/constitution.md#article-2-red-before-green) counts it as not code. | Commit order question from the SL-01 analysis; owner answer of 26 December 2026 | [SL-01 research](../../features/004-end-to-end-skeleton/research.md#1-decisions); [factory §5](../factory/README.md#5-proof-by-tests) |
 | U41 | A feature's spec and test map are high risk | The `spec.md` and `test-map.json` of each feature folder are high risk. The test map says which test proves each scenario, and a spec change lets scenario tests change outside a red commit. Experiment and decision slices then use the Audit charter too. | Risk gap found while building SL-01; owner approval of the SL-52 brief, 26 December 2026 | [factory §10](../factory/README.md#10-risk-classes-and-merge); [SL-52 brief](../../features/005-spec-risk-class/brief.md#3-cost-to-feature-work) |
 | U42 | Antigravity as a fourth agent harness | The factory supports Antigravity, locally and in remote agents. Its workspace hook runs the edit guard (ENG-31). Remote agents may not run it, so CI stays the authority. The hook denies an edit when the guard cannot run. It has no secret read block, no name hook and no subagents yet. It amends U39. | Setup question in PR 9, answer of 14 December 2026. Fail mode question from the SL-53 brief, answer of 26 December 2026. | [SL-53 research](../../features/006-antigravity-harness/research.md#1-decisions); [factory §8](../factory/README.md#8-agents); U39 |
+| U48 | ELK layout, and the Worker cost of Mermaid | Mermaid uses the ELK layout, because dagre has four times the layout defects. The O17 limit holds. The scene converter adds at most 45 KiB gzip. It takes at most 300 ms at the 95th percentile, with a 4 times CPU throttle. The page converter meets it with ELK. Mermaid and the PNG fallback run in a Worker, but linkedom misses the limit, so O41 gates SL-24. | O17; EXP-08 result; owner answers of 26 December 2026 | [EXP-08 report](../../features/012-mermaid-subset-fit/report.md#7-worker); [pins §8](pins.md#8-bundle-chunk-budgets) |
 
 U14 confirms the REV-05 answer to RQ3: Go and Python wrappers over one native binary ship in v1, built in M1. No U row answers RQ6. REV-08 decides it: the safety claim holds in embedded mode only with a `frame-src` rule in the host page, else restricted mode. It stands as decided. U13 and U14 close open item O19.
 

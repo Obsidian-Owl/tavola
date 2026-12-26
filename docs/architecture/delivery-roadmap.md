@@ -133,7 +133,7 @@ flowchart LR
 | SL-04 | Parse speed: EXP-06 | None | A branch | EXP-06 reports, and O16 closes | Done: [002-parse-speed](../../features/002-parse-speed/brief.md#1-problem) |
 | SL-05 | Agent output: EXP-01 | None | A branch | EXP-01 reports against [pins §11](pins.md#11-quality-targets-for-v1) | Ready |
 | SL-06 | Plain tools and YAML: EXP-02 and EXP-18 | None | A branch | Both experiments report | Ready |
-| SL-07 | Mermaid subset: EXP-08 | None | A branch | EXP-08 reports, and O17 closes | In flight: [012-mermaid-subset-fit](../../features/012-mermaid-subset-fit/brief.md#1-problem) |
+| SL-07 | Mermaid subset: EXP-08 | None | A branch | EXP-08 reports, and O17 closes | Done: [012-mermaid-subset-fit](../../features/012-mermaid-subset-fit/report.md#1-runs) |
 | SL-08 | Draft 0.1 decisions: EXP-19, the names on npm and PyPI, and O3, O10, O15, O18, O33 | SL-04, SL-05, SL-06, SL-07 | `docs/` records | Every M0 row of [roadmap §2.1](roadmap.md#21-milestone-exit-criteria) holds | Not ready |
 
 The repository part of the M0 [platform gate](roadmap.md#22-platform-gates) exists: rulesets, the merge queue, `ci-ok`, zizmor, actionlint and harden-runner. SL-04 gives its calibration factor.

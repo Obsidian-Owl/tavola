@@ -17,7 +17,7 @@ flowchart LR
     EL["tavola-view element"] --> SR["Open shadow root: typed DOM and theme"]
   end
   subgraph df["Diagram frame: srcdoc, sandbox allow-scripts, own CSP"]
-    MM["Mermaid, dagre, scene converter"]
+    MM["Mermaid, ELK, scene converter"]
   end
   subgraph sf["Scene frame: srcdoc, sandbox allow-scripts, own CSP"]
     WK["Worker: Vega or a Wasm extension"]
@@ -232,7 +232,7 @@ The release folder holds `view.js` and its bundle chunks (BRW-04). [Pins](pins.m
 |---|---|---|
 | `view.js` | `@tavola/core`, Tavola tree, validator stages 1 to 6, doc and deck views, tables, scene-to-SVG code, themes | First render |
 | `chart.js` | The compiler from a `chart` block to the locked Vega-Lite profile; Vega-Lite, Vega, vega-interpreter, Vega-to-scene code, frame page | First chart within one viewport height |
-| `diagram.js` | Mermaid flowchart and sequence subset, dagre, scene converter, frame page | First diagram within one viewport height |
+| `diagram.js` | Mermaid flowchart and sequence subset, ELK layout, scene converter, frame page | First diagram within one viewport height |
 | `exthost.js` | Extension host | First extension block |
 | `tavola-viewer.html` | All of the above, inline | Standalone viewer |
 

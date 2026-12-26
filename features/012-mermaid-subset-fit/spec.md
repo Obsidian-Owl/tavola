@@ -72,7 +72,7 @@ This slice is in the Experiment lane ([factory §2](../../docs/factory/README.md
 - Fewer than 50 grouped flowcharts pass even after the top-up: the report says so, and the verdict uses the ones that remain.
 - The ELK total is 0: dagre is not worse only if its total is also 0.
 - The loss check fails on a sequence diagram but not on a flowchart: C62 still applies, because the loss rule uses the whole test set.
-- A CI time is within 20% of the 300 ms limit: the job runs again on another day, and the report uses the slower run.
+- A CI time is within 20% of the 300 ms limit: the job runs again, and the report uses the slowest run.
 
 ## 6. Open questions
 

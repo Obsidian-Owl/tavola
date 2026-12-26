@@ -79,7 +79,7 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 
 | Drawing engine | Reference version | Purpose | Bundle chunk | Id |
 |---|---|---|---|---|
-| Mermaid | 12.4.1, `layout: "dagre"`; [subset](../spec/mermaid-subset.md#1-accepted-constructs) | Lays out and draws `mermaid` diagrams | `diagram.js` | C06, CMP-12, SEC-12 |
+| Mermaid | 12.4.1, `layout: "elk"` with `@mermaid-js/layout-elk` 1.0.2 (U48); [subset](../spec/mermaid-subset.md#1-accepted-constructs) | Lays out and draws `mermaid` diagrams | `diagram.js` | C06, CMP-12, SEC-12 |
 | Vega | 6.4.2 | Draws a compiled chart as a scene | `chart.js` | C06, SEC-13 |
 | Vega-Lite | 6.5.0, locked Vega-Lite 6 profile | Chart grammar that a `chart` block compiles to | `chart.js` | C06, CMP-04 |
 | vega-interpreter | 2.3.2 (no `'unsafe-eval'`) | Runs Vega expressions with no `eval` | `chart.js` | C06 |
@@ -182,8 +182,8 @@ The docs name these tools and services. A Tavola release pins none of them. `too
 | Go checksum database `sum.golang.org` | None | Public log of the checksum of each Go module version |
 | OpenSSF Best Practices badge | None | Self-assessment of open source security practice |
 | unified | None | JavaScript project of syntax tree tools. It defines mdast. |
-| dagre | None | Mermaid graph layout that the locked Mermaid configuration selects, inside the Mermaid bundle |
-| ELK (Eclipse Layout Kernel) | None | Mermaid graph layout that EXP-08 compares with dagre |
+| dagre | None | Mermaid graph layout that EXP-08 compared with ELK. Tavola does not use it (U48). |
+| ELK (Eclipse Layout Kernel) | None | Mermaid graph layout that the locked Mermaid configuration selects, inside the Mermaid bundle |
 | vega-embed | None | Vega helper library for web pages. Tavola does not use it. |
 | QuickJS, V8 | None | JavaScript runtimes. QuickJS is an embeddable interpreter. V8 runs Chromium and Node.js, and runs extension Wasm in the native binary. |
 | Javy | None | Runs JavaScript in Wasm through QuickJS. Research only. |
@@ -219,7 +219,7 @@ The docs name these tools and services. A Tavola release pins none of them. `too
 |---|---|---|---|
 | `view.js` | 120 KiB; warn above 90 KiB | None | BRW-04, C07, C64 |
 | `chart.js` | 300 KiB | 277 KiB | BRW-04, C07, C64 |
-| `diagram.js` | 300 KiB; 750 KiB if EXP-08 chooses ELK | 255 KiB, before the scene converter | BRW-04, C07, C64 |
+| `diagram.js` | 750 KiB, with ELK (U48) | 255 KiB, before ELK and the scene converter | BRW-04, C07, C64 |
 | `exthost.js` | 40 KiB | None | BRW-04, C64 |
 | `tavola-viewer.html` | 900 KiB, all bundle chunks inline | None | BRW-04, C64 |
 
