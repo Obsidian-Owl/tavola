@@ -13,11 +13,11 @@ function changed(files: Record<string, string>): Fixture {
 }
 
 describe("risk class", () => {
-  it("rates each OpenCode settings file as high with the repository config (R1-SEC-04)", () => {
+  it("rates each harness settings file as high with the repository config (R1-SEC-04)", () => {
     const config: object = JSON.parse(
       readFileSync(join(REPO_ROOT, "tools/factory/factory.config.json"), "utf8"),
     );
-    for (const file of ["opencode.json", "opencode.jsonc"]) {
+    for (const file of ["opencode.json", "opencode.jsonc", ".mcp.json"]) {
       const fixture = new Fixture({}, config);
       fixture.git("checkout", "-q", "-b", "work");
       fixture.write({ [file]: "{}" }).commit("change");
