@@ -74,7 +74,7 @@ flowchart LR
 |---|---|
 | Simplicity: no structure for a future need | Pass. No adapter error member, no parallel runs, no schema, no results page. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. Node's `child_process` and `readline`, and one type for each protocol member. |
-| Appetite: changed lines | Warning: 797 of 450, under twice the appetite. Harness 486 (with the Node adapter), tests and fixture 248, config and CI 63. The reason: Biome wraps the long member checks, and S-003 has seven stop causes. The simplest cut considered: drop the `path` input and its bytes check. It saves about 40 lines but leaves a member of conformance §2 untested, so it is not taken. |
+| Appetite: changed lines | Warning: 911 of 450, just over twice the appetite, so the project lead decides (U36). Harness 518 (with the Node adapter), tests and fixture 330, config and CI 63. The reason: two review rounds added six stop causes to S-003, for twelve in all, with a test for each. The simplest cut considered: drop the `path` input and its bytes check. It saves about 40 lines but leaves a member of conformance §2 untested. |
 
 ## 7. Read next
 
