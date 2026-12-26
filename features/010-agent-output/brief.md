@@ -31,7 +31,7 @@ What merges to `main`: the report, the traceability statuses for EXP-01, and the
 
 ## 3. Non-goals
 
-- Do not build `@tavola/core`, the CLI or the release Skill. SL-09 and later slices build them; the prototypes are thrown away.
+- Do not build `@tavola/core`, the CLI or the release Skill. SL-09 and later slices build them, and the branch keeps the prototypes.
 - Do not change a target or a limit in pins. A missed target gives a margin, and SL-08 decides.
 - Do not judge prose quality or numbers in prose. v1 checks are deterministic ([validator](../../docs/architecture/validator.md#1-stages)).
 - Do not test Mermaid diagrams beyond the `mermaid` id header. SL-07 runs EXP-08 on the Mermaid subset.
