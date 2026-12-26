@@ -5,7 +5,7 @@
 > - **Who:** the renderer lead, who owns O17, and the project lead who approves this brief.
 > - **Decision:** the Experiment lane. Six days of effort, and 400 changed lines merged to `main`. Slice SL-07.
 
-**Status:** draft. **Read next:** [EXP-08](../../docs/architecture/experiments.md#1-product-experiments), [Mermaid subset](../../docs/spec/mermaid-subset.md#1-accepted-constructs), [components §5](../../docs/architecture/components.md#5-the-mermaid-block).
+**Status:** current. **Read next:** [EXP-08](../../docs/architecture/experiments.md#1-product-experiments), [Mermaid subset](../../docs/spec/mermaid-subset.md#1-accepted-constructs), [components §5](../../docs/architecture/components.md#5-the-mermaid-block).
 
 ## 1. Problem
 
@@ -62,4 +62,4 @@ What merges to `main`:
 
 ## 6. Next step
 
-The project lead approves the lane, the appetite and the open choices. Then run `/speckit-specify`.
+The project lead approved the brief and three choices on 26 December 2026. The [spec](spec.md#3-rules) records the choices.
