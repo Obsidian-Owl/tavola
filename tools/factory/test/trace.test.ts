@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { mkdirSync, symlinkSync } from "node:fs";
+import { join } from "node:path";
 import { describe, it } from "node:test";
 import { run } from "../src/cli.ts";
 import { Fixture, spec, testMap } from "./fixture.ts";
@@ -67,5 +69,18 @@ describe("trace matrix", () => {
     assert.match(result.stderr, /scenario S-001 appears twice/);
     assert.match(result.stderr, /test-map.json: not valid JSON/);
     assert.match(result.stderr, /002-other\/test-map.json: "tests" must list/);
+  });
+
+  it("reports a spec or a test map that is a symbolic link (FR-006)", () => {
+    const fixture = new Fixture({
+      "docs/shared.md": spec(["S-001"], "draft"),
+      "docs/shared.json": testMap([]),
+    });
+    mkdirSync(join(fixture.root, FEATURE_DIR), { recursive: true });
+    symlinkSync("../../docs/shared.md", join(fixture.root, FEATURE_DIR, "spec.md"));
+    symlinkSync("../../docs/shared.json", join(fixture.root, FEATURE_DIR, "test-map.json"));
+    const result = run(["trace"], fixture.root);
+    assert.match(result.stderr, /001-deck-view\/spec.md: a symbolic link/);
+    assert.match(result.stderr, /001-deck-view\/test-map.json: a symbolic link/);
   });
 });

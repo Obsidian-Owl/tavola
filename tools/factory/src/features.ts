@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, lstatSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { readText } from "./files.ts";
 import { field } from "./json.ts";
@@ -48,6 +48,11 @@ export function loadFeatures(root: string, featuresDir: string): Feature[] {
 
 function loadFeature(root: string, dir: string, id: string): Feature {
   const problems: string[] = [];
+  for (const file of ["spec.md", "test-map.json"]) {
+    if (lstatSync(join(root, dir, file), { throwIfNoEntry: false })?.isSymbolicLink() === true) {
+      problems.push(`${dir}/${file}: a symbolic link, so a low-risk file could change it (U41)`);
+    }
+  }
   const spec = readText(root, `${dir}/spec.md`) ?? "";
   const ids = spec
     .split("\n")

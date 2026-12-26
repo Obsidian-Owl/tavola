@@ -20,9 +20,11 @@ function safeRev(rev: string): string {
   return rev;
 }
 
-/** Files that differ between the merge base of `base` and `head`, and `head`. */
+/** Files that differ between the merge base of `base` and `head`, and `head`. A rename lists both paths. */
 export function changedFiles(root: string, base: string, head = "HEAD"): string[] {
-  return lines(git(root, ["diff", "--name-only", `${safeRev(base)}...${safeRev(head)}`]));
+  return lines(
+    git(root, ["diff", "--name-only", "--no-renames", `${safeRev(base)}...${safeRev(head)}`]),
+  );
 }
 
 /** Commits in `base..head`, oldest first, with the files that each one changes. */
