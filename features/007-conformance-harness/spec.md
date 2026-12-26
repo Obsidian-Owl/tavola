@@ -31,7 +31,7 @@ Each scenario has a layer 3 test under `tools/factory/test/scenarios/`. Each tes
 |---|---|---|---|---|
 | S-001 | A suite of two cases, one with a `text` input and one with a `path` input, and an adapter that answers both correctly | A user runs the harness with that adapter | The command exits 0. It writes `conformance/results/<implementation>/<version>.json`, with each case passed. The Node adapter answers the handshake with the id `tavola-core` and the version of `@tavola/core`. | 3, from the plan |
 | S-002 | A suite of cases and an adapter that answers with a missing tree member, a wrong diagnostic column and an extra diagnostic | A user runs the harness with that adapter | The command exits 1. The output and the results file name each failed case and the member that differs. A member outside the four diagnostic members does not fail a case. | 3, from the plan |
-| S-003 | A malformed case, a `path` input outside `conformance/files/`, an adapter that exits, one that writes a line that is not a response, and one that hangs | A user runs the harness on each | The command exits 2 and names the cause. No case counts as passed, and no results file claims a pass. | 3, from the plan |
+| S-003 | A malformed case, a duplicate id, a `path` input outside `conformance/files/`, a class that the adapter does not claim, an adapter that exits, one that writes a line that is not a response, and one that hangs | A user runs the harness on each | The command exits 2 and names the cause. No case counts as passed, and no results file claims a pass. | 3, from the plan |
 
 ## 3. Rules
 
