@@ -5,7 +5,7 @@
 > - **Who:** each session that builds SL-09 or a later slice on the tree, and the project lead, who reviews this spec.
 > - **Decision:** the build makes the validators and the types from `docs/spec/`. Each schema proves itself on the examples in `schemas/examples/`.
 
-**Status:** draft. **Read next:** [brief](brief.md#1-problem), [tree types](../../docs/spec/tree-types.md), [diagnostic object](../../docs/spec/diagnostic.md).
+**Status:** current. **Read next:** [brief](brief.md#1-problem), [tree types](../../docs/spec/tree-types.md), [diagnostic object](../../docs/spec/diagnostic.md).
 
 ## 1. Journey
 
