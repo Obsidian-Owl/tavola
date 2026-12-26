@@ -5851,6 +5851,4057 @@
    "sha256": "02bab40c74cfda5b3ec47332af547c068860bda7ec52e9ea89453f7b346a7745",
    "type": "flowchart",
    "grouped": true
+  },
+  {
+   "repository": "simplearyan/kenichi-legacy",
+   "path": "PLAN.md",
+   "commit": "d6260efff7fbeddef3f2834cb916d85261ba72f9",
+   "block": 0,
+   "sha256": "b39e20fe75e273d9f8d7fc2fa87264c9de324a3c1ac12cfba573bf219c314569",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "SouSou1200/SouSou_kadai",
+   "path": "システム構成図.md",
+   "commit": "4176c8595ffe360f65ea857140afcd54bad62648",
+   "block": 0,
+   "sha256": "640dd723c12172de8a21e167116dfc2c45d28eff41ee9403941047cca432a837",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "helix-medical/helix",
+   "path": "docs/api-schema.md",
+   "commit": "9558c90a542191f384e32c93a87a29792b3f10ba",
+   "block": 0,
+   "sha256": "4b9b147a6feef4e95db868c8e97d52bd143cac17c07a274557c24180a31a0463",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "marinirin909-lang/onmiroute",
+   "path": "docs/i18n/hr/docs/architecture/ARCHITECTURE.md",
+   "commit": "cdff82cf23798316fdf5108a47ea5d1eefa49d20",
+   "block": 0,
+   "sha256": "8b6ac59588ec34578ea10dfce4c10896748ab56a1af77dff0d1837d4a5990a93",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "rbanola1/RevOps-Portfolio",
+   "path": "01-sales-kpi-dashboard/diagrams/data_flow.md",
+   "commit": "f71e7c2c415262b3c40c059af1ca8308ca4972af",
+   "block": 0,
+   "sha256": "507296c95ee9d5eff4a0b859df3298c15b318a5cb3b56c3c8cf323716cdac76a",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "shahinkarimov/claude-skills",
+   "path": "skills/video-studio/references/hyperframes/hyperframes-audio/main.md",
+   "commit": "eabf4db2b55538bda05ff8b220c4ae14971bdf4e",
+   "block": 0,
+   "sha256": "5c37de3f750bbbcba92370c01ee1cbfb59675237c7029b01cd0c069b2119513e",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "ricardoboh/cinema_reservation",
+   "path": "docs/03_architecture/views/CONTEXT_DIAGRAM.md",
+   "commit": "50defc8e834eb1ecbd2765047e2db719cf6b368d",
+   "block": 0,
+   "sha256": "d83a3c2db8ecba1f371b55da03a0ebdf94e9a8d627658cb490aa13839ef5f060",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "juangcarmona/talk-github-copilot",
+   "path": "slides/pages/301/workflow-shift.md",
+   "commit": "f4d1490f3526c0263ea8d68c00dd6aef5139dc5a",
+   "block": 0,
+   "sha256": "d6ef6a19bcd220d8494b2d0276632131760ac7225f89113879b420f467c47b63",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "RecursiveDev/ReCursor",
+   "path": "docs/idea.md",
+   "commit": "f9bff96821fbe3b682dcf2451ee6d18c921b1d13",
+   "block": 0,
+   "sha256": "ffaaa83d708c2fe11e0efc550fd3870d5a463d56e86fceba16b22871d4a5534e",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "bitquid-labs/research",
+   "path": "frost-tss/README.md",
+   "commit": "d2753898ac4be2992a0e73b5c3c568638178fc31",
+   "block": 0,
+   "sha256": "7a4548757a8f77b5c0b3ef150ffa1a2e45db4b758db67195a484d7ff1fcb9ed2",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "charaevic/eezydep",
+   "path": "README.md",
+   "commit": "a3f411f060159a33b90f4ccaced9332de7d46bc6",
+   "block": 0,
+   "sha256": "620db53e8a5a2fc858246ecdeeb9599e854c0f839bd8cb76b2436c9307337ae4",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "femboypuppy/Tessera-Notes",
+   "path": "SPEC.md",
+   "commit": "72acb66298020496d1d29860d6fd518db67f87ba",
+   "block": 0,
+   "sha256": "6a89f832b302bc58262f0c9153ef03ed8e81cab2a3e000f33b871b780aeeee55",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "sini/nix-config",
+   "path": "diagrams/hosts/cortex/aspects.md",
+   "commit": "04d61d93697ad6c7eedb2105cdf2bd4c22bf17c9",
+   "block": 0,
+   "sha256": "929b1ff20e12722ed663ccc76c6d9f3566b06a7ebe3eec5e5cf53531530de79e",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "yandy-r/praxrr-schema",
+   "path": "docs/structure.md",
+   "commit": "1aa5abd65b38117c1e1365423e1cde39879ec3b8",
+   "block": 0,
+   "sha256": "d3517f46222db47662f1b3f6cc18afdd9cf9e835a43f5af00f1407f9b8f7e623",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "jcsn13/image-search",
+   "path": "docs/infrastructure_architecture.md",
+   "commit": "d72eaeed148a0f334cccd7aad1e636b4a44c1afc",
+   "block": 0,
+   "sha256": "6c7b04bd46201798c2eda691101cb2de2b69b7076a05ca85c2b23ad5525f74ad",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Oumhella/ChriOnline-Client-Server-App",
+   "path": "architecture_securite.md",
+   "commit": "c4393ee58674020c36fcd3320a061a796c76485e",
+   "block": 0,
+   "sha256": "89629b432cd803ac574ddd6320c1a8f133352559a7e58c7bc3a0383c5da3513d",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "simranjeet97/AI_Engineer_Roadmap_2027",
+   "path": "README.md",
+   "commit": "d775394802f075c76c2a6514861a1291f9df35b6",
+   "block": 0,
+   "sha256": "11463cf07d0dfe3e4cc96edd57288db4154a83c126c63b0375d9f5249170996d",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "ErnestAlf222/transporte-escolar-ui",
+   "path": "README.md",
+   "commit": "44497a91ccc00de84b4b4d2b5f4fce306f8ee484",
+   "block": 0,
+   "sha256": "7e050b5c9d8dca456b14e1d2182a256eb52807a34549de5bd378ed5e08a33a27",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Infinte-aditya/logix",
+   "path": "README.md",
+   "commit": "6c17f4c00e0456529208f7fa9f74fab4d1411d1f",
+   "block": 0,
+   "sha256": "e8ea7615eead0df20f06b33db89200cbdea27193bfcabf47d40e61c3bc7325e7",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "benoit-bremaud/ynov",
+   "path": "M1/Architecture-Logicielle/TP-StreamTune/diagrammes/Diagramme Cohabitation Client-Serveur + En Couches.md",
+   "commit": "c486c2a13fb2e73222da11c6f81d1a501bc489af",
+   "block": 0,
+   "sha256": "02a1733ef4fca0a4c5cc04c49bef6110c4aad0e6109a0476cbb1420964e5b3bb",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "AkkeyLab/c-search-tca",
+   "path": "README.md",
+   "commit": "5f6041e139003b6b9541e59d96bfdfa25da7020c",
+   "block": 0,
+   "sha256": "30c1135a29d3f6cda976f28f5fdc8f486097cc9e274992e280769ccd1531cd77",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "ssdeanx/Hermes-Crypto-Radar",
+   "path": "SKILL.md",
+   "commit": "a767297cd38e1097c354027e548f29cf065a2547",
+   "block": 0,
+   "sha256": "0e5d4ec68980a332b2ec35b4e041a54b3c498ac1930ee09c5c7d9dd47d7ed14e",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "DanielMendesSensei/Spycat-BE",
+   "path": "docs/deployment/production.md",
+   "commit": "f452a9fe31000e35475062196f9ae4abc5b6dd16",
+   "block": 0,
+   "sha256": "cbf2729af407dca412ed2464d3ea2908e8f3591fea2ed0b1ece001f666dda043",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "ohalukdemirhan/agent-estateMCP",
+   "path": "SPEC.md",
+   "commit": "075ec2cfcb92632316db8b9ded3150e6f5ad7215",
+   "block": 0,
+   "sha256": "94e97efb3a2aa4c386e575cdb2ce3fc18262358fadb081d3ac972c0c940d4c3b",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "noclocks/knowledge-vault",
+   "path": "00-INBOX/Brand Kit.md",
+   "commit": "ebc8bd9765bb583d8517b23e903f4d1b09a8574b",
+   "block": 0,
+   "sha256": "9b96c480b4a8ab11a3e89a30472d629871dceeadb14187a4a1ec2bd5b051381a",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "AbstractSDK/abstract",
+   "path": "framework/docs/src/7_use_cases/carrot.md",
+   "commit": "9d5179d1f14bc5864657580da3cf615607e9efaf",
+   "block": 0,
+   "sha256": "a69ed506332df2cfff7e17b2518efe298df56e0df04974bf2da89849087931e5",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "SUVIDGOEL/web_dev",
+   "path": "translations/zh-TW/9-chat-project/README.md",
+   "commit": "aa1c45a3bee40294665a8eacfb0464a72a4162c6",
+   "block": 8,
+   "sha256": "7297791d55e46beae6d04a2cc445d9852a5f9e66a01497a78470c6905a69f97a",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "AFCMS/devpet",
+   "path": "README.md",
+   "commit": "43c6b095609a5f94f197487206a68c5cd9f3ca52",
+   "block": 0,
+   "sha256": "945fe6ed01718e7535bd57b8b57ed548621810205bd163d7114bc1a496d9459b",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "tranvanmanh9325/quan_ly_server",
+   "path": "docs/ai_agent_tools.md",
+   "commit": "aff942eb069bcd1ec582f8c11fe2bfb5de30e2f1",
+   "block": 0,
+   "sha256": "158c01d47dac35c69461c1acccab00d25cee5e5bfb7af5ff80b3b5bb659d96de",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "JINSU9683/my-email-manager",
+   "path": "docs/ARCHITECTURE.md",
+   "commit": "8ece30c0978435aead581c621dd2df8f93d49c40",
+   "block": 0,
+   "sha256": "53b0c48d1ce60d9c0fc0ee5cab04c351e1a202137cf6bfb9c5a81fc246773759",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "shivangiS04/KaamKaaj",
+   "path": "docs/architecture.md",
+   "commit": "1436402351e252d2e8e9696bcc0092a852962fa5",
+   "block": 0,
+   "sha256": "4e8b099d851178076d685de6df6e0ad234a9ff3ce0317c312dba9dcb7a1e2f08",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "lumiseven/ad_arch_simulate",
+   "path": "README.md",
+   "commit": "36f28f17a823dc8cbcd8dfcb338001385149a482",
+   "block": 0,
+   "sha256": "90981264d7578054ed74a822241a70a5fa7d60dfb823c10d8f87a646891c957a",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "jesuscb123/psicologiaApp",
+   "path": "doc/ACTIVIDAD4.md",
+   "commit": "0f19dac3a97105c43ed91f832368ef304a19bbe6",
+   "block": 0,
+   "sha256": "81d73eb508715fbd6c68d7255a053c43dcc2e65ec07d665c9148f66a26f0852b",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "yu-iskw/vibe-team-coding-demo",
+   "path": "docs/articles/assets/hygiene.md",
+   "commit": "7725b9a14f5fd9652325c03aa344e62e76cd4c61",
+   "block": 0,
+   "sha256": "3c46def2d0727d02f0cf53eea4eb9a49df2438e6ea8dd379eb1440f86df27df5",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "014-code/ai-code",
+   "path": "README.md",
+   "commit": "e490e9fe539bccf4f847a3b7fa221b6ad47505c4",
+   "block": 3,
+   "sha256": "f0c06a39c501939d16146bb686858fdd5be1fee3a038ef59b138aabd66f63afd",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "lx-1203/Love-Mini-Program",
+   "path": ".qoder/repowiki/zh/content/后端API服务/管理后台API/内容审核系统.md",
+   "commit": "a6cbe1561f93b866b8b699465e86c3ecc3a0515f",
+   "block": 0,
+   "sha256": "03f50d8d72120dddf690e8bdf8ab5b76ae7c48d67e42af94320eea4e84bff806",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "1999AZZAR/bash-firewall-script",
+   "path": "README.md",
+   "commit": "95f94274e5ec5319dbc4e506b9153dccbfa13eab",
+   "block": 0,
+   "sha256": "69ab3faa92e9df3fb1a5106fd79226fa834f1b1576b9499ff7acc9d87dbf761c",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Wyntuition/learning-fleet",
+   "path": "library/science/cells-and-molecules.md",
+   "commit": "ea5865593c3d033f3bb88785dd7a8fa4b508f601",
+   "block": 1,
+   "sha256": "423863e16e41a99fa4f1e36e3b1fbceee05d42589f1363da2405bd58219be6b7",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "vafvfdA/rag-knowledge-system",
+   "path": ".qoder/repowiki/zh/content/前端架构/样式方案/UnoCSS集成方案.md",
+   "commit": "67d65e56262b55df1dd49fd635bf8f95b294fa99",
+   "block": 0,
+   "sha256": "88c6ce69e47fae6bdb2c7a4d5a30ee261976529b8a3f41282458f6574e3461f5",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "VOlni/test-task-devops",
+   "path": "docs/images/terraform_infrastructure.md",
+   "commit": "0c785b6b37c07871aac2b5ba7a6c6bbd4669fde4",
+   "block": 0,
+   "sha256": "0c648ddee488c113f612b92836986afda5d59728a7f0a814ffc426861b8d2baf",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "guohaolian/ccguide",
+   "path": "docs/part11-terminal-ui/05-input-handling.md",
+   "commit": "3cccb253c9e78c4a753d56ba65012d3cdb52dd91",
+   "block": 0,
+   "sha256": "6936d65ab2e72545db498d88dc20f7555bf2fd6c3d94e3cc7c4d32fd3ffbd9aa",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "bearresearchlabs-showcase/archived-kettler-data-analysis",
+   "path": "docs/archive/COMPONENTS.md",
+   "commit": "01b60f7c97b1edfe4ec47b032982978c33c0dc52",
+   "block": 0,
+   "sha256": "9e8507ec0d9aa2f7f514edf4f3e88d5146ab39168688a6323b736c4a3f2add99",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "pi-ixel/Awesome-Agent-Workflow",
+   "path": "docs/question-tracker会话隔离重构-详细设计说明书.md",
+   "commit": "647c84b672d2f1cbdc809e3d67d01a7a2567baa1",
+   "block": 1,
+   "sha256": "64fe4a3996e200e59623cce92f0faa14d2bd1674edeb0e708892b721bab6a750",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "supremethumb/supremethumb.github.io",
+   "path": "content/01_IT Tech/TPM.md",
+   "commit": "594933270bd128face8e93269777c2ca2873802f",
+   "block": 0,
+   "sha256": "5eecc1ae03e9d4974614c594afb953916b3ffc4c8170c8bb42233ad37dd5f5cb",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "amoslee2026/Babel",
+   "path": "tutorial/13-hands-on-npu.md",
+   "commit": "a48b72f74402112e38b16158a637f48d35d613e5",
+   "block": 1,
+   "sha256": "7064f96d6a596b5a90151112e1bf627573e7b639f8ba7646928a1822b4054594",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "k0swe/kel-agent",
+   "path": "README.md",
+   "commit": "59827aa54504e988f4d907d267f3abb32b695b35",
+   "block": 0,
+   "sha256": "ecd1714a26c21a5452cdb6e5ae8a4ebe1325e128fa1754de7a96fb147f668d22",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "shanquan/docsify-sample",
+   "path": "docs/README.md",
+   "commit": "8a1d4601f4cdb26e1829b9cb594eb00a8b34b4d0",
+   "block": 0,
+   "sha256": "9127a026460d174646e41c0e16252d931a6799844664d78cb6e676496c9e38f0",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "dikshaa120903/Next_Hire",
+   "path": "README.md",
+   "commit": "acad2749ff66805257079aac96f566e9f9ec6159",
+   "block": 0,
+   "sha256": "f1c07661beba11357a8e698e3da10e0c17d63bd324aae37a3e3705a93230be47",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "digital-blueprint/relay-mono-connector-campusonline-bundle",
+   "path": "docs/index.md",
+   "commit": "18a1462afe76193e58cec2116608e94ad1ed27ba",
+   "block": 0,
+   "sha256": "8c07aad14353dc18bb5130d20b93ecb16a1909fecf8cadf4f91076b83d4cc126",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "aeroteameindhoven/kestrel",
+   "path": "ARCH.md",
+   "commit": "745983c629f6223c8ed3e387c8e12299a550c006",
+   "block": 0,
+   "sha256": "3980dade5223bf4779aa7fdcaa6b4a990e8e00f64f9b5b6efae37f440a425374",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "GauriG05/niel-industrial-ai",
+   "path": "docs/architecture.md",
+   "commit": "55bfbf0e5223a5aa5a6a5d5340c74ab5a545cfc4",
+   "block": 0,
+   "sha256": "3be8511868928d7485841e4654e3398ea566437b02a236ad03d567f22a6b3b58",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Atambek07/JAVA_LAB_10",
+   "path": "README.md",
+   "commit": "118248c8ab18b47d52760396b1d08cb56993b6b6",
+   "block": 0,
+   "sha256": "c91764b15d2b86b757fd8906cb96793af4c04ffa2d20ff553ddf9ab54ee0bdfb",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "lili-jiejie/financial",
+   "path": "mermaid.md",
+   "commit": "598e859b4b9d3d0afd19e310a5d8529be1526395",
+   "block": 0,
+   "sha256": "684444c28030311156f67df52d5e28be4a302c067e55963860d80c6e0e82a8b2",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "bpmbpm/doc",
+   "path": "BPM/technology/DPPT/dppt1.md",
+   "commit": "a9c699a66c5dcecc41fbebceba88ed3ec656c2d2",
+   "block": 0,
+   "sha256": "872c5fdec4dee978f06f25cbda2f76a661061d7e36f97f543cc00729d2e27e3b",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "NeuralBlitz/Advanced-Research",
+   "path": "Ideas/amr.md",
+   "commit": "46652fabc580c1bd926462d9d3d895c77e3e30d5",
+   "block": 3,
+   "sha256": "ca1b985a1d4b48ab3eed97a7820254e8ebbcb124765e85d2029bbf6434b0a8fb",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "qos-lkb/physics-rag-server",
+   "path": "physics_notes/zh-Hant/04_optics/05_optical_instruments.md",
+   "commit": "eaafff07b37e0557ace7a2469d509b1f63c86aec",
+   "block": 0,
+   "sha256": "d4b70ea5ab9a50a70de8eca16a544a70e7a98f1f2974f123f6bc8b7d1ff1d3cf",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "darkfeline/dlrj",
+   "path": "AGENTS.md",
+   "commit": "e9ae54a364c79d2bc7322a57e9119cad452f2d9b",
+   "block": 0,
+   "sha256": "7725267e404de62c7d3e616a8dc5273b22fd2309edc54140a22453d452ae0751",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "awslabs/aws-terraform-dev-container",
+   "path": "USAGE.md",
+   "commit": "188ae14c638925c53539e8f49bced75930ab2243",
+   "block": 0,
+   "sha256": "57d395fc83aaeef66d4e66b3ddc725738b37d58753dde3a5c174d03123907773",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "HaymayndzUltra/Labs-test2",
+   "path": "Labs-test2/_generated/test/ARCHITECTURE.md",
+   "commit": "dcad826572d1079185c98fd07b9868780a8912a3",
+   "block": 0,
+   "sha256": "11c8436a1fbcea3ab53a63c96dcaaf6ced439bd37a8dca8e059e84b34bfb45dd",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "techie2000/unraid",
+   "path": "Setup.md",
+   "commit": "b4137782259332c4bb5667dcf4fdb13373fd274f",
+   "block": 0,
+   "sha256": "5d6b9a28ba73e2593572a48bbbfaac36723dd08d4b707669d0cbcdbd36d4b295",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "sunny-kobe/ai_sentiney",
+   "path": "spec.md",
+   "commit": "3f30de8e0b6645c9df0a2e7764b6ca523c4689b7",
+   "block": 0,
+   "sha256": "28428525855b4567d48197aa9e0cba42b4fe00ecb278af5eccba0c8748a98ead",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "hgreco85/HG",
+   "path": "diagrama-red.md",
+   "commit": "c68ba87073f78c2897d1c4a7eeeaf09cd4c3ffaf",
+   "block": 0,
+   "sha256": "b342efd789693944d67ec094c71b2a62909c4ea4ef2860ce283dc0f8a2bcbaeb",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "pieva/kaggriculture-agent",
+   "path": "docs/governance/history/foundation_documentation_20260908/feature_model/KAGGRICULTURE_FEATURE_MODEL_C2.md",
+   "commit": "4b79dd626634d2aeb89930a2922a636de41620d8",
+   "block": 0,
+   "sha256": "e89ca1ec2de0479db7d768b255b44dbecfaee2c616e6261483888632e26b1061",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "shun-dong/Robust_Prover",
+   "path": "README.md",
+   "commit": "e7497ee92c1890c647d0994ff5a8b707c0a34fb6",
+   "block": 0,
+   "sha256": "3ba5b7f0429af6989a12d5adb55ceb39913a0d1c24afc899b97eeb2f4a3cf4ed",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "suryansh-singh-p/Distributed",
+   "path": "README.md",
+   "commit": "afbd28e82d54a298634f2a2c13912b8f1795141e",
+   "block": 0,
+   "sha256": "62b407b60460cdbc8068f4fb87c736d32a3542c6eaa9f87e9c349e80662562dd",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "EliasJuk/BitHunter",
+   "path": "README.md",
+   "commit": "c6ad71ca202ebb2fd881a90fd9eefcee16462079",
+   "block": 0,
+   "sha256": "e8c3a4df4bedcc0726223d57f4a5985b589a5696612f22bffe92b96a3732d126",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "sempervent/sempervent.github.io",
+   "path": "docs/best-practices/architecture-design/cache-topology-architecture.md",
+   "commit": "0acd45187fd23136fa506cdc2f4db43298106ee4",
+   "block": 0,
+   "sha256": "570d0bea185388d24c412d201cbbd0613ccd15e0be166394503166bb89a068c5",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "saturngod/ai_agent_cli_guide",
+   "path": "qwen.md",
+   "commit": "b1875c74c49bd13251b0328de490abe78663237e",
+   "block": 1,
+   "sha256": "87bffae4332e1982468994f1706a52a1ef97936bca8a815907b2e4d62062e9df",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Hoog-V/Universal_hal",
+   "path": "docs/API/SPI_slave/platform/atmelsam/About.md",
+   "commit": "869fa85097891e5ef5aa9c4175cf4cfac5aeba62",
+   "block": 0,
+   "sha256": "130650f11ccaa0ea9a81c8500d1e60d94879e14ee251eca191513832f2a73fef",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Ankan1998/learn-system-design",
+   "path": "Level-05-Architecture-Patterns/06-Resilience-Patterns/README.md",
+   "commit": "bfbc9e3f24086ad436ddd0a717968f6d94a86290",
+   "block": 3,
+   "sha256": "1def034efca5fdd980d62fe31eaf62f79039f67a2341e41c5f8052839387411e",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "drewsephski/create-drew-app",
+   "path": "plans/CLI_ARCHITECTURE.md",
+   "commit": "302265bb314313e579ae6b66aae4fee82a9a1463",
+   "block": 1,
+   "sha256": "f5cb13f90772356f4c3161f87ce31dcde806a8deda3a16a5e6caf9e68b91f3eb",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "patrykkozuch/cloud-learning",
+   "path": "courses/aws-saa/labs/22-data-lake-catalog/README.md",
+   "commit": "e053736a5949998702b30a97132e5c71f91aca06",
+   "block": 0,
+   "sha256": "c225f426f475da5188b02daadd187543e7096882f16cc8d9117a11d99912f711",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "marcaureln/meditations-api",
+   "path": "README.md",
+   "commit": "4ae45f93538e86b69916cfe96c29d43c2c57ab1f",
+   "block": 0,
+   "sha256": "7ac4e0e25d0551932fe68327f1a49ac60ae97b103c43bf186c617595826e5281",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "pradeep3221/AI-DLC-PromptLib",
+   "path": "legacy-modernization-platform/03-dependencies/anti-corruption-layers.md",
+   "commit": "d84f801b078e54000aad3febb599798e2445ec48",
+   "block": 0,
+   "sha256": "64fdcc68ca7418f58ae8fcbd93d5ea614e1790a22a13e209e446cd727e892415",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "jitendrarmore/GoHealthTrip",
+   "path": "docs/11_VERCEL_POSTGRES_AND_KV_SETUP.md",
+   "commit": "225fcd8445b5a56a469e88e978b38ecc0c7b7454",
+   "block": 0,
+   "sha256": "2363be178ed9f5f4271e6c167557a955b76ee432a8748b1a307a6f46f9f3d875",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Cheeku29/ToyVision-AI",
+   "path": "README.md",
+   "commit": "26a77a4e51df23e233db1202b04085021fabaf6d",
+   "block": 0,
+   "sha256": "965b53239d3adc67d3333ad9e2b1d344d6aac7ff7ad092827d05c14e60bfa477",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "sumandey7684/Railgaadi",
+   "path": "docs/project/diagrams/deployment.md",
+   "commit": "952ba81c542cc65cb326e4759206d2fca2688474",
+   "block": 0,
+   "sha256": "b860909ba571bac6dc7ed8a2220334d10f295c00640a5c94f602ad45b0da519b",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "free5gc/free5gc.github.io",
+   "path": "docs/blog/20251126/20251126.md",
+   "commit": "bda854c712a167684f762e86e2335cfbaf2d57d5",
+   "block": 0,
+   "sha256": "d14f53f1602b03d9631db48e91a5659310e3b768dfcb5408e2c4cf2855af4d6f",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "inferadb/terraform",
+   "path": "modules/tailscale-acls/README.md",
+   "commit": "850922525b56c2ec4574438724e1f71e4286bc8d",
+   "block": 0,
+   "sha256": "dc2095ad8fee45763d231b3dd973ad2ae15a390875b5de32af5ef21d28ca3fde",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Philipjj609/organon-express",
+   "path": "docs/DESIGN.md",
+   "commit": "1cd6753802a804f753b77d2a67125d26517b6794",
+   "block": 0,
+   "sha256": "c026efb284f92800db1e86f6436ee46b37de0e3af0c13641b38e6b3590430f17",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "santhoshkumariicse-gif/SentinelX-ai",
+   "path": "docs/memory-context-intelligence.md",
+   "commit": "c89cf9e11bfd91049addcc937fddc77396455f5d",
+   "block": 0,
+   "sha256": "53c3be90706f860de4e10e40a77096ff727fcc3139b3494f705c5a90a1328cea",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "USF-CS326-F26/USF-CS326-F26.github.io",
+   "path": "docs/lectures/01-cs326-2026-08-25-building-an-os-and-first-rust.md",
+   "commit": "2c05e6762ad31c86b2b49ae56964e7bd37e1a4ee",
+   "block": 0,
+   "sha256": "24ca9ffeb1e044732f335195a6cfb8e58b70ecbf7c62db6229c1799a5e0c9530",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "catherning/ratp_calendrier_travaux",
+   "path": "implementation_plan.md",
+   "commit": "872214ebc347fb1508938e48aedd96c8853a801a",
+   "block": 0,
+   "sha256": "323886dd72da0d98992f0e2133953908dd0e5567a13c3ab7661c5fc8499a39ab",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "DsThakurRawat/Agentic-AI",
+   "path": "langgraph_topics/09_Chatbot_UI_and_Streaming/chatbot_ui_and_streaming.md",
+   "commit": "e3b5652b0581396ccd2cefd413f0420665cc4346",
+   "block": 0,
+   "sha256": "b5586b77d08ca43714177d20e4290c577f4125aa9155d6fd36c9b65a1928bb58",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "HomeLabJunkie/homelab",
+   "path": "docs/reference/architecture/networking.md",
+   "commit": "127c4d16e50f6f4126c14c997fa1189e080fc4c7",
+   "block": 0,
+   "sha256": "405880272a05531b668298204be3c84629f2b039d6e304ce1a2c15e218094f49",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "arjuna-dev/chatGPT-branches",
+   "path": ".kiro/specs/chatgpt-branching-extension/design.md",
+   "commit": "70f849b5f081f26f74753377e9448486660d327c",
+   "block": 0,
+   "sha256": "7f6293465768ff01eaa9d775e97facb2b4960387677babfa95fff50989779800",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "PhoenixAnvil/data-farm-python",
+   "path": "docs/diagrams/component.md",
+   "commit": "af9179dafd3bfb372341b757003c6eab810e25c1",
+   "block": 0,
+   "sha256": "9a2f66e08493499744c1d9553fe561549dcb7a15025d906af112360802374056",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Fredler21/BulletProof-Sentinel",
+   "path": "prd.md",
+   "commit": "95493b4de4d20a5128eabda4572d6f6950453fa0",
+   "block": 0,
+   "sha256": "3a8ed44a63cf48e7144a8af9b25199b1d9ebb56caf8dbea15bdeffe7ec879263",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "GengGode/cvAutoTrack.Inface",
+   "path": "README.md",
+   "commit": "3b5b44658de20e930c02a2f88cd86ed82ee53e44",
+   "block": 0,
+   "sha256": "e719d9a10693c2d93413fcc520d0e2109ec4de2b2235f5f221b127ce2fa1efc6",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "pkuppens/my_chat_gpt",
+   "path": "SuperPrompt/3tier.md",
+   "commit": "2e8130d65f7b140bb3c5468e4f5588a29058f159",
+   "block": 0,
+   "sha256": "782ede204f9e71996f657567e1aa1872f3440bf78bb86356e0ef68259db6aeab",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "martin-iflap/YT-MP3-Downloader",
+   "path": "ARCHITECTURE.md",
+   "commit": "f951e42595904e6c057a1a0a59e4915a56da2b41",
+   "block": 0,
+   "sha256": "e310352f77af0f790c3c47832d026f9b4cffbe0f9b8dcc7f7d577fa02f7e137e",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Edison0621/erp-microservice",
+   "path": "docs/zh/content/部署与运维/Kubernetes部署/资源编排.md",
+   "commit": "029b48bf17df6a58ad1da7aa0f7252236519caab",
+   "block": 0,
+   "sha256": "91196900538078ae0cd5a3c9c5c36954dd72f7a9648fd5b2f19827b9e2aadec7",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "romain-blanchot/montecarlo-portfolio-risk-gpu",
+   "path": "docs/benchmarks.md",
+   "commit": "729d766c6e3259f58b0d3b8d5cf97703dc168476",
+   "block": 0,
+   "sha256": "bf3768355ba43d460757c5a899f5c5779479479ef80e73dab8012935a4f6e5e1",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "youngerier/spring-security-rbac-demo",
+   "path": "src/main/java/com/example/dddclean/rbac/infrastructure/security/SpringSecurityOverview.md",
+   "commit": "19be660629603e1c6abbfb8a898b32a98be5b00b",
+   "block": 0,
+   "sha256": "e81c6064859d61daabb41f4db1fb6748075d133039a44b068f2baf2dbd5514fa",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Hector-lg/Agentes_IA_avanzada",
+   "path": "docs/ARQUITECTURA_SISTEMA.md",
+   "commit": "93c2818b498ce2efb6617a1b3c0bc772713f3993",
+   "block": 3,
+   "sha256": "2cbf20830ec8cb2a3d3b7db672da3c57754c16ea860cb8b850efb9b7b318cbd3",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "carlgombert/OutfitExplorer",
+   "path": "documentation/architecture.md",
+   "commit": "9d2ca6a3f2d2408a49a96945a6f9c6eff17f66a0",
+   "block": 0,
+   "sha256": "5c4d05fafeddebff62abd291b6ee095311d5b604e8e730a704f0feb83dd4bcd5",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Filothehacker/adlm-knee-osteoarthritis",
+   "path": "architecture_mermaid_files/inference_pipeline/pipeline.md",
+   "commit": "c686bf9d6a3d2a2ee6f225d3917e8727fdd115bf",
+   "block": 0,
+   "sha256": "a52d2416d08caf7b176707c079413f47c41cc4a73f8af19c2d3954111d4bc8c3",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "dujijundavid/AI_playground",
+   "path": "generated_patent/基于奔驰电/mermaid_chart.md",
+   "commit": "6bef81b8eff06813dd68d5cca1e90a86ced5faaf",
+   "block": 0,
+   "sha256": "ad7cf2c15a1d46a2acf519e0006cb6fc20c79a0e68cea56ad606d9f2206ed022",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "nigoh/scoria",
+   "path": ".claude/README.md",
+   "commit": "34a3b46ddc757c2235617499d879d8cf54d32b51",
+   "block": 1,
+   "sha256": "cc4b10424fcea117e700be30d94288c04bf84257417561694f147eb747b65569",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "ace540i/clinical-triage-agent",
+   "path": "architecture.md",
+   "commit": "1f3339c19e7b4e10d8b60fe70c4d24deed93ab2e",
+   "block": 0,
+   "sha256": "67c396c71422f0d58f6574d3f3d99b91c8696aeb61e40f7ab6baa8b382f22d61",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "ByteWizardJ/seaport-analysis",
+   "path": "README.md",
+   "commit": "c5299f705bb328fa707c75dbc75c190e413e5b90",
+   "block": 0,
+   "sha256": "4eb3cc5b0c7864771d0ad30d14a841f447a550e0d4afe8d5d1992a9c8e2b74be",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "chungTA0609/GameFactory",
+   "path": "docs/architecture/PHASE4_MULTI_TASK_PRODUCTION_WORKFLOW_ARCHITECTURE_v1.0_APPROVED.md",
+   "commit": "a16b9c1e4fca6ebf5b073e4838ff409ad2e053fa",
+   "block": 0,
+   "sha256": "cae69b1e33d93f063031bef38bc353de4cd3a0a77a3ec399c7866a5605739827",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Automated-Datavault-Schema-Evolution/Architecture",
+   "path": "SEF-concept-diagrans/impact_analyzer.md",
+   "commit": "739ca8acfca6fc5018535a00d0933a1ec3b73609",
+   "block": 0,
+   "sha256": "ace7199a2caaa11e546b482482c8e629ee34a4d76ac53ddda6be294b59ad79c9",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "AndriiSonsiadlo/knowledge-base",
+   "path": "docs/computer-science/algorithms/data-structures/lru-and-lfu-caches.md",
+   "commit": "a4c18fa9f94a8c1667dadab7bee9e0d1c055fd67",
+   "block": 0,
+   "sha256": "06d8fec78737cc7a491d3f7cbcd03c5d8299569001999958ecafbcbb7c4483a9",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "a20185/voicenote",
+   "path": ".qoder/repowiki/zh/content/核心功能模块/搜索功能模块.md",
+   "commit": "ec9cff89bc1b423ce2a9fa121aa79b951d6052df",
+   "block": 0,
+   "sha256": "fb8caa9426cbacbdc678b5430eb94d4055272a1a6ad42e6c0a58bd551ccdb0f3",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Bohemiann-Software/travel-platform",
+   "path": "docs/requirements-spec-v1.2.md",
+   "commit": "b97b831e7896037a78357cd84e14de56f55ebfcc",
+   "block": 0,
+   "sha256": "b6ae05fcebb0e8debb6c29eef0db9ff06c4df9cd8ac06c59d8ffd6c7390e7221",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "WindWang2/paleo-workbench",
+   "path": "docs/audit/ui_review.md",
+   "commit": "1997d83b685707f69ba5d179414c97dd07822c4a",
+   "block": 0,
+   "sha256": "edcb0f5dbcedc9db28b68eea83d30cc7e3f4e51af2781034fa3969d520122cfa",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "KaykyOne/dev-brain",
+   "path": "README.md",
+   "commit": "375064f230752499d780c214b08a0e79444e5c1e",
+   "block": 0,
+   "sha256": "277c168d2df7400ce3aa84e3a2ce5180d8929d62385c285c7435599153f371a3",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "niceguy61/kdt_devops_lecture_2025",
+   "path": "theory/november/week_03/day5/README.md",
+   "commit": "f1ae9a1f7ca0a368b9639ebbd7d6c90529861561",
+   "block": 0,
+   "sha256": "ddefefdadb169eb17a5aa15f6d7aedaadc5da522c095f5f83b390143c1107b71",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "sekar3s/copilot-agent-plugins-demo",
+   "path": "plugins/secure-code-guardian/skills/threat-model/references/report-template.md",
+   "commit": "dc58a6ca84e3194f0612ef3a17f5962531b463c3",
+   "block": 0,
+   "sha256": "13fd445277f4a3a8ef4c6b3e5f7f2b34e4498e5f83aa8edc870392a820a62630",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "SWRT-dev/softcenter",
+   "path": "README.md",
+   "commit": "ef103e6b64a3997d03cb0753bfe373560a16afa7",
+   "block": 0,
+   "sha256": "81ff156992a0921b0b489a1113af0c97391b99e47cd7f6ef4ce87e309f7f9e8d",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "fmontesi/intro-smp-jolie",
+   "path": "gateway/auth/README.md",
+   "commit": "fd9143a9818271a9c7e2228ca4d9233af96addf7",
+   "block": 0,
+   "sha256": "e0d0fbe895590b70bbc5ee37159c4bdb247e210fe63d2ce3f429a4dc4f07845f",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "wlghsp/dev-notes",
+   "path": "glossary/topics/circuit-breaker/published/circuit-breaker.md",
+   "commit": "b26c05d2dbd0f0b1820f2a84aa5a66fa38325784",
+   "block": 0,
+   "sha256": "a651855bdee5d5188b8b95df5cc2dc614218b36f2b2ada3fc9f459a7d6998768",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "turbo998/ai-research-public",
+   "path": "workshops/github-trending-radar/docs/deskvoice-enterprise-support-agent-v2-self-hosted-sip-voice-pbx-multi-tenant-langgraph-aftersales-rag-selection-faq.en.md",
+   "commit": "df1364da86c2b0458d83ab60e8fcbb057d9a64c5",
+   "block": 0,
+   "sha256": "3b63ea4c7f590c012ed54ef304b3cb1fbe50349678f3c9b5a786f0e5a1217384",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "FForhad/profemail",
+   "path": "PDR.md",
+   "commit": "d1439de59d5ac2d343adb678803f4f78a691ccde",
+   "block": 0,
+   "sha256": "e9504f4e3a6440bf655539c3a7abdd1834b5918fd8078e42b338fd761dfae1ef",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "IvanMB07/software-engineering-knowledge-base",
+   "path": "02-conocimiento/practicas/Refactorización.md",
+   "commit": "e8104d1b02b88b8ebba208709ea91edc7634db44",
+   "block": 0,
+   "sha256": "af707ee6fd53f3d11269eb974dcfdc2bf03cbd467aef4480c5e903cce5e2ef58",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "aryanpatil-07/SecondBrain",
+   "path": "HLD.md",
+   "commit": "6efa207e00c5506a8a2f31e7c20676605e54ec9c",
+   "block": 2,
+   "sha256": "0df7669baf243dc708e163cb86b8017d20cf1f229487bf4ab0d3f12b95f7ad44",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "guardian/etag-caching",
+   "path": "README.md",
+   "commit": "d03da8854d8b9f90c86f3f805af02106eaf4e044",
+   "block": 0,
+   "sha256": "62da1e40a65c6d35a26166ac601f2b1c1ec1a22681c4de7da89e49360e786ece",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Hofman2HQ/ammeter-testing-framework",
+   "path": "Exam/ammeter-test-specification.md",
+   "commit": "970def34b384fbd5d9fd9c1b3b45fbcbb9dcb3bd",
+   "block": 0,
+   "sha256": "b0978bfc19286d37bfd20339a859950eb0b1261de36c7c02cba55ab7bad4685d",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "trustless-ai/ccip-router",
+   "path": "README.md",
+   "commit": "40a68c4b2eefe2e592920b73f3c56b14b87ca998",
+   "block": 0,
+   "sha256": "6718571e01f449372ebb2ee4d7bd67d95cdc1f3854e5cbe6f562b0f31bbb1edb",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "gavinmcfall/agentic-config",
+   "path": "config/skills/core/mermaid-diagrams/references/syntax.md",
+   "commit": "6e54ef8b2dc10f61f66bea4b8f9e4a4c4661f913",
+   "block": 6,
+   "sha256": "91159adb1e89d2ef14df13c4554f90a3cb4117d25bc26ab928dd85d374e1b04d",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "atomlink-ye/SC6107-StableCoin-Final",
+   "path": "docs/architecture.md",
+   "commit": "70bd43397b58256356664720807d2cc07a2098e7",
+   "block": 0,
+   "sha256": "1fd40be9575f41944de2d89ac6f11060943cb59cc38bfad7364464746ab60e66",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "hebelmx/ExxerCube",
+   "path": "README.md",
+   "commit": "66e24f9f0f75db96e3ab144e38a39ff9cbac71e1",
+   "block": 0,
+   "sha256": "2d3e0df14a9d1ca405b5ebd5d23ce240015c0d9cd9125aa110ac65f9ff8536a4",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "liuchaoqi-7/DA_Multi_Agent_Workflow",
+   "path": "README.md",
+   "commit": "37e90fd75934b0c1376231db0609dbb9d681f02f",
+   "block": 0,
+   "sha256": "7ba2b0d7a10ea50f6da2c3ff0e73431b3b84dca97457834a634ebdd9b1f65ccd",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "theemo-tokens/theemo",
+   "path": "docs/theming.md",
+   "commit": "091d6c42d6accaefc99ff5ba5ffc25b5693bbf78",
+   "block": 0,
+   "sha256": "11d0fb9cf03b10ff9c37bf7ed53833543fe919843a5474feb31457023afd1329",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Denim05/NETPhantom",
+   "path": "docs/architecture/07_LOCAL_AGENT_ARCHITECTURE.md",
+   "commit": "5a8015f9e7319da7a98a208a96c71b90d54dae53",
+   "block": 0,
+   "sha256": "d33e5c3d3149bc6890e79670a664bc1c935715b336b70cd716b9178f3b9b3835",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "onooinc-code/Nexus3",
+   "path": "Documentation/The-Hubs/Tasks-Hub/Architecture.md",
+   "commit": "e0a44e414e327c387c46308ae9765b28461de8ca",
+   "block": 0,
+   "sha256": "047d0da3afa1a4714982a6c9b2c3605e0b1481be39e081e67ace138293fa8f73",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "geoggrigori/ttlcache",
+   "path": "README.md",
+   "commit": "af0f548275b495a4459826d8b3747376b771b242",
+   "block": 0,
+   "sha256": "d0c77f13e184408bb15c03f5b5f6d32a93af9f22a0addf3e127aa23883c969b8",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "magma-design-system/magma",
+   "path": "projects/studio/README.md",
+   "commit": "0eb7cf4d8c0d8dcb67269bd330765ecc401254be",
+   "block": 0,
+   "sha256": "6370bebc6b4e1bad5d6ffc070f71a75881d8c4d83877cb56fd746fa0f32067aa",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "adamko-dev/kafkatorio",
+   "path": "modules/modules.md",
+   "commit": "82818210753be59daf2f72d7520e51465f160b81",
+   "block": 0,
+   "sha256": "761fbb8ddb3925e9e3e7ba2e4a668a622ae1ef68f1297bba8819002d84a3a442",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "nicolasvijalba/hackaton-coomeva",
+   "path": "documents/arquitectura.md",
+   "commit": "69cd7b473e9405fd55344196d7dce42f6e400dcd",
+   "block": 0,
+   "sha256": "b78f6f7bdf47b38c80abf6116d69a29040f9fedfcdb204773f1fc7af49530b32",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "percy-raskova/babylon",
+   "path": "docs/gameplay/waiting/contradictions/design-inputs-dossier-2026-07-29.md",
+   "commit": "d466aaa4bf66772ce9e2b77e10de3239ccf30b91",
+   "block": 0,
+   "sha256": "929bb03b4f8645ca363fdd473e3eae089e7415ddc3aeb7f9f6b3e572481397ea",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "nnstreamer/hal-api-ml",
+   "path": "README.md",
+   "commit": "8116a5aa312318c23a7099049868bf8256dc12fe",
+   "block": 0,
+   "sha256": "95476cac4aff8fd3626a86409330fc80a80bca97266a159972302178d9d44e4d",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "rtl-buddy/rtl-buddy-cdc",
+   "path": "tests/fixtures/slang_iface_port_top/README.md",
+   "commit": "d6d204c852f063a53a1b12f76e30cbff835810c3",
+   "block": 0,
+   "sha256": "a1c67868afd3544a8c6c05aa70aef42ce695fa07f0407f4960fa336680c94f90",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "mtx26/Lia",
+   "path": "docs/model/architecture.md",
+   "commit": "4e600415a9bd127fdc2d47ff9becde1501533fc4",
+   "block": 0,
+   "sha256": "862545d54bbda40a9ce2817f0c3ae53444f79a16284f1c956b948f2d1ff1ca6a",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "edwardpendekar/MyLibrary",
+   "path": "docs/flow-reader.md",
+   "commit": "0999e8d0fdf395d29f1b138a48ccdb48d85de230",
+   "block": 0,
+   "sha256": "75dc5f8cc8f7be77780b65ef11a3ddb65bc1a82137f9825576c40b9680a50d64",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "seanpor/JA4proxy",
+   "path": "docs/architecture/NETWORK_ARCHITECTURE.md",
+   "commit": "b1e680d328b0a79f7249a8352b9af1e0dd2192f3",
+   "block": 0,
+   "sha256": "90af72b641e1e423bd078e1b4bac015488f19b82d83eb352b8d65b8d5075454f",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Wartronick/IoT-Control-Hub",
+   "path": "README.md",
+   "commit": "116b792b582fbd2ae3cbcd05c655fc3769755c11",
+   "block": 0,
+   "sha256": "793af864c7f343d46490ce3e74054c093c8bdf4581d082d08d542afb7fd021d0",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "matildez0/PQC_aplicado_5G",
+   "path": "vm1/free5gc-pqc/docs/diagrams/05_pqc_n2_flow.md",
+   "commit": "2dbbc7b387639144ec7b07fe5ddbe6c93e931e0d",
+   "block": 0,
+   "sha256": "bfc44eb8fe941b60fd849058d187af8aeba85284341ed5c766ac7c2f0a259acb",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "cardano-scaling/cardano-blueprint",
+   "path": "src/network/multiplexing.md",
+   "commit": "bf217fe52cff412cf3f87809272fc70b66ef401e",
+   "block": 0,
+   "sha256": "cdc0c632b88ff1874b17e5f0820bba5e8d49b63e59774cfed3a7b8b04e5d2d3f",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "pavankumarthallam/32bit-program-counter-rtl-to-gdsii",
+   "path": "docs/architecture.md",
+   "commit": "04710b612eb0bb926c47c869c721f420f13a4dde",
+   "block": 0,
+   "sha256": "635420fdc92fef919d299c61ae82bb5aee7052f4ce2a40fafeaffc33d7561a4e",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "dennislee928/dennislee928",
+   "path": "cf_n8n.md",
+   "commit": "107b08577dea7b33621574607475691ef2ff3d2e",
+   "block": 0,
+   "sha256": "619f417df29efa69c632d0a4ed75516f17dbd1ec9cf1f6e7f11447e69b6ea8bf",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "motii8128/motiodom",
+   "path": "README.md",
+   "commit": "e94084a4c7e24caed92006ed8725d2a209a302c1",
+   "block": 0,
+   "sha256": "1e62fa301fae550a76287e9a6b08bacd573ebef5a0ae6ab60d0e7bd088427a38",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "harshitxix/AirResolve-AIONOS",
+   "path": "docs/architecture.md",
+   "commit": "020fb8eaeb306776e71369a27f63a2b144f96024",
+   "block": 0,
+   "sha256": "5c6769a0801c67e8f6733c34727e4683cfa7dc83a5ee298a427f6ab0c157d514",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "clcment446/tuicord-v2",
+   "path": "PLAN.md",
+   "commit": "9b75e46627cdf11dc9457903fece6c925fdaa607",
+   "block": 1,
+   "sha256": "150260651c4a48ca7af890d6fc30a132e3984b94b0e9e49515a555b21ff9014a",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "huawenyao/world-map-professors",
+   "path": ".spec-workflow/specs/digital-era-plaza/design.md",
+   "commit": "7586f30148879d9692bcff41ee54f1fc9c328ab6",
+   "block": 0,
+   "sha256": "0747d94393372ed1c578615815860ce5b8e68d9415a702ccac2761d45c6453d7",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "scrobits-github/k8s-guide",
+   "path": "modules/advanced/15-emerging-features.md",
+   "commit": "155df24ec0375861ea1d7cad761d5c2f85f7a8de",
+   "block": 0,
+   "sha256": "89f35d7c27982235093ce5f5d66572093d000a455eef9ec624ef191753d66036",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "zk-007/AutiStudy-App",
+   "path": "frontend/books_mds/Grade 6/gs/gs_6.md",
+   "commit": "d01235b1eaabc89edbb1f72e11a83d4a3c35f8d4",
+   "block": 0,
+   "sha256": "7835491e66c8749f71ff76b69424e3c635ed9bda073fb8816ffeed99543ebb20",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "madbeardman/my-rpg-hoard",
+   "path": "docs/architecture/diagrams/application-architecture.md",
+   "commit": "7ff0fa0f788ce3e82af56b6742be9f0e3aef1d96",
+   "block": 0,
+   "sha256": "320a625c2d7107d64880ceded445e933b152fb31a9e9db49fc860ba284e267a6",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "GarvitAgrawal04/SENTINEL",
+   "path": "README.md",
+   "commit": "2b70c363512dc7ba76f86d7e16bdedb82740cd66",
+   "block": 0,
+   "sha256": "221c41f56f4462147ef31f95c64b16a5563dce4bab5901ffb5ff461ade670b83",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Juhi635/Recover-AI",
+   "path": "docs/architecture.md",
+   "commit": "6f7ad6b853d6435959baddb372a31881b5bfa928",
+   "block": 1,
+   "sha256": "2121a2bc6a8be4d10553c82b032a7c6f8af7261dfba3f538560db1ede201342a",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Anhydrite/doc-torn-skills",
+   "path": "SPEC.md",
+   "commit": "0072c4ef76ee83e2f4718bae480e4f21195b302a",
+   "block": 0,
+   "sha256": "91b38731fdcb6fadf64d3063ea7747d67bf504b1530b780f8fa694a15ec4f1e4",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "BlackBeltTechnology/judo-jsl-vscode",
+   "path": "README.md",
+   "commit": "19f867664eca425d2c8176a542d504a9d00ee4be",
+   "block": 0,
+   "sha256": "7a422ebde4f2a4203a40d860b35878147b67bed49465e408c0eacf6557751559",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "aaryanshrivastav/polyglot-pharma-supply-chain",
+   "path": "PROJECT_REPORT.md",
+   "commit": "80dc61724912fcf0c9956c76a314f5e126585bef",
+   "block": 0,
+   "sha256": "a645bb14ea6b490454d29211886eddb7e833bfee78c7b3d4578c45dd4e7ced10",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "sshahar1/introduction-to-data-engineering",
+   "path": "AD.md",
+   "commit": "38e42d544d19a8d2885c442a06405519024366c0",
+   "block": 1,
+   "sha256": "bcc2e9b5358af1254f1604070979eba23aecae84213c6710b133a43979dd74fe",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "JeonghunLee/vscode_doc",
+   "path": "pandoc/mmd/test_general.md",
+   "commit": "878058e4d0e84a01e4cbb94334523f757cbc680e",
+   "block": 0,
+   "sha256": "f5f96c1a9951abe8aec84ddc734fdb5369ee1cd4c284da70591cabc15b7d6e63",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "nirupam090/lumina",
+   "path": "project-guide-rule-details/discover/workflow-planning.md",
+   "commit": "90b0375a0a05a86a458fd846e9879056a61e3201",
+   "block": 0,
+   "sha256": "90f434c88650c9f485b832f6c18eb77a7d2c4d711247b2620b9e944f816ff864",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "lwxyfer/new-markdown-extension",
+   "path": "tech.md",
+   "commit": "2c5f5c9e8af228a281361895e2e0cd880186c9e2",
+   "block": 0,
+   "sha256": "1a89bcc2dd76ccb72d3f965fe0e08fafe61f4a88183a91dc443e2c8231cd4dbe",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "BlackBeltTechnology/judo-runtime-core",
+   "path": "judo-runtime-core-jaxrs-cxf/src/main/resources/claude/plugins/judo-jaxrs-cxf/skills/cxf-integration/SKILL.md",
+   "commit": "fc18a5815315abc15ebab7e14a6443eb16889520",
+   "block": 0,
+   "sha256": "b651ae9c78f7bdf903919acf9945ed3fe5dac0e45572d799ac76940d2e161a60",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "alanviles/HomeConfig",
+   "path": "README.md",
+   "commit": "a27a8aceef6362ef742454acaf86a2525daf7cb1",
+   "block": 0,
+   "sha256": "cd7c1bedb56f01762ae5c16e024b8dd44ac0799304a27b20eb353f3c8454bd4b",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "yeahdongcn/OllamaStack",
+   "path": "README.md",
+   "commit": "7b530437220f5fdeff78031331b220dcebb5d96f",
+   "block": 0,
+   "sha256": "323d9430d35d0363f6ea83f5db9b28074601a791f3f9881efe98475d51299171",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "adribarrera/Videojuego-Java",
+   "path": "CASOUSOUML.md",
+   "commit": "a2225070c4229134292c87936541890a2db97c2a",
+   "block": 0,
+   "sha256": "e21cebe35b156cd535c44f51ea2f642f0908e8ef2e1b4a7d5f12b5fbfe176acd",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "jacobhammond/gfm-math-lint",
+   "path": "conformance/corpus/synthetic/syn_111_diagram_mermaid_subgraph_root_prose.md",
+   "commit": "e8649a9d875f86666066b3253d785d9c548c2884",
+   "block": 0,
+   "sha256": "9c90db2c767abc5852956e792db73ce3f2705ff251536bd5b52005859c07aa80",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "hmmntz20/PELITA",
+   "path": "diagram/docs/architecture/architecture-api-routes.md",
+   "commit": "38c95365ade1abaccfb6e567447d3a18a4f0712a",
+   "block": 0,
+   "sha256": "35a78318b665e66a7d1602c56215f26d443458278f9e76a077ae538637bf47be",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "tjsasakifln/SmartLic",
+   "path": "_reversa_sdd/flowcharts/webhooks-abc.md",
+   "commit": "55ac21302f03a36a3d2b9669515171db84a8a7e9",
+   "block": 2,
+   "sha256": "f2a2e9245b6baef979d45dfd918b6482180315e278deb6b1590aa50342811ea5",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "0xbyt4/arcclitools",
+   "path": "arc-docs/concepts/execution-layer.md",
+   "commit": "24a907805e6c7a26b9f9df77b751a8bb4079d062",
+   "block": 0,
+   "sha256": "3b5c537d07dcc9a6bb2580ff530d9c9db9b3a81926afd12150982fd6f1f32c79",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "aexol-studio/axolotl",
+   "path": "Starters.md",
+   "commit": "d4a45e103c1c57300b583adf112b65c9348d6213",
+   "block": 0,
+   "sha256": "cadd043dd767a1736d2bc4c384757b04beffe8251dfaff62b8942d16217d8eac",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "skydoves/compose-nav-graph",
+   "path": "samples/sample-nowinandroid/sync/sync-test/README.md",
+   "commit": "2d9e22a33588175732d24f1114214d2096b9948c",
+   "block": 0,
+   "sha256": "0cc0733779de607d3c80c7623f1f05e230c7d1856d8ff4cbb9b905d8269a7c67",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "jpower432/oscal-authoring-demo",
+   "path": "README.md",
+   "commit": "c01c93f9dd9f24e29a158ae9b44c5297afd9a120",
+   "block": 0,
+   "sha256": "7de99c628b37f1fec8459bced0bf6488a5f6d97c7d5df58744a45f05e8d795c0",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "josenaldo/codex-technomanticus",
+   "path": "03-Dominios/Engenharia/Design de Software/Padrões de Projeto/Nuvem e Resiliência/05 - Bulkhead.md",
+   "commit": "5041013c57139932d413f7b2f6832d3cd345b6f5",
+   "block": 0,
+   "sha256": "dafdf4e6a1a6058806f29a18ca7daa706ea86a65ec825ab83930c51a45f9b0c6",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "tonminhce/hybridsearch-rag",
+   "path": "README.md",
+   "commit": "a84806c38e883591ed6d2895d11d3e168eec656c",
+   "block": 0,
+   "sha256": "edffb13e27815f8c57c5f030379aa8cf0d39dbee22f97361a86ad28620923982",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "tcp-ecosystem/MAM",
+   "path": "MAM.md",
+   "commit": "5a1e99c4f337984f92246c0702f78bec97cda238",
+   "block": 0,
+   "sha256": "669bd5a61076d51313656b383ba015152fba49fe49fb26d26dc43dfd7c4318fe",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Piyushambhore/prompthon",
+   "path": "backend/scheme-service/README.md",
+   "commit": "add747bdf44104ee3717d216aa520e44505cce42",
+   "block": 0,
+   "sha256": "40979ee6de1f72b922f0cc93e9bf3fd09207252e1478164abd6d7039f2305c25",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "CHA0S-CORP/SkySpy",
+   "path": "docs/10-map-aviation.md",
+   "commit": "05662cf995066aeb26dc9829f4f96d258b45cb6a",
+   "block": 0,
+   "sha256": "cad8cb911eae5fb6d8bed3720d626b6d49dffa2f7f57a34399081255d9672bcc",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Rushour0/IoT-Architecture",
+   "path": "md/1.md",
+   "commit": "14cec836820943308b3cf38985b4aca5273d51f9",
+   "block": 0,
+   "sha256": "bcfb53084a728a520beeea01afe5144423ca03df4ff080b984e675ebf282185f",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "amosproj/amos2026ss01-zero-downtime-linux-updates",
+   "path": "Documentation/architecture_and_design_documentation.md",
+   "commit": "d706bce90b67465d8cbe7433b1c2e0f8dae93262",
+   "block": 0,
+   "sha256": "cc9b8ca75c0ce88f2243109d215d7724c7fcc383274f8260eaaa246df5e4fe73",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "rainageorge14/S115-0726-Error-404-FullStack-Next.js--MediApprove---1",
+   "path": "HLD.md",
+   "commit": "1634d77959df864764a3b802748460114e715c36",
+   "block": 1,
+   "sha256": "948ce22040ce92d6c03fda2ffb23a71b1d2e5eb5c2caf800c07e2eef68d782ee",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "mwiget/pandoc-mermaid",
+   "path": "EXAMPLE.md",
+   "commit": "9dfb004549bc03946c7e6aa2c2ec662c1eeeaf2d",
+   "block": 0,
+   "sha256": "2254e24210088f6d8dd9632fe840af332b27bb884863c9b5b084c88ff9153302",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "gregsaunders/confluent_vault",
+   "path": "Journal/Greg/2025-02-12a.md",
+   "commit": "9f5dd1cf6888c33110a93fbdb8e8933773bbcb49",
+   "block": 0,
+   "sha256": "897e58f9d38cebeef45ef9fa7ef49260d63d8397b7890796105596a95246110f",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "travisjneuman/learn.python",
+   "path": "concepts/diagrams/generators-and-iterators.md",
+   "commit": "ddcd4d5c45cfc929ceb875a5299e5841d56767eb",
+   "block": 2,
+   "sha256": "afcc30a70934739164943557f8ee58372f87c5535ffceddf1cfd3f29ff08b4be",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Johnyyd/ecommerce",
+   "path": "README.md",
+   "commit": "eccce1196ce9c8faf3f91ed2bc3ae411437c3cac",
+   "block": 0,
+   "sha256": "1ff6ff068ad440ba46353f97e95e21470d2b436dddf70440eda2fa33ed02cce5",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "muhammadhuzaifa023/Architectural-Concepts-Repository",
+   "path": "14-AI Engineering/ai-engineering-from-scratch-main/phases/10-llms-from-scratch/10-evaluation/docs/en.md",
+   "commit": "3c7f9e48c0677de26cc56be165a9925bbd994a6b",
+   "block": 0,
+   "sha256": "8a789600fb5e425a190b4691f248c3db827f494d03a33bd595adc4d037662cad",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "mrt168/ga-vertex-qa-system",
+   "path": "siyou.md",
+   "commit": "461250699a33c119a8b85d04cb4ca0db766b53df",
+   "block": 0,
+   "sha256": "4f36a94b9cd8602ecf2736a8b613a5157740917ddc489eee0d4970eb7d83378b",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "delbyte/sy-sem1-submissions",
+   "path": "DM.md",
+   "commit": "07fe1ee58c9c4bd637a27b0ecc1076569ea929f3",
+   "block": 0,
+   "sha256": "9f97791ee1bd6f2d99daf223e31833b42d8559d901b350a0efdb0b800a2405f2",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "vaibhavsingh1121/Apnaa-Ghar-",
+   "path": ".kiro/specs/nestify-platform/design.md",
+   "commit": "ebd4e82865bc5113dfd1fa2b7b3d4b54b4c7f468",
+   "block": 0,
+   "sha256": "eb4e8650d85ba0ae9f68cb7007dad38dc890d83b39dbb4881deca6a9e39fc7af",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Ganesh172919/3dcvproject",
+   "path": "3dfun-ai/docs/DEVELOPER_GUIDE_BUILDING_ON_THIS_PROJECT.md",
+   "commit": "2d0eea1495043e24ca55654e3672f5be6b03c9c4",
+   "block": 0,
+   "sha256": "802f3b4abcb9f1fa9d2ba77113f08ee358e87f02f455c31e7d5184df9d56d461",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "ikarita-dev/ikarita",
+   "path": "testdata/examples/change-cases/expected/docs/ikarita/go-module/tools-a-b.md",
+   "commit": "a1a6876b853a5e4b65f60af9c5fb749661af94ca",
+   "block": 0,
+   "sha256": "3dd6077ca9d1d2a69f5daba1edb9be775b95601b8eda142a771302b75da50bb8",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "dungcodedao/EasyShop",
+   "path": "thesis_docs/diagrams/diagram_use_case.md",
+   "commit": "ecc508145f8f9ae5c051f40802f88cb7178a7ed7",
+   "block": 0,
+   "sha256": "0459006da2ce75b1c1e7f29d301d38909bf67f4738c744e760b52c9429904d33",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Samir1145/ide_harness",
+   "path": "docs/ibbi/hayagriva_ipie_matrix.md",
+   "commit": "83fdfbbd2d6d55d5fb81a20670a61c404dce45a9",
+   "block": 0,
+   "sha256": "b6c7293fda9015e7b482b1792dc959b12a2234102bca0317a31d851932780f0f",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "lifehug/lifehug",
+   "path": "README.md",
+   "commit": "e7cfc0358772782b776a174c15ca0334d94d49a5",
+   "block": 0,
+   "sha256": "a21e2a51baa621d4d4d41a9f06c630c5f666af6443f5f01be2b00a09666fb8f0",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "chenchong911/Local-Chat-RAG-Upgraded",
+   "path": "readme.md",
+   "commit": "e540686346b88b18cb45373a0247ef1056a1bd20",
+   "block": 0,
+   "sha256": "6ac2ec1f5bbf4e6275cbbb6653e1fb99719b492012843dc8295400a725948928",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "OmniNode-ai/omnibase_spi",
+   "path": "docs/api-reference/REGISTRY.md",
+   "commit": "a698d75012e62ada8720cde44094c10ca7745cc8",
+   "block": 0,
+   "sha256": "ee635dbeda31e44ed48231458e08f5a7e51595d2af4f72404c2f3340591ca7dc",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Jamil1TV/AFAB",
+   "path": "README.md",
+   "commit": "349c1d03558e522b265202cf0e5797674aa385d7",
+   "block": 0,
+   "sha256": "3460e13a215acd239de20d337bd0c76067946e9a04af9106083cb71a2f75e2fd",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "openJiuwen-ai/agent-runtime",
+   "path": "docs/jiuwenswarm-ee/zh/开发文档/设计文档/用户空间配额管理设计.md",
+   "commit": "0c12a7e29396f829bc827058eba4b0c34368f92a",
+   "block": 0,
+   "sha256": "6beec9433f75f60faed6b3ac278cafdbdf6f1cb12ce34ca17b5a2ba561e42dd2",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "memocash/index",
+   "path": "README.md",
+   "commit": "b4a4b693fe653f98064b6c5a7ba5341b2a8d1993",
+   "block": 0,
+   "sha256": "c4e6095ba744d08ea888de41762a742d64acf89148d1eff99d6abb0856ed3f7c",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Galabavamsi/Moon-Crater-Detection-using-DEM",
+   "path": "PLAN.md",
+   "commit": "5f8c4d91ed235799859f456549e2e8902f11a00b",
+   "block": 0,
+   "sha256": "eb91174a804845f946f13a38e6e4e7e5cf0d4678691ccb15c39364784baaf0d0",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "eggboy/GKE",
+   "path": "glb-trace-adk/README.md",
+   "commit": "cdbb365429f73465082ee0dcd117969085c98e3e",
+   "block": 0,
+   "sha256": "069810dce48c682a4f4f1cae09092d93f63ab3b92e77aadbce33b636c7972447",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "bharatbushan03/omnichannel",
+   "path": "docs/ARCHITECTURE.md",
+   "commit": "4206fae58f418cd7b4c304df3f6f6114e95abeff",
+   "block": 0,
+   "sha256": "5660b1fe06c33d2ce98568e7ea534b1de30c2b553a8897bc68223eea1ec107d8",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "datablockset/blockset",
+   "path": "notes/design.md",
+   "commit": "cdebe0b6ee2df3dfa125f224b9c3ed99f66ecfb8",
+   "block": 1,
+   "sha256": "b449e62222a8e7ab515be36cd3fe14603f8f23110607135c35c095e32ff70ebd",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "TheTangentLine/Learn_basic_devops",
+   "path": "Notes/Week7/01_getting-started/day43-minikube.md",
+   "commit": "3f4dc293f193af7b243e50f014238742df14c354",
+   "block": 0,
+   "sha256": "af7abdfd65b5330b5c34fb5dfe977b4c23b576d5e2f27a82927b8c4e385a966b",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "NewLifeX/NewLife.AI",
+   "path": "Doc/MCP架构.md",
+   "commit": "9c367b86e865c0ddd779170b89dfc86d6859d8f3",
+   "block": 0,
+   "sha256": "5d6896e3abf107e7431f1ca49d902a9da575a18e6e39ef8b79128cae0dac3453",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "probott2op/whisper-guardian",
+   "path": "design.md",
+   "commit": "ffd5863b12b5c25a6c21aaed2bd2b86f64a26bb1",
+   "block": 0,
+   "sha256": "91b3a52f3307ad5558ed1a43e2615837bdfcbf017bf3c6c6eed652e476d3113c",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "minhphu102003/image-search",
+   "path": "docs/architectures/data-event-flow.md",
+   "commit": "0f6f4b488a2bfb9db927c021fd3eb509f0b18a9e",
+   "block": 7,
+   "sha256": "34a1aa7cc95e1fa2db31bfa87cb51defea0d6ac1bb1e5cf771cc90927d3075e9",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Harsh-io/AI-Powered-Spend-Intelligence-Agent",
+   "path": "README.md",
+   "commit": "35fc883fe022d4340d55ca7a18c18a037dc4a54f",
+   "block": 0,
+   "sha256": "ce03dc781801935cb0530aab3bc8c653141d504b041603c22440e1c7e18f29f3",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Ukashatu40/SWE-2C_FraudDetection_UkashatuAbdullahi",
+   "path": "diagrams/event-storming/02-detection.md",
+   "commit": "4a7e6541705b693a71c71b41b236f470f130252c",
+   "block": 0,
+   "sha256": "f5d1b93cf85f5a7f851c5d574013978e8eb42c918ccba9dee3e2e9e8c398821e",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "eikrc/aluguel-de-carro",
+   "path": "docs/uml/sprint3.md",
+   "commit": "5562732ee883f7f202791618aa2a425da9bddb8e",
+   "block": 0,
+   "sha256": "630841c1a4f9535c7703daf35548cdca0d6ef9a8084dc84ce6ce17dba2724a9a",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Kyamel/agents",
+   "path": "docs/diagrams/07_1-auth-cookie-bearer.md",
+   "commit": "a841ed697752d5254bd4cad644ee4bbb597a43cc",
+   "block": 0,
+   "sha256": "079cf74d1c6837cb95576f2e18178a133ed9c0aa360fe7a9bbb1b6fb6d7ff55f",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "syahputrawork98-sketch/JavaScript-Knowledge-Base",
+   "path": "RAK-02-javascript-foundation/SR-09-regular-expressions/BK-01_PatternMatching/CH-02_AdvancedSifting/README.md",
+   "commit": "77f02a7af0b7a352e21f7bf395041d434021bbc3",
+   "block": 0,
+   "sha256": "a0a2756533ed9d80187497efc3bc1bb01e4f62c36490517b5cbad6fa0fd36deb",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "R1ckyH/ChatBridgeReforged",
+   "path": "doc/mermaid.md",
+   "commit": "b298e2140e28c1cda40d5f799711e0c959a19ad8",
+   "block": 0,
+   "sha256": "6103cb692ec02d7abfaacbec5981f30fcc0e06fa585632cee2e4f4d24896f988",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "lloydrichards/edu_result-type-session",
+   "path": "pages/example/jme-happy.md",
+   "commit": "983ff1459904ce14f510b4e5ae7c4b19692fbc94",
+   "block": 0,
+   "sha256": "ae20a8982f2b26a40849a17b6acd7a3531bf9ae4fd2574e4df3f2c99e8b32adc",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "nw-gmsa/nw-gmsa.github.com",
+   "path": "input/pagecontent/exchange.md",
+   "commit": "a1ae76915eb80538dbe947ec17fa326a26d38b39",
+   "block": 1,
+   "sha256": "ecc027d7835059cd1b2b5fe68db8d98d6154f61609ebcf31681522adf45d22fe",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "gs11/amp-player",
+   "path": "README.md",
+   "commit": "3a0c0b46ab0e3c8c0308a7a05b4bc16a88e63274",
+   "block": 0,
+   "sha256": "fdbe094477d6e4d0e4aefde5e482cb19a5dc49b0bea4971c1b63a469b3212896",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Propeus/Modulo",
+   "path": "docs/ModularDoc/propeusmoduloilhelpers-GeradorHelper.md",
+   "commit": "3204e11e4e50799dfea97fa2ed6f1914b6288b8a",
+   "block": 0,
+   "sha256": "a8f876a4cce511833fc6a7efa1f07e86dbfbdcf36471f04191d80512dc3959e0",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "tairona717-code/Shu-Han-Agentic-AI-Framework",
+   "path": "README_EN.md",
+   "commit": "b235b5a66bbbbf27bd90087e46525701ef133561",
+   "block": 0,
+   "sha256": "ff3cee6c84b5c762018dd3bdd42a361711129bada5af2641256da968861a81de",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "lab260ai/redimnet2-plus",
+   "path": "TODOs.md",
+   "commit": "2a8d6dbd6d85e337a20b1d74ed3323c44bff86c5",
+   "block": 0,
+   "sha256": "b16c0bf07d59e2c73ed9329537ac11b5a0134eb03d1e20bd896d12f29c1611f2",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "yaner-here/notebook",
+   "path": "小工具/Git.md",
+   "commit": "c289fda2bc065782894651cf15040fdce90ecfa7",
+   "block": 0,
+   "sha256": "fae836506827ccf8337a7cc50e3c05b70a546eb5c63cce7de46abd166e05655e",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "danindiana/PathfinderLM",
+   "path": "ellipsis/ellipsis.md",
+   "commit": "7fff3647b5698e13ab3c0609875b5f2f530fb27c",
+   "block": 0,
+   "sha256": "8c38d018bac4899207b67bb102179282de81b29af3696c4eabb25eb9e821fa8a",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Corchets/vishing_detector",
+   "path": "docs/tesis/CAP-07-VERIFICACION-Y-PRUEBAS.md",
+   "commit": "3ca63df88ab3155ad16dcd769dc3616d5b018675",
+   "block": 0,
+   "sha256": "a0e9bbec1b0cf6aacb0499d87ab7fdec432f16ef3649391810b660a5c01592f1",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "MrSneazy-R/RIND",
+   "path": "docs/charts/plugin-architecture.md",
+   "commit": "d906fed61397258696aade096f81ef2360a7808b",
+   "block": 0,
+   "sha256": "03b763c79212e6ac4076ebf13fad07ac43a3182ec4cfa536702af41587b547f4",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "ahauy/FlowSnap",
+   "path": "docs/features/global-hotkeys-dispatcher/README.md",
+   "commit": "5440c296873b5e91c714505d4cd12ced738ab16f",
+   "block": 0,
+   "sha256": "219fb6ad6310c122be878a989d74bc547a92f22e5f538fe7b120ce24efbb101e",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "astrax-gif/review_dojo",
+   "path": "docs/ARCHITECTURE.md",
+   "commit": "89b9ad743b9bcba5921dda1d1d0a3d364e6c2559",
+   "block": 0,
+   "sha256": "93747a1fd8b75c01a54bbc7b28434de5b5ca06b070cfc8e5b576e782ee13cedb",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "rolderisa/RestFul-NE2025",
+   "path": "architecture.md",
+   "commit": "87bb2dc816e5ab067f7110bdf8d482c9b765c08e",
+   "block": 0,
+   "sha256": "92b61c88da058808b9fd7ab73250e2e05e1ebaa501324e7dbe43a437a96a8b96",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "openJiuwen-ai/agent-insight",
+   "path": "design/reliability/agent-fault-injection/runtime-middleware-fault-injection.md",
+   "commit": "6a117da36c589f538cd231f13b5bf735d5ca681f",
+   "block": 0,
+   "sha256": "e8523cce52a62cf07c1093d0a1a8ae9e5a9040ed992988c5b80b5fadd507ba42",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "timmy61109/Introduction-to-Programming-Using-Python",
+   "path": "README.md",
+   "commit": "bcbfd8d66173f5adfa1553103a692c02500e7896",
+   "block": 0,
+   "sha256": "d0856b1711a6ba23eeaff6620cb1e84886b005c9779bb739d86840e50abdc0d8",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "nlehuen/babble",
+   "path": "docs/design/03-in-progress/bip035_babblebabble.md",
+   "commit": "2020fba0fdc4725bd83b045763c5bcbaff620a29",
+   "block": 0,
+   "sha256": "f1ea59ff8daef41df9ae49e643c324f4208264751938b268474ff8ba4e22418e",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "HimalayPandit/2JZ-GTE-Predictive-Monitoring-System",
+   "path": "README.md",
+   "commit": "3d4fe10c6c8ddde777daf242c4ad17c0b6d68bd2",
+   "block": 0,
+   "sha256": "c266aa52a451145eaf78890a1389f1ddde34873550fe994a88786a28e39dc7c1",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "SAMIULLAH6551/Flutter-Arcitecture",
+   "path": "README.md",
+   "commit": "a5acf44d4f708227cd8997532b8e8f07eabd2d5c",
+   "block": 0,
+   "sha256": "aca239ade88299a3b95a8fac589d574dd4a2d87ae25f22e64049efbd76bc6e82",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "fcloude/Project-Sentinel",
+   "path": "docs/THREAT_MODEL.md",
+   "commit": "95b8bb6e5b3f266a696fb6d1968e0be906d9e28e",
+   "block": 0,
+   "sha256": "93dbfaff1daf23b931dad53aa2075ce754eabe8ab4ddf3bd180a3fa90e686f53",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "ViniMSimoes/freela",
+   "path": "docs/manual-tecnico-parcial.md",
+   "commit": "cea6011b4de29493c23fed059f1f89f6a197721d",
+   "block": 0,
+   "sha256": "9ca3413ad4493b49abe01316991aebcd8cb76e0f51ee3a6188efdbe0da0e63b4",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Edgenesis/cncf-cloudnativelive",
+   "path": "step1/README.md",
+   "commit": "e2f2117b645edfbf62ad431ff2b4656b169180b7",
+   "block": 0,
+   "sha256": "ce8c15b2a521afbe57a486084e9fcd1c4e78ef1e249aa82f169488fb353235fc",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "myspecs/spec-driven-development-samples",
+   "path": "specs/go-htmx-template-engine/solution.md",
+   "commit": "fa2aba62db7e227e0a9da95675d5246d1792f7fa",
+   "block": 0,
+   "sha256": "9e442e6564a43fc69f5f5132be162e19cd5b3eda9a224599fc4248ce658ada68",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "hswsp/cs-knowledge-wiki",
+   "path": "docs/cpp/fundamentals/modern-cpp-17-20-deep-dive.md",
+   "commit": "9b0d2a5b5d2edfc098cf81e47b8d55cfcd9a621f",
+   "block": 0,
+   "sha256": "14638cf3363cb212accdac718386f1303c78aaff0c67a322b7748a38dd4d6d35",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "InacioFelipe/ISStudioERP",
+   "path": "Documentacao/Documentacao Modulo Clientes/Mapeamento de Arquivos e Casos de Uso Clientes.md",
+   "commit": "b477464a7109f9d9590a81c70d4b1f66339c447d",
+   "block": 0,
+   "sha256": "bc783b72a07dbd87898d3eb08fb555cf05beae590091d1549b106eeca1ef5754",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "GaloisInc/seds-rs",
+   "path": "README.md",
+   "commit": "62bb756adf1d7a9c5aabab0f9b0fb87e09de2081",
+   "block": 0,
+   "sha256": "3f0a3103cdac3fac2a5522e82da6c9fb6740ce83fd661d1aef17353a467ac3b0",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Fivex-Labs/fivfold",
+   "path": "README.md",
+   "commit": "2e18d4d059c1867ce0d918311e7e7190411bc033",
+   "block": 0,
+   "sha256": "204ff59ca04ea1687391e99883418d0425d7ed52339722d172f9128954b88b95",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "blackcater/Acme",
+   "path": "docs/iOfficeAI_AionUi/authentication.md",
+   "commit": "23de4eb4f3e7da2b7cbd007f6783504f71acfc00",
+   "block": 0,
+   "sha256": "51557b5ce473f41daf05951d5e1d423286bc69d4f6d576a92039a88e91b20d56",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "HectorAndradeBayteq/taller-sdd",
+   "path": "etapa-1/laboratorios/plugins/README.md",
+   "commit": "4e5ce2a48fe0af953983c32cd7f3ede965a83b91",
+   "block": 0,
+   "sha256": "db91c2a912a0c8e4732eb73efb3c6e0bee256ce8311f51050a05394e7f062f06",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "origin-corps/code",
+   "path": "windows/sonar/merger/code-fusion-dead-20261101/docs/module-graph.md",
+   "commit": "05164290629f8edf9cbd548f8153cf0184717fc9",
+   "block": 0,
+   "sha256": "9269ff8ae831d3d94cfaeac87b57bfee60b4393c4bc2863184cfefad072e0096",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "j-balkovec/DR-Summer-Research-2025",
+   "path": "Utility/pipeline/schema/process.md",
+   "commit": "22fe4cbd8c0cdc36182fb58094da0b47b5f33387",
+   "block": 0,
+   "sha256": "c3a42b4271a6d29a36eb42da1a62015017ace70e8eefc07eb754da20f63745d6",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "CCSRasec/brcode-pix-kmp",
+   "path": "docs/arquitetura.md",
+   "commit": "e735eab2a32b698893a3d02579489eb0f7a05e33",
+   "block": 0,
+   "sha256": "deb7696d9830520f89f15fa97f463b1f806dfb0469eac335d2022f0a18537829",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "project0/aws-ecs-firelens-opentelemetry",
+   "path": "README.md",
+   "commit": "01518f9f496ce210aaf5d3eddc209a9532032daa",
+   "block": 0,
+   "sha256": "a4d32821a04aa72d88620409d1daf935c4f8d00b91d76248ce2f98f4a271d1a5",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "lehoang318/rag-kms",
+   "path": "arch.md",
+   "commit": "8b3cb1772af6916e76a6cda0463f172dea855689",
+   "block": 0,
+   "sha256": "3b25cb2d679953b4d5099663ca012d35ac57698ba22dfcf651b2398a5808442d",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Romso94/CIL-Master1",
+   "path": "Semestre 7/Sécurité des Réseaux/TP1/TP1.md",
+   "commit": "17afe2e45c8fc5c2494bf3205349b287056f4342",
+   "block": 0,
+   "sha256": "d6932a57f5601f5c8b82dbc3de17ca22afa8339af93e7e1831d3e9100ccfbeb0",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "vanderleisilva/blockchain-booking-system",
+   "path": "diagrams/06-deployment-architecture.md",
+   "commit": "21b22e39a1c2cd5c339f5e4caf6cb23aadfdd278",
+   "block": 0,
+   "sha256": "41462333689dabee2d9f0a249193f1f7f3c323271c71e07e4783a1dbabd9c1f5",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "ddxee/MS-Web-Dev-For-Beginners",
+   "path": "translations/mo/9-chat-project/README.md",
+   "commit": "d273ddc066799fa1dd0f41391a4bc43e6a4b2884",
+   "block": 8,
+   "sha256": "c7fcba85aae0c3c89ad69c27f1cfffd8d11716eaee2b74dcf414922ca36d22db",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "shyamalm88/MechineCoding",
+   "path": "Theory/cors-security.md",
+   "commit": "0f4853c335d86958dc89cff82e79044dfd20272b",
+   "block": 0,
+   "sha256": "5fae19c49b57c00378a00e4e5617a93ef1803f942d068c30d7ec3f2168cd4927",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "shadyueh/opencode-presentation",
+   "path": "pages/10-arquitetura-interna.md",
+   "commit": "b4dd52b8f0f84cbf39a18df8ea0808fec7cacde4",
+   "block": 0,
+   "sha256": "295f394ea160c1e0fd9f4affb48f4123bce3dcf521bf5497e3208a4d0e73fd4b",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "CommunityStream-io/flock",
+   "path": "docs/architecture/shared/SERVICES.md",
+   "commit": "a014fbddff1041b5c545b2542b72b5c70c039d33",
+   "block": 0,
+   "sha256": "5ac6202c461bb6e1d4c123f016ef5eaa6a362a00d5cc66625d0a5956ec526f1f",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "ZaikOSS/Ytech-app",
+   "path": "UML.md",
+   "commit": "6d9951fd05a7cd178357f59ef806b6ef3f513c9d",
+   "block": 0,
+   "sha256": "94dcb8c5f5ea632db892dd12b8424dbe03661dbb214e273d58435452af3fc285",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "rcanderson23/mesh-cni",
+   "path": "mesh-cni-policy-controller/README.md",
+   "commit": "103ada100c417a6e4e3c15533db314f3fdb7f406",
+   "block": 1,
+   "sha256": "7b3f78fe678c656128c6f0593be1a690de31700dc929d3397d18783a1070b254",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "umeshror/vulnerability-scanning-platform",
+   "path": "README.md",
+   "commit": "ad44ea5fec780b0e4568a0c359651551fe8dcf59",
+   "block": 0,
+   "sha256": "112021a72743fa5b7e6d7ea120a2bdceae90120f4c50301676184bb5409a08e7",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Peiki0622/cdc_verifier",
+   "path": "corpus/external/rbcdc/good_unconstrained_input_two_domains_typed/README.md",
+   "commit": "a33c27b9514584c453f5ea4749d4953de8567b9e",
+   "block": 0,
+   "sha256": "54fedd5cdfdcc333f9d25b7a965a47fe1bc7afce59c449af4310fbe05bd4d1ea",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "spectrayan/synaptiq",
+   "path": "docs/site-docs/docs/user-guide/knowledge-base.md",
+   "commit": "88301c234894e2acabc28b954e9813f25b9ea88e",
+   "block": 0,
+   "sha256": "9faf760d514d6f81e8ae481993e03a57ea504aac3bdcd5e8a0d67c743c2f3d10",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "bcefghj/math-animation-mcp",
+   "path": "PLAN.md",
+   "commit": "1e1427e4252c5b581889c51e5a00ef1b46692aab",
+   "block": 0,
+   "sha256": "c7ca6f2e668cb3089930b999bca925bdc531f927daa61449a8b7c8afdfec5df0",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "HenryAllen04/Veo3-Chain",
+   "path": "PRD.md",
+   "commit": "3c7e5a8838d459a43bf79a0af797bdefdf38fe8a",
+   "block": 1,
+   "sha256": "ad3c8157fa844f748f99e80e0a0cd234582600ee033b94a156f0e2bc5913a6ed",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Hariswar/Nourishly",
+   "path": "UseCaseDiagrams/diagram10.md",
+   "commit": "dae182219fb21baa74d92a6016826ece388e45e5",
+   "block": 0,
+   "sha256": "3f1e13d67b2dc537ddf6e5909ff001c1956c9dad476387a42940b6f9b1d0aa48",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "CastaliaInstitute/AIPA",
+   "path": "aipa/slides/slides/ch10/lecture-01.md",
+   "commit": "b7e42f18ee7414b5d33ccee9535ded89331ac86e",
+   "block": 0,
+   "sha256": "d03618854b21d97b035d5f3da461398e89e1efa00008fa939be674e191c90746",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "kenjinote/blog",
+   "path": "content/post/lawyer-attorney-legal-education-bar-exam-practice/index.hi.md",
+   "commit": "c431cb5ec09a5759b00401669b0c5ed7f1bda2aa",
+   "block": 4,
+   "sha256": "39bf094f977ec700d1074ffe8b24b18b4bfc3303a1baa9e049d51055b9dff44d",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "CSpyridakis/notes",
+   "path": "Web/CSS.md",
+   "commit": "a51682b5510bc694537a0e1f12914f36d2a3a2a2",
+   "block": 0,
+   "sha256": "49963a3731e1d868edc9e89da2472a2305a80ff16d549548c35eb8e8b929b0de",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "yashwanthps71097/RAG-Chattbot",
+   "path": "architecture.md",
+   "commit": "c578988e76bf755d60b1b19301f8de7a1b914c25",
+   "block": 0,
+   "sha256": "cbca5f27a49c6858fda4b0f690aad0295f23787183aceefb1714b2dcf9d2524a",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "felipeadeildo/tanuki",
+   "path": "IDEA.md",
+   "commit": "9163b148525c09410b38c44e026fb7e702a85f2a",
+   "block": 0,
+   "sha256": "4dcc562f7bee03383fd2f8fa20b6156aad8c03d757b1fa1079658161d79fe39a",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "ghimanshu383/ThiyaMediaEngine-Android_playerSDK",
+   "path": "README.md",
+   "commit": "a7c33dabc589dea7403f10fda04e0b4b7fd6ce9f",
+   "block": 0,
+   "sha256": "3309520946dbc6d42e646f68283c8b51e63c36af2f760fe9792e4df5a99326f6",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "rh-mobb/validated-pattern-terraform-rosa",
+   "path": "docs/index.md",
+   "commit": "8eb068f36c1c9d9836a4b3c95aae07e0134ea9fa",
+   "block": 0,
+   "sha256": "e3e2f04fea2f27d1dac99ac60c6f34ff0fb7a58f26a8a78e904043e82404514e",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "raajpatre/WhatTheIssue",
+   "path": "plan.md",
+   "commit": "235c7e4471799801c06d4d657657657e10c77328",
+   "block": 0,
+   "sha256": "83e76d2b00ddd1efba3f07d95e180064f4d9bd7c8a0e80e3a251f7b3f3b5adc1",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "ani1797/foundry-days",
+   "path": "day-1/templates/reference-architecture.md",
+   "commit": "08ff767a227803a523e10abbb4efb380604227a0",
+   "block": 0,
+   "sha256": "39c4c234db357726598a2906179f10f599e6d2b798af9368c78e38d1369283cf",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "companionintelligence/CI-Home-Assistant",
+   "path": "docs/plans/2026-09-29-ha-integration-rework.md",
+   "commit": "a04401085acc27e87bece84b930639dcc155974f",
+   "block": 0,
+   "sha256": "44a33a5372b99ce188cc370e8ef60269fe86c927667294ac043841a5edf353af",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "scutuatua-crypto/czonedive-core",
+   "path": "reef-compass.md",
+   "commit": "51863e54cd55f7fc448ee51737029c272f4cd381",
+   "block": 0,
+   "sha256": "c5a6b509c5c55c27261e3baf58a84e67c1a225b4e6a26c318a6f43b7136e697a",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "vivekpal1/adrena-arena",
+   "path": "README.md",
+   "commit": "a1ef477ca577001c1dce9aa172d3451a5942d44e",
+   "block": 0,
+   "sha256": "c9ab1b05860c98373d8928fd9e88d53a864b2fc1dd65d60529cbbd186d1316a4",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "hmcts/dtsse-ccd-config-generator",
+   "path": "projects/decentralisation/et/solution-overview-3.md",
+   "commit": "0ead7e2dd255227d49e58623f89aebdafc63101d",
+   "block": 0,
+   "sha256": "cf9af218e9319968dc5a50c35f962c610532cfd27fcfcf23e96267b024f20f97",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Gael-Majestic/distributed-systems-raft",
+   "path": "lectures/03-replication-and-consistency/README.md",
+   "commit": "ade8587983282fcb051a2d87e5f37c0b50a4c242",
+   "block": 0,
+   "sha256": "47ec13f9881da0e0cd692a37a8892cff88b6c1905994095cf52229005b745cd2",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "hoangsonww/Moodify-Emotion-Music-App",
+   "path": "README.md",
+   "commit": "70716035f2f5c6f5cd33bb73a0e38277acfe055b",
+   "block": 0,
+   "sha256": "7302b1c8dd1f9cc1a534e2fc0d5fdce1e0e3e55fc2afdcb4731a442d3592c111",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "benoit-bremaud/brickpix",
+   "path": "docs/architecture/diagrams/mosaic/06-data-flow.md",
+   "commit": "34e6e9ffbe50aa034459d620e6be029d38915808",
+   "block": 0,
+   "sha256": "fec5f6be17965028dc690c5ee166d704f38f8a82e0c8123b997151c720d52203",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "MichaelGift/Evently",
+   "path": "README.md",
+   "commit": "7c44f49029a394ef5513313df4e37615c07f34cf",
+   "block": 0,
+   "sha256": "5d846e11aad123a5e2e1538f5a9defc07a49293bbab5eadf074f79558360c247",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "limecloud/lime",
+   "path": "internal/roadmap/db/prd.md",
+   "commit": "ed21e0870ee17077378a4adbff199b15bd757657",
+   "block": 0,
+   "sha256": "50f12a85b1b0ca3f850fff907b77002d13da04ee8fd00ee0cebceb4de3a37000",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "nation3/nationcred-datasets",
+   "path": "README.md",
+   "commit": "0566c000088215df7913c0344ad977d8e94f2e51",
+   "block": 0,
+   "sha256": "391060bbb5ed5b2c0d9e470f03ef8f8d1fc720192598f5ce0af39909df43092b",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "avantikanautiyal/Unagency_Backend",
+   "path": "docs/specification/02-ARCHITECTURE.md",
+   "commit": "da71d5defc06dfa6bcd431448d5ece4532a1befc",
+   "block": 0,
+   "sha256": "fa3f6787e9855134c767278a87b09bf7a20e45095442f27f97e4b4d9e6a11eb4",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "nota-america/forgecat-agent-profiles",
+   "path": "profiles/microsoft/azure-skills/microsoft-azure_skills/for-codex/.agents/skills/azure-resource-visualizer/assets/example-diagram.md",
+   "commit": "0814e6144124990ce11260d3231700db6523f530",
+   "block": 0,
+   "sha256": "023cc5969bb7f6c7c554a2f8de82e510e56415088b1f355f97e9942dc472e4be",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "devrimdemiroz/opentelemetry-browser",
+   "path": "docs/observability-as-code.md",
+   "commit": "0f2e71fa057f5c1d5959f62681abb5487e346161",
+   "block": 0,
+   "sha256": "af5850707ddcdc14ea489cbac2c7d8f5b9504565e98e2ecb675c558d709bc33d",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "doanane/imaginehewal3-26-main",
+   "path": "imaginehewal3-26-main/docs/ARCHITECTURE.md",
+   "commit": "875cfb5f3855ec670c655e25ca04fe5cb4232381",
+   "block": 0,
+   "sha256": "e7f6ecbbd6261df78f5140c2ebbe5d4550ff23cafe76d7611317744038fc74a0",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "powdr-labs/yul-compiler",
+   "path": "SPEC.md",
+   "commit": "330923e0be35fc02c6cdb325e737003bb79230a8",
+   "block": 0,
+   "sha256": "4e3b5652be1746d7fa4adf11f0db2d1a9e116c843c61b646aa332b2b88884328",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "arnaud-zg/react-object-calisthenics",
+   "path": "README.md",
+   "commit": "589157720f6149dcdf95a53dcea7c7bee8d1c0ae",
+   "block": 0,
+   "sha256": "076e236a26a7d56afcb9328289d7e4cf185d5ed0f6c4cf37ccf6767c07178d7b",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "FernandezMarcodev/concierto-finder",
+   "path": "docs/ARQUITECTURA.md",
+   "commit": "fc5752509a45cfdf2f85271b5db1f406ed68006c",
+   "block": 1,
+   "sha256": "ab9d3841f7f734dbc4a95c953d8904c6373f0925165099b9cc1fed1a424777f1",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Amaljeevs/agentguard",
+   "path": "agentguard-examples/cross-language-client/README.md",
+   "commit": "1f5171e498e503a9300af1b7fee8a6630742bcea",
+   "block": 0,
+   "sha256": "1bbea3ab183fe461ffd6e79b94b004eac885161d0c9cecc4fe8408cd880b2beb",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "SpecterOps/openhound-okta",
+   "path": "descriptions/edges/Okta_SWA.md",
+   "commit": "47d705313be9bcb4c2ac8f90ab5e369e73c0ca23",
+   "block": 0,
+   "sha256": "74fe89eed42fb84c38f63df4f324e0568e74d6e2956dc70b08e3c711c4c4b064",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Sarth00718/smart-exp-tracker-microservice-version",
+   "path": "docs/AWS_EKS_DEPLOYMENT.md",
+   "commit": "0aa145b66de98f66526302152d4f16ada3014bde",
+   "block": 0,
+   "sha256": "26ace5e3037ed62a25d872370c448573e44abb2c265b554ddc9841230d212554",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "wieslawsoltes/CDP",
+   "path": "README.md",
+   "commit": "349d829e8c50f0f3c6f7d5560dfbfd6a9f5f9f84",
+   "block": 0,
+   "sha256": "903ed954d4322210a69cc673b97c14e0e204bddebce8bdb3f856254f1164098a",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "clownware/astro-performance-starter",
+   "path": "docs/adr/038-agent-roles.md",
+   "commit": "79e137255c2c5358a27c96a60dafb8367555d70f",
+   "block": 0,
+   "sha256": "607d5e749a2facc258cfd41d67c8fd2bbf9b856e5303665c1c7ced4abc6b8bd5",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "lexusag/RawBoy",
+   "path": "docs/pipeline.md",
+   "commit": "3a6b96db8d6bba20215bb5d17aa2c4080773bba1",
+   "block": 0,
+   "sha256": "83afe4717ad3f25f87793a31b661d4229b1cb0b6eeceaedd20d6eadcba03f25a",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "aidansteele/microvm-fun",
+   "path": "README.md",
+   "commit": "87a7ca8bfaf610c30db620dc5f6bfdba8b5179c3",
+   "block": 0,
+   "sha256": "cc44be56823ee937a055d4dae5e5dfe0c50c50101e381c7b9d87a96f28e30ac1",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Anteneh-T-Tessema/dasc-core",
+   "path": "docs/ARCHITECTURE.md",
+   "commit": "af0e53f5a5f9fbe5a218d74258dc183eec01fcf4",
+   "block": 0,
+   "sha256": "4d06e827869e292c736582493304aa65ef7346ca6eefcaeded8f520a8eef7d99",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "coniva-bouldering/bouldering-gym-notifier",
+   "path": "README.md",
+   "commit": "b0a16d023453b826f2824a1ab2732f4ca16fda3f",
+   "block": 2,
+   "sha256": "7fbb7327b7b2c00a2b3fe379842998c53e2a3a3276b1b78c70c4f20262c245a0",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "leikuman1/svior",
+   "path": "README.md",
+   "commit": "c90c95d76d5d9723cb1c2174215ef7459e5e0e65",
+   "block": 0,
+   "sha256": "58824a57437603f1f4bf456f802e0f84617cfb6bdb9433c87cd599e687c4561d",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "suhas280405/medinexus",
+   "path": "docs/ARCHITECTURE.md",
+   "commit": "3a263975ff1b2ca1a7e03ac7855dd875a880e313",
+   "block": 0,
+   "sha256": "cd2df619b635a7df4d27a9206d66f9f1f6632b181a655b58e6cefd9c19c25665",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "corvisau/corvis-sightline-whitepapers",
+   "path": "docs/prism/architecture/connectors/_ad-computers.md",
+   "commit": "8d685fcfa7af53316aa13d23b41f7e715f929efc",
+   "block": 0,
+   "sha256": "0c3f5698b91d1f3cdb98092f0b85ee9e7c95afbdfb8f734821e94c8c04089f84",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "guardkit/guardkit",
+   "path": "installer/core/commands/feature-plan.md",
+   "commit": "81dd3d5e8dd42f47ab742d806c13af9afa7ec642",
+   "block": 0,
+   "sha256": "0647de280944d797ee991ff445d7f7ffb7f784cb2dab2732662ad9378fdb2bb6",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "franklinselva/rosbridge-web-demo",
+   "path": "README.md",
+   "commit": "0a3196782f997f3500477f08017742f86ed43f8d",
+   "block": 0,
+   "sha256": "843a0841f696ec8b4c69847d546a870f74f81428e4829e3742a221f49c48b45f",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "AlexStocks/alexstocks.github.io",
+   "path": "md/multi-agent.md",
+   "commit": "222df889a214cfb530f2836a3f5759b7170b827f",
+   "block": 0,
+   "sha256": "9bde54c22ea9bb709828e4cf73e94abe0a17160d634f3af9988d82cd82b54e55",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "driftjs-org/driftjs",
+   "path": "PLAN.md",
+   "commit": "57c578c47885fd7db357b3026129b689104550a6",
+   "block": 0,
+   "sha256": "51c2d4967ff5eea29480ba28de80a014e0fa73e62f7995d89465ff8dfde908f1",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "daewonyoon/historigram",
+   "path": "한국사/미국고위관리가계도.md",
+   "commit": "1f563fe6067277cf35e9e72e05093c7c907e1068",
+   "block": 0,
+   "sha256": "bc56ae1c196721147ee6b7156fff549a0fee7c07e75bc17c0ba342d360304827",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "dzaki-fac/PPK-Post-UTS",
+   "path": "SRS2.md",
+   "commit": "1f097457d4d8cd397b893165394ef196fc53d984",
+   "block": 0,
+   "sha256": "fb2b8ace7ee25a876f947a78a5870607222200b05bfe396b756585a1c361566c",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Metapixelz/Digi-Work",
+   "path": "workadventure-docs/map-building/tiled-editor/publish/index.md",
+   "commit": "f9feb880c8a9dc1f6b3f289a0b2c2150fdb87d8b",
+   "block": 0,
+   "sha256": "3f10ccef6736150ba17709308c91b987f77ac9010d0037d2a1ae9ec65c4f505c",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "dmz006/datawatch",
+   "path": "docs/flow/telemetry-flow.md",
+   "commit": "272ca73c2c9337dce472d29de85c21a9e69c83e3",
+   "block": 0,
+   "sha256": "11a2cf447b1ad9c6aeb06c7e5b579e326d9b430e03011664d0d580eafdc04cd6",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "pxkundu/DevSecOps-Bootcamp",
+   "path": "AI-DataPlatformSolutions/06-Tools/projects/technology-stack/11-resources/README.md",
+   "commit": "ac30fa247026d87789ad75477370a47bc1eca2bd",
+   "block": 0,
+   "sha256": "59bde2d6851c1914019eb554b6bec80d7c25925633625fc0f90e2bde080944f0",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "dluan/pstack-team",
+   "path": "MAPA.md",
+   "commit": "415d005973781f1f71686b25cabe8cebee0b9f40",
+   "block": 0,
+   "sha256": "da45aebd95576dcde6408b6e45acc25685b50786bf9094eb13b5e5b8cc5ac8bc",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "lukirch1984/rdwc-autodoser-t4",
+   "path": "docs/wiring.md",
+   "commit": "2b9083c93fe6aa5864c2ff7b51baa6bdbaf341dd",
+   "block": 0,
+   "sha256": "e405e24b5b44da5d3c72966e96ecca8e08242c006ff380669d0fde2a3c0b5180",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "digiogithub/git-in-track",
+   "path": "README.md",
+   "commit": "af94d24a96f9c5edb06d9086b585851c680dbb27",
+   "block": 0,
+   "sha256": "c306ffc875e5ea799734476cf1aec71a7920b712b5b5092989b01ab09ff3197e",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "viking21121/VIKIN",
+   "path": "README.md",
+   "commit": "dc8d128d053b75831bc6b3433898e50c001608ff",
+   "block": 0,
+   "sha256": "c50788065e0a45901936a5fb8da0e8c47591c3f4be8dadc7aa33445a5b0fefae",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "bringout/oca-financial",
+   "path": "odoo-bringout-oca-account-analytic-account_analytic_account_tag/doc/ARCHITECTURE.md",
+   "commit": "c7a63a38b9e365aaff75cb01972c1aaf0e585ba4",
+   "block": 0,
+   "sha256": "000a1e4722fc6e88abfe87bd2011b814eb216547bc3abace1f2be0100e29e675",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "aShanki/FriendShaped-Chat",
+   "path": "PRD.md",
+   "commit": "6da22282ab7ed2c26b42e89bacd586584203fbfc",
+   "block": 0,
+   "sha256": "0176f8da79252c800b9b512cda93bfa90c070da5025b7fdb361e8ec67a975b2e",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Sergii-7/data-platform",
+   "path": "README.md",
+   "commit": "c2d8086ad9a5468c938682201bb6975167e801a1",
+   "block": 0,
+   "sha256": "17745b4913ebf59c87253db54627b3b278cbaf2805ba97ef753fd176814283f3",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "takegue/bqmake",
+   "path": "bigquery/@default/v0/README.md",
+   "commit": "7959efb8386db5407acd984b5f0c994ec5bb0dd9",
+   "block": 0,
+   "sha256": "bfbe3d45f9a1767d2979c85da0db2b2c00344c523afb4b4134cca91d6b68185b",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "ashish-tripathi57/FraudShield",
+   "path": "project-docs-guide/guide-docs/discover/application-design/unit-of-work-dependency.md",
+   "commit": "d96109a0e14249f39794fb3ea069c00d27d681b6",
+   "block": 0,
+   "sha256": "6bad266e996737dd5e4cf47078f34efe97b0b06b64f1614dfc3f2eb0efa74998",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Destivano/Test",
+   "path": "test.md",
+   "commit": "06beb324b16079c9c174245b1d422fd4c5732d6f",
+   "block": 0,
+   "sha256": "8545efe4dc04a764aa35984a4bf46b8f75935811999e5f5fa309bf008469b3ff",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "hpliStartAgain/my-brain",
+   "path": "content/SRE/CVM集群可靠性工程/03 云盘为什么慢——Guest、QEMU、网络与 Ceph 的联合分析.md",
+   "commit": "c0bf8f66d6909e58141fa9c0cd06d1abe6d13de2",
+   "block": 0,
+   "sha256": "7215623f85ca97a8315adbf2347b6f465954c85c7047e9383be89ed33e53deea",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "anurag-babal/financier",
+   "path": "README.md",
+   "commit": "b470ae78a730cee389a26c04b6976d4769c2e521",
+   "block": 0,
+   "sha256": "d6c76c7d1c26c5880b2d6e4127f014dd7cc591d67b80c80adf5f6fe71d622284",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "DevelopmentSprint/crypto-census",
+   "path": "docs/architecture/enterprise-delivery.md",
+   "commit": "6ae7e4963988a451259048bac8270778cfcadd9f",
+   "block": 0,
+   "sha256": "ca824e4b8a510debaa69b1d6bd20deae95cac88697f6b6f1b1e62ee59972b1ed",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "openagentlock/OpenAgentLock",
+   "path": "docs/guide/threat-model.md",
+   "commit": "36bfee3c24af29e59c9556bff50b82d9b1a429ef",
+   "block": 0,
+   "sha256": "3de1f04ee009fbf55942f83f973133d15b15af27b6527d7b82abf805b649f264",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "kevinveenbirkenbach/skills",
+   "path": "docs/requirements/045-artifacts-head-one-line.md",
+   "commit": "0b0399f15c032c378f1e6cb29609360d462fa5fa",
+   "block": 0,
+   "sha256": "1cb482f3675390aaad1adadcb7dba35fecec9abf12c0366c39255eb20c6c7a23",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Suzuran-Amano/SatisfactoryTaskEfficiency",
+   "path": "40_FactoryBuilding/アテネネジ工場/40_個別製造ライン設計書/個別製造ライン設計書_(製造ライン名)製造ライン.md",
+   "commit": "4634f27928c8134a8e4df784be9c7356a73d1965",
+   "block": 0,
+   "sha256": "4f058e776ae5a3c54c010013f094ad3ef6d5ccc4d73934aec5ccc091b8244fd5",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "1nval1dctf/terraform-aws-ctfd",
+   "path": "header.md",
+   "commit": "ed8fede0dadf11bdfa7e5b5660dbd206c43c580c",
+   "block": 0,
+   "sha256": "74ff9ac31fbbf0d094a02308bdd31d41423fb19da6d0ad6058e11289014eb132",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "k4j8/filetailor",
+   "path": "docs/wiki/sync.md",
+   "commit": "75dfa0f67c5835dcfe323d3423705d4e3ac1bbd9",
+   "block": 0,
+   "sha256": "0b677adb341edae7325ed91f8ef164c46012ca8a131eb102213a0ff380cdd290",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "canonical/maubot-operator",
+   "path": "README.md",
+   "commit": "fe758b3beaf069a3a8b400d77c00e19ddad12a08",
+   "block": 0,
+   "sha256": "e259a8a2b0b9ccba7f7bc343b6b941ae7c44e24ab19d47795d2b9ac3ae9512af",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "bcgov/bc-emli-application-sys",
+   "path": "docs/system-architecture-diagram.md",
+   "commit": "7ec034c7149ab41903e020b4a4307bfb62be6e70",
+   "block": 0,
+   "sha256": "d6f131fefec0ae642a6627c16a607ece6b504743622d2bc824c9b604d82ed025",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "kadiralpay08/zombie-ready",
+   "path": ".kiro/specs/showtime/design.md",
+   "commit": "3cc28922d25457598680ebdb3375f1853d10d198",
+   "block": 0,
+   "sha256": "f73511d8fda14b19e1ce985bcbddc3303a4080f93f38c8805fd9efc7ad469177",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "eclipse-tractusx/tractusx-sdk",
+   "path": "docs/architecture/07_deployment_view.md",
+   "commit": "965b63f7d6e6a505acd7d2d214c4360491614e48",
+   "block": 0,
+   "sha256": "8dc6ba4c08acd5da41f3ca8d393495aac3baeda23f21965ef74847490f84da0d",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "vandemaelefelix/sudoku",
+   "path": "docs/architecture/05-building-block-view.md",
+   "commit": "c946c32cd782bf8c723dc1a8ca828dcddc3b7b90",
+   "block": 0,
+   "sha256": "a12450c4f52fadeef0a2d0fde9cb7112b2a2b952c52690072d84e75bf35fba51",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "ambery-ai/ambery",
+   "path": "docs/processing-flow.zh.md",
+   "commit": "a01c1f49e6e6d2957f4d56f39724878776121e67",
+   "block": 0,
+   "sha256": "f7c141deba5779c03e3d5344c851051c460778b3b56bb5ae3256c40870e731f3",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "mahmuda-mahmi/work-log",
+   "path": "docs/ARCHITECTURE.md",
+   "commit": "10085587302d137accbc98cf6708b24412af7c5d",
+   "block": 1,
+   "sha256": "884d10f88e2191053e953e141d433f30fc7724674b51407476058178d374653e",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "sabba-san/sabbalens",
+   "path": "OVERVIEW.md",
+   "commit": "64d4680767143ea262b4096d2c83326e662c75f5",
+   "block": 0,
+   "sha256": "4830dc55d60a06cfb858a9c8c51359d403c50e7377a681a38975b0c37a4bc49d",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "linaproai/linapro-site",
+   "path": "apps/lina-site/versioned_docs/version-0.4.x/docs/3000-domain-capabilities/1000-declaration-capabilities/1000-assets.md",
+   "commit": "5faa27598c6cbe1c393c16f4d977ddcfa919922a",
+   "block": 0,
+   "sha256": "9bffda0424d53e34c09448f07a3c99e206f5218153d22676172488ecd29d3986",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "micttyoid/quantized-pathfinding",
+   "path": "README.md",
+   "commit": "449f37a784a4ff2430b49859ef440e1012719d3b",
+   "block": 0,
+   "sha256": "dac76b289edee8c1d004e9ce27421d5e480f25c9507e313273a3e01494739f30",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "AdamBien/confex",
+   "path": "README.md",
+   "commit": "e8f03aa5fa286d336435f0128636cfa3a07e80fa",
+   "block": 0,
+   "sha256": "c4c16815a599545743593788a93ebe99d3b47898c974ac28b3db42d98490357d",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Ritotz/Markdown-Tutorial",
+   "path": "README.md",
+   "commit": "69dda0b7a6292a9239122008a49df17d9c9df1c7",
+   "block": 0,
+   "sha256": "21db4fc613b89d0000599287d1de08e27ce3b8a796f2be22e8ddfad76da3d674",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "ishandutta2007/Awesome-Retrieval-Interleaved-Generation",
+   "path": "assets/pages/12-financial-portfolio.md",
+   "commit": "637f92cf333f41055523a65cc44d97c444df6368",
+   "block": 0,
+   "sha256": "6b7d921cb534b79d5243071de0d22b7dd4195b4119d8c72f2300efaa748e1901",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "vaporif/ferrex",
+   "path": "README.md",
+   "commit": "4591b86cfd3aba329cccc71f2c6d2abdad812b34",
+   "block": 0,
+   "sha256": "e357a2771ef9c37adf2061b9d8aae07b9c9d3bcb207610047be19e23d3c79f8c",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "OpenZeppelin/compact-security-detectors-sdk",
+   "path": "README.md",
+   "commit": "d98dc623b801a27b5c170ed85ab557cc26e0b765",
+   "block": 0,
+   "sha256": "07332c413da0a9d2d493168a2a1fcc0e9c74cdf14cfc0948ca9fd083357ec88a",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "mahes-reddy332/OwnChatGpt",
+   "path": "PROJECT_DOCUMENTATION.md",
+   "commit": "aed4cfd7842510c8ab4b54dfaef51595d05011f8",
+   "block": 0,
+   "sha256": "58a6b8db6f64ab16d06d7556e64db76eee82c3d79b4a08f9af2000afd20bc198",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "davit37/jwt-refresh-token",
+   "path": "docs/Auth/01-architecture.md",
+   "commit": "87955cb420d93b0d7766862cab4147c925468b8a",
+   "block": 0,
+   "sha256": "14aed331ae15a3ede0b37c6db006a953ac261674da839fd28a3fa75b1036f7b9",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "vim89/flowforge",
+   "path": "docs/diagrams/compile-time-contracts/flowchart.md",
+   "commit": "5ff47cfdc220804c313c6021050538b846e28a22",
+   "block": 0,
+   "sha256": "89f4921ef13be365a00cbe1e2dae3a4d7a222cf9b5778e49da90b5a1cf364962",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "alimostafamohamedabdelghaffar/siplab--netw7ali-qassem-karim-",
+   "path": "deliverables/pbx/diagram.md",
+   "commit": "befbfc8202a8b8bafa41a94765fab0078842b298",
+   "block": 0,
+   "sha256": "74176a839df938a4e8763407380571e94666c3774e03408478299b1d994cf9a5",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "nagisokyn-prog/WorldWiki",
+   "path": "www.md",
+   "commit": "609532b2ccb137c1211d3d0a9ddc5b90f3ca4b7e",
+   "block": 1,
+   "sha256": "5ffa397e7fda5ec96237b102249c5a382c10b003f4a1430361ec65a74c0bc697",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "nick-fedchik/articles",
+   "path": "Expert_Systems/Volume-1/ch01-expert-systems-foundations.md",
+   "commit": "f774e09d8ef3b4a60f3e65accb044e230f54c7ab",
+   "block": 0,
+   "sha256": "fc4de5c7653e782235cf7810531c4bbeb2fe96d6a7069b63476f485819667db1",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Props-Labs/mesh-os",
+   "path": "README.md",
+   "commit": "123b83c88ada078a31c678f8a0195e66ffebd33a",
+   "block": 0,
+   "sha256": "62ed3816150c488bc05797f7ef135a6c588e8728b3915ec8cc970494eef9d9e5",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "jay-waves/notes",
+   "path": "ai/dl/ESSENCE.md",
+   "commit": "fc4b2c2392a91289bb812b8cd4e8a9af8728f56c",
+   "block": 0,
+   "sha256": "5adb03208ee5328eb80489a687fa5b8ce0a3c8ac757ac8bbf598e7d291f431af",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "miura-bd/t4g.lazy.4xlarge-aidlc-hackathon-2026",
+   "path": "aidlc-docs/inception/application-design/unit-of-work-dependency.md",
+   "commit": "f99de43955b4db5729b714bfc1d7401258e394db",
+   "block": 0,
+   "sha256": "4e0d1e0169d639a7a9a811723c1f92ddca60d7f58ae892dfca86f9c4dffb635d",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "happyphper/blog",
+   "path": "posts/2026/0225/autotrie.md",
+   "commit": "7bc7bddb1f88f6d807976d4e1e7c77aa0d1892f1",
+   "block": 0,
+   "sha256": "2d95fe3bb777224fa59d7036ceef3827e06ab78ccb5459e3dcbd3e3a6be086ec",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "lynchware/MantaRaysWeather",
+   "path": ".github/upgrades/scenarios/dotnet-version-upgrade/assessment/projects/MantaRays_Weather.md",
+   "commit": "fc482c7906d28accd7a6ac0621fb5df2eed9ec5c",
+   "block": 0,
+   "sha256": "2cb2ad44f8ae7b37b38435d46bcc0405edec0a3c97ee938ced8bd3667c72c743",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "fx-integral/academia-archives",
+   "path": "repos/TrishoolAI__trishool-phase2/tri-claw/docs/gateway/remote-gateway-readme.md",
+   "commit": "8e5dc82591d9bc522f2f82557df6991339202152",
+   "block": 0,
+   "sha256": "df02c16cc3d497e785135bf8a8e34e7d604ae7222f871720868f47bd032eb5b1",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "emiledeloof/rise-dev-group-4",
+   "path": "docs/PWA.md",
+   "commit": "05a6ac80870eec3ad7d52b15ff429d436ebb7dd1",
+   "block": 1,
+   "sha256": "4917ce9d4de46dac2a8c6e6a5c9eb94b66fa082018f143329308a002a9415a49",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "AAH20/apex-os-business-platform",
+   "path": "docs/projects.md",
+   "commit": "df85dd2fb9a50328b843a554f07e0625d8cf4c82",
+   "block": 0,
+   "sha256": "37e835bca03fd12ec3c7af56f962c644d7c223ef217d85bd49bf3d7870fb75c0",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "falkcorp/audiobook-organizer",
+   "path": "docs/agent-tasks/todo-completion-2026-09/metadata/orchestration.md",
+   "commit": "01b4141ce3611fecedb74f29fb2a8dd8d30d670f",
+   "block": 0,
+   "sha256": "082efdcb25ef505a1b011c9ab26e2505f581f94e08682ef555e4912c80816eae",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "xiaodou8593/Xiaodou-sTheory",
+   "path": "README.md",
+   "commit": "53c5773df22c634189ea9e6e2e14f6e7fbb6270b",
+   "block": 0,
+   "sha256": "95ed2a4a5bda1018bbebf6737a645f2470e255962cae65628e1d92f6f95465f3",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "YonSci/vectri-mkdocs",
+   "path": "docs/resources/data-sources/27-download_hwsd_soil_texture.md",
+   "commit": "7f8db975a076d5f6821e7576262d6f25810a0761",
+   "block": 1,
+   "sha256": "afd30bc53acf66efa9b9f6d55057a6c3a75a12cbe78751f4c9e19f33025aafd5",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "hurutoriya/doraemon-himitsu-dogu-search",
+   "path": "README.md",
+   "commit": "d47a41a9dcaec8ec85bcaae4452eceab68c37b1c",
+   "block": 1,
+   "sha256": "69a37936e8951bc79c717b99dad21ac197592c76993b0a49e2e044f799537ad6",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "ritzrmx/Masai_Curriculum",
+   "path": "IITP_AIML_Regional/IITP-AIMLTN-2602/Module 1- Foundations of Data/Session 4- Python- Logic & Flow/mental Map: Python: Logic & Flow.md",
+   "commit": "12f4f5d3c904607c995da5eb357261b8ba55732f",
+   "block": 0,
+   "sha256": "280bb7c2198e3029e307eba882dde482671972c854a354180afaba8cf3206906",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "ChongCyrus/Vibe-Mathematics",
+   "path": "README.md",
+   "commit": "e4afda59f865f16c180052f74870304b646dfefc",
+   "block": 0,
+   "sha256": "a9717d7d76243312f5c035fa3780c91f7f731ebac37cc062fc749299b985fd52",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "dengzhongyuan365-dev/MagnetDownload",
+   "path": "tasklist/协议设计/RoutingTable路由表设计.md",
+   "commit": "1528435d59457cef0e25e3ab6914d4ab6fb576ca",
+   "block": 0,
+   "sha256": "9068cb0ede79396b7f0ec59f8bb572d7a4951816165860f7e661d4e3698155cf",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "baspeters/coen",
+   "path": "README.md",
+   "commit": "dc8fc61d1d2372d40bd0d9ab6a7b9faf3fc98fcf",
+   "block": 0,
+   "sha256": "b053bb248506ebb9efe42032266727c41c65225ea904ddb1a4485bf2e5b99999",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "ta5jg/q-verse",
+   "path": "docs/GAME_SCENES_AND_CLIENT_LINE.md",
+   "commit": "1be0f6da406bd54c900ba331600ca7b663775503",
+   "block": 0,
+   "sha256": "9003f4b09d86e499132b51582ec617a1b1cbf529c95b18b6173bd060a5001a94",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "YKushal-hub/ca-tbl-localization",
+   "path": "Architecture.md",
+   "commit": "d1e30d78fd78eb237240f5c620041fd589d0b0cb",
+   "block": 0,
+   "sha256": "547dd7b19095559b3a63c1398d4e43c6a7781e2ea965675834a035018a5bb77c",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "jehmal/dgmo",
+   "path": "archived-docs/opencode-dgm-integration-architecture.md",
+   "commit": "42c8dfc69c011138708b6f1d6c0490deb40d825b",
+   "block": 0,
+   "sha256": "ec35c2560cb9ae6008a84f4d41e490dc1e23ec4b0a2a466dc343e2df9f276517",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "YMaXing/Researcher-Writer-Agents-reinforced-by-RL",
+   "path": "RL_researcher_writer_ymaxing/rl_training_data/test_episodes/Insects_Consciousness__replicate1__preset0/article_000.md",
+   "commit": "03436c713cdafc6ca52b06c75259f977b110e8c5",
+   "block": 0,
+   "sha256": "89007f37d43b9a9d9d1476b928c1f4335fc57a35bdee980f569160ec6a1adb54",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "MohamedBen21/cybersecurity-learning-map",
+   "path": "original/docs/wiki/US-Privacy-Law-No-General-Right-the-Patchwork-Data-Brokers-Social-Security-Numbers-and-License-Plate-Readers.md",
+   "commit": "741f8c551d7f0f5c3ef3fdfa210bb703d141fd39",
+   "block": 0,
+   "sha256": "98a07d1aa547ecdca56a51709c6cd77563244e979103d0937be16e281272d6c6",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "haashem/http-client-contracts",
+   "path": "README.md",
+   "commit": "9ef9e3ba4c8cc8743511be1d781da02466b489ac",
+   "block": 0,
+   "sha256": "da7c457011ae377157ebb2e77c657a0c36eb93d0cbac39cd2284ab9d2ecce50c",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "glureau/dokka-mermaid",
+   "path": "README.md",
+   "commit": "0f930987be0f619dd6bfeeae09f670e41018f91e",
+   "block": 0,
+   "sha256": "3db44f0a0694e49e4cd65d547d5eb6f07b0af9a58fc596f73ed64818a996ed5e",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "NamNguyen237/Bai-tap-nhom-OOP-Cpp",
+   "path": "uml-diagrams/use-case.md",
+   "commit": "b1ac01ed894c5b1ba586e3033e0fe05ddc24b1db",
+   "block": 0,
+   "sha256": "094119ada2ee420fa3215a9cd7d05548c6ba134de8afa24b502e102a87456682",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "http4k/typeflows",
+   "path": ".github/typeflows/upload-release/README.md",
+   "commit": "3b14ccade3f81ea456908e2ad477e125d6dfd33c",
+   "block": 0,
+   "sha256": "814d42e7f77579a32a3c1d3ba3eb114ba10e5f33ce8427ff9d4187bee362fd08",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "bang9/supabase-drizzle-quick-starter",
+   "path": "README.md",
+   "commit": "5a030e3b217d268d2846fe9484116098303ae3e7",
+   "block": 0,
+   "sha256": "64346b8ea3019f868be699a3f53c52f9e5723f3be62865c0c4483de51c5bbdfe",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "mykhaliev/agent-benchmark",
+   "path": "README.md",
+   "commit": "8e6f5eed74000753ab70b32f4539944f1a5714ff",
+   "block": 0,
+   "sha256": "d08ce705c554577a20bed71316dcfd0d2edee2ba72392cd7eb5a23464532b5c6",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "e-soul/defn",
+   "path": "ARCH.md",
+   "commit": "ec6b846dc0f48f0407cb2adb39b3fefc80d1d4ea",
+   "block": 0,
+   "sha256": "55cadaf9d80eb44c43ff9153747b4bac08b5374e3728aa7ff70234c3017ee77f",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "cassproject/CASS",
+   "path": "DESIGN.md",
+   "commit": "27834d1a38e3c3597f9b0652a0a833be00657c7e",
+   "block": 1,
+   "sha256": "3c0b08a7e84c8daa497c4f305c5f23642ce89bc1e5bc74a6b343e5dade405588",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Reena1912/Backend-FastAPI",
+   "path": "Roadmapsh/1) How does internet work.md",
+   "commit": "ba413f3f24ba944a05794f06959a0f6218d46d8d",
+   "block": 0,
+   "sha256": "d0d94311ada0b86bb15818ec065cfae8d2e27c32269a822b552e8b56cc88fd98",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Mdaftab/System-Design-Diagrams",
+   "path": "basic-iot/diagram.md",
+   "commit": "cb72de425f75348664098c87c005ba1975286b30",
+   "block": 0,
+   "sha256": "5e19d05ad37a3337d2d43e2db6eb547170bc8525831ac3ed10b2a6609ec1fcfb",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "liujh0729-jpg/AI-enterprise-OEM",
+   "path": "awbotdsh-client/docs/module-graph.zh.md",
+   "commit": "10a7cfd6f4722923f3c803be9b5741f8b4476265",
+   "block": 0,
+   "sha256": "e91d95735bd968ea6e524ee4049a84c29759309b31264a5355a58e17450cb5e8",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "MuthuTej/ai-smart-cold-chain-monitoring",
+   "path": "docs/architecture.md",
+   "commit": "e661b1ed02b41421fd5a9d5c524535205f7b855e",
+   "block": 0,
+   "sha256": "11cd65cbee124c61aabb9b909cae69b8eb5ed8f1ede81d960975d5f48903c2d2",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "salemwch/system-delivery",
+   "path": "docs/09-infrastructure.md",
+   "commit": "6876d5c72f226add3b1403c8d59b8c3a86b302cf",
+   "block": 0,
+   "sha256": "df3e34eff1d10e1c28f3f5282ef002b23517bc582f2af73e71a438591caab4b6",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "A1pha3/text-matrix",
+   "path": "content/posts/tech/supabase-supabase-postgres-platform-today-trending-guide.md",
+   "commit": "de81054d9bb9f7a53f5feb8b439c55b4e05a3729",
+   "block": 0,
+   "sha256": "56b867f6989b9e258f649fd2c6125c0d8711b767481b6e68ca0a3559d572c941",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "supratik-bhattacharya-2020/claw-code-docs",
+   "path": "tools.md",
+   "commit": "866b93557653a24ca2530171a2406d455041ca7a",
+   "block": 0,
+   "sha256": "696ee947da95817cae199fa336a44b57c2b66242836eec31bda259560455e262",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "TrickkyRicky/Siphon-Zone-Viewing",
+   "path": "README.md",
+   "commit": "dee5a61706ec30037bb9579e0bc50b4844c6dd14",
+   "block": 0,
+   "sha256": "144d29b7eb08cb234e3c31668848d167251e7ce76d88215e94cc92112a50bf42",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "samzhu/demo-springboot-250613",
+   "path": "README.md",
+   "commit": "28308deaa8d8bf33596d880fcd525dede6aae600",
+   "block": 0,
+   "sha256": "b0c54e2a466ab0ee37eb166a8deacdae2eb09cc6500d967b4d1046623e337e08",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "sebamondaca/proyectoMapa",
+   "path": "Producto/Backend/Docs/Diagrama-casos-uso.md",
+   "commit": "ac2fb78b69fbcad5e4cfa2bff80c10e7b5568363",
+   "block": 0,
+   "sha256": "4098a34df8ac42e6ec237e9a70929f6fc9850a209f4edf17669eeff503bb3cf7",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "kainos-academy-2026/team3-frontend",
+   "path": "docs/diagrams/bods-overview.md",
+   "commit": "da831848bf0953c655c92cd1785dc75ab34895d3",
+   "block": 0,
+   "sha256": "886560ebba3dfdc2d34da29b14737336b8aa15e443d4e71c6c6a9dbfa172462d",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "AdrianBrignoli/Product-sales",
+   "path": "README.md",
+   "commit": "1536418f586e717a4244e7b996fcad88f2b97c08",
+   "block": 0,
+   "sha256": "6ef6328fa0d8461c21b4d9f20aa51943343a2753f85797875b606b4928226ea0",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "eai-support/eai-plugin",
+   "path": "codex/gofer/templates/visuals/bounded-context-map.md",
+   "commit": "c422b4a927fd15463ce6e012df10668d75c09303",
+   "block": 0,
+   "sha256": "dbd437d622aed0e79fa74a5b987496f62a225cefa2487518886d361370ad3d3e",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "JuanraDAM/FileMonitoringSystem",
+   "path": "Readme.md",
+   "commit": "087c580c4aabe1208a84c1b02311f7e2defce65a",
+   "block": 0,
+   "sha256": "21913369185d21ce7575581379ebb88e3fc233ed9ad22828a931a6dde743c3c0",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "usemanusai/youtube-free-deep-research-cli",
+   "path": "docs/ARCHITECTURE.md",
+   "commit": "1def9b792e9af777fefa886aca003ddb6048c4fa",
+   "block": 0,
+   "sha256": "6b161e1d5f1bd593ea948f370406019852929081a7348121c8b095610da7ce8f",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "sunyusen/MPIM",
+   "path": ".history/docs/architecture/redis-dual-function-architecture_20250916195000.md",
+   "commit": "5dda44b2373b90e1d2632e0dccf5415e8cd6a7ff",
+   "block": 0,
+   "sha256": "cd8ff82026529bd0cb46a1d7ef2aaeb0d8a6245c436e71bc6db610cdc4909751",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "leonwooster/MarketingPersonnelManagement",
+   "path": "Documentation/Architecture.md",
+   "commit": "42b31936276b7ec1facc3bc63d8cda63a41eeeb9",
+   "block": 0,
+   "sha256": "b64ab2e41846bb58c40e549e3b6759868da23caf1089c31e170b04df0e72c461",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "joseluisgs/TiendaDawApi-NetCore",
+   "path": "doc/11-patron-result.md",
+   "commit": "64c73dfa59cdf01e5dde1d6d8ee0cbe0c495184c",
+   "block": 1,
+   "sha256": "d6461be58595cb7e0bcc420db19465da84028c80059eabd23cd8f36e58131968",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "marko-spasovski/secure-mailbridge-lab",
+   "path": "docs/fable-5.2-review/aws/01-architecture-per-stage.md",
+   "commit": "81cb5548748145f5c600b0fd7758e11c16931770",
+   "block": 0,
+   "sha256": "004bfc5408b1e0927d9a050864a943ac0073d69d720ea431448621da77540659",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "QuantSingularity/BlockGuardian",
+   "path": "docs/ARCHITECTURE.md",
+   "commit": "d0a38db659e42d5faa3fe76abb02c41b32293a70",
+   "block": 0,
+   "sha256": "4ec7a9a69a66c98a750f63b1b05530f04eb54097cf8a1dae8db89eb213ec32a3",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "jocall3/allmarkdon",
+   "path": "004_conversational_ai_design_co_creation_5.md",
+   "commit": "2e6e563c5e4969bb73d5bfa6b234611e791424e5",
+   "block": 0,
+   "sha256": "203b46beb3d9d777d1f5ddd9a525f7217aa9890a3c627c3934904f36af902a49",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "fauzanagrt/lms-microservices-kelompok7",
+   "path": "Docs/diagrams/container-architecture.md",
+   "commit": "5186daeaa3452395f9881cf5c35c5edf5effd960",
+   "block": 0,
+   "sha256": "087a1f4c37417a03db5af393eb4a03829558f58dfdcdcceae6caa714ff4ddc64",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "photonite/onchain-guild-client",
+   "path": "README.md",
+   "commit": "6ba0576283e8523f6741f42416d50ee4ed96fce6",
+   "block": 0,
+   "sha256": "5c7b646b9b591cf9ce276b18150ad9efb0e2513ad713c984e8a1fc32de7e6a23",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Oneideals/tidybar",
+   "path": "README.md",
+   "commit": "9f1d0c24fd36f51736b2724bc081e9172e2ca386",
+   "block": 0,
+   "sha256": "e1d318b1a9fa31ed4d426e8d3760869431cd2e57495ec33244dc4f770f8fca52",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "miraclx/enary",
+   "path": "examples/03x2:levels.md",
+   "commit": "e1e8acde6b814acc938826e16470acad94e90409",
+   "block": 0,
+   "sha256": "008fc6936c62d4437e4bf47a706ac699eb8e3ccc548516789112c208c7bf8ee1",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "vinnythepoo2/SOEN345-ticket",
+   "path": "docs/use-cases/admin-use-case-diagram.md",
+   "commit": "26c5ce31de4a536f13030fd5f5c911cc28f2f0f6",
+   "block": 0,
+   "sha256": "b1430be6944f427c4c58fdaa979bc42e932dfc575213bad1c1f62c8d982e062e",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "1208826038/embedded-skill-notes",
+   "path": "articles/p05-uart.md",
+   "commit": "310151da8a29fdaa5f4b540371da50376181ed41",
+   "block": 6,
+   "sha256": "b969a071992699c4a82d2dbdb2a115f174d6028367579abaa0a4ea6e8fd7ce79",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "HrishithBhat/fast-pos-system",
+   "path": "docs/architecture.md",
+   "commit": "c82432db117915591bed2894eb1aa9898b184dd0",
+   "block": 0,
+   "sha256": "20f1eabaf76603a20fb15cb5e2beaa6ca8f18e0e6e33b5887b1ab72e8860d1c6",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Machada1/ToggleMaster-TechChallenge1",
+   "path": "docs/arquitetura.md",
+   "commit": "1fce68f41b704cd116cfd916f5165810b392ae54",
+   "block": 0,
+   "sha256": "855f77cb269a6535734743126c2d5fb801cf988b88de3668b2ec88101e0c6f76",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "gregorias/anki-code-highlighter",
+   "path": "DEV.md",
+   "commit": "bba80f03b6691d478f8d693651ffbbbf6369d797",
+   "block": 0,
+   "sha256": "6e48c96d7b44c30af528a7a2f51a5468dc931021fa9ff6458eaed174238d9a42",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Smartesting/gravity-data-collector",
+   "path": "flowchart.md",
+   "commit": "ea748111fa26aa4d1b71fa0c92263336d13f5451",
+   "block": 0,
+   "sha256": "9732801eb857ee4a421def43bc05990c1288567a081282d05de52baedc142149",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "AARTI756/CampusPlacementPortal",
+   "path": "docs/diagrams/architecture.md",
+   "commit": "511074c5abb2abd6fff17f3ed28ceb3169527d32",
+   "block": 0,
+   "sha256": "71c44230ddee9bb9e50825d9191ba204ce14b33c8728c125da6a6f7c7c535684",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "takahiro-shimizu-1/Miyabi_old_2",
+   "path": "packages/mcp-bundle/claude-plugins/miyabi-full/agents/narration-agent.md",
+   "commit": "d9c8296da60db833abbb486fcda0e908a62fa944",
+   "block": 0,
+   "sha256": "f12309cd3bbdd495e01ef5c391407e66fe040f6800c4f1946f09fda89262d20c",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "IgorFurtadoo/pi4-2026-2-0101-grupo07-blockchain",
+   "path": "docs/especificacao-entrega2.md",
+   "commit": "44d01d6afef898db5dba71565f551d42949de46e",
+   "block": 0,
+   "sha256": "f90390b54ac960a9da3addf521314f3d2a26bec27d64aac39c39c5ee5070d181",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "joesaby/kerala-gov-mission-control",
+   "path": "docs/specs/graph-ui-relationships.md",
+   "commit": "a1bbf45143b6b73744a059a7b7551278a7453d8c",
+   "block": 0,
+   "sha256": "8de48b698fa133352175c0a10f597109398397c10ab2e99c606894c80750f028",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "collinvandyck/gh-markdown-preview",
+   "path": "example/architecture/README.md",
+   "commit": "2fa6d054476135a8fdc15e43ba4bf999a5c8ec45",
+   "block": 0,
+   "sha256": "992740e420e6f4e07a489c5f453a53c534e21ecc7dc44a798f43f2975df30dd3",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "sandeepkv93/kubernetes-autoscale-webapp",
+   "path": "blog.md",
+   "commit": "13fbc972daf15ebff82818d614a4f5c7f60900d8",
+   "block": 0,
+   "sha256": "52a921430557073e2f1e14639638485432f14b5cf8881c1438a5f2649528ddef",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "multipath-tcp/mptcp.dev",
+   "path": "index.md",
+   "commit": "fec1b06e6093aaef4293cb5703ce5a0c090d69ed",
+   "block": 0,
+   "sha256": "6234066affaa601c51e220bfebfa6dc3516e2407f1fb4035a2999d138e4ea420",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "GiangNguyenn/3b-bar-jukebox",
+   "path": ".kiro/specs/dj-voice-selection/design.md",
+   "commit": "8df247af8fa07ad6e68537e3a2fcc888d53b1c86",
+   "block": 0,
+   "sha256": "42be10c4012b68e948d65909ad3fa40fd1099b06de7e14fb69654af4263fb06c",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "gauravmishraokok/GemmaHack2026",
+   "path": "static_plane_diagrams/p1-00-overview.md",
+   "commit": "8a468c677ceb6c7e72469e6e063c721fce6fd1d3",
+   "block": 0,
+   "sha256": "c613c1890b2102c1df0047bf227e5a93a52e2547fc9ff2b423be5050f7312260",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Kavish2808/logforge-ai",
+   "path": "README.md",
+   "commit": "08e095d81d43a7e84cdeaa1b03231a155ff84eaf",
+   "block": 0,
+   "sha256": "8a26e99686c6a881afac076d6230f82a391e9e6817e75a44ffe836d0b7e32e14",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "ngoquytuan/thietKeHeThongchatbot",
+   "path": "FR-04.2 - Synthesis (Tổng hợp).md",
+   "commit": "f2ed29b68f5a3e7686863a9ab0673a13886b743a",
+   "block": 0,
+   "sha256": "be03e99258e94e36127f47485c7a05226c81b67ee2d96beea5c972c83cb1e969",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Shreyas9400/deep-research-searxng",
+   "path": "README.md",
+   "commit": "02ebebd643223fd7672a04b67b433ab17c6b09fc",
+   "block": 0,
+   "sha256": "33f78f1fe6e500dad7ed35d1eb8274cb0fdd33eaa8d050ad2a1d458f6fac30bb",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "go-go-golems/compiler-toolkit",
+   "path": "ttmp/2026/12/12/CTK-JS-035--enumeration-and-indexed-access/design-doc/03-can-a-native-javascript-compiler-catch-v8-on-react-ssr.md",
+   "commit": "658cdd1bbe8206438525c3fec8d94cb762dc866f",
+   "block": 1,
+   "sha256": "3e7c2d45cd6cb44b62b8639204893f283f6f7862a475677cfe074e4fdd748b92",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "nikhilvanama/Learning_Plan",
+   "path": "50-Day-Challenge/Phase-2-Claude-Code-CLI-Notes.md",
+   "commit": "d9a4bd6e2cb943b5ee9d5598b2397fe02ebe10fc",
+   "block": 10,
+   "sha256": "86766267bb157c04561558f656519b858af0c029199b0ca9a8102d0cfe426536",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "SDIJF1521/xb_mall",
+   "path": "README.md",
+   "commit": "154ff8700d68b1bdca238e11a83655071efd15e8",
+   "block": 0,
+   "sha256": "099c3ef12c4b744f100d21b628d645db622dc50788a3d4935ca1b354b891d68f",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "mtk7zt/Acorn",
+   "path": "docs/ACORN_COMPLETE_OPERATIONAL_GUIDE.md",
+   "commit": "922e5f1b4cb7faf957acc624696d435d35ae1930",
+   "block": 0,
+   "sha256": "6e5e9afb8d1368d3a866719dc099d479cd6a15fed189da7b4c5b0d68e19d7a03",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "chelancountyit/CMSAdmin2.0",
+   "path": ".doclib/008_DATABASE_SCHEMA_AND_SQL_SERVER_STANDARDS.md",
+   "commit": "96cb0bb72917147dab56db3d8f3703586de6bf59",
+   "block": 0,
+   "sha256": "4033649761d2890f49eb07eafcf1230c238fa7ec814d0e4e26407c707a62cccb",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "liangshixin1/AI-Smart-Foreign-Trade-Negotiation-Assistant",
+   "path": "README.md",
+   "commit": "60aaffeab322b506db74ab34bf935eca85a6608d",
+   "block": 2,
+   "sha256": "5d3113aff8cf447e9914b4c427d8bab778bce7838011fe735bd0098af0900e5a",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "catowabisabi/Heso-AI-Orchestrator",
+   "path": "SPEC.md",
+   "commit": "2029ecf3da4fc2d6ae80cc523fa601e6a67b58a6",
+   "block": 1,
+   "sha256": "e410b791831eb0f93d3c0c5af8b0880d1f4c998eb7dd50e8a246696c21607f23",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "tractorjuice/arckit-copilot",
+   "path": "prompts/arckit-diagram.prompt.md",
+   "commit": "26d96d3385552f26afc6eb7b4b6adba14dc9db51",
+   "block": 3,
+   "sha256": "902d20096ac91586587bbc852da246c46b8857d4e128a35ee7ec4b6538c193f9",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "hellosunghyun/up2stage",
+   "path": "references/source-specs/01-master-report.md",
+   "commit": "0e76415021a055560363f1729601641989971acb",
+   "block": 1,
+   "sha256": "a0263808d28ceb880e12ff3ad8eadbd25d21e057b302d8db88e62d090d755dbf",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "kdh949/Orbit",
+   "path": "docs/plans/generate-deck-separation-before-issue-338.md",
+   "commit": "6865df0f1138572e9cd9c73bf12a1279615a1873",
+   "block": 2,
+   "sha256": "9a092d2d15d6383f5e6e9137267b96e3b042ccb50d21bd24e5a105398be17b0e",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "adityaokke/programmersbible",
+   "path": "content/nodes/arpanet.md",
+   "commit": "ce1e60943b26983ba90193df224e6fff2711ae90",
+   "block": 0,
+   "sha256": "2b84d2f8004ce00fbdd19b46ea15d5137ebf60e2e2a6b4b0a15a84a2487a9e7b",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "AkmKawser/Science_Of_Coding",
+   "path": ".agent/skills/SkillsOnDynamicResources/ProblemSkill/SkillArchitecture/ProblemSkill_Architecture_README.md",
+   "commit": "0f7b745cde2934ebd451351430419e772045b093",
+   "block": 0,
+   "sha256": "37ecd83dfdc093920bf2e97f84f51bc32ba4243478024b716ac4220c4e1b6954",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "axzss/project-a2z-agentz",
+   "path": "PRD.md",
+   "commit": "058394bad2836968e7c3d3bf01a60bbe18cd4c22",
+   "block": 0,
+   "sha256": "32d2c628991cc9506adbded7c6a812ca3cce6ed51510ffedefe029a009a772dd",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "edu-space-de/ki-projekt-template",
+   "path": "requirements/05-foto/USERSTORY.md",
+   "commit": "3e1c06752a0926abb2d1c641b2ac34ed613663ca",
+   "block": 0,
+   "sha256": "e0436475125b40ef53580bb68badaedf54a4522a1c6023ab867d452bc915d3c0",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "lyingapril/e-commerce_finance_pm",
+   "path": "1. 产品规划.md",
+   "commit": "ae4c483692dc5fb8f1466cdb159eb4b40007a8c1",
+   "block": 0,
+   "sha256": "99b64eb4b8f7678022f24b2031dcd53d26e259885cb8169491b0f0bbf2fe4bdc",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "AAH20/smart-grid-fusion-vpp-kernel",
+   "path": "README.md",
+   "commit": "22cc091115a9c092381022baed0cd7088a3fea4f",
+   "block": 0,
+   "sha256": "ac1338ee9f342ecb373e8d16bfede3680bd5b295a9f307d96840b015fc9ee57c",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Ilias-Tzortzinis/SellerSphere",
+   "path": "docs/devops.md",
+   "commit": "cddb4e42989fc809776f6880aca005725c83a944",
+   "block": 1,
+   "sha256": "602abb5ddd75a6fecd947de781e3e0ebe21c0147d87d0ecf0d372c989c6376ee",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "ELANGKATHIR11/TRACE-AIML",
+   "path": "README.md",
+   "commit": "bb96d07a90bf2b37c739c90c7bb0fd472afc67b4",
+   "block": 0,
+   "sha256": "48657a4ca21307a6208ab867fd27923099e74d9f86bafc6207b585556bd2cb68",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "michaelwybraniec/mcp-agentic-sdlc",
+   "path": "AWP.md",
+   "commit": "eb37f067dbb72c7102e825bcb7d1c079eef6e77d",
+   "block": 0,
+   "sha256": "b10a0549db9983714f4af2655c8b48c6ab6a5a1dc5ee0c1cb089e294f58612d9",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "rooneyviet/aws-learning-obsidian",
+   "path": "05 - Networking, DNS, and Edge/AWS PrivateLink.md",
+   "commit": "8475c29385ab52e17f911b3c8d18c84125c6b3e4",
+   "block": 0,
+   "sha256": "bf72450ce455946b22018faaf17e52c91743485231bc4ce293ad57c8ec6519b5",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "ketola/quarkus-modular-monolith",
+   "path": "README.md",
+   "commit": "2a20f37ee471e172129af3f74823eb6154b5273f",
+   "block": 0,
+   "sha256": "6850912c8c2ad1d64c0fa7ccfeda6644632c41f05ecd541e61a48b0b0f79fbd0",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "hoycdanny/fish-machine-workshop",
+   "path": ".kiro/specs/gish-game-workshop/design.md",
+   "commit": "44f0af846c94c3503393b91b1613a2aa59bebfc3",
+   "block": 0,
+   "sha256": "b9b4628cb481180c0362ba114ed2a4f925e39d6556367ceb865c83e7b07953a2",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "josinoif/aulas_ads",
+   "path": "devops/04-entrega-continua/bloco-1/01-ci-cd-deployment.md",
+   "commit": "8caba4f4659cfcdb23e2ca0c10a8a5809ea2c5c0",
+   "block": 1,
+   "sha256": "1462a611e64220f64bbddd1fa001ed05f46b08e66e83e753704366d1c95e462c",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "asubaruwrxsti/CEN-302-SE",
+   "path": "Behavioral Diagrams/Activity Diagrams/US_30 – Filter Reservations.md",
+   "commit": "07ddbbef866e383fb548003b69a75bbb465e0b4d",
+   "block": 0,
+   "sha256": "ad4dbf956bc5cf47053ed05f100baa43f48c1cc502f428ac57f9f4c68f685581",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "andrzej-mag/temporal_sdk",
+   "path": "docs/grpc/-module.md",
+   "commit": "d2749c77a74032f466345f476861a59180086fbd",
+   "block": 0,
+   "sha256": "3b6ee8565f4ae848c32a25f856f583aaaf40abd896e40b8306004884828d8424",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "shaikis/golden_modules",
+   "path": "tf-aws-security-group/README.md",
+   "commit": "233d9e598b23d99e2b6d9fb88540a84b3379c1c7",
+   "block": 0,
+   "sha256": "fce898cb058126eb2f1abbbca544890abcf8d5b084017bc4e82b932c61cd4255",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "K4ryuu/CS2-Egg-Go",
+   "path": "docs/modules/README.md",
+   "commit": "e18ce855ac70eca4356d6f34d8ab6acf94cbfea0",
+   "block": 0,
+   "sha256": "5e8baf47cdc188a3476464bce24efdc8828f12d51dc7df8bf8f0195d96d2025e",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "kishanravi887321/junkjet_terra_formers",
+   "path": "readme.md",
+   "commit": "4036c86b344d7167f883b2c5011f00950f25a62e",
+   "block": 0,
+   "sha256": "0bdf38e4c493ab5dde23b29109b3b2475b19e20d5bc018cdcb97de97c52c1dba",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "wesmar/NTFS_EFI",
+   "path": "README.md",
+   "commit": "cf06f6f2c74ad37740af0c8a22f4b99efaa8bd91",
+   "block": 0,
+   "sha256": "e642ca513e873c2d43ca668af8775c81a32296bd4c378956f12b4c71d484c88a",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "mayconaraujosantos/washflow-app",
+   "path": "docs/system-design/README.md",
+   "commit": "f4e2d9432dee3b903980cedb716a88b2c4a4ca8c",
+   "block": 0,
+   "sha256": "9f511e9203abdd72ef159dabb37748cc287a687828da3213bf6c6cbff46fde3e",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "William10101995/argly",
+   "path": "cicd.md",
+   "commit": "7929c2ec812448df6d18e7a4d18be3e4a2c70911",
+   "block": 0,
+   "sha256": "4e78644d0c74d1493428391acb547c1eb203da9aec29d0ea470dbb1475dfc5ca",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "generaltranslation/inlang",
+   "path": "assets/graphs.md",
+   "commit": "ccda075b94b1bb4d89da770aba3ba98fde1e7961",
+   "block": 0,
+   "sha256": "8b316c52d4bb4e983658ca79df3cafa3e9947d7dc92d4b836a4d6fe54abe01a1",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "Jfonsecai/ai-mvp-pipeline",
+   "path": "artifacts/05_architecture/ARCHITECTURE_V4.md",
+   "commit": "cf39890f22571a181b37ef5d1267a4d923a76c61",
+   "block": 0,
+   "sha256": "e64c3e724dcbdfa8d084df5bef2caee21e8dce02f197318c21d8afb2c92625a6",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "vicky22291/VinayPractise",
+   "path": "hld/streaming-ingestion/solution.md",
+   "commit": "de8c4e7513742eecaf45cfaba0641bbedeaad63f",
+   "block": 10,
+   "sha256": "2152eb834b35ced2931e13aeb0588a009a2f2a4b371223be55ae08a149454305",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "azkanurunala/panenhub",
+   "path": "docs/simkopdes_intelligence_plan.md",
+   "commit": "2d293c5ef97cec7593b55c81662f7eb251575cda",
+   "block": 0,
+   "sha256": "db421f195252ebbc9b3a654de04b9dc07d9c58bfce580083de9758bdaa2bcee5",
+   "type": "flowchart",
+   "grouped": true
+  },
+  {
+   "repository": "GlendyT/UMGAlgoritmo",
+   "path": "SYSTEM_DOCUMENTATION.md",
+   "commit": "b4c0ce0bebe710c331ff900b825431aba7d66ae3",
+   "block": 7,
+   "sha256": "63d96f9671e45973435390b58c0bf50a164214711a805eb4e13eb87f3a9cbc3e",
+   "type": "flowchart",
+   "grouped": true
   }
- ]
+ ],
+ "poolAddedAt": "2026-12-26T21:59:01.200Z"
 }

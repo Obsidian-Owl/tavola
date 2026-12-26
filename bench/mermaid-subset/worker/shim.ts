@@ -2,6 +2,7 @@
 // OffscreenCanvas for text measurement, and attribute geometry for getBBox. Throw-away.
 import { parseHTML } from "linkedom/worker";
 import { parsePath } from "../page/convert.ts";
+import { parseColour } from "../page/env-dom.ts";
 
 const { window, document } = parseHTML("<!doctype html><html><head></head><body></body></html>") as unknown as { window: any; document: any };
 const g = globalThis as any;
@@ -9,6 +10,8 @@ for (const k of ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "
 window.requestAnimationFrame = (f: (t: number) => void) => setTimeout(() => f(performance.now()), 0);
 window.matchMedia = () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
 window.getComputedStyle = (el: any) => computedStyle(el);
+// Mermaid checks a sequence box colour with CSS.supports, or with new Option() when CSS is absent.
+window.CSS = { supports: (_p: string, v: string) => parseColour(v) !== undefined, escape: (v: string) => v.replace(/[^\w-]/g, (c) => `\\${c}`) };
 g.window = window;
 g.document = document;
 for (const k of ["Element", "HTMLElement", "SVGElement", "Node", "DocumentFragment", "DOMParser", "Text", "Comment", "HTMLTemplateElement", "NodeFilter", "Document", "HTMLFormElement", "NamedNodeMap", "Event", "CustomEvent"]) if (window[k] && !g[k]) g[k] = window[k];

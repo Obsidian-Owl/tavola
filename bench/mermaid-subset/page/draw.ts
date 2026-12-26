@@ -76,8 +76,8 @@ function ask(message: Record<string, unknown>): Promise<Record<string, unknown>>
   });
 }
 
-async function measureWorker(text: string) {
-  const r = await ask({ text, layout: "dagre" });
+async function measureWorker(text: string, layout: "dagre" | "elk" = "dagre") {
+  const r = await ask({ text, layout });
   if (!r.ok) return { ok: false, error: r.error };
   const svg = place(r.svg as string);
   const scene = r.scene as Scene;

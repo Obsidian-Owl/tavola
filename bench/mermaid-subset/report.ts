@@ -5,6 +5,22 @@ const pct = (a: number, b: number) => (b ? `${((100 * a) / b).toFixed(1)}%` : "n
 const kib = (b: number) => `${(b / 1024).toFixed(1)} KiB`;
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 
+// Groups a syntax reject by its first failing line, for the list that SL-08 reads.
+export function syntaxKind(line: string): string {
+  if (/;\s*$/.test(line)) return "line ends in ;";
+  if (/(-->|---|==>|-\.->|-\.-|===)\s+\|/.test(line)) return "space before an edge label";
+  if (/~~~/.test(line)) return "invisible link ~~~";
+  if (/--\s*[^->|\s][^>]*-->|-\.[^-]+\.->|==[^=>]+==>|--\s*"[^"]*"\s*-->/.test(line)) return "edge text between dashes";
+  if (/^subgraph/.test(line)) return "subgraph title form";
+  if (/^(flowchart|graph)/.test(line)) return "type line";
+  if (/^(note|activate|deactivate|Activate|Deactivate|NOTE)\b/.test(line) && !/^Note\b/.test(line)) return "keyword letter case";
+  if (/^(create\s+)?(participant|actor)\s/.test(line) || /^[^:]*(->>|-->>|->|-->|-x|--x|-\)|--\))/.test(line) && /^[^:]*[\s.\/*-][^:]*:/.test(line.replace(/\s*(->>|-->>|->|-->|-x|--x|-\)|--\))\s*[+-]?\s*/, "→"))) return "participant id form";
+  if (/^autonumber\s/.test(line)) return "autonumber with a number";
+  if (/^title\b/.test(line)) return "title";
+  if (/[^\x00-\x7f]/.test(line)) return "non-ASCII id";
+  return "other";
+}
+
 export function renderReport(r: any, header?: any): string {
   const lines: string[] = [];
   const say = (s = "") => lines.push(s);
@@ -41,7 +57,7 @@ export function renderReport(r: any, header?: any): string {
     const i = d.fit.reasons.indexOf("syntax");
     if (i < 0) continue;
     const line: string = d.fit.details[i];
-    const kind = /;\s*$/.test(line) ? "line ends in ;" : /--\s+\S.*-->|==\s+\S.*==>|-\.\s+\S.*\.->/.test(line) ? "edge text between dashes" : /^subgraph/.test(line) ? "subgraph title form" : /^(flowchart|graph)/.test(line) ? "type line" : /^title\b/.test(line) ? "title" : /-{3,}>|={3,}>|\.{2,}-?>/.test(line) ? "long edge" : "other";
+    const kind = syntaxKind(line);
     syntax.set(kind, (syntax.get(kind) ?? 0) + 1);
   }
   say(`- syntax rejects by first line: ${[...syntax.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(", ")}`);
@@ -87,6 +103,7 @@ export function renderReport(r: any, header?: any): string {
   lost.push(...lossRows("DOM, layout set, dagre", L.map((x: any) => x.dagre)));
   lost.push(...lossRows("DOM, layout set, ELK", L.map((x: any) => x.elk)));
   lost.push(...lossRows("Worker, layout set, dagre", L.map((x: any) => x.worker)));
+  lost.push(...lossRows("Worker, layout set, ELK", L.map((x: any) => x.workerElk)));
   for (const x of lost.slice(0, 8)) say(`- lost: ${x.loss.examples.slice(0, 2).join("; ")}`);
   const ov = (items: any[]) => `${sum(items.map((x) => x?.overflow?.overflow ?? 0))} of ${sum(items.map((x) => x?.overflow?.labels ?? 0))}`;
   say(`Labels outside their shape: DOM ${ov(passing.map((d: any) => d.dom))}; Worker ${ov(passing.map((d: any) => d.worker))}.`);
@@ -107,9 +124,12 @@ export function renderReport(r: any, header?: any): string {
   say("| Diagram | DOM p95, 4x throttle | Worker p95, no throttle | Worker p95 x ratio |");
   say("|---|---|---|---|");
   const rows = r.timing.map((t: any) => ({ name: t.name, dom: p95(t.domThrottled), worker: p95(t.worker), scaled: p95(t.worker) * ratio }));
-  const worst = (k: "dom" | "scaled") => rows.reduce((a: any, b: any) => (b[k] > a[k] ? b : a));
-  for (const row of [...rows.filter((x: any) => x.name.startsWith("limit")), worst("dom"), worst("scaled")]) say(`| ${row.name} | ${row.dom.toFixed(1)} | ${row.worker.toFixed(1)} | ${row.scaled.toFixed(1)} |`);
-  say(`Slowest DOM p95 ${worst("dom").dom.toFixed(1)} ms; slowest scaled Worker p95 ${worst("scaled").scaled.toFixed(1)} ms. Limit 300 ms.`);
+  const real = rows.filter((x: any) => !x.name.startsWith("limit"));
+  const worst = (list: any[], k: "dom" | "scaled") => list.reduce((a: any, b: any) => (b[k] > a[k] ? b : a));
+  const shown = [...rows.filter((x: any) => x.name.startsWith("limit")), worst(real, "dom"), worst(real, "scaled")];
+  for (const row of [...new Set(shown)]) say(`| ${row.name} | ${row.dom.toFixed(1)} | ${row.worker.toFixed(1)} | ${row.scaled.toFixed(1)} |`);
+  say(`Slowest DOM p95: ${worst(rows, "dom").dom.toFixed(1)} ms (${worst(rows, "dom").name}); of the real diagrams ${worst(real, "dom").dom.toFixed(1)} ms. Slowest scaled Worker p95: ${worst(rows, "scaled").scaled.toFixed(1)} ms; of the real diagrams ${worst(real, "scaled").scaled.toFixed(1)} ms. Limit 300 ms.`);
+  say(`Real diagrams over 300 ms: DOM ${real.filter((x: any) => x.dom > 300).length}, Worker scaled ${real.filter((x: any) => x.scaled > 300).length}, of ${real.length}.`);
   const render = drawn.filter((d: any) => d.worker?.ok).map((d: any) => d.worker.renderMs);
   say(`Worker draw time, no throttle: median ${median(render).toFixed(1)} ms, p95 ${p95(render).toFixed(1)} ms.`);
   return `${lines.join("\n")}\n`;

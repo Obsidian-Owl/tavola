@@ -62,12 +62,16 @@ for (const s of main) {
   if (n % 25 === 0) console.error(`diagrams: ${n}`);
 }
 
-// FR-005: the layout set.
+// FR-005: the layout set. First the grouped flowcharts that pass unchanged, from the sample and then the pool.
 const layoutSet: { source: string; text: string; toppedUp: boolean }[] = [];
-for (const d of diagrams) {
+const sourceOf = (s: Source) => `${s.repository}/blob/${s.commit}/${s.path}#${s.block}`;
+const drawnInPage = new Set(diagrams.filter((d: any) => d.dom?.ok).map((d: any) => d.source));
+for (const s of [...main.filter((m) => m.type === "flowchart"), ...pool]) {
   if (layoutSet.length >= LAYOUT_SET) break;
-  const s = d as any;
-  if (s.type === "flowchart" && s.grouped && s.fit?.passes && s.dom?.ok) layoutSet.push({ source: s.source, text: texts.get(main.find((m) => s.source.startsWith(`${m.repository}/blob/${m.commit}/${m.path}#`) && s.source.endsWith(`#${m.block}`))!.sha256)!, toppedUp: false });
+  const text = texts.get(s.sha256);
+  if (!text || !grouped(text) || !checkSubset(text, "fit").passes) continue;
+  if (!s.grouped && !drawnInPage.has(sourceOf(s))) continue;
+  layoutSet.push({ source: sourceOf(s), text, toppedUp: false });
 }
 for (const s of [...main.filter((m) => m.type === "flowchart"), ...pool]) {
   if (layoutSet.length >= LAYOUT_SET) break;
@@ -75,13 +79,14 @@ for (const s of [...main.filter((m) => m.type === "flowchart"), ...pool]) {
   if (!text || !grouped(text) || checkSubset(text, "fit").passes) continue;
   const fixed = removeStyles(text);
   if (!checkSubset(fixed, "fit").passes) continue;
-  layoutSet.push({ source: `${s.repository}/blob/${s.commit}/${s.path}#${s.block}`, text: fixed, toppedUp: true });
+  layoutSet.push({ source: sourceOf(s), text: fixed, toppedUp: true });
 }
 const layout: Record<string, unknown>[] = [];
 for (const l of layoutSet) {
   const r = await call<Record<string, unknown>>("measure", l.text, { layouts: ["dagre", "elk"], loss: true });
-  const worker = await call<Record<string, unknown>>("measureWorker", l.text);
-  layout.push({ source: l.source, toppedUp: l.toppedUp, ...r, worker });
+  const worker = await call<Record<string, unknown>>("measureWorker", l.text, "dagre");
+  const workerElk = await call<Record<string, unknown>>("measureWorker", l.text, "elk");
+  layout.push({ source: l.source, toppedUp: l.toppedUp, ...r, worker, workerElk });
 }
 console.error(`layout set: ${layout.length}`);
 

@@ -18,7 +18,9 @@ for (let i = 2; i < process.argv.length; i += 2) args.set(process.argv[i], proce
 const seed = Number(args.get("--seed") ?? 8);
 const out = args.get("--out") ?? "sample.json";
 const perType = 250;
-const poolSize = 150;
+const poolSize = Number(args.get("--pool") ?? 150);
+// --pool-only keeps the sources of the existing output file, and adds grouped flowcharts to the pool.
+const poolOnly = args.has("--pool-only");
 
 const token = process.env.GITHUB_TOKEN;
 const headers: Record<string, string> = {
@@ -29,7 +31,7 @@ const headers: Record<string, string> = {
 
 const SLICES = ["<1000", "1000..2000", "2000..4000", "4000..8000", "8000..16000", "16000..64000", ">64000"];
 const TERMS: Record<string, string> = { flowchart: "flowchart", graph: "graph", sequence: "sequenceDiagram", grouped: "subgraph" };
-const PAGES = 2;
+const PAGES = Number(args.get("--pages") ?? 2);
 
 interface Hit { repository: string; path: string; commit: string; term: string }
 
@@ -99,6 +101,7 @@ async function fetchFile(hit: Hit): Promise<string | undefined> {
 async function main() {
   const hits = new Map<string, Hit[]>(); // term -> hits
   for (const [term, word] of Object.entries(TERMS)) {
+    if (poolOnly && term !== "grouped") continue;
     const list: Hit[] = [];
     for (const size of SLICES) {
       for (let page = 1; page <= PAGES; page++) {
@@ -155,6 +158,14 @@ async function main() {
     console.error(`${type}${grouped ? " pool" : ""}: ${taken} of ${count}`);
   }
 
+  if (poolOnly) {
+    const old = JSON.parse(readFileSync(out, "utf8")) as { seed: number; searchedAt: string; sources: Source[] };
+    for (const s of old.sources) { usedRepositories.add(s.repository.toLowerCase()); usedHashes.add(s.sha256); sample.push(s); }
+    const have = old.sources.filter((s) => s.grouped).length;
+    await take("flowchart", ["grouped"], poolSize - have, true);
+    writeFileSync(out, `${JSON.stringify({ ...old, poolAddedAt: new Date().toISOString(), sources: sample }, null, 1)}\n`);
+    return;
+  }
   await take("flowchart", ["flowchart", "graph"], perType, false);
   await take("sequence", ["sequence"], perType, false);
   await take("flowchart", ["grouped"], poolSize, true);
