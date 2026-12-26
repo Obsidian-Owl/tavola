@@ -10,8 +10,9 @@
 ## 1. Run in the cloud
 
 1. Check out the branch `test/exp-02-18-plain-tools`.
-2. In `bench/plain-tools`, run `pnpm install --frozen-lockfile`, `pip install -r requirements.txt` and `go mod download`.
-3. Run `node run.ts --out results-cloud.jsonl`.
+2. In `bench/plain-tools`, run `pnpm install --frozen-lockfile` and `pip install -r requirements.txt`.
+3. In `bench/plain-tools/read-go`, run `go build -o ../out/read-go .`. This step downloads the Go modules too.
+4. Back in `bench/plain-tools`, run `node run.ts --out results-cloud.jsonl`.
 
 Expected: one result line for each check of S-001 to S-006, except the app checks. It takes about five minutes.
 
