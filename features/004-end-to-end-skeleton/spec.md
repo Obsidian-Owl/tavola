@@ -51,7 +51,7 @@ S-002 checks the runner and its wiring in one row, because the slice outcome is 
 
 - No parse code, no tree types and no runtime dependency in `@tavola/core`. SL-09 and SL-03 add them.
 - No conformance harness or `conformance/` folder. SL-02 adds them.
-- No Firefox or WebKit job, no visual or axe-core test and no pinned Playwright container.
+- No Firefox or WebKit job, no visual or axe-core test and no pinned Playwright container. SL-16 and later slices add them.
 - No Go or Python runner. SL-14 and SL-15 add them.
 - No I/O ban lint rules yet. SL-09 adds them with the first code that they check.
 - No esbuild bundle, size budget, coverage gate, Stryker run, Changesets, publint or npm publication.

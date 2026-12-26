@@ -32,7 +32,7 @@ flowchart LR
 |---|---|
 | CALM change | None. The `core` node already names `packages/core/**`. The package has no dependency, so it needs no relationship. |
 | Decision records | [U40](../../docs/architecture/decision-register.md#owner-decisions-u): the setup commit before the red commit. ENG-10 chose Vitest and Playwright Test. U38 allows the layer 3 tests on the real repository. |
-| Impact | Root `package.json`, `pnpm-workspace.yaml`, `tsconfig.json`, `playwright.config.ts`, `knip.json`, `biome.json`, `.oxlintrc.json`, `.gitignore`, `mise.toml`, `.github/workflows/ci.yml`, `packages/core/`, `tools/factory/test/scenarios/`, a Vite row in pins §7.1, two glossary rows, U40 and its link in factory §5, a `name.spec.ts` row in names §5.1 |
+| Impact | Root `package.json`, `pnpm-workspace.yaml`, `tsconfig.json`, `playwright.config.ts`, `knip.json`, `biome.json`, `.oxlintrc.json`, `.gitignore`, `mise.toml`, `.github/workflows/ci.yml`, `tools/factory/factory.config.json`, `.github/CODEOWNERS`, `packages/core/`, `tools/factory/test/scenarios/`, a Vite row in pins §7.1, two glossary rows, U40 and its link in factory §5, a `name.spec.ts` row in names §5.1 |
 
 The `no-io` control of the `core` node still holds: the package has no code. Its tsconfig loads no Node types, so a Node import fails the type check. SL-09 adds the lint rules (spec §4).
 
@@ -56,7 +56,7 @@ The unit test `packages/core/test/unit/index.test.ts` is layer 1. It guards the 
 | `playwright.config.ts` | S-003 | No config: Playwright would then load every test file in the repository |
 | Tasks `test:unit`, `test:browser` | S-002, S-003 | One task: CI runs them in separate jobs, as engineering §7 names |
 | Jobs `unit`, `browser` | S-002 | One job: the browser job needs Chromium, the unit job does not |
-| `packages/core/test/tsconfig.json` | S-002, S-003 | Tests in the source project: they need Node types, which the source must not load |
+| `packages/core/test/tsconfig.json`, and `@types/node` (already in the catalogue) as a root dev dependency | S-002, S-003 | Tests in the source project: they need Node types, which the source must not load |
 
 ## 5. Names
 

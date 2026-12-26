@@ -13,7 +13,7 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 
 [Factory §5](../../docs/factory/README.md#5-proof-by-tests) rule 2 limits what the red commit changes, so the runners must exist before it ([U40](../../docs/architecture/decision-register.md#owner-decisions-u)). This phase adds no file under `packages/core/src/`.
 
-- [X] T001 [S-002, S-003] Pin Vitest 5.1.2, Vite 8.4.4 and `@playwright/test` 1.66.0 in the catalogue, add them as root dev dependencies, and add `packages/core` to the workspace. Run `pnpm install` to update the lockfile. Files: `pnpm-workspace.yaml`, `package.json`, `pnpm-lock.yaml`
+- [X] T001 [S-002, S-003] Pin Vitest 5.1.2, Vite 8.4.4 and `@playwright/test` 1.66.0 in the catalogue. Add them and `@types/node`, which the catalogue already pins, as root dev dependencies, and add `packages/core` to the workspace. Run `pnpm install` to update the lockfile. Files: `pnpm-workspace.yaml`, `package.json`, `pnpm-lock.yaml`
 - [X] T002 [S-001] Add the `@tavola/core` manifest: `private`, `type: module`, version `0.0.0`, no dependencies, and an `exports` entry for `./dist/index.js` with its types. Add its tsconfig: composite, `rootDir` `src`, `outDir` `dist`, `rewriteRelativeImportExtensions`, `types: []`. Add the test tsconfig with Node types, and the root reference. Files: `packages/core/package.json`, `packages/core/tsconfig.json`, `packages/core/test/tsconfig.json`, `tsconfig.json`
 - [X] T003 [P] [S-003] Add `playwright.config.ts`: `testDir` `packages/core/test/browser`, `testMatch` `*.spec.ts`, one Chromium project, `forbidOnly`, no `webServer`. Files: `playwright.config.ts`
 - [X] T004 [S-002, S-003] Add the tasks `test:unit` (`NO_COLOR=1 pnpm exec vitest run --dir packages/core/test/unit --reporter=verbose`, so the output names each test file in plain text) and `test:browser` (`pnpm exec playwright test`, which `depends` on `types`). Add both to the `ci` task. Files: `mise.toml`
@@ -30,7 +30,7 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 
 ## Phase 2: code (implementer)
 
-- [X] T012 [S-001, S-002, S-003] Add the empty module `export {};` with a doc comment that names the package. Run `mise run types`, `mise run test:unit` and `mise run test:browser`. Files: `packages/core/src/index.ts`
+- [X] T012 [S-001, S-002, S-003] Add the module as a doc comment that names the package, with no statement. The package type makes it a module. One `oxlint-disable` comment allows the empty file until SL-09. Run `mise run types`, `mise run test:unit` and `mise run test:browser`. Files: `packages/core/src/index.ts`
 
 ## Phase 3: checks (verifier)
 

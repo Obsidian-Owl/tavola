@@ -19,7 +19,7 @@
 - [x] Each rule is testable, and each scenario has one test layer.
 - [x] Three scenarios, within the Small lane.
 - [x] The edge cases cover the red commit, a missing build, a missing browser and skipped tests.
-- [x] The non-goals bound the scope, and each later slice is named.
+- [x] The non-goals bound the scope, and name the later slice where the roadmap gives one.
 
 ## Readiness
 

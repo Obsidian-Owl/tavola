@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { REPO_ROOT } from "./names-fixture.ts";
@@ -44,6 +44,7 @@ describe("end-to-end skeleton", () => {
       findTaskBody(readRepositoryText("mise.toml"), "types") ?? "",
     )?.[1];
     assert.ok(run !== undefined, "mise.toml has no run line for the task types");
+    rmSync(join(CORE_DIR, "dist"), { recursive: true, force: true });
     const build = spawnSync("sh", ["-c", run], {
       cwd: REPO_ROOT,
       encoding: "utf8",
