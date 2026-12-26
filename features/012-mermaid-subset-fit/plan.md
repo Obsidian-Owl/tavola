@@ -60,7 +60,7 @@ All rows sit on the experiment branch. None reaches `main`.
 | `@mermaid-js/layout-elk` 1.0.2 | S-003: the layout that dagre is compared with | None. EXP-08 names ELK. |
 | esbuild 0.28.2 ([pins §7.1](../../docs/architecture/pins.md#71-pinned-tools)) | S-003 to S-005: one page bundle, and the converter bundle that S-005 weighs | Import maps: the size measure needs one minified file anyway |
 | Playwright 1.66.0 | S-002 to S-005: headless Chromium, its CPU throttle and the GitHub page | jsdom: no layout, so no boxes and no defects |
-| A GitHub Actions workflow on the branch | S-005: times from a CI runner | This container. It is not the runner of pins §9. |
+| A GitHub Actions workflow on the branch | S-005: times from a CI runner | This cloud session container. It is not the runner of pins §9. |
 | linkedom 0.18.15 | S-006: a DOM tree with selectors and an HTML parser in a Worker | A shim of our own: days of work for one experiment |
 
 ## 5. Names

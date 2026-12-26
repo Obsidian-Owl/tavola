@@ -15,10 +15,11 @@
 | CI 2 | 52014803443 | AMD EPYC 7763, 4 cores | `9a6d076` | Layout set from the whole pool |
 | CI 3 | 52016519550 | AMD EPYC 9V45, 4 cores | `a95deb2` | ELK timing added |
 | CI 4 | 52017736215 | AMD EPYC 9V74, 4 cores | `6234ffe` | PNG check in the Worker |
+| Local | None: a cloud session container | Intel Xeon at 2.30 GHz, 4 cores | `3bcf219` to `6ff0c18` | Review fixes: ELK loss, own ELK, chunk sizes |
 
 Each run used GitHub Actions `ubuntu-24.04`, image 20261129.29.1, Node.js 26.15.0 and Chromium 160.0.8195.19 (FR-012). The engines were Mermaid 12.4.1, ELK layout (`@mermaid-js/layout-elk`) 1.0.2 and linkedom 0.18.15. The harness lives on the branch `test/exp-08-mermaid-subset` and never merges. Each run used sample seed 8, so CI 2 to CI 4 measured the same diagrams.
 
-Each time takes 5 warm-up rounds, then 30 samples (FR-011). Times are in milliseconds. The page times use a 4 times CPU throttle through the Chrome DevTools Protocol. Sections 2 to 5 give CI 4, and CI 2 and CI 3 match it.
+Each time takes 5 warm-up rounds, then 30 samples (FR-011). Times are in milliseconds. The page times use a 4 times CPU throttle through the Chrome DevTools Protocol. Sections 2 to 5 give CI 4, and CI 2 and CI 3 match it. Rows marked Local are the exception. The Local runs used Node.js 22.24.0, Chrome for Testing 159.0.8154.112 and esbuild 0.28.2, with no throttle.
 
 ## 2. Fit
 
@@ -73,7 +74,7 @@ S-003. The layout set holds the first 50 grouped flowcharts that pass the fit re
 
 Dagre passes at 25 or fewer, which is 1.1 times the ELK total, rounded up (FR-007). Verdict: **dagre is worse**, so ELK replaces it. ELK has fewer defects in 17 diagrams, and the same in 33. Dagre is never better.
 
-The runs used ELK from `@mermaid-js/layout-elk`. Mermaid 12.4.1 also registers its own `elk` layout. After the review, harness commit `1f87e95` compared the two in this container. On the 50, both gave 22 defects. On 171 flowcharts, the layout set and those that pass, both had the same defect total. The scenes of Mermaid's own ELK were lossless for all 171. So Tavola uses Mermaid's own ELK and needs no extra package.
+The runs used ELK from `@mermaid-js/layout-elk`. Mermaid 12.4.1 also registers its own `elk` layout. After the review, harness commit `1f87e95` compared the two in the Local run. On the 50, both gave 22 defects. On 171 flowcharts, the layout set and those that pass, both had the same defect total. The scenes of Mermaid's own ELK were lossless for all 171. So Tavola uses Mermaid's own ELK and needs no extra package.
 
 ## 5. Loss
 
@@ -85,15 +86,15 @@ S-004. The prototype converter turned each SVG into a scene, and the scene check
 | Sequence diagrams that pass | Dagre | 206 | 0 of 2,003 | 0 of 2,018 | 0 of 4,587 |
 | Layout set | Dagre | 50 | 0 of 697 | 0 of 526 | 0 of 1,697 |
 | Layout set | ELK | 50 | 0 of 697 | 0 of 526 | 0 of 1,697 |
-| Flowcharts that pass | ELK, in this container | 139 | 0 of 1,202 | 0 of 1,161 | 0 of 2,659 |
+| Flowcharts that pass | ELK, Local run | 139 | 0 of 1,202 | 0 of 1,161 | 0 of 2,659 |
 
-The last row ran after the review, with harness commit `3bcf219`, in local Chromium 160. Sequence diagrams use no graph layout, so ELK gives them the same scene. Verdict: **lossless** by FR-009, for each diagram. One dagre diagram names an arrowhead marker that its SVG does not hold, so neither the SVG nor the scene draws it. The ELK drawing of that diagram has the arrowhead.
+The last row is from the Local run, harness commit `3bcf219`. Sequence diagrams use no graph layout, so ELK gives them the same scene. Verdict: **lossless** by FR-009, for each diagram. One dagre diagram names an arrowhead marker that its SVG does not hold, so neither the SVG nor the scene draws it. The ELK drawing of that diagram has the arrowhead.
 
 The generated flowchart at the block limits gives a scene of 2.17 MiB with dagre, so it fails the 1 MiB scene limit. With ELK its scene is 773 KiB and passes. The generated sequence diagram gives 265 KiB. The largest real scene is 261 KiB, and the median is 13 KiB.
 
 ## 6. Cost
 
-S-005. The O17 limit has two parts (FR-010). The converter adds 3.8 KiB gzip, which is within the 45 KiB limit. The time is the 95th percentile with a 4 times throttle.
+S-005. The O17 limit has two parts (FR-010). The converter adds 3.8 KiB gzip in the page build, which is within the 45 KiB limit. Its Worker build is 4.2 KiB (§7). The time is the 95th percentile with a 4 times throttle.
 
 | Diagram | Layout | CI 1 | CI 2 | CI 3 | CI 4 | Verdict |
 |---|---|---|---|---|---|---|
@@ -106,7 +107,7 @@ S-005. The O17 limit has two parts (FR-010). The converter adds 3.8 KiB gzip, wh
 
 Each verdict uses the slowest run (spec §5). Dagre fails on the EPYC 7763 runners. ELK did not run on an EPYC 7763. There, dagre took 1.4 to 2.1 times its CI 3 and CI 4 times, so ELK would take about 165 ms. ELK keeps a margin of 64% on its slowest run, so the 20% rule did not apply. Verdict: with ELK, the scene converter **meets** the O17 limit outside a Worker.
 
-ELK grows `diagram.js`. After the review, an esbuild build with code splitting drew one grouped flowchart and one sequence diagram in Chromium. The harness then weighed each script that the page loaded.
+ELK grows `diagram.js`. In the Local run, harness commit `6ff0c18` built Mermaid with esbuild code splitting. Chromium drew one grouped flowchart and one sequence diagram, and the harness weighed each script that loaded.
 
 | Build | Scripts loaded | Gzip |
 |---|---|---|
@@ -126,6 +127,7 @@ S-006. Mermaid ran in a dedicated Worker with linkedom and an `OffscreenCanvas` 
 | Loss against the Worker's SVG, for each set of §5 | 0 nodes, edges or labels lost | meets |
 | Gzip size of the converter | 4.2 KiB; limit 45 KiB | meets |
 | Gzip size of the DOM shim, counted apart | 107.3 KiB; with the converter 111.5 KiB, over the 45 KiB limit | fails |
+| Time of the DOM shim | Not apart: the shim runs inside each Mermaid call, so the Worker times below include it | None |
 | Slowest real diagram, scaled time | 199.0 (dagre, CI 1); 62.3 (ELK, CI 4) | meets |
 | Flowchart at the block limits, scaled time | 877.5 (dagre, CI 1); 393.2 (ELK, CI 4) | fails |
 
@@ -135,7 +137,7 @@ Two more findings for the shim:
 - The Worker measures text with `OffscreenCanvas`, not the DOM. So 24 of 1,364 flowchart labels overflow their shape by more than 1 px. In the page, none does.
 - A smaller shim needs only what Mermaid 12.4.1 calls: element create, attributes, `querySelector`, `<style>` rules, `getBBox`, `getComputedTextLength` and `getTotalLength`.
 
-The SL-16 thread asks whether pinned Mermaid lays out in a Worker with no DOM, and whether that Worker draws the PNG fallback of C62. Both hold for the 490 diagrams of the sample. The flowchart at the block limits fails until the PNG canvas has a cap. The Worker drew each scene on an `OffscreenCanvas` at 2 times scale and encoded a PNG, with no new library.
+[Spec Q4](spec.md#6-open-questions) and SL-16 ask whether pinned Mermaid lays out in a Worker with no DOM, and whether that Worker draws the PNG fallback of C62. Both hold for the 490 diagrams of the sample. The flowchart at the block limits fails until the PNG canvas has a cap. The Worker drew each scene on an `OffscreenCanvas` at 2 times scale and encoded a PNG, with no new library.
 
 | PNG measure | Result |
 |---|---|
