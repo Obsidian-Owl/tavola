@@ -5,7 +5,7 @@
 > - **Who:** each agent session in Antigravity, locally or in a remote agent, and the project lead, who reviews this spec.
 > - **Decision:** the shared hook reader also reads the Antigravity input. The guard answers in the deny format of Antigravity.
 
-**Status:** draft. **Read next:** [brief](brief.md#1-problem), [plan](plan.md#1-approach).
+**Status:** current. **Read next:** [brief](brief.md#1-problem), [plan](plan.md#1-approach).
 
 ## 1. Journey
 
