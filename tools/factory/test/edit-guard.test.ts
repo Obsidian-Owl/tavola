@@ -119,3 +119,26 @@ describe("edit guard hook", () => {
     assert.equal(result.code, 0);
   });
 });
+
+/** Runs the edit guard as the Antigravity hook runs it: with `--json`. */
+const antigravity = (fixture: Fixture, stdin: string) =>
+  run(["edit-guard", "--base", "main", "--json"], fixture.root, { stdin });
+
+describe("edit guard with --json, for Antigravity", () => {
+  it("prints {} and exits 0 for an edit to a file that is not frozen", () => {
+    const fixture = repoWithRed();
+    const stdin = JSON.stringify({
+      cwd: fixture.root,
+      toolCall: { name: "write_file", args: { Path: "packages/view/src/deck.ts" } },
+    });
+    const result = antigravity(fixture, stdin);
+    assert.equal(result.code, 0);
+    assert.equal(result.stdout, "{}\n");
+  });
+
+  it("prints {} and exits 0 for bad JSON", () => {
+    const result = antigravity(repoWithRed(), "not json");
+    assert.equal(result.code, 0);
+    assert.equal(result.stdout, "{}\n");
+  });
+});

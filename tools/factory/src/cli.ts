@@ -105,8 +105,10 @@ Commands:
                             Check names against docs/factory/names.md. TERM lists each symbol
                             that uses the term. --ratchet fails only faults above the baseline;
                             --write writes the baseline. --hook is the PostToolUse hook.
-  edit-guard [--base REF]   Hook for Claude Code, Codex and OpenCode: block an edit to a frozen
-                            scenario test. Reads the hook JSON on standard input. Exit 2 blocks.
+  edit-guard [--base REF] [--json]
+                            Hook for Claude Code, Codex, OpenCode and Antigravity: block an edit
+                            to a frozen scenario test. Reads the hook JSON on standard input.
+                            Exit 2 blocks. With --json, exit 0 and print the decision as JSON.
   review-bundle --head SHA --out DIR [--request-run ID]
                             Copy the changed files of the open pull request at SHA into DIR.
                             With --request-run, first check that the request job of that
@@ -200,6 +202,10 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
     for (const edited of paths) {
       const reason = editBlockReason(root, features, base, edited.path);
       if (reason !== undefined) reasons.push(reason);
+    }
+    if (options.json) {
+      const decision = reasons.length === 0 ? {} : { decision: "deny", reason: reasons.join("\n") };
+      return { code: 0, stdout: `${JSON.stringify(decision)}\n`, stderr: "" };
     }
     if (reasons.length === 0) return { code: 0, stdout: "", stderr: "" };
     return { code: 2, stdout: "", stderr: `${reasons.join("\n")}\n` };

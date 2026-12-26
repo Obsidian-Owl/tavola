@@ -142,4 +142,18 @@ describe("hook input", () => {
     const result = findEditedPaths("/repo", { tool_input: { command } });
     assert.deepEqual(result, [{ path: "src/h.ts", deleted: false }]);
   });
+  it("reads the Path of an Antigravity tool call, relative to its cwd", () => {
+    const result = findEditedPaths("/repo", {
+      cwd: "/repo/tools",
+      toolCall: { name: "edit_file", args: { Path: "factory/a.ts" } },
+    });
+    assert.deepEqual(result, [{ path: "tools/factory/a.ts", deleted: false }]);
+  });
+
+  it("finds no path in an Antigravity tool call with no Path", () => {
+    const result = findEditedPaths("/repo", {
+      toolCall: { name: "run_command", args: { CommandLine: "ls" } },
+    });
+    assert.deepEqual(result, []);
+  });
 });

@@ -32,6 +32,10 @@
 /opencode.json @MacAttak
 /opencode.jsonc @MacAttak
 /.mcp.json @MacAttak
+/.agents/hooks.json @MacAttak
+/.agents/environment.json @MacAttak
+/.agents/skills.json @MacAttak
+/.agents/bootstrap-cloud.sh @MacAttak
 /docs/spec/** @MacAttak
 /docs/architecture/decision-register.md @MacAttak
 /docs/architecture/conflict-log.md @MacAttak

@@ -1,0 +1,16 @@
+{
+  "tavola-edit-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "^(edit_file|write_file)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "export PATH=\"$HOME/.local/share/mise/shims:$HOME/.local/bin:/opt/homebrew/bin:$PATH\"; if root=\"$(git rev-parse --show-toplevel)\" && cd \"$root\" && out=\"$(node tools/factory/src/cli.ts edit-guard --json)\"; then printf '%s\\n' \"$out\"; else printf '%s\\n' '{\"decision\":\"deny\",\"reason\":\"The Tavola edit guard could not run, so this edit is denied (U42). Check that node and git work here, then try again.\"}'; fi",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
