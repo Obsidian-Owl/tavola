@@ -28,8 +28,8 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 
 ## Phase 3: checks (verifier)
 
-- [ ] T012 Run each command of the [quickstart](quickstart.md#1-run-the-tests). Run each live check when an Antigravity session is available. Else record it as a skipped row, with the reason.
-- [ ] T013 Run `/speckit-factory-verify`. Record the diff size against the appetite, with a reason for each line over it. Confirm FR-010: `git diff --stat origin/main -- '*package.json' '*pnpm-lock.yaml'` shows no change.
+- [X] T012 Run each command of the [quickstart](quickstart.md#1-run-the-tests). Run each live check when an Antigravity session is available. Else record it as a skipped row, with the reason.
+- [X] T013 Run `/speckit-factory-verify`. Record the diff size against the appetite, with a reason for each line over it. Confirm FR-010: `git diff --stat origin/main -- '*package.json' '*pnpm-lock.yaml'` shows no change.
 
 ## Order and parallel work
 
