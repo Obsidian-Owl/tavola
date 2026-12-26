@@ -1,0 +1,63 @@
+# EXP-08 Mermaid subset harness (SL-07). Throw-away: this branch never merges.
+# Runs every part on a GitHub-hosted runner and uploads the run as an artefact.
+name: mermaid-subset
+
+on:
+  push:
+    branches: [test/exp-08-mermaid-subset]
+
+permissions: {}
+
+concurrency:
+  group: mermaid-subset
+  cancel-in-progress: false
+
+env:
+  MISE_VERSION: "2026.12.6"
+
+jobs:
+  measure:
+    name: measure
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: bench/mermaid-subset
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          version: ${{ env.MISE_VERSION }}
+          install_args: node pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run build
+      # S-002: GitHub draws the header test file of this commit.
+      - run: node header.ts "${GITHUB_SHA}" --out header.json
+      - run: node run.ts --out results.json
+      - run: node run.ts --report results.json --header header.json >> "${GITHUB_STEP_SUMMARY}"
+      # The log carries the run too: some readers can reach the job log but not the artefact store.
+      - name: Print the run between markers
+        run: |
+          echo "EXP-08-RESULTS-BEGIN"
+          node -e 'const fs=require("fs");process.stdout.write(require("zlib").gzipSync(fs.readFileSync("results.json")).toString("base64"))'
+          echo
+          echo "EXP-08-RESULTS-END"
+          echo "EXP-08-HEADER-BEGIN"
+          cat header.json
+          echo "EXP-08-HEADER-END"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: results-attempt-${{ github.run_attempt }}
+          path: |
+            bench/mermaid-subset/results.json
+            bench/mermaid-subset/header.json
+            bench/mermaid-subset/header.png
+          retention-days: 30

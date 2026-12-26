@@ -1,0 +1,17 @@
+{
+  "name": "@tavola-bench/mermaid-subset",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "description": "EXP-08 Mermaid subset harness (SL-07). Throw-away: this branch never merges.",
+  "dependencies": {
+    "@mermaid-js/layout-elk": "1.0.2",
+    "esbuild": "0.28.2",
+    "linkedom": "0.18.15",
+    "mermaid": "12.4.1",
+    "playwright": "1.66.0"
+  },
+  "scripts": {
+    "build": "esbuild page/draw.ts --bundle --format=iife --outfile=dist/draw.js --log-level=warning && esbuild worker/entry.ts --bundle --format=iife --outfile=dist/worker.js --log-level=warning && cp page/index.html dist/"
+  }
+}
