@@ -5,7 +5,7 @@
 > - **Who:** each agent session in Antigravity, locally or in a remote agent, and the project lead, who reviews this spec.
 > - **Decision:** the shared hook reader also reads the Antigravity input. The guard answers in the deny format of Antigravity.
 
-**Status:** draft. **Read next:** [brief](brief.md#1-problem), [brief §4](brief.md#4-risks).
+**Status:** draft. **Read next:** [brief](brief.md#1-problem), [plan](plan.md#1-approach).
 
 ## 1. Journey
 
@@ -71,5 +71,5 @@ No question is open. The project lead chose the fail mode on 26 December 2026: f
 
 ## 7. Read next
 
-- Plan: the design and the test strategy. `/speckit-plan` writes it next.
+- [Plan](plan.md#1-approach): the design and the test strategy.
 - [Guardrails §1](../../docs/factory/guardrails.md#1-where-guardrails-sit): why hooks repeat CI checks for speed.
