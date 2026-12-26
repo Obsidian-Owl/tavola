@@ -1,23 +1,15 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import {
-  chmodSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  symlinkSync,
-  writeFileSync,
-} from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
+import { findPreToolUseCommand } from "../agents-hooks.ts";
 import { Fixture, spec, testMap } from "../fixture.ts";
-import { field, isRecord } from "../../src/json.ts";
+import { field } from "../../src/json.ts";
 import { REPO_ROOT } from "./names-fixture.ts";
 
 const CLI = join(REPO_ROOT, "tools/factory/src/cli.ts");
-const HOOKS_FILE = join(REPO_ROOT, ".agents/hooks.json");
 const BOOTSTRAP = join(REPO_ROOT, ".agents/bootstrap-cloud.sh");
 const FEATURE = "features/001-deck-view";
 const FROZEN_TEST = "conformance/t.test.ts";
@@ -52,28 +44,6 @@ function decisionOf(stdout: string): { decision: unknown; reason: string } {
   const output: unknown = text.length === 0 ? {} : JSON.parse(text);
   const reason = field(output, "reason");
   return { decision: field(output, "decision"), reason: typeof reason === "string" ? reason : "" };
-}
-
-/** The `PreToolUse` command of `.agents/hooks.json` whose matcher matches the tool. */
-function preToolCommand(tool: string): string {
-  const hooks: unknown = JSON.parse(readFileSync(HOOKS_FILE, "utf8"));
-  const groups = isRecord(hooks) ? Object.values(hooks) : [];
-  for (const group of groups) {
-    const entries = field(group, "PreToolUse");
-    for (const entry of Array.isArray(entries) ? entries : []) {
-      const matcher = field(entry, "matcher");
-      const handlers = field(entry, "hooks");
-      const command = field(Array.isArray(handlers) ? handlers[0] : undefined, "command");
-      if (
-        typeof matcher === "string" &&
-        new RegExp(matcher).test(tool) &&
-        typeof command === "string"
-      ) {
-        return command;
-      }
-    }
-  }
-  throw new Error(`no PreToolUse hook in .agents/hooks.json matches ${tool}`);
 }
 
 /** A temporary folder that holds only a link to `git`, for a `PATH` with no `node`. */
@@ -136,7 +106,7 @@ describe("edit guard in Antigravity", () => {
   it("006/S-002 the Antigravity hook denies a write_file when the guard cannot run", () => {
     const fixture = fixtureWithFrozenTest();
     const home = mkdtempSync(join(tmpdir(), "home-"));
-    const run = spawnSync("/bin/sh", ["-c", preToolCommand("write_file")], {
+    const run = spawnSync("/bin/sh", ["-c", findPreToolUseCommand("write_file")], {
       cwd: fixture.root,
       encoding: "utf8",
       env: { HOME: home, PATH: folderWithOnlyGit() },
