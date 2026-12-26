@@ -11,25 +11,25 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 
 ## Phase 0: setup (implementer, no product code)
 
-- [ ] T001 [S-001, S-002, S-003] Pin ajv 8.20.0, esbuild 0.28.2 and json-schema-to-typescript 16.0.0 in the catalogue. Add `packages/schemas` to the workspace, and deny the esbuild install script in `allowBuilds`. Run `pnpm install`. Files: `pnpm-workspace.yaml`, `pnpm-lock.yaml`
-- [ ] T002 [S-002] Add the `@tavola/schemas` manifest: `private`, `type: module`, version `0.0.0`, the three development dependencies, no runtime dependency, and an `exports` entry for `./dist/index.js` with its types. Add its tsconfig, the scripts tsconfig with Node types, and both root references. Files: `packages/schemas/package.json`, `packages/schemas/tsconfig.json`, `packages/schemas/scripts/tsconfig.json`, `tsconfig.json`
-- [ ] T003 [S-001, S-003] Add the task `schemas:build` (`node packages/schemas/scripts/build-schemas.ts`), and make `types` depend on it. Files: `mise.toml`
-- [ ] T004 [P] Ignore `packages/schemas/src/generated/` in Git, Biome and oxlint. Add the `packages/schemas` workspace to knip. Files: `.gitignore`, `biome.json`, `.oxlintrc.json`, `knip.json`
-- [ ] T005 [P] [S-001] Write the examples: one valid and one invalid file for each schema, except the theme, whose schema holds its valid example. The chart has a second valid example with an 80-character title of characters outside the Basic Multilingual Plane. Files: `schemas/examples/*/*.json`
-- [ ] T006 Run `mise run format`. Commit as `build(schemas): add the package manifest, pins, build task and examples`. The examples are test input, not product source, so they come before the red commit.
+- [X] T001 [S-001, S-002, S-003] Pin ajv 8.20.0, esbuild 0.28.2 and json-schema-to-typescript 16.0.0 in the catalogue. Add `packages/schemas` to the workspace, and deny the esbuild install script in `allowBuilds`. Run `pnpm install`. Files: `pnpm-workspace.yaml`, `pnpm-lock.yaml`
+- [X] T002 [S-002] Add the `@tavola/schemas` manifest: `private`, `type: module`, version `0.0.0`, the three development dependencies, no runtime dependency, and an `exports` entry for `./dist/index.js` with its types. Add its tsconfig, the scripts tsconfig with Node types, and both root references. Files: `packages/schemas/package.json`, `packages/schemas/tsconfig.json`, `packages/schemas/scripts/tsconfig.json`, `tsconfig.json`
+- [X] T003 [S-001, S-003] Add the task `schemas:build` (`node packages/schemas/scripts/build-schemas.ts`), and make `types` depend on it. Files: `mise.toml`
+- [X] T004 [P] Ignore `packages/schemas/src/generated/` in Git, Biome and oxlint. Add the `packages/schemas` workspace to knip. Files: `.gitignore`, `biome.json`, `.oxlintrc.json`, `knip.json`
+- [X] T005 [P] [S-001] Write the examples: one valid and one invalid file for each schema, except the theme, whose schema holds its valid example. The chart has a second valid example with an 80-character title of characters outside the Basic Multilingual Plane. Files: `schemas/examples/*/*.json`
+- [X] T006 Run `mise run format`. Commit as `build(schemas): add the package manifest, pins, build task and examples`. The examples are test input, not product source, so they come before the red commit.
 
 ## Phase 1: red tests (test author)
 
-- [ ] T007 [S-001, S-002, S-003] Write `008/S-001 …`, `008/S-002 …` and `008/S-003 …`, one for each row of spec §2, as the plan's test strategy says. Each child process gets an environment with no `NODE_V8_COVERAGE`. Files: `tools/factory/test/scenarios/schemas-build.test.ts`
-- [ ] T008 Write `test-map.json`: S-001, S-002 and S-003 in layer 3. Set the spec status to `current`. Run each test, and confirm that each fails because the build script does not exist. Commit with the trailer `Factory-Step: red`. Then run `mise run factory:red-first`. Files: `features/008-schemas-and-tree-types/spec.md`, `features/008-schemas-and-tree-types/test-map.json`
+- [X] T007 [S-001, S-002, S-003] Write `008/S-001 …`, `008/S-002 …` and `008/S-003 …`, one for each row of spec §2, as the plan's test strategy says. Each child process gets an environment with no `NODE_V8_COVERAGE`. Files: `tools/factory/test/scenarios/schemas-build.test.ts`
+- [X] T008 Write `test-map.json`: S-001, S-002 and S-003 in layer 3. Set the spec status to `current`. Run each test, and confirm that each fails because the build script does not exist. Commit with the trailer `Factory-Step: red`. Then run `mise run factory:red-first`. Files: `features/008-schemas-and-tree-types/spec.md`, `features/008-schemas-and-tree-types/test-map.json`
 
 ## Phase 2: code (implementer)
 
-- [ ] T009 [S-001, S-002, S-003] Write the build script of plan §1. Files: `packages/schemas/scripts/build-schemas.ts`
-- [ ] T010 [S-001, S-002, S-003] Write `findSchemaMismatches` and the package entry, with the exports of plan §5. Run `mise run types` and the scenario tests. Files: `packages/schemas/src/find-schema-mismatches.ts`, `packages/schemas/src/index.ts`
+- [X] T009 [S-001, S-002, S-003] Write the build script of plan §1. Files: `packages/schemas/scripts/build-schemas.ts`
+- [X] T010 [S-001, S-002, S-003] Write `findSchemaMismatches` and the package entry, with the exports of plan §5. Run `mise run types` and the scenario tests. Files: `packages/schemas/src/find-schema-mismatches.ts`, `packages/schemas/src/index.ts`
 
 ## Phase 3: checks (verifier)
 
-- [ ] T011 Run `/speckit-factory-verify`. Count the changed lines against the appetite of 450.
-- [ ] T012 Set SL-03 to Done, and SL-09 to Ready if all its needs are Done. Files: `docs/architecture/delivery-roadmap.md`
-- [ ] T013 Record the plan's doc edits: the json-schema-to-typescript pin, the glossary row Schema mismatch and U44. Files: `docs/architecture/pins.md`, `docs/glossary.md`, `docs/architecture/decision-register.md`
+- [X] T011 Run `/speckit-factory-verify`. Count the changed lines against the appetite of 450.
+- [X] T012 Set SL-03 to Done, and SL-09 to Ready if all its needs are Done. Files: `docs/architecture/delivery-roadmap.md`
+- [X] T013 Record the plan's doc edits: the json-schema-to-typescript pin, the glossary row Schema mismatch and U44. Files: `docs/architecture/pins.md`, `docs/glossary.md`, `docs/architecture/decision-register.md`

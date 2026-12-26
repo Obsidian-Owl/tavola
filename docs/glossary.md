@@ -151,6 +151,7 @@ Homes: [browser](architecture/browser.md), [security](architecture/security.md),
 | Trust store | The reader's or the organisation's list of known signer keys |
 | Safety ceiling | A resource limit that every viewer applies, in [pins §10](architecture/pins.md#10-resource-limits). A schema can be stricter (C23). |
 | Schema limit | A stricter limit in a block schema, under a safety ceiling. [Rules](spec/rules.md#rule-ids) give the rule id of each. |
+| Schema mismatch | One way in which a value does not match a JSON Schema: the failing keyword and its JSON Pointer. Not yet a diagnostic. |
 | Static data | The rows that a block holds in the file. The block shows them before live data, or in place of it. |
 | Data source | A URL for live data that the front matter `sources` map declares. Also "external" or "declared" data source. |
 | Document key | The key of a remembered data answer: signer key and `id`, or the file SHA-256 if unsigned |
