@@ -5,7 +5,7 @@
 > - **Who:** each session that builds SL-02, SL-03, SL-09 or SL-16, and the project lead, who reviews this spec.
 > - **Decision:** the workspace builds `@tavola/core`, runs its unit test and loads it in Chromium. `ci-ok` fails when any of the three fails.
 
-**Status:** draft. **Read next:** [brief](brief.md#1-problem), [factory steps](../../docs/factory/README.md#3-steps-and-gates).
+**Status:** current. **Read next:** [brief](brief.md#1-problem), [factory steps](../../docs/factory/README.md#3-steps-and-gates).
 
 ## 1. Journey
 
