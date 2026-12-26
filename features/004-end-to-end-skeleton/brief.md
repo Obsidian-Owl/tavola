@@ -5,7 +5,7 @@
 > - **Who:** each session that builds SL-02, SL-03, SL-09 or SL-16, and the project lead, who approves this brief.
 > - **Decision:** Small lane, with an appetite of 300 changed lines.
 
-**Status:** draft. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [engineering §5.1](../../docs/architecture/engineering.md#51-test-layers).
+**Status:** current. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [engineering §5.1](../../docs/architecture/engineering.md#51-test-layers).
 
 ## 1. Problem
 
