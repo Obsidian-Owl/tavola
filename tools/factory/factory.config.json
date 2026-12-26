@@ -41,6 +41,8 @@
       "docs/STANDARD.md",
       "docs/REVIEW-STANDARD.md",
       "docs/factory/**",
+      "features/*/spec.md",
+      "features/*/test-map.json",
       "AGENTS.md",
       "CLAUDE.md",
       "tools/doccheck/**",
