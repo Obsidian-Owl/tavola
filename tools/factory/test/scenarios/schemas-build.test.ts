@@ -11,7 +11,10 @@ const SPEC_SCHEMA_DIR = join(REPO_ROOT, "docs/spec/schemas");
 const EXAMPLE_DIR = join(REPO_ROOT, "schemas/examples");
 const SCHEMA_SUFFIX = ".schema.json";
 
-/** The environment of a child process, with no coverage folder, so the gates of factory:test stay the same. */
+/**
+ * The environment of a child process, with no coverage folder. Node puts the folder back for each
+ * child, so the coverage exclude of the factory:test task is what keeps the package builds out.
+ */
 function childEnvironment(): NodeJS.ProcessEnv {
   const environment = { ...process.env };
   delete environment.NODE_V8_COVERAGE;
@@ -213,6 +216,30 @@ describe("schemas and tree types", () => {
        console.log(JSON.stringify(findSchemaMismatches("policy", { "tavola-policy": 1, id: "plain" })));`,
     );
     assert.deepEqual(byName, [], "the check by package name failed");
+    // A name that is not a schema must throw, so a cast name never matches by mistake (FR-005).
+    const unknownNames = runModuleScript(
+      SCHEMAS_DIR,
+      `import { findSchemaMismatches } from "@tavola/schemas";
+       console.log(JSON.stringify(["constructor", "__proto__", "toString", "chart.schema"].map((name) => {
+         try { findSchemaMismatches(name, {}); return \`\${name}: no error\`; }
+         catch (error) { return error instanceof RangeError ? "RangeError" : \`\${name}: \${error}\`; }
+       })));`,
+    );
+    assert.deepEqual(unknownNames, ["RangeError", "RangeError", "RangeError", "RangeError"]);
+    // Each static import of a built file is a relative path, so no file loads a builtin or a package.
+    for (const file of readdirSync(join(SCHEMAS_DIR, "dist"), {
+      recursive: true,
+      encoding: "utf8",
+    })) {
+      if (!file.endsWith(".js")) continue;
+      const code = readFileSync(join(SCHEMAS_DIR, "dist", file), "utf8");
+      assert.doesNotMatch(code, /\bimport\s*\(/, `${file} has a dynamic import`);
+      for (const match of code.matchAll(
+        /^\s*(?:import|export)\b[^;]*?\bfrom\s*["']([^"']+)["']/gm,
+      )) {
+        assert.match(match[1] ?? "", /^\.\.?\//, `${file} imports ${match[1]}`);
+      }
+    }
     // A copy outside the workspace can resolve no package, so each import must be inside dist.
     const folder = mkdtempSync(join(tmpdir(), "tavola-schemas-dist-"));
     try {
@@ -247,6 +274,15 @@ describe("schemas and tree types", () => {
     );
     assert.equal(ignored.status, 0, "Git does not ignore the built tree types");
     const interfaces = findNodeInterfaces(typeBlock);
+    // Each interface with a type literal anywhere in its body must be in the map, in any field order.
+    const typedInterfaces = typeBlock
+      .split(/^(?=interface )/m)
+      .filter((part) => part.startsWith("interface ") && /\btype: "\w+"/.test(part));
+    assert.equal(
+      interfaces.size,
+      typedInterfaces.length,
+      "an interface of tree types §2 was not read",
+    );
     const tree: unknown = JSON.parse(findFencedBlock(treeTypes, "## 3. JSON example", "json"));
     const diagnostic = findFencedBlock(
       readRepositoryText("docs/spec/diagnostic.md"),
@@ -269,6 +305,21 @@ describe("schemas and tree types", () => {
       broken.status,
       0,
       "a wrong severity compiles, so the Diagnostic type checks nothing",
+    );
+    const wrongTree = JSON.parse(
+      JSON.stringify(tree).replace('"type":"heading",', '"type":"heading","extra":1,'),
+    );
+    const brokenTree = compileSource(
+      [
+        source.split("\n")[0],
+        ...buildTreeDeclarations(wrongTree, interfaces),
+        "export { node0 };",
+      ].join("\n"),
+    );
+    assert.notEqual(
+      brokenTree.status,
+      0,
+      "an extra heading field compiles, so the tree types check nothing",
     );
   });
 });

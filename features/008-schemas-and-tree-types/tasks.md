@@ -32,4 +32,5 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 
 - [X] T011 Run `/speckit-factory-verify`. Count the changed lines against the appetite of 450.
 - [X] T012 Set SL-03 to Done, and SL-09 to Ready if all its needs are Done. Files: `docs/architecture/delivery-roadmap.md`
-- [X] T013 Record the plan's doc edits: the json-schema-to-typescript pin, the glossary row Schema mismatch and U44. Files: `docs/architecture/pins.md`, `docs/glossary.md`, `docs/architecture/decision-register.md`
+- [X] T013 Record the plan's doc edits: the json-schema-to-typescript pin, the glossary rows Schema and Schema mismatch, and U44. Files: `docs/architecture/pins.md`, `docs/glossary.md`, `docs/architecture/decision-register.md`
+- [X] T014 Update the CALM `schemas` node and the `core-uses-schemas` link, the `@tavola/schemas` row of implementation §2 and the `schemas/` row of engineering §2 (review R1-ARC-01). Files: `calm/tavola.arch.json`, `docs/architecture/implementation.md`, `docs/architecture/engineering.md`

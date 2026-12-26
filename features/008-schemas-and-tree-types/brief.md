@@ -16,7 +16,7 @@ The seven schemas in `docs/spec/schemas/` are text that no code has run. No test
 | Field | Value |
 |---|---|
 | Roadmap slice | SL-03 ([delivery roadmap](../../docs/architecture/delivery-roadmap.md#4-m0-experiments-and-draft-01)) |
-| Lane | Small ([factory §2](../../docs/factory/README.md#2-lanes)): 3 scenarios. The CALM model already has the `schemas` node and the `core-uses-schemas` link, so the model does not change. |
+| Lane | Small ([factory §2](../../docs/factory/README.md#2-lanes)): 3 scenarios. The CALM model already has the `schemas` node and the `core-uses-schemas` link. The slice updates their descriptions and adds no node or link. |
 | Appetite | 450 changed lines, tests included. The example files for seven schemas take about a third. This is above the usual Small target of 300. |
 | Risk class | high: `schemas/`, `pnpm-workspace.yaml` and the lint settings. The slice is a contract, so a person approves it. |
 

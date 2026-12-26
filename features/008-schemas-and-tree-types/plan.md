@@ -81,7 +81,7 @@ Each test deletes `dist/` and `src/generated/`, then runs the `run` line of `typ
 |---|---|
 | Simplicity: no structure for a future need | Pass. One function, its two types, and the tree and diagnostic types. No browser build, no npm publication. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. ajv, esbuild and json-schema-to-typescript run through their own APIs, in one script. |
-| Appetite: estimate of changed lines | About 680 of 450, a warning (U36). The round 1 review fixes added about 90. The layer 3 test is about 260 lines, because S-003 builds a TypeScript source from the example tree. The simplest cut considered: S-003 with the diagnostic example only. It would leave the tree types unproven, so the plan keeps it. |
+| Appetite: estimate of changed lines | About 720 of 450, a warning (U36). The review fixes of rounds 1 and 2 added about 130. The layer 3 test is about 300 lines, because S-003 builds a TypeScript source from the example tree. The simplest cut considered: S-003 with the diagnostic example only. It would leave the tree types unproven, so the plan keeps it. |
 
 ## 7. Read next
 
