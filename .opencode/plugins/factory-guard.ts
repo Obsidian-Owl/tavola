@@ -96,7 +96,7 @@ function runFactory(
 
 /** The hook input of a tool run: one path, or the body of a patch. */
 function toHookInput(input: Readonly<Record<string, unknown>>): object | undefined {
-  const path = input["path"] ?? input["filePath"];
+  const path = input["path"];
   if (typeof path === "string") return { filePath: path };
   const patch = input["patchText"];
   return typeof patch === "string" ? { command: patch } : undefined;

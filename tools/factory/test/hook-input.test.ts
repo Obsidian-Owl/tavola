@@ -38,7 +38,7 @@ describe("hook input", () => {
     ]);
   });
 
-  it("drops paths outside the root and repeats", () => {
+  it("drops a path outside the root", () => {
     const root = "/repo";
     const result = findEditedPaths(root, {
       tool_input: { file_path: "/etc/passwd" },

@@ -18,19 +18,24 @@ const PATCH_MARKERS = [
 
 /**
  * Reads the edited paths from a hook input, in the shape of each harness. A relative path is
- * relative to the `cwd` of the input, which can be below the root, or else to the root.
+ * relative to the `cwd` of the input, which can be below the root, or else to the root. A string
+ * input is the JSON text of standard input. Text that does not parse gives no path, so the hook
+ * fails open.
  */
 export function findEditedPaths(root: string, input: unknown): EditedPath[] {
+  if (typeof input === "string") {
+    try {
+      return findEditedPaths(root, JSON.parse(input));
+    } catch {
+      return [];
+    }
+  }
   const inputFolder = field(input, "cwd");
   const folder = typeof inputFolder === "string" && isAbsolute(inputFolder) ? inputFolder : root;
   const toolInput = field(input, "tool_input");
-  const filePath = field(toolInput, "file_path");
+  const filePath = field(toolInput, "file_path") ?? field(toolInput, "filePath");
   if (typeof filePath === "string" && filePath.length > 0) {
-    return toEditedPaths(root, folder, [pathEntry(filePath, false)]);
-  }
-  const filePathCamel = field(toolInput, "filePath");
-  if (typeof filePathCamel === "string" && filePathCamel.length > 0) {
-    return toEditedPaths(root, folder, [pathEntry(filePathCamel, false)]);
+    return toEditedPaths(root, folder, [{ path: filePath.trim(), deleted: false }]);
   }
   const command = field(toolInput, "command");
   if (typeof command === "string" && command.length > 0) {
@@ -68,11 +73,6 @@ function realPath(path: string): string {
     const folder = dirname(path);
     return folder === path ? path : join(realPath(folder), basename(path));
   }
-}
-
-/** A single candidate path from a hook input, before it is resolved against the root. */
-function pathEntry(path: string, deleted: boolean): EditedPath {
-  return { path: path.trim(), deleted };
 }
 
 /**

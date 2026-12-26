@@ -193,15 +193,9 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
     );
   },
   "edit-guard"(root, config, options) {
-    let input: unknown = {};
-    try {
-      input = JSON.parse(options.stdin ?? "{}");
-    } catch {
-      return { code: 0, stdout: "", stderr: "" };
-    }
     const features = loadFeatures(root, config.featuresDir);
     const base = options.base ?? "origin/main";
-    const paths = findEditedPaths(root, input);
+    const paths = findEditedPaths(root, options.stdin ?? "{}");
     const reasons: string[] = [];
     for (const edited of paths) {
       const reason = editBlockReason(root, features, base, edited.path);
@@ -478,22 +472,13 @@ function namesHook(
   lexicon: Lexicon,
   stdin: string | undefined,
 ): RunResult {
-  let input: unknown = {};
-  try {
-    input = JSON.parse(stdin ?? "{}");
-  } catch {
-    return { code: 0, stdout: "", stderr: "" };
-  }
-  const edited = findEditedPaths(root, input).filter((entry) => !entry.deleted);
+  const edited = findEditedPaths(root, stdin ?? "{}").filter((entry) => !entry.deleted);
   if (edited.length === 0) return { code: 0, stdout: "", stderr: "" };
-  const problems: NameProblem[] = [];
-  for (const entry of edited) {
-    const file = toRepositoryFile(root, entry.path);
-    if (!listFiles(root, config).includes(file) || isBrokenSchema(root, file)) continue;
-    problems.push(
-      ...withoutBaseline(checkNames(root, config, lexicon, [file]), loadBaseline(root)),
-    );
-  }
+  const listed = new Set(listFiles(root, config));
+  const files = edited
+    .map((entry) => entry.path)
+    .filter((file) => listed.has(file) && !isBrokenSchema(root, file));
+  const problems = withoutBaseline(checkNames(root, config, lexicon, files), loadBaseline(root));
   if (problems.length === 0) return { code: 0, stdout: "", stderr: "" };
   return {
     code: 2,
