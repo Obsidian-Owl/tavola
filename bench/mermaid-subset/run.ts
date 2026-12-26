@@ -93,9 +93,13 @@ console.error(`layout set: ${layout.length}`);
 // The two limit diagrams: draw, convert and check the scene, without the layout measure.
 const limits: Record<string, unknown>[] = [];
 for (const [name, text] of [["limit flowchart", makeLimitFlowchart()], ["limit sequence", makeLimitSequence()]]) {
-  const dom = await call<Record<string, any>>("measure", text, { layouts: ["dagre"], loss: true, defects: false });
-  const worker = await call<Record<string, unknown>>("measureWorker", text);
-  limits.push({ name, dom: dom.dagre, worker });
+  for (const layout of ["dagre", "elk"] as const) {
+    const t = Date.now();
+    const dom = await call<Record<string, any>>("measure", text, { layouts: [layout], loss: true, defects: false });
+    const domMs = Date.now() - t;
+    const worker = await call<Record<string, unknown>>("measureWorker", text, layout);
+    limits.push({ name, layout, dom: dom[layout], domMs, worker });
+  }
 }
 
 const timing = await measureConversion(page, [

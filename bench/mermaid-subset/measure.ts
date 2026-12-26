@@ -22,15 +22,17 @@ export const median = (ms: number[]) => { const s = [...ms].sort((a, b) => a - b
 // with the throttle, and the Worker path is timed without it and scaled by the ratio measured on the page.
 export async function measureConversion(page: Page, texts: { name: string; text: string }[], warmUp = 5, count = 30) {
   const cdp = await page.context().newCDPSession(page);
-  const rows: { name: string; domThrottled: number[]; domPlain: number[]; worker: number[] }[] = [];
+  const rows: { name: string; layout: string; domThrottled: number[]; domPlain: number[]; worker: number[] }[] = [];
   for (const { name, text } of texts) {
-    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
-    const domPlain = await page.evaluate(([t, w, c]) => (window as any).exp08.time(t, w, c), [text, warmUp, count] as const);
-    const worker = await page.evaluate(([t, w, c]) => (window as any).exp08.timeWorker(t, w, c), [text, warmUp, count] as const);
-    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
-    const domThrottled = await page.evaluate(([t, w, c]) => (window as any).exp08.time(t, w, c), [text, warmUp, count] as const);
-    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
-    rows.push({ name, domThrottled, domPlain, worker });
+    for (const layout of ["dagre", "elk"]) {
+      await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+      const domPlain = await page.evaluate(([t, w, c, l]) => (window as any).exp08.time(t, w, c, l), [text, warmUp, count, layout] as const);
+      const worker = await page.evaluate(([t, w, c, l]) => (window as any).exp08.timeWorker(t, w, c, l), [text, warmUp, count, layout] as const);
+      await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+      const domThrottled = await page.evaluate(([t, w, c, l]) => (window as any).exp08.time(t, w, c, l), [text, warmUp, count, layout] as const);
+      await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+      rows.push({ name, layout, domThrottled, domPlain, worker });
+    }
   }
   return rows;
 }

@@ -110,7 +110,7 @@ export function renderReport(r: any, header?: any): string {
   say();
 
   say("Limit diagrams (pins §10 block limits): scene size and scene check.");
-  for (const l of r.limits ?? []) say(`- ${l.name}: DOM ${l.dom?.sceneNodes} scene nodes, ${l.dom?.sceneBytes} bytes, check ${JSON.stringify(l.dom?.sceneProblems)}, lost ${l.dom?.loss?.lostNodes}/${l.dom?.loss?.lostEdges}/${l.dom?.loss?.lostLabels}; Worker ${l.worker?.sceneBytes} bytes, check ${JSON.stringify(l.worker?.sceneProblems)}, draw ${Math.round(l.worker?.renderMs)} ms`);
+  for (const l of r.limits ?? []) say(`- ${l.name}, ${l.layout ?? "dagre"}: page measure ${l.domMs ?? "?"} ms; DOM ${l.dom?.sceneNodes} scene nodes, ${l.dom?.sceneBytes} bytes, check ${JSON.stringify(l.dom?.sceneProblems)}, lost ${l.dom?.loss?.lostNodes}/${l.dom?.loss?.lostEdges}/${l.dom?.loss?.lostLabels}; Worker ${l.worker?.sceneBytes} bytes, check ${JSON.stringify(l.worker?.sceneProblems)}, draw ${Math.round(l.worker?.renderMs)} ms`);
   const bytes = drawn.filter((d: any) => d.fit.passes && d.dom?.sceneBytes).map((d: any) => d.dom.sceneBytes);
   if (bytes.length) say(`Scene bytes of the passing sample: median ${median(bytes)}, p95 ${p95(bytes)}, max ${Math.max(...bytes)}; over 1 MiB: ${bytes.filter((b: number) => b > 1048576).length}.`);
   say();
@@ -119,6 +119,13 @@ export function renderReport(r: any, header?: any): string {
   const s = r.sizes;
   say(`Gzip: DOM converter ${kib(s.domConverter)}; Worker converter ${kib(s.workerConverter)}; Worker shim (linkedom and geometry) ${kib(s.shim)}; Worker converter with shim ${kib(s.workerTotal)}. Limit 45 KiB.`);
   const ratios = r.timing.map((t: any) => median(t.domThrottled) / median(t.domPlain)).filter(Number.isFinite);
+  for (const layout of ["dagre", "elk"]) {
+    const rs = r.timing.filter((t: any) => (t.layout ?? "dagre") === layout);
+    if (!rs.length) continue;
+    const real = rs.filter((t: any) => !t.name.startsWith("limit"));
+    const worstReal = Math.max(...real.map((t: any) => p95(t.domThrottled)));
+    say(`- ${layout}: DOM p95 at 4x: limit flowchart ${p95(rs.find((t: any) => t.name === "limit flowchart").domThrottled).toFixed(1)}, limit sequence ${p95(rs.find((t: any) => t.name === "limit sequence").domThrottled).toFixed(1)}, slowest real ${worstReal.toFixed(1)} ms. Worker p95 no throttle: limit flowchart ${p95(rs.find((t: any) => t.name === "limit flowchart").worker).toFixed(1)}, slowest real ${Math.max(...real.map((t: any) => p95(t.worker))).toFixed(1)} ms.`);
+  }
   const ratio = median(ratios);
   say(`Throttle ratio on the page (median of medians): ${ratio.toFixed(2)}.`);
   say("| Diagram | DOM p95, 4x throttle | Worker p95, no throttle | Worker p95 x ratio |");

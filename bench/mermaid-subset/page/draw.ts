@@ -89,8 +89,8 @@ async function measureWorker(text: string, layout: "dagre" | "elk" = "dagre") {
   return out;
 }
 
-async function timeWorker(text: string, warmUp: number, count: number) {
-  const r = await ask({ text, layout: "dagre", timing: { warmUp, count } });
+async function timeWorker(text: string, warmUp: number, count: number, layout: "dagre" | "elk" = "dagre") {
+  const r = await ask({ text, layout, timing: { warmUp, count } });
   return r.ok ? (r.ms as number[]) : [];
 }
 
@@ -121,8 +121,8 @@ async function measure(text: string, options: { layouts: ("dagre" | "elk")[]; lo
   return out;
 }
 
-async function time(text: string, warmUp: number, count: number) {
-  const svg = await drawDiagram(text, "dagre");
+async function time(text: string, warmUp: number, count: number, layout: "dagre" | "elk" = "dagre") {
+  const svg = await drawDiagram(text, layout);
   for (let i = 0; i < warmUp; i++) convertToScene(svg);
   const ms: number[] = [];
   for (let i = 0; i < count; i++) {
