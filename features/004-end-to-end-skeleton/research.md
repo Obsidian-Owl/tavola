@@ -11,7 +11,7 @@
 
 | Topic | Decision | Reason | Options that lost |
 |---|---|---|---|
-| Commit order | A setup commit holds the pins, the Playwright config, the tasks, the CI jobs and the core manifest. The red commit follows. | The red commit may change only tests and the test map. Without the config, Playwright loads each test file in the repository, and the red run fails before it names its token. | Config in the red commit: the scenario test guard rejects it |
+| Commit order | A setup commit holds the pins, the Playwright config, the tasks, the CI jobs and the core manifest. The red commit follows. | The red commit may change only tests and the test map. Without the config, Playwright loads each test file in the repository, and the red run fails before it names its token. | Config in the red commit: the scenario test guard rejects it. The project lead accepted this order as U40. |
 | Where the runners sit | Root `devDependencies` and the root catalogue | Biome, oxlint and `tsc` sit there too. `@tavola/core` keeps zero dependencies. | Dev dependencies of `@tavola/core`: each later package would repeat them |
 | Vite | 8.4.4, the newest release older than the 7-day release age of `pnpm-workspace.yaml` on 26 December 2026 | Vitest 5.1.2 needs Vite 6, 7 or 8 as a peer, and pnpm installs no peer by itself | Vite 7: older, with no gain |
 | Playwright Test | 1.66.0, as pins §7.1 says | 1.66.1 came out on 17 December, so a later slice can move the pin | 1.66.1: a change of a pin is not part of this slice |

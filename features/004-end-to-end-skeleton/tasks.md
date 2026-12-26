@@ -11,7 +11,7 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 
 ## Phase 0: setup (implementer, no product code)
 
-The red commit may change only tests and the test map, so the runners must exist before it ([research](research.md#1-decisions), commit order). This phase adds no file under `packages/core/src/`.
+The red commit may change only tests and the test map, so the runners must exist before it ([U40](../../docs/architecture/decision-register.md#owner-decisions-u)). This phase adds no file under `packages/core/src/`.
 
 - [ ] T001 [S-002, S-003] Pin Vitest 5.1.2, Vite 8.4.4 and `@playwright/test` 1.66.0 in the catalogue, add them as root dev dependencies, and add `packages/core` to the workspace. Run `pnpm install` to update the lockfile. Files: `pnpm-workspace.yaml`, `package.json`, `pnpm-lock.yaml`
 - [ ] T002 [S-001] Add the `@tavola/core` manifest: `private`, `type: module`, version `0.0.0`, no dependencies, and an `exports` entry for `./dist/index.js` with its types. Add its tsconfig: composite, `rootDir` `src`, `outDir` `dist`, `rewriteRelativeImportExtensions`, `types: []`. Add the test tsconfig with Node types, and the root reference. Files: `packages/core/package.json`, `packages/core/tsconfig.json`, `packages/core/test/tsconfig.json`, `tsconfig.json`

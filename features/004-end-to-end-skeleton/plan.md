@@ -31,7 +31,7 @@ flowchart LR
 | Item | Value |
 |---|---|
 | CALM change | None. The `core` node already names `packages/core/**`. The package has no dependency, so it needs no relationship. |
-| Decision records | None new. ENG-10 chose Vitest and Playwright Test. U38 allows the layer 3 tests on the real repository. |
+| Decision records | [U40](../../docs/architecture/decision-register.md#owner-decisions-u): the setup commit before the red commit. ENG-10 chose Vitest and Playwright Test. U38 allows the layer 3 tests on the real repository. |
 | Impact | Root `package.json`, `pnpm-workspace.yaml`, `tsconfig.json`, `playwright.config.ts`, `knip.json`, `biome.json`, `.oxlintrc.json`, `.gitignore`, `mise.toml`, `.github/workflows/ci.yml`, `packages/core/`, `tools/factory/test/scenarios/`, a Vite row in pins §7.1, two glossary rows |
 
 The `no-io` control of the `core` node still holds: the package has no code. Its tsconfig loads no Node types, so a Node import fails the type check. SL-09 adds the lint rules (spec §4).
