@@ -215,6 +215,8 @@ Homes: [implementation](architecture/implementation.md), [engineering](architect
 | Must-pass case | The example file. [Implementation §4.1](architecture/implementation.md#41-classes) gives its pass rule. |
 | Conformance harness | The program that runs the conformance suite against an implementation |
 | Adapter | A program that connects an implementation to the conformance harness by JSON lines |
+| Node adapter | The adapter of `@tavola/core`, in `tools/conformance` |
+| Results file | The JSON file of one conformance run: `conformance/results/<implementation>/<version>.json` ([conformance §4.2](spec/conformance.md#42-results-file)) |
 | Corpus | `conformance/corpus/`: real documents that CI checks ([engineering §2](architecture/engineering.md#2-repository-layout)) |
 | Hermetic test | A test that uses no network |
 | Unit test | A test of test layer 1, run by Vitest, `go test` or pytest ([engineering §5.1](architecture/engineering.md#51-test-layers)) |

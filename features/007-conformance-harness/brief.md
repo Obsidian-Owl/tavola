@@ -5,7 +5,7 @@
 > - **Who:** each session that builds SL-09 and later core slices, and the project lead, who approves this brief.
 > - **Decision:** Small lane, with an appetite of 450 changed lines.
 
-**Status:** draft. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [conformance case format](../../docs/spec/conformance.md#2-conformance-case).
+**Status:** current. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [conformance case format](../../docs/spec/conformance.md#2-conformance-case).
 
 ## 1. Problem
 
