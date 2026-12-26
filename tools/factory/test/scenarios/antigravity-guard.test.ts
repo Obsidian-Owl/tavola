@@ -84,7 +84,14 @@ function folderWithOnlyGit(): string {
   return folder;
 }
 
-/** A temporary folder with a stub `curl` that writes bytes that are not the `mise` archive. */
+/** The tools that the bootstrap runs before it extracts the archive, apart from `curl`. */
+const BOOTSTRAP_TOOLS = ["uname", "mktemp", "rm", "sha256sum", "tar", "mkdir", "install"];
+
+/**
+ * A temporary folder with a stub `curl` that writes bytes that are not the `mise` archive, and
+ * links to the other tools of the bootstrap. A `PATH` of only this folder holds no `mise`, even
+ * on a host with `mise` in a system folder.
+ */
 function folderWithStubCurl(): string {
   const folder = mkdtempSync(join(tmpdir(), "stub-curl-"));
   const stub = join(folder, "curl");
@@ -100,6 +107,11 @@ function folderWithStubCurl(): string {
     ].join("\n"),
   );
   chmodSync(stub, 0o755);
+  for (const tool of BOOTSTRAP_TOOLS) {
+    const found = spawnSync("/bin/sh", ["-c", `command -v ${tool}`], { encoding: "utf8" });
+    const toolPath = found.stdout.trim();
+    if (toolPath.length > 0) symlinkSync(toolPath, join(folder, tool));
+  }
   return folder;
 }
 
@@ -146,7 +158,7 @@ describe("cloud bootstrap for Antigravity remote agents", () => {
     const run = spawnSync("/bin/sh", [BOOTSTRAP], {
       cwd: work,
       encoding: "utf8",
-      env: { HOME: home, PATH: `${folderWithStubCurl()}:/usr/bin:/bin` },
+      env: { HOME: home, PATH: folderWithStubCurl() },
     });
     assert.notEqual(run.status, 0, run.stdout);
     assert.match(run.stderr, /FAILED|did not match/i);
