@@ -30,7 +30,7 @@ This slice is in the Experiment lane ([factory §2](../../docs/factory/README.md
 |---|---|---|---|---|
 | S-001 | The generated files of FR-003 and a CI runner | The harness runs | The report gives the median and the 95th percentile of each measure of FR-004 to FR-006, with a verdict against [pins §9](../../docs/architecture/pins.md#9-time-budgets) | `report.md`: budgets |
 | S-002 | The CPU throttle of FR-007 | The harness parses files of growing size | The report gives the largest body that parses in less than 2 s. That size is the proposed body byte limit. | `report.md`: body byte limit |
-| S-003 | Timings from the CI runner and from the laptop of FR-008 | The harness compares them | The report gives the calibration factor and the spread of its samples | `report.md`: calibration |
+| S-003 | Timings from the CI runner and from the laptop of FR-008 | The harness compares them | The report gives a calibration factor for each CI CPU, and the spread of its samples | `report.md`: calibration |
 
 ## 3. Rules
 
@@ -42,10 +42,10 @@ This slice is in the Experiment lane ([factory §2](../../docs/factory/README.md
 | FR-004 | Core parse MUST time one call of `parse(bytes)` on each 50 KiB file, in Node.js and in headless Chromium. |
 | FR-005 | The LSP measure MUST time a re-parse of the changed top-level block after a one-line edit, on files up to 1 MiB. |
 | FR-006 | The binary measure MUST time one check request to a Node.js SEA over standard I/O, with its start-up included. |
-| FR-007 | The body byte measure MUST run in headless Chromium with a 4 times CPU throttle, the slowest device of pins §9. It MUST grow the body in 256 KiB steps up to the 32 MiB file limit. |
-| FR-008 | The calibration factor MUST be the ratio of the median core parse on the CI runner to that on the laptop. The project lead runs the harness once on their own 2024 laptop. The report names its model, and the factor stays provisional until O20 closes. |
+| FR-007 | The body byte measure MUST run in headless Chromium with a 4 times CPU throttle, the slowest device of pins §9. It MUST grow the body in 256 KiB steps, up to the 32 MiB file limit. It MAY stop at the first median of 4 s of CI time ([research](research.md#1-decisions), row "Size sweep"). |
+| FR-008 | The calibration factor MUST be the ratio of the median core parse on the CI runner to that on the laptop. The project lead runs the harness once on their own 2024 laptop. The report names its model, and the factor stays provisional until O20 closes. Each CI run gets its own factor, because runner CPUs differ. |
 | FR-009 | The report MUST name the runner, the CPU, the Node.js and Chromium versions, the throttle and the commit of the harness. |
-| FR-010 | The merged change MUST set the body byte limit in pins §10 and the calibration factor in pins §9, and close O16. |
+| FR-010 | The merged change MUST set the body byte limit in pins §10 and a calibration factor for each CI CPU in pins §9, and close O16. |
 
 ## 4. Non-goals
 
@@ -57,7 +57,7 @@ This slice is in the Experiment lane ([factory §2](../../docs/factory/README.md
 
 ## 5. Edge cases
 
-- Two CI runs differ by more than 10% in a median: the report shows both, and uses the slower one.
+- Two CI runs differ by more than 10% in a median: the report shows both, and uses the slower one after calibration.
 - Above 256 KiB, the core parses in a Worker ([pins §9](../../docs/architecture/pins.md#9-time-budgets)). The CDP throttle does not slow a Worker, so the body byte measure times the same parse on the page ([research](research.md#1-decisions)).
 - A measure misses its budget: the report gives the margin in per cent and the input that missed.
 - The worst-case file parses slower than the 1 MiB prose file: the limit uses the worst case.

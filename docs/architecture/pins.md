@@ -225,7 +225,7 @@ The docs name these tools and services. A Tavola release pins none of them. `too
 
 ## 9. Time budgets
 
-The reference laptop and the reference phone are 2024 devices. Open item O20 names both device models. A calibration factor converts CI timings to the reference laptop. The specification editor records it in M0 (ENG-12).
+The reference laptop and the reference phone are 2024 devices. Open item O20 names both device models. A calibration factor converts CI timings to the reference laptop (ENG-12). It depends on the runner CPU, so a run on another CPU measures its own factor. EXP-06 gives 1.80 for an Intel Xeon 6975P-C runner and 2.72 for an AMD EPYC 7763 runner. Both stay provisional until O20 closes, because a 2024 MacBook Pro with an M4 Pro stands in for the reference laptop ([report](../../features/002-parse-speed/report.md#4-calibration)).
 
 | Measure | Budget | Device | Proof | Id |
 |---|---|---|---|---|
@@ -258,7 +258,7 @@ Most rows are the safety ceilings for every viewer (SEC-17, C23). A row named "b
 | Entry | Limit | Id |
 |---|---|---|
 | File | 32 MiB | SEC-17 |
-| Body byte limit | 1 MiB until EXP-06 sets the final value (O16) | SEC-17 |
+| Body byte limit | 512 KiB, from [EXP-06](../../features/002-parse-speed/report.md#3-body-byte-limit) (O16); provisional until O20 closes | SEC-17 |
 | Front matter, without the signature line (line 2 only when it matches `signature-candidate`) | 64 KiB | SEC-17 |
 | Signature payload on line 2 | 64 KiB of base64url | SEC-14 |
 | Block nesting (lists, block quotes) | 32 levels | SEC-17 |
@@ -503,4 +503,4 @@ Each value has one home, so two files cannot give two values. Exact pins make ea
 
 - [engineering](engineering.md): the process that applies these values.
 - [roadmap](roadmap.md#2-exit-criteria-and-platform-gates): the milestones, their exit criteria and their platform gates.
-- [open-items](open-items.md): O16, O20 and O21 can change values here.
+- [open-items](open-items.md): O20 and O21 can change values here.
