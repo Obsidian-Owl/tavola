@@ -5,7 +5,7 @@
 > - **Who:** each agent session in Antigravity, locally or in a remote agent, and the project lead, who approves this brief.
 > - **Decision:** Small lane, with an appetite of 300 changed lines. Agents for Antigravity wait for the harness agents slice.
 
-**Status:** draft. **Read next:** [factory §8](../../docs/factory/README.md#8-agents), [guardrails §1](../../docs/factory/guardrails.md#1-where-guardrails-sit).
+**Status:** current. **Read next:** [factory §8](../../docs/factory/README.md#8-agents), [guardrails §1](../../docs/factory/guardrails.md#1-where-guardrails-sit).
 
 ## 1. Problem
 
@@ -39,7 +39,7 @@ The slice has three parts:
 
 | Risk | Effect | Response |
 |---|---|---|
-| The hook fails open when `node` or `git` is missing | An edit to a frozen test goes through | The open choice on the fail mode decides. CI stays the authority in both cases. |
+| The guard cannot run, because `node` or `git` is missing | An edit to a frozen test goes through, since Antigravity ignores hook errors | The hook file denies `edit_file` and `write_file` when the guard cannot run. The project lead chose this on 26 December 2026. |
 | Remote agents do not run workspace hooks | No guard in the cloud | The spec records what the Antigravity docs say. CI stays the authority. |
 | Restricted Mode skips workspace hooks until the folder is trusted | No guard in an untrusted folder | Factory §8 states the trust step, as it does for Codex. |
 | The Antigravity payload or tool names change | The guard finds no paths | A test pins the documented payload. The reader reads only `toolCall.args.Path`. |
@@ -47,4 +47,4 @@ The slice has three parts:
 
 ## 5. Next step
 
-The project lead approves the lane, the appetite, the deferral of agents and the fail mode. Then run `/speckit-specify`.
+The project lead approved the lane, the appetite and the deferral of agents on 26 December 2026. Next, run `/speckit-specify`.
