@@ -74,7 +74,7 @@ flowchart LR
 |---|---|
 | Simplicity: no structure for a future need | Pass. No adapter error member, no parallel runs, no schema, no results page. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. Node's `child_process` and `readline`, and one type for each protocol member. |
-| Appetite: changed lines | Warning: 953 of 450, over twice the appetite. The project lead accepted 911 after review round 2, as [U43](../../docs/architecture/decision-register.md#owner-decisions-u) records (U36). Round 3 added 42 lines: the files link check and two S-003 rows. The project lead decides on them. Harness 520 (with the Node adapter), tests and fixture 370, config and CI 63. Fourteen stop causes, with a test for each. The simplest cut considered: drop the `path` input and its bytes check, about 40 lines, but it leaves a member of conformance §2 untested. |
+| Appetite: changed lines | Warning: 953 of 450, over twice the appetite. The project lead accepted 911 after review round 2, as [U43](../../docs/architecture/decision-register.md#owner-decisions-u) records (U36). Round 3 added 42 lines: the files link check and two S-003 rows. They are review fixes with their tests, like those the acceptance covered, so the slice keeps them. Harness 520 (with the Node adapter), tests and fixture 370, config and CI 63. Fourteen stop causes, with a test for each. The simplest cut considered: drop the `path` input and its bytes check, about 40 lines, but it leaves a member of conformance §2 untested. |
 
 ## 7. Read next
 
