@@ -47,6 +47,8 @@ run = "pnpm exec playwright test"
 
 [tasks."factory:test"]
 description = "Run the factory tool tests with coverage gates"
+# S-001 deletes and rebuilds packages/core/dist, so wait for the tasks that build or read it.
+wait_for = ["types", "test:browser"]
 dir = "tools/factory"
 run = "node --test --experimental-test-coverage --test-coverage-lines=85 --test-coverage-branches=75 --test-coverage-functions=85 --test-coverage-exclude='test/**' 'test/**/*.test.ts'"
 
