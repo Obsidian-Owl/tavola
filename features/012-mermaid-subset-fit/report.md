@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** the EXP-08 results of four CI runs on 500 public diagrams, 50 grouped flowcharts and two diagrams at the block limits.
 > - **Who:** the renderer lead, who owns O17, and the project lead.
-> - **Decision:** the subset fits 70.4% of real diagrams. ELK replaces dagre, with larger budgets. The scene converter meets the O17 limit outside a Worker, but not yet in one (U48).
+> - **Decision:** the subset fits 70.4% of real diagrams. Mermaid's own ELK layout replaces dagre, with a larger viewer budget. The scene converter meets the O17 limit outside a Worker, but not yet in one (U48).
 
 **Status:** current. **Read next:** [spec](spec.md#2-scenarios), [Mermaid subset](../../docs/spec/mermaid-subset.md#1-accepted-constructs), [scene format](../../docs/spec/scene-format.md#2-scene-types).
 
@@ -73,6 +73,8 @@ S-003. The layout set holds the first 50 grouped flowcharts that pass the fit re
 
 Dagre passes at 25 or fewer, which is 1.1 times the ELK total, rounded up (FR-007). Verdict: **dagre is worse**, so ELK replaces it. ELK has fewer defects in 17 diagrams, and the same in 33. Dagre is never better.
 
+The runs used ELK from `@mermaid-js/layout-elk`. Mermaid 12.4.1 also registers its own `elk` layout. After the review, harness commit `1f87e95` compared the two in this container. On the 50, both gave 22 defects. On 171 flowcharts, the layout set and those that pass, both had the same defect total. The scenes of Mermaid's own ELK were lossless for all 171. So Tavola uses Mermaid's own ELK and needs no extra package.
+
 ## 5. Loss
 
 S-004. The prototype converter turned each SVG into a scene, and the scene check passed for each one (FR-008).
@@ -109,9 +111,10 @@ ELK grows `diagram.js`. After the review, an esbuild build with code splitting d
 | Build | Scripts loaded | Gzip |
 |---|---|---|
 | Mermaid 12.4.1, dagre | 37 | 255.4 KiB |
+| Mermaid 12.4.1, its own ELK | 34 | 700.5 KiB |
 | Mermaid 12.4.1, ELK layout 1.0.2 | 37 | 798.3 KiB |
 
-The dagre value matches the 255 KiB of [pins §8](../../docs/architecture/pins.md#8-bundle-chunk-budgets). With ELK and the converter, `diagram.js` takes about 802 KiB. That is over the 750 KiB budget that pins held for ELK, and over the 900 KiB of `tavola-viewer.html` with the other chunks. U48 raises both budgets.
+The dagre value matches the 255 KiB of [pins §8](../../docs/architecture/pins.md#8-bundle-chunk-budgets). With Mermaid's own ELK and the converter, `diagram.js` takes about 704 KiB, within the 750 KiB budget that pins held for ELK. But `tavola-viewer.html` inlines every chunk, so its 900 KiB budget cannot hold ELK. U48 raises it.
 
 ## 7. Worker
 
@@ -147,7 +150,7 @@ So the PNG path must cap its scale or its canvas size. A full page draw of the f
 ## 8. Records
 
 The merged change closes O17 (FR-013). U48 records the ELK layout, its budgets and the Worker result. These records change with it:
-- [Open items](../../docs/architecture/open-items.md): O17 closes. O41 asks SL-24 for a DOM shim within the O17 limit and a PNG cap. O42 asks for the ELK admission.
-- [Pins](../../docs/architecture/pins.md#5-drawing-engines): Mermaid uses ELK layout 1.0.2. Pins §8 and §9 hold the new budgets and the converter limit.
+- [Open items](../../docs/architecture/open-items.md): O17 closes. O41 gates SL-24 on a DOM shim within the O17 limit and a PNG cap. O42 gates SL-24 on the admission of elkjs.
+- [Pins](../../docs/architecture/pins.md#5-drawing-engines): Mermaid uses its own ELK layout. Pins §8 and §9 hold the budgets and the converter limit.
 - [Engine configuration](../../docs/spec/engine-config.md#11-configuration): `layout` is `elk`.
 - [Conflict log](../../docs/architecture/conflict-log.md): C06 and C07 carry a U48 note.
