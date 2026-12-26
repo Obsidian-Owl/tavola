@@ -25,6 +25,7 @@
 Read on 26 December 2026.
 
 - Workspace hooks live in `.agents/hooks.json`, in the App, the CLI and the IDE. The App skips them in Restricted Mode until the person trusts every folder of the project ([hooks](https://antigravity.google/docs/hooks)).
+- A `matcher` is a regular expression on the tool name. Only `PreToolUse` and `PostToolUse` use one.
 - A tool event has camelCase fields: `toolCall` with `id`, `name` and `args`, then `cwd`, `workspacePaths` and others. `edit_file` and `write_file` name their file in `args.Path`. The shell tool is `run_command`, with `args.CommandLine`.
 - `PreToolUse` blocks only when the hook exits 0 and prints a `decision` of `deny`. A crash, an exit other than 0, a time-out, bad JSON or an unknown decision is logged and ignored. Only hooks that an enterprise administrator requires fail closed.
 - A project manifest `.agents/skills.json` has `entries`, each with a `path`. A relative path starts at the folder that holds `.agents/` ([customization discovery](https://antigravity.google/docs/customization-discovery)).

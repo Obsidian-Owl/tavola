@@ -9,7 +9,7 @@
 
 ## 1. Approach
 
-`findEditedPaths` reads `toolCall.args.Path` after the fields of the other harnesses ([research R1](research.md#1-decisions)). `edit-guard` takes the existing `--json` flag. With it, the guard exits 0 and prints one decision ([contract §2](contracts/antigravity-hook.md#2-output)). `.agents/hooks.json` runs the guard from the root, and prints a fixed deny when the guard does not exit 0 (R3). The hook matches only `edit_file` and `write_file` (R4). `.agents/skills.json`, `.agents/environment.json` and `.agents/bootstrap-cloud.sh` come from the PR 9 branch, with new ids in their comments. `factory.config.json` puts the four files in the high risk class, and `mise run factory:codeowners` writes CODEOWNERS again.
+`findEditedPaths` reads `toolCall.args.Path` after the fields of the other harnesses ([research R1](research.md#1-decisions)). `edit-guard` gets a `--json` flag, the name that `risk` already uses for JSON output. With it, the guard exits 0 and prints one decision ([contract §2](contracts/antigravity-hook.md#2-output)). `.agents/hooks.json` runs the guard from the root, and prints a fixed deny when the guard does not exit 0 (R3). The hook matches only `edit_file` and `write_file` (R4). `.agents/skills.json`, `.agents/environment.json` and `.agents/bootstrap-cloud.sh` come from the PR 9 branch, with new ids in their comments. `factory.config.json` puts the four files in the high risk class, and `mise run factory:codeowners` writes CODEOWNERS again.
 
 ## 2. Architecture
 
@@ -26,7 +26,7 @@ flowchart LR
 | Item | Value |
 |---|---|
 | CALM change | None. `calm.ignoreFolders` holds `tools/**`, and `.agents/` holds no workspace package. |
-| Decision records | ENG-31 names Antigravity and its fail-closed hook. U42 adds Antigravity to the harnesses of U39, with its gaps. |
+| Decision records | ENG-31 names Antigravity and its fail-closed hook. U42 adds Antigravity to the harnesses of U39, with its gaps. U41 is not a gap: slice SL-52, `features/005-spec-risk-class`, holds it. |
 | Impact | `tools/factory/src/hook-input.ts`, `tools/factory/src/cli.ts`, `tools/factory/factory.config.json`, `.github/CODEOWNERS`, `.agents/` (four new files), tests in `tools/factory/test/`, factory §8, guardrails §3, pins §7, glossary, decision register |
 
 ## 3. Test strategy
@@ -52,6 +52,7 @@ Unit tests guard the edge cases of [spec §5](spec.md#5-edge-cases). `hook-input
 | File `.agents/hooks.json`, with the fail-closed wrapper | S-002 | None. Antigravity reads no other hook file. |
 | Files `.agents/environment.json` and `.agents/bootstrap-cloud.sh` | S-003 | No cloud setup. Remote agents would have no `node` or `mise`, so the guard could not run. |
 | File `.agents/skills.json` | FR-006, no scenario. The brief lists it, and the project lead approved the brief on 26 December 2026. | Copy the skills. Two copies drift. |
+| Test helper `agents-hooks.ts`: one reader of the hook file and one fixture builder | S-001, S-002. It removes the repeat that review finding R2-SIM-01 found. | A copy in each test file. A change to the hook file shape or the fixture would then need two edits. |
 | Four risk class paths | FR-008, no scenario. The brief lists them, and the project lead approved it. | No class. A hook change would merge with no person. |
 
 ## 5. Names
