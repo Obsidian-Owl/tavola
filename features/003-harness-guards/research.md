@@ -37,7 +37,7 @@
 
 A live OpenCode 2.5.1 session gave these facts on 16 December 2026.
 
-- The permission event for `edit` and `write` holds `resources` with the path relative to the project, such as `["probe-file.txt"]`.
+- The permission event for `edit` and `write` holds `resources` with the path relative to the session folder, here the root, such as `["probe-file.txt"]`.
 - The event after a tool run has `tool`, `status`, `input` and `result`. `input` holds `path` for `edit` and `write`, not `filePath`. `result` is `{ output, content: [{ type, text }] }`.
 - A plugin file in `.opencode/plugins/` loads on its own, with no package import and no restart.
 - A live OpenCode 2.6.7 session in `tools/factory` on 26 December 2026 showed that `ctx.location.directory` is the session folder, not the root. Each `edit` resource is relative to that folder, whatever form the model sends: `./x` gives `x`, an absolute path gives `../x`, and a new file also gives `edit`. So the plugin resolves each resource against the session folder.

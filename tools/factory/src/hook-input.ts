@@ -79,8 +79,8 @@ function realPath(path: string): string {
 }
 
 /**
- * Reads the file paths from the file lines of a patch body. Codex trims the padding around a
- * file line, so a line with padding before its marker counts too.
+ * Reads the file paths from the file lines of a patch body. Codex trims the padding around an
+ * Add, Update or Delete line. The reader accepts padding before every marker.
  */
 export function parsePatchPaths(text: string): EditedPath[] {
   const result: EditedPath[] = [];

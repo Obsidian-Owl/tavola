@@ -46,7 +46,7 @@ Each scenario has a layer 3 integration test. It runs the real command on a fixt
 | FR-007 | `.codex/hooks.json` MUST call `edit-guard` before each file edit and `names --hook` after it. |
 | FR-008 | An OpenCode project plugin MUST deny each edit that `edit-guard` blocks, with its reason. It MUST give the agent the faults of `names --hook` after each edit. |
 | FR-009 | `opencode.json` MUST deny the reads and the force pushes that `.claude/settings.json` denies. |
-| FR-010 | `opencode.json`, `opencode.jsonc`, `.opencode/`, `.codex/` and `.gemini/` MUST be high risk, like `.claude/settings.json`. `.agents/` MUST be medium risk, like `.claude/`. |
+| FR-010 | `opencode.json`, `opencode.jsonc`, `.mcp.json`, `.opencode/`, `.codex/` and `.gemini/` MUST be high risk, like `.claude/settings.json`. `.agents/` MUST be medium risk, like `.claude/`. |
 | FR-011 | A decision record, factory §8 and the guardrail matrix MUST name the three harnesses and the hook of each. |
 | FR-012 | The change MUST add no new dependency. |
 
@@ -62,7 +62,7 @@ Each scenario has a layer 3 integration test. It runs the real command on a fixt
 
 - A patch moves a frozen test to a new path. The guard blocks it, because the old path is frozen.
 - A patch changes only files that are not frozen. The guard exits 0 and prints nothing.
-- An input has no path, such as a shell call. The guard and the hook exit 0.
+- An input has no path, such as a shell call with no patch file line, like `cat file`. The guard and the hook exit 0.
 - An input is not valid JSON. The guard and the hook exit 0 and do not stop the agent. CI still checks the rule.
 - A patch adds a file that does not parse, such as a schema in the middle of an edit. The hook reports nothing for it, as today.
 - Codex skips project hooks in a repository that it does not trust. The decision record states the trust step.

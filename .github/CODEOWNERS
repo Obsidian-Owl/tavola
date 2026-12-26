@@ -31,6 +31,7 @@
 /.opencode/** @MacAttak
 /opencode.json @MacAttak
 /opencode.jsonc @MacAttak
+/.mcp.json @MacAttak
 /docs/spec/** @MacAttak
 /docs/architecture/decision-register.md @MacAttak
 /docs/architecture/conflict-log.md @MacAttak

@@ -34,6 +34,7 @@
       ".opencode/**",
       "opencode.json",
       "opencode.jsonc",
+      ".mcp.json",
       "docs/spec/**",
       "docs/architecture/decision-register.md",
       "docs/architecture/conflict-log.md",
