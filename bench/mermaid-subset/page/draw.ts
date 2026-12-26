@@ -8,7 +8,9 @@ import { checkScene } from "./scene-check.ts";
 import { findLoss } from "./loss.ts";
 import { countDefects } from "./defects.ts";
 
-mermaid.registerLayoutLoaders(elkLayouts);
+// OWN_ELK: use the ELK layout that Mermaid 12.4.1 registers itself, not @mermaid-js/layout-elk (review of PR 28).
+declare const OWN_ELK: boolean;
+if (!OWN_ELK) mermaid.registerLayoutLoaders(elkLayouts);
 const convertToScene = (svg: SVGSVGElement) => convertCore(svg, makeDomEnvironment(svg));
 
 // docs/spec/engine-config.md §1.1, with the values of pins §10. The theme values are the Mermaid base theme.
@@ -161,4 +163,11 @@ async function snapshot(text: string, layout: "dagre" | "elk" = "dagre") {
   host.appendChild(drawScene(scene));
 }
 
-(window as unknown as { exp08: unknown }).exp08 = { measure, time, selfTest, snapshot, measureWorker, timeWorker, version: (mermaid as unknown as { version?: string }).version };
+async function svgText(text: string, layout: "dagre" | "elk") {
+  const svg = await drawDiagram(text, layout);
+  const out = svg.outerHTML;
+  host.innerHTML = "";
+  return out;
+}
+
+(window as unknown as { exp08: unknown }).exp08 = { svgText, measure, time, selfTest, snapshot, measureWorker, timeWorker, version: (mermaid as unknown as { version?: string }).version };

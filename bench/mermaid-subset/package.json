@@ -12,6 +12,7 @@
     "playwright": "1.66.0"
   },
   "scripts": {
-    "build": "esbuild page/draw.ts --bundle --format=iife --outfile=dist/draw.js --log-level=warning && esbuild worker/entry.ts --bundle --format=iife --outfile=dist/worker.js --log-level=warning && cp page/index.html dist/"
+    "build": "pnpm run build:one dist false && pnpm run build:one dist-own true",
+    "build:one": "sh -c 'esbuild page/draw.ts --bundle --format=iife --define:OWN_ELK=$1 --outfile=$0/draw.js --log-level=warning && esbuild worker/entry.ts --bundle --format=iife --define:OWN_ELK=$1 --outfile=$0/worker.js --log-level=warning && cp page/index.html $0/'"
   }
 }

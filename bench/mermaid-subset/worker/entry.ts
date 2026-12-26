@@ -6,7 +6,9 @@ import { convertToScene } from "../page/convert.ts";
 import { makeWorkerEnvironment } from "./env-worker.ts";
 import { drawPng } from "./png.ts";
 
-mermaid.registerLayoutLoaders(elkLayouts);
+// OWN_ELK: use the ELK layout that Mermaid 12.4.1 registers itself, not @mermaid-js/layout-elk (review of PR 28).
+declare const OWN_ELK: boolean;
+if (!OWN_ELK) mermaid.registerLayoutLoaders(elkLayouts);
 let counter = 0;
 
 function initialize(layout: "dagre" | "elk") {
