@@ -182,7 +182,7 @@ The docs name these tools and services. A Tavola release pins none of them. `too
 | Go checksum database `sum.golang.org` | None | Public log of the checksum of each Go module version |
 | OpenSSF Best Practices badge | None | Self-assessment of open source security practice |
 | unified | None | JavaScript project of syntax tree tools. It defines mdast. |
-| dagre | None | Mermaid graph layout that EXP-08 compared with ELK. The fallback if ELK fails O42 (U48). |
+| dagre | None | Mermaid graph layout that EXP-08 compared with ELK. Tavola does not use it (U48). |
 | linkedom | None | DOM tree that EXP-08 used as the DOM shim in a Worker. Tavola does not ship it (O41). |
 | ELK (Eclipse Layout Kernel) | None | Mermaid graph layout that the locked Mermaid configuration selects, inside the Mermaid bundle |
 | vega-embed | None | Vega helper library for web pages. Tavola does not use it. |

@@ -57,7 +57,7 @@ All rows sit on the experiment branch. None reaches `main`.
 | Addition | Reason (scenario id) | Simpler option, and why not |
 |---|---|---|
 | `mermaid` 12.4.1 | S-001 to S-005: the engine under test ([pins §5](../../docs/architecture/pins.md#5-drawing-engines)) | None. It is the subject of EXP-08. |
-| `@mermaid-js/layout-elk` 1.0.2 | S-003: the layout that dagre is compared with | None. EXP-08 names ELK. |
+| `@mermaid-js/layout-elk` 1.0.2 | S-003: the layout that dagre is compared with | Mermaid 12.4.1's own `elk` layout. EXP-08 found it equal (report §4), so Tavola does not ship this package (U48). |
 | esbuild 0.28.2 ([pins §7.1](../../docs/architecture/pins.md#71-pinned-tools)) | S-003 to S-005: one page bundle, and the converter bundle that S-005 weighs | Import maps: the size measure needs one minified file anyway |
 | Playwright 1.66.0 | S-002 to S-005: headless Chromium, its CPU throttle and the GitHub page | jsdom: no layout, so no boxes and no defects |
 | A GitHub Actions workflow on the branch | S-005: times from a CI runner | This cloud session container. It is not the runner of pins §9. |
@@ -80,7 +80,7 @@ The harness code never merges, so these names are not public. They still follow 
 
 | Gate | Result |
 |---|---|
-| Simplicity: no structure for a future need | Pass. One folder, no package, no options beyond the seed and the output path. |
+| Simplicity: no structure for a future need | Pass. One folder and one package outside the workspace. Options: the seed, the output path and `--report`. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. The page calls Mermaid and the DOM directly. One result model for each diagram. |
 | Appetite: estimate of changed lines merged to `main` | None of 400 counts: this slice merges only `features/` and `docs/`, which the appetite leaves out. The harness never merges. |
 
