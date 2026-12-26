@@ -61,7 +61,7 @@ Each scenario has a layer 3 test of a repository fact ([U38](../../docs/architec
 - A schema in `docs/spec/schemas/` has no folder in `schemas/examples/`. S-001 fails and names the schema.
 - A check stops at its first failing keyword. So each invalid example breaks the stated keyword first.
 - A text limit counts Unicode code points, not UTF-16 code units. A valid example with characters outside the Basic Multilingual Plane proves this for one schema.
-- The red commit has no `packages/schemas/` yet. Each red run MUST still name its scenario token, and fail because the package does not exist.
+- The red commit has the manifest of `packages/schemas/` but no build script yet. Each red run MUST still name its scenario token, and fail because the build script does not exist.
 
 ## 6. Open questions
 

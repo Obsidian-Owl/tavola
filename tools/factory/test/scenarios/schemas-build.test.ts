@@ -235,7 +235,7 @@ describe("schemas and tree types", () => {
       const code = readFileSync(join(SCHEMAS_DIR, "dist", file), "utf8");
       assert.doesNotMatch(code, /\bimport\s*\(/, `${file} has a dynamic import`);
       for (const match of code.matchAll(
-        /^\s*(?:import|export)\b[^;]*?\bfrom\s*["']([^"']+)["']/gm,
+        /^\s*(?:(?:import|export)\b[^;]*?\bfrom|import)\s*["']([^"']+)["']/gm,
       )) {
         assert.match(match[1] ?? "", /^\.\.?\//, `${file} imports ${match[1]}`);
       }

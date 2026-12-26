@@ -39,7 +39,7 @@ flowchart LR
 |---|---|
 | CALM change | The `schemas` node now says that the build reads `docs/spec/`, and that it holds the tree and diagnostic types. The `core-uses-schemas` link adds the types. No new node or link. |
 | Decision records | [U44](../../docs/architecture/decision-register.md#owner-decisions-u): the examples in `schemas/examples/` and the types made at build. ENG-02 chose precompiled ajv. U38 allows layer 3 tests on the real repository. U40 allows the setup commit. |
-| Impact | `calm/tavola.arch.json`, implementation §2, engineering §2, root `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `tsconfig.json`, `mise.toml`, `knip.json`, `biome.json`, `.oxlintrc.json`, `.gitignore`, `packages/schemas/`, `schemas/examples/`, `tools/factory/test/scenarios/`, a pins §7.1 row, a glossary row, U44, the SL-03 roadmap row |
+| Impact | `calm/tavola.arch.json`, implementation §2, engineering §2, root `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `tsconfig.json`, `mise.toml`, `knip.json`, `biome.json`, `.oxlintrc.json`, `.gitignore`, `packages/schemas/`, `schemas/examples/`, `tools/factory/test/scenarios/`, the pins §6 ajv row and a pins §7.1 row, the glossary rows Schema and Schema mismatch and the U-range row, U44, the SL-03 roadmap row |
 
 esbuild has an install script. `allowBuilds` in `pnpm-workspace.yaml` denies it, because esbuild finds its binary in its platform package. Each new package is a development dependency, so the admission rules of [engineering §4](../../docs/architecture/engineering.md#4-dependencies) for runtime dependencies do not apply.
 

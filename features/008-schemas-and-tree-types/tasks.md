@@ -20,7 +20,7 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 
 ## Phase 1: red tests (test author)
 
-- [X] T007 [S-001, S-002, S-003] Write `008/S-001 …`, `008/S-002 …` and `008/S-003 …`, one for each row of spec §2, as the plan's test strategy says. Each child process gets an environment with no `NODE_V8_COVERAGE`. Files: `tools/factory/test/scenarios/schemas-build.test.ts`
+- [X] T007 [S-001, S-002, S-003] Write `008/S-001 …`, `008/S-002 …` and `008/S-003 …`, one for each row of spec §2, as the plan's test strategy says. The coverage exclude of `factory:test` keeps the package builds that the child processes load out of the gates ([research](research.md#1-decisions)). Files: `tools/factory/test/scenarios/schemas-build.test.ts`
 - [X] T008 Write `test-map.json`: S-001, S-002 and S-003 in layer 3. Set the spec status to `current`. Run each test, and confirm that each fails because the build script does not exist. Commit with the trailer `Factory-Step: red`. Then run `mise run factory:red-first`. Files: `features/008-schemas-and-tree-types/spec.md`, `features/008-schemas-and-tree-types/test-map.json`
 
 ## Phase 2: code (implementer)
