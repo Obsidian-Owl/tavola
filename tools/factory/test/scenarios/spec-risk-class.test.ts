@@ -12,24 +12,27 @@ function readRepositoryText(path: string): string {
   return readFileSync(join(REPO_ROOT, path), "utf8");
 }
 
-/** The first line of `factory risk` for a branch that changes one file, with the real config. */
-function classifyOneFile(file: string): string {
+/**
+ * The first line of `factory risk` with the real config, for a branch that `change` makes from a
+ * base of `files`. Git's rename detection is on, as by default, whatever the user's git config says.
+ */
+function classifyBranch(files: Record<string, string>, change: (fixture: Fixture) => void): string {
   const config: object = JSON.parse(readRepositoryText("tools/factory/factory.config.json"));
-  const fixture = new Fixture({}, config);
+  const fixture = new Fixture(files, config);
+  fixture.git("config", "diff.renames", "true");
   fixture.git("checkout", "-q", "-b", "work");
-  fixture.write({ [file]: "changed\n" }).commit("change");
+  change(fixture);
+  fixture.commit("change");
   return run(["risk", "--base", "main"], fixture.root).stdout.split("\n")[0] ?? "";
 }
 
-/** The first line of `factory risk` for a branch that renames one file, with the real config. */
+function classifyOneFile(file: string): string {
+  return classifyBranch({}, (fixture) => fixture.write({ [file]: "changed\n" }));
+}
+
 function classifyRename(from: string, to: string): string {
-  const config: object = JSON.parse(readRepositoryText("tools/factory/factory.config.json"));
   const text = "# Spec\n\nThe same text on both sides, so git sees a rename.\n";
-  const fixture = new Fixture({ [from]: text }, config);
-  fixture.git("checkout", "-q", "-b", "work");
-  fixture.git("mv", from, to);
-  fixture.commit("rename");
-  return run(["risk", "--base", "main"], fixture.root).stdout.split("\n")[0] ?? "";
+  return classifyBranch({ [from]: text }, (fixture) => fixture.git("mv", from, to));
 }
 
 describe("spec risk class", () => {
