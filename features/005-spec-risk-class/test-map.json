@@ -1,0 +1,14 @@
+{
+  "tests": [
+    {
+      "scenario": "S-001",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/spec-risk-class.test.ts"
+    },
+    {
+      "scenario": "S-002",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/spec-risk-class.test.ts"
+    }
+  ]
+}
