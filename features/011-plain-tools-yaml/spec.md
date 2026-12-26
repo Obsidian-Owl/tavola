@@ -52,7 +52,7 @@ This slice is in the Experiment lane ([factory §2](../../docs/factory/README.md
 
 ## 4. Non-goals
 
-- Do not build the Tavola YAML parser or the canonical writer. SL-09 builds them. The branch writer is throw-away.
+- Do not build the Tavola YAML parser or the canonical writer. SL-09 builds the parser, and SL-12 builds the writer. The branch writer is throw-away.
 - Do not change the writer rules, the hazard table or the id form. The report proposes each fix, and SL-08 decides.
 - Do not test tools outside FR-003 and the save tools of S-002, such as Typora or Pandoc.
 

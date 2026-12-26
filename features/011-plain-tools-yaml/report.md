@@ -23,7 +23,7 @@ The screenshots are in `bench/plain-tools/evidence/` on the harness branch. They
 | GitHub | File view | 5 of 5 | Pass |
 | VS Code stand-in: markdown-it with HTML and links on | Preview set-up | 5 of 5 | Pass |
 | GitLab | File view, in a private project | 5 of 5 | Pass |
-| VS Code | Markdown preview | 2 of 5: the heading file and the example file with its asset section | Pass, in part. The stand-in covers the other 3. |
+| VS Code | Markdown preview | 2 of 5: the heading file and the example file with its asset section | Pass, in part. The stand-in hides them in the other 3, but it does not prove pins §11. |
 | Obsidian 1.16.2 | Reading view | 2 of 5: the heading file and the file with two assets | Pass, in part. The rich block, table and example files did not run. |
 | Obsidian 1.16.2 | Live Preview | 0 of 2 | Fail. Each id comment and the whole asset section show as dimmed source text. |
 
@@ -47,7 +47,7 @@ All four tools keep each comment byte for byte. So S-002 passes for Prettier and
 
 S-003 fails. GitHub keeps the space before the id comment in its id, so `## Revenue <!-- id: revenue -->` gets the GitHub id `revenue-`. Tavola trims the text first, and gets the slug `revenue`.
 
-| Heading, in file order | Slug by format §7 | GitHub id |
+| Heading, in file order | Slug by format §7 | GitHub id and GitLab id |
 |---|---|---|
 | `# Slug set`, the control, outside the ten of FR-004 | `slug-set` | `slug-set` |
 | `## Revenue <!-- id: revenue -->` | `revenue` | `revenue-` |
@@ -61,7 +61,7 @@ S-003 fails. GitHub keeps the space before the id comment in its id, so `## Reve
 | `## Revenue <!-- id: revenue-two -->` | `revenue-2` | `revenue--1` |
 | `## Parse call` | `parse-call-1` | `parse-call` |
 
-All ten headings of FR-004 differ, and the control is equal. GitLab gives the same 11 ids as GitHub.
+All ten headings of FR-004 differ, and the control is equal. GitLab gives the same 11 ids as GitHub. Claude's browser read the `href` of each heading anchor in the GitLab file view, on 27 December 2026 and again during review. The GitLab result line in `results-device.jsonl` lists them.
 
 The differences have two causes:
 
@@ -82,9 +82,12 @@ The result also makes these statements false, and O35 corrects them:
 
 ## 5. Escaped HTML (S-004)
 
+S-004 passes: the report lists each set-up of FR-003 and what it shows. 4 of the 7 set-ups hide the comments. That misses the RK5 control of [roadmap §3](../../docs/architecture/roadmap.md#3-main-risks), which asks for a comment form that 5 of 7 hide. O37 asks whether the comment form or the control changes.
+
 | Set-up of FR-003 | What it shows |
 |---|---|
-| GitHub, GitLab, the VS Code preview, the Obsidian reading view | Nothing. Section 2 has each row. |
+| GitHub, GitLab | Nothing, in 5 of 5 files |
+| The VS Code preview, the Obsidian reading view | Nothing, in the 2 of 5 files that ran. Section 2 has each row. |
 | Obsidian Live Preview | Each comment as dimmed source text. It is an editor view, so it shows the source and does not escape the HTML. |
 | markdown-it 15.1.1 with its defaults | Each id comment as text at the end of its heading, and the whole asset section as one paragraph of base64 |
 | micromark 4.0.3 with its defaults | The same as markdown-it |
@@ -105,11 +108,11 @@ Each reader gave this typed JSON for `date: 2026-12-11`:
 | PyYAML 6.0.5 | `{"date": {"$timestamp": "2026-12-11"}}` |
 | go-yaml v4.0.0 | `{"date": {"$timestamp": "2026-12-11T00:00:00Z"}}` |
 
-Each of the 228 failed reader-case pairs is a plain scalar in a YAML 1.1 timestamp form. Each reader fails the same 114 cases:
+Each of the 228 failed reader-case pairs is a plain scalar that matches the YAML 1.1 timestamp pattern. The harness tags each date or time `$timestamp`. Each reader fails the same 114 cases, in three forms:
 
 | Form | Example | Cases, each reader | PyYAML gives | go-yaml gives |
 |---|---|---|---|---|
-| Date | `2026-12-11` | 64 | A date | A time at midnight UTC |
+| Date | `2026-12-11` | 64 | A date, tagged `$timestamp` | A time at midnight UTC |
 | Date and time, with `T` and an offset | `2026-12-11T09:30:00+10:00` | 35 | A time with the offset | A time with the offset |
 | Date and time, with a space and no offset | `2026-12-11 09:30:00` | 15 | A time with no zone | A time in UTC |
 
@@ -123,13 +126,13 @@ The hazard table of [tavola-grammar §8](../../docs/spec/tavola-grammar.md#8-tav
 | PyYAML 6.0.5 | 86 of 200 | 200 of 200 |
 | go-yaml v4.0.0 | 86 of 200 | 200 of 200 |
 
-Proposed fix (FR-010): add the three YAML 1.1 timestamp forms to the hazard table. W02 then quotes each one, and `syntax.yaml-implicit-type` warns on it. O36 holds the choice.
+Proposed fix (FR-010): add the whole YAML 1.1 timestamp pattern to the hazard table. It also matches forms that the cases did not test, such as a space before the offset, a lower-case `t` and one-digit months. W02 then quotes each match, and `syntax.yaml-implicit-type` warns on it. O36 holds the choice.
 
 ## 7. Format stability (S-006)
 
 S-006 passes. The throw-away writer formats 200 canonical cases and 20 non-canonical inputs. The second run changes no byte in 220 of 220. The first run changes each of the 20 non-canonical inputs, and none of the 200 canonical cases.
 
-The writer is not the core writer. SL-09 builds that, and it can reuse the two-run check.
+The writer is not the canonical writer. SL-12 builds that, and it can reuse the two-run check.
 
 ## 8. Method notes
 

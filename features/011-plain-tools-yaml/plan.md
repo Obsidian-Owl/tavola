@@ -75,7 +75,7 @@ The harness code never merges, so these names are not public. They still follow 
 | `findVisibleComments` | Heading id comment, asset section | None |
 | `buildCases` | None: a case is not a glossary term | `buildTestFile` in SL-04, on its branch only |
 | `loadWithJsYaml`, `load_with_pyyaml`, `loadWithGoYaml` | Tavola YAML | None |
-| `renderCanonicalYaml` | Canonical writer | None. SL-09 owns the real writer. |
+| `renderCanonicalYaml` | Canonical writer | None. SL-12 owns the real writer. |
 | `renderReport` | None | `renderReport` in SL-04, on its branch only |
 
 ## 6. Gates
@@ -84,7 +84,7 @@ The harness code never merges, so these names are not public. They still follow 
 |---|---|
 | Simplicity: no structure for a future need | Pass. One folder and no package. `run.ts` has two flags, `--out` and `--report` (T010), and no other options. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. Each check calls its tool directly. One result row model ([research](research.md#1-decisions), row "Results"). |
-| Appetite: changed lines of code merged to `main` | Zero. Only docs merge: `features/`, two roadmap rows, four open items, one traceability cell and two counts. The appetite leaves docs out. |
+| Appetite: changed lines of code merged to `main` | Zero. Only docs merge: `features/`, two roadmap rows, four open items, one traceability cell and three counts. The appetite leaves docs out. |
 
 ## 7. Read next
 

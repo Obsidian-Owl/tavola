@@ -29,11 +29,11 @@ The report proves six scenarios:
 5. js-yaml, PyYAML and go-yaml give identical values for 200 canonical cases.
 6. A second format run changes no byte.
 
-What merges to `main`: the brief, the spec, the report `features/011-plain-tools-yaml/report.md`, the roadmap rows, and one open item for each proposed fix.
+What merges to `main`: the paths of the Impact row in [plan §2](plan.md#2-architecture). They are the feature folder, the SL-06 and SL-08 rows, O35 to O38, the traceability status and three counts.
 
 ## 3. Non-goals
 
-- Do not build the Tavola YAML parser or the canonical writer. Any writer on the branch is throw-away, and SL-09 builds the core.
+- Do not build the Tavola YAML parser or the canonical writer. Any writer on the branch is throw-away, and SL-12 builds the canonical writer.
 - Do not change the writer rules, the hazard table or the id form. The report gives each fault and a proposed fix, and SL-08 decides.
 - Do not test tools outside the experiment rows, such as Typora or Pandoc.
 
@@ -43,7 +43,7 @@ What merges to `main`: the brief, the spec, the report `features/011-plain-tools
 |---|---|---|
 | The GitLab Markdown API needs a sign-in, and the cloud gets HTTP 429 | No GitLab result from the cloud | A choice for the project lead: a GitLab token, or a run on the lead's computer |
 | VS Code and Obsidian are desktop apps | The cloud runs only stand-ins, such as the VS Code markdown-it set-up | The same choice. The report marks each stand-in result. |
-| No Tavola formatter exists | Scenario 6 has nothing to run | A choice for the project lead: a throw-away writer on the branch, or a deferral to SL-09 |
+| No Tavola formatter exists | Scenario 6 has nothing to run | A choice for the project lead: a throw-away writer on the branch, or a deferral to SL-12 |
 | PyYAML and js-yaml make date objects from plain dates | Scenario 5 can fail on W02 output | The report names each case that differs and the writer rule that would fix it |
 
 **Other slices.** SL-03 may move the schemas in `docs/spec/schemas/`. The case generator reads them from `main` when it runs. SL-05 tests the same id and YAML rules with agents, but shares no files.

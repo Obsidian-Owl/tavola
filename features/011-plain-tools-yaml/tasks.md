@@ -33,7 +33,7 @@ Phases 1 to 4 run on the branch `test/exp-02-18-plain-tools`. Phase 5 runs on th
 ## Phase 4: runs (experiment branch)
 
 - [x] T011 [S-001] [S-002] [S-003] [S-004] [S-005] [S-006] Run [quickstart §1](quickstart.md#1-run-in-the-cloud) and push the branch. Files: `bench/plain-tools/results-cloud.jsonl`
-- [x] T012 [S-001] [S-002] Run [quickstart §2](quickstart.md#2-run-on-the-project-leads-computer) with the project lead. Files: `bench/plain-tools/results-device.jsonl`
+- [x] T012 [S-001] [S-002] [S-003] Run [quickstart §2](quickstart.md#2-run-on-the-project-leads-computer) with the project lead. Files: `bench/plain-tools/results-device.jsonl`
 
 ## Phase 5: report (feature branch)
 

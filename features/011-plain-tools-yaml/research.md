@@ -17,7 +17,7 @@
 | Visible text | Playwright reads `innerText` and the accessibility tree of each rendered page | FR-002 counts both text and accessible names | A search of the HTML: a comment node is in the HTML but not shown |
 | Comment probe | Each id comment holds a unique id, and the asset section holds base64. A probe is the id, or any 16 characters of base64. | A probe shows a leak with no false match on prose | The `<!--` text alone: an escaping tool can drop it |
 | Readers | js-yaml `load`, PyYAML `safe_load`, go-yaml `Unmarshal` into `any` | FR-008: the default safe load of each tool | The full loaders: not what a plain tool does |
-| Typed JSON | Each reader prints values with a type tag for dates and times, such as `{"$date": "2026-12-11"}` | A date object must not equal a string | Plain JSON: it turns a date back into a string |
+| Typed JSON | Each reader prints values with a type tag for dates and times, such as `{"$timestamp": "2026-12-11"}` | A date object must not equal a string | Plain JSON: it turns a date back into a string |
 | go-yaml | v4.0.0 of `go.yaml.in/yaml`, the module of the YAML organisation | The old `gopkg.in/yaml.v3` path no longer gets releases | goccy/go-yaml: a fuzz reference of engineering F3, not the EXP-18 tool |
 | Results | One JSON line for each check: the tool, its version, the view, the input, the verdict and the evidence | One model for both halves | A file for each tool: harder to compare |
 | Versions | Each npm and PyPI version is at least 7 days old on 26 December 2026. The Go module go.yaml.in/yaml/v4 v4.0.0 came out on 4 November 2026. | The release age rule of [pins §13](../../docs/architecture/pins.md#13-release-rules) | The newest versions: markdown-it 15.2.1 is 3 days old |

@@ -21,7 +21,7 @@ Expected: one result line for each check of S-001 to S-006, except the app check
 1. The lead connects a scratch folder, and the session copies the sample files into it.
 2. For each of VS Code and Obsidian, the lead approves the app. The session opens each sample file and reads the view.
 3. The session makes the one-character edit of S-002, saves, and copies the file back.
-4. The session uploads the sample files to a private GitLab project and reads each file view. It uses Claude's own browser, signed in to GitLab only, and opens no other site.
+4. The session uploads the sample files to a private GitLab project and reads each file view. It also reads the `href` of each heading anchor in the slug file. It uses Claude's own browser, signed in to GitLab only, and opens no other site.
 5. The session writes one result line for each check, with a screenshot, into `results-device.jsonl`. It crops each screenshot to the app window and checks it for personal data before the push.
 
 Expected: a verdict for each app and view of FR-003, and a save verdict for VS Code and Obsidian.
