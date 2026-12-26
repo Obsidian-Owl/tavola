@@ -12,6 +12,9 @@
     "tools/factory": {
       "entry": ["test/**/*.test.ts"],
       "project": ["src/**/*.ts", "test/**/*.ts"]
+    },
+    "packages/schemas": {
+      "project": ["src/**/*.ts", "scripts/**/*.ts"]
     }
   }
 }

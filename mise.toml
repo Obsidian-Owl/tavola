@@ -28,8 +28,13 @@ run = "pnpm exec biome format --write ."
 description = "Lint with type-aware oxlint rules"
 run = "pnpm exec oxlint --type-aware --deny-warnings"
 
+[tasks."schemas:build"]
+description = "Make the validators and the types of @tavola/schemas from docs/spec/"
+run = "node packages/schemas/scripts/build-schemas.ts"
+
 [tasks.types]
-description = "Type check every workspace package with tsc"
+description = "Make the generated sources, then type check every workspace package with tsc"
+depends = ["schemas:build"]
 run = "pnpm exec tsc -b"
 
 [tasks.knip]
