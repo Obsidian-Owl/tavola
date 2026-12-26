@@ -13,7 +13,7 @@ Phases 1 to 4 run on the branch `test/exp-01-agent-output`. Phase 5 runs on the 
 
 ## Phase 1: checker (experiment branch)
 
-- [ ] T001 Create the branch `test/exp-01-agent-output` from `main`. Add a package with exact pins of micromark 4.0.3, micromark-extension-gfm 3.0.0, `yaml` 2.9.1, ajv 8.20.0 and esbuild 0.28.2 ([plan §4](plan.md#4-complexity-ledger)). Keep it out of the workspace. Files: `bench/agent-output/package.json`, `bench/agent-output/pnpm-lock.yaml`, `bench/agent-output/pnpm-workspace.yaml`
+- [ ] T001 Create the branch `test/exp-01-agent-output` from `main`. Add a package with the exact pins of [plan §4](plan.md#4-complexity-ledger). Keep it out of the workspace. Files: `bench/agent-output/package.json`, `bench/agent-output/pnpm-lock.yaml`, `bench/agent-output/pnpm-workspace.yaml`
 - [ ] T002 [S-001] [S-005] Copy the EXP-06 `parse.ts`, and extend it to return the front matter, each fence with its offsets, each heading and each marker block. Files: `bench/agent-output/parse.ts`
 - [ ] T003 [S-001] [S-005] Write `checkFile(bytes)`: fences, ids, front matter, `chart`, `dataset` and view markers, with the schemas in `docs/spec/schemas/` (FR-001, FR-007). Each diagnostic has the fields of the [diagnostic object](../../docs/spec/diagnostic.md#fields). Files: `bench/agent-output/check.ts`
 - [ ] T004 [S-004] Write `applyFixes` for each `machineApplicable` fix of `checkFile`, at most 10 passes. Files: `bench/agent-output/fixes.ts`
@@ -49,4 +49,6 @@ Phases 1 to 4 run on the branch `test/exp-01-agent-output`. Phase 5 runs on the 
 
 ## Order
 
-T001 comes first, then T002. T003 to T006 need T002. T007 to T010 can run beside them, and T008 needs T003. T011 needs T008 and T009. T012 needs T004. T014 needs T010 to T013. T015 to T017 run in order after T014. T018 to T021 run in order after T017.
+T001 comes first, then T002. T003 to T006 need T002. T007 to T010 can run beside them, and T008 needs T003. T011 needs T008 and T009. T012 needs T004.
+
+T014 needs T010 to T013. T015 to T017 run in order after T014. T018 to T021 run in order after T017.
