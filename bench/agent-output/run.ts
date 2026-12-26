@@ -1,6 +1,6 @@
 // The EXP-01 runner (FR-004 to FR-006, FR-010). It runs each task 5 times for each agent, in a
 // new folder with the Skill, then the repair loop, and appends one line to results.jsonl.
-// Usage: node run.ts [--agent claude] [--agent codex] [--tasks N] [--attempts N] [--out results.jsonl] [--profile DIR]
+// Usage: node run.ts [--agent claude] [--agent codex] [--tasks N] [--attempts N] [--out results.jsonl] [--profile DIR] [--codex-effort LEVEL]
 import { spawn, spawnSync } from "node:child_process";
 import { appendFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -47,6 +47,7 @@ export function readTasks(): Task[] {
 // With --profile DIR, each CLI runs with its own clean profile, signed in once by the project
 // lead, so no user-level skills, instructions, MCP servers or hooks load (research row "Run folder").
 let profileFolder: string | undefined;
+let codexEffort: string | undefined;
 
 export function agentEnv(command: string): NodeJS.ProcessEnv {
   if (profileFolder === undefined) {
@@ -105,6 +106,9 @@ async function askClaude(prompt: string, cwd: string, sessionId?: string): Promi
 
 async function askCodex(prompt: string, cwd: string, sessionId?: string): Promise<AgentReply> {
   const args = ["exec", "--json", "--sandbox", "workspace-write", "--skip-git-repo-check", "-C", cwd];
+  if (codexEffort !== undefined) {
+    args.push("-c", `model_reasoning_effort="${codexEffort}"`);
+  }
   if (sessionId !== undefined) {
     args.push("resume", sessionId);
   }
@@ -113,13 +117,17 @@ async function askCodex(prompt: string, cwd: string, sessionId?: string): Promis
   let threadId: string | undefined;
   let model: string | undefined;
   let inputTokens = 0;
+  let lastMessage = "";
   let failed = result.code !== 0;
   for (const line of result.stdout.split("\n")) {
     if (line.trim() === "") {
       continue;
     }
     try {
-      const event = JSON.parse(line) as { type?: string; thread_id?: string; model?: string; usage?: { input_tokens?: number; cached_input_tokens?: number } };
+      const event = JSON.parse(line) as { type?: string; thread_id?: string; model?: string; usage?: { input_tokens?: number; cached_input_tokens?: number }; item?: { type?: string; text?: string } };
+      if (event.type === "item.completed" && event.item?.type === "agent_message" && typeof event.item.text === "string") {
+        lastMessage = event.item.text;
+      }
       if (event.type === "thread.started" && event.thread_id !== undefined) {
         threadId = event.thread_id;
       }
@@ -136,7 +144,15 @@ async function askCodex(prompt: string, cwd: string, sessionId?: string): Promis
       // Not a JSON line.
     }
   }
-  return { sessionId: threadId ?? sessionId, model, inputTokens, ok: !failed, text: `${result.stdout.slice(-2000)}\n${result.stderr.slice(-2000)}` };
+  model ??= /^model:\s*(\S+)/m.exec(result.stderr)?.[1] ?? codexConfigModel();
+  return { sessionId: threadId ?? sessionId, model, inputTokens, ok: !failed, text: `${lastMessage}\n${result.stderr.slice(-2000)}` };
+}
+
+function codexConfigModel(): string | undefined {
+  const home = agentEnv("codex").CODEX_HOME ?? join(process.env.HOME ?? "", ".codex");
+  const config = join(home, "config.toml");
+  const model = existsSync(config) ? /^model\s*=\s*"([^"]+)"/m.exec(readFileSync(config, "utf8"))?.[1] : undefined;
+  return model === undefined ? undefined : `${model} (config)`;
 }
 
 async function ask(agent: AgentName, prompt: string, cwd: string, sessionId: string | undefined, retries: { count: number }): Promise<AgentReply> {
@@ -259,6 +275,8 @@ export async function runTask(agent: AgentName, task: Task, attempt: number, run
     valid: countErrors(draft) === 0,
     validAfterRepair: countErrors(final) === 0,
     finalText: finalText === draftText ? undefined : finalText,
+    agentText: reply.text.slice(0, 2000),
+    codexEffort: agent === "codex" ? (codexEffort ?? "default") : undefined,
     finishedAt: new Date().toISOString(),
   };
 }
@@ -289,6 +307,9 @@ async function main(): Promise<void> {
   const runsFolder = valueOf("--runs", join(tmpdir(), "tavola-exp01-runs"));
   if (args.includes("--profile")) {
     profileFolder = valueOf("--profile", "");
+  }
+  if (args.includes("--codex-effort")) {
+    codexEffort = valueOf("--codex-effort", "");
   }
   const allTasks = readTasks();
   // A pilot takes reports and decks in turn, so a small run covers both kinds.
