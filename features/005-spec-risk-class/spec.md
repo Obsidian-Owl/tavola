@@ -28,7 +28,7 @@ Each scenario has a layer 3 test of a repository fact ([U38](../../docs/architec
 
 | Id | Given | When | Then | Test |
 |---|---|---|---|---|
-| S-001 | A repository with the factory config of this branch | A branch changes only `features/NNN-name/spec.md`, or only `features/NNN-name/test-map.json` | `factory risk` says high for each. A branch that changes only `features/NNN-name/brief.md` stays low. | 3, from the plan |
+| S-001 | A repository with the factory config of this branch | A branch changes only `features/NNN-name/spec.md`, or only `features/NNN-name/test-map.json`, or renames the spec to another name | `factory risk` says high for each. The rename is high too (FR-005). A branch that changes only `features/NNN-name/brief.md` stays low. | 3, from the plan |
 | S-002 | The CODEOWNERS file and the factory config of this branch | A user reads CODEOWNERS and runs `factory check` | CODEOWNERS gives `/features/*/spec.md` and `/features/*/test-map.json` to the code owner, and `factory check` reports no CODEOWNERS problem | 3, from the plan |
 
 ## 3. Rules
@@ -45,7 +45,7 @@ Each scenario has a layer 3 test of a repository fact ([U38](../../docs/architec
 ## 4. Non-goals
 
 - No content rule that reads git history. Paths alone set the class (ENG-21).
-- No change to the edit guard, the trace check or the red-first check.
+- No change to the edit guard or the red-first check. The trace check gains one problem, a feature file that a symbolic link leads to (FR-006).
 - No change to the ruleset or to code owner review (U25).
 
 ## 5. Edge cases

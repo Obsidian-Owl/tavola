@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** add two high globs to the factory config, write CODEOWNERS from it, and move both files to the High row of factory §10.
 > - **Who:** the implementer, and the reviewer of this plan.
-> - **Decision:** no code changes in `risk.ts`. The config holds the paths, so the slice changes data and docs only.
+> - **Decision:** two high globs set the class. Two small code changes close the rename and symlink gaps (FR-005, FR-006). No change to `risk.ts`.
 
 **Status:** draft. **Read next:** [spec](spec.md#2-scenarios), [tasks](tasks.md).
 
@@ -17,14 +17,15 @@
 |---|---|
 | CALM change | None. `tools/**` is in the ignore list of the CALM check. |
 | Decision records | New owner decision U41: a feature's spec and test map are high risk. ENG-21 stays as it is, because paths still set the class. |
-| Impact | `tools/factory/factory.config.json`, `.github/CODEOWNERS`, `docs/factory/README.md` §10 and §13, `docs/architecture/decision-register.md`, `docs/glossary.md` (the U range row), `docs/architecture/delivery-roadmap.md` |
+| Impact | `tools/factory/factory.config.json`, `.github/CODEOWNERS`, `tools/factory/src/git.ts`, `tools/factory/src/features.ts`, `tools/factory/test/trace.test.ts`, `docs/factory/README.md` §10 and §13, `docs/architecture/decision-register.md`, `docs/glossary.md` (the U range row), `docs/architecture/delivery-roadmap.md` |
 
 ## 3. Test strategy
 
 | Scenario | Layer | Test file |
 |---|---|---|
-| S-001 | 3 | `tools/factory/test/scenarios/spec-risk-class.test.ts`: builds a fixture repository with the real factory config, commits one changed file on a branch, and runs `factory risk` |
+| S-001 | 3 | `tools/factory/test/scenarios/spec-risk-class.test.ts`: builds a fixture repository with the real factory config, commits one changed or renamed file on a branch, and runs `factory risk` |
 | S-002 | 3 | `tools/factory/test/scenarios/spec-risk-class.test.ts`: reads the real CODEOWNERS for both lines, and runs `checkCodeowners` on the real repository |
+| FR-006 | 1 | `tools/factory/test/trace.test.ts`: a linked `spec.md`, `test-map.json`, feature folder or features folder gives a trace problem |
 
 ## 4. Complexity ledger
 
@@ -32,6 +33,8 @@
 |---|---|---|
 | Two high globs | S-001 | One `features/**` glob: it would also raise briefs, plans and reports, which decide no proof |
 | Two CODEOWNERS lines, generated | S-002 | None: `factory check` fails when CODEOWNERS and the config differ |
+| `--no-renames` in `changedFiles` | S-001, FR-005 | None: git lists only the new path of a rename |
+| A link check in `loadFeature` | FR-006 | Ban links in the whole repository: wider than the slice |
 
 ## 5. Names
 
@@ -43,9 +46,9 @@
 
 | Gate | Result |
 |---|---|
-| Simplicity: no structure for a future need | Pass. No new code path. |
+| Simplicity: no structure for a future need | Pass. One git flag and one link check, each for a rule of the spec. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. The config stays the one home of the paths. |
-| Appetite: estimate of changed lines | About 90 of 150. The test about 70, the config and CODEOWNERS 4. Docs do not count. |
+| Appetite: estimate of changed lines | About 130 of 150. The scenario test about 50, the trace test about 30, the code about 15, the config and CODEOWNERS 4. Docs do not count. |
 
 ## 7. Read next
 

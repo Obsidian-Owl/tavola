@@ -39,7 +39,7 @@ Every factory slice changes its own `spec.md`, so every slice pull request becom
 
 - No change to the other files of a feature folder, such as `brief.md`, `plan.md` or `report.md`. They stay low.
 - No content rule that reads git history to set the class. Paths alone set it (ENG-21).
-- No change to the edit guard, the trace check or the red-first check.
+- No change to the edit guard or the red-first check. The trace check gains one problem, a feature file that a symbolic link leads to (FR-006).
 - No change to the ruleset or to code owner review, which stays off while one maintainer works alone (U25).
 
 ## 5. Risks
