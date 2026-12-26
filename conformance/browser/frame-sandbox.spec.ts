@@ -64,18 +64,22 @@ test("009/S-002 each frame replies from its Worker, and the view drops a forged 
       const frames = await Promise.all(
         kinds.map((kind) => host.mountFrame(document.body, kind, bundle)),
       );
-      const waiting = frames.map((frame, index) => frame.request({ kind: kinds[index] }));
+      const elements = document.getElementsByTagName("*").length;
+      // Each request is a string of HTML, which the view must return as text and never parse.
+      const waiting = frames.map((frame, index) => frame.request(`<b>${kinds[index]}</b>`));
       // A script in the page forges a reply for each request id while the requests wait.
       window.postMessage({ id: 0, reply: "forged" }, location.origin);
       window.postMessage({ id: 1, reply: "forged" }, location.origin);
-      return Promise.all(waiting);
+      const answers = await Promise.all(waiting);
+      return { answers, added: document.getElementsByTagName("*").length - elements };
     },
     { kinds: KINDS, bundle: ECHO_BUNDLE },
   );
-  expect(replies).toEqual([
-    { echo: { kind: "diagram" }, worker: true },
-    { echo: { kind: "scene" }, worker: true },
+  expect(replies.answers).toEqual([
+    { echo: "<b>diagram</b>", worker: true },
+    { echo: "<b>scene</b>", worker: true },
   ]);
+  expect(replies.added, "elements added to the host page by a reply").toBe(0);
   await page.screenshot({ path: test.info().outputPath("009-S-002.png") });
 });
 

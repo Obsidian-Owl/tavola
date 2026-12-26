@@ -11,7 +11,7 @@ Each task gives its id, its scenario ids and the files that it changes. `[P]` ma
 
 ## Phase 0: docs and setup (no product code)
 
-- [X] T001 Record U45, the CALM change, the glossary rows Boot script and Frame bundle, browser §1, §3, §5, §6 and §8, implementation §3.1, components §5, open item O35, and SL-16 In flight. Run `mise run calm:validate` and doccheck. Files: `docs/architecture/decision-register.md`, `docs/architecture/browser.md`, `docs/glossary.md`, `docs/architecture/delivery-roadmap.md`, `calm/tavola.arch.json`
+- [X] T001 Record U45, the CALM change, the glossary rows Boot script and Frame bundle, browser §1, §3, §5, §6 and §8, implementation §3.1, components §5, open item O35, and SL-16 In flight. Run `mise run calm:validate` and doccheck. Files: `docs/architecture/decision-register.md`, `docs/architecture/browser.md`, `docs/architecture/implementation.md`, `docs/architecture/components.md`, `docs/architecture/open-items.md`, `docs/glossary.md`, `docs/architecture/delivery-roadmap.md`, `calm/tavola.arch.json`
 - [X] T002 [S-001] Add the `@tavola/view` manifest and tsconfig, as for `@tavola/core`, with the DOM library. Add `packages/view` to the workspace and the `tsc -b` references. Files: `packages/view/package.json`, `packages/view/tsconfig.json`, `pnpm-workspace.yaml`, `tsconfig.json`, `pnpm-lock.yaml`
 - [X] T003 [P] [S-001, S-002, S-003, S-004] Add a second Playwright project, `conformance`, with `testDir` `conformance/browser`. Add `conformance/browser/tsconfig.json` with a reference to `packages/view`, and the knip entries. Files: `playwright.config.ts`, `conformance/browser/tsconfig.json`, `tsconfig.json`, `knip.json`
 - [X] T004 Commit the setup as `build(view): add the view package and the conformance browser project`.
@@ -28,6 +28,8 @@ Each task gives its id, its scenario ids and the files that it changes. `[P]` ma
 - [X] T009 [S-001, S-004] Add `buildFramePage` and the boot script, and the Trusted Types policy `tavola-frame`. Files: `packages/view/src/frames/frame-page.ts`, `packages/view/src/frames/boot.ts`, `packages/view/src/frames/trusted-types.ts`
 - [X] T010 [S-001, S-002] Add `mountFrame` and `MountedFrame`, and the package entry. Files: `packages/view/src/frames/mount.ts`, `packages/view/src/index.ts`
 - [X] T011 Run `mise run types` and `mise run test:browser` until each scenario passes. The scenario tests do not change.
+
+- [X] T014 [S-004] Ban HTML sinks in `packages/view/src/` by lint, except in `trusted-types.ts`. Test the rule on a seeded bad file, and test the `tavola-frame` guard at layer 1. Files: `.oxlintrc.json`, `mise.toml`, `knip.json`, `tsconfig.json`, `packages/view/src/frames/mount.ts`, `packages/view/test/`
 
 ## Phase 3: checks (verifier)
 

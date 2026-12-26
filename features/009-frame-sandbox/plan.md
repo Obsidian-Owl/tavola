@@ -34,8 +34,8 @@ flowchart LR
 | Item | Value |
 |---|---|
 | CALM change | Two relationships, `view-mounts-diagram-frame` and `view-mounts-scene-frame`. The `diagram-frame` description says that Mermaid runs in a Worker. Both frame nodes cite U45. |
-| Decision records | [U45](../../docs/architecture/decision-register.md#owner-decisions-u): all third-party code runs in a Worker in each frame. SEC-12 and SEC-13 stay. |
-| Impact | `packages/view/`, `conformance/browser/`, `playwright.config.ts`, `pnpm-workspace.yaml`, `tsconfig.json`, `knip.json`, `pnpm-lock.yaml`, `calm/tavola.arch.json`, browser §1, §3, §5, §6 and §8, implementation §3.1, components §5, open item O35, the glossary, the decision register, the roadmap rows SL-16, SL-17 and SL-21 |
+| Decision records | [U45](../../docs/architecture/decision-register.md#owner-decisions-u): all third-party code runs in a Worker in each frame. U45 amends SEC-12: Mermaid runs in the Worker of the Diagram frame ([O35](../../docs/architecture/open-items.md)). SEC-13 stays. |
+| Impact | `packages/view/`, `conformance/browser/`, `.oxlintrc.json`, `mise.toml`, `playwright.config.ts`, `pnpm-workspace.yaml`, `tsconfig.json`, `knip.json`, `pnpm-lock.yaml`, `calm/tavola.arch.json`, browser §1, §3, §5, §6 and §8, implementation §3.1, components §5, open item O35, the glossary, the decision register, the roadmap rows SL-16, SL-17 and SL-21 |
 
 ## 3. Test strategy
 
@@ -47,6 +47,8 @@ flowchart LR
 | S-004 | 5 | `conformance/browser/frame-sandbox.spec.ts`: strict host page with `require-trusted-types-for 'script'` |
 
 `conformance/browser/support/` holds the hostile bundle, the host pages and the net log reader. The bundle runs one probe for each leak channel that a Worker can reach. Each probe posts its channel id and an outcome: `blocked`, `absent` or `sent`.
+
+Two layer 1 tests in `packages/view/test/unit/` back FR-001 and FR-002. One feeds a page that `buildFramePage` did not build to the `tavola-frame` guard, with and without Trusted Types. The other runs the lint sink rule on a seeded bad file.
 
 ## 4. Complexity ledger
 

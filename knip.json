@@ -10,8 +10,8 @@
       "project": ["src/**/*.ts", "test/**/*.ts"]
     },
     "packages/view": {
-      "entry": [],
-      "project": ["src/**/*.ts"]
+      "entry": ["test/**/*.test.ts", "test/lint/fixtures/*.ts"],
+      "project": ["src/**/*.ts", "test/**/*.ts"]
     },
     "tools/factory": {
       "entry": ["test/**/*.test.ts"],

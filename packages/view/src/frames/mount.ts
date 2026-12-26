@@ -19,10 +19,11 @@ export async function mountFrame(
   bundle: string,
 ): Promise<MountedFrame> {
   const frame = document.createElement("iframe");
-  frame.setAttribute("sandbox", "allow-scripts");
-  frame.setAttribute("referrerpolicy", "no-referrer");
-  frame.setAttribute("allow", "");
-  frame.setAttribute("title", TITLES[kind]);
+  // Properties, not `setAttribute`, so that lint can ban every HTML sink (engineering §3).
+  frame.sandbox.value = "allow-scripts";
+  frame.referrerPolicy = "no-referrer";
+  frame.allow = "";
+  frame.title = TITLES[kind];
   assignFrameSource(frame, await buildFramePage(kind));
   const loaded = new Promise((resolve) => frame.addEventListener("load", resolve, { once: true }));
   parent.append(frame);

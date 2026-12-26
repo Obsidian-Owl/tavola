@@ -59,13 +59,77 @@
     "packages/*/dist",
     "tools/doccheck",
     ".specify",
-    "docs/archive"
+    "docs/archive",
+    "packages/view/test/lint/fixtures"
   ],
   "overrides": [
     {
       "files": ["**/test/**/*.ts", "**/*.test.ts"],
       "rules": {
         "typescript/no-floating-promises": "off"
+      }
+    },
+    {
+      "files": ["packages/view/src/**/*.ts"],
+      "rules": {
+        "no-restricted-properties": [
+          "error",
+          {
+            "property": "innerHTML",
+            "message": "An HTML sink. Only packages/view/src/frames/trusted-types.ts sets srcdoc (engineering §3)."
+          },
+          {
+            "property": "outerHTML",
+            "message": "An HTML sink. Only packages/view/src/frames/trusted-types.ts sets srcdoc (engineering §3)."
+          },
+          {
+            "property": "insertAdjacentHTML",
+            "message": "An HTML sink. Only packages/view/src/frames/trusted-types.ts sets srcdoc (engineering §3)."
+          },
+          {
+            "property": "srcdoc",
+            "message": "An HTML sink. Only packages/view/src/frames/trusted-types.ts sets srcdoc (engineering §3)."
+          },
+          {
+            "property": "setAttribute",
+            "message": "An HTML sink. Only packages/view/src/frames/trusted-types.ts sets srcdoc (engineering §3)."
+          },
+          {
+            "property": "setAttributeNS",
+            "message": "An HTML sink. Only packages/view/src/frames/trusted-types.ts sets srcdoc (engineering §3)."
+          },
+          {
+            "property": "setHTMLUnsafe",
+            "message": "An HTML sink. Only packages/view/src/frames/trusted-types.ts sets srcdoc (engineering §3)."
+          },
+          {
+            "property": "createContextualFragment",
+            "message": "An HTML sink. Only packages/view/src/frames/trusted-types.ts sets srcdoc (engineering §3)."
+          },
+          {
+            "property": "parseFromString",
+            "message": "An HTML sink. Only packages/view/src/frames/trusted-types.ts sets srcdoc (engineering §3)."
+          },
+          {
+            "property": "write",
+            "message": "An HTML sink. Only packages/view/src/frames/trusted-types.ts sets srcdoc (engineering §3)."
+          },
+          {
+            "property": "writeln",
+            "message": "An HTML sink. Only packages/view/src/frames/trusted-types.ts sets srcdoc (engineering §3)."
+          },
+          {
+            "object": "Reflect",
+            "property": "set",
+            "message": "An HTML sink. Only packages/view/src/frames/trusted-types.ts sets srcdoc (engineering §3)."
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/view/src/frames/trusted-types.ts"],
+      "rules": {
+        "no-restricted-properties": "off"
       }
     }
   ]

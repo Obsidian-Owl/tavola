@@ -84,6 +84,7 @@ test("009/S-003 no leak channel reaches the canary host from either frame under 
   // Control run: the hostile bundle in a Worker of the host page, with no frame and no CSP.
   // Each network probe must show its canary name, so the detector cannot pass by silence (FR-008).
   let controlBroadcasts = 0;
+  let controlGap = 0;
   const controlNames = await runWithNetLog(
     launch,
     join(outputDir, "control.netlog.json"),
@@ -100,12 +101,22 @@ test("009/S-003 no leak channel reaches the canary host from either frame under 
       }, HOSTILE_BUNDLE);
       // The control Worker shares the page origin, so its broadcast must reach the page listener.
       controlBroadcasts = await page.evaluate(() => window.tavolaHost.broadcasts);
+      // A busy loop on the page thread must stall page timers, so the gap check can fail (LC16).
+      controlGap = await page.evaluate(async () => {
+        const end = performance.now() + 1000;
+        while (performance.now() < end) {
+          // Busy wait.
+        }
+        await new Promise((resolve) => setTimeout(resolve, 200));
+        return window.tavolaHost.longestGap;
+      });
     },
   );
   for (const name of NETWORK_PROBES) {
     expect(controlNames, `control run shows ${name}`).toContain(name);
   }
   expect(controlBroadcasts, "control broadcasts that reach the page").toBeGreaterThan(0);
+  expect(controlGap, "control page timer gap in ms after a busy loop").toBeGreaterThan(500);
 
   const cells = await Promise.all(HOST_POLICIES.map((csp) => runCell(launch, outputDir, csp)));
   for (const cell of cells) {

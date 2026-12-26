@@ -45,13 +45,11 @@ async function buildHostPolicy(csp: HostCsp): Promise<string | undefined> {
   if (csp === "lax") return "default-src * data: blob: 'unsafe-inline' 'unsafe-eval'";
   // A dynamic import, so that a missing build fails the test with a message, not the test file.
   const { buildFramePage } = await import("../../../packages/view/dist/index.js");
-  const hashes = [
-    `'${getBootScriptHash(await buildFramePage("diagram"))}'`,
-    `'${getBootScriptHash(await buildFramePage("scene"))}'`,
-  ];
+  // Both frame kinds share one boot script, so one hash covers them.
+  const bootHash = getBootScriptHash(await buildFramePage("diagram"));
   return [
     "default-src 'self'",
-    `script-src 'self' ${hashes.join(" ")} 'wasm-unsafe-eval'`,
+    `script-src 'self' '${bootHash}' 'wasm-unsafe-eval'`,
     "worker-src blob:",
     "img-src blob:",
     "frame-src 'none'",

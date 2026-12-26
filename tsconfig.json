@@ -4,6 +4,7 @@
     { "path": "packages/core" },
     { "path": "packages/core/test" },
     { "path": "packages/view" },
+    { "path": "packages/view/test" },
     { "path": "conformance/browser" },
     { "path": "tools/factory" }
   ]
