@@ -1,6 +1,6 @@
 # Open items
 
-**Status:** current. **Purpose:** the open items O1 to O41, each with one owner role, one due milestone and the gate that needs it. **Owner:** specification editor.
+**Status:** current. **Purpose:** the open items O1 to O34, O41 and O42, each with one owner role, one due milestone and the gate that needs it. **Owner:** specification editor.
 
 Each open item has one owner role and one due milestone. If the owner role cannot close an item by its due milestone, it records a new date here. A closed item names the file that closes it. The [roadmap](roadmap.md) gives the milestones.
 
@@ -42,4 +42,5 @@ The Gates column names the exit criterion or platform gate of [roadmap §2](road
 | O32 | Which fonts does a theme get? A theme names fonts only (`font.heading`, `font.body`, `font.mono`). SEC-03 loads fonts only from the viewer origin, never from the file. Options: the reader's installed fonts with a generic fallback, or font files that the viewer ships. The answer also sets how the frames, the `static` pre-render and the PDF get the fonts ([browser §5.1](browser.md#51-directives-for-each-browser-mode) `font-src`). | Renderer lead | M2 | None | Open |
 | O33 | What does a viewer show for a file that is not valid UTF-8 (`syntax.encoding`), and what Tavola tree does `@tavola/core` build from it? | Specification editor | M0 | M0 exit: draft 0.1 rules | Open |
 | O34 | Which extensions run under a policy file that has no `extensions` section? Today the default is `allow` ([data policy §6.5](data-policy.md#65-extension-rules)). Options: keep `allow`, or `prompt`. Decide before SL-30 builds the policy gate. | Security lead | M2 | None | Open |
-| O41 | Can a DOM shim run pinned Mermaid in a Worker within the O17 limit of U48? The linkedom shim adds 107 KiB gzip, and the flowchart at the block limits takes up to 877 ms ([EXP-08 report](../../features/012-mermaid-subset-fit/report.md#7-worker)). SL-24 MAY lower the `mermaid` block limits to meet it. | Renderer lead | M2 | M2 exit: bundle chunk budgets | Open |
+| O41 | Can a DOM shim run pinned Mermaid in a Worker within the O17 limit of [U48](decision-register.md#owner-decisions-u)? The linkedom shim adds 107 KiB gzip. With ELK, the flowchart at the block limits takes 393 ms in a Worker ([EXP-08 report](../../features/012-mermaid-subset-fit/report.md#7-worker)). What caps the canvas, bytes and time of the PNG fallback? The flowchart at the block limits asks for a canvas over the Chromium limit. Lower `mermaid` block limits need a decision id. | Renderer lead | M2 | M2 exit: bundle chunk budgets | Open |
+| O42 | Does `@mermaid-js/layout-elk` 1.0.2 pass the ENG-05 dependency checklist, with elkjs and its EPL-2.0 licence? Does ELK draw under the Diagram frame CSP of [browser §5.1](browser.md#51-directives-for-each-browser-mode)? If either fails, the locked configuration returns to dagre ([U48](decision-register.md#owner-decisions-u)). | Security lead | M2 | None | Open |

@@ -37,7 +37,7 @@ Phases 1 to 3 run on the branch `test/exp-08-mermaid-subset`. Phase 4 runs on th
 ## Phase 4: report and records (feature branch)
 
 - [x] T014 [S-001] to [S-006] Write the report with the sections fit, header, layout, loss, cost and Worker. Name the harness commit. Files: `features/012-mermaid-subset-fit/report.md`
-- [x] T015 Close O17 with the layout and the cost limit. If a verdict fails, add U48 and change the records it names (FR-013). Files: `docs/architecture/open-items.md`, and if needed `docs/architecture/decision-register.md`, `docs/architecture/pins.md`, `docs/spec/engine-config.md`
+- [x] T015 Close O17 with the layout and the cost limit. If a verdict fails, add U48 and change the records it names (FR-013). Files: `docs/architecture/open-items.md`, and if needed `docs/architecture/decision-register.md`, `docs/architecture/pins.md`, `docs/spec/engine-config.md`, `docs/architecture/browser.md`, `docs/architecture/conflict-log.md`, `docs/glossary.md`
 - [x] T016 Run `tools/doccheck/run.sh`, `factory:check` and `factory:names -- --commits`. Check the changed lines against the appetite of 400. Files: none
 - [x] T017 Set SL-07 to Done in the delivery roadmap. Set SL-08 to Ready only if SL-04, SL-05 and SL-06 are Done. Files: `docs/architecture/delivery-roadmap.md`
 

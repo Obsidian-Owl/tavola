@@ -35,7 +35,7 @@ flowchart LR
 |---|---|
 | CALM change | None. The harness is not a product node, and it never merges. |
 | Decision records | None now. FR-013 adds U48 only if a verdict fails. |
-| Impact | No CALM node. Merged paths: `features/012-mermaid-subset-fit/`, `docs/architecture/open-items.md`, `docs/architecture/delivery-roadmap.md`. A failed verdict also changes `docs/architecture/decision-register.md`, and ELK changes `pins.md` and `engine-config.md`. |
+| Impact | No CALM node. Merged paths: `features/012-mermaid-subset-fit/`, `docs/architecture/open-items.md`, `docs/architecture/delivery-roadmap.md`. A failed verdict also changes `docs/architecture/decision-register.md`. ELK changes `pins.md`, `engine-config.md`, `browser.md`, `conflict-log.md` and `glossary.md`. |
 
 ## 3. Test strategy
 
@@ -82,7 +82,7 @@ The harness code never merges, so these names are not public. They still follow 
 |---|---|
 | Simplicity: no structure for a future need | Pass. One folder, no package, no options beyond the seed and the output path. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. The page calls Mermaid and the DOM directly. One result model for each diagram. |
-| Appetite: estimate of changed lines merged to `main` | About 390 of 400: the brief, the spec, the plan files, then the report, about 140, and the records, about 10. |
+| Appetite: estimate of changed lines merged to `main` | None of 400 counts: this slice merges only `features/` and `docs/`, which the appetite leaves out. The harness never merges. |
 
 ## 7. Read next
 

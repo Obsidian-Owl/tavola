@@ -219,11 +219,11 @@ The docs name these tools and services. A Tavola release pins none of them. `too
 |---|---|---|---|
 | `view.js` | 120 KiB; warn above 90 KiB | None | BRW-04, C07, C64 |
 | `chart.js` | 300 KiB | 277 KiB | BRW-04, C07, C64 |
-| `diagram.js` | 750 KiB, with ELK (U48) | 255 KiB, before ELK and the scene converter | BRW-04, C07, C64 |
+| `diagram.js` | 850 KiB, with ELK (U48) | 798 KiB with ELK, before the scene converter ([EXP-08](../../features/012-mermaid-subset-fit/report.md#6-cost)) | BRW-04, C07, C64 |
 | `exthost.js` | 40 KiB | None | BRW-04, C64 |
-| `tavola-viewer.html` | 900 KiB, all bundle chunks inline | None | BRW-04, C64 |
+| `tavola-viewer.html` | 1,350 KiB, all bundle chunks inline | None | BRW-04, C64, U48 |
 
-[Browser §6](browser.md#6-bundle-chunks) gives the load rule of each bundle chunk. CI reads the gzip size of each bundle chunk from the esbuild metafile in each pull request. One byte over the budget fails the pull request (ENG-12).
+[Browser §6](browser.md#6-bundle-chunks) gives the load rule of each bundle chunk. CI reads the gzip size of each bundle chunk from the esbuild metafile in each pull request. One byte over the budget fails the pull request (ENG-12). The scene converter takes at most 45 KiB of `diagram.js` (U48).
 
 ## 9. Time budgets
 
@@ -237,6 +237,7 @@ The reference laptop and the reference phone are 2024 devices. Open item O20 nam
 | LSP check after an edit, file up to 1 MiB | 100 ms at the 95th percentile | Reference laptop | EXP-06; nightly | AGT-01, ENG-12, C64 |
 | Native binary, one check request, start-up included | 250 ms at the 95th percentile | Reference laptop | EXP-06 | ENG-04 |
 | Native binary cold start | 100 ms (measured 32 ms) | CI runner | Nightly | ENG-04, ENG-12 |
+| Scene conversion of one diagram, outside a Worker | 300 ms at the 95th percentile, with a 4 times CPU throttle | CI runner | EXP-08 | U48 |
 | First render, 50 KiB of prose and 50 KiB of tables | 150 ms | Reference laptop, Chromium | Merge queue | BRW-08, ENG-12, C64 |
 | First render, same files | 400 ms | 4 times CPU throttle | Merge queue | BRW-08, ENG-12, C64 |
 | First screen of a long report | Less than 2 s | Reference phone | EXP-07 | BRW-04 |

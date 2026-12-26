@@ -28,4 +28,4 @@ Expected: a result for each diagram of the sample. The job fails if a known case
 2. Run `node run.ts --report results.json`.
 3. Write `features/012-mermaid-subset-fit/report.md` on the feature branch from the output.
 
-Expected: a verdict for each of the five parts of EXP-08, and the O17 answer.
+Expected: a verdict for each of the six parts, S-001 to S-006, and the O17 answer.
