@@ -5,7 +5,7 @@
 > - **Who:** each session that later runs Mermaid, Vega or an extension in a frame, and the project lead, who reviews this spec.
 > - **Decision:** each frame mounts with the attributes and policy of [browser §3](../../docs/architecture/browser.md#3-rules-that-the-renderer-applies). Each runs its bundle in a Worker and returns data by message. The leak matrix gives zero canary hits under three host page CSPs.
 
-**Status:** draft. **Read next:** [brief](brief.md#1-problem), [plan](plan.md).
+**Status:** current. **Read next:** [brief](brief.md#1-problem), [plan](plan.md).
 
 ## 1. Journey
 
