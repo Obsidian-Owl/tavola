@@ -1,5 +1,5 @@
 /** Read the conformance cases of a suite, and check each against conformance §2. */
-import { readdirSync, readFileSync, realpathSync } from "node:fs";
+import { lstatSync, readdirSync, readFileSync, realpathSync, type Stats } from "node:fs";
 import { basename, isAbsolute, join, relative } from "node:path";
 
 /** A fault that stops the run: a broken case, a broken adapter or a bad option. */
@@ -63,12 +63,14 @@ function isDiagnostic(value: unknown): value is ExpectedDiagnostic {
 /** The exact bytes of a `path` input, which MUST resolve inside the files folder of the suite. */
 function readPathInput(suite: string, path: string, file: string): Buffer {
   assertRule(path.startsWith(FILES_PREFIX), file, `input.path must start with ${FILES_PREFIX}`);
-  let filesFolder: string;
+  const filesFolder = join(realpathSync(suite), "files");
+  let folder: Stats;
   try {
-    filesFolder = realpathSync(join(suite, "files"));
+    folder = lstatSync(filesFolder);
   } catch {
     throw new RunStop(`${file}: the suite has no files folder`);
   }
+  assertRule(!folder.isSymbolicLink(), file, "the files folder of the suite must not be a link");
   let target: string;
   try {
     target = realpathSync(join(filesFolder, path.slice(FILES_PREFIX.length)));
