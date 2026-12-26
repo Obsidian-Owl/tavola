@@ -12,7 +12,7 @@
 | Run | Where | Harness commit | Result lines |
 |---|---|---|---|
 | Cloud | The cloud container, on 26 December 2026, with Node.js 22.24.0, Python 3.13 and Go 1.27.5 | `be32398` on `test/exp-02-18-plain-tools` | 1,461 |
-| Apps | The project lead's computer | Open | Open |
+| Apps | The project lead's Mac, on 27 December 2026 (Sydney time), by computer use | `0e9aeb0` | 2, with screenshots in `evidence/` |
 
 The tool versions are in the [ledger](plan.md#4-complexity-ledger). GitHub rendered each file through the contents API on the harness branch.
 
@@ -21,9 +21,9 @@ The tool versions are in the [ledger](plan.md#4-complexity-ledger). GitHub rende
 | Tool | View | Files that hide every probe | Verdict |
 |---|---|---|---|
 | GitHub | File view | 5 of 5 | Pass |
-| VS Code stand-in: markdown-it with HTML and links on | Preview set-up | 5 of 5 | Pass for the stand-in. The real app is open. |
+| VS Code stand-in: markdown-it with HTML and links on | Preview set-up | 5 of 5 | Pass. The real app agrees. |
 | GitLab | File view | Open | Open |
-| VS Code | Preview | Open | Open |
+| VS Code | Markdown preview | 2 of 2 checked: the heading file and the example file with its asset section | Pass |
 | Obsidian | Reading view and Live Preview | Open | Open |
 
 ## 3. Save (S-002)
@@ -32,7 +32,7 @@ The tool versions are in the [ledger](plan.md#4-complexity-ledger). GitHub rende
 |---|---|---|---|
 | Prettier 3.10.3 | 18 of 18 | 2 of 2 | It writes `***` as `---`, against W06. It pads table cells to one width. |
 | mdformat 1.0.0 | 18 of 18 | 2 of 2 | It breaks the front matter in 5 of 5 files. The first `---` becomes a thematic break, and the YAML becomes a heading. |
-| VS Code, Obsidian | Open | Open | Open |
+| VS Code, Obsidian | Open | Open | Open. Computer use cannot type or edit in VS Code, and Obsidian is not installed. |
 
 Both formatters keep each Tavola comment byte for byte. mdformat needs the `mdformat-frontmatter` plugin to keep front matter, and its defaults do not load it.
 
