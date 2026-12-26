@@ -6,6 +6,8 @@
       "**/*.json",
       "!**/node_modules",
       "!packages/*/dist",
+      "!test-results",
+      "!playwright-report",
       "!tools/doccheck",
       "!docs/spec/schemas",
       "!.specify",
