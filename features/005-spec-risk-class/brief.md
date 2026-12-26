@@ -5,7 +5,7 @@
 > - **Who:** the project lead, who approves each merge and this brief, and each later maintainer who reviews by CODEOWNERS.
 > - **Decision:** Small lane, with an appetite of 150 changed lines. Slice SL-52.
 
-**Status:** draft. **Read next:** [factory §10](../../docs/factory/README.md#10-risk-classes-and-merge), [factory §5](../../docs/factory/README.md#5-proof-by-tests).
+**Status:** current. **Read next:** [factory §10](../../docs/factory/README.md#10-risk-classes-and-merge), [factory §5](../../docs/factory/README.md#5-proof-by-tests).
 
 ## 1. Problem
 
