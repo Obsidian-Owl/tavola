@@ -26,7 +26,7 @@ Phases 1 to 3 run on the branch `test/exp-06-parse-speed`. Phase 4 runs on the f
 - [x] T008 [S-002] Write `findBodyByteLimit`: the 256 KiB sweep at a 4 times throttle. It stops at the first median of 4 s or more of CI time (FR-007, research row "Size sweep"). Files: `bench/parse-speed/measure-browser.ts`
 - [x] T009 [P] [S-001] Bundle a check entry with esbuild, and build it with `node --build-sea`. Write `measureRequest`: spawn, send one request on standard input, and read one JSON line, start-up included (FR-006). Files: `bench/parse-speed/binary.ts`, `bench/parse-speed/sea-config.json`, `bench/parse-speed/measure-binary.ts`
 - [x] T010 [S-001] [S-002] [S-003] Write `run.ts`. It runs every measure, or one with `--only`, and writes one `results.json` with the fields of `data-model.md` Run (FR-009). With `--report`, it reads runs and prints the report through `renderReport` and `getCalibrationFactor`. Files: `bench/parse-speed/run.ts`, `bench/parse-speed/report.ts`
-- [x] T011 [S-001] [S-003] Add the workflow: on push to the branch, on `ubuntu-24.04`, with SHA-pinned actions and read-only permissions. It runs `run.ts` and uploads `results-ci.json`. Files: `.github/workflows/parse-speed.yml`
+- [x] T011 [S-001] [S-003] Add the workflow: on push to the branch, on `ubuntu-24.04`, with SHA-pinned actions and read-only permissions. It runs `run.ts` and uploads `results-ci.json` in the artefact `results-ci-attempt-N`. Files: `.github/workflows/parse-speed.yml`
 
 ## Phase 3: runs (experiment branch)
 

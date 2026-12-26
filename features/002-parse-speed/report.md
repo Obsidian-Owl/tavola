@@ -28,7 +28,7 @@ S-001. Each row is the slowest of the four file kinds: prose, tables, mixed and 
 | LSP check after an edit, file up to 1 MiB | Node.js | mixed, 256 KiB | 4.7 | 5.1 | 2.6 | 100 (p95) | meets | 97% |
 | Native binary, one check request | SEA | tables | 211.6 | 314.3 | 117.7 | 250 (p95) | meets | 53% |
 
-The CI columns give the value that the budget uses: the median or the 95th percentile. Every CI 2 value is about 1.5 times its CI 1 value, because the runner CPU differs. So the raw CI 2 binary value of 314.3 is over its budget, but the calibrated value is not.
+The CI columns give the value that the budget uses: the median or the 95th percentile. The CI 2 values are 1.1 to 1.5 times the CI 1 values, because the runner CPU differs. So the raw CI 2 binary value of 314.3 is over its budget, but the calibrated value is not.
 
 The binary keeps the smallest margin. Start-up takes about 90 ms of each CI 1 request: the prose request takes 118 ms at p95, and the prose parse 28 ms.
 
@@ -49,7 +49,7 @@ The limit uses the slowest kind, tables (spec §5). So the body byte limit is 51
 
 ## 4. Calibration
 
-S-003. Each factor is the CI median over the laptop median of the Node.js parse of the 50 KiB prose file (FR-008). The spread is how far the 95th percentile sits above the median, in the worse of the two runs. The last column gives the same ratio for each file kind.
+S-003. Each factor is the CI median over the laptop median of the Node.js parse of the 50 KiB prose file (FR-008). The spread is how far the 95th percentile sits above the median. Each run gives the worse of two ratios: for its CI samples and for the laptop samples. The last column gives the same ratio for each file kind.
 
 | Run | CPU | CI median | Laptop median | Factor | Spread | Ratio for prose, tables, mixed, worst case |
 |---|---|---|---|---|---|---|

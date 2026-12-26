@@ -225,7 +225,7 @@ The docs name these tools and services. A Tavola release pins none of them. `too
 
 ## 9. Time budgets
 
-The reference laptop and the reference phone are 2024 devices. Open item O20 names both device models. A calibration factor converts CI timings to the reference laptop (ENG-12). It depends on the runner CPU. EXP-06 gives 1.80 for an Intel Xeon 6975P-C runner and 2.72 for an AMD EPYC 7763 runner. Both stay provisional until O20 closes, because a 2024 MacBook Pro with an M4 Pro stands in for the reference laptop ([report](../../features/002-parse-speed/report.md#4-calibration)).
+The reference laptop and the reference phone are 2024 devices. Open item O20 names both device models. A calibration factor converts CI timings to the reference laptop (ENG-12). It depends on the runner CPU, so a run on another CPU measures its own factor. EXP-06 gives 1.80 for an Intel Xeon 6975P-C runner and 2.72 for an AMD EPYC 7763 runner. Both stay provisional until O20 closes, because a 2024 MacBook Pro with an M4 Pro stands in for the reference laptop ([report](../../features/002-parse-speed/report.md#4-calibration)).
 
 | Measure | Budget | Device | Proof | Id |
 |---|---|---|---|---|
