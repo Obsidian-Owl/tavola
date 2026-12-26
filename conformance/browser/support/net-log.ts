@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 const CANARY_DOMAIN = "canary.test";
 
 /** Chromium flags: map each canary name to the runner, and write every network event to the net log. */
-export function buildLaunchArgs(netLogPath: string): string[] {
+export function buildLaunchArguments(netLogPath: string): string[] {
   return [
     "--no-proxy-server",
     `--host-resolver-rules=MAP *.${CANARY_DOMAIN} 127.0.0.1`,

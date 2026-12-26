@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
-import type { FrameKind, MountedFrame, mountFrame } from "../../../packages/view/dist/index.js";
+import type { mountFrame } from "../../../packages/view/dist/index.js";
 
 /** The three host page CSPs of the leak matrix (browser §8). */
 export type HostCsp = "none" | "lax" | "strict";
@@ -13,7 +13,7 @@ const VIEW_DIST = join(import.meta.dirname, "../../../packages/view/dist");
 
 // The host page script: it exposes the view to the test, keeps the longest gap between timer ticks and counts broadcasts from frames.
 const HOST_SCRIPT = `import { mountFrame } from "/view/index.js";
-const host = { mountFrame, frames: {}, lastTick: performance.now(), longestGap: 0, broadcasts: 0, violations: [] };
+const host = { mountFrame, lastTick: performance.now(), longestGap: 0, broadcasts: 0, violations: [] };
 setInterval(() => {
   const now = performance.now();
   host.longestGap = Math.max(host.longestGap, now - host.lastTick);
@@ -92,7 +92,6 @@ export async function openHostPage(page: Page, csp: HostCsp): Promise<void> {
 /** What the host page script exposes to the test, as `window.tavolaHost`. */
 interface TavolaHost {
   mountFrame: typeof mountFrame;
-  frames: Partial<Record<FrameKind, MountedFrame>>;
   lastTick: number;
   longestGap: number;
   broadcasts: number;

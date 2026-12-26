@@ -129,7 +129,7 @@ Homes: [browser](architecture/browser.md), [security](architecture/security.md),
 | Managed viewer build | A v1.1 standalone viewer that Tavola generates for one organisation, with its locked policy ([browser §5.1](architecture/browser.md#51-directives-for-each-browser-mode)) |
 | Diagram frame | The sandboxed frame whose Worker runs Mermaid and returns a scene, or PNG bytes ([components §5](architecture/components.md#5-the-mermaid-block)). It is a `srcdoc` frame, or a renderer origin frame under `isolation="origin"` ([browser §4.3](architecture/browser.md#43-isolation-options)). |
 | Scene frame | The sandboxed frame whose Worker runs Vega or an extension and returns a scene. It has the form of the diagram frame. |
-| Frame page | The HTML page of a diagram frame or a scene frame: a release build artefact, never file content |
+| Frame page | The HTML page of a diagram frame or a scene frame: a fixed page that `@tavola/view` builds from its boot script (U45), never file content |
 | Boot script | The one script of a frame page. It starts the Worker for the frame bundle and passes messages through ([browser §1](architecture/browser.md#1-frames-and-data-flow)). |
 | Frame bundle | The third-party code that a frame runs in its Worker: Mermaid, Vega or an extension host. A build artefact, never file content. |
 | Image box | What a remote image shows until it loads: a box with its alt text and its network host |

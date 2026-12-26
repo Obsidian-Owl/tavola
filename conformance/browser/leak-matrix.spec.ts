@@ -4,7 +4,7 @@ import { type Browser, expect, test } from "@playwright/test";
 import type { FrameKind } from "../../packages/view/dist/index.js";
 import { HOSTILE_BUNDLE, LEAK_PROBES } from "./support/hostile-bundle.ts";
 import { type HostCsp, openHostPage } from "./support/host-page.ts";
-import { buildLaunchArgs, findCanaryNames } from "./support/net-log.ts";
+import { buildLaunchArguments, findCanaryNames } from "./support/net-log.ts";
 
 const KINDS: FrameKind[] = ["diagram", "scene"];
 const HOST_POLICIES: HostCsp[] = ["none", "lax", "strict"];
@@ -30,7 +30,7 @@ async function runWithNetLog(
   run: (browser: Browser) => Promise<void>,
 ): Promise<string[]> {
   mkdirSync(dirname(netLogPath), { recursive: true });
-  const browser = await launch(buildLaunchArgs(netLogPath));
+  const browser = await launch(buildLaunchArguments(netLogPath));
   try {
     await run(browser);
   } finally {
@@ -83,6 +83,7 @@ test("009/S-003 no leak channel reaches the canary host from either frame under 
 
   // Control run: the hostile bundle in a Worker of the host page, with no frame and no CSP.
   // Each network probe must show its canary name, so the detector cannot pass by silence (FR-008).
+  let controlBroadcasts = 0;
   const controlNames = await runWithNetLog(
     launch,
     join(outputDir, "control.netlog.json"),
@@ -97,11 +98,14 @@ test("009/S-003 no leak channel reaches the canary host from either frame under 
           worker.postMessage({ id: 0, request: "probe" }, []);
         });
       }, HOSTILE_BUNDLE);
+      // The control Worker shares the page origin, so its broadcast must reach the page listener.
+      controlBroadcasts = await page.evaluate(() => window.tavolaHost.broadcasts);
     },
   );
   for (const name of NETWORK_PROBES) {
     expect(controlNames, `control run shows ${name}`).toContain(name);
   }
+  expect(controlBroadcasts, "control broadcasts that reach the page").toBeGreaterThan(0);
 
   const cells = await Promise.all(HOST_POLICIES.map((csp) => runCell(launch, outputDir, csp)));
   for (const cell of cells) {

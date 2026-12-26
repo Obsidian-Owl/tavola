@@ -145,7 +145,7 @@ v1 has one pre-render profile, `static`. It writes no script.
 
 ## 5. Content security policies
 
-The renderer does not depend on the host page CSP for its own rules (§3). The policies below are a second check. In each value, `'sha256-…'` stands for the hashes that the release publishes. `BOOT` names the boot script of a frame. The frame bundle runs in a `blob:` Worker, so no hash names it (U45).
+The renderer does not depend on the host page CSP for its own rules (§3). The policies below are a second check. In each value, `'sha256-…'` stands for the hashes that the release publishes. `BOOT` names the boot script, which both frame kinds share. The frame bundle runs in a `blob:` Worker, so no hash names it (U45).
 
 ### 5.1 Directives for each browser mode
 
@@ -179,7 +179,7 @@ Embedded mode: each renderer release publishes `tavola-csp.json` with the values
 ```json
 {
   "release": "1.0.0",
-  "script-src": ["'self'", "'sha256-BOOT-DIAGRAM'", "'sha256-BOOT-SCENE'", "'wasm-unsafe-eval'"],
+  "script-src": ["'self'", "'sha256-BOOT'", "'wasm-unsafe-eval'"],
   "worker-src": ["blob:"],
   "img-src": ["blob:"],
   "frame-src": ["'none'"],
@@ -237,7 +237,7 @@ The release folder holds `view.js` and its bundle chunks (BRW-04). [Pins](pins.m
 | `tavola-viewer.html` | All of the above, inline | Standalone viewer |
 
 - The renderer imports bundle chunks relative to `import.meta.url`. A file can never name a bundle chunk.
-- `chart.js` and `diagram.js` are JavaScript modules that export their frame bundle as a string. `view.js` builds each frame page and posts the frame bundle to it, so the host page needs no `connect-src` for either (U45). The release folder pins the frame bundle together with `view.js`.
+- `chart.js` and `diagram.js` are JavaScript modules that export their frame bundle as a string. `view.js` builds each frame page and posts the frame bundle to it, so the host page needs no `connect-src` for either (U45). `tavola-release.json` lists the SRI hash of each frame bundle and of `view.js` ([engineering §8](engineering.md#8-releases)).
 - A text-only document loads only `view.js`.
 - The validator stages in `view.js` give the fallback decisions, such as the theme fallback of [themes and PDF §2](themes-and-pdf.md#2-theme-file). [Validator §1](validator.md#1-stages) gives when a viewer runs stages 7 and 8.
 - Each rich block first shows its title, description and control at a fixed size ([components §6](components.md#6-render-paths-in-the-browser)).

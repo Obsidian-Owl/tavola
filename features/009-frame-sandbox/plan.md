@@ -35,7 +35,7 @@ flowchart LR
 |---|---|
 | CALM change | Two relationships, `view-mounts-diagram-frame` and `view-mounts-scene-frame`. The `diagram-frame` description says that Mermaid runs in a Worker. Both frame nodes cite U45. |
 | Decision records | [U45](../../docs/architecture/decision-register.md#owner-decisions-u): all third-party code runs in a Worker in each frame. SEC-12 and SEC-13 stay. |
-| Impact | `packages/view/`, `conformance/browser/`, `playwright.config.ts`, `pnpm-workspace.yaml`, `tsconfig.json`, `knip.json`, `pnpm-lock.yaml`, `calm/tavola.arch.json`, browser §1 and §3, the glossary, the decision register, the roadmap row SL-16 |
+| Impact | `packages/view/`, `conformance/browser/`, `playwright.config.ts`, `pnpm-workspace.yaml`, `tsconfig.json`, `knip.json`, `pnpm-lock.yaml`, `calm/tavola.arch.json`, browser §1, §3, §5, §6 and §8, implementation §3.1, components §5, open item O35, the glossary, the decision register, the roadmap rows SL-16, SL-17 and SL-21 |
 
 ## 3. Test strategy
 
@@ -65,7 +65,7 @@ flowchart LR
 | `mountFrame`, `MountedFrame` | Diagram frame, Scene frame | No other `mount*` name. "Mount" puts an element in the page. |
 | `buildFramePage` | Frame page | `build*` of the verb lexicon |
 | `FrameKind`: `"diagram"`, `"scene"` | Diagram frame, Scene frame | `Isolation` of the renderer API |
-| Boot script, frame bundle (glossary rows) | New rows | "BOOT" and "BUNDLE" of browser §5 |
+| Boot script, frame bundle (glossary rows) | New rows | "BOOT" of browser §5 |
 | `frame-sandbox.spec.ts`, `leak-matrix.spec.ts` | Frame page; leak matrix | `load.spec.ts` of SL-01 |
 
 ## 6. Gates

@@ -11,7 +11,7 @@ Each task gives its id, its scenario ids and the files that it changes. `[P]` ma
 
 ## Phase 0: docs and setup (no product code)
 
-- [X] T001 Record U45, the CALM change, the glossary rows Boot script and Frame bundle, browser §1 and §3, and SL-16 In flight. Run `mise run calm:validate` and doccheck. Files: `docs/architecture/decision-register.md`, `docs/architecture/browser.md`, `docs/glossary.md`, `docs/architecture/delivery-roadmap.md`, `calm/tavola.arch.json`
+- [X] T001 Record U45, the CALM change, the glossary rows Boot script and Frame bundle, browser §1, §3, §5, §6 and §8, implementation §3.1, components §5, open item O35, and SL-16 In flight. Run `mise run calm:validate` and doccheck. Files: `docs/architecture/decision-register.md`, `docs/architecture/browser.md`, `docs/glossary.md`, `docs/architecture/delivery-roadmap.md`, `calm/tavola.arch.json`
 - [X] T002 [S-001] Add the `@tavola/view` manifest and tsconfig, as for `@tavola/core`, with the DOM library. Add `packages/view` to the workspace and the `tsc -b` references. Files: `packages/view/package.json`, `packages/view/tsconfig.json`, `pnpm-workspace.yaml`, `tsconfig.json`, `pnpm-lock.yaml`
 - [X] T003 [P] [S-001, S-002, S-003, S-004] Add a second Playwright project, `conformance`, with `testDir` `conformance/browser`. Add `conformance/browser/tsconfig.json` with a reference to `packages/view`, and the knip entries. Files: `playwright.config.ts`, `conformance/browser/tsconfig.json`, `tsconfig.json`, `knip.json`
 - [X] T004 Commit the setup as `build(view): add the view package and the conformance browser project`.
@@ -32,4 +32,4 @@ Each task gives its id, its scenario ids and the files that it changes. `[P]` ma
 ## Phase 3: checks (verifier)
 
 - [X] T012 Run `/speckit-factory-verify`. Count the changed lines against the appetite of 900.
-- [X] T013 Set SL-16 to Done. Set SL-17 to Ready. Add LC17 and LC18 to the SL-21 row, if the LC17 decision defers them. Files: `docs/architecture/delivery-roadmap.md`
+- [X] T013 Set SL-16 to Done. Set SL-17 to Ready. Add LC17 and LC18 to the SL-21 row, as [research §1](research.md#1-decisions) decides. Files: `docs/architecture/delivery-roadmap.md`

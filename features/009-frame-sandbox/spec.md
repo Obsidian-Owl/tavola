@@ -38,7 +38,7 @@ Each scenario has a layer 5 Playwright test in `conformance/browser/`, in Chromi
 | Id | Rule |
 |---|---|
 | FR-001 | `packages/view/src/frames/` MUST hold the frame code. Only `src/frames/trusted-types.ts` sets `srcdoc` ([engineering §3](../../docs/architecture/engineering.md#3-languages-and-tools)). |
-| FR-002 | A frame page MUST be a build artefact. File content MUST NOT reach `srcdoc`. |
+| FR-002 | A frame page MUST be a fixed page that `@tavola/view` builds from its boot script. File content MUST NOT reach `srcdoc`. |
 | FR-003 | The frame CSP MUST allow the boot script only by its SHA-256 hash, and Workers only from `blob:`. The Scene frame adds `'wasm-unsafe-eval'`. |
 | FR-004 | Each frame MUST run its bundle in a Worker, never in the frame window. A Worker has no `location`, no DOM and no `RTCPeerConnection`. |
 | FR-005 | The view MUST accept replies only on the `MessagePort` that it gave to the frame. It MUST never parse a reply as HTML. |
@@ -49,12 +49,12 @@ Each scenario has a layer 5 Playwright test in `conformance/browser/`, in Chromi
 
 ## 4. Non-goals
 
-- No Mermaid, Vega or extension code in a frame. SL-24, SL-23 and SL-17 add them. Mermaid runs in a Worker (U45). Whether Mermaid can lay out a diagram with no DOM is a question for SL-07 and SL-24.
+- No Mermaid, Vega or extension code in a frame. SL-24, SL-23 and SL-17 add them. Mermaid runs in a Worker (U45). Open item [O35](../../docs/architecture/open-items.md) asks how it lays out a diagram with no DOM.
 - No scene check and no SVG drawing from a scene. SL-21 and later slices add them.
 - No image channels LC17 and LC18. No renderer shows an image before SL-21, so SL-21 proves them.
 - No Firefox or WebKit job, no restricted mode and no start-up probe for frame navigation. SL-26 adds them.
 - No `isolation="frame"` or `isolation="origin"`, and no visual or axe-core test.
-- No CSP report endpoint (LC13). A frame `<meta>` CSP cannot name one, so hostile code cannot send a report. The LC13 probe checks only `ReportingObserver`.
+- No CSP report endpoint (LC13). A frame `<meta>` CSP cannot name one. An inherited host page policy can, but its reports go only to the host's own collector. The LC13 probe checks only `ReportingObserver`.
 - No `tavola-csp.json` release file. The test builds the strict policy from the frame page hashes.
 
 ## 5. Edge cases

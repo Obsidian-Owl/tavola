@@ -20,7 +20,7 @@ test("009/S-001 each frame mounts with its attributes, its own CSP and an opaque
     for (const kind of kinds) {
       // The order of the frames in the page must follow KINDS, so each mount waits for the one before.
       // oxlint-disable-next-line no-await-in-loop
-      host.frames[kind] = await host.mountFrame(document.body, kind, "onmessage = () => {};");
+      await host.mountFrame(document.body, kind, "onmessage = () => {};");
     }
   }, KINDS);
   const frames = await page.locator("iframe").evaluateAll((elements) =>
@@ -111,5 +111,17 @@ test("009/S-004 a strict host page with Trusted Types mounts both frames with no
     }
   });
   expect(outsidePolicy).toBe("threw");
+  // No other script in the page can make a second policy with the name tavola-frame.
+  const secondPolicy = await page.evaluate(() => {
+    try {
+      Reflect.get(window, "trustedTypes").createPolicy("tavola-frame", {
+        createHTML: (html: string) => html,
+      });
+      return "made";
+    } catch {
+      return "threw";
+    }
+  });
+  expect(secondPolicy).toBe("threw");
   await page.screenshot({ path: test.info().outputPath("009-S-004.png") });
 });
