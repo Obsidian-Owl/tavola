@@ -52,7 +52,7 @@ Each scenario has a layer 3 integration test under `tools/factory/test/scenarios
 - No change to the rule of the guard. It blocks the same edits as in the other harnesses.
 - No shell tokeniser, and no guard on a file that `run_command` changes. CI stays the authority.
 - No name hook in Antigravity. Its `PostToolUse` hook gives no text back to the agent, so `factory:names` in CI finds the faults.
-- No subagents for Antigravity. The harness agents slice adds them.
+- No subagents for Antigravity. A later slice adds them.
 - No secret read block in Antigravity yet.
 - No change to the review panel in CI. It stays on Claude Code (U15, U26).
 
@@ -62,7 +62,7 @@ Each scenario has a layer 3 integration test under `tools/factory/test/scenarios
 - An input is not valid JSON. The guard allows it, as in the other harnesses. FR-005 covers only a guard that cannot run.
 - Restricted Mode skips workspace hooks until the project lead trusts the folder. Factory §8 states the trust step.
 - The Antigravity docs do not say whether remote agents run workspace hooks. Factory §8 says so, and CI stays the authority.
-- Remote agents read committed skills from `.agents/skills/`. The plan checks that they also read `.agents/skills.json`. If not, it uses a folder of links.
+- Remote agents read committed skills from `.agents/skills/`. The quickstart live check finds out whether they also read `.agents/skills.json`. If not, the fallback is a folder of links (research R6).
 - `mise` is already on the path. The bootstrap skips the download and uses it.
 
 ## 6. Answers

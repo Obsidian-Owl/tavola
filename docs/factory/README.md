@@ -137,7 +137,7 @@ The factory supports four agent harnesses (U39, U42). Each calls `edit-guard` fr
 | Claude Code | `.claude/settings.json` | Reads `AGENTS.md`, `.claude/skills/` and `.claude/agents/` |
 | Codex | `.codex/hooks.json` | Reads project hooks only in a trusted project, and from the main checkout in a worktree. Review each change in `/hooks`. |
 | OpenCode | `.opencode/plugins/factory-guard.ts`, and `opencode.json` for the denies | Reads `AGENTS.md` and `.claude/skills/`, and loads the plugin on its own |
-| Antigravity | `.agents/hooks.json` | Denies an edit when the guard cannot run. The App skips workspace hooks until you trust the folder. The docs do not say that remote agents run them. Reads `.claude/skills/` through `.agents/skills.json`. A remote agent runs `.agents/environment.json`. |
+| Antigravity | `.agents/hooks.json` | Denies an edit when the guard cannot run. The App skips workspace hooks until you trust the folder. The Antigravity docs do not say that remote agents run them. Reads `.claude/skills/` through `.agents/skills.json`. A remote agent runs `.agents/environment.json`. |
 
 Cursor, Copilot and Gemini read `AGENTS.md` and some skill folders, and have no factory hook files yet. Agents for OpenCode, Codex and Antigravity wait for a later slice.
 
@@ -245,6 +245,7 @@ Phase 1 adds the factory tool versions to [pins §7](../architecture/pins.md#7-t
 | [U36](../architecture/decision-register.md#owner-decisions-u) | Appetite as a guide |
 | [U39](../architecture/decision-register.md#owner-decisions-u) | Supported agent harnesses |
 | [U40](../architecture/decision-register.md#owner-decisions-u) | Setup commit before the red commit |
+| [U42](../architecture/decision-register.md#owner-decisions-u) | Antigravity as a fourth agent harness |
 
 ## 14. Read next
 

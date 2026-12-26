@@ -21,7 +21,7 @@ flowchart LR
 | Layer | Good for | Limit |
 |---|---|---|
 | Instructions | How the project works | An agent can ignore an instruction |
-| Hooks | A fast stop for a bad edit, in Claude Code, Codex and OpenCode ([overview §8](README.md#8-agents)) | Some modes and subagent calls skip hooks. Codex skips them in an untrusted project. |
+| Hooks | A fast stop for a bad edit, in Claude Code, Codex, OpenCode and Antigravity ([overview §8](README.md#8-agents)) | Some modes and subagent calls skip hooks. Codex skips them in an untrusted project, and Antigravity in Restricted Mode. Antigravity remote agents may skip them. |
 | CI checks | Proof that the rules held | The result comes later |
 | Ruleset and a person | Judgement on risk and design | Slow, so the factory uses it for medium and high risk |
 

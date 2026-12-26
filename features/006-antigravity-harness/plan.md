@@ -60,7 +60,7 @@ Unit tests guard the edge cases of [spec §5](spec.md#5-edge-cases). `hook-input
 |---|---|---|
 | `--json` on `edit-guard` | None: an existing option of `risk` | `factory:names json`: the `risk --json` option |
 | `antigravity-guard.test.ts`, `agents-files.test.ts` | Agent harness (existing row, which this slice makes name Antigravity) | `harness-guard.test.ts`: no clash |
-| Glossary rows: Agent harness and Edit guard | Existing rows. Each gets Antigravity. | None new |
+| Glossary rows: Agent harness, and Antigravity | Agent harness is an existing row that gets Antigravity. Antigravity is a new row. | `glossary.md` had no Antigravity row |
 
 ## 6. Gates
 
@@ -68,7 +68,7 @@ Unit tests guard the edge cases of [spec §5](spec.md#5-edge-cases). `hook-input
 |---|---|
 | Simplicity: no structure for a future need | Pass. No subagents, no name hook and no tokeniser. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. One reader for every input. The hook file uses the Antigravity hook format directly. |
-| Appetite: estimate of changed lines | Estimate 265 of 300: reader and CLI 20, `.agents/` files 70, config and CODEOWNERS 8, scenario tests 110, unit tests 57. Slice 003 came in at 1.7 times its estimate, mostly from tests. The simplest cut, if needed, is the hook file unit test, since S-002 reads the same file. |
+| Appetite: estimate of changed lines | Estimate 265 of 300: reader and CLI 20, `.agents/` files 70, config and CODEOWNERS 8, scenario tests 110, unit tests 57. Slice 003 came in at 1.7 times its estimate, mostly from tests. The simplest cut, if needed, is the hook file unit test, since S-002 reads the same file. Actual: 324 counted lines at verify, 1.08 times (U36). The scenario test helpers took the extra lines. |
 
 ## 7. Risks
 

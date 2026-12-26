@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** Antigravity edits scenario tests with no edit guard, and its workspace files have no risk class. The project lead asked for Antigravity on 14 December 2026.
 > - **Who:** each agent session in Antigravity, locally or in a remote agent, and the project lead, who approves this brief.
-> - **Decision:** Small lane, with an appetite of 300 changed lines. Agents for Antigravity wait for the harness agents slice.
+> - **Decision:** Small lane, with an appetite of 300 changed lines. Agents for Antigravity wait for a later slice.
 
 **Status:** current. **Read next:** [factory §8](../../docs/factory/README.md#8-agents), [guardrails §1](../../docs/factory/guardrails.md#1-where-guardrails-sit).
 
@@ -30,7 +30,7 @@ The slice has three parts:
 
 - No change to the rule of the guard. It blocks the same edits as in the other harnesses.
 - No shell tokeniser. A file write through `run_command` is the same gap as the shell tool of Codex, and CI stays the authority.
-- No subagents for Antigravity. The harness agents slice generates the agents of every harness from `.claude/agents/`, with one drift check.
+- No subagents for Antigravity. A later slice generates the agents of every harness from `.claude/agents/`, with one drift check.
 - No secret read block in Antigravity yet. The guardrail matrix records the gap, as it does for Codex.
 - No change to the review panel in CI. It stays on Claude Code (U15, U26).
 - No new dependency.
