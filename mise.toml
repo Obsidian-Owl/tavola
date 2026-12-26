@@ -28,10 +28,6 @@ run = "pnpm exec biome format --write ."
 description = "Lint with type-aware oxlint rules"
 run = "pnpm exec oxlint --type-aware --deny-warnings"
 
-[tasks."schemas:build"]
-description = "Make the validators and the types of @tavola/schemas from docs/spec/"
-run = "node packages/schemas/scripts/build-schemas.ts"
-
 [tasks.types]
 description = "Make the generated sources of @tavola/schemas, then type check every workspace package with tsc"
 # The run line makes the sources itself, so a scenario test that runs only this line builds on a fresh checkout.
@@ -39,6 +35,8 @@ run = "node packages/schemas/scripts/build-schemas.ts && pnpm exec tsc -b"
 
 [tasks.knip]
 description = "Find unused files, exports and dependencies"
+# knip reads the generated sources of @tavola/schemas, which the types task makes.
+depends = ["types"]
 run = "pnpm exec knip"
 
 [tasks."test:unit"]
@@ -55,7 +53,7 @@ description = "Run the factory tool tests with coverage gates"
 # The 004 and 008 scenarios delete and rebuild packages/*/dist, so wait for the tasks that build or read it.
 # One test file at a time, so two of them never build the workspace at once.
 # Node passes its coverage folder to child processes, so keep the package builds that they load out of the gates.
-wait_for = ["types", "test:browser"]
+wait_for = ["types", "knip", "test:browser"]
 dir = "tools/factory"
 run = "node --test --test-concurrency=1 --experimental-test-coverage --test-coverage-lines=85 --test-coverage-branches=75 --test-coverage-functions=85 --test-coverage-exclude='test/**' --test-coverage-exclude='../../packages/**' 'test/**/*.test.ts'"
 

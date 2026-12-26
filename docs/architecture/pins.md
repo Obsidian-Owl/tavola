@@ -94,7 +94,7 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 |---|---|---|---|---|
 | `@tavola/core` | `micromark` | 4.0.3 | CommonMark parser | ENG-02 |
 | `@tavola/core` | `micromark-extension-gfm` | 3.0.0 | GFM syntax for micromark | ENG-02 |
-| `@tavola/schemas` (build time only) | ajv, with standalone code output | 8.20.0 | Compiles JSON Schema validators at build time | ENG-02 |
+| `@tavola/schemas` (build time only) | ajv, with standalone code output | 8.20.0 | Compiles JSON Schema validators at build time. The build inlines its runtime helpers, which this pin covers. | ENG-02 |
 | `@tavola/lsp` | `vscode-languageserver`, `vscode-languageserver-textdocument` | 11.0.2, 1.0.16 | Language server framework and its text document library | ENG-03 |
 | `@tavola/index` | `@modelcontextprotocol/server` | 2.5.0 | MCP server framework | ENG-03 |
 | `@tavola/index` | `node:sqlite` with FTS5 (SQLite 3.54.1 in Node.js 26) | In Node.js | Full-text search store | ENG-03, C36 |

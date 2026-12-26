@@ -6,12 +6,19 @@ export interface SchemaMismatch {
   /** The JSON Schema keyword that fails, such as `required`. */
   keyword: string;
   /** The JSON Pointer of the failing part of the value. The empty string is the whole value. */
-  instancePath: string;
+  pointer: string;
 }
 
-/** Check a value against one schema of docs/spec/schemas/. An empty list means that it matches. */
+/**
+ * Check a value against one schema of docs/spec/schemas/. An empty list means that it matches.
+ * A bad value never throws. A name that is not a schema throws, so it never matches by mistake.
+ */
 export function findSchemaMismatches(schema: SchemaName, value: unknown): SchemaMismatch[] {
+  if (!Object.hasOwn(COMPILED_CHECKS, schema)) throw new RangeError(`No schema is named ${schema}`);
   const check = COMPILED_CHECKS[schema];
   if (check(value)) return [];
-  return (check.errors ?? []).map(({ keyword, instancePath }) => ({ keyword, instancePath }));
+  return (check.errors ?? []).map(({ keyword, instancePath }) => ({
+    keyword,
+    pointer: instancePath,
+  }));
 }

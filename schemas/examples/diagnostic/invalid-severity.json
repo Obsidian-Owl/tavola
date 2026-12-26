@@ -1,1 +1,16 @@
-{ "keyword": "enum", "instance": { "severity": "info" } }
+{
+  "keyword": "enum",
+  "instance": {
+    "rule": "meta.self-describing",
+    "severity": "info",
+    "message": "The front matter has no `topics` and no `audience`.",
+    "location": {
+      "byteStart": 0,
+      "byteEnd": 3,
+      "startLine": 1,
+      "startColumn": 1,
+      "endLine": 1,
+      "endColumn": 4
+    }
+  }
+}

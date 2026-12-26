@@ -40,7 +40,7 @@ function readSchemas(): SchemaSource[] {
 
 /** The ajv standalone code of every schema, bundled with its runtime helpers into one module. */
 async function buildValidatorSource(schemas: SchemaSource[]): Promise<string> {
-  const ajv = new Ajv2020({ allErrors: true, strict: true, code: { source: true, esm: true } });
+  const ajv = new Ajv2020({ allErrors: false, strict: true, code: { source: true, esm: true } });
   for (const source of schemas) ajv.addSchema(source.schema);
   const exportNames = schemas.map((source, index) => [`schema${index}`, source] as const);
   const standaloneSource = standalone.default(
@@ -58,15 +58,17 @@ async function buildValidatorSource(schemas: SchemaSource[]): Promise<string> {
   const code = bundle.outputFiles[0]?.text ?? "";
   const exportStart = code.lastIndexOf("export {");
   if (exportStart === -1) throw new Error("esbuild wrote no export list");
-  const entries = exportNames.map(([exportName, source]) => `  "${source.name}": ${exportName},`);
+  const entries = exportNames.map(([exportName, source]) => `    "${source.name}": ${exportName},`);
   return [
     BANNER,
     "// @ts-nocheck: the body is the ajv standalone output, bundled by esbuild.\n",
     'import type { CompiledCheck, SchemaName } from "./schema-names.ts";\n',
     code.slice(0, exportStart),
-    "export const COMPILED_CHECKS: Readonly<Record<SchemaName, CompiledCheck>> = {\n",
+    "// A null prototype, so a name such as `constructor` finds no check.\n",
+    "export const COMPILED_CHECKS: Readonly<Record<SchemaName, CompiledCheck>> = Object.freeze(\n",
+    "  Object.assign(Object.create(null), {\n",
     entries.join("\n"),
-    "\n};\n",
+    "\n  }),\n);\n",
   ].join("");
 }
 

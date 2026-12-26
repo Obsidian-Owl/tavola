@@ -34,20 +34,18 @@ function findTaskRun(task: string): string | undefined {
   return /^run = "(.+)"$/m.exec(end === -1 ? rest : rest.slice(0, end))?.[1];
 }
 
-/** Delete the build of @tavola/schemas, then run the tasks that the types task runs. */
+/** Delete the build of @tavola/schemas, then run the `run` line of the types task. */
 function buildSchemasPackage(): void {
   rmSync(join(SCHEMAS_DIR, "dist"), { recursive: true, force: true });
   rmSync(join(SCHEMAS_DIR, "src/generated"), { recursive: true, force: true });
-  for (const task of ["schemas:build", "types"]) {
-    const run = findTaskRun(task);
-    assert.ok(run !== undefined, `mise.toml has no run line for the task ${task}`);
-    const build = spawnSync("sh", ["-c", run], {
-      cwd: REPO_ROOT,
-      encoding: "utf8",
-      env: childEnvironment(),
-    });
-    assert.equal(build.status, 0, `${task} failed:\n${build.stdout}\n${build.stderr}`);
-  }
+  const run = findTaskRun("types");
+  assert.ok(run !== undefined, "mise.toml has no run line for the task types");
+  const build = spawnSync("sh", ["-c", run], {
+    cwd: REPO_ROOT,
+    encoding: "utf8",
+    env: childEnvironment(),
+  });
+  assert.equal(build.status, 0, `types failed:\n${build.stdout}\n${build.stderr}`);
 }
 
 /** Run an ES module script with Node in a folder, and parse what it prints as JSON. */
@@ -122,15 +120,21 @@ function buildTreeDeclarations(tree: unknown, interfaces: Map<string, string>): 
     const name = `node${lines.length}`;
     const fields = JSON.stringify({ ...node, children: undefined });
     const body =
-      children === undefined ? fields : `{ ...${fields}, children: [${names.join(", ")}] }`;
+      children === undefined ? fields : `{ ...${name}Fields, children: [${names.join(", ")}] }`;
     const type = "type" in node ? interfaces.get(String(node.type)) : undefined;
-    if (type !== undefined) {
+    if (type !== undefined && children !== undefined) {
+      // The fields get their own literal, so the excess property check reaches them too.
+      lines.push(
+        `const ${name}Fields: Omit<${type}, "children"> = ${fields};`,
+        `const ${name}: ${type} = ${body};`,
+      );
+    } else if (type !== undefined) {
       lines.push(`const ${name}: ${type} = ${body};`);
     } else {
       // An mdast node with no Tavola interface: a plain Node or Parent, with its other fields kept.
       lines.push(
-        `const ${name}Fields = ${body};`,
-        `const ${name}: ${children === undefined ? "Node" : "Parent"} = ${name}Fields;`,
+        `const ${name}Fields = ${fields};`,
+        `const ${name}: ${children === undefined ? "Node" : "Parent"} = ${children === undefined ? `${name}Fields` : body};`,
       );
     }
     return name;
@@ -146,11 +150,23 @@ describe("schemas and tree types", () => {
       .filter((fileName) => fileName.endsWith(SCHEMA_SUFFIX))
       .map((fileName) => fileName.slice(0, -SCHEMA_SUFFIX.length));
     assert.equal(schemaNames.length, 7, "docs/spec/schemas does not hold seven schemas");
+    assert.deepEqual(
+      readdirSync(EXAMPLE_DIR).toSorted(),
+      schemaNames.toSorted(),
+      "the folders of schemas/examples are not the schema names",
+    );
     const cases = schemaNames.map((schema) => {
       const own: unknown[] =
         JSON.parse(readFileSync(join(SPEC_SCHEMA_DIR, `${schema}${SCHEMA_SUFFIX}`), "utf8"))
           .examples ?? [];
-      const files = readdirSync(join(EXAMPLE_DIR, schema)).filter((name) => name.endsWith(".json"));
+      const files = readdirSync(join(EXAMPLE_DIR, schema));
+      for (const name of files) {
+        assert.match(
+          name,
+          /^(valid|invalid)-[a-z0-9-]+\.json$/,
+          `${schema}/${name} has no valid- or invalid- prefix`,
+        );
+      }
       const read = (name: string): unknown =>
         JSON.parse(readFileSync(join(EXAMPLE_DIR, schema, name), "utf8"));
       return {
