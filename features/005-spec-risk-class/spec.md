@@ -35,10 +35,12 @@ Each scenario has a layer 3 test of a repository fact ([U38](../../docs/architec
 
 | Id | Rule |
 |---|---|
-| FR-001 | The high globs of `tools/factory/factory.config.json` MUST match `spec.md` and `test-map.json` one level under `features/`. |
-| FR-002 | No other file in a feature folder MAY change its class. |
+| FR-001 | The high globs of `tools/factory/factory.config.json` MUST match `features/*/spec.md` and `features/*/test-map.json`. |
+| FR-002 | Every other file in a feature folder, such as `brief.md`, `plan.md` or `contracts/spec.md`, MUST stay low risk. |
 | FR-003 | `mise run factory:codeowners` MUST write `.github/CODEOWNERS`, and the file MUST match the config. |
 | FR-004 | The §10 table of the factory overview MUST name both files in its High row. Owner decision U41 MUST record the reason. |
+| FR-005 | `factory risk` MUST classify both the old and the new path of a renamed file. |
+| FR-006 | `factory check` MUST report a feature's `spec.md` or `test-map.json` that is a symbolic link. A link would let a low-risk file change the scenarios. |
 
 ## 4. Non-goals
 
@@ -50,6 +52,8 @@ Each scenario has a layer 3 test of a repository fact ([U38](../../docs/architec
 
 - A `spec.md` deeper in a feature folder, such as `features/NNN-name/contracts/spec.md`, stays low. Only the spec that the factory reads sets the class.
 - A `spec.md` at the root of `features/` stays low. No feature reads it.
+- A branch renames a feature's `spec.md` to another name. `factory risk` sees the old path, so it says high (S-001).
+- A feature's `spec.md` is a symbolic link to a low-risk file. `factory check` reports a problem.
 - A pull request that changes a spec and a medium file is high. The highest class wins (ENG-21).
 
 ## 6. Open questions

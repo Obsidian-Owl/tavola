@@ -21,5 +21,10 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 
 ## Phase 3: checks (verifier)
 
-- [ ] T005 Run `/speckit-factory-verify`. Count the changed lines against the appetite of 150.
-- [ ] T006 Set SL-52 to Done. Files: `docs/architecture/delivery-roadmap.md`
+- [X] T005 Run `/speckit-factory-verify`. Count the changed lines against the appetite of 150.
+- [X] T006 Set SL-52 to Done. Files: `docs/architecture/delivery-roadmap.md`
+
+## Phase 4: review round 1 fixes
+
+- [ ] T007 [S-001] Add a rename case to S-001 in a red commit. Then pass `--no-renames` to the diff of `changedFiles`, so `factory risk` sees the old path (R1-SEC-01, FR-005). Files: `tools/factory/test/scenarios/spec-risk-class.test.ts`, `tools/factory/src/git.ts`
+- [ ] T008 Report a `spec.md` or `test-map.json` that is a symbolic link, with a unit test (R1-SEC-02, FR-006). Files: `tools/factory/src/features.ts`, `tools/factory/test/trace.test.ts`

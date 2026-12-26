@@ -1,7 +1,7 @@
 # Brief: spec risk class
 
 > **Summary**
-> - **What:** a feature's `spec.md` and `test-map.json` are low risk, so a change to them alone gets the Light charter and needs no code owner.
+> - **What:** make a feature's `spec.md` and `test-map.json` high risk. Today they are low, so a change to them alone gets the Light charter and needs no code owner.
 > - **Who:** the project lead, who approves each merge and this brief, and each later maintainer who reviews by CODEOWNERS.
 > - **Decision:** Small lane, with an appetite of 150 changed lines. Slice SL-52.
 
@@ -25,7 +25,7 @@ The slice has two parts, one for each scenario:
 - **Classify.** Add `features/*/spec.md` and `features/*/test-map.json` to the high globs. `mise run factory:risk` then says high for a diff of either file alone.
 - **Code owners.** `mise run factory:codeowners` writes both globs into CODEOWNERS, and `factory:check` passes.
 
-The docs change in one place. The §10 table moves these two files from Low to High. Owner decision U41 records the reason.
+The §10 table moves these two files from Low to High, and owner decision U41 records the reason. The register, glossary and roadmap rows follow.
 
 ## 3. Cost to feature work
 
