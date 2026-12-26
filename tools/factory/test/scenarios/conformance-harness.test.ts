@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
@@ -69,6 +77,13 @@ function buildSuite(cases: object[], withFiles = true): string {
     writeFileSync(join(suite, `cases/syn/${index}.json`), JSON.stringify(value));
   });
   return suite;
+}
+
+/** How a stop row changes its suite: no files folder, a files folder that is a link, or an old results file. */
+interface StopSetup {
+  files?: boolean;
+  link?: boolean;
+  stale?: boolean;
 }
 
 interface HarnessRun {
@@ -180,7 +195,7 @@ describe("conformance harness", () => {
 
   it("007/S-003 a run stops with exit code 2 on a broken case or a broken adapter, and claims no pass", () => {
     const noFiles = { files: false };
-    const stops: [string, object[], string, string[], RegExp, { files?: boolean }?][] = [
+    const stops: [string, object[], string, string[], RegExp, StopSetup?][] = [
       [
         "a case with a bad id",
         [{ ...TEXT_CASE, id: "Bad Id" }],
@@ -205,13 +220,28 @@ describe("conformance harness", () => {
         noFiles,
       ],
       [
+        "a files folder that is a link",
+        [PATH_CASE],
+        fixture("pass"),
+        [],
+        /must not be a link/,
+        { link: true },
+      ],
+      [
         "a --classes value that the adapter does not claim",
         [TEXT_CASE],
         fixture("pass"),
         ["--classes", "validator"],
         /does not claim the class validator/,
       ],
-      ["an adapter that exits", [TEXT_CASE], fixture("exit"), [], /exited with code 3/],
+      [
+        "an adapter that exits after an earlier run left a passing results file",
+        [TEXT_CASE],
+        fixture("exit"),
+        [],
+        /exited with code 3/,
+        { stale: true },
+      ],
       ["an adapter that writes noise", [TEXT_CASE], fixture("noise"), [], /not a JSON object/],
       [
         "a response with no tree",
@@ -251,6 +281,16 @@ describe("conformance harness", () => {
     ];
     for (const [cause, cases, adapter, extra, expected, options] of stops) {
       const suite = buildSuite(cases, options?.files ?? true);
+      const resultsFile = join(suite, "results/fixture/1.0.0.json");
+      if (options?.link === true) {
+        const outside = buildSuite([]);
+        rmSync(join(suite, "files"), { recursive: true });
+        symlinkSync(join(outside, "files"), join(suite, "files"));
+      }
+      if (options?.stale === true) {
+        mkdirSync(join(suite, "results/fixture"), { recursive: true });
+        writeFileSync(resultsFile, JSON.stringify({ passed: 1, failed: 0 }));
+      }
       const run = runHarness(suite, adapter, extra);
       assert.equal(run.status, 2, `${cause}: ${run.output}`);
       assert.match(
@@ -258,7 +298,7 @@ describe("conformance harness", () => {
         new RegExp(`conformance: .*${expected.source}`),
         `${cause}: ${run.output}`,
       );
-      assert.ok(!existsSync(join(suite, "results")), `${cause}: the run wrote a results file`);
+      assert.ok(!existsSync(resultsFile), `${cause}: a results file claims a pass`);
     }
   });
 });
