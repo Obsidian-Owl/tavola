@@ -1,0 +1,11 @@
+{
+  "id": "r03-survey-results",
+  "kind": "report",
+  "prompt": "Write a staff survey summary as a Tavola file. Answers to 'Do you feel heard?': Yes 212, No 87, Unsure 41. Show them as a pie chart. Also give the response rate, 68%, in prose.",
+  "blocks": [
+    "chart",
+    "dataset",
+    "front-matter"
+  ],
+  "intendedSlides": []
+}

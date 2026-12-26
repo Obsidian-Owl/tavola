@@ -1,0 +1,10 @@
+{
+  "id": "r02-incident-review",
+  "kind": "report",
+  "prompt": "Write a post-incident review of a 47-minute checkout outage as a Tavola file. Include a sequence diagram of the failing request: browser, API gateway, payments service, bank. Add a timeline table of the six key events. The title is \"Incident review: checkout outage, 3 November\".",
+  "blocks": [
+    "front-matter",
+    "mermaid"
+  ],
+  "intendedSlides": []
+}

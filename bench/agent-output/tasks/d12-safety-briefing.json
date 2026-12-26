@@ -1,0 +1,21 @@
+{
+  "id": "d12-safety-briefing",
+  "kind": "deck",
+  "prompt": "Write a site safety briefing deck as a Tavola file. It is a deck with slide level 2. Show the paragraphs of \"Emergency exits\" on the slide. Under \"Who to call\", add a presenter-only note with the site manager's name, Priya.",
+  "blocks": [
+    "front-matter",
+    "markers"
+  ],
+  "intendedSlides": [
+    {
+      "heading": "Emergency exits",
+      "marker": "slide",
+      "scope": "section"
+    },
+    {
+      "heading": "Who to call",
+      "marker": "notes-only",
+      "scope": "block"
+    }
+  ]
+}

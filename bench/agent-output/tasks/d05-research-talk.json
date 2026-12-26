@@ -1,0 +1,28 @@
+{
+  "id": "d05-research-talk",
+  "kind": "deck",
+  "prompt": "Write a 10-minute research talk on urban heat islands as a Tavola file. It is a deck with slide level 2. Show the paragraphs of \"Why cities are hotter\" on the slide. Keep \"Our method\" out of the deck. \"Results\" holds one scatter chart of tree cover against surface temperature for eight suburbs, with the focus layout.",
+  "blocks": [
+    "chart",
+    "dataset",
+    "front-matter",
+    "markers"
+  ],
+  "intendedSlides": [
+    {
+      "heading": "Why cities are hotter",
+      "marker": "slide",
+      "scope": "section"
+    },
+    {
+      "heading": "Our method",
+      "marker": "doc-only",
+      "scope": "section"
+    },
+    {
+      "heading": "Results",
+      "marker": "layout focus",
+      "scope": "section"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "r16-vendor-comparison",
+  "kind": "report",
+  "prompt": "Write a comparison of three cloud storage vendors as a Tavola file. Compare price per TB, egress cost and support hours in one dataset. Show a bar chart of price per TB. Add a short recommendation.",
+  "blocks": [
+    "chart",
+    "dataset",
+    "front-matter"
+  ],
+  "intendedSlides": []
+}

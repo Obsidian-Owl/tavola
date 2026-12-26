@@ -1,0 +1,21 @@
+{
+  "id": "d09-course-intro",
+  "kind": "deck",
+  "prompt": "Write the first lecture deck of an introductory statistics course as a Tavola file. It is a deck with slide level 2. \"What you will learn\" has three cells with the columns layout. \"Assessment\" appears only in the document version.",
+  "blocks": [
+    "front-matter",
+    "markers"
+  ],
+  "intendedSlides": [
+    {
+      "heading": "What you will learn",
+      "marker": "layout columns",
+      "scope": "section"
+    },
+    {
+      "heading": "Assessment",
+      "marker": "doc-only",
+      "scope": "section"
+    }
+  ]
+}

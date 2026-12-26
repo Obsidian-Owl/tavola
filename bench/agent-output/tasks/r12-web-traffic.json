@@ -1,0 +1,11 @@
+{
+  "id": "r12-web-traffic",
+  "kind": "report",
+  "prompt": "Write a website traffic summary for one quarter as a Tavola file. Weekly visits for 13 weeks: 1200, 1340, 1295, 1410, 1500, 1620, 1580, 1700, 1690, 1810, 1900, 1870, 2010. Show an area chart.",
+  "blocks": [
+    "chart",
+    "dataset",
+    "front-matter"
+  ],
+  "intendedSlides": []
+}

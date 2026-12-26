@@ -1,0 +1,21 @@
+{
+  "id": "d14-design-review",
+  "kind": "deck",
+  "prompt": "Write a design review deck for a new settings screen as a Tavola file. It is a deck with slide level 2. \"Two options\" has two cells, Option A and Option B, with the split layout. Show the paragraphs of \"Decision\" on the slide.",
+  "blocks": [
+    "front-matter",
+    "markers"
+  ],
+  "intendedSlides": [
+    {
+      "heading": "Two options",
+      "marker": "layout split",
+      "scope": "section"
+    },
+    {
+      "heading": "Decision",
+      "marker": "slide",
+      "scope": "section"
+    }
+  ]
+}

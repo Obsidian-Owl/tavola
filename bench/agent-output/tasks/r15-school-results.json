@@ -1,0 +1,11 @@
+{
+  "id": "r15-school-results",
+  "kind": "report",
+  "prompt": "Write a summary of a school's maths results by year level as a Tavola file. Mean scores out of 100 for Years 7 to 10 in 2025 and 2026. Make up plausible numbers. Show a line chart with one line for each year of results.",
+  "blocks": [
+    "chart",
+    "dataset",
+    "front-matter"
+  ],
+  "intendedSlides": []
+}

@@ -1,0 +1,10 @@
+{
+  "id": "r04-api-onboarding",
+  "kind": "report",
+  "prompt": "Write a developer onboarding guide for a REST API as a Tavola file. Include a flowchart of the sign-up flow (register, verify email, create key, first call) and one Markdown code example that shows a fenced JSON response inside a fenced Markdown example.",
+  "blocks": [
+    "front-matter",
+    "mermaid"
+  ],
+  "intendedSlides": []
+}

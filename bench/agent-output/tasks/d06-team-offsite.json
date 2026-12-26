@@ -1,0 +1,21 @@
+{
+  "id": "d06-team-offsite",
+  "kind": "deck",
+  "prompt": "Write an agenda deck for a team offsite as a Tavola file. It is a deck with slide level 2. \"Day one\" has two cells, Morning and Afternoon, with the split layout. Under \"Logistics\", add a presenter-only note with the bus time, 8:15.",
+  "blocks": [
+    "front-matter",
+    "markers"
+  ],
+  "intendedSlides": [
+    {
+      "heading": "Day one",
+      "marker": "layout split",
+      "scope": "section"
+    },
+    {
+      "heading": "Logistics",
+      "marker": "notes-only",
+      "scope": "block"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "d07-migration-plan",
+  "kind": "deck",
+  "prompt": "Write a deck on migrating a database to a managed service as a Tavola file. It is a deck with slide level 2. \"Current state\" holds one flowchart of the system with the focus layout. \"Risks\" has four cells, one risk each, with the grid layout.",
+  "blocks": [
+    "front-matter",
+    "markers",
+    "mermaid"
+  ],
+  "intendedSlides": [
+    {
+      "heading": "Current state",
+      "marker": "layout focus",
+      "scope": "section"
+    },
+    {
+      "heading": "Risks",
+      "marker": "layout grid",
+      "scope": "section"
+    }
+  ]
+}

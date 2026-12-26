@@ -1,0 +1,23 @@
+{
+  "id": "d19-market-sizing",
+  "kind": "deck",
+  "prompt": "Write a market sizing deck for a meal kit service as a Tavola file. It is a deck with slide level 2. \"Market size\" holds a bar chart of the market in AUD million for 2024 to 2028, with the focus layout. Show the paragraphs of \"Assumptions\" on the slide.",
+  "blocks": [
+    "chart",
+    "dataset",
+    "front-matter",
+    "markers"
+  ],
+  "intendedSlides": [
+    {
+      "heading": "Market size",
+      "marker": "layout focus",
+      "scope": "section"
+    },
+    {
+      "heading": "Assumptions",
+      "marker": "slide",
+      "scope": "section"
+    }
+  ]
+}

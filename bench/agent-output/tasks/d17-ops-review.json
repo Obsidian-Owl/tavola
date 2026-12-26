@@ -1,0 +1,23 @@
+{
+  "id": "d17-ops-review",
+  "kind": "deck",
+  "prompt": "Write a monthly operations review deck as a Tavola file. It is a deck with slide level 2. \"Uptime\" holds a line chart of uptime % by week for eight weeks, with the focus layout. Under \"Incidents\", add a presenter-only note: 'Two incidents were caused by one config change'.",
+  "blocks": [
+    "chart",
+    "dataset",
+    "front-matter",
+    "markers"
+  ],
+  "intendedSlides": [
+    {
+      "heading": "Uptime",
+      "marker": "layout focus",
+      "scope": "section"
+    },
+    {
+      "heading": "Incidents",
+      "marker": "notes-only",
+      "scope": "block"
+    }
+  ]
+}

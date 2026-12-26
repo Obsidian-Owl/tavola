@@ -1,0 +1,22 @@
+{
+  "id": "d02-product-launch",
+  "kind": "deck",
+  "prompt": "Write a deck for a product launch review as a Tavola file. It is a deck with slide level 2. On the slide \"Launch timeline\", show its paragraphs on the slide. On the slide \"Next steps\", add a speaker note that only the presenter sees: 'Confirm the budget with Sam'. Include a flowchart of the launch phases.",
+  "blocks": [
+    "front-matter",
+    "markers",
+    "mermaid"
+  ],
+  "intendedSlides": [
+    {
+      "heading": "Launch timeline",
+      "marker": "slide",
+      "scope": "section"
+    },
+    {
+      "heading": "Next steps",
+      "marker": "notes-only",
+      "scope": "block"
+    }
+  ]
+}

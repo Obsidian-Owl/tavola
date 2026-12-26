@@ -1,0 +1,23 @@
+{
+  "id": "d13-climate-update",
+  "kind": "deck",
+  "prompt": "Write a deck on regional rainfall trends as a Tavola file. It is a deck with slide level 2. \"Rainfall since 1990\" holds a line chart of annual rainfall in mm by year from 1990 to 2025, every five years, with the focus layout. \"Data sources\" appears only in the document.",
+  "blocks": [
+    "chart",
+    "dataset",
+    "front-matter",
+    "markers"
+  ],
+  "intendedSlides": [
+    {
+      "heading": "Rainfall since 1990",
+      "marker": "layout focus",
+      "scope": "section"
+    },
+    {
+      "heading": "Data sources",
+      "marker": "doc-only",
+      "scope": "section"
+    }
+  ]
+}

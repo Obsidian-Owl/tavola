@@ -1,0 +1,22 @@
+{
+  "id": "d10-customer-journey",
+  "kind": "deck",
+  "prompt": "Write a deck that maps a customer journey for a bank app as a Tavola file. It is a deck with slide level 2. \"The journey today\" holds a flowchart, with the focus layout. On \"Pain points\", add a block that shows only on the slide with the top three pain points as a list.",
+  "blocks": [
+    "front-matter",
+    "markers",
+    "mermaid"
+  ],
+  "intendedSlides": [
+    {
+      "heading": "The journey today",
+      "marker": "layout focus",
+      "scope": "section"
+    },
+    {
+      "heading": "Pain points",
+      "marker": "slide-only",
+      "scope": "block"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "r08-budget-variance",
+  "kind": "report",
+  "prompt": "Write a budget variance report for a council department as a Tavola file. Budget against actual spend in AUD thousands: Parks 1200 vs 1315, Libraries 860 vs 812, Roads 2400 vs 2610, Events 300 vs 255. Show a bar chart of the variance. Title: \"Budget variance, 2025\u201326: four programs\".",
+  "blocks": [
+    "chart",
+    "dataset",
+    "front-matter"
+  ],
+  "intendedSlides": []
+}

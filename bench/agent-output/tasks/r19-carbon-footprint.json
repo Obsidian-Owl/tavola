@@ -1,0 +1,11 @@
+{
+  "id": "r19-carbon-footprint",
+  "kind": "report",
+  "prompt": "Write a carbon footprint report for a small manufacturer as a Tavola file. Emissions in tonnes CO2e for 2022 to 2026: 1820, 1765, 1690, 1540, 1410. Show a line chart, and a table by scope (Scope 1 620, Scope 2 540, Scope 3 250) for 2026.",
+  "blocks": [
+    "chart",
+    "dataset",
+    "front-matter"
+  ],
+  "intendedSlides": []
+}

@@ -1,0 +1,12 @@
+{
+  "id": "r09-hiring-funnel",
+  "kind": "report",
+  "prompt": "Write a hiring funnel report for one engineering role as a Tavola file. Stages and counts: applied 340, screened 120, interviewed 36, offered 5, hired 4. Show a horizontal bar chart and a flowchart of the stages.",
+  "blocks": [
+    "chart",
+    "dataset",
+    "front-matter",
+    "mermaid"
+  ],
+  "intendedSlides": []
+}

@@ -1,0 +1,22 @@
+{
+  "id": "d20-retrospective",
+  "kind": "deck",
+  "prompt": "Write a sprint retrospective deck as a Tavola file. It is a deck with slide level 2. \"What went well\" has two cells, Good and Bad, with the split layout. \"Process\" holds a sequence diagram of the code review process, with the focus layout.",
+  "blocks": [
+    "front-matter",
+    "markers",
+    "mermaid"
+  ],
+  "intendedSlides": [
+    {
+      "heading": "What went well",
+      "marker": "layout split",
+      "scope": "section"
+    },
+    {
+      "heading": "Process",
+      "marker": "layout focus",
+      "scope": "section"
+    }
+  ]
+}

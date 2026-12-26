@@ -1,0 +1,10 @@
+{
+  "id": "r07-release-notes",
+  "kind": "report",
+  "prompt": "Write release notes for version 1.10 of a mobile app as a Tavola file. List the new features and fixes. Include a flowchart of the new login flow. The version number must appear as 1.10 in the front matter field x-version.",
+  "blocks": [
+    "front-matter",
+    "mermaid"
+  ],
+  "intendedSlides": []
+}

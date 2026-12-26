@@ -1,0 +1,23 @@
+{
+  "id": "d08-sales-kickoff",
+  "kind": "deck",
+  "prompt": "Write a sales kickoff deck as a Tavola file. It is a deck with slide level 2. \"Targets for 2027\" holds a bar chart of targets by region, with the focus layout. Show the paragraphs of \"Our customers\" on the slide.",
+  "blocks": [
+    "chart",
+    "dataset",
+    "front-matter",
+    "markers"
+  ],
+  "intendedSlides": [
+    {
+      "heading": "Targets for 2027",
+      "marker": "layout focus",
+      "scope": "section"
+    },
+    {
+      "heading": "Our customers",
+      "marker": "slide",
+      "scope": "section"
+    }
+  ]
+}

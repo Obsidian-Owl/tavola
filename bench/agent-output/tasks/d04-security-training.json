@@ -1,0 +1,21 @@
+{
+  "id": "d04-security-training",
+  "kind": "deck",
+  "prompt": "Write a security awareness training deck as a Tavola file. It is a deck with slide level 2. On \"Spot a phishing email\", put a list of five signs beside a short example email in a code block, with the split layout. On \"Report it\", add a block that shows only on the slide: 'Forward it to security@example.com'.",
+  "blocks": [
+    "front-matter",
+    "markers"
+  ],
+  "intendedSlides": [
+    {
+      "heading": "Spot a phishing email",
+      "marker": "layout split",
+      "scope": "section"
+    },
+    {
+      "heading": "Report it",
+      "marker": "slide-only",
+      "scope": "block"
+    }
+  ]
+}

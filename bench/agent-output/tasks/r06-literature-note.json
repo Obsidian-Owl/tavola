@@ -1,0 +1,11 @@
+{
+  "id": "r06-literature-note",
+  "kind": "report",
+  "prompt": "Write a short literature note on sleep and memory as a Tavola file. Summarise four studies in a table with columns author, year, sample size and finding. Use a dataset block for the table and a scatter chart of year against sample size. The four studies: Walker 2009 n=42, Diekelmann 2010 n=24, Stickgold 2013 n=120, Rasch 2014 n=65.",
+  "blocks": [
+    "chart",
+    "dataset",
+    "front-matter"
+  ],
+  "intendedSlides": []
+}

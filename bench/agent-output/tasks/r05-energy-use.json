@@ -1,0 +1,11 @@
+{
+  "id": "r05-energy-use",
+  "kind": "report",
+  "prompt": "Write an energy use report for three office buildings as a Tavola file. Electricity use in MWh for 2025 and 2026: North 410 and 388, South 295 and 301, East 512 and 470. Show a grouped bar chart by building and year.",
+  "blocks": [
+    "chart",
+    "dataset",
+    "front-matter"
+  ],
+  "intendedSlides": []
+}

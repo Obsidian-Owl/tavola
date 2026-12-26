@@ -1,0 +1,21 @@
+{
+  "id": "d18-onboarding-week",
+  "kind": "deck",
+  "prompt": "Write an onboarding deck for a new hire's first week as a Tavola file. It is a deck with slide level 2. \"Your first week\" has four cells, Monday to Thursday, with the grid layout. \"Tools\" appears only in the document.",
+  "blocks": [
+    "front-matter",
+    "markers"
+  ],
+  "intendedSlides": [
+    {
+      "heading": "Your first week",
+      "marker": "layout grid",
+      "scope": "section"
+    },
+    {
+      "heading": "Tools",
+      "marker": "doc-only",
+      "scope": "section"
+    }
+  ]
+}

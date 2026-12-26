@@ -1,0 +1,23 @@
+{
+  "id": "d01-growth-plan",
+  "kind": "deck",
+  "prompt": "Write a board deck on the 2027 growth plan as a Tavola file. It is a deck with slide level 2. Use three cells for price, volume and mix on the slide \"Three drivers of growth\", with the columns layout. Add a slide \"Method\" that appears only in the document. Include a bar chart of revenue by region.",
+  "blocks": [
+    "chart",
+    "dataset",
+    "front-matter",
+    "markers"
+  ],
+  "intendedSlides": [
+    {
+      "heading": "Three drivers of growth",
+      "marker": "layout columns",
+      "scope": "section"
+    },
+    {
+      "heading": "Method",
+      "marker": "doc-only",
+      "scope": "section"
+    }
+  ]
+}

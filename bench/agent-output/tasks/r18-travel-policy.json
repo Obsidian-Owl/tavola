@@ -1,0 +1,10 @@
+{
+  "id": "r18-travel-policy",
+  "kind": "report",
+  "prompt": "Write a staff travel policy summary as a Tavola file. Explain the approval rules and include a flowchart: under 500 dollars the manager approves, 500 to 5000 the director approves, above that the CFO approves. Title: \"Travel policy: who approves what\".",
+  "blocks": [
+    "front-matter",
+    "mermaid"
+  ],
+  "intendedSlides": []
+}

@@ -1,0 +1,10 @@
+{
+  "id": "r11-architecture-note",
+  "kind": "report",
+  "prompt": "Write an architecture decision note on moving a service to a queue as a Tavola file. Include a before and after flowchart, each with a short title, and a table of the pros and cons.",
+  "blocks": [
+    "front-matter",
+    "mermaid"
+  ],
+  "intendedSlides": []
+}

@@ -1,0 +1,11 @@
+{
+  "id": "r13-grant-report",
+  "kind": "report",
+  "prompt": "Write a progress report for a community grant as a Tavola file. Spend by category in AUD: Venue 4200, Catering 1850, Printing 640, Volunteers 0. Show a donut chart of the spend that is above zero. Mention that the volunteers gave their time for free. Title: \"Grant progress: on time, under budget\".",
+  "blocks": [
+    "chart",
+    "dataset",
+    "front-matter"
+  ],
+  "intendedSlides": []
+}

@@ -1,0 +1,11 @@
+{
+  "id": "r20-event-feedback",
+  "kind": "report",
+  "prompt": "Write a feedback summary for a two-day conference as a Tavola file. Session ratings out of 5 for eight sessions. Make up session names and ratings between 3.1 and 4.8. Show a horizontal bar chart. Add the date of each session in the dataset.",
+  "blocks": [
+    "chart",
+    "dataset",
+    "front-matter"
+  ],
+  "intendedSlides": []
+}

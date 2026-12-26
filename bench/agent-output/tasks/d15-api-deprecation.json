@@ -1,0 +1,22 @@
+{
+  "id": "d15-api-deprecation",
+  "kind": "deck",
+  "prompt": "Write a deck announcing the deprecation of an API version as a Tavola file. It is a deck with slide level 2. \"Timeline\" holds a flowchart of the three phases, with the focus layout. On \"What you need to do\", add a block that shows only on the slide with three steps.",
+  "blocks": [
+    "front-matter",
+    "markers",
+    "mermaid"
+  ],
+  "intendedSlides": [
+    {
+      "heading": "Timeline",
+      "marker": "layout focus",
+      "scope": "section"
+    },
+    {
+      "heading": "What you need to do",
+      "marker": "slide-only",
+      "scope": "block"
+    }
+  ]
+}

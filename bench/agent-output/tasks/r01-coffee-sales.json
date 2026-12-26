@@ -1,0 +1,11 @@
+{
+  "id": "r01-coffee-sales",
+  "kind": "report",
+  "prompt": "Write a monthly sales report for a small coffee roaster as a Tavola file. Monthly sales for 2026 in AUD: Jan 41200, Feb 39800, Mar 44100, Apr 45950, May 47300, Jun 46100. Show the trend as a line chart. Call it \"Sales report: January to June 2026\".",
+  "blocks": [
+    "chart",
+    "dataset",
+    "front-matter"
+  ],
+  "intendedSlides": []
+}

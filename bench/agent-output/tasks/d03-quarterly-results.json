@@ -1,0 +1,23 @@
+{
+  "id": "d03-quarterly-results",
+  "kind": "deck",
+  "prompt": "Write a quarterly results deck for staff as a Tavola file. It is a deck with slide level 2. Use the focus layout on \"Revenue by quarter\", which holds one line chart. End with a slide \"Thank you\" with the statement layout.",
+  "blocks": [
+    "chart",
+    "dataset",
+    "front-matter",
+    "markers"
+  ],
+  "intendedSlides": [
+    {
+      "heading": "Revenue by quarter",
+      "marker": "layout focus",
+      "scope": "section"
+    },
+    {
+      "heading": "Thank you",
+      "marker": "layout statement",
+      "scope": "section"
+    }
+  ]
+}

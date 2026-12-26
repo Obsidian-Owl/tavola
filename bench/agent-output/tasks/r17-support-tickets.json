@@ -1,0 +1,12 @@
+{
+  "id": "r17-support-tickets",
+  "kind": "report",
+  "prompt": "Write a support ticket analysis as a Tavola file. Tickets by category for October: Billing 140, Login 95, Bugs 210, Feature requests 60, Other 25. Show a sorted bar chart, descending. Add a sequence diagram of how a ticket reaches an engineer.",
+  "blocks": [
+    "chart",
+    "dataset",
+    "front-matter",
+    "mermaid"
+  ],
+  "intendedSlides": []
+}

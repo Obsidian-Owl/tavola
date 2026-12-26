@@ -1,0 +1,21 @@
+{
+  "id": "d16-volunteer-drive",
+  "kind": "deck",
+  "prompt": "Write a deck for a volunteer recruitment drive as a Tavola file. It is a deck with slide level 2. \"Why volunteer\" has three cells, with the columns layout. \"Sign up\" is a statement slide.",
+  "blocks": [
+    "front-matter",
+    "markers"
+  ],
+  "intendedSlides": [
+    {
+      "heading": "Why volunteer",
+      "marker": "layout columns",
+      "scope": "section"
+    },
+    {
+      "heading": "Sign up",
+      "marker": "layout statement",
+      "scope": "section"
+    }
+  ]
+}

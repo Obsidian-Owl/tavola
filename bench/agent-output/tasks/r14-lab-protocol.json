@@ -1,0 +1,10 @@
+{
+  "id": "r14-lab-protocol",
+  "kind": "report",
+  "prompt": "Write a lab protocol for preparing a buffer solution as a Tavola file. Include a flowchart of the steps with one decision point (is the pH between 7.3 and 7.5?).",
+  "blocks": [
+    "front-matter",
+    "mermaid"
+  ],
+  "intendedSlides": []
+}

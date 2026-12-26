@@ -1,0 +1,23 @@
+{
+  "id": "d11-budget-pitch",
+  "kind": "deck",
+  "prompt": "Write a pitch deck asking for budget for a data team as a Tavola file. It is a deck with slide level 2. \"The ask\" is a one-line statement slide with the statement layout. \"Costs\" holds a donut chart of costs by item, with the focus layout.",
+  "blocks": [
+    "chart",
+    "dataset",
+    "front-matter",
+    "markers"
+  ],
+  "intendedSlides": [
+    {
+      "heading": "The ask",
+      "marker": "layout statement",
+      "scope": "section"
+    },
+    {
+      "heading": "Costs",
+      "marker": "layout focus",
+      "scope": "section"
+    }
+  ]
+}
