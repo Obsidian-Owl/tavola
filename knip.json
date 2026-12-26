@@ -9,8 +9,12 @@
       "entry": ["test/**/*.test.ts", "test/**/*.spec.ts"],
       "project": ["src/**/*.ts", "test/**/*.ts"]
     },
+    "tools/conformance": {
+      "entry": ["src/node-adapter.ts"],
+      "project": ["src/**/*.ts"]
+    },
     "tools/factory": {
-      "entry": ["test/**/*.test.ts"],
+      "entry": ["test/**/*.test.ts", "test/scenarios/conformance-fixture.ts"],
       "project": ["src/**/*.ts", "test/**/*.ts"]
     }
   }

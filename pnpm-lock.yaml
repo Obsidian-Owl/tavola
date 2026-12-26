@@ -254,6 +254,12 @@ importers:
 
   packages/core: {}
 
+  tools/conformance:
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+
   tools/factory:
     devDependencies:
       '@types/node':

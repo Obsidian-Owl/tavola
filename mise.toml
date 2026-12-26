@@ -45,6 +45,10 @@ description = "Build, then run the browser tests with Playwright in Chromium"
 depends = ["types"]
 run = "pnpm exec playwright test"
 
+[tasks.conformance]
+description = "Run the conformance suite through the Node adapter, and write its results file"
+run = 'node tools/conformance/src/cli.ts run --adapter "node tools/conformance/src/node-adapter.ts"'
+
 [tasks."factory:test"]
 description = "Run the factory tool tests with coverage gates"
 # S-001 deletes and rebuilds packages/core/dist, so wait for the tasks that build or read it.
@@ -100,4 +104,4 @@ run = [
 
 [tasks.ci]
 description = "Run every check that CI runs"
-depends = ["format", "lint", "types", "knip", "test:unit", "test:browser", "factory:test", "factory:check", "speckit:drift", "calm:validate", "workflows:check", "docs:check"]
+depends = ["format", "lint", "types", "knip", "test:unit", "test:browser", "conformance", "factory:test", "factory:check", "speckit:drift", "calm:validate", "workflows:check", "docs:check"]

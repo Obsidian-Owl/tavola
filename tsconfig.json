@@ -3,6 +3,7 @@
   "references": [
     { "path": "packages/core" },
     { "path": "packages/core/test" },
+    { "path": "tools/conformance" },
     { "path": "tools/factory" }
   ]
 }
