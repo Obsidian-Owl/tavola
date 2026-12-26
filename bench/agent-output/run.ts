@@ -3,6 +3,7 @@
 // Usage: node run.ts [--agent claude] [--agent codex] [--tasks N] [--attempts N] [--out results.jsonl]
 import { spawn, spawnSync } from "node:child_process";
 import { appendFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkFile, countErrors, type Diagnostic, formatAgent } from "./check.ts";
@@ -63,7 +64,7 @@ function call(command: string, args: string[], cwd: string): Promise<{ code: num
 }
 
 async function askClaude(prompt: string, cwd: string, sessionId?: string): Promise<AgentReply> {
-  const args = ["-p", prompt, "--output-format", "json", "--permission-mode", "acceptEdits", "--disallowedTools", "Bash", "WebFetch", "WebSearch", "Task"];
+  const args = ["-p", prompt, "--output-format", "json", "--setting-sources", "project,local", "--permission-mode", "acceptEdits", "--disallowedTools", "Bash", "WebFetch", "WebSearch", "Task"];
   if (sessionId !== undefined) {
     args.push("--resume", sessionId);
   }
@@ -265,7 +266,8 @@ async function main(): Promise<void> {
   const taskLimit = Number(valueOf("--tasks", "40"));
   const attempts = Number(valueOf("--attempts", "5"));
   const out = valueOf("--out", join(here, "results.jsonl"));
-  const runsFolder = valueOf("--runs", join(here, "runs"));
+  // Outside any repository, so that no project instructions or skills of a parent folder load.
+  const runsFolder = valueOf("--runs", join(tmpdir(), "tavola-exp01-runs"));
   const allTasks = readTasks();
   // A pilot takes reports and decks in turn, so a small run covers both kinds.
   const reports = allTasks.filter((task) => task.kind === "report");
