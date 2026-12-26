@@ -18,7 +18,7 @@ The script `packages/schemas/scripts/build-schemas.ts` reads `docs/spec/`. It wr
 | `tree.ts` | The `ts` block of [tree types §2](../../docs/spec/tree-types.md#2-types) | The block, with `export` before each `interface` |
 | `diagnostic.ts` | `diagnostic.schema.json` | json-schema-to-typescript, with the name `Diagnostic` |
 
-`mise run types` now depends on the new task `schemas:build`, so `tsc -b` always finds the generated files. Two hand-written files hold the package API: `src/find-schema-mismatches.ts` and `src/index.ts`. The examples sit in `schemas/examples/<schema>/`. A valid example is a JSON value. An invalid example is an object with `keyword` and `instance`.
+The `run` line of `mise run types` runs the build script before `tsc -b`, so `tsc -b` always finds the generated files. The new task `schemas:build` runs the script alone. Two hand-written files hold the package API: `src/find-schema-mismatches.ts` and `src/index.ts`. The examples sit in `schemas/examples/<schema>/`. A valid example is a JSON value. An invalid example is an object with `keyword` and `instance`.
 
 ## 2. Architecture
 
