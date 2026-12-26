@@ -5,7 +5,7 @@
 > - **Who:** the implementer, the test author and the verifier.
 > - **Decision:** each scenario has a red test before any product code. The setup commit before it holds no product source ([U40](../../docs/architecture/decision-register.md#owner-decisions-u)).
 
-**Status:** draft. **Read next:** [plan](plan.md#3-test-strategy), [research](research.md#1-decisions). The red commit adds `test-map.json`.
+**Status:** current. **Read next:** [plan](plan.md#3-test-strategy), [research](research.md#1-decisions). The red commit adds `test-map.json`.
 
 Each task gives its id, its scenario ids and the files that it changes. `[P]` marks a task that can run beside the others of its phase.
 
@@ -31,5 +31,5 @@ Each task gives its id, its scenario ids and the files that it changes. `[P]` ma
 
 ## Phase 3: checks (verifier)
 
-- [ ] T012 Run `/speckit-factory-verify`. Count the changed lines against the appetite of 900.
-- [ ] T013 Set SL-16 to Done. Set SL-17 to Ready. Add LC17 and LC18 to the SL-21 row, if the LC17 decision defers them. Files: `docs/architecture/delivery-roadmap.md`
+- [X] T012 Run `/speckit-factory-verify`. Count the changed lines against the appetite of 900.
+- [X] T013 Set SL-16 to Done. Set SL-17 to Ready. Add LC17 and LC18 to the SL-21 row, if the LC17 decision defers them. Files: `docs/architecture/delivery-roadmap.md`

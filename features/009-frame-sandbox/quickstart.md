@@ -5,7 +5,7 @@
 > - **Who:** the verifier and the reviewer.
 > - **Decision:** each command below gives the stated result on the merged branch.
 
-**Status:** draft. **Read next:** [plan](plan.md#3-test-strategy), [spec](spec.md#2-scenarios).
+**Status:** current. **Read next:** [plan](plan.md#3-test-strategy), [spec](spec.md#2-scenarios).
 
 ## 1. Run the checks
 

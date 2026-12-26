@@ -5,7 +5,7 @@
 > - **Who:** the implementer, and the reviewer of this plan.
 > - **Decision:** each frame page holds one hashed boot script. The boot script runs the bundle in a Worker and passes messages through a `MessagePort` (U45). The test reads the Chromium net log.
 
-**Status:** draft. **Read next:** [spec](spec.md#2-scenarios), [research](research.md#1-decisions), [quickstart](quickstart.md#1-run-the-checks).
+**Status:** current. **Read next:** [spec](spec.md#2-scenarios), [research](research.md#1-decisions), [quickstart](quickstart.md#1-run-the-checks).
 
 ## 1. Approach
 

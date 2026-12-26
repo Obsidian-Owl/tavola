@@ -5,7 +5,7 @@
 > - **Who:** the implementer, the review panel and the security lead.
 > - **Decision:** each frame runs its bundle in a Worker, because Chromium preconnects to a frame navigation target before it applies `frame-src`.
 
-**Status:** draft. **Read next:** [spec](spec.md#2-scenarios), [plan](plan.md#1-approach).
+**Status:** current. **Read next:** [spec](spec.md#2-scenarios), [plan](plan.md#1-approach).
 
 ## 1. Decisions
 

@@ -5,7 +5,7 @@
 > - **Who:** each later session that runs Mermaid, Vega or an extension in a frame, and the project lead, who approves this brief.
 > - **Decision:** Feature lane, with an appetite of 900 changed lines. Slice SL-16.
 
-**Status:** draft. **Read next:** [browser §1](../../docs/architecture/browser.md#1-frames-and-data-flow), [leak channels](../../docs/architecture/security.md#21-leak-channels).
+**Status:** current. **Read next:** [browser §1](../../docs/architecture/browser.md#1-frames-and-data-flow), [leak channels](../../docs/architecture/security.md#21-leak-channels).
 
 ## 1. Problem
 
