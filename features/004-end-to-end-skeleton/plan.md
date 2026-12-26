@@ -32,7 +32,7 @@ flowchart LR
 |---|---|
 | CALM change | None. The `core` node already names `packages/core/**`. The package has no dependency, so it needs no relationship. |
 | Decision records | [U40](../../docs/architecture/decision-register.md#owner-decisions-u): the setup commit before the red commit. ENG-10 chose Vitest and Playwright Test. U38 allows the layer 3 tests on the real repository. |
-| Impact | Root `package.json`, `pnpm-workspace.yaml`, `tsconfig.json`, `playwright.config.ts`, `knip.json`, `biome.json`, `.oxlintrc.json`, `.gitignore`, `mise.toml`, `.github/workflows/ci.yml`, `packages/core/`, `tools/factory/test/scenarios/`, a Vite row in pins §7.1, two glossary rows |
+| Impact | Root `package.json`, `pnpm-workspace.yaml`, `tsconfig.json`, `playwright.config.ts`, `knip.json`, `biome.json`, `.oxlintrc.json`, `.gitignore`, `mise.toml`, `.github/workflows/ci.yml`, `packages/core/`, `tools/factory/test/scenarios/`, a Vite row in pins §7.1, two glossary rows, U40 and its link in factory §5, a `name.spec.ts` row in names §5.1 |
 
 The `no-io` control of the `core` node still holds: the package has no code. Its tsconfig loads no Node types, so a Node import fails the type check. SL-09 adds the lint rules (spec §4).
 
@@ -40,7 +40,7 @@ The `no-io` control of the `core` node still holds: the package has no code. Its
 
 | Scenario | Layer | Test file |
 |---|---|---|
-| S-001 | 3 | `tools/factory/test/scenarios/core-build.test.ts`: runs `tsc -b`, checks `packages/core/dist/`, then imports `@tavola/core` by name in Node |
+| S-001 | 3 | `tools/factory/test/scenarios/core-build.test.ts`: runs the `types` task, checks `packages/core/dist/`, then imports `@tavola/core` by name in Node |
 | S-002 | 3 | `tools/factory/test/scenarios/core-build.test.ts`: runs the `run` line of the `test:unit` task, and reads `ci.yml` and the `ci` task |
 | S-003 | 5 | `packages/core/test/browser/load.spec.ts`: Chromium imports `dist/index.js` from a routed origin |
 
@@ -65,7 +65,7 @@ The unit test `packages/core/test/unit/index.test.ts` is layer 1. It guards the 
 | `test:unit`, `test:browser` (tasks) | Unit test, browser test (new rows) | `factory:test`: the `area:name` form, with the area first |
 | `unit`, `browser` (CI jobs) | Unit test, browser test | The job names of engineering §7 |
 | `@tavola/core` | core | The `core` CALM node, and its folder `packages/core/` |
-| `core-build.test.ts`, `load.spec.ts`, `index.test.ts` | core, build; browser test; unit test | `name-fixes.test.ts`: one file for the scenarios of a slice |
+| `core-build.test.ts`, `load.spec.ts`, `index.test.ts` | core, build; browser test; unit test | `name-fixes.test.ts`: one file for the scenarios of a slice. Not the slice name, because "skeleton" has no glossary row ([research](research.md#1-decisions)). |
 
 ## 6. Gates
 

@@ -85,7 +85,7 @@ End-to-end tests and integration tests prove a feature. Unit tests guard against
 Rules:
 
 1. **Each scenario has a proof.** Each scenario id in a spec, such as `S-004`, maps to a conformance case or a browser test. A factory tool scenario maps to a layer 3 test that runs the command on a fixture folder (U34). A test of a fact about this repository MAY run on the real repository (U38). The test name holds the id. A script builds the trace matrix, and CI fails when a scenario has no test that passes.
-2. **Red before green.** The `test-author` agent commits the tests first. A setup commit of runner config and manifests MAY come before it (U40). That commit changes only tests, the test map and the spec status, from draft to current. CI runs the tests on that commit and expects a failure.
+2. **Red before green.** The `test-author` agent commits the tests before any product code. A setup commit MAY come before the red commit ([U40](../architecture/decision-register.md#owner-decisions-u)). The red commit changes only tests, the test map and the spec status, from draft to current. CI runs the tests on that commit and expects a failure.
 3. **Separate duties.** The implementer never edits a scenario test. A hook blocks the edit. A CI check fails a change to a scenario test unless its spec changes after the red commit.
    CI checks rules 2 and 3 on the commits of a pull request. The merge queue squashes them into one commit, so it skips these two checks.
 4. **No skipped tests.** `test.skip`, `.only` and `fixme` fail CI.

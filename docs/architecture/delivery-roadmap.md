@@ -155,7 +155,7 @@ flowchart LR
 
 | Id | Slice: the outcome | Needs | Owns | Done when | Status |
 |---|---|---|---|---|---|
-| SL-09 | Core parse: bytes to the version, the front matter and the Tavola tree for base syntax | SL-02, SL-03, SL-04 | `packages/core/` | The parser cases for [base syntax](format.md#2-base-syntax) and [front matter](format.md#6-front-matter) pass on Node | Not ready |
+| SL-09 | Core parse: bytes to the version, the front matter and the Tavola tree for base syntax, and the I/O ban lint rules of [engineering §3](engineering.md#3-languages-and-tools) for `packages/core/src/` | SL-02, SL-03, SL-04 | `packages/core/`, `.oxlintrc.json` | The parser cases for [base syntax](format.md#2-base-syntax) and [front matter](format.md#6-front-matter) pass on Node | Not ready |
 | SL-10 | Rich blocks and ids: fences, YAML bodies, heading ids and slugs | SL-09 | `packages/core/` | The cases for [rich blocks](format.md#4-rich-blocks) and [ids](format.md#7-ids) pass | Not ready |
 | SL-11 | Assets: the asset section with verified hashes | SL-09 | `packages/assets/` | The cases for the [asset section](../spec/assets-section.md) pass | Not ready |
 | SL-12 | Canonical writer: a canonical save that keeps unknown content | SL-10, SL-11 | Writer code in `packages/core/` | The Producer class passes. A second format run changes no byte. | Not ready |
