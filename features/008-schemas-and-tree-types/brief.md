@@ -26,7 +26,7 @@ The slice has three parts, one for each scenario:
 - **Standalone validators.** A build step in `packages/schemas/` compiles each schema with ajv to standalone code ([ENG-02](../../docs/architecture/decision-register.md#09-engineering-platform-eng)). The built `@tavola/schemas` has zero runtime dependencies and imports in Node.
 - **Tree and diagnostic types.** `@tavola/schemas` exports the [tree types](../../docs/spec/tree-types.md) and a `Diagnostic` type. They compile under `strict` and `isolatedDeclarations`. The JSON examples of [tree types §3](../../docs/spec/tree-types.md#3-json-example) and the [diagnostic example](../../docs/spec/diagnostic.md#example) type-check against them.
 
-Two choices are open for the project lead: where the examples live, and how the types are made. The plan records the answers as owner decision U44.
+The project lead chose two answers on 26 December 2026. The examples live in `schemas/examples/`, with one folder for each schema. A build step makes the types from the spec: the code block of the tree types and the diagnostic schema. The plan records both as owner decision U44.
 
 Shared and unowned paths: `package.json`, the lockfile and `pnpm-workspace.yaml` get the new package and the ajv pin of [pins §6](../../docs/architecture/pins.md#6-libraries). The slice also adds layer 3 tests in `tools/factory/test/scenarios/` and `packages/schemas` entries to `knip.json` and `tsconfig.json`. None of these is in the Owns cell.
 
@@ -47,9 +47,9 @@ Overlap: SL-02 runs in parallel and edits the same shared files. The second to m
 |---|---|---|
 | A schema has a mistake that its examples show | A scenario fails on the docs, not the code | Report it to the project lead. Fix it in its own change, with the owner of the topic file. |
 | ajv standalone output breaks on a 2020-12 keyword or a cross-schema `$ref` | A validator does not build | The chart schema refers to the dataset schema. The build adds both schemas to one ajv instance before it writes code. |
-| The types in the package drift from the spec file | Two homes of one fact | Make the types from the spec file, or check them against it in a test. The second open choice sets which. |
+| The types in the package drift from the spec file | Two homes of one fact | The build makes the types from the spec file, so the package holds no copy. |
 | The diff exceeds the appetite | The review takes too long | Keep one valid and one invalid example for each schema. Over twice the appetite, go back to the project lead (U36). |
 
 ## 5. Next step
 
-The project lead approves the lane, the appetite and the two open choices. Then run `/speckit-specify`.
+The project lead approves the lane and the appetite. Then run `/speckit-specify`.
