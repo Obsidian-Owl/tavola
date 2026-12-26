@@ -5,7 +5,7 @@
 > - **Who:** each session that builds SL-09 or a later core slice, each adapter author, and the project lead, who reviews this spec.
 > - **Decision:** the adapter protocol and the results members freeze in [conformance §4](../../docs/spec/conformance.md#4-adapters-and-results). A run never counts a broken case or a broken adapter as a pass.
 
-**Status:** draft. **Read next:** [brief](brief.md#1-problem), [case format](../../docs/spec/conformance.md#2-conformance-case).
+**Status:** current. **Read next:** [brief](brief.md#1-problem), [case format](../../docs/spec/conformance.md#2-conformance-case).
 
 ## 1. Journey
 

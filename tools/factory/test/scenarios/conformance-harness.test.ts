@@ -1,0 +1,195 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, it } from "node:test";
+import { REPO_ROOT } from "./names-fixture.ts";
+
+const HARNESS = join(REPO_ROOT, "tools/conformance/src/cli.ts");
+const NODE_ADAPTER = join(REPO_ROOT, "tools/conformance/src/node-adapter.ts");
+const FIXTURE_ADAPTER = join(REPO_ROOT, "tools/factory/test/scenarios/conformance-fixture.ts");
+const TEXT = '---\ntavola: "1.0"\ntitle: Short note\n---\n\n# Short note\n';
+const BYTES = Buffer.from([0x23, 0x20, 0xff, 0xfe, 0x0a]);
+
+/** The environment of a child process, with no coverage folder, so the gates of factory:test stay the same. */
+function childEnvironment(): NodeJS.ProcessEnv {
+  const environment = { ...process.env };
+  delete environment.NODE_V8_COVERAGE;
+  return environment;
+}
+
+function sha256(bytes: Buffer): string {
+  return createHash("sha256").update(bytes).digest("hex");
+}
+
+function buildCase(id: string, input: object, sha: string): object {
+  return {
+    id,
+    requirement: "R-SYN-001",
+    classes: ["parser", "validator"],
+    since: "1.0",
+    input,
+    expect: {
+      treeMatch: "subset",
+      tree: { type: "root", mode: "tavola", sha256: sha },
+      diagnostics: [
+        {
+          rule: "meta.self-describing",
+          severity: "warning",
+          location: { startLine: 1, startColumn: 1 },
+        },
+      ],
+    },
+  };
+}
+
+const TEXT_CASE = buildCase(
+  "syn-text-001",
+  { text: TEXT, fileName: "case.tavola.md" },
+  sha256(Buffer.from(TEXT)),
+);
+const PATH_CASE = buildCase(
+  "syn-path-001",
+  { path: "conformance/files/bytes.tavola.md" },
+  sha256(BYTES),
+);
+
+/** A suite folder with the given cases, and the exact bytes of the path case under files/. */
+function buildSuite(cases: object[]): string {
+  const suite = mkdtempSync(join(tmpdir(), "tavola-conformance-"));
+  mkdirSync(join(suite, "cases/syn"), { recursive: true });
+  mkdirSync(join(suite, "files"));
+  writeFileSync(join(suite, "files/bytes.tavola.md"), BYTES);
+  cases.forEach((value, index) => {
+    writeFileSync(join(suite, `cases/syn/${index}.json`), JSON.stringify(value));
+  });
+  return suite;
+}
+
+interface HarnessRun {
+  status: number | null;
+  output: string;
+}
+
+function runHarness(suite: string, adapter: string, extra: string[] = []): HarnessRun {
+  const run = spawnSync(
+    process.execPath,
+    [HARNESS, "run", "--suite", suite, "--adapter", adapter, ...extra],
+    { cwd: REPO_ROOT, encoding: "utf8", env: childEnvironment(), timeout: 30_000 },
+  );
+  return { status: run.status, output: `${run.stdout}\n${run.stderr}` };
+}
+
+function fixture(mode: string): string {
+  return `"${process.execPath}" "${FIXTURE_ADAPTER}" ${mode}`;
+}
+
+function readResults(suite: string): {
+  implementation: string;
+  passed: number;
+  failed: number;
+  cases: { id: string; class: string; outcome: string; differences: string[] }[];
+} {
+  return JSON.parse(readFileSync(join(suite, "results/fixture/1.0.0.json"), "utf8"));
+}
+
+describe("conformance harness", () => {
+  it("007/S-001 a run sends text and path cases to the adapter, passes them and writes the results file", () => {
+    const suite = buildSuite([TEXT_CASE, PATH_CASE]);
+    const run = runHarness(suite, fixture("pass"));
+    assert.equal(run.status, 0, run.output);
+    const results = readResults(suite);
+    assert.equal(results.implementation, "fixture");
+    assert.equal(results.passed, 2, "the adapter claims only parser, so each case runs once");
+    assert.equal(results.failed, 0);
+    assert.deepEqual(
+      results.cases
+        .map((entry) => [entry.id, entry.class, entry.outcome])
+        .toSorted((left, right) => left.join().localeCompare(right.join())),
+      [
+        ["syn-path-001", "parser", "pass"],
+        ["syn-text-001", "parser", "pass"],
+      ],
+    );
+
+    const version = JSON.parse(
+      readFileSync(join(REPO_ROOT, "packages/core/package.json"), "utf8"),
+    ).version;
+    const hello = spawnSync(process.execPath, [NODE_ADAPTER], {
+      cwd: REPO_ROOT,
+      encoding: "utf8",
+      env: childEnvironment(),
+      input: `${JSON.stringify({ protocol: 1, type: "hello" })}\n`,
+      timeout: 10_000,
+    });
+    assert.equal(hello.status, 0, hello.stderr);
+    assert.deepEqual(JSON.parse(hello.stdout.trim().split("\n")[0] ?? ""), {
+      protocol: 1,
+      implementation: "tavola-core",
+      version,
+      classes: [],
+    });
+    const nodeRun = runHarness(buildSuite([TEXT_CASE]), `"${process.execPath}" "${NODE_ADAPTER}"`);
+    assert.equal(nodeRun.status, 0, nodeRun.output);
+  });
+
+  it("007/S-002 a run fails each case whose tree or diagnostics differ, and names each member", () => {
+    const suite = buildSuite([TEXT_CASE, PATH_CASE]);
+    const run = runHarness(suite, fixture("differ"));
+    assert.equal(run.status, 1, run.output);
+    const results = readResults(suite);
+    assert.equal(results.passed, 0);
+    assert.equal(results.failed, 2);
+    for (const entry of results.cases) {
+      assert.equal(entry.outcome, "fail");
+      assert.ok(
+        entry.differences.some((line) => line.startsWith("tree.mode")),
+        entry.differences.join("\n"),
+      );
+      assert.ok(
+        entry.differences.some((line) => line.startsWith("diagnostics[0].location.startColumn")),
+        entry.differences.join("\n"),
+      );
+      assert.ok(
+        entry.differences.some((line) => line.startsWith("diagnostics[1]")),
+        entry.differences.join("\n"),
+      );
+      assert.ok(
+        !entry.differences.some((line) => line.includes("message") || line.includes("endLine")),
+        "a member outside the four diagnostic members must not fail a case",
+      );
+      assert.ok(run.output.includes(entry.id), `the output does not name ${entry.id}`);
+    }
+  });
+
+  it("007/S-003 a run stops with exit code 2 on a broken case or a broken adapter, and claims no pass", () => {
+    const stops: [string, object[], string, string[]][] = [
+      ["a case with a bad id", [{ ...TEXT_CASE, id: "Bad Id" }], fixture("pass"), []],
+      ["two cases with one id", [TEXT_CASE, TEXT_CASE], fixture("pass"), []],
+      [
+        "a path outside conformance/files",
+        [{ ...PATH_CASE, input: { path: "conformance/files/../cases/syn/0.json" } }],
+        fixture("pass"),
+        [],
+      ],
+      [
+        "a class that the adapter does not claim",
+        [TEXT_CASE],
+        fixture("pass"),
+        ["--classes", "validator"],
+      ],
+      ["an adapter that exits", [TEXT_CASE], fixture("exit"), []],
+      ["an adapter that writes noise", [TEXT_CASE], fixture("noise"), []],
+      ["an adapter that hangs", [TEXT_CASE], fixture("hang"), ["--timeout", "500"]],
+    ];
+    for (const [cause, cases, adapter, extra] of stops) {
+      const suite = buildSuite(cases);
+      const run = runHarness(suite, adapter, extra);
+      assert.equal(run.status, 2, `${cause}: ${run.output}`);
+      assert.match(run.output, /conformance: /, `${cause}: the output names no cause`);
+      assert.ok(!existsSync(join(suite, "results")), `${cause}: the run wrote a results file`);
+    }
+  });
+});
