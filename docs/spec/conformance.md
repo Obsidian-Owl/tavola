@@ -162,7 +162,7 @@ The first exchange is the handshake. Then the harness sends one case request for
 | `bytes` | The exact input bytes, in base64. The harness sends a `text` input as its UTF-8 bytes. |
 | `tree`, `diagnostics` | The Tavola tree, as an object, and the full list of diagnostics of the implementation, for the request with the same `id` |
 
-The harness stops the run when the adapter exits early or does not answer in time. It also stops on a line that is not a valid response, a line that answers no request, or a response for another `id`. After the last response, the harness closes standard input, and the adapter exits. Standard error is not part of the protocol.
+The harness stops the run when the adapter exits early or does not answer in time. It also stops on a line that is not a valid response, a line that answers no request, or a response for another `id`. After the last response, the harness closes standard input. The adapter SHOULD then exit. After the time limit, the harness ends it, and the run does not stop. Standard error is not part of the protocol.
 
 ### 4.2 Results file
 
