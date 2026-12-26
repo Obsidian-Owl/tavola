@@ -172,7 +172,7 @@ A `mermaid` block holds a diagram in the Tavola subset of Mermaid. The [Mermaid 
 
 [Pins](pins.md#10-resource-limits) gives the size limits of a `mermaid` block: characters, nodes, edges, groups, participants, messages and label length. With `--profile deck`, the validator warns (`deck.diagram-size`) when a diagram is over the slide diagram limit in [pins](pins.md#14-deck-budgets), because it does not fit one slide. [Mermaid subset](../spec/mermaid-subset.md#2-rejected-constructs) gives the fixes of `tavola check --fix`.
 
-**Output.** Mermaid runs in the Worker of the Diagram frame (U45), with its [locked configuration](../spec/engine-config.md#11-configuration). Open item [O35](open-items.md) asks how it lays out a diagram there with no DOM. In v1 the frame converts Mermaid's SVG to a scene, which the renderer checks and draws like a chart. Live SVG never reaches the page.
+**Output.** Mermaid runs in the Worker of the Diagram frame (U45), with its [locked configuration](../spec/engine-config.md#11-configuration). Open item [O39](open-items.md) asks how it lays out a diagram there with no DOM. In v1 the frame converts Mermaid's SVG to a scene, which the renderer checks and draws like a chart. Live SVG never reaches the page.
 
 **PNG fallback.** [EXP-08](experiments.md#1-product-experiments) tests the conversion to a scene. If it is lossy, or over the cost limit of open item [O17](open-items.md), the frame returns PNG bytes for all diagrams. Lossy means that the scene loses a node, edge or label of the Mermaid SVG in the EXP-08 test set. The renderer then checks the magic bytes of the PNG and shows it as an `<img>`.
 

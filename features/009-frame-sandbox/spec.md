@@ -49,12 +49,13 @@ Each scenario has a layer 5 Playwright test in `conformance/browser/`, in Chromi
 
 ## 4. Non-goals
 
-- No Mermaid, Vega or extension code in a frame. SL-24, SL-23 and SL-17 add them. Mermaid runs in a Worker (U45). Open item [O35](../../docs/architecture/open-items.md) asks how it lays out a diagram with no DOM.
+- No Mermaid, Vega or extension code in a frame. SL-24, SL-23 and SL-17 add them. Mermaid runs in a Worker (U45). Open item [O39](../../docs/architecture/open-items.md) asks how it lays out a diagram with no DOM.
 - No scene check and no SVG drawing from a scene. SL-21 and later slices add them.
 - No image channels LC17 and LC18. No renderer shows an image before SL-21, so SL-21 proves them.
 - No Firefox or WebKit job, no restricted mode and no start-up probe for frame navigation. SL-26 adds them.
 - No `isolation="frame"` or `isolation="origin"`, and no visual or axe-core test.
 - No CSP report endpoint (LC13). A frame `<meta>` CSP cannot name one. An inherited host page policy can, but its reports go only to the host's own collector. The LC13 probe checks only `ReportingObserver`.
+- No lint ban on sinks that a property name cannot pick out, such as `script.src`, `javascript:` URLs and computed keys. Open item [O40](../../docs/architecture/open-items.md) records them.
 - No `tavola-csp.json` release file. The test builds the strict policy from the frame page hashes.
 
 ## 5. Edge cases

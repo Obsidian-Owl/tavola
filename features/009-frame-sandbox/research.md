@@ -34,4 +34,4 @@ Chrome's [Connection-Allowlist](https://developer.chrome.com/blog/connection-all
 
 ## 3. Open risk
 
-The Worker design raises open item [O35](../../docs/architecture/open-items.md): can Mermaid lay out a diagram in a Worker, with no DOM? SL-16 proves the frames with test bundles only.
+The Worker design raises open item [O39](../../docs/architecture/open-items.md): can Mermaid lay out a diagram in a Worker, with no DOM? SL-16 proves the frames with test bundles only.

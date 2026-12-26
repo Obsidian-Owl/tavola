@@ -34,8 +34,8 @@ flowchart LR
 | Item | Value |
 |---|---|
 | CALM change | Two relationships, `view-mounts-diagram-frame` and `view-mounts-scene-frame`. The `diagram-frame` description says that Mermaid runs in a Worker. Both frame nodes cite U45. |
-| Decision records | [U45](../../docs/architecture/decision-register.md#owner-decisions-u): all third-party code runs in a Worker in each frame. U45 amends SEC-12: Mermaid runs in the Worker of the Diagram frame ([O35](../../docs/architecture/open-items.md)). SEC-13 stays. |
-| Impact | `packages/view/`, `conformance/browser/`, `.oxlintrc.json`, `mise.toml`, `playwright.config.ts`, `pnpm-workspace.yaml`, `tsconfig.json`, `knip.json`, `pnpm-lock.yaml`, `calm/tavola.arch.json`, browser §1, §3, §5, §6 and §8, implementation §3.1, components §5, open item O35, the glossary, the decision register, the roadmap rows SL-16, SL-17 and SL-21 |
+| Decision records | [U45](../../docs/architecture/decision-register.md#owner-decisions-u): all third-party code runs in a Worker in each frame. U45 amends SEC-12: Mermaid runs in the Worker of the Diagram frame ([O39](../../docs/architecture/open-items.md)). SEC-13 stays. |
+| Impact | `packages/view/`, `conformance/browser/`, `.oxlintrc.json`, `mise.toml`, `playwright.config.ts`, `pnpm-workspace.yaml`, `tsconfig.json`, `knip.json`, `pnpm-lock.yaml`, `calm/tavola.arch.json`, browser §1, §3, §5, §6 and §8, implementation §3.1, components §5, open item O39, the glossary, the decision register, the roadmap rows SL-16, SL-17 and SL-21 |
 
 ## 3. Test strategy
 

@@ -39,7 +39,10 @@ test("the sink rule reports each line of the seeded bad file", () => {
     run.stdout,
   );
   const lines = report.diagnostics.map((diagnostic) => diagnostic.labels[0]?.span.line);
-  expect(lines.toSorted((left = 0, right = 0) => left - right)).toEqual([
-    3, 4, 5, 6, 7, 8, 9, 10, 11,
-  ]);
+  // Each statement in the body of the seeded function is one sink, so lint must report each one.
+  const sinkLines = readFileSync(join(ROOT, FIXTURE), "utf8")
+    .split("\n")
+    .flatMap((text, index) => (/^ {2}\S.*;$/u.test(text) ? [index + 1] : []));
+  expect(sinkLines).toHaveLength(17);
+  expect(lines.toSorted((left = 0, right = 0) => left - right)).toEqual(sinkLines);
 });
