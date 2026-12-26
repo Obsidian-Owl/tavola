@@ -1,9 +1,9 @@
 # Plan: spec risk class
 
 > **Summary**
-> - **What:** add two high globs to the factory config, write CODEOWNERS from it, and move both files to the High row of factory §10.
+> - **What:** add two high globs to the factory config, write CODEOWNERS from it, move both files to the High row of factory §10, and close the rename and symbolic link gaps in `git.ts` and `features.ts`.
 > - **Who:** the implementer, and the reviewer of this plan.
-> - **Decision:** two high globs set the class. Two small code changes close the rename and symlink gaps (FR-005, FR-006). No change to `risk.ts`.
+> - **Decision:** two high globs set the class. Two small code changes close the rename and symbolic link gaps (FR-005, FR-006). No change to `risk.ts`.
 
 **Status:** draft. **Read next:** [spec](spec.md#2-scenarios), [tasks](tasks.md).
 
