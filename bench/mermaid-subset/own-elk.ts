@@ -7,7 +7,7 @@ const results = JSON.parse(readFileSync(process.argv[2] ?? "results.json", "utf8
 const wanted = new Set<string>([...results.layout.map((d: any) => d.source), ...results.diagrams.filter((d: any) => d.type === "flowchart" && d.dom?.ok && d.fit.passes).map((d: any) => d.source)]);
 const sample = JSON.parse(readFileSync("sample.json", "utf8")).sources;
 const sourceOf = (s: any) => `${s.repository}/blob/${s.commit}/${s.path}#${s.block}`;
-const a = await openPage("dist"), b = await openPage("dist-own");
+const a = await openPage("dist-pkg"), b = await openPage("dist");
 const strip = (svg: string) => svg.replace(/\bid="[^"]*"/g, "").replace(/url\(#[^)]*\)/g, "").replace(/#[a-z0-9_-]+/gi, "");
 const tot = { n: 0, same: 0, defectsPkg: 0, defectsOwn: 0, lossless: 0, lostAny: 0, layoutSet: 0, layoutPkg: 0, layoutOwn: 0 };
 const layoutSources = new Set(results.layout.map((d: any) => d.source));

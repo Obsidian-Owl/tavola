@@ -1,5 +1,7 @@
 node_modules/
 dist/
+dist-pkg/
+dist-own/
 results*.json
 cache/
 size/split/out/

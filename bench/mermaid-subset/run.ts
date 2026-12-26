@@ -112,7 +112,7 @@ const results = {
   meta: {
     runner: process.env.RUNNER_NAME ? `GitHub Actions ${process.env.ImageOS ?? ""} ${process.env.ImageVersion ?? ""}`.trim() : "local",
     cpu: cpus()[0]?.model, cores: cpus().length, node: process.version, chromium: browser.version(),
-    mermaid: JSON.parse(readFileSync("node_modules/mermaid/package.json", "utf8")).version, elk: JSON.parse(readFileSync("node_modules/@mermaid-js/layout-elk/package.json", "utf8")).version,
+    mermaid: JSON.parse(readFileSync("node_modules/mermaid/package.json", "utf8")).version, elk: `Mermaid's own, elkjs ${JSON.parse(readFileSync("node_modules/.pnpm/node_modules/elkjs/package.json", "utf8")).version}`,
     linkedom: JSON.parse(readFileSync("node_modules/linkedom/package.json", "utf8")).version,
     commit: process.env.GITHUB_SHA ?? execSync("git rev-parse HEAD").toString().trim(), date: new Date().toISOString(), seed: sample.seed,
   },
