@@ -166,7 +166,7 @@ flowchart LR
 | SL-13 | Binary and serve protocol: `tavola` on six targets, with `version` and `serve --stdio` | SL-09 | `packages/cli/`: the build, `version` and `serve` | The [protocol](implementation.md#32-the-binary) answers `parse`. X-ENG-1 and X-ENG-3 pass. | Not ready |
 | SL-14 | Go wrapper | SL-13 | `go/` | All parser cases pass through the Go adapter. The revive rule `var-naming` and staticcheck `ST1003` run in `ci-ok`, and the Go [exemplar module](../factory/names.md#6-names-in-the-factory-flow) exists. | Not ready |
 | SL-15 | Python wrapper | SL-13 | `python/` | All parser cases pass through the Python adapter. The ruff `N` rules run in `ci-ok`, and the Python [exemplar module](../factory/names.md#6-names-in-the-factory-flow) exists. | Not ready |
-| SL-16 | Frame sandbox: Diagram and Scene frames, with the leak matrix in Chromium | SL-01 | `packages/view/` frames, `conformance/browser/` | The Chromium part of EXP-03 passes | Ready |
+| SL-16 | Frame sandbox: Diagram and Scene frames, with the leak matrix in Chromium | SL-01 | `packages/view/` frames, `conformance/browser/` | The Chromium part of EXP-03 passes | In flight: [009-frame-sandbox](../../features/009-frame-sandbox/brief.md#1-problem) |
 | SL-17 | Extension runtime: EXP-12 | SL-16 | A branch | EXP-12 reports | Not ready |
 | SL-18 | Fuzz and coverage: F1 to F4 nightly, and the coverage ratchet | SL-09 | `tools/fuzz/`, `.github/` | The coverage and fuzz rows of the M1 [platform gate](roadmap.md#22-platform-gates) hold | Not ready |
 | SL-19 | Release 0.1.0: signed binaries, SBOMs and the advisory path | SL-13 | `.github/`, `tools/release/` | The release rows of the M1 platform gate hold. X-ENG-2, X-ENG-7 and X-ENG-8 pass. | Not ready |

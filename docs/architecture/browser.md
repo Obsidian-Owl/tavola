@@ -12,12 +12,12 @@
 ```mermaid
 flowchart LR
   accTitle: Frames and data flow in the browser
-  accDescr: Mermaid runs in the Diagram frame, and Vega or a Wasm extension in the Scene frame. Both are srcdoc frames with the default isolation value (section 4.3). Both return scene data to the view. If EXP-08 finds the scene conversion lossy, or over the cost limit of O17, the Diagram frame returns PNG bytes for all diagrams.
+  accDescr: Mermaid runs in a Worker in the Diagram frame, and Vega or a Wasm extension in a Worker in the Scene frame. Both are srcdoc frames with the default isolation value (section 4.3). Both return scene data to the view. If EXP-08 finds the scene conversion lossy, or over the cost limit of O17, the Diagram frame returns PNG bytes for all diagrams.
   subgraph host["Host page: CSP with a frame-src rule"]
     EL["tavola-view element"] --> SR["Open shadow root: typed DOM and theme"]
   end
   subgraph df["Diagram frame: srcdoc, sandbox allow-scripts, own CSP"]
-    MM["Mermaid, dagre, scene converter"]
+    MM["Worker: Mermaid, dagre, scene converter"]
   end
   subgraph sf["Scene frame: srcdoc, sandbox allow-scripts, own CSP"]
     WK["Worker: Vega or a Wasm extension"]
@@ -30,7 +30,7 @@ flowchart LR
   SR --> IMG["img from a blob URL: raster assets only"]
 ```
 
-Trusted viewer code runs in the page. Third-party code (Mermaid, Vega and Wasm extensions) runs only in the Diagram frame and the Scene frame. It returns scene data or PNG bytes, never HTML or SVG that the page runs. [Components §5](components.md#5-the-mermaid-block) gives when the Diagram frame returns PNG bytes. [Security §1](security.md#1-trust-boundaries) gives the trust zones.
+Trusted viewer code runs in the page. Third-party code (Mermaid, Vega and Wasm extensions) runs only in a Worker in the Diagram frame or the Scene frame. The frame window runs only its boot script, because a frame window can navigate itself (U45). It returns scene data or PNG bytes, never HTML or SVG that the page runs. [Components §5](components.md#5-the-mermaid-block) gives when the Diagram frame returns PNG bytes. [Security §1](security.md#1-trust-boundaries) gives the trust zones.
 
 ## 2. Native rendering
 
@@ -48,7 +48,7 @@ The renderer applies these rules in every browser mode. It does not depend on th
 | Rule | How |
 |---|---|
 | No HTML sink for file content | The renderer builds the DOM with `createElement`, `createElementNS` and `textContent` only. A lint rule bans `innerHTML`, `outerHTML`, `insertAdjacentHTML` and `document.write`. |
-| No third-party code in the page | Mermaid, Vega and extensions exist only inside frames and Workers. |
+| No third-party code in the page | Mermaid, Vega and extensions run only in a Worker inside a frame (U45). |
 | No network in frames | Each frame page has its own `<meta>` CSP with `default-src 'none'` (§5.1, §5.2). |
 | No frame navigation | The host page policy MUST have a `frame-src` rule that allows no attacker network host. Without it, the renderer uses restricted mode (§4.4). |
 | No active images | The renderer makes a `blob:` URL only for checked raster bytes ([security §4](security.md#4-images)). |
