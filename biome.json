@@ -5,6 +5,7 @@
       "**/*.ts",
       "**/*.json",
       "!**/node_modules",
+      "!packages/*/dist",
       "!tools/doccheck",
       "!docs/spec/schemas",
       "!.specify",

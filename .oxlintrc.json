@@ -54,7 +54,13 @@
       "result2"
     ]
   },
-  "ignorePatterns": ["node_modules", "tools/doccheck", ".specify", "docs/archive"],
+  "ignorePatterns": [
+    "node_modules",
+    "packages/*/dist",
+    "tools/doccheck",
+    ".specify",
+    "docs/archive"
+  ],
   "overrides": [
     {
       "files": ["**/test/**/*.ts", "**/*.test.ts"],

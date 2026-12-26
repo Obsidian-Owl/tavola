@@ -36,6 +36,15 @@ run = "pnpm exec tsc -b"
 description = "Find unused files, exports and dependencies"
 run = "pnpm exec knip"
 
+[tasks."test:unit"]
+description = "Run the unit tests of the packages with Vitest"
+run = "pnpm exec vitest run --dir packages/core/test/unit"
+
+[tasks."test:browser"]
+description = "Build, then run the browser tests with Playwright in Chromium"
+depends = ["types"]
+run = "pnpm exec playwright test"
+
 [tasks."factory:test"]
 description = "Run the factory tool tests with coverage gates"
 dir = "tools/factory"
@@ -89,4 +98,4 @@ run = [
 
 [tasks.ci]
 description = "Run every check that CI runs"
-depends = ["format", "lint", "types", "knip", "factory:test", "factory:check", "speckit:drift", "calm:validate", "workflows:check", "docs:check"]
+depends = ["format", "lint", "types", "knip", "test:unit", "test:browser", "factory:test", "factory:check", "speckit:drift", "calm:validate", "workflows:check", "docs:check"]

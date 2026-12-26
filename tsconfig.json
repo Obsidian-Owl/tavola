@@ -1,4 +1,8 @@
 {
   "files": [],
-  "references": [{ "path": "tools/factory" }]
+  "references": [
+    { "path": "packages/core" },
+    { "path": "packages/core/test" },
+    { "path": "tools/factory" }
+  ]
 }

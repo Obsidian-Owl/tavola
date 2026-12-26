@@ -1,0 +1,16 @@
+{
+  "name": "@tavola/core",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Parser, validator, fixes, agent view and canonical writer of Tavola documents",
+  "type": "module",
+  "engines": {
+    "node": "^24.11.0 || >=26.0.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  }
+}
