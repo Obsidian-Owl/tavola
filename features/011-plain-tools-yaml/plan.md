@@ -82,7 +82,7 @@ The harness code never merges, so these names are not public. They still follow 
 
 | Gate | Result |
 |---|---|
-| Simplicity: no structure for a future need | Pass. One folder, no package, and no options beyond the seed. |
+| Simplicity: no structure for a future need | Pass. One folder and no package. `run.ts` has two flags, `--out` and `--report` (T010), and no other options. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. Each check calls its tool directly. One result row model ([research](research.md#1-decisions), row "Results"). |
 | Appetite: changed lines of code merged to `main` | Zero. Only `features/` and one roadmap row merge, and the appetite leaves both out. |
 

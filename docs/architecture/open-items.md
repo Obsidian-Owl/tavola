@@ -1,6 +1,6 @@
 # Open items
 
-**Status:** current. **Purpose:** the open items O1 to O34, each with one owner role, one due milestone and the gate that needs it. **Owner:** specification editor.
+**Status:** current. **Purpose:** the open items O1 to O38, each with one owner role, one due milestone and the gate that needs it. **Owner:** specification editor.
 
 Each open item has one owner role and one due milestone. If the owner role cannot close an item by its due milestone, it records a new date here. A closed item names the file that closes it. The [roadmap](roadmap.md) gives the milestones.
 
@@ -42,3 +42,7 @@ The Gates column names the exit criterion or platform gate of [roadmap §2](road
 | O32 | Which fonts does a theme get? A theme names fonts only (`font.heading`, `font.body`, `font.mono`). SEC-03 loads fonts only from the viewer origin, never from the file. Options: the reader's installed fonts with a generic fallback, or font files that the viewer ships. The answer also sets how the frames, the `static` pre-render and the PDF get the fonts ([browser §5.1](browser.md#51-directives-for-each-browser-mode) `font-src`). | Renderer lead | M2 | None | Open |
 | O33 | What does a viewer show for a file that is not valid UTF-8 (`syntax.encoding`), and what Tavola tree does `@tavola/core` build from it? | Specification editor | M0 | M0 exit: draft 0.1 rules | Open |
 | O34 | Which extensions run under a policy file that has no `extensions` section? Today the default is `allow` ([data policy §6.5](data-policy.md#65-extension-rules)). Options: keep `allow`, or `prompt`. Decide before SL-30 builds the policy gate. | Security lead | M2 | None | Open |
+| O35 | Which slug rule closes the GitHub gap of EXP-02? GitHub keeps the space before an id comment, so its id differs from the slug ([EXP-02 report](../../features/011-plain-tools-yaml/report.md#4-slugs-s-003)). Options: apply GitHub's rule, or write no space before the comment. The answer also corrects the glossary "Slug" row, format §7 and fragment rule 2. | Specification editor | M0 | M0 exit: draft 0.1 rules | Open |
+| O36 | Does the hazard table of tavola-grammar §8 add the three YAML 1.1 timestamp forms? PyYAML and go-yaml read them as dates and times ([EXP-18 report](../../features/011-plain-tools-yaml/report.md#6-yaml-values-s-005)). | Specification editor | M0 | M0 exit: draft 0.1 rules | Open |
+| O37 | Does the Markdown compatibility target of pins §11 name the Obsidian reading view only? Obsidian Live Preview shows the comments and the asset section ([EXP-02 report](../../features/011-plain-tools-yaml/report.md#2-display-s-001)). | Specification editor | M0 | None | Open |
+| O38 | How do Tavola docs handle the two formatter faults of EXP-02? Prettier writes `***` as `---`, and mdformat breaks front matter without a plugin ([EXP-02 report](../../features/011-plain-tools-yaml/report.md#3-save-s-002)). | Agent tools lead | M0 | None | Open |

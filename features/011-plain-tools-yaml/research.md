@@ -20,4 +20,4 @@
 | Typed JSON | Each reader prints values with a type tag for dates and times, such as `{"$date": "2026-12-11"}` | A date object must not equal a string | Plain JSON: it turns a date back into a string |
 | go-yaml | v4.0.0 of `go.yaml.in/yaml`, the module of the YAML organisation | The old `gopkg.in/yaml.v3` path no longer gets releases | goccy/go-yaml: a fuzz reference of engineering F3, not the EXP-18 tool |
 | Results | One JSON line for each check: the tool, its version, the view, the input, the verdict and the evidence | One model for both halves | A file for each tool: harder to compare |
-| Versions | Each npm and PyPI version is at least 7 days old on 26 December 2026 | The release age rule of [pins §13](../../docs/architecture/pins.md#13-release-rules) | The newest versions: markdown-it 15.2.1 is 3 days old |
+| Versions | Each npm and PyPI version is at least 7 days old on 26 December 2026. The Go module go.yaml.in/yaml/v4 v4.0.0 came out on 4 November 2026. | The release age rule of [pins §13](../../docs/architecture/pins.md#13-release-rules) | The newest versions: markdown-it 15.2.1 is 3 days old |
