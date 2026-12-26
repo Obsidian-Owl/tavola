@@ -40,11 +40,11 @@ flowchart LR
 
 | Scenario | Layer | Test file |
 |---|---|---|
-| S-001 | 3 | `tools/factory/test/scenarios/conformance-harness.test.ts`: a fixture suite in a temporary folder, the fixture adapter in `pass` mode, then the Node adapter in a handshake |
-| S-002 | 3 | Same file: the fixture adapter in `differ` mode |
-| S-003 | 3 | Same file: a bad case, a path outside `files/`, and the fixture adapter in `exit`, `noise` and `hang` modes, with a short `--timeout` |
+| S-001 | 3 | `tools/factory/test/scenarios/conformance-harness.test.ts`: a fixture suite in a temporary folder, the fixture adapter with the `pass` behaviour, then the Node adapter in a handshake |
+| S-002 | 3 | Same file: the fixture adapter with the `differ` behaviour |
+| S-003 | 3 | Same file: bad cases and suites, and the fixture adapter with the `exit`, `noise`, `bare`, `trailing`, `late`, `hang` and `linger` behaviours, with a short `--timeout` |
 
-`tools/factory/test/scenarios/conformance-fixture.ts` is the fixture adapter. Its mode comes from its first argument. Each test runs the real command with `spawnSync`.
+`tools/factory/test/scenarios/conformance-fixture.ts` is the fixture adapter. Its behaviour comes from its first argument. Each test runs the real command with `spawnSync`.
 
 ## 4. Complexity ledger
 

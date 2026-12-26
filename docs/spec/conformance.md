@@ -51,7 +51,7 @@ date: 2026-12-11
 
 | Member | Rule |
 |---|---|
-| `id` | Unique in the suite. Lowercase letters, digits and hyphens. |
+| `id` | Unique in the suite. Groups of lowercase letters and digits, joined by single hyphens. |
 | `requirement` | The id of the normative requirement that the case tests, in the form `R-<AREA>-<NNN>` |
 | `classes` | The conformance classes that MUST pass the case |
 | `since` | The first format version that the case applies to |
@@ -162,7 +162,7 @@ The first exchange is the handshake. Then the harness sends one case request for
 | `bytes` | The exact input bytes, in base64. The harness sends a `text` input as its UTF-8 bytes. |
 | `tree`, `diagnostics` | The Tavola tree, as an object, and the full list of diagnostics of the implementation, for the request with the same `id` |
 
-The harness stops the run when the adapter exits or does not answer in time. It also stops on a line that is not a valid response, or a response for another `id`. Standard error is not part of the protocol.
+The harness stops the run when the adapter exits early or does not answer in time. It also stops on a line that is not a valid response, a line that answers no request, or a response for another `id`. After the last response, the harness closes standard input, and the adapter exits. Standard error is not part of the protocol.
 
 ### 4.2 Results file
 
