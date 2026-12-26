@@ -35,4 +35,4 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 
 - [ ] T014 Run `/speckit-factory-verify`. Count the changed lines against the appetite of 450. Cite the pull request run where `ci-ok` passes with the `conformance` job.
 - [ ] T015 Set SL-02 to Done, and each slice whose needs are now all Done to Ready. Files: `docs/architecture/delivery-roadmap.md`
-- [ ] T016 Record U43 with the answers of the project lead. The plan commit added the glossary rows Node adapter and Results file. Files: `docs/architecture/decision-register.md`
+- [X] T016 Record U43 with the answers of the project lead. The plan commit added the glossary rows Node adapter and Results file. Files: `docs/architecture/decision-register.md`

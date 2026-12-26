@@ -68,10 +68,7 @@ Each scenario has a layer 3 test under `tools/factory/test/scenarios/`. Each tes
 
 ## 6. Open questions
 
-Two choices wait on the project lead. This spec follows the recommended option of each, and changes if the answer differs.
-
-- The Node adapter claims no class, and the `conformance` job runs now (FR-010, FR-011).
-- The harness checks cases in code, with no JSON Schema (FR-002).
+None. The project lead answered the two choices of the brief, and [U43](../../docs/architecture/decision-register.md#owner-decisions-u) records them: FR-002, FR-010 and FR-011.
 
 ## 7. Read next
 

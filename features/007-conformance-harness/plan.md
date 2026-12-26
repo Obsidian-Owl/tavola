@@ -33,7 +33,7 @@ flowchart LR
 | Item | Value |
 |---|---|
 | CALM change | None. `calm.ignoreFolders` holds `tools/**`. The `conformance` node already names `conformance/**`. |
-| Decision records | U43 records the answers of the project lead on the two open choices of [spec §6](spec.md#6-open-questions). |
+| Decision records | [U43](../../docs/architecture/decision-register.md#owner-decisions-u): the Node adapter claims no class while the `conformance` job runs, and the harness checks cases in code. U40 sets the setup commit before red. |
 | Impact | `tools/conformance/`, `conformance/cases/.gitkeep`, root `tsconfig.json`, `pnpm-workspace.yaml`, `knip.json`, `.gitignore`, `mise.toml`, `.github/workflows/ci.yml`, `tools/factory/test/scenarios/`, conformance §4, the glossary rows Node adapter and Results file, U43 |
 
 ## 3. Test strategy

@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** the quality checks of the SL-02 spec before the plan.
 > - **Who:** the session that writes the plan, and the project lead.
-> - **Decision:** each item passes, except the two choices that wait on the project lead.
+> - **Decision:** each item passes, so the spec is ready for `/speckit-plan`.
 
 **Status:** current. **Read next:** [spec](../spec.md#2-scenarios), [brief](../brief.md#1-problem).
 
@@ -15,7 +15,7 @@
 
 ## Completeness
 
-- [ ] No open question remains. Two choices wait on the project lead, and the spec follows the recommended option of each.
+- [x] No open question remains. U43 records the answers of the project lead.
 - [x] Each rule is testable, and each scenario has one test layer.
 - [x] Three scenarios, within the Small lane.
 - [x] The edge cases cover an empty suite, no claimed class, a duplicate id, an unknown class and standard error.

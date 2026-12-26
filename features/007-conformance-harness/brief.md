@@ -60,4 +60,4 @@ Shared and unowned paths: `docs/spec/conformance.md`, `.github/workflows/ci.yml`
 
 ## 5. Next step
 
-The project lead approves the lane and the appetite, and answers the two decision cards. Then run `/speckit-specify`.
+The project lead approved the lane and the appetite, and answered the two choices ([U43](../../docs/architecture/decision-register.md#owner-decisions-u)). The [spec](spec.md#2-scenarios) is next.
