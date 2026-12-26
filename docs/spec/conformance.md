@@ -156,11 +156,11 @@ The first exchange is the handshake. Then the harness sends one case request for
 | Member | Rule |
 |---|---|
 | `protocol` | The protocol version. This section gives version 1. The adapter MUST answer with the same value. |
-| `implementation` | The id of the implementation: lowercase letters, digits, `.` and `-` |
+| `implementation` | The id of the implementation. It MUST start with a lowercase letter or a digit, then hold only lowercase letters, digits, `.` and `-`. |
 | `version` | The version of the implementation, with the same characters as `implementation` |
 | `classes` | The conformance classes that the adapter claims. The harness runs a case only for a class that the case lists and the adapter claims. |
 | `bytes` | The exact input bytes, in base64. The harness sends a `text` input as its UTF-8 bytes. |
-| `tree`, `diagnostics` | The Tavola tree and the full list of diagnostics of the implementation, for the request with the same `id` |
+| `tree`, `diagnostics` | The Tavola tree, as an object, and the full list of diagnostics of the implementation, for the request with the same `id` |
 
 The harness stops the run when the adapter exits or does not answer in time. It also stops on a line that is not a valid response, or a response for another `id`. Standard error is not part of the protocol.
 

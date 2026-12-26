@@ -53,6 +53,7 @@ flowchart LR
 | Package `tools/conformance` | S-001 | A folder in `tools/factory`: the roadmap row and pins §7 name `tools/conformance` |
 | Option `--suite` | S-001 to S-003 | A fixed `conformance/`: the tests then write into the real suite |
 | Option `--timeout` | S-003 | A fixed limit: the hang test then takes 10 seconds |
+| Option `--classes` | FR-005, S-003 | Run each claimed class: the roadmap run form names `--classes`, and a release run tests one claim |
 | `mise` task and CI job `conformance` | FR-011 | None: roadmap §2 says each merge runs the suite |
 | `conformance/cases/.gitkeep` | FR-011 | Treat a missing folder as empty: then a typo in `--suite` passes |
 

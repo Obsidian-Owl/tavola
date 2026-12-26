@@ -11,7 +11,7 @@
 
 | Topic | Decision | Reason | Options that lost |
 |---|---|---|---|
-| Adapter life | One process for the run, one request at a time | Implementation §4.2 names JSON lines on standard I/O. One process keeps the run fast. | One process for each case: slow, and the protocol then needs no handshake |
+| Adapter life | One process for the run, one request at a time | Implementation §4.2 names JSON lines on standard I/O. One process keeps the run fast. "In process" in its table means that `@tavola/core` runs inside the Node adapter process, not inside the harness. | One process for each case: slow, and the protocol then needs no handshake |
 | Input bytes | Base64 of the exact bytes, for `text` and `path` inputs alike | A `path` input holds exact bytes, which can be invalid UTF-8. One form means one adapter code path. | Text for `text`, base64 for `path`: two forms for each adapter |
 | Exit codes | 0 all pass, 1 a case failed, 2 the run stopped | CI and a person can tell a wrong answer from a broken run | One non-zero code: a broken adapter then reads as a failed case |
 | Results on a stop | No file. A file from an earlier run of the same id and version is deleted after the handshake. | A results file must never claim a pass that the run did not prove (FR-008) | Write a partial file: a reader can mistake it for a full run |
