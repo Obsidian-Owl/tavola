@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 import { run } from "../src/cli.ts";
 import { Fixture } from "./fixture.ts";
+import { REPO_ROOT } from "./scenarios/names-fixture.ts";
 
 function changed(files: Record<string, string>): Fixture {
   const fixture = new Fixture();
@@ -12,6 +13,18 @@ function changed(files: Record<string, string>): Fixture {
 }
 
 describe("risk class", () => {
+  it("rates each harness settings file as high with the repository config (R1-SEC-04)", () => {
+    const config: object = JSON.parse(
+      readFileSync(join(REPO_ROOT, "tools/factory/factory.config.json"), "utf8"),
+    );
+    for (const file of ["opencode.json", "opencode.jsonc", ".mcp.json"]) {
+      const fixture = new Fixture({}, config);
+      fixture.git("checkout", "-q", "-b", "work");
+      fixture.write({ [file]: "{}" }).commit("change");
+      assert.match(run(["risk", "--base", "main"], fixture.root).stdout, /^Risk class: high/, file);
+    }
+  });
+
   it("rates docs as low, packages as medium and the core as high", () => {
     assert.match(
       run(["risk", "--base", "main"], changed({ "docs/a.md": "a" }).root).stdout,
