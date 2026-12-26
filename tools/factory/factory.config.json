@@ -33,6 +33,7 @@
       ".codex/**",
       ".opencode/**",
       "opencode.json",
+      "opencode.jsonc",
       "docs/spec/**",
       "docs/architecture/decision-register.md",
       "docs/architecture/conflict-log.md",
