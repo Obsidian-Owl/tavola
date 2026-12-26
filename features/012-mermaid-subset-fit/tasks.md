@@ -26,6 +26,7 @@ Phases 1 to 3 run on the branch `test/exp-08-mermaid-subset`. Phase 4 runs on th
 - [ ] T008 [S-005] Write `measureConversion` with the throttle and samples of FR-011, and the two generated diagrams at the block limits. Measure the gzip size of the converter bundle (FR-010). Files: `bench/mermaid-subset/measure.ts`, `bench/mermaid-subset/limit-diagrams.ts`
 - [ ] T009 [P] [S-002] Add the header test file and the header check. Files: `bench/mermaid-subset/github/header.md`, `bench/mermaid-subset/header.ts`
 - [ ] T010 [S-001] [S-003] [S-004] [S-005] Write `run.ts`. It runs every part and writes one `results.json` with the fields of FR-012. With `--report`, it prints the report through `renderReport`. Files: `bench/mermaid-subset/run.ts`, `bench/mermaid-subset/report.ts`
+- [ ] T010a [S-006] Add the Worker part: the DOM shim, the Worker environment of the converter, and the page calls that check its scene (FR-014 to FR-016). Files: `bench/mermaid-subset/worker/shim.ts`, `bench/mermaid-subset/worker/env-worker.ts`, `bench/mermaid-subset/worker/entry.ts`, `bench/mermaid-subset/page/env-dom.ts`
 - [ ] T011 [S-001] [S-005] Add the workflow: on push to the branch, on `ubuntu-24.04`, with SHA-pinned actions and read-only permissions. It uploads `results.json`. Files: `.github/workflows/mermaid-subset.yml`
 
 ## Phase 3: runs (experiment branch)
@@ -35,7 +36,7 @@ Phases 1 to 3 run on the branch `test/exp-08-mermaid-subset`. Phase 4 runs on th
 
 ## Phase 4: report and records (feature branch)
 
-- [ ] T014 [S-001] to [S-005] Write the report with the sections fit, header, layout, loss and cost. Name the harness commit. Files: `features/012-mermaid-subset-fit/report.md`
+- [ ] T014 [S-001] to [S-006] Write the report with the sections fit, header, layout, loss, cost and Worker. Name the harness commit. Files: `features/012-mermaid-subset-fit/report.md`
 - [ ] T015 Close O17 with the layout and the cost limit. If a verdict fails, add U48 and change the records it names (FR-013). Files: `docs/architecture/open-items.md`, and if needed `docs/architecture/decision-register.md`, `docs/architecture/pins.md`, `docs/spec/engine-config.md`
 - [ ] T016 Run `tools/doccheck/run.sh`, `factory:check` and `factory:names -- --commits`. Check the changed lines against the appetite of 400. Files: none
 - [ ] T017 Set SL-07 to Done in the delivery roadmap. Set SL-08 to Ready only if SL-04, SL-05 and SL-06 are Done. Files: `docs/architecture/delivery-roadmap.md`

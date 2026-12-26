@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** no one has tested the Mermaid subset on real diagrams, or the scene converter on Mermaid's SVG. So dagre, the cost limit and the PNG choice are still guesses.
 > - **Who:** the renderer lead, who owns O17, and the project lead who approves this brief.
-> - **Decision:** the Experiment lane. Six days of effort, and 400 changed lines merged to `main`. Slice SL-07.
+> - **Decision:** the Experiment lane. Seven and a half days of effort, and 400 changed lines merged to `main`. Slice SL-07.
 
 **Status:** current. **Read next:** [EXP-08](../../docs/architecture/experiments.md#1-product-experiments), [Mermaid subset](../../docs/spec/mermaid-subset.md#1-accepted-constructs), [components §5](../../docs/architecture/components.md#5-the-mermaid-block).
 
@@ -17,16 +17,17 @@ The [Mermaid subset](../../docs/spec/mermaid-subset.md#2-rejected-constructs) re
 |---|---|
 | Roadmap slice | SL-07 ([delivery roadmap](../../docs/architecture/delivery-roadmap.md#4-m0-experiments-and-draft-01)) |
 | Lane | Experiment ([factory §2](../../docs/factory/README.md#2-lanes)). No CALM change. |
-| Appetite | Six days, the EXP-08 effort. 400 changed lines merged to `main`. The harness code stays on a branch and has no line limit. |
+| Appetite | Seven and a half days: the six of EXP-08, and one and a half for the Worker part. 400 changed lines merged to `main`. The harness code stays on a branch and has no line limit. |
 | Risk class | Low for the report in `features/`. High for the record changes in `docs/architecture/`. |
 
-The experiment answers the five parts of the EXP-08 criterion, all with Mermaid 12.4.1 from [pins §5](../../docs/architecture/pins.md#5-drawing-engines):
+The experiment answers the five parts of the EXP-08 criterion and a sixth part, all with Mermaid 12.4.1 from [pins §5](../../docs/architecture/pins.md#5-drawing-engines):
 
 1. **Fit.** A prototype subset check runs on a sample of public flowcharts and sequence diagrams. The target is 70% that pass unchanged.
 2. **Header.** A test file on the harness branch shows that GitHub draws a diagram with the `id` header.
 3. **Layout.** On 50 grouped flowcharts, a layout measure compares dagre with ELK.
 4. **Loss.** A prototype converter turns Mermaid's SVG into a [scene](../../docs/spec/scene-format.md#2-scene-types). A count checks each node, edge and label.
 5. **Cost.** The report measures the converter's gzip size and time, and proposes the O17 limit.
+6. **Worker.** Mermaid and the converter run in a Worker, with a DOM shim and text measured on an `OffscreenCanvas`. The report gives the shim's size and time, and the loss on that path.
 
 What merges to `main`:
 
@@ -58,8 +59,9 @@ What merges to `main`:
 - **SL-08** needs this slice. It takes the report's list of rejects and the O17 answer.
 - **SL-24** needs this slice. It builds the Diagram frame on the chosen layout and output.
 - **SL-06** also tests GitHub's display, for EXP-02. The two share no files.
+- **SL-16** chose to run Mermaid in a Worker in the Diagram frame. Part 6 tells it whether Mermaid can run there.
 - The roadmap and the decision register are shared files. This slice edits only its own rows.
 
 ## 6. Next step
 
-The project lead approved the brief and three choices on 26 December 2026. The [spec](spec.md#3-rules) records the choices.
+The project lead approved the brief and three choices on 26 December 2026. Later that day, the project lead added the Worker part. SL-16 had chosen to run all third-party code in a Worker in both frames. The [spec](spec.md#3-rules) records the choices.

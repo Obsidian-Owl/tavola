@@ -1,7 +1,7 @@
 # Spec: Mermaid subset fit
 
 > **Summary**
-> - **What:** a harness tests the Mermaid subset on public diagrams, compares dagre with ELK, and checks a prototype scene converter for loss and cost.
+> - **What:** a harness tests the Mermaid subset on public diagrams, compares dagre with ELK, and checks a prototype scene converter for loss and cost, also in a Worker.
 > - **Who:** the renderer lead, who owns O17, and the project lead, who reviews this spec.
 > - **Decision:** approve the sample, the three measures and the rules that turn them into the EXP-08 verdicts.
 
@@ -34,6 +34,7 @@ This slice is in the Experiment lane ([factory §2](../../docs/factory/README.md
 | S-003 | The 50 grouped flowcharts of FR-005 | Mermaid lays out each one with dagre and with ELK | The report gives the defects of FR-006 for each layout, with a verdict by FR-007 | `report.md`: layout |
 | S-004 | Each diagram of the sample that passes the subset check | The prototype converter turns its SVG into a scene | The report gives the count of nodes, edges and labels that the scene loses, with a verdict by FR-009 | `report.md`: loss |
 | S-005 | The converter bundle and the timing diagrams of FR-011 | The harness measures its size and its time | The report gives the gzip size and the 95th percentile time, with a verdict against the O17 limit of FR-010 | `report.md`: cost |
+| S-006 | The sample of FR-001 and the DOM shim of FR-014 | Mermaid and the converter run in a Worker | The report gives the share that draws, the loss of FR-009, the size and time of the shim, and a verdict by FR-016 | `report.md`: Worker |
 
 ## 3. Rules
 
@@ -52,6 +53,9 @@ This slice is in the Experiment lane ([factory §2](../../docs/factory/README.md
 | FR-011 | The time measure MUST run on each diagram of the layout set, and on two generated diagrams at the `mermaid` block limits: one flowchart and one sequence diagram. Each runs 5 warm-up rounds, then 30 samples. |
 | FR-012 | The report MUST name the runner, the CPU, the versions of Mermaid, ELK and Chromium, the throttle and the commit of the harness. |
 | FR-013 | The merged change MUST close O17 with the layout and the cost limit. If a verdict fails, owner decision U48 MUST record the result, such as ELK or PNG bytes for all diagrams ([C62](../../docs/architecture/conflict-log.md)). |
+| FR-014 | The Worker part MUST run Mermaid in a dedicated Worker with no DOM. A DOM shim gives the tree (linkedom 0.18.15), the text widths (`OffscreenCanvas` `measureText`) and `getBBox` from attributes. |
+| FR-015 | In the Worker, the converter MUST read styles from Mermaid's `<style>` element, and positions from attributes and the shim. The loss check of FR-009 MUST compare its scene with the Worker's SVG, drawn in the page. |
+| FR-016 | The Worker path passes when each diagram that draws in the page also draws in the Worker, and its scene is lossless. Its cost uses the O17 limit of FR-010, with the shim counted apart. The CDP throttle does not slow a Worker, so the report scales Worker time by the throttle ratio measured on the page. |
 
 ## 4. Non-goals
 
@@ -59,6 +63,7 @@ This slice is in the Experiment lane ([factory §2](../../docs/factory/README.md
 - Do not change the subset grammar. The report lists each common reject, and SL-08 decides.
 - Do not test Mermaid 13. A new major needs a Tavola minor ([pins §5](../../docs/architecture/pins.md#5-drawing-engines)).
 - Do not test charts (CMP E4) or the safety of the Diagram frame (EXP-03).
+- Do not build a small DOM shim of our own. The Worker part measures linkedom, and the report names what a smaller shim would need.
 
 ## 5. Edge cases
 
@@ -71,13 +76,14 @@ This slice is in the Experiment lane ([factory §2](../../docs/factory/README.md
 
 ## 6. Open questions
 
-None. The project lead answered three questions on 26 December 2026.
+None. The project lead answered four questions on 26 December 2026.
 
 | Question | Answer |
 |---|---|
 | Q1. Which reading of "pass unchanged" does the 70% verdict use? | Constructs only, as FR-003 gives. The report also gives the strict share. |
 | Q2. How does the experiment decide that dagre is "not worse" than ELK? | The defect count of FR-006, with the 10% margin of FR-007 |
 | Q3. What cost limit does O17 propose? | The chunk budget and the time limit of FR-010 |
+| Q4. Does SL-07 test Mermaid in a Worker, after the SL-16 choice? | Yes. Part 6 adds S-006 and FR-014 to FR-016, and 1.5 days of effort. |
 
 ## 7. Read next
 

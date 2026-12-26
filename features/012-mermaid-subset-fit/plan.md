@@ -9,7 +9,7 @@
 
 ## 1. Approach
 
-The harness lives in `bench/mermaid-subset/` on the branch `test/exp-08-mermaid-subset`, which never merges. A search script writes `sample.json`, the source list of FR-001 and FR-002. The job fetches each text and runs the prototype subset check (FR-003). A page in headless Chromium draws each diagram with Mermaid and the locked configuration. It counts the layout defects with dagre and with ELK (FR-006), converts the SVG to a scene and checks the loss (FR-009). It also times the converter with a 4 times CPU throttle (FR-011). A second script opens the header test file on github.com (S-002). The job uploads `results.json`. The session writes `report.md` from it, and merges only the report and the record changes of FR-013.
+The harness lives in `bench/mermaid-subset/` on the branch `test/exp-08-mermaid-subset`, which never merges. A search script writes `sample.json`, the source list of FR-001 and FR-002. The job fetches each text and runs the prototype subset check (FR-003). A page in headless Chromium draws each diagram with Mermaid and the locked configuration. It counts the layout defects with dagre and with ELK (FR-006), converts the SVG to a scene and checks the loss (FR-009). It also times the converter with a 4 times CPU throttle (FR-011). A Worker runs Mermaid and the converter again on a DOM shim, and the page checks that scene (FR-014 to FR-016). A second script opens the header test file on github.com (S-002). The job uploads `results.json`. The session writes `report.md` from it, and merges only the report and the record changes of FR-013.
 
 ## 2. Architecture
 
@@ -48,6 +48,7 @@ The Experiment lane proves each scenario with a section of the report ([factory 
 | S-003 | `report.md`: layout | `bench/mermaid-subset/page/draw.ts`, `defects.ts` |
 | S-004 | `report.md`: loss | `bench/mermaid-subset/page/convert.ts`, `loss.ts`, `scene-check.ts` |
 | S-005 | `report.md`: cost | `bench/mermaid-subset/measure.ts` |
+| S-006 | `report.md`: Worker | `bench/mermaid-subset/worker/shim.ts`, `env-worker.ts`, `entry.ts` |
 
 ## 4. Complexity ledger
 
@@ -60,6 +61,7 @@ All rows sit on the experiment branch. None reaches `main`.
 | esbuild 0.28.2 ([pins §7.1](../../docs/architecture/pins.md#71-pinned-tools)) | S-003 to S-005: one page bundle, and the converter bundle that S-005 weighs | Import maps: the size measure needs one minified file anyway |
 | Playwright 1.66.0 | S-002 to S-005: headless Chromium, its CPU throttle and the GitHub page | jsdom: no layout, so no boxes and no defects |
 | A GitHub Actions workflow on the branch | S-005: times from a CI runner | This container. It is not the runner of pins §9. |
+| linkedom 0.18.15 | S-006: a DOM tree with selectors and an HTML parser in a Worker | A shim of our own: days of work for one experiment |
 
 ## 5. Names
 
@@ -72,6 +74,7 @@ The harness code never merges, so these names are not public. They still follow 
 | `drawDiagram`, `countDefects` | None | None |
 | `convertToScene`, `checkScene`, `findLoss` | Scene, scene check ([scene format](../../docs/spec/scene-format.md#3-scene-check)) | None |
 | `measureConversion`, `renderReport` | None | `measureParse` and `renderReport` on the SL-04 branch |
+| `makeDomEnvironment`, `makeWorkerEnvironment` | None: an environment gives the converter styles, matrices and text boxes | None |
 
 ## 6. Gates
 
