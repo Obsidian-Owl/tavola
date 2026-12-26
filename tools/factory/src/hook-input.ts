@@ -33,9 +33,12 @@ export function findEditedPaths(root: string, input: unknown): EditedPath[] {
   const inputFolder = field(input, "cwd");
   const folder = typeof inputFolder === "string" && isAbsolute(inputFolder) ? inputFolder : root;
   const toolInput = field(input, "tool_input");
-  const filePath = [field(toolInput, "file_path"), field(toolInput, "filePath")].find(
-    (value): value is string => typeof value === "string" && value.length > 0,
-  );
+  const antigravityArgs = field(field(input, "toolCall"), "args");
+  const filePath = [
+    field(toolInput, "file_path"),
+    field(toolInput, "filePath"),
+    field(antigravityArgs, "Path"),
+  ].find((value): value is string => typeof value === "string" && value.length > 0);
   if (filePath !== undefined) {
     return toEditedPaths(root, folder, [{ path: filePath.trim(), deleted: false }]);
   }

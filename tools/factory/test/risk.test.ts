@@ -17,7 +17,16 @@ describe("risk class", () => {
     const config: object = JSON.parse(
       readFileSync(join(REPO_ROOT, "tools/factory/factory.config.json"), "utf8"),
     );
-    for (const file of ["opencode.json", "opencode.jsonc", ".mcp.json"]) {
+    const files = [
+      "opencode.json",
+      "opencode.jsonc",
+      ".mcp.json",
+      ".agents/hooks.json",
+      ".agents/environment.json",
+      ".agents/skills.json",
+      ".agents/bootstrap-cloud.sh",
+    ];
+    for (const file of files) {
       const fixture = new Fixture({}, config);
       fixture.git("checkout", "-q", "-b", "work");
       fixture.write({ [file]: "{}" }).commit("change");
