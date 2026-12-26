@@ -30,7 +30,7 @@ Each scenario has a layer 3 integration test under `tools/factory/test/scenarios
 |---|---|---|---|---|
 | S-001 | A feature whose red commit froze the scenario test `t.test.ts` | Antigravity sends `edit-guard` an `edit_file` input with the path in `toolCall.args.Path` | The guard exits 0 and prints a deny decision. Its reason names `t.test.ts` and tells the agent to change the spec first. | 3, from the plan |
 | S-002 | The same frozen test, and no `node` on the path | The `PreToolUse` command of `.agents/hooks.json` runs with a `write_file` input | The command exits 0 and prints a deny decision that says the guard could not run | 3, from the plan |
-| S-003 | No `mise` on the path, and a download whose SHA-256 differs from the pin | `.agents/bootstrap-cloud.sh` runs | The script exits non-zero before it extracts the archive, and installs no `mise` | 3, from the plan |
+| S-003 | No `mise` on the path, not even in a system folder, and a download whose SHA-256 differs from the pin | `.agents/bootstrap-cloud.sh` runs | The script exits non-zero before it extracts the archive, and installs no `mise` | 3, from the plan |
 
 ## 3. Rules
 
