@@ -42,6 +42,8 @@
 /docs/STANDARD.md @MacAttak
 /docs/REVIEW-STANDARD.md @MacAttak
 /docs/factory/** @MacAttak
+/features/*/spec.md @MacAttak
+/features/*/test-map.json @MacAttak
 /AGENTS.md @MacAttak
 /CLAUDE.md @MacAttak
 /tools/doccheck/** @MacAttak

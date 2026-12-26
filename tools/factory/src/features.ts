@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { readText } from "./files.ts";
 import { field } from "./json.ts";
@@ -35,7 +35,7 @@ export function loadFeatures(root: string, featuresDir: string): Feature[] {
   const base = join(root, featuresDir);
   if (!existsSync(base)) return [];
   return readdirSync(base, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
+    .filter((entry) => entry.isDirectory() || entry.isSymbolicLink())
     .map((entry) => entry.name)
     .toSorted()
     .flatMap((name) => {
@@ -48,6 +48,15 @@ export function loadFeatures(root: string, featuresDir: string): Feature[] {
 
 function loadFeature(root: string, dir: string, id: string): Feature {
   const problems: string[] = [];
+  const realRoot = realpathSync(root);
+  for (const path of [dir, `${dir}/spec.md`, `${dir}/test-map.json`]) {
+    const full = join(root, path);
+    if (existsSync(full) && realpathSync(full) !== join(realRoot, path)) {
+      problems.push(
+        `${path}: a symbolic link leads here, so a low-risk file could change it (U41)`,
+      );
+    }
+  }
   const spec = readText(root, `${dir}/spec.md`) ?? "";
   const ids = spec
     .split("\n")

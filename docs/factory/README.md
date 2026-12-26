@@ -189,9 +189,9 @@ Paths set the risk class (ENG-21, U16). The diff and the agent can raise the cla
 
 | Class | Paths | Merge |
 |---|---|---|
-| High | `.github/`, `mise.toml`, `packages/core`, `packages/view`, `packages/exthost`, `schemas/`, `spec/`, `calm/`, `tools/factory/`, `tools/review-runner/`, `tools/doccheck/`. Lint, type, format and agent settings, including `opencode.json`, `opencode.jsonc`, `.mcp.json`, `.opencode/`, `.codex/`, `.gemini/`, and the hook, environment, skills and bootstrap files of `.agents/`. `docs/spec/`, `docs/factory/`, the decision register, the conflict log and the two standards. | A code owner approves |
+| High | `.github/`, `mise.toml`, `packages/core`, `packages/view`, `packages/exthost`, `schemas/`, `spec/`, `calm/`, `tools/factory/`, `tools/review-runner/`, `tools/doccheck/`. Lint, type, format and agent settings, including `opencode.json`, `opencode.jsonc`, `.mcp.json`, `.opencode/`, `.codex/`, `.gemini/`, and the hook, environment, skills and bootstrap files of `.agents/`. `docs/spec/`, `docs/factory/`, the decision register, the conflict log and the two standards. The `spec.md` and `test-map.json` of each feature folder (U41). | A code owner approves |
 | Medium | Other folders in `packages/` and `tools/`; `go/`, `python/`, `extensions/`; expected results in `conformance/`; agents, skills, other `.agents/` files, Spec Kit files; `package.json` and the lockfile | A code owner approves |
-| Low | Other files in `docs/`; `examples/`; `features/`; new tests that change no expected result | Automatic, after every gate passes and the review closes by Route A |
+| Low | Other files in `docs/`; `examples/`; other files in `features/`; new tests that change no expected result | Automatic, after every gate passes and the review closes by Route A |
 
 The ruleset needs no approval count. With a second maintainer, it needs a code owner review, and CODEOWNERS lists only the high and medium paths. Thus a person approves each high or medium change. While one maintainer works alone, code owner review is off (U25). The maintainer approves a change when they add it to the merge queue. The merge queue and the three required checks of [engineering §6](../architecture/engineering.md#6-pull-request-gates) stay as they are.
 
@@ -245,6 +245,7 @@ Phase 1 adds the factory tool versions to [pins §7](../architecture/pins.md#7-t
 | [U36](../architecture/decision-register.md#owner-decisions-u) | Appetite as a guide |
 | [U39](../architecture/decision-register.md#owner-decisions-u) | Supported agent harnesses |
 | [U40](../architecture/decision-register.md#owner-decisions-u) | Setup commit before the red commit |
+| [U41](../architecture/decision-register.md#owner-decisions-u) | A feature's spec and test map are high risk |
 | [U42](../architecture/decision-register.md#owner-decisions-u) | Antigravity as a fourth agent harness |
 
 ## 14. Read next
