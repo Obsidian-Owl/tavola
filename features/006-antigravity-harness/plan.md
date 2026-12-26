@@ -82,4 +82,4 @@ Unit tests guard the edge cases of [spec §5](spec.md#5-edge-cases). `hook-input
 ## 8. Read next
 
 - [Research](research.md#1-decisions), [contract](contracts/antigravity-hook.md#1-input), [quickstart](quickstart.md#1-run-the-tests).
-- Tasks: `/speckit-tasks` writes `tasks.md`.
+- Tasks: [tasks.md](tasks.md#phase-1-red-tests-test-author).
