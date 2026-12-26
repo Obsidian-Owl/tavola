@@ -5,7 +5,7 @@
 > - **Who:** the project lead, who approves each high-risk merge and reviews this spec.
 > - **Decision:** two new high globs in the factory config. The other files of a feature folder stay low.
 
-**Status:** draft. **Read next:** [brief](brief.md#1-problem), [factory §10](../../docs/factory/README.md#10-risk-classes-and-merge).
+**Status:** current. **Read next:** [brief](brief.md#1-problem), [factory §10](../../docs/factory/README.md#10-risk-classes-and-merge).
 
 ## 1. Journey
 
