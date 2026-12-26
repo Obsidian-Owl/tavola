@@ -217,6 +217,8 @@ Homes: [implementation](architecture/implementation.md), [engineering](architect
 | Must-pass case | The example file. [Implementation §4.1](architecture/implementation.md#41-classes) gives its pass rule. |
 | Conformance harness | The program that runs the conformance suite against an implementation |
 | Adapter | A program that connects an implementation to the conformance harness by JSON lines |
+| Node adapter | The adapter of `@tavola/core`, in `tools/conformance` |
+| Results file | The JSON file of one conformance run: `conformance/results/<implementation>/<version>.json` ([conformance §4.2](spec/conformance.md#42-results-file)) |
 | Corpus | `conformance/corpus/`: real documents that CI checks ([engineering §2](architecture/engineering.md#2-repository-layout)) |
 | Hermetic test | A test that uses no network |
 | Unit test | A test of test layer 1, run by Vitest, `go test` or pytest ([engineering §5.1](architecture/engineering.md#51-test-layers)) |
@@ -363,7 +365,7 @@ A name in code never uses a word of the first column. It uses the glossary term 
 | C01 to C71 | Conflicts between earlier decisions, and their resolutions | [conflict log](architecture/conflict-log.md) |
 | EXP-01 to EXP-21 | Validation experiments | [experiments](architecture/experiments.md#1-product-experiments) |
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |
-| O1 to O34 | Open items, each with an owner role and a due milestone | [open items](architecture/open-items.md) |
+| O1 to O38 | Open items, each with an owner role and a due milestone | [open items](architecture/open-items.md) |
 | RK1 to RK7 | Main risks | [roadmap §3](architecture/roadmap.md#3-main-risks) |
 | SL-01 to SL-51 | Delivery roadmap slices | [delivery roadmap](architecture/delivery-roadmap.md#2-rules-for-the-slice-graph) |
 | `S-NNN` | Scenario ids, unique within one feature folder | [factory §5](factory/README.md#5-proof-by-tests) |

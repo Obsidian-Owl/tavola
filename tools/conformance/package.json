@@ -1,0 +1,13 @@
+{
+  "name": "@tavola/conformance-tools",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Conformance harness and Node adapter: runs conformance cases through an adapter and writes results",
+  "type": "module",
+  "engines": {
+    "node": "^24.11.0 || >=26.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:"
+  }
+}

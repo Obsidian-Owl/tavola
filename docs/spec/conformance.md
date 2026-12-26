@@ -51,7 +51,7 @@ date: 2026-12-11
 
 | Member | Rule |
 |---|---|
-| `id` | Unique in the suite. Lowercase letters, digits and hyphens. |
+| `id` | Unique in the suite. Groups of lowercase letters and digits, joined by single hyphens. |
 | `requirement` | The id of the normative requirement that the case tests, in the form `R-<AREA>-<NNN>` |
 | `classes` | The conformance classes that MUST pass the case |
 | `since` | The first format version that the case applies to |
@@ -141,3 +141,51 @@ The suite also holds these browser cases:
 | Adapter | A program that connects one implementation to the harness. It reads one JSON request on each line of standard input and writes one JSON response on each line of standard output. |
 | Run | `tavola conformance run --adapter "<command>" --classes parser,validator` |
 | Results | The harness writes `conformance/results/<implementation>/<version>.json`. The results page shows one row for each implementation and version. |
+
+### 4.1 Requests and responses
+
+The first exchange is the handshake. Then the harness sends one case request for each case and class, and waits for its response.
+
+```json
+{"protocol": 1, "type": "hello"}
+{"protocol": 1, "implementation": "tavola-core", "version": "1.0.0", "classes": ["parser", "validator"]}
+{"type": "case", "id": "syn-meta-self-describing-001", "class": "parser", "fileName": "case.tavola.md", "bytes": "LS0tCnRhdm9sYTogIjEuMCIK"}
+{"id": "syn-meta-self-describing-001", "tree": {"type": "root", "mode": "tavola"}, "diagnostics": []}
+```
+
+| Member | Rule |
+|---|---|
+| `protocol` | The protocol version. This section gives version 1. The adapter MUST answer with the same value. |
+| `implementation` | The id of the implementation. It MUST start with a lowercase letter or a digit, then hold only lowercase letters, digits, `.` and `-`. |
+| `version` | The version of the implementation, with the same characters as `implementation` |
+| `classes` | The conformance classes that the adapter claims. The harness runs a case only for a class that the case lists and the adapter claims. |
+| `bytes` | The exact input bytes, in base64. The harness sends a `text` input as its UTF-8 bytes. |
+| `tree`, `diagnostics` | The Tavola tree, as an object, and the full list of diagnostics of the implementation, for the request with the same `id` |
+
+The harness stops the run when the adapter exits early or does not answer in time. It also stops on a line that is not a valid response, a line that answers no request, or a response for another `id`. After the last response, the harness closes standard input. The adapter SHOULD then exit. After the time limit, the harness ends it, and the run does not stop. Standard error is not part of the protocol.
+
+### 4.2 Results file
+
+```json
+{
+  "protocol": 1,
+  "implementation": "tavola-core",
+  "version": "1.0.0",
+  "classes": ["parser"],
+  "passed": 1,
+  "failed": 1,
+  "cases": [
+    {"id": "syn-meta-self-describing-001", "class": "parser", "outcome": "pass", "differences": []},
+    {"id": "pkg-newer-minor-001", "class": "parser", "outcome": "fail", "differences": ["diagnostics[1].location.startColumn: expected 7, got 8"]}
+  ]
+}
+```
+
+| Member | Rule |
+|---|---|
+| `classes` | The classes that the run tested |
+| `passed`, `failed` | The count of each outcome in `cases` |
+| `cases` | One entry for each case and class, in the order of the run |
+| `differences` | Each member that does not match, with its path, the expected value and the actual value. Empty for a pass. |
+
+The harness writes the results file only when every case ran. A run with a failed case exits 1. A run that stops exits 2 and writes no results file.
