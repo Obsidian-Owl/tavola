@@ -1,5 +1,6 @@
 packages:
   - packages/core
+  - packages/assets
   - packages/schemas
   - tools/conformance
   - packages/view
