@@ -5,7 +5,7 @@
 > - **Who:** each session that builds SL-10, SL-11, SL-13, SL-18 or SL-55 on the parser, and the project lead, who reviews this spec.
 > - **Decision:** `parse` follows the file regions and the version line of the [grammar](../../docs/spec/tavola-grammar.md#2-file-regions). It gives mdast nodes for [base syntax](../../docs/architecture/format.md#2-base-syntax) and only Parse stage diagnostics. The Node adapter claims the `parser` class.
 
-**Status:** draft. **Read next:** [brief](brief.md#1-problem), [plan](plan.md).
+**Status:** current. **Read next:** [brief](brief.md#1-problem), [plan](plan.md).
 
 ## 1. Journey
 
