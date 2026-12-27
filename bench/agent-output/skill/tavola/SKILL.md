@@ -11,7 +11,7 @@ Read `references/vocabulary-card.md` before you write. Read the other references
 
 ## Workflow
 
-1. Write the front matter first: `tavola: "1.0"`, `title`, `description`, `date`, `topics` and `audience`.
+1. Write the front matter first: `tavola: "1.0"`, `title`, `description`, `date`, `topics` and `audience`. `topics` and `audience` are lists, with one item on each line, even for one item.
 2. Put the H1 next. It repeats the `title`.
 3. Write the sections. Put data in a `dataset` block, and point each `chart` at it with `data: DATASET-ID`.
 4. Give each rich block an `id`. Give a heading an id only when something links to it.
@@ -24,6 +24,8 @@ Read `references/vocabulary-card.md` before you write. Read the other references
 - **Block-style YAML only.** Never use `{ }` or `[ ]` in a block body or the front matter. Put each list item on its own line. A flow mapping breaks when a value holds `, ` or `: `.
 - **Quote a value that holds `: `, `, `, `#` or starts with a symbol.** Write `title: "Revenue: up 12%"`. Quote `"yes"`, `"no"`, `"on"`, `"off"` and numbers that must stay text, such as `"1.10"` or `"0412"`.
 - **`mermaid` keeps its id in a header.** Start the body with three lines: `---`, `id: my-diagram`, `---`. Every other block keeps `id:` in its YAML body.
+- **The `mermaid` header holds only `id`.** Put `accTitle: TEXT` and `accDescr: TEXT` on their own lines inside the diagram, after the `flowchart` or `sequenceDiagram` line. Every diagram needs both.
+- **A `dataset` body is one YAML mapping.** It needs `id`, `title`, `fields` and `csv`. Put the CSV under `csv: |`, indented. Never put a `---` line in a dataset.
 - **No decorative rules.** A `***` or `---` line starts a new slide. Never use one only to separate text. A `---` line under a paragraph turns the paragraph into a heading.
 - **An empty marker goes directly under its heading.** `> [!slide]` or `> [!layout columns]` must be the first block after the heading, with only a blank line between.
 - **Give each slide something to show.** A paragraph goes to the speaker notes. A slide with only paragraphs shows only its title. Add a list, a table, a block, or a `> [!slide]` marker.
