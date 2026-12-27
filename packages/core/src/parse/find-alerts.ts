@@ -36,8 +36,8 @@ function readAgain(quote: BuildNode, markerEnd: number, text: string, known: Def
 }
 
 /**
- * Drop the marker line from the first paragraph, for a quote whose next line is lazy, so that
- * it cannot be read again on its own. Returns false when no content follows the marker line.
+ * Drop the marker line from the first paragraph or setext heading, for a quote whose next line
+ * is lazy, so that it cannot be read again on its own. Returns false when no content follows the marker line.
  */
 function dropMarker(
   quote: BuildNode,
@@ -96,8 +96,7 @@ export function findAlerts(children: BuildNode[], text: string, known: Definitio
     // that spanned both lines or a definition. So the rest is read again.
     const dropped =
       marker.match[2] !== "" &&
-      (readAgain(quote, markerEnd, text, known) ||
-        (first.type === "paragraph" && dropMarker(quote, first, markerEnd, text)));
+      (readAgain(quote, markerEnd, text, known) || dropMarker(quote, first, markerEnd, text));
     if (!dropped) continue;
     quote.type = "alert";
     quote.kind = marker.kind;

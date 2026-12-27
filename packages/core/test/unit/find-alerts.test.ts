@@ -195,3 +195,18 @@ test("a definition after the marker line is a definition in the alert", () => {
     ],
   });
 });
+
+test("a lazy line after the marker keeps a setext heading in the alert", () => {
+  const { tree } = parse(new TextEncoder().encode("> [!NOTE]\nhello\n> ---\n"));
+  expect(tree.children[0]).toMatchObject({
+    type: "alert",
+    children: [
+      {
+        type: "heading",
+        depth: 2,
+        position: { start: { offset: 10 } },
+        children: [{ type: "text", value: "hello" }],
+      },
+    ],
+  });
+});
