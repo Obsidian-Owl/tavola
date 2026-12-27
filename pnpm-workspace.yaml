@@ -44,3 +44,8 @@ strictDepBuilds: true
 # esbuild finds its binary in its platform package, so its install script never runs.
 allowBuilds:
   esbuild: false
+
+# Stryker 10.2.0 pins minimatch ~10.2.4, which GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4 affect.
+# No 10.x fix exists; 11.0.8 fixes both (features/016-mutation-score-trial).
+overrides:
+  "@stryker-mutator/core>minimatch": 11.0.19
