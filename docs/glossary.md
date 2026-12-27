@@ -263,7 +263,7 @@ Homes: [factory](factory/README.md), [guardrails](factory/guardrails.md), [code 
 | Lane | Fix, Small, Feature or Experiment: how much process a change gets |
 | Appetite | The target size, in changed lines of code and config, that a brief sets (U36, U52). [Factory §2](factory/README.md#2-lanes) gives the rule. |
 | Forecast | A brief's size of code and config, tests, test data and review fixes, from the closest finished slice. [Slice size](factory/sizing.md#2-forecast-steps) gives the steps. |
-| Size log | The table in [slice size §3](factory/sizing.md#3-size-log) of each slice's appetite, forecast and size before review (U52) |
+| Size log | The table of each slice's appetite, forecast and size before review ([size log](architecture/size-log.md#1-rows), U52) |
 | Test data | Cases, examples and fixtures that tests read. [Slice size §1](factory/sizing.md#1-what-each-class-counts) gives the paths. |
 | Non-goal | A thing that a brief or spec says the change does not do |
 | Scenario | A given, when, then case in a spec, with an id such as `S-004` |

@@ -30,7 +30,7 @@ The slice changes docs, templates and agent commands only, so it has no scenario
 | Id | Rule |
 |---|---|
 | FR-001 | [Factory §2](../../docs/factory/README.md#2-lanes) MUST say that the appetite counts code and config, not tests or test data. |
-| FR-002 | `docs/factory/sizing.md` MUST give the path rules of each class, the forecast steps and the log. |
+| FR-002 | `docs/factory/sizing.md` MUST give the path rules of each class and the forecast steps. The log MUST live in the low-risk `docs/architecture/size-log.md`, so a new row does not raise a slice's risk class. |
 | FR-003 | The log MUST hold the nine slices measured in the [brief](brief.md#1-problem). |
 | FR-004 | The brief template MUST have a Forecast row, and the scope command MUST fill it from the closest finished slice. |
 | FR-005 | The plan command and template MUST check the forecast against the spec. |

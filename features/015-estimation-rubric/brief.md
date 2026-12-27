@@ -46,7 +46,7 @@ The slice has three parts:
 
 - **Rubric.** A new `docs/factory/sizing.md` says how to forecast. Split code and config, tests and test data. Start each from the closest finished slice, and its ratio of tests to code. Add 30% for review fixes. Factory §2 points to it and keeps the U36 limit.
 - **Brief and plan.** The brief template gains a Forecast row. The scope command fills it, and the plan command checks it against the spec.
-- **Record.** Each slice's PR adds its forecast and its actual to a table in `sizing.md`. The table starts with the nine slices above, at their sizes before review. Owner decision U52 records the rubric.
+- **Record.** Each slice's PR adds its forecast and its actual to a size log in `docs/architecture/`, which is low risk. The table starts with the nine slices above, at their sizes before review. Owner decision U52 records the rubric.
 
 ## 3. What the limit counts
 

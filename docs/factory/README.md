@@ -254,5 +254,5 @@ Phase 1 adds the factory tool versions to [pins §7](../architecture/pins.md#7-t
 - [Guardrails](guardrails.md#1-where-guardrails-sit): scope, simplicity and the guardrail matrix.
 - [Code intelligence](code-intelligence.md#2-the-factory-graph): the factory graph, CALM conformance and security tools.
 - [Names](names.md#2-the-lexicon): the lexicon, the verb lexicon and the name checks.
-- [Slice size](sizing.md#2-forecast-steps): the forecast of a slice, and the log of forecast against actual.
+- [Slice size](sizing.md#2-forecast-steps): the forecast of a slice and the classes that it counts.
 - [Review standard](../REVIEW-STANDARD.md#2-profiles): profiles, roles and exit routes.
