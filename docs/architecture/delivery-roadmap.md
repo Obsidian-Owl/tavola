@@ -241,7 +241,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   accTitle: M3 slices
-  accDescr: The deck view needs the doc view, the theme and the layout blocks. The presenter window and PDF export build on the deck view, and PDF export also needs the binary. Pre-rendered mode needs the doc view and the binary. The reader tests need the deck view, the viewer web app and the layout blocks. The 0.7.0 release follows them all.
+  accDescr: The deck view needs the doc view, the theme and the layout blocks. The presenter window and PDF export build on the deck view, and PDF export also needs the binary. Pre-rendered mode needs the doc view and the binary. The reader tests need the deck view, the viewer web app, the layout blocks and the HTML comparison pilot. The 0.7.0 release follows them all.
   S21["SL-21 Doc view"] --> S33["SL-33 Deck view"]
   S22["SL-22 Theme file"] --> S33
   S63["SL-63 Layout blocks"] --> S33
@@ -250,7 +250,7 @@ flowchart LR
   S13{{"SL-13 Binary"}} --> S35
   S21 --> S36["SL-36 Pre-rendered mode"]
   S13 --> S36
-  S33 & S37["SL-37 Viewer web app"] & S63 --> S65(["SL-65 Reader tests"])
+  S33 & S37["SL-37 Viewer web app"] & S63 & S67(["SL-67 HTML comparison pilot"]) --> S65(["SL-65 Reader tests"])
   S35 & S36 & S65 --> S38[["SL-38 Release 0.7.0"]]
 ```
 
@@ -260,7 +260,7 @@ flowchart LR
 | SL-34 | Presenter window | SL-33 | Presenter code in `packages/view/` | The presenter criterion of EXP-09 holds | Not ready |
 | SL-35 | PDF export: `tavola pdf` writes tagged PDF | SL-33, SL-13 | `packages/export-pdf/` | The Exporter class passes. EXP-10 passes. | Not ready |
 | SL-36 | Pre-rendered mode: `tavola build` and the publish action | SL-21, SL-13 | `publish-action/`, build code in `packages/cli/` | The pre-rendered [mode tests](browser.md#8-tests-for-each-browser-mode) pass. A default site is not indexed, and `--public` lifts that (U69). EXP-15 reports. | Not ready |
-| SL-65 | Reader tests: EXP-16 by email and chat, and EXP-22 against agent HTML (U70, U71) | SL-33, SL-37, SL-63 | A branch | EXP-16 passes. EXP-22 meets its target in [pins §11](pins.md#11-quality-targets-for-v1). | Not ready |
+| SL-65 | Reader tests: EXP-16 by email and chat, and EXP-22 against agent HTML (U70, U71) | SL-33, SL-37, SL-63, SL-67 | A branch | EXP-16 passes. EXP-22 meets its target in [pins §11](pins.md#11-quality-targets-for-v1). | Not ready |
 | SL-38 | Release 0.7.0: the M3 platform gate | SL-33, SL-34, SL-35, SL-36, SL-65 | `.github/` | The M3 rows of the platform gate hold | Not ready |
 
 ## 8. M4 to v1.1: search, extensions, signature and release
