@@ -1,0 +1,21 @@
+# Licence data for REUSE 3.3. Implementation §5.2 holds the licence of each part.
+# When several annotations match a path, the last one wins.
+version = 1
+
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "The Tavola authors"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = "docs/spec/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "The Tavola authors"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = ["docs/spec/schemas/**", "schemas/**", "conformance/cases/**", "conformance/files/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "The Tavola authors"
+SPDX-License-Identifier = "CC0-1.0"
