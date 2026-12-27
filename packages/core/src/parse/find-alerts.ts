@@ -51,7 +51,7 @@ function dropMarker(
 /**
  * A setext heading whose text is only the marker: CommonMark reads the next line as its
  * underline. In an alert the marker line stands alone, so the underline becomes a thematic break
- * (`---`) or a paragraph (`===`). Returns false when the heading holds more than the marker.
+ * (three or more `-`) or a paragraph (`--` or `===`). Returns false when the heading holds more than the marker.
  */
 function dropSetextMarker(heading: BuildNode, markerEnd: number, text: string): boolean {
   if ((heading.children ?? []).some((child) => child.endUnit > markerEnd)) return false;
@@ -59,7 +59,8 @@ function dropSetextMarker(heading: BuildNode, markerEnd: number, text: string): 
   const underline = text.slice(start, heading.endUnit);
   delete heading.depth;
   heading.startUnit = start;
-  if (heading.type === "heading" && underline.trimStart().startsWith("-")) {
+  // A setext underline has no inner spaces, so three or more hyphens make a thematic break.
+  if (/^ {0,3}-{3,}[ \t]*$/.test(underline)) {
     heading.type = "thematicBreak";
     delete heading.children;
     return true;

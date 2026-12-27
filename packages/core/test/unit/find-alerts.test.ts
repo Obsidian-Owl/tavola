@@ -44,5 +44,7 @@ test("a setext underline after the marker becomes the alert content", () => {
     ],
   });
   expect(rootTypes("> [!TIP]\n> ===\n")).toEqual(["alert"]);
+  const short = parse(new TextEncoder().encode("> [!NOTE]\n> --\n")).tree.children[0];
+  expect(short).toMatchObject({ type: "alert", children: [{ type: "paragraph" }] });
   expect(rootTypes("# [!NOTE]\n")).toEqual(["heading"]);
 });
