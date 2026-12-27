@@ -23,14 +23,19 @@ export interface FenceLine {
   lineEnd: number;
 }
 
+/** The most spaces before a fence (CommonMark §4.5). Four make indented code. */
+const FENCE_INDENT_LIMIT = 3;
+const FENCE_MIN_LENGTH = 3;
+
 /** The fence line at the start of a code node, or undefined for indented code. */
 export function readFenceLine(text: string, node: BuildNode): FenceLine | undefined {
   let index = node.startUnit;
-  while (text[index] === " ") index += 1;
+  while (text[index] === " " && index - node.startUnit < FENCE_INDENT_LIMIT) index += 1;
   const char = text[index];
   if (char !== "`" && char !== "~") return undefined;
   let end = index;
   while (text[end] === char) end += 1;
+  if (end - index < FENCE_MIN_LENGTH) return undefined;
   const match = LINE_END.exec(text.slice(end, node.endUnit));
   return { char, length: end - index, lineEnd: match === null ? node.endUnit : end + match.index };
 }

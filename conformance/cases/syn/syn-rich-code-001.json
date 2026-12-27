@@ -4,7 +4,7 @@
   "classes": ["parser"],
   "since": "1.0",
   "input": {
-    "text": "---\ntavola: \"1.0\"\ntitle: Q4 review\ndescription: Revenue for Q4 2026.\ndate: 2026-12-11\n---\n\n```math\nx^2\n```\n\n```acme.chart\nid: a\n```\n\n```ts\nconst a = 1;\n```\n\n```\nplain\n```\n\n```chart{\nid: b\n```\n\n```CHART\nid: c\n```\n\n```map\nid: d\n```\n",
+    "text": "---\ntavola: \"1.0\"\ntitle: Q4 review\ndescription: Revenue for Q4 2026.\ndate: 2026-12-11\n---\n\n```math\nx^2\n```\n\n```acme.chart\nid: a\n```\n\n```ts\nconst a = 1;\n```\n\n```\nplain\n```\n\n```chart{\nid: b\n```\n\n```CHART\nid: c\n```\n\n```map\nid: d\n```\n\n    ```chart\n    id: e\n    ```\n",
     "fileName": "case.tavola.md"
   },
   "expect": {
@@ -56,6 +56,10 @@
           "type": "code",
           "value": "id: d",
           "lang": "map"
+        },
+        {
+          "type": "code",
+          "value": "```chart\nid: e\n```"
         }
       ]
     },
