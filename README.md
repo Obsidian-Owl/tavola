@@ -16,3 +16,4 @@ Tavola reads and writes like Markdown. A reader sees a web page or a slide deck.
 | [docs/requirements.md](docs/requirements.md) | The owner's requirements |
 | [docs/factory/README.md](docs/factory/README.md) | How a change goes from idea to merge, with its gates and reviews |
 | [AGENTS.md](AGENTS.md) | Rules for AI agents |
+| [Licences](docs/architecture/implementation.md#52-licences-and-name) | The licence of each part of the repository |
