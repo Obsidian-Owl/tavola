@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** record the project lead's answers to O7, O11, O12, O21, O26 and O27, and prepare the IANA template.
 > - **Who:** the leads that own each item, and the project lead, who reviews this spec.
-> - **Decision:** owner decisions U56 to U62, a root `SECURITY.md` and an IANA template in this folder.
+> - **Decision:** owner decisions U56 to U63, a root `SECURITY.md` and an IANA template in this folder.
 
 **Status:** current. **Read next:** [brief](brief.md#1-problem), [open items](../../docs/architecture/open-items.md).
 
@@ -28,9 +28,9 @@ The slice changes records only, so it has no scenario tests. The review panel an
 
 | Id | Rule |
 |---|---|
-| FR-001 | Each answer MUST have one owner decision, U56 to U62, that names the item it answers. |
+| FR-001 | Each answer MUST have one owner decision, U56 to U63, that names the item it answers. |
 | FR-002 | O7, O11, O12 and O21 MUST close, each with a link to its decision. |
-| FR-003 | O26 and O27 MUST stay open until O15 sets the domain. Each MUST link the decision that fixes its form. |
+| FR-003 | O15, O26 and O27 MUST close with the domain `tavola.page`, each with a link to its decision. |
 | FR-004 | [Pins §6, §9 and §10](../../docs/architecture/pins.md#6-libraries) MUST name the embedding model and its size limit, and the fuzz rotation and its runner. |
 | FR-005 | [Packaging §6.1](../../docs/architecture/packaging.md#61-names) MUST say who runs the prefix registry, and how. |
 | FR-006 | [Engineering §8](../../docs/architecture/engineering.md#8-releases) MUST allow one release approval while one maintainer works alone. |
@@ -39,13 +39,13 @@ The slice changes records only, so it has no scenario tests. The review panel an
 
 ## 3. Non-goals
 
-- No choice of the project domain (O15).
+- No move of the draft addresses to the domain before the M0 exit.
 - No fuzz targets, registry file, registry checks or indexer code.
 - No submission to IANA.
 
 ## 4. Edge cases
 
-- If O15 picks a domain that is not owned yet, O26, O27 and the IANA template still wait.
+- Until GitHub Pages serves `tavola.page`, the IANA template waits (U62).
 - Until the first fuzz targets exist, the rotation runs those that exist, up to five.
 
 ## 5. Open questions

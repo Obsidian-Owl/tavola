@@ -220,11 +220,11 @@ The suite runs in CI at four points ([engineering §7](engineering.md#7-ci-on-gi
 | Entry | Where | Rule |
 |---|---|---|
 | Conformance suite | Release asset `tavola-conformance-1.0.N.tar.gz`; read-only mirror `Obsidian-Owl/tavola-conformance` | `N` counts suite revisions for format 1.0. CC0. |
-| Schemas | `https://<domain>/schemas/1.0/<name>.schema.json`, on GitHub Pages | The specification editor sets the domain at the M0 exit. Until then, drafts use `https://obsidian-owl.github.io/tavola/schemas/1.0/`. A published file never changes. |
+| Schemas | `https://tavola.page/schemas/1.0/<name>.schema.json`, on GitHub Pages | The domain is `tavola.page` (U63). Drafts move to it at the M0 exit. Until then, drafts use `https://obsidian-owl.github.io/tavola/schemas/1.0/`. A published file never changes. |
 | Rule pages | `https://obsidian-owl.github.io/tavola/rules/<rule-id>` until the domain decision | One page for each rule id ([validator §3](validator.md#3-diagnostics)) |
 | Agent Skill | Release asset `tavola-skill-X.Y.Z.zip`, with provenance | The release fails if the Skill main files, `SKILL.md` and `references/vocabulary-card.md`, pass their token budget ([pins](pins.md#10-resource-limits)). |
 | Results page | `https://obsidian-owl.github.io/tavola/conformance/` until the domain decision | One row for each implementation and version |
-| Fragment grammar | `https://<domain>/spec/1.0/fragment` (U60). Until O15 sets the domain, drafts use `https://obsidian-owl.github.io/tavola/spec/1.0/fragment`. | The `conformsTo` value of a [citation](../spec/citation.md#example) |
+| Fragment grammar | `https://tavola.page/spec/1.0/fragment` (U60). Until the M0 exit, drafts use `https://obsidian-owl.github.io/tavola/spec/1.0/fragment`. | The `conformsTo` value of a [citation](../spec/citation.md#example) |
 
 ## 5. Governance
 

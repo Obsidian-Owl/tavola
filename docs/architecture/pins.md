@@ -516,4 +516,4 @@ Each value has one home, so two files cannot give two values. Exact pins make ea
 
 - [engineering](engineering.md): the process that applies these values.
 - [roadmap](roadmap.md#2-exit-criteria-and-platform-gates): the milestones, their exit criteria and their platform gates.
-- [open-items](open-items.md): O20 and O21 can change values here.
+- [open-items](open-items.md): O20 can change values here.

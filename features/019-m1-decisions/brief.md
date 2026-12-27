@@ -36,7 +36,7 @@ The slice has seven items, more than three parts. It stays one slice, because ea
 ## 3. Non-goals
 
 - No submission to IANA or any outside body. The project lead sends the template.
-- No choice of the project domain. O15 belongs to SL-08, unless the project lead moves it here.
+- No move of the draft addresses to the domain. The project lead moved O15 here on 27 December 2026, and the move waits for the M0 exit (U63).
 - No fuzz targets, indexer code or registry tooling. SL-18 and later slices build them.
 - No retrieval test of the embedding model. EXP-05 tests it in M4.
 
@@ -44,7 +44,7 @@ The slice has seven items, more than three parts. It stays one slice, because ea
 
 | Risk | Effect | Response |
 |---|---|---|
-| O26, O27 and the IANA references wait for the domain | They cannot close in M1 | Fix their form now, and record the new date with O15 |
+| O26, O27 and the IANA references wait for the domain | They cannot close in M1 | Fix their form now. The project lead then chose and bought `tavola.page`, so all three close (U63). |
 | Other threads edit the roadmap, register and open items | Merge conflicts in shared rows | Keep to the SL-20, U56 to U62 and own O rows. Merge main when another slice lands first. |
 | The embedding model is chosen before EXP-05 | Retrieval may miss its target | The model is replaceable. EXP-05 can reopen the choice. |
 

@@ -40,7 +40,7 @@ asset assets/x.png image/png 1234 sha256:…
 | Media type | `text/markdown; charset=UTF-8; variant=tavola` (PKG-05). This is the one home of the media type. |
 | Fragments | The fragment grammar of [search and citations §3](search-and-citations.md#3-fragments) |
 | IANA | The project registers the variant `tavola` with the [IANA template](../../features/019-m1-decisions/iana-template.md#2-template). It sends it when the specification pages work at the project domain (U62). v1 does not depend on the registration. |
-| Apple | The exported type conforms to `net.daringfireball.markdown`, the system type for Markdown. Its identifier is the project domain in reverse order, then `.tavola` (U61). |
+| Apple | The exported type conforms to `net.daringfireball.markdown`, the system type for Markdown. Its identifier is `page.tavola.document` (U61). |
 | Windows | `Tavola.Document.1` under `.md\OpenWithProgids` |
 | Linux | `text/x-tavola`, a subclass of `text/markdown`, with the glob `*.tavola.md` |
 | VS Code | The language id stays `markdown`. The Tavola VS Code extension starts on the suffix or the version line. |
