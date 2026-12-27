@@ -32,11 +32,13 @@ The slice has three parts. Each fact keeps one home, and the page links targets 
 - **Results log.** A new log in `docs/architecture/` holds one row for each measured result: the date, the measure, the value and a link to its report. A pull request that reports a result adds its row (U67). The slice seeds it from the reports on `main`, such as EXP-06 and EXP-08.
 - **Goal tracker.** `mise run factory:goals` writes `docs/architecture/goal-tracker.md`. It has one row for each feature of the [traceability](../../docs/architecture/traceability.md#1-features) table, plus the "Presentation against HTML" row of pins §11 from PR 41. Each row links its target, and gives the latest result and its trend: better, worse, same or first. A promise with no result says "Not tested", with its experiment and milestone. `factory:check` fails when the page is stale, so each merge refreshes it.
 - **Case targets.** A table gives each area of parser cases a target and an owning slice, with a sum of 400. The tracker counts the cases on `main` against each target. The draft split is base syntax 80, front matter and version 40, Tavola YAML 50, rich blocks 40, HTML and containers 30, assets 40, ids 40, limits 40 and encoding 40. The spec fixes the numbers.
+- **Back-fill slice.** The project lead chose on 27 December 2026 to add SL-66, a new M1 row. It owns the cases of the done areas, the `R-SYN` ids and `tools/spec-extract`. This slice adds the row with Status Not ready, and names SL-66 as the owner in the case targets.
 
 ## 3. Non-goals
 
 - No new conformance cases. The owning slices write them.
-- No browser adapter, no `tools/spec-extract` and no `R-SYN` ids. The tracker shows each one as an M1 or M0 row with no owner.
+- No browser adapter. The tracker shows the Chromium run of the M1 exit as a row with no owner.
+- No `tools/spec-extract` and no `R-SYN` ids. SL-66 owns them.
 - No measures that only CI holds, such as coverage and the mutation score. A pull request logs them by hand, like any result.
 - No dashboard outside the repository. The page is Markdown, read on GitHub.
 - No change to the vision lines, layout blocks or EXP-22. PR 41 owns them, and the tracker links them.
