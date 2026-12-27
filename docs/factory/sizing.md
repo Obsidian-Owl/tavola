@@ -33,7 +33,7 @@ The brief states the forecast as four numbers and their total, and names the clo
 
 ## 3. Size log
 
-The [size log](../architecture/size-log.md#1-rows) holds each slice's appetite, forecast and size before review. It lives outside `docs/factory/`, so a new row stays low risk.
+The [size log](../architecture/size-log.md#1-rows) holds each slice's appetite, its forecast without review fixes and its size before review. It lives outside `docs/factory/`, so a new row stays low risk.
 
 ## 4. Review of the rubric
 

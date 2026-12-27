@@ -9,7 +9,7 @@
 
 ## 1. Problem
 
-The appetite of U36 is "a target for parsimony, not an estimate". Briefs still use it as one, and no step forecasts the whole diff. Nine merged slices show the cost.
+The scope command called the appetite "a target for parsimony, not an estimate" (U36). Briefs still use it as one, and no step forecasts the whole diff. Nine merged slices show the cost.
 
 | Slice | Appetite | Code and config | Tests | Test data | Total | Total ÷ appetite | Review growth |
 |---|---|---|---|---|---|---|---|
@@ -44,7 +44,7 @@ Only two slices had test data so far. Parser slices with many conformance cases 
 
 The slice has three parts:
 
-- **Rubric.** A new `docs/factory/sizing.md` says how to forecast. Split code and config, tests and test data. Start each from the closest finished slice, and its ratio of tests to code. Add 30% for review fixes. Factory §2 points to it and keeps the U36 limit.
+- **Rubric.** A new `docs/factory/sizing.md` says how to forecast. Split code and config, tests and test data. Start each from the closest finished slice, and its ratio of tests to code. Add 30% for review fixes. Factory §2 points to it, and keeps the over-twice rule of U36.
 - **Brief and plan.** The brief template gains a Forecast row. The scope command fills it, and the plan command checks it against the spec.
 - **Record.** Each slice's PR adds its forecast and its actual to a size log in `docs/architecture/`, which is low risk. The table starts with the nine slices above, at their sizes before review. Owner decision U52 records the rubric.
 

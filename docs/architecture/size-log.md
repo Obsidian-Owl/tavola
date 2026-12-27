@@ -3,15 +3,15 @@
 > **Summary**
 > - **What:** the appetite, forecast and size before review of each slice, in the classes of [slice size §1](../factory/sizing.md#1-what-each-class-counts).
 > - **Who:** the agents that forecast a slice, and the project lead, who checks the forecast rule against this log.
-> - **Decision:** each slice's pull request adds its row here (U52). This file is low risk, so the row does not raise the risk class of a slice.
+> - **Decision:** each slice's pull request adds its row here (U52). [Slice size §3](../factory/sizing.md#3-size-log) says why the log lives here.
 
 **Status:** current. **Read next:** [slice size §2](../factory/sizing.md#2-forecast-steps), [delivery roadmap](delivery-roadmap.md#1-how-to-use-this-roadmap).
 
 ## 1. Rows
 
-The verify report counts each class, and the pull request step adds the slice's row before the first review. So each row holds sizes before review, the same base that the forecast scales. Git history gives the first nine rows, at the last commit before each first review in December 2026. They have no forecast.
+The verify report counts each class, and the pull request step adds the slice's row before the first review. So each row holds sizes before review. The forecast column holds steps 2 to 4 of the forecast, without review fixes, on the same base. Git history gives the first nine rows, at the last commit before each first review in December 2026. They have no forecast.
 
-| Slice | Feature folder | Appetite | Forecast total | Code and config | Tests | Test data | Total |
+| Slice | Feature folder | Appetite | Forecast before review | Code and config | Tests | Test data | Total |
 |---|---|---|---|---|---|---|---|
 | SL-50 | [001-name-checks](../../features/001-name-checks/brief.md#1-problem) | 1,200 | none | 1,059 | 516 | 0 | 1,575 |
 | SL-51 | [002-name-fixes](../../features/002-name-fixes/brief.md#1-problem) | 400 | none | 363 | 267 | 0 | 630 |
@@ -22,7 +22,7 @@ The verify report counts each class, and the pull request step adds the slice's 
 | SL-02 | [007-conformance-harness](../../features/007-conformance-harness/brief.md#1-problem) | 450 | none | 549 | 248 | 0 | 797 |
 | SL-03 | [008-schemas-and-tree-types](../../features/008-schemas-and-tree-types/brief.md#1-problem) | 450 | none | 209 | 258 | 129 | 596 |
 | SL-16 | [009-frame-sandbox](../../features/009-frame-sandbox/brief.md#1-problem) | 900 | none | 472 | 233 | 0 | 705 |
-| SL-56 | [015-estimation-rubric](../../features/015-estimation-rubric/brief.md#1-problem) | 60 | 60 | 17 | 0 | 0 | 17 |
+| SL-56 | [015-estimation-rubric](../../features/015-estimation-rubric/brief.md#1-problem) | 60 | 45 | 17 | 0 | 0 | 17 |
 
 The appetites of the first nine rows counted tests too, under U36. From SL-56 on, the appetite counts code and config only.
 
