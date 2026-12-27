@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { checkCalm } from "./calm.ts";
@@ -25,6 +26,7 @@ import {
   writeBaseline,
 } from "./names.ts";
 import { changedFiles } from "./git.ts";
+import { isMutationSet, listMutationFiles, MUTATION_SETS, renderScoreTable } from "./mutation.ts";
 import { type GitHubApi, restApi } from "./github.ts";
 import { editBlockReason, guardScenarioTests } from "./guard.ts";
 import { findEditedPaths } from "./hook-input.ts";
@@ -74,6 +76,8 @@ interface Options {
   readonly write: boolean;
   readonly dryRun: boolean;
   readonly stdin: string | undefined;
+  /** The test set of `mutation`. */
+  readonly set: string | undefined;
 }
 
 /** Input that the command reads from outside its arguments. */
@@ -114,6 +118,10 @@ Commands:
                             With --request-run, first check that the request job of that
                             workflow run passed. Needs GITHUB_REPOSITORY and GH_TOKEN.
   review-scan --file FILE   Fail when the review output matches a secret pattern
+  mutation [--set unit|all] [--base REF | --file FILE]
+                            Run Stryker on @tavola/core with a test set (default unit), on
+                            the core source files changed from REF, one FILE or all files.
+                            Print the score table. Exit 0 for any score.
   review-post --bundle DIR --file FILE [--dry-run]
                             Check the review output against the bundle and post one
                             COMMENT review. Needs GH_TOKEN unless --dry-run.`;
@@ -234,6 +242,31 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
     const calm = checkCalm(root, config);
     return report(calm.errors, calm.warnings, "calm: the package graph matches the model");
   },
+  mutation(root, _config, options) {
+    const set = options.set ?? "unit";
+    if (!isMutationSet(set)) throw new UsageError(`unknown set "${set}": use unit or all`);
+    const files = listMutationFiles(root, options);
+    if (files?.length === 0) {
+      return { code: 0, stdout: "No core source file changed, so no mutant ran.\n", stderr: "" };
+    }
+    const { config, report: reportPath } = MUTATION_SETS[set];
+    rmSync(join(root, reportPath), { force: true });
+    const mutate = files === undefined ? [] : ["--mutate", files.join(",")];
+    // Stryker's own output goes to standard error, so standard output holds only the table.
+    const stryker = spawnSync("pnpm", ["exec", "stryker", "run", config, ...mutate], {
+      cwd: root,
+      stdio: ["ignore", 2, 2],
+    });
+    if (stryker.status !== 0 || !existsSync(join(root, reportPath))) {
+      return {
+        code: 1,
+        stdout: "",
+        stderr: `mutation: Stryker failed with status ${stryker.status}\n`,
+      };
+    }
+    const table = renderScoreTable(JSON.parse(readFileSync(join(root, reportPath), "utf8")), set);
+    return { code: 0, stdout: table, stderr: "" };
+  },
 };
 
 /** Runs one factory command in the repository at `root`. */
@@ -292,6 +325,7 @@ function parse(
       plan: { type: "string" },
       write: { type: "boolean", default: false },
       "dry-run": { type: "boolean", default: false },
+      set: { type: "string" },
       help: { type: "boolean", default: false },
     },
   });
@@ -317,6 +351,7 @@ function parse(
       write: values.write,
       dryRun: values["dry-run"],
       stdin: input.stdin,
+      set: values.set,
     },
   };
 }

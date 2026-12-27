@@ -10,6 +10,8 @@ catalog:
   "@biomejs/biome": 2.6.10
   "@finos/calm-cli": 1.74.4
   "@playwright/test": 1.66.0
+  "@stryker-mutator/core": 10.2.0
+  "@stryker-mutator/vitest-runner": 10.2.0
   "@types/node": 26.6.11
   ajv: 8.20.0
   commonmark-spec: 0.31.2

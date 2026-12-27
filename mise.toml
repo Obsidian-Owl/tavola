@@ -43,6 +43,10 @@ run = "pnpm exec knip"
 description = "Run the unit tests of the packages with Vitest"
 run = "NO_COLOR=1 pnpm exec vitest run packages/core/test/unit packages/view/test/unit --reporter=verbose"
 
+[tasks."test:mutation"]
+description = "Run Stryker on @tavola/core and print the mutation score; pass --set unit|all, --base REF or --file FILE"
+run = "node tools/factory/src/cli.ts mutation"
+
 [tasks."test:browser"]
 description = "Build, then run the browser tests with Playwright in Chromium"
 depends = ["types"]

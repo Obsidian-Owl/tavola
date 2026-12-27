@@ -5,3 +5,5 @@ packages/*/dist/
 test-results/
 conformance/results/
 packages/schemas/src/generated/
+reports/
+.stryker-tmp/
