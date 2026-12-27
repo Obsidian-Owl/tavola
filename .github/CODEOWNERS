@@ -45,6 +45,7 @@
 /features/*/spec.md @MacAttak
 /features/*/test-map.json @MacAttak
 /AGENTS.md @MacAttak
+/SECURITY.md @MacAttak
 /CLAUDE.md @MacAttak
 /tools/doccheck/** @MacAttak
 /tsconfig.json @MacAttak
