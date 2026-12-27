@@ -205,6 +205,7 @@ describe("Tavola YAML", () => {
       "date: 2026-12-11",
       "date-time: 2026-12-11T10:00:00+11:00",
       "zero-first: 012",
+      "huge: 1e400",
       "",
     ].join("\n");
     assert.deepEqual(readValue(text), {
@@ -222,7 +223,9 @@ describe("Tavola YAML", () => {
       date: "2026-12-11",
       "date-time": "2026-12-11T10:00:00+11:00",
       "zero-first": "012",
+      huge: Number.POSITIVE_INFINITY,
     });
+    assert.equal(readValue("# only a comment\n"), null);
     const { root } = getCore().parseTavolaYaml(text);
     const version = findEntryValue(root, "version");
     assert.ok(version.kind === "scalar");
@@ -294,12 +297,22 @@ describe("Tavola YAML", () => {
       café: "ü",
     });
     const result = getCore().parseTavolaYaml(text, { start });
-    assert.deepEqual(
-      result.comments.map((comment) => comment.text),
-      [" top comment", " trailing"],
-    );
+    const trailing = 100 + Buffer.byteLength(text.slice(0, text.indexOf("# trailing")));
+    assert.deepEqual(result.comments, [
+      { text: " top comment", byteStart: 100, byteEnd: 113 },
+      { text: " trailing", byteStart: trailing, byteEnd: trailing + 10 },
+    ]);
     const list = findEntryValue(result.root, "list");
     assert.ok(list.kind === "sequence");
+    const listStart = 100 + text.indexOf("- one");
+    const listEnd = 100 + text.indexOf("w\n") + 1;
+    assert.deepEqual([list.byteStart, list.byteEnd], [listStart, listEnd]);
+    const flow = list.items[1];
+    assert.ok(flow?.kind === "sequence");
+    const three = flow.items[1];
+    assert.ok(three?.kind === "mapping");
+    const threeStart = 100 + text.indexOf("{three: 3}");
+    assert.deepEqual([three.byteStart, three.byteEnd], [threeStart, threeStart + 10]);
     const [one] = list.items;
     assert.ok(one?.kind === "scalar");
     const oneStart = 100 + Buffer.byteLength(text.slice(0, text.indexOf("one")));
@@ -308,6 +321,10 @@ describe("Tavola YAML", () => {
     assert.ok(accent.kind === "scalar");
     const accentStart = 100 + Buffer.byteLength(text.slice(0, text.indexOf('"ü"')));
     assert.deepEqual([accent.byteStart, accent.byteEnd], [accentStart, accentStart + 4]);
+    // A lone CR ends a line (grammar §7), so columns and line numbers count it.
+    assert.deepEqual(readValue("outer:\r inner: 1\rnext: 2"), { outer: { inner: 1 }, next: 2 });
+    const crError = readError("a: 1\r\rb: [\r", "schema.body-parse", "[");
+    assert.deepEqual([crError.location.startLine, crError.location.startColumn], [3, 4]);
   });
 
   it("014/S-004 each feature outside the subset gives one syntax.yaml-feature error", () => {
@@ -325,8 +342,29 @@ describe("Tavola YAML", () => {
       ["key: 1\nkey: 2\n", "key: 2"],
       ["key: 1\n'key': 2\n", "'key'"],
       ["literal: |\n  x\n---\n", "---"],
+      ['key: "x\r---\ry"\n', "---"],
+      ["[<<: 1]\n", "<<"],
     ];
     for (const [text, at] of cases) readError(text, "syntax.yaml-feature", at);
+    const crMarker = readError('key: "x\r---\ry"\n', "syntax.yaml-feature", "---");
+    assert.deepEqual([crMarker.location.startLine, crMarker.location.pointer], [2, ""]);
+    const invalid: [text: string, at: string][] = [
+      ["key:\n\tother: 1\n", "\t"],
+      ["key: a\n\tb\n", "\t"],
+      ['key: "a\n\tb"\n', "b"],
+      [": value\n", ":"],
+      ["[a, b\n", "["],
+      ["[a] x\n", "x"],
+      ["a: 1\n   b: 2\n", ": 2"],
+      ['a: 1\n"b\nc": 2\n', '"b'],
+      ['a: 1\n"x":y\n', '"x"'],
+      ["key: [a,\nb]\n", "b]"],
+      ["key: {x: 1,\ny: 2}\n", "y: 2"],
+      ["key: [a, b\nc]\n", "c]"],
+      ["{a\n b: 1}\n", "a"],
+      ["text: |++\n  x\n", "++"],
+    ];
+    for (const [text, at] of invalid) readError(text, "schema.body-parse", at);
     const moved = readError("key: 1\nkey: 2\n", "syntax.yaml-feature", "key: 2", {
       start: { byte: 10, line: 3 },
     });
@@ -349,6 +387,11 @@ describe("Tavola YAML", () => {
     readValue(listEntries(4999));
     const keyText = listEntries(5000);
     readError(keyText, "limit.exceeded", keyText.indexOf("k4999: v") + 7);
+    // Lone CR line ends at the body byte limit of pins §10 parse well inside the 2 s of pins §9.
+    const crText = `key: a${"\r b".repeat(Math.floor((512 * 1024 - 6) / 3))}`;
+    const began = performance.now();
+    readValue(crText);
+    assert.ok(performance.now() - began < 2000, "the CR text took 2 s or more");
   });
 
   it("014/S-006 the JSON option reads one RFC 8259 object under the same limits", () => {
@@ -364,6 +407,10 @@ describe("Tavola YAML", () => {
     readError('{"key": 1, "key": 2}', "syntax.yaml-feature", '"key": 2', json);
     readValue(nestJson(32), json);
     readError(nestJson(33), "limit.exceeded", '{"key":'.length * 32, json);
+    // A mapping, a key, a sequence and 9,997 numbers are 10,000 nodes.
+    const numbers = `{"key": [${Array.from({ length: 9998 }, () => "1").join(",")}]}`;
+    readValue(numbers.replace("[1,", "["), json);
+    readError(numbers, "limit.exceeded", numbers.lastIndexOf("1"), json);
     assert.deepEqual(readValue("{key: 1}"), { key: 1 });
     assert.deepEqual(readValue("key: 1", json), { key: 1 });
   });

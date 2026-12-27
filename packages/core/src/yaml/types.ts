@@ -51,7 +51,7 @@ export interface YamlTextStart {
 }
 
 /** The root YAML node, absent after an error, with the comments and the diagnostics. */
-export interface ParseResult {
+export interface YamlParseResult {
   root?: YamlNode;
   comments: YamlComment[];
   diagnostics: Diagnostic[];

@@ -1,16 +1,29 @@
 import { buildYamlDiagnostic } from "./build-yaml-diagnostic.ts";
-import { assertNewKey, makeEmptyScalar, parseFlowCollection, skipFlowSpace } from "./parse-flow.ts";
-import { isBlank, isLineEnd, isSeparator, ParseState, YamlStop } from "./parse-state.ts";
-import { readBlockScalar } from "./read-block-scalar.ts";
+import {
+  assertNewKey,
+  buildEmptyScalar,
+  buildKeyString,
+  parseFlowCollection,
+  skipFlowSpace,
+} from "./parse-flow.ts";
+import {
+  findLineEnd,
+  isBlank,
+  isLineEnd,
+  isSeparator,
+  ParseState,
+  YamlStop,
+} from "./parse-state.ts";
+import { parseBlockScalar } from "./parse-block-scalar.ts";
 import {
   assertPlainStart,
-  readDoubleQuoted,
-  readPlainScalar,
-  readSingleQuoted,
+  parseDoubleQuoted,
+  parsePlainScalar,
+  parseSingleQuoted,
   toPlainValue,
-} from "./read-scalar.ts";
+} from "./parse-scalar.ts";
 import type {
-  ParseResult,
+  YamlParseResult,
   YamlEntry,
   YamlMapping,
   YamlNode,
@@ -29,7 +42,7 @@ const JSON_START = /^[ \t\n\r]*\{/;
 export function parseTavolaYaml(
   text: string,
   options: { start?: YamlTextStart; json?: boolean } = {},
-): ParseResult {
+): YamlParseResult {
   const start = options.start ?? { byte: 0, line: 1 };
   const state = new ParseState(text, start, options.json === true && JSON_START.test(text));
   try {
@@ -37,52 +50,51 @@ export function parseTavolaYaml(
     return { root, comments: state.comments, diagnostics: [] };
   } catch (error) {
     if (!(error instanceof YamlStop)) throw error;
-    return { comments: state.comments, diagnostics: [buildYamlDiagnostic(state, start, error)] };
+    // A document marker cuts the text, so a parse error before it may come from the cut.
+    const stop =
+      error.rule === "schema.body-parse" && state.limit < text.length ? stopAtMarker(state) : error;
+    return { comments: state.comments, diagnostics: [buildYamlDiagnostic(state, start, stop)] };
   }
 }
 
 function parseJsonRoot(state: ParseState): YamlNode {
-  skipFlowSpace(state);
+  skipFlowSpace(state, -1);
   const root = parseFlowCollection(state, -1);
-  skipFlowSpace(state);
+  skipFlowSpace(state, -1);
   if (state.index < state.text.length)
     throw state.stopParse("text after the JSON object", state.index);
   return root;
 }
 
 function parseYamlRoot(state: ParseState): YamlNode {
-  state.limit = findDocumentMarker(state.text);
+  state.limit = findDocumentMarker(state);
   state.skipEmptyLines();
   if (state.current() === "%")
-    throw state.stopFeature("a directive", state.index, findLineEnd(state));
+    throw state.stopFeature("a directive", state.index, findLineEnd(state, state.index));
   const root =
-    state.index < state.limit ? parseBlockNode(state, -1) : makeEmptyScalar(state, state.index);
+    state.index < state.limit ? parseBlockNode(state, -1) : buildEmptyScalar(state, state.index);
   state.skipEmptyLines();
   if (state.index < state.limit) throw state.stopParse("unexpected indentation", state.index);
-  if (state.limit < state.text.length) {
-    throw state.stopFeature("a document marker", state.limit, state.limit + 3);
-  }
+  if (state.limit < state.text.length) throw stopAtMarker(state);
   return root;
 }
 
+/** The marker is outside every node, so its pointer is the root. */
+function stopAtMarker(state: ParseState): YamlStop {
+  state.path.length = 0;
+  return state.stopFeature("a document marker", state.limit, state.limit + 3);
+}
+
 /** The start of the first `---` or `...` line, or the text length. */
-function findDocumentMarker(text: string): number {
-  for (let lineStart = 0; lineStart < text.length; ) {
+function findDocumentMarker(state: ParseState): number {
+  const { text } = state;
+  for (const lineStart of state.lineStarts) {
     const marker = text.slice(lineStart, lineStart + 3);
     if ((marker === "---" || marker === "...") && isSeparator(text.charAt(lineStart + 3))) {
       return lineStart;
     }
-    const lineEnd = text.slice(lineStart).search(/[\r\n]/);
-    if (lineEnd === -1) break;
-    lineStart += lineEnd + (text.startsWith("\r\n", lineStart + lineEnd) ? 2 : 1);
   }
   return text.length;
-}
-
-function findLineEnd(state: ParseState): number {
-  let index = state.index;
-  while (!isLineEnd(state.charAt(index))) index += 1;
-  return index;
 }
 
 function isSequenceStart(state: ParseState): boolean {
@@ -104,12 +116,12 @@ function parseBlockNode(state: ParseState, parentIndent: number): YamlNode {
 /** A node that starts on the current line: a block scalar, a flow collection or a scalar. */
 function parseInlineNode(state: ParseState, parentIndent: number): YamlNode {
   const char = state.current();
-  if (char === "|" || char === ">") return readBlockScalar(state, parentIndent);
+  if (char === "|" || char === ">") return parseBlockScalar(state, parentIndent);
   let node: YamlNode;
   if (char === "[" || char === "{") node = parseFlowCollection(state, parentIndent);
-  else if (char === '"') node = readDoubleQuoted(state, parentIndent);
-  else if (char === "'") node = readSingleQuoted(state, parentIndent);
-  else node = readPlainScalar(state, parentIndent, false);
+  else if (char === '"') node = parseDoubleQuoted(state, parentIndent);
+  else if (char === "'") node = parseSingleQuoted(state, parentIndent);
+  else node = parsePlainScalar(state, parentIndent, false);
   state.finishLine();
   return node;
 }
@@ -181,8 +193,9 @@ function spanTo(
 
 function parseBlockEntry(state: ParseState, indent: number, keys: Set<string>): YamlEntry {
   const keyStart = state.index;
-  const key = readBlockKey(state);
-  const keyString = assertNewKey(state, key, keyStart, keys);
+  const key = parseBlockKey(state);
+  assertNewKey(state, key, keyStart, keys);
+  const keyString = buildKeyString(key);
   state.skipBlanks();
   if (state.current() !== ":") throw state.stopParse("a key needs a : after it", state.index);
   state.index += 1;
@@ -192,22 +205,23 @@ function parseBlockEntry(state: ParseState, indent: number, keys: Set<string>): 
   return { key, keyString, value };
 }
 
-function readBlockKey(state: ParseState): YamlScalar {
+function parseBlockKey(state: ParseState): YamlScalar {
   const start = state.index;
   const char = state.current();
-  if (char === '"') return readDoubleQuoted(state, -1);
-  if (char === "'") return readSingleQuoted(state, -1);
   if (char === "[" || char === "{") throw state.stopParse("a mapping key must be a scalar", start);
   if (isSequenceStart(state))
     throw state.stopParse("a sequence item cannot be a mapping key", start);
+  // An implicit key is on one line, with a `:` and a separator after it.
+  if (findKeyColon(state, start) === -1) throw state.stopParse("a key needs a : after it", start);
+  if (char === '"') return parseDoubleQuoted(state, -1);
+  if (char === "'") return parseSingleQuoted(state, -1);
   assertPlainStart(state, start);
   const colon = findPlainKeyEnd(state, start);
-  if (colon === -1) throw state.stopParse("a key needs a : after it", start);
   let end = colon;
   while (end > start && isBlank(state.charAt(end - 1))) end -= 1;
   state.countNode(start);
   state.index = end;
-  return state.makeScalar("plain", start, end, toPlainValue(state.text.slice(start, end)));
+  return state.buildScalar("plain", start, end, toPlainValue(state.text.slice(start, end)));
 }
 
 /** The value after the `:` of a block key, on the same line or on the lines below. */
@@ -226,7 +240,7 @@ function parseBlockValue(state: ParseState, indent: number): YamlNode {
     if (column > indent) return parseBlockNode(state, indent);
     if (column === indent && isSequenceStart(state)) return parseBlockSequence(state, indent);
   }
-  return makeEmptyScalar(state, colonEnd);
+  return buildEmptyScalar(state, colonEnd);
 }
 
 function parseBlockSequence(state: ParseState, indent: number): YamlSequence {
@@ -251,5 +265,5 @@ function parseSequenceItem(state: ParseState, indent: number): YamlNode {
   state.skipEmptyLines();
   if (state.index < state.limit && state.columnOf(state.index) > indent)
     return parseBlockNode(state, indent);
-  return makeEmptyScalar(state, dashEnd);
+  return buildEmptyScalar(state, dashEnd);
 }

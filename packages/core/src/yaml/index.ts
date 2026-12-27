@@ -2,7 +2,7 @@ export { parseTavolaYaml } from "./parse-tavola-yaml.ts";
 export { toJsonValue } from "./to-json-value.ts";
 export type {
   JsonValue,
-  ParseResult,
+  YamlParseResult,
   ScalarStyle,
   YamlComment,
   YamlEntry,

@@ -45,6 +45,11 @@ const TEXTS: readonly string[] = [
   "just a scalar\n",
   "",
   "# only a comment\n",
+  "flow-lines: [a,\n  b,\n# a comment\n  c\n]\n",
+  "flow-close: {key: 1,\n}\n",
+  "flow-tab: [a,\n \tb]\n",
+  "crlf:\r\n  key: one\r\n  more: |+\r\n    kept\r\n  \r\n",
+  "keep-at-end: |+\n  text\n  ",
 ];
 
 describe("Tavola YAML against yaml 2.9.1", () => {
@@ -72,6 +77,8 @@ describe("Tavola YAML cases from review round 1", () => {
     ["a tab as the indentation of a continuation line", "key: first\n\tsecond\n"],
     ["two chomping indicators", "key: |++\n  text\n"],
     ["two indentation indicators", "key: |22\n  text\n"],
+    ["a flow line not indented past its parent", "key: [a,\nb]\n"],
+    ["a quoted key on two lines in a later entry", 'a: 1\n"b\nc": 2\n'],
   ])("%s", (_name, text) => {
     const result = parseTavolaYaml(text);
     expect(result.root).toBeUndefined();

@@ -1,22 +1,27 @@
 import { isBlank, isLineEnd, isSeparator, type ParseState } from "./parse-state.ts";
 import {
-  readDoubleQuoted,
-  readPlainScalar,
-  readSingleQuoted,
+  parseDoubleQuoted,
+  parsePlainScalar,
+  parseSingleQuoted,
   toPlainValue,
-} from "./read-scalar.ts";
+} from "./parse-scalar.ts";
 import type { YamlEntry, YamlMapping, YamlNode, YamlScalar, YamlSequence } from "./types.ts";
 
 const JSON_TOKEN = /[0-9A-Za-z+\-.]/;
 
-/** The key string of a key, and a stop for the merge key or a duplicate key. */
+/** The key string of a key: the source text of a plain key, or the value of a quoted key. */
+export function buildKeyString(key: YamlScalar): string {
+  return key.style === "plain" ? key.source : String(key.value);
+}
+
+/** Stop at the merge key or a duplicate key. Otherwise add the key string to `keys`. */
 export function assertNewKey(
   state: ParseState,
   key: YamlScalar,
   keyStart: number,
   keys: Set<string>,
-): string {
-  const keyString = key.style === "plain" ? key.source : String(key.value);
+): void {
+  const keyString = buildKeyString(key);
   if (key.style === "plain" && keyString === "<<") {
     throw state.stopFeature("the merge key <<", keyStart, keyStart + 2);
   }
@@ -24,23 +29,38 @@ export function assertNewKey(
     throw state.stopFeature("a duplicate key", keyStart, keyStart + key.source.length);
   }
   keys.add(keyString);
-  return keyString;
 }
 
 /** An empty plain scalar, the null value of a key or an item with no value. */
-export function makeEmptyScalar(state: ParseState, index: number): YamlScalar {
+export function buildEmptyScalar(state: ParseState, index: number): YamlScalar {
   state.countNode(index);
-  return state.makeScalar("plain", index, index, null);
+  return state.buildScalar("plain", index, index, null);
 }
 
-/** Skip blanks, line breaks and comments between flow tokens. JSON has no comments. */
-export function skipFlowSpace(state: ParseState): void {
+/**
+ * Skip blanks, line breaks and comments between flow tokens. JSON has no comments. Outside JSON,
+ * a new line of content must be indented more than the parent node, unless it closes a collection.
+ */
+export function skipFlowSpace(state: ParseState, parentIndent: number): void {
+  let isNewLine = false;
   for (;;) {
     const char = state.current();
-    if (isBlank(char) || (isLineEnd(char) && char !== "")) state.index += 1;
-    else if (char === "#" && !state.json && isSeparator(state.charAt(state.index - 1))) {
-      state.readComment();
-    } else return;
+    if (isBlank(char)) state.index += 1;
+    else if (isLineEnd(char) && char !== "") {
+      state.index += 1;
+      isNewLine = true;
+    } else if (char === "#" && !state.json && isSeparator(state.charAt(state.index - 1))) {
+      state.parseComment();
+    } else break;
+  }
+  if (isNewLine && !state.json) assertFlowIndent(state, parentIndent);
+}
+
+function assertFlowIndent(state: ParseState, parentIndent: number): void {
+  const char = state.current();
+  if (char === "" || char === "]" || char === "}") return;
+  if (state.indentOf(state.index) <= parentIndent) {
+    throw state.stopParse("a line of a flow collection is not indented enough", state.index);
   }
 }
 
@@ -54,17 +74,17 @@ export function parseFlowCollection(state: ParseState, parentIndent: number): Ya
 function parseFlowItem(state: ParseState, parentIndent: number): YamlNode {
   const char = state.current();
   if (char === "[" || char === "{") return parseFlowCollection(state, parentIndent);
-  if (char === '"') return readDoubleQuoted(state, parentIndent);
+  if (char === '"') return parseDoubleQuoted(state, parentIndent);
   if (state.json) {
     if (char === "'") throw state.stopParse("a JSON string needs double quotes", state.index);
-    return readJsonToken(state);
+    return parseJsonToken(state);
   }
-  if (char === "'") return readSingleQuoted(state, parentIndent);
-  return readPlainScalar(state, parentIndent, true);
+  if (char === "'") return parseSingleQuoted(state, parentIndent);
+  return parsePlainScalar(state, parentIndent, true);
 }
 
 /** `true`, `false`, `null` or a number, in the JSON mode. */
-function readJsonToken(state: ParseState): YamlScalar {
+function parseJsonToken(state: ParseState): YamlScalar {
   const start = state.index;
   let end = start;
   while (JSON_TOKEN.test(state.charAt(end))) end += 1;
@@ -75,16 +95,21 @@ function readJsonToken(state: ParseState): YamlScalar {
   }
   state.countNode(start);
   state.index = end;
-  return state.makeScalar("plain", start, end, value);
+  return state.buildScalar("plain", start, end, value);
 }
 
 /** After an item or a value: a `,`, or the closing character. JSON has no trailing comma. */
-function readFlowSeparator(state: ParseState, close: string, start: number): void {
-  skipFlowSpace(state);
+function parseFlowSeparator(
+  state: ParseState,
+  close: string,
+  start: number,
+  parentIndent: number,
+): void {
+  skipFlowSpace(state, parentIndent);
   const char = state.current();
   if (char === ",") {
     state.index += 1;
-    skipFlowSpace(state);
+    skipFlowSpace(state, parentIndent);
     if (state.json && state.current() === close)
       throw state.stopParse("a trailing comma", state.index);
     return;
@@ -99,17 +124,20 @@ function parseFlowSequence(state: ParseState, parentIndent: number): YamlSequenc
   state.enterCollection(start);
   state.index += 1;
   const items: YamlNode[] = [];
-  skipFlowSpace(state);
+  skipFlowSpace(state, parentIndent);
   while (state.current() !== "]") {
     if (state.current() === "") throw state.stopParse("a flow collection has no closing ]", start);
     state.path.push(String(items.length));
+    const itemStart = state.index;
     const node = parseFlowItem(state, parentIndent);
-    skipFlowSpace(state);
+    skipFlowSpace(state, parentIndent);
     items.push(
-      state.current() === ":" && !state.json ? readFlowPair(state, node, parentIndent) : node,
+      state.current() === ":" && !state.json
+        ? parseFlowPair(state, { node, start: itemStart }, parentIndent)
+        : node,
     );
     state.path.pop();
-    readFlowSeparator(state, "]", start);
+    parseFlowSeparator(state, "]", start, parentIndent);
   }
   state.index += 1;
   state.leaveCollection();
@@ -117,12 +145,17 @@ function parseFlowSequence(state: ParseState, parentIndent: number): YamlSequenc
 }
 
 /** A single-pair mapping in a flow sequence, such as `[a: 1]`. */
-function readFlowPair(state: ParseState, key: YamlNode, parentIndent: number): YamlMapping {
+function parseFlowPair(
+  state: ParseState,
+  pair: { node: YamlNode; start: number },
+  parentIndent: number,
+): YamlMapping {
+  const key = pair.node;
   if (key.kind !== "scalar") throw state.stopParse("a mapping key must be a scalar", state.index);
-  const colon = state.index;
-  state.enterCollection(colon);
-  const keyString = assertNewKey(state, key, colon, new Set());
-  const value = readFlowValue(state, parentIndent, "]");
+  state.enterCollection(pair.start);
+  assertNewKey(state, key, pair.start, new Set());
+  const keyString = buildKeyString(key);
+  const value = parseFlowValue(state, parentIndent, "]");
   state.leaveCollection();
   return {
     kind: "mapping",
@@ -133,17 +166,17 @@ function readFlowPair(state: ParseState, key: YamlNode, parentIndent: number): Y
 }
 
 /** The value after a key: after a `:`, or an empty scalar when the entry ends first. */
-function readFlowValue(state: ParseState, parentIndent: number, close: string): YamlNode {
+function parseFlowValue(state: ParseState, parentIndent: number, close: string): YamlNode {
   if (state.current() !== ":") {
     if (state.json) throw state.stopParse("a : must follow a JSON name", state.index);
-    return makeEmptyScalar(state, state.index);
+    return buildEmptyScalar(state, state.index);
   }
   state.index += 1;
-  skipFlowSpace(state);
+  skipFlowSpace(state, parentIndent);
   const char = state.current();
   if (char === "," || char === close) {
     if (state.json) throw state.stopParse("a value is missing", state.index);
-    return makeEmptyScalar(state, state.index);
+    return buildEmptyScalar(state, state.index);
   }
   return parseFlowItem(state, parentIndent);
 }
@@ -154,18 +187,18 @@ function parseFlowMapping(state: ParseState, parentIndent: number): YamlMapping 
   state.index += 1;
   const entries: YamlEntry[] = [];
   const keys = new Set<string>();
-  skipFlowSpace(state);
+  skipFlowSpace(state, parentIndent);
   while (state.current() !== "}") {
     if (state.current() === "") throw state.stopParse("a flow collection has no closing }", start);
-    entries.push(readFlowEntry(state, parentIndent, keys));
-    readFlowSeparator(state, "}", start);
+    entries.push(parseFlowEntry(state, parentIndent, keys));
+    parseFlowSeparator(state, "}", start, parentIndent);
   }
   state.index += 1;
   state.leaveCollection();
   return { kind: "mapping", entries, ...state.span(start, state.index) };
 }
 
-function readFlowEntry(state: ParseState, parentIndent: number, keys: Set<string>): YamlEntry {
+function parseFlowEntry(state: ParseState, parentIndent: number, keys: Set<string>): YamlEntry {
   const keyStart = state.index;
   const char = state.current();
   if (state.json && char !== '"')
@@ -175,12 +208,16 @@ function readFlowEntry(state: ParseState, parentIndent: number, keys: Set<string
   const key =
     char === '"' || char === "'"
       ? parseFlowItem(state, parentIndent)
-      : readPlainScalar(state, parentIndent, true);
+      : parsePlainScalar(state, parentIndent, true);
   if (key.kind !== "scalar") throw state.stopParse("a mapping key must be a scalar", keyStart);
-  const keyString = assertNewKey(state, key, keyStart, keys);
-  skipFlowSpace(state);
+  if (key.style === "plain" && /[\r\n]/.test(key.source)) {
+    throw state.stopParse("a plain key of a flow mapping must be on one line", keyStart);
+  }
+  assertNewKey(state, key, keyStart, keys);
+  const keyString = buildKeyString(key);
+  skipFlowSpace(state, parentIndent);
   state.path.push(keyString);
-  const value = readFlowValue(state, parentIndent, "}");
+  const value = parseFlowValue(state, parentIndent, "}");
   state.path.pop();
   return { key, keyString, value };
 }

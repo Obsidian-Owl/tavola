@@ -1,4 +1,4 @@
-import { isLineEnd, type ParseState } from "./parse-state.ts";
+import { findLineEnd, type ParseState } from "./parse-state.ts";
 import type { YamlScalar } from "./types.ts";
 
 type Chomping = "clip" | "strip" | "keep";
@@ -17,21 +17,21 @@ interface BlockLines {
 }
 
 /** Read a literal (`|`) or folded (`>`) block scalar whose parent node has `parentIndent`. */
-export function readBlockScalar(state: ParseState, parentIndent: number): YamlScalar {
+export function parseBlockScalar(state: ParseState, parentIndent: number): YamlScalar {
   const start = state.index;
   state.countNode(start);
   const style = state.current() === "|" ? "literal" : "folded";
-  const header = readHeader(state, start + 1);
+  const header = parseHeader(state, start + 1);
   const headerEnd = state.index;
   state.finishLine();
   const fixedIndent = header.indent === 0 ? undefined : Math.max(parentIndent, 0) + header.indent;
-  const body = readLines(state, fixedIndent, parentIndent);
+  const body = parseLines(state, fixedIndent, parentIndent);
   const text = style === "literal" ? body.lines.join("\n") : foldLines(body.lines);
   const value = chomp(text, body, header.chomping);
-  return state.makeScalar(style, start, Math.max(body.end, headerEnd), value);
+  return state.buildScalar(style, start, Math.max(body.end, headerEnd), value);
 }
 
-function readHeader(state: ParseState, from: number): BlockHeader {
+function parseHeader(state: ParseState, from: number): BlockHeader {
   state.index = from;
   while (/[-+1-9]/.test(state.current())) state.index += 1;
   const indicators = state.text.slice(from, state.index);
@@ -45,7 +45,7 @@ function readHeader(state: ParseState, from: number): BlockHeader {
 }
 
 /** One line of a block scalar: its text without the indentation, or undefined when it ends the scalar. */
-function readLine(
+function parseLine(
   state: ParseState,
   contentIndent: number | undefined,
   parentIndent: number,
@@ -63,7 +63,7 @@ function readLine(
 }
 
 /** Read the lines of a block scalar, from the line after its header. */
-function readLines(
+function parseLines(
   state: ParseState,
   fixedIndent: number | undefined,
   parentIndent: number,
@@ -73,13 +73,15 @@ function readLines(
   let end = -1;
   let leadingSpaces = 0;
   while (state.index < state.limit) {
-    const line = readLine(state, contentIndent, parentIndent);
+    const line = parseLine(state, contentIndent, parentIndent);
     if (line === undefined) break;
     if (line.indent === -1) leadingSpaces = Math.max(leadingSpaces, line.spaces);
     else if (contentIndent === undefined && leadingSpaces > line.indent) {
       throw state.stopParse("an empty line is indented more than the block content", state.index);
     }
     if (line.indent !== -1) contentIndent = line.indent;
+    // Like `yaml`, an empty last line after content, with no line break, adds no break.
+    if (end !== -1 && line.text === "" && state.charAt(line.lineEnd) === "") break;
     lines.push(line.text);
     if (!line.isEmpty) end = line.lineEnd;
     state.index = line.lineEnd;
@@ -91,12 +93,6 @@ function readLines(
     trailingEmpty += 1;
   }
   return { lines, trailingEmpty, end };
-}
-
-function findLineEnd(state: ParseState, from: number): number {
-  let index = from;
-  while (!isLineEnd(state.charAt(index))) index += 1;
-  return index;
 }
 
 /** The folding of a folded block scalar. More-indented lines keep their line breaks. */

@@ -13,10 +13,8 @@
       "default": "./dist/index.js"
     }
   },
-  "dependencies": {
-    "@tavola/schemas": "workspace:*"
-  },
   "devDependencies": {
+    "@tavola/schemas": "workspace:*",
     "yaml": "catalog:"
   }
 }

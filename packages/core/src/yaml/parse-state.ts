@@ -53,10 +53,21 @@ function isHighSurrogate(unit: number): boolean {
   return unit >= 0xd8_00 && unit <= 0xdb_ff;
 }
 
-/** The start of the line that holds an index. A line ends at LF, CR or CRLF (grammar §7). */
-export function findLineStart(text: string, index: number): number {
-  const before = Math.max(text.lastIndexOf("\n", index - 1), text.lastIndexOf("\r", index - 1));
-  return before + 1;
+/** The start index of each line, made once. A line ends at LF, CR or CRLF (grammar §7). */
+function buildLineStarts(text: string): number[] {
+  const starts = [0];
+  for (let i = 0; i < text.length; i += 1) {
+    const char = text.charAt(i);
+    if (char === "\n" || (char === "\r" && text.charAt(i + 1) !== "\n")) starts.push(i + 1);
+  }
+  return starts;
+}
+
+/** The index of the line end at or after `from`: a CR, an LF or the limit. */
+export function findLineEnd(state: ParseState, from: number): number {
+  let index = from;
+  while (!isLineEnd(state.charAt(index))) index += 1;
+  return index;
 }
 
 export function isLineEnd(char: string): boolean {
@@ -86,6 +97,8 @@ export class ParseState {
   index = 0;
   private depth = 0;
   private nodeCount = 0;
+  /** The start index of each line, in order. */
+  readonly lineStarts: readonly number[];
   private readonly offsets: Uint32Array;
   private readonly startByte: number;
 
@@ -94,6 +107,7 @@ export class ParseState {
     this.json = json;
     this.limit = text.length;
     this.offsets = buildByteOffsets(text);
+    this.lineStarts = buildLineStarts(text);
     this.startByte = start.byte;
   }
 
@@ -138,7 +152,7 @@ export class ParseState {
     this.depth -= 1;
   }
 
-  makeScalar(
+  buildScalar(
     style: ScalarStyle,
     start: number,
     end: number,
@@ -191,7 +205,7 @@ export class ParseState {
   }
 
   /** Read a comment from a `#` to the line end. */
-  readComment(): void {
+  parseComment(): void {
     const start = this.index;
     while (!isLineEnd(this.current())) this.index += 1;
     this.comments.push({
@@ -211,7 +225,7 @@ export class ParseState {
     const before = this.index;
     this.skipBlanks();
     if (this.current() === "#" && (this.index > before || isSeparator(this.charAt(before - 1)))) {
-      this.readComment();
+      this.parseComment();
     }
     if (!isLineEnd(this.current()))
       throw this.stopParse("unexpected text after a value", this.index);
@@ -229,7 +243,7 @@ export class ParseState {
       const indentEnd = this.index;
       this.skipBlanks();
       const char = this.current();
-      if (char === "#") this.readComment();
+      if (char === "#") this.parseComment();
       else if (!isLineEnd(char)) {
         if (this.index > indentEnd) throw this.stopParse("a tab in the indentation", indentEnd);
         return;
@@ -240,14 +254,31 @@ export class ParseState {
     }
   }
 
+  /** The line of an index, from 0, by a binary search of the line starts. */
+  lineOf(index: number): number {
+    let low = 0;
+    let high = this.lineStarts.length - 1;
+    while (low < high) {
+      const middle = Math.ceil((low + high) / 2);
+      if ((this.lineStarts[middle] ?? 0) <= index) low = middle;
+      else high = middle - 1;
+    }
+    return low;
+  }
+
+  /** The start of the line that holds an index. */
+  lineStartOf(index: number): number {
+    return this.lineStarts[this.lineOf(index)] ?? 0;
+  }
+
   /** The column of an index, in UTF-16 units from 0. Block indentation uses spaces only. */
   columnOf(index: number): number {
-    return index - findLineStart(this.text, index);
+    return index - this.lineStartOf(index);
   }
 
   /** The count of spaces at the start of the line that holds an index. A tab is not indentation. */
   indentOf(index: number): number {
-    const lineStart = findLineStart(this.text, index);
+    const lineStart = this.lineStartOf(index);
     let end = lineStart;
     while (this.text.charAt(end) === " ") end += 1;
     return end - lineStart;

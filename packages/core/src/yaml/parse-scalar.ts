@@ -81,7 +81,7 @@ function foldBreak(empty: number): string {
  * Read a plain scalar. A block scalar continues on lines indented more than `parentIndent`. A flow
  * scalar continues until a flow indicator. A `: ` on a block value line stops the parse.
  */
-export function readPlainScalar(
+export function parsePlainScalar(
   state: ParseState,
   parentIndent: number,
   flow: boolean,
@@ -102,7 +102,7 @@ export function readPlainScalar(
     end = nextEnd;
   }
   state.index = end;
-  return state.makeScalar("plain", start, end, toPlainValue(value));
+  return state.buildScalar("plain", start, end, toPlainValue(value));
 }
 
 function skipBlankRun(state: ParseState, from: number): number {
@@ -128,12 +128,12 @@ function continuesPlain(
 ): boolean {
   const char = state.charAt(start);
   if (start >= state.limit || isLineEnd(char) || char === "#") return false;
-  if (flow) return !FLOW_INDICATORS.includes(char) && char !== ":";
+  if (flow && (FLOW_INDICATORS.includes(char) || char === ":")) return false;
   return state.indentOf(start) > parentIndent;
 }
 
 /** Read a single-quoted scalar. `''` is a quote. Line breaks fold. */
-export function readSingleQuoted(state: ParseState, parentIndent: number): YamlScalar {
+export function parseSingleQuoted(state: ParseState, parentIndent: number): YamlScalar {
   const start = state.index;
   state.countNode(start);
   let index = start + 1;
@@ -156,7 +156,7 @@ export function readSingleQuoted(state: ParseState, parentIndent: number): YamlS
     } else index += 1;
   }
   state.index = index + 1;
-  return state.makeScalar("single-quoted", start, state.index, value);
+  return state.buildScalar("single-quoted", start, state.index, value);
 }
 
 /**
@@ -209,7 +209,7 @@ const HEX_LENGTHS: ReadonlyMap<string, number> = new Map([
 ]);
 
 /** Read a double-quoted scalar, with the escapes of YAML, or of JSON in the JSON mode. */
-export function readDoubleQuoted(state: ParseState, parentIndent: number): YamlScalar {
+export function parseDoubleQuoted(state: ParseState, parentIndent: number): YamlScalar {
   const start = state.index;
   state.countNode(start);
   let index = start + 1;
@@ -220,7 +220,7 @@ export function readDoubleQuoted(state: ParseState, parentIndent: number): YamlS
     if (char === "") throw state.stopParse("a quoted value has no closing quote", start);
     if (char === '"') break;
     if (char === "\\") {
-      const escape = readEscape(state, index);
+      const escape = parseEscape(state, index);
       value += state.text.slice(run, index) + escape.text;
       index = escape.index;
       run = index;
@@ -237,7 +237,7 @@ export function readDoubleQuoted(state: ParseState, parentIndent: number): YamlS
     }
   }
   state.index = index + 1;
-  return state.makeScalar(
+  return state.buildScalar(
     "double-quoted",
     start,
     state.index,
@@ -246,7 +246,7 @@ export function readDoubleQuoted(state: ParseState, parentIndent: number): YamlS
 }
 
 /** One escape after a backslash, and the index after it. */
-function readEscape(state: ParseState, index: number): { text: string; index: number } {
+function parseEscape(state: ParseState, index: number): { text: string; index: number } {
   const code = state.charAt(index + 1);
   if (state.json && !JSON_ESCAPES.has(code))
     throw state.stopParse(`the escape \\${code} is not JSON`, index);
@@ -256,11 +256,11 @@ function readEscape(state: ParseState, index: number): { text: string; index: nu
   }
   const simple = SIMPLE_ESCAPES.get(code);
   if (simple !== undefined) return { text: simple, index: index + 2 };
-  return readHexEscape(state, index, code);
+  return parseHexEscape(state, index, code);
 }
 
 /** A `\x`, `\u` or `\U` escape with its hexadecimal digits. */
-function readHexEscape(
+function parseHexEscape(
   state: ParseState,
   index: number,
   code: string,
