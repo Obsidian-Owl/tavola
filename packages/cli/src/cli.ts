@@ -1,0 +1,30 @@
+#!/usr/bin/env node
+/**
+ * The `tavola` command: `version [--json]` and `serve --stdio` (implementation §3.2).
+ * Any other command prints usage and exits with code 2 (SL-13 FR-002).
+ */
+import manifest from "../package.json" with { type: "json" };
+import { serve } from "./serve.ts";
+
+const USAGE = "usage: tavola version [--json]\n       tavola serve --stdio\n";
+
+async function main(args: string[]): Promise<number> {
+  const command = args.join(" ");
+  if (command === "version") {
+    process.stdout.write(`tavola ${manifest.version}\n`);
+    return 0;
+  }
+  if (command === "version --json") {
+    process.stdout.write(`${JSON.stringify({ version: manifest.version })}\n`);
+    return 0;
+  }
+  if (command === "serve --stdio") {
+    await serve(process.stdin, process.stdout);
+    return 0;
+  }
+  process.stderr.write(USAGE);
+  return 2;
+}
+
+// A single executable repeats its own path as argv[1], so both forms drop two entries.
+process.exitCode = await main(process.argv.slice(2));

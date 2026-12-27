@@ -195,6 +195,46 @@ jobs:
           printf '%s\n' "${PR_BODY}" > .git/pr-body.md
           node tools/factory/src/cli.ts pr-body --file .git/pr-body.md
 
+  binary:
+    # Builds the native binary on each target of pins §4, and proves it there (SL-13 FR-011).
+    name: binary on ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: linux-x64, runner: ubuntu-24.04, binary: tavola }
+          - { target: linux-arm64, runner: ubuntu-24.04-arm, binary: tavola }
+          - { target: darwin-arm64, runner: macos-15, binary: tavola }
+          - { target: darwin-x64, runner: macos-15-intel, binary: tavola }
+          - { target: win32-x64, runner: windows-2025, binary: tavola.exe }
+          - { target: win32-arm64, runner: windows-11-arm, binary: tavola.exe }
+    defaults:
+      run:
+        shell: bash
+    env:
+      TAVOLA_BIN: ${{ github.workspace }}/packages/cli/dist/${{ matrix.binary }}
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        if: runner.os == 'Linux'
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          version: ${{ env.MISE_VERSION }}
+          install_args: node pnpm
+      - run: mise run install
+      - run: mise run build:binary
+      - run: '"$TAVOLA_BIN" version --json'
+      - name: Version, parse and parser cases through the binary
+        run: mise exec -- node --test --test-name-pattern "021/S-00[128] " tools/factory/test/scenarios/cli-serve.test.ts tools/factory/test/scenarios/cli-binary.test.ts
+
   docs:
     name: docs
     runs-on: ubuntu-24.04
@@ -242,7 +282,7 @@ jobs:
   ci-ok:
     name: ci-ok
     if: always()
-    needs: [lint, unit, browser, conformance, factory, docs, workflows]
+    needs: [lint, unit, browser, conformance, binary, factory, docs, workflows]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}

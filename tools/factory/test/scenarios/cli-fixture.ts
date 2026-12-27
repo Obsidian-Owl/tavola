@@ -13,7 +13,7 @@ const CORE_ENTRY = pathToFileURL(join(REPO_ROOT, "packages/core/src/index.ts")).
 type ParseFunction = (bytes: Uint8Array, options: { fileName?: string }) => unknown;
 
 /** The command and its first arguments. */
-export function cliCommand(): [string, ...string[]] {
+function cliCommand(): [string, ...string[]] {
   const binary = process.env.TAVOLA_BIN;
   return binary === undefined || binary === "" ? [process.execPath, SOURCE_CLI] : [binary];
 }
