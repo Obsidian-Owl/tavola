@@ -4,7 +4,7 @@
   "classes": ["parser"],
   "since": "1.0",
   "input": {
-    "path": "conformance/files/syn-encoding-001.md"
+    "path": "conformance/files/syn-encoding-001.bin"
   },
   "expect": {
     "treeMatch": "subset",
@@ -38,7 +38,7 @@
           "type": "paragraph",
           "position": {
             "start": { "line": 3, "column": 1, "offset": 8 },
-            "end": { "line": 3, "column": 11, "offset": 18 }
+            "end": { "line": 3, "column": 10, "offset": 17 }
           },
           "children": [
             {
@@ -46,7 +46,7 @@
               "value": "OK �� end",
               "position": {
                 "start": { "line": 3, "column": 1, "offset": 8 },
-                "end": { "line": 3, "column": 11, "offset": 18 }
+                "end": { "line": 3, "column": 10, "offset": 17 }
               }
             }
           ]

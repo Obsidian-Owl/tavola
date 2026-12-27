@@ -14,8 +14,12 @@ const HARNESS = join(REPO_ROOT, "tools/conformance/src/cli.ts");
 const NODE_ADAPTER = join(REPO_ROOT, "tools/conformance/src/node-adapter.ts");
 const CORE_ENTRY = join(REPO_ROOT, "packages/core/src/index.ts");
 
-/** Examples that start with front matter at byte 0, which format §6 reads as front matter. */
-const FRONT_MATTER_EXAMPLES = new Set([96, 98]);
+/**
+ * Examples that the comparison leaves out. 96 and 98 start with front matter at byte 0, which
+ * format §6 reads as front matter. In 606, a character escape splits an email literal, and only
+ * the text transform of mdast-util-gfm-autolink-literal joins it (research §1).
+ */
+const LEFT_OUT_EXAMPLES = new Set([96, 98, 606]);
 
 interface Point {
   line: number;
@@ -142,7 +146,7 @@ describe("core parse: base syntax", () => {
     assert.ok(parse !== undefined, "@tavola/core exports parse");
     const mismatches: number[] = [];
     for (const example of readExamples()) {
-      if (FRONT_MATTER_EXAMPLES.has(example.number)) continue;
+      if (LEFT_OUT_EXAMPLES.has(example.number)) continue;
       const bytes = new TextEncoder().encode(example.markdown);
       const { tree } = parse(bytes, { fileName: "case.md" });
       const reference = buildReferenceTree(example.markdown);
