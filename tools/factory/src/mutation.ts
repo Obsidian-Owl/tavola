@@ -11,7 +11,7 @@ export const MUTATION_SETS = {
   },
   all: {
     config: "stryker.all.config.json",
-    tests: "the conformance cases, the core scenario tests and the core unit tests",
+    tests: "the conformance cases, the core parser scenario tests and the core unit tests",
   },
 } as const;
 

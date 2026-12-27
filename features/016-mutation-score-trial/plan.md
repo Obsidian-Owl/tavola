@@ -53,6 +53,7 @@ flowchart LR
 | `vitest.mutation.config.ts` | S-001, FR-003 | The root Vitest config: it has no `include`, and the limit tests time out under Stryker |
 | `stryker.all.config.json` | S-002 | One config with a CLI switch: Stryker's CLI cannot set the command runner's command |
 | `factory mutation` and `mutation.ts` | S-001, S-003 | Shell in the `mise` task: the changed file list and the table need logic and unit tests |
+| pnpm overrides of `minimatch` 11.0.19 and `qs` 6.17.2 for Stryker | FR-008: dependency review fails on the versions that Stryker pins | None: no 10.x `minimatch` fix exists. Remove both when a Stryker release takes fixed versions. |
 | Job `mutation` | S-003 | A step in the `unit` job: a slow mutation run would then delay `ci-ok` |
 
 ## 5. Names

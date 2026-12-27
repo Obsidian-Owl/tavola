@@ -64,7 +64,7 @@ The `unit` set is not a fair measure of the core. The conformance cases and the 
 
 The proposal has three parts:
 
-1. Read the ENG-10 targets of [pins §12.1](../../docs/architecture/pins.md#121-coverage-and-mutation-score) on the `all` set. Keep 80% at M2 and 85% at M5. Today the core is 1.2 points short of the M2 target.
+1. Read the ENG-10 targets of [pins §12.1](../../docs/architecture/pins.md#121-coverage-and-mutation-score) on the `all` set. Keep 80% at M2 and 85% at M5. Today the parser code of `packages/core/src/parse/` is 1.2 points short of the M2 target.
 2. Keep the score report-only, as ENG-10 states. This proposal adds that M2 is the earliest point to make it block. A later slice can add a check that a pull request lowers the score by no more than 1 point.
 3. Move the CI job to the `all` set on the changed files, with a cap of 700 mutants. Over the cap, it runs the `unit` set and says so.
 

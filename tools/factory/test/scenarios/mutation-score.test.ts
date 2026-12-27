@@ -67,7 +67,7 @@ describe("mutation score trial", () => {
     assert.match(findRow(result.stdout, `\`${SMALL_FILE}\``) ?? "", /\| \d+\.\d% \|/);
   });
 
-  it("016/S-002 the all set adds the conformance cases and the core scenario tests", () => {
+  it("016/S-002 the all set adds the conformance cases and the core parser scenario tests", () => {
     const config: unknown = JSON.parse(readRepositoryText("stryker.all.config.json"));
     assert.ok(
       typeof config === "object" && config !== null,

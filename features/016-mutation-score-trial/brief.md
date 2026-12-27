@@ -11,7 +11,7 @@
 
 ENG-10 plans a Stryker job that reports the mutation score of the changed core files in each pull request. No slice builds it yet. SL-09 merged about 1,400 lines of parser code on 27 December 2026. Nobody knows how many faults its tests would miss. The project lead wants a measure of test effectiveness, not of test size, before they set a threshold.
 
-A spike on 27 December 2026 ran Stryker 10.2.0 with Vitest 5.1.2 on `packages/core/src/parse/`. It made 1,393 mutants. The unit tests alone scored 39.9% in 2 minutes 44 seconds on 4 CPUs. Most proof of the parser sits in the conformance cases and the layer 3 scenario tests, so that score understates the suite. The whole suite, with the conformance cases and the core scenario tests, scored 78.8% in 21 minutes. The ENG-10 target for M2 is 80%.
+A spike on 27 December 2026 ran Stryker 10.2.0 with Vitest 5.1.2 on `packages/core/src/parse/`. It made 1,393 mutants. The unit tests alone scored 39.9% in 2 minutes 44 seconds on 4 CPUs. Most proof of the parser sits in the conformance cases and the layer 3 scenario tests, so that score understates the suite. The whole suite, with the conformance cases and the core parser scenario tests, scored 78.8% in 21 minutes. The ENG-10 target for M2 is 80%.
 
 ## 2. Lane and appetite
 
@@ -25,7 +25,7 @@ A spike on 27 December 2026 ran Stryker 10.2.0 with Vitest 5.1.2 on `packages/co
 
 The slice has these parts:
 
-- **Command.** `mise run test:mutation` runs Stryker on `packages/core/src/`. It scores one of two test sets and labels the score with its set. The unit set is the core unit tests, with coverage per test. The all set adds the conformance cases and the core scenario tests, through the Stryker command runner.
+- **Command.** `mise run test:mutation` runs Stryker on `packages/core/src/`. It scores one of two test sets and labels the score with its set. The unit set is the core unit tests, with coverage per test. The all set adds the conformance cases and the core parser scenario tests, through the Stryker command runner.
 - **CI job.** A `mutation` job in `ci.yml` runs the unit set on the changed core files of a pull request. It writes the score to the job summary. `ci-ok` does not need it, as [engineering §6](../../docs/architecture/engineering.md#6-pull-request-gates) states.
 - **Report.** `report.md` in this folder gives both scores for each file, the run times and the main kinds of survivor. It ends with a threshold proposal for the project lead.
 

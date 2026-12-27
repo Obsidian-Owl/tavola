@@ -29,7 +29,7 @@ Each scenario has a layer 3 test of a repository fact ([U38](../../docs/architec
 | Id | Given | When | Then | Test |
 |---|---|---|---|---|
 | S-001 | The workspace of this branch, after `mise run install` | A user runs `mise run test:mutation -- --set unit --file packages/core/src/parse/report.ts` | The command exits 0. It prints a Markdown table labelled with the `unit` set, with a score for the file and for all files. | 3, from the plan |
-| S-002 | The same workspace | A user runs the task with `--set all` on the same file | The command exits 0, and the table names the `all` set. The `all` set runs the conformance cases, the core scenario tests and the core unit tests. | 3, from the plan |
+| S-002 | The same workspace | A user runs the task with `--set all` on the same file | The command exits 0, and the table names the `all` set. The `all` set runs the conformance cases, the core parser scenario tests and the core unit tests. | 3, from the plan |
 | S-003 | The CI workflow, and a base with no change to `packages/core/src/` | A user reads `ci.yml`, and runs the task with `--base HEAD` | A `mutation` job runs `test:mutation` with the base of the pull request and writes to the job summary. `ci-ok` does not need it. The command prints that no core source file changed, and exits 0. | 3, from the plan |
 
 ## 3. Rules
@@ -37,7 +37,7 @@ Each scenario has a layer 3 test of a repository fact ([U38](../../docs/architec
 | Id | Rule |
 |---|---|
 | FR-001 | `factory mutation` MUST take `--set unit` or `--set all`, and `unit` is the default. Any other set is a usage error. |
-| FR-002 | The `unit` set MUST run the Vitest tests of `packages/core/test/unit/` with coverage per test. The `all` set MUST also run the conformance suite and the core scenario tests, through the Stryker command runner. |
+| FR-002 | The `unit` set MUST run the Vitest tests of `packages/core/test/unit/` with coverage per test. The `all` set MUST also run the conformance suite and the core parser scenario tests, through the Stryker command runner. |
 | FR-003 | Both sets MUST leave out `limits.test.ts`, and the table MUST say so. |
 | FR-004 | With `--base REF`, the command MUST mutate only the files under `packages/core/src/` that changed from REF and still exist. With `--file FILE`, it MUST mutate that file. With neither, it MUST mutate all of `packages/core/src/`. With `--base` or neither, it MUST leave out `packages/core/src/yaml/`, as the brief's non-goals state. It MUST pass the list to Stryker, so the configs hold no file list. |
 | FR-005 | For each file and for all files, the table MUST give the score and the counts of killed, timed out, survived and no coverage mutants. It MUST also give the count of scored mutants. Stryker's score is the detected count over the detected and undetected counts. |
