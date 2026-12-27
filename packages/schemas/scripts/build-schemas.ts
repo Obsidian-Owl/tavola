@@ -106,9 +106,55 @@ async function buildDiagnosticSource(schemas: SchemaSource[]): Promise<string> {
   return BANNER + code;
 }
 
+/** The keywords that `@tavola/core` reads to type a YAML value. The rest only checks values. */
+const TYPE_KEYWORDS = new Set([
+  "$defs",
+  "$ref",
+  "additionalProperties",
+  "anyOf",
+  "const",
+  "enum",
+  "items",
+  "properties",
+  "type",
+]);
+/** The keywords whose value maps names to schemas, so every name stays. */
+const NAMED_SCHEMAS = new Set(["$defs", "properties"]);
+
+/** A schema with only its type keywords, at each level. */
+function keepTypeKeywords(schema: unknown): unknown {
+  if (Array.isArray(schema)) return schema.map(keepTypeKeywords);
+  if (!isRecord(schema)) return schema;
+  const kept = Object.entries(schema)
+    .filter(([keyword]) => TYPE_KEYWORDS.has(keyword))
+    .map(([keyword, value]) => {
+      if (keyword === "enum" || keyword === "const") return [keyword, value];
+      if (NAMED_SCHEMAS.has(keyword) && isRecord(value)) {
+        const named = Object.entries(value).map(([name, child]) => [name, keepTypeKeywords(child)]);
+        return [keyword, Object.fromEntries(named)];
+      }
+      return [keyword, keepTypeKeywords(value)];
+    });
+  return Object.fromEntries(kept);
+}
+
+function buildDocumentSource(schemas: SchemaSource[]): string {
+  const entries = schemas.map(
+    (source) => `  "${source.name}": ${JSON.stringify(keepTypeKeywords(source.schema))},`,
+  );
+  return `${BANNER}import type { SchemaName } from "./schema-names.ts";
+
+/** Each schema of docs/spec/schemas/, with only the keywords that set a type. */
+export const SCHEMA_DOCUMENTS: Readonly<Record<SchemaName, unknown>> = Object.freeze({
+${entries.join("\n")}
+});
+`;
+}
+
 const schemas = readSchemas();
 mkdirSync(OUTPUT_DIR, { recursive: true });
 writeFileSync(join(OUTPUT_DIR, "schema-names.ts"), buildSchemaNameSource(schemas));
 writeFileSync(join(OUTPUT_DIR, "checks.ts"), await buildValidatorSource(schemas));
+writeFileSync(join(OUTPUT_DIR, "documents.ts"), buildDocumentSource(schemas));
 writeFileSync(join(OUTPUT_DIR, "tree.ts"), buildTreeSource());
 writeFileSync(join(OUTPUT_DIR, "diagnostic.ts"), await buildDiagnosticSource(schemas));

@@ -74,46 +74,6 @@
             "char": "`",
             "length": 3
           },
-          "value": "\n```mermaid\n---\n{\"id\": \"flow-json\"}\n---\nflowchart LR\n  C --> D",
-          "position": {
-            "start": {
-              "line": 15,
-              "column": 1,
-              "offset": 165
-            },
-            "end": {
-              "line": 23,
-              "column": 4,
-              "offset": 235
-            }
-          },
-          "bodyPosition": {
-            "start": {
-              "line": 16,
-              "column": 1,
-              "offset": 169
-            },
-            "end": {
-              "line": 22,
-              "column": 10,
-              "offset": 231
-            }
-          },
-          "id": "flow-json",
-          "params": {
-            "id": "flow-json"
-          }
-        },
-        {
-          "type": "richBlock",
-          "name": "mermaid",
-          "kind": "payload",
-          "status": "ok",
-          "payload": "flowchart LR\n  E --> F",
-          "fence": {
-            "char": "`",
-            "length": 3
-          },
           "value": "---\n{\"id\": \"flow-json\"}\n---\nflowchart LR\n  C --> D",
           "position": {
             "start": {
@@ -137,6 +97,46 @@
               "line": 22,
               "column": 10,
               "offset": 231
+            }
+          },
+          "id": "flow-json",
+          "params": {
+            "id": "flow-json"
+          }
+        },
+        {
+          "type": "richBlock",
+          "name": "mermaid",
+          "kind": "payload",
+          "status": "ok",
+          "payload": "flowchart LR\n  E --> F",
+          "fence": {
+            "char": "`",
+            "length": 3
+          },
+          "value": "flowchart LR\n  E --> F",
+          "position": {
+            "start": {
+              "line": 25,
+              "column": 1,
+              "offset": 237
+            },
+            "end": {
+              "line": 28,
+              "column": 4,
+              "offset": 274
+            }
+          },
+          "bodyPosition": {
+            "start": {
+              "line": 26,
+              "column": 1,
+              "offset": 248
+            },
+            "end": {
+              "line": 27,
+              "column": 10,
+              "offset": 270
             }
           }
         }

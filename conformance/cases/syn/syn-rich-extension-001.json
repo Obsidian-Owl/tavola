@@ -65,17 +65,16 @@
           "params": {
             "id": "tune"
           },
-          "payload": "C D E F",
           "fence": {
             "char": "`",
             "length": 3
           },
-          "value": "\n```acme.score\n---\nid: tune\n---\nC D E F",
+          "value": "---\nid: tune\n---\nC D E F",
           "position": {
             "start": {
-              "line": 14,
+              "line": 16,
               "column": 1,
-              "offset": 333
+              "offset": 338
             },
             "end": {
               "line": 21,
@@ -85,9 +84,9 @@
           },
           "bodyPosition": {
             "start": {
-              "line": 15,
+              "line": 17,
               "column": 1,
-              "offset": 337
+              "offset": 352
             },
             "end": {
               "line": 20,
