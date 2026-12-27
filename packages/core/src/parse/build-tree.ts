@@ -34,6 +34,12 @@ const INLINE_LEVELS = new Set([
 const EOL_PARENTS = new Set(["emphasis", "fragment", "heading", "paragraph", "strong", "delete"]);
 
 /** A depth limit that the body met: the code unit where it was first met. */
+/** The link and footnote labels that a body defines, as micromark keeps them. */
+export interface Definitions {
+  defined: string[];
+  footnotes: string[];
+}
+
 export interface DepthHit {
   kind: "block" | "inline";
   at: number;
@@ -533,16 +539,17 @@ export function buildBody(
   text: string,
   start: number,
   end: number,
-): { children: BuildNode[]; hits: DepthHit[] } {
+  known: Definitions = { defined: [], footnotes: [] },
+): { children: BuildNode[]; hits: DepthHit[]; known: Definitions } {
   // An empty first chunk stops micromark from dropping a U+FEFF at the body start, which would
   // shift every body offset. Only the file BOM at byte 0 is outside the body.
   const pre = preprocess();
   const chunks = [...pre("", undefined, false), ...pre(text.slice(start, end), undefined, true)];
-  const raw = postprocess(
-    parse({ extensions: [gfm()] })
-      .document()
-      .write(chunks),
-  );
+  const parser = parse({ extensions: [gfm()] });
+  // A part read again keeps the labels that the whole body defines.
+  parser.defined.push(...known.defined);
+  parser.gfmFootnotes = [...known.footnotes];
+  const raw = postprocess(parser.document().write(chunks));
   const { events, cuts, hits } = cutDeep(raw, start);
   const root = parent("root");
   const builder = new TreeBuilder(root, start);
@@ -551,5 +558,6 @@ export function buildBody(
     if (cut === undefined) builder.run(kind, token, context);
     else if (kind === "enter") cutToken(builder, token, text, cut === "block");
   }
-  return { children: root.children ?? [], hits };
+  const found = { defined: parser.defined, footnotes: parser.gfmFootnotes ?? [] };
+  return { children: root.children ?? [], hits, known: found };
 }

@@ -2,7 +2,7 @@
  * The five GitHub alerts (format §2): a block quote at the root whose first line is the alert
  * marker, with content after it (FR-011). The marker line does not become a child.
  */
-import { buildBody } from "./build-tree.ts";
+import { buildBody, type Definitions } from "./build-tree.ts";
 import type { BuildNode } from "./tree-node.ts";
 
 const MARKER = /^\[!(note|tip|important|warning|caution)\](\r\n|\r|\n|$)/i;
@@ -63,13 +63,14 @@ function dropSetextMarker(
   heading: BuildNode,
   markerEnd: number,
   text: string,
+  known: Definitions,
 ): boolean {
   // A title after the marker keeps the heading: only the marker line goes.
   if ((heading.children ?? []).some((child) => child.endUnit > markerEnd)) {
     return dropMarker(quote, heading, markerEnd, text);
   }
   // The depth limits met here were already reported by the first read of the same quote.
-  const { children } = buildBody(text, markerEnd, quote.endUnit);
+  const { children } = buildBody(text, markerEnd, quote.endUnit, known);
   const [rest] = children;
   if (children.length !== 1 || rest?.type !== "blockquote" || !rest.children?.length) {
     return false;
@@ -96,7 +97,7 @@ function findMarker(
 }
 
 /** Turn each alert block quote of the root children into an `alert` node. */
-export function findAlerts(children: BuildNode[], text: string): void {
+export function findAlerts(children: BuildNode[], text: string, known: Definitions): void {
   for (const quote of children) {
     const marker = findMarker(quote, text);
     const first = quote.children?.[0];
@@ -105,7 +106,7 @@ export function findAlerts(children: BuildNode[], text: string): void {
     const dropped =
       first.type === "paragraph"
         ? dropMarker(quote, first, markerEnd, text)
-        : marker.match[2] !== "" && dropSetextMarker(quote, first, markerEnd, text);
+        : marker.match[2] !== "" && dropSetextMarker(quote, first, markerEnd, text, known);
     if (!dropped) continue;
     quote.type = "alert";
     quote.kind = marker.kind;

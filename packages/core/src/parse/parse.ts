@@ -80,7 +80,7 @@ function buildBodyNodes(map: ByteMap, regions: Regions, diagnostics: Diagnostic[
     );
     return [];
   }
-  const { children, hits } = buildBody(map.text, bodyStart, bodyEnd);
+  const { children, hits, known } = buildBody(map.text, bodyStart, bodyEnd);
   for (const hit of hits) {
     const what = hit.kind === "block" ? "Block containers" : "Inline elements";
     diagnostics.push(
@@ -93,7 +93,7 @@ function buildBodyNodes(map: ByteMap, regions: Regions, diagnostics: Diagnostic[
       ),
     );
   }
-  findAlerts(children, map.text);
+  findAlerts(children, map.text, known);
   return children;
 }
 

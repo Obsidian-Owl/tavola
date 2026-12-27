@@ -140,3 +140,22 @@ test("a hyphen line after a paragraph underline makes the two one heading", () =
     ],
   });
 });
+
+test("a quote read again keeps the link and footnote labels of the whole body", () => {
+  const source = "> [!NOTE]\n> ===\n> [foo] [^n]\n\n[foo]: /url\n\n[^n]: note\n";
+  const { tree } = parse(new TextEncoder().encode(source));
+  expect(tree.children[0]).toMatchObject({
+    type: "alert",
+    children: [
+      {
+        type: "paragraph",
+        children: [
+          { type: "text", value: "===\n" },
+          { type: "linkReference", identifier: "foo" },
+          { type: "text", value: " " },
+          { type: "footnoteReference", identifier: "n" },
+        ],
+      },
+    ],
+  });
+});
