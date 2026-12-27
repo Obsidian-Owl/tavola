@@ -5,7 +5,7 @@
 > - **Who:** the sessions that build SL-14, SL-15, SL-19 and SL-27, and the project lead, who approves this brief.
 > - **Decision:** Feature lane, with an appetite of 550 lines of code and config. X-ENG-1 and X-ENG-3 move to a new Experiment slice, SL-60.
 
-**Status:** draft. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [implementation §3.2](../../docs/architecture/implementation.md#32-the-binary), [open item O46](../../docs/architecture/open-items.md).
+**Status:** current. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [implementation §3.2](../../docs/architecture/implementation.md#32-the-binary), [open item O46](../../docs/architecture/open-items.md).
 
 ## 1. Problem
 
@@ -48,6 +48,6 @@ Shared paths: implementation §3.2, the O46 row, `.github/workflows/ci.yml`, `mi
 | The binary is about 146 MiB, as in the spike | Release assets and wheels get large | SL-19 and SL-15 own the size. This slice reports it. |
 | The diff exceeds the appetite | The review takes too long | Over twice the appetite, go back to the project lead (U36) |
 
-## 5. Next step
+## 5. Approval
 
-The project lead approves the lane and the appetite, the `bytes` member and the SL-60 split. Then run `/speckit-specify`.
+The project lead approved the brief as drafted, in the Feature lane, on 27 December 2026. They chose the `bytes` member and the SL-60 split. The SL-60 roadmap row waits for the 4,500-word roadmap budget of U64. Next: `/speckit-specify`.
