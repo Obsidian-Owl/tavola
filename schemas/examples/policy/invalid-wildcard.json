@@ -1,0 +1,8 @@
+{
+  "keyword": "pattern",
+  "instance": {
+    "tavola-policy": 1,
+    "id": "finance-team",
+    "external-data": { "rules": [{ "match": "https://*.example.com/", "action": "allow" }] }
+  }
+}

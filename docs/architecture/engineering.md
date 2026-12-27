@@ -39,7 +39,7 @@ The code repository is `github.com/Obsidian-Owl/tavola`. CODEOWNERS gives each t
 |---|---|---|
 | `.github/` | Workflows, CODEOWNERS, issue templates, rulesets as JSON | Security lead |
 | `spec/` | Specification as Tavola files, `registry/`, `iana/` | Specification editor |
-| `schemas/` | [JSON Schema](pins.md#3-standards) files, one set for all runtimes | Specification editor |
+| `schemas/` | Examples of each JSON Schema ([U44](decision-register.md#owner-decisions-u)). The schemas sit in `docs/spec/schemas/` until a slice publishes them. | Specification editor |
 | `conformance/cases/`, `files/`, `results/` | JSON cases (CC0), exact input bytes, results for each implementation | Core lead |
 | `conformance/browser/` | Playwright specs: Browser Viewer profiles, leak matrix, visual tests, axe-core | Renderer lead |
 | `conformance/corpus/` | 50 or more real documents | Agent tools lead |

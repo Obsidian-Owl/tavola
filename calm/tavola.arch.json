@@ -258,7 +258,7 @@
       "unique-id": "schemas",
       "node-type": "service",
       "name": "@tavola/schemas",
-      "description": "JSON Schemas for all runtimes, built from schemas/.",
+      "description": "JSON Schema checks for all runtimes, built from docs/spec/schemas/, and the Tavola tree and diagnostic types.",
       "metadata": {
         "tavola-folders": [
           "packages/schemas/**",
@@ -476,7 +476,7 @@
     },
     {
       "unique-id": "core-uses-schemas",
-      "description": "The core validates against the JSON Schemas.",
+      "description": "The core validates against the JSON Schemas, and builds the Tavola tree with its types.",
       "relationship-type": {
         "connects": {
           "source": {

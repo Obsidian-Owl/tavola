@@ -1,5 +1,6 @@
 packages:
   - packages/core
+  - packages/schemas
   - tools/conformance
   - tools/factory
 
@@ -9,6 +10,9 @@ catalog:
   "@finos/calm-cli": 1.74.4
   "@playwright/test": 1.66.0
   "@types/node": 26.6.11
+  ajv: 8.20.0
+  esbuild: 0.28.2
+  json-schema-to-typescript: 16.0.0
   knip: 6.52.0
   oxc-parser: 0.161.0
   oxlint: 1.96.0
@@ -22,3 +26,7 @@ minimumReleaseAge: 10080
 trustPolicy: no-downgrade
 blockExoticSubdeps: true
 strictDepBuilds: true
+
+# esbuild finds its binary in its platform package, so its install script never runs.
+allowBuilds:
+  esbuild: false

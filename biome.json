@@ -6,6 +6,7 @@
       "**/*.json",
       "!**/node_modules",
       "!packages/*/dist",
+      "!packages/schemas/src/generated",
       "!test-results",
       "!tools/doccheck",
       "!docs/spec/schemas",

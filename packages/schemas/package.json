@@ -1,0 +1,21 @@
+{
+  "name": "@tavola/schemas",
+  "private": true,
+  "version": "0.0.0",
+  "description": "JSON Schema checks and the types of the Tavola tree and of a diagnostic",
+  "type": "module",
+  "engines": {
+    "node": "^24.11.0 || >=26.0.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "devDependencies": {
+    "ajv": "catalog:",
+    "esbuild": "catalog:",
+    "json-schema-to-typescript": "catalog:"
+  }
+}
