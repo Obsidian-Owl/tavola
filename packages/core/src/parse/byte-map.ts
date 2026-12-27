@@ -1,12 +1,23 @@
 /** Points of the Tavola tree: from a UTF-16 code unit of the decoded text to bytes, lines and columns. */
 import type { Point } from "@tavola/schemas";
 
-/** The line rule of tavola-grammar §7: CRLF, LF or CR ends a line. */
-function findLineStarts(text: string): number[] {
-  const starts = [0];
+/** True when code unit `unit` ends a line by the rule of tavola-grammar §7: CRLF, LF or CR. */
+function endsLine(text: string, unit: number): boolean {
+  const char = text[unit];
+  return char === "\n" || (char === "\r" && text[unit + 1] !== "\n");
+}
+
+/** The first code unit of each line. It counts the lines first, so one typed array holds them (SEC-17). */
+function findLineStarts(text: string): Uint32Array {
+  let count = 1;
+  for (let unit = 0; unit < text.length; unit += 1) if (endsLine(text, unit)) count += 1;
+  const starts = new Uint32Array(count);
+  let next = 1;
   for (let unit = 0; unit < text.length; unit += 1) {
-    const char = text[unit];
-    if (char === "\n" || (char === "\r" && text[unit + 1] !== "\n")) starts.push(unit + 1);
+    if (endsLine(text, unit)) {
+      starts[next] = unit + 1;
+      next += 1;
+    }
   }
   return starts;
 }
@@ -14,7 +25,7 @@ function findLineStarts(text: string): number[] {
 export class ByteMap {
   readonly text: string;
   readonly #unitBytes: Uint32Array;
-  readonly #lineStarts: number[];
+  readonly #lineStarts: Uint32Array;
 
   constructor(text: string, unitBytes: Uint32Array) {
     this.text = text;

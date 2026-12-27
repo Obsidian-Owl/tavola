@@ -53,6 +53,8 @@ const BAD_FILE = [
   "export const browser = globalThis.navigator;",
   "export const later = globalThis.fetch;",
   'export const send = (nav: { sendBeacon(url: string): boolean }) => nav.sendBeacon("u");',
+  "export const transport = globalThis.WebTransport;",
+  "export const peer = RTCPeerConnection;",
   "",
 ].join("\n");
 
@@ -84,7 +86,7 @@ describe("core parse: guards", () => {
     const lines = new Set(report.diagnostics.map((diagnostic) => diagnostic.labels[0]?.span.line));
     assert.deepEqual(
       [...lines].toSorted((first = 0, second = 0) => first - second),
-      [1, 2, 3, 7, 8, 10, 12, 13, 14, 15, 16],
+      [1, 2, 3, 7, 8, 10, 12, 13, 14, 15, 16, 17, 18],
     );
 
     const unit = spawnSync("pnpm", ["exec", "vitest", "run", HERMETIC_TEST], {

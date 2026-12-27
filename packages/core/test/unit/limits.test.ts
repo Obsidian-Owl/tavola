@@ -37,3 +37,10 @@ test("a U+FEFF at the body start stays in the body and keeps the offsets", () =>
     children: [{ type: "text", value: "\uFEFF# Hi" }],
   });
 });
+
+test("a 32 MiB file of line ends parses within a bounded heap", () => {
+  const before = process.memoryUsage().heapUsed;
+  const { diagnostics } = parse(new Uint8Array(32 * 1024 * 1024).fill(0x0a));
+  expect(diagnostics.map((diagnostic) => diagnostic.rule)).toEqual(["limit.exceeded"]);
+  expect(process.memoryUsage().heapUsed - before).toBeLessThan(400 * 1024 * 1024);
+});

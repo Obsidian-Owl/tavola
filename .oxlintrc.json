@@ -239,6 +239,14 @@
           {
             "name": "SharedWorker",
             "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "name": "RTCPeerConnection",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "name": "WebSocketStream",
+            "message": "@tavola/core does no I/O (engineering §3)."
           }
         ],
         "no-restricted-properties": [
@@ -397,6 +405,81 @@
           },
           {
             "property": "sendBeacon",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "globalThis",
+            "property": "WebTransport",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "globalThis",
+            "property": "Worker",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "globalThis",
+            "property": "SharedWorker",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "globalThis",
+            "property": "RTCPeerConnection",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "globalThis",
+            "property": "WebSocketStream",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "self",
+            "property": "WebTransport",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "self",
+            "property": "Worker",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "self",
+            "property": "SharedWorker",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "self",
+            "property": "RTCPeerConnection",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "self",
+            "property": "WebSocketStream",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "window",
+            "property": "WebTransport",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "window",
+            "property": "Worker",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "window",
+            "property": "SharedWorker",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "window",
+            "property": "RTCPeerConnection",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "window",
+            "property": "WebSocketStream",
             "message": "@tavola/core does no I/O (engineering §3)."
           }
         ],
