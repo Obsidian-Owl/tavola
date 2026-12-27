@@ -33,7 +33,7 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/`. S-001 to S-
 | S-003 | `mermaid` blocks with a YAML header, a JSON header, no header and an unclosed header | `parse` reads each file | Each is a `richBlock` with `kind` `payload`. `params` holds the header and `payload` the bytes after it. The unclosed header gives `status` `invalid` and no `params`. | 3, from the plan |
 | S-004 | Fences that stay code: `chart` in plain mode, a reserved name, a dotted name not in `extensions`, a language such as `ts`, and a fence with no info. Fences that do not: a dotted name in `extensions`, in a list, a block quote and an alert. | `parse` reads each file | The first group stay `code` nodes. Each listed extension is a `richBlock` with `kind` `unknown` and `status` `unsupported`. Blocks nested in containers are found. | 3, from the plan |
 | S-005 | Rich blocks whose body breaks its schema, does not parse, has a YAML feature outside the subset, or is not a mapping. A fence line with extra info words. | `parse` reads each file | Each block has `status` `invalid`, with `params` only where the body parsed. The extra words give one `fence.info-params` warning at the words. No other diagnostic comes from a body. | 3, from the plan |
-| S-006 | A file of 200 rich blocks, each a mapping body near the YAML node limit, inside the 512 KiB body limit | `parse` reads it | The parse ends within the 2 s of [pins §9](../../docs/architecture/pins.md#9-time-budgets) and gives 200 `richBlock` nodes | 3, from the plan |
+| S-006 | A file of 200 rich blocks with large mapping bodies, close to the 512 KiB body limit | `parse` reads it | The parse ends within the 2 s of [pins §9](../../docs/architecture/pins.md#9-time-budgets) and gives 200 `richBlock` nodes | 3, from the plan |
 
 ## 3. Rules
 
@@ -43,7 +43,7 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/`. S-001 to S-
 | FR-002 | A fence in Tavola mode MUST become a `richBlock` when the first word of its info string is a v1 built-in name (`chart`, `dataset`, `mermaid`). It MUST also become one when the word is a dotted name that is a key of the `extensions` field. Every other fence MUST stay a `code` node. |
 | FR-003 | A plain scalar MUST keep its SL-54 value when the schema of its place allows that JSON type. Otherwise it MUST take its source text when the schema allows a string. A place with no schema MUST keep the SL-54 value. |
 | FR-004 | `chart` and `dataset` MUST have `kind` `mapping`. `mermaid` MUST have `kind` `payload`. A listed extension MUST have `kind` `unknown`. |
-| FR-005 | A mapping body MUST parse as one Tavola YAML mapping, or as one JSON object when its first non-space character is `{`. A payload body MUST follow rule 3 of [grammar §4](../../docs/spec/tavola-grammar.md#4-rich-blocks): the header, then `payload`. An `unknown` body MUST read a header when its first line is `---`, else the whole body as a mapping. |
+| FR-005 | A mapping body MUST parse as one Tavola YAML mapping, or as one JSON object when its first non-space character is `{`. A payload body MUST follow rule 3 of [grammar §4](../../docs/spec/tavola-grammar.md#4-rich-blocks): the header, then `payload`. An `unknown` body MUST read a header and a payload when its first line is `---`, else the whole body as a mapping. |
 | FR-006 | `params` MUST hold the parsed mapping, typed by FR-003. It MUST be absent when the body or header does not parse or is not a mapping. `id` MUST be the `id` value of `params` when that value is a string. |
 | FR-007 | `status` MUST be `ok` when `params` exists and matches the block schema in `@tavola/schemas`, `invalid` when it does not, and `unsupported` for `kind` `unknown`. A `mermaid` block with no header, or with a header that parses, MUST be `ok`. |
 | FR-008 | `value` MUST be the body text of the code node. `fence` MUST give the fence character and length. `bodyPosition` MUST span the body lines, in UTF-8 bytes. |
@@ -64,7 +64,7 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/`. S-001 to S-
 - An unclosed fence runs to the end of its container, as in CommonMark. It is still a rich block.
 - A fence in a block quote has `value` without the `>` markers. `bodyPosition` still spans the source bytes.
 - An empty mapping body gives a null root, so `params` is absent and `status` is `invalid`.
-- An `id` that is not a string, such as `id: 12`, leaves `id` absent. The validator reports it.
+- `id: 12` gives the string `"12"`, by FR-003. An `id` that is not a scalar, such as a list, leaves `id` absent.
 - A front matter key `__proto__` stays an own key of `fields`.
 - `extensions` that is not a mapping lists no names.
 
