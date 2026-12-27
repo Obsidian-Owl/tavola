@@ -17,7 +17,8 @@
 |---|---|
 | Roadmap slice | [the `SL-` id, or none] ([delivery roadmap](../../docs/architecture/delivery-roadmap.md#1-how-to-use-this-roadmap)) |
 | Lane | [Fix, Small, Feature or Experiment] ([factory §2](../../docs/factory/README.md#2-lanes)) |
-| Appetite | [the target for changed lines of code, config and tests, such as 300: a guide, not a gate] |
+| Appetite | [the target for changed lines of code and config, such as 300: a guide, not a gate] |
+| Forecast | [code and config, tests, test data and review fixes, with their total and the closest finished slice] ([slice size](../../docs/factory/sizing.md#2-forecast-steps)) |
 | Risk class | [high, medium or low, from the paths that the change touches] |
 
 ## 3. Non-goals
