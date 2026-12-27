@@ -1,0 +1,94 @@
+{
+  "id": "pkg-asset-limit-002",
+  "requirement": "R-PKG-006",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "# Report\n\n![Logo](assets/logo.png)\n\n<!-- tavola-assets\nasset assets/logo.png image/png 96 sha256:f2461ebe740b01e2584968defb66fad4dca7c28ed9a06049db6a91f5536d0d3e\niVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAJ0lEQVR42mOQt8og\nCTHQV8N/HIDaGkh2EkV+oI0G+vqB2vEwOBIfAEd6NUB0xZbwAAAAAElFTkSuQmCC\n\nasset assets/big.png image/png 8388609 sha256:559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd\nQQ==\n\nasset assets/units.csv text/csv 28 sha256:3a557212eed3e73bcbdb8b6ab8e66ae5dbe9eaceddbfee277b5f9fa40fa5cbef\ncmVnaW9uLHVuaXRzCkFQQUMsMTIKRU1FQSw5Cg==\n-->\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "children": [
+        {
+          "type": "heading"
+        },
+        {
+          "type": "paragraph"
+        }
+      ],
+      "assets": [
+        {
+          "path": "assets/logo.png",
+          "mediaType": "image/png",
+          "size": 96,
+          "sha256": "f2461ebe740b01e2584968defb66fad4dca7c28ed9a06049db6a91f5536d0d3e",
+          "status": "ok",
+          "position": {
+            "start": {
+              "line": 6,
+              "column": 1,
+              "offset": 55
+            },
+            "end": {
+              "line": 8,
+              "column": 65,
+              "offset": 291
+            }
+          }
+        },
+        {
+          "path": "assets/big.png",
+          "mediaType": "image/png",
+          "size": 8388609,
+          "sha256": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+          "status": "limit",
+          "position": {
+            "start": {
+              "line": 10,
+              "column": 1,
+              "offset": 293
+            },
+            "end": {
+              "line": 11,
+              "column": 5,
+              "offset": 408
+            }
+          }
+        },
+        {
+          "path": "assets/units.csv",
+          "mediaType": "text/csv",
+          "size": 28,
+          "sha256": "3a557212eed3e73bcbdb8b6ab8e66ae5dbe9eaceddbfee277b5f9fa40fa5cbef",
+          "status": "limit",
+          "position": {
+            "start": {
+              "line": 13,
+              "column": 1,
+              "offset": 410
+            },
+            "end": {
+              "line": 14,
+              "column": 41,
+              "offset": 557
+            }
+          }
+        }
+      ]
+    },
+    "diagnostics": [
+      {
+        "rule": "limit.exceeded",
+        "severity": "error",
+        "location": {
+          "startLine": 10,
+          "startColumn": 1
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "id": "pkg-asset-valid-001",
+  "requirement": "R-PKG-005",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntavola: \"1.0\"\ntitle: Report\n---\n# Report\n\n![Logo](assets/logo.png)\n\n<!-- tavola-assets\nasset assets/data/units.csv text/csv 28 sha256:3a557212eed3e73bcbdb8b6ab8e66ae5dbe9eaceddbfee277b5f9fa40fa5cbef\ncmVnaW9uLHVuaXRzCkFQQUMsMTIKRU1FQSw5Cg==\n\nasset assets/logo.png image/png 96 sha256:f2461ebe740b01e2584968defb66fad4dca7c28ed9a06049db6a91f5536d0d3e\niVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAJ0lEQVR42mOQt8og\nCTHQV8N/HIDaGkh2EkV+oI0G+vqB2vEwOBIfAEd6NUB0xZbwAAAAAElFTkSuQmCC\n\nasset assets/meta.json application/json 8 sha256:e346432021b04179518d9614f3560ccd71354a4ee101ddcb893d6959a9d6301c\neyJhIjoxfQo=\n-->\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "tavola",
+      "version": "1.0",
+      "children": [
+        {
+          "type": "frontmatter"
+        },
+        {
+          "type": "heading"
+        },
+        {
+          "type": "paragraph"
+        }
+      ],
+      "assets": [
+        {
+          "path": "assets/data/units.csv",
+          "mediaType": "text/csv",
+          "size": 28,
+          "sha256": "3a557212eed3e73bcbdb8b6ab8e66ae5dbe9eaceddbfee277b5f9fa40fa5cbef",
+          "status": "ok",
+          "position": {
+            "start": {
+              "line": 10,
+              "column": 1,
+              "offset": 91
+            },
+            "end": {
+              "line": 11,
+              "column": 41,
+              "offset": 243
+            }
+          }
+        },
+        {
+          "path": "assets/logo.png",
+          "mediaType": "image/png",
+          "size": 96,
+          "sha256": "f2461ebe740b01e2584968defb66fad4dca7c28ed9a06049db6a91f5536d0d3e",
+          "status": "ok",
+          "position": {
+            "start": {
+              "line": 13,
+              "column": 1,
+              "offset": 245
+            },
+            "end": {
+              "line": 15,
+              "column": 65,
+              "offset": 481
+            }
+          }
+        },
+        {
+          "path": "assets/meta.json",
+          "mediaType": "application/json",
+          "size": 8,
+          "sha256": "e346432021b04179518d9614f3560ccd71354a4ee101ddcb893d6959a9d6301c",
+          "status": "ok",
+          "position": {
+            "start": {
+              "line": 17,
+              "column": 1,
+              "offset": 483
+            },
+            "end": {
+              "line": 18,
+              "column": 13,
+              "offset": 609
+            }
+          }
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}
