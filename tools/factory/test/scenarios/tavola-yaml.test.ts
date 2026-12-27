@@ -365,6 +365,7 @@ describe("Tavola YAML", () => {
       ["literal: |\n  x\n---\n", "---"],
       ['key: "x\r---\ry"\n', "---"],
       ["[<<: 1]\n", "<<"],
+      ["[?]\n", "?"],
     ];
     for (const [text, at] of cases) readError(text, "syntax.yaml-feature", at);
     const pairPointer = readError("[key: {nested: &x 1}]\n", "syntax.yaml-feature", "&x");
@@ -396,6 +397,8 @@ describe("Tavola YAML", () => {
       ["[a\n: 1]\n", ":"],
       ["{: []}\n", ":"],
       ["[: []]\n", ":"],
+      ["[-]\n", "-"],
+      ["{key: -}\n", "-"],
       ['key: "\\uD800"\n', '"'],
       ["key: \uD800\n", "\uD800"],
       ["text: |++\n  x\n", "++"],

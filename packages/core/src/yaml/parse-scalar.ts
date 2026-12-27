@@ -15,10 +15,13 @@ export function toPlainValue(text: string): YamlScalar["value"] {
 /** The characters that end a plain scalar inside a flow collection. */
 const FLOW_INDICATORS = ",[]{}";
 
-/** Characters that cannot start a plain scalar, with the reason of the stop. */
-export function assertPlainStart(state: ParseState, index: number): void {
+/**
+ * Characters that cannot start a plain scalar, with the reason of the stop. In a flow collection,
+ * a flow indicator after `-`, `?` or `:` ends the scalar as a separator would.
+ */
+export function assertPlainStart(state: ParseState, index: number, flow = false): void {
   const char = state.charAt(index);
-  const next = state.charAt(index + 1);
+  const next = charAfterIndicator(state, index, flow);
   if (char === "&") throw state.stopFeature("an anchor", index, endOfWord(state, index));
   if (char === "*") throw state.stopFeature("an alias", index, endOfWord(state, index));
   if (char === "!") throw state.stopFeature("a tag", index, endOfWord(state, index));
@@ -29,6 +32,12 @@ export function assertPlainStart(state: ParseState, index: number): void {
   if ((char === "-" || char === ":") && isSeparator(next)) {
     throw state.stopParse(`a plain value cannot start with ${char}`, index);
   }
+}
+
+/** The character after an indicator. In a flow collection, a flow indicator reads as a space. */
+function charAfterIndicator(state: ParseState, index: number, flow: boolean): string {
+  const after = state.charAt(index + 1);
+  return flow && FLOW_INDICATORS.includes(after) ? " " : after;
 }
 
 function endOfWord(state: ParseState, index: number): number {
@@ -87,7 +96,7 @@ export function parsePlainScalar(
   flow: boolean,
 ): YamlScalar {
   const start = state.index;
-  assertPlainStart(state, start);
+  assertPlainStart(state, start, flow);
   state.countNode(start);
   let end = findPlainSegmentEnd(state, start, flow);
   let value = state.text.slice(start, end);
