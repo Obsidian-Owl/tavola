@@ -27,18 +27,18 @@ The appetite of U36 is "a target for parsimony, not an estimate". Briefs still u
 The counts use the U36 rule on each squash commit. Review growth compares the branch just before the first review with the merge. Three findings follow:
 
 - **Code lands under the appetite.** Code and config total 0.74 of the appetites. Briefs size the code well.
-- **Tests are half the diff.** No brief forecasts them. Their ratio to code runs from 0.5 to 11 across slices.
-- **Review adds about 30%.** Tests take 76% of that growth, because reviewers ask for missing cases.
+- **Tests are half the diff.** No brief forecasts them. Their ratio to code runs from 0.6 to 11 across slices.
+- **Review adds about 30%,** weighted by lines. Tests take 76% of that growth, by the same measure. Reviewers ask for missing cases.
 
-SL-09's forecast of about 3,000 lines holds about 1,450 lines of case JSON. So test data will soon matter too.
+Only two slices had test data so far. Parser slices with many conformance cases will have much more.
 
 ## 2. Lane and appetite
 
 | Field | Value |
 |---|---|
 | Roadmap slice | SL-56, a new factory row in the [M0 table](../../docs/architecture/delivery-roadmap.md#4-m0-experiments-and-draft-01). It owns `docs/factory/` and `tools/speckit/`. |
-| Lane | Small ([factory §2](../../docs/factory/README.md#2-lanes)): docs and templates only. `doccheck` and `factory:check` prove it, so it has no scenario tests. |
-| Appetite | 60 changed lines of templates and commands in `tools/speckit/` |
+| Lane | Small ([factory §2](../../docs/factory/README.md#2-lanes)): docs and templates only. It has no scenario tests. Review proves the rules, and the project lead approved this brief on that basis. |
+| Appetite | 60 changed lines, approved before U52. Under U52 it would be the forecast of code and config, 45. |
 | Forecast | Code and config 45, tests 0, test data 0, review fixes 15: about 60. The closest slice is SL-52. |
 | Risk class | high: `docs/factory/` and the decision register |
 
@@ -46,7 +46,7 @@ The slice has three parts:
 
 - **Rubric.** A new `docs/factory/sizing.md` says how to forecast. Split code and config, tests and test data. Start each from the closest finished slice, and its ratio of tests to code. Add 30% for review fixes. Factory §2 points to it and keeps the U36 limit.
 - **Brief and plan.** The brief template gains a Forecast row. The scope command fills it, and the plan command checks it against the spec.
-- **Record.** Each slice's PR adds its forecast and its actual to a table in `sizing.md`. The table starts with the nine rows above. Owner decision U52 records the rubric.
+- **Record.** Each slice's PR adds its forecast and its actual to a table in `sizing.md`. The table starts with the nine slices above, at their sizes before review. Owner decision U52 records the rubric.
 
 ## 3. What the limit counts
 
@@ -59,7 +59,7 @@ The project lead chose option A on 27 December 2026. They prefer to judge tests 
 ## 4. Non-goals
 
 - No tool that counts the classes. The rubric gives the path rules, and a later slice may add `factory:size`.
-- No measure of test quality, such as mutation testing. The coordinator asks Daniel about that separately.
+- No measure of test quality, such as mutation testing. The project lead decides that in a separate brief.
 - No change to the over-twice rule of U36, or to slices in flight.
 
 ## 5. Risks

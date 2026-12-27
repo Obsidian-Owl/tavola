@@ -34,7 +34,7 @@ Agent code tends to grow by copies, not by reuse. [One study](https://thenewstac
 ### 2.1 Size the work (scope step)
 
 - **Lanes** keep small work small ([overview §2](README.md#2-lanes)).
-- **Appetite.** The brief states a target diff size. [Overview §2](README.md#2-lanes) says what it counts and what happens over it (U36).
+- **Appetite.** The brief states a target size of code and config. [Overview §2](README.md#2-lanes) says what it counts and what happens over it (U36, U52).
 - **Forecast.** The brief also sizes tests, test data and review fixes ([slice size](sizing.md#2-forecast-steps)).
 - **Non-goals.** Each brief and spec lists what the change does not do. Reviewers use the list to reject extra work.
 - **Spec size.** A Small spec has one page. A Feature spec has three pages or fewer.

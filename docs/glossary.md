@@ -263,6 +263,8 @@ Homes: [factory](factory/README.md), [guardrails](factory/guardrails.md), [code 
 | Lane | Fix, Small, Feature or Experiment: how much process a change gets |
 | Appetite | The target size, in changed lines of code and config, that a brief sets (U36, U52). [Factory §2](factory/README.md#2-lanes) gives the rule. |
 | Forecast | A brief's size of code and config, tests, test data and review fixes, from the closest finished slice. [Slice size](factory/sizing.md#2-forecast-steps) gives the steps. |
+| Size log | The table in [slice size §3](factory/sizing.md#3-size-log) of each slice's appetite, forecast and size before review (U52) |
+| Test data | Cases, examples and fixtures that tests read. [Slice size §1](factory/sizing.md#1-what-each-class-counts) gives the paths. |
 | Non-goal | A thing that a brief or spec says the change does not do |
 | Scenario | A given, when, then case in a spec, with an id such as `S-004` |
 | Trace matrix | The table from requirement to decision, rule id, scenario and test |
@@ -364,7 +366,7 @@ A name in code never uses a word of the first column. It uses the glossary term 
 |---|---|---|
 | K1 to K15 | The 15 key decisions | [overview §2](architecture/README.md#2-the-15-key-decisions) |
 | SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids by area: syntax, blocks, views, security, agents, packaging, PowerPoint, browser, engineering | [decision register](architecture/decision-register.md) |
-| U1 to U52 | Owner decisions. They override every other decision. | [decision register](architecture/decision-register.md#owner-decisions-u) |
+| U1 to U45, U52 | Owner decisions. They override every other decision. | [decision register](architecture/decision-register.md#owner-decisions-u) |
 | C01 to C71 | Conflicts between earlier decisions, and their resolutions | [conflict log](architecture/conflict-log.md) |
 | EXP-01 to EXP-21 | Validation experiments | [experiments](architecture/experiments.md#1-product-experiments) |
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |

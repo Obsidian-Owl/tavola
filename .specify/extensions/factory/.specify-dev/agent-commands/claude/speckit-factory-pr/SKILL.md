@@ -23,6 +23,7 @@ $ARGUMENTS
 ## Steps
 
 1. **Load.** Read `brief.md`, `spec.md`, `plan.md`, the output of `/speckit-factory-verify` and `git log origin/main..HEAD`.
+   Add the size row from the verify output to the log of `docs/factory/sizing.md` §3, and commit it.
 2. **Write.** Fill `.github/pull_request_template.md`. Keep each heading. Write the body to `.git/factory-pr-body.md`.
    - **Summary:** what changed, for whom, and the decision that the reader must make.
    - **Risk class:** the result of the risk gate, on the line `**Risk class:** high`, `medium` or `low`.

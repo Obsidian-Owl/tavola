@@ -40,7 +40,7 @@ The lane sets how much process a change gets. The brief sets the lane.
 | Feature | More scenarios, or any architecture change | The full flow of §3, a CALM update and a decision record |
 | Experiment | An experiment slice of the [delivery roadmap](../architecture/delivery-roadmap.md#shapes-in-the-diagrams) | A brief, a spec of one page and a report. The report proves each scenario, so the spec stays draft. The code stays on a branch. |
 
-The brief also states an appetite: the lane and a target diff size, such as "Small, 300 changed lines". The appetite is a target for parsimony, not a gate (U36). Over it, the agent records a warning, a reason and the simplest cut that it considered. Over twice the appetite, the change goes back to the project lead.
+The brief also states an appetite: the lane and a target size of code and config, such as "Small, 300 changed lines". The appetite is a target for parsimony, not a gate (U36). Over it, the agent records a warning, a reason and the simplest cut that it considered. Over twice the appetite, the change goes back to the project lead.
 
 The appetite counts the changed lines of code and config, not tests or test data (U52). No count includes `features/`, `docs/`, `.specify/`, `.claude/skills/`, lockfiles or other generated files, such as a ratchet baseline. The brief also gives a forecast of code, tests, test data and review fixes. [Slice size](sizing.md#2-forecast-steps) says how, and the plan checks it against the spec. A brief with more than three separate parts proposes a split into slices. [Guardrails §2](guardrails.md#2-guardrails-against-excess-complexity) gives the other limits.
 

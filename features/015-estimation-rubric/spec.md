@@ -25,7 +25,7 @@ journey
 
 ## 2. Rules
 
-The slice changes docs, templates and agent commands only. It has no scenario tests. `doccheck`, `factory:check` and `speckit:drift` prove it.
+The slice changes docs, templates and agent commands only, so it has no scenario tests. The review panel and the project lead prove FR-001 to FR-007. `doccheck` proves the links and anchors, and `speckit:drift` proves that the copies match.
 
 | Id | Rule |
 |---|---|
@@ -34,7 +34,7 @@ The slice changes docs, templates and agent commands only. It has no scenario te
 | FR-003 | The log MUST hold the nine slices measured in the [brief](brief.md#1-problem). |
 | FR-004 | The brief template MUST have a Forecast row, and the scope command MUST fill it from the closest finished slice. |
 | FR-005 | The plan command and template MUST check the forecast against the spec. |
-| FR-006 | The verify command and the `verifier` agent MUST count each class, and the verify command MUST add the slice's log row. |
+| FR-006 | The verify command and the `verifier` agent MUST count each class. The pull request command MUST add the slice's log row, because the `verifier` edits no file. |
 | FR-007 | Owner decision U52 MUST record the rule, and the glossary MUST define Forecast. |
 
 ## 3. Non-goals
