@@ -72,7 +72,7 @@ One `mise.toml` pins every tool and defines every task. CI runs the same tasks t
 
 | Library rule | Detail |
 |---|---|
-| Core dependencies | `@tavola/core` has two runtime dependencies: `micromark` and `micromark-extension-gfm`. |
+| Core dependencies | `@tavola/core` has two runtime dependencies: `micromark` and `micromark-extension-gfm`. It also lists four helpers that micromark already uses, because pnpm lets code import only listed packages ([pins §6](pins.md#6-libraries)). |
 | Tavola YAML | An in-house parser accepts the Tavola YAML subset and rejects all other YAML with a diagnostic. |
 | Schemas | ajv compiles standalone validators at build time. `@tavola/schemas` has zero runtime dependencies. |
 | Unicode tables | `tools/unicode-gen` makes the hidden-character tables from the Unicode Character Database of the [pinned Unicode version](pins.md#3-standards). CI fails on a difference. |

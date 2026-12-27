@@ -1,6 +1,6 @@
 # Open items
 
-**Status:** current. **Purpose:** the open items O1 to O38, each with one owner role, one due milestone and the gate that needs it. **Owner:** specification editor.
+**Status:** current. **Purpose:** the open items O1 to O43, each with one owner role, one due milestone and the gate that needs it. **Owner:** specification editor.
 
 Each open item has one owner role and one due milestone. If the owner role cannot close an item by its due milestone, it records a new date here. A closed item names the file that closes it. The [roadmap](roadmap.md) gives the milestones.
 
@@ -48,3 +48,4 @@ The Gates column names the exit criterion or platform gate of [roadmap §2](road
 | O38 | Does W06 stay, given that Prettier writes `***` as `---`? Which doc tells mdformat users to add the front matter plugin ([EXP-02 report](../../features/011-plain-tools-yaml/report.md#3-save-s-002))? | Specification editor | M0 | None | Open |
 | O39 | Can pinned Mermaid lay out a diagram in a Worker, with no DOM? Can that Worker also draw the PNG fallback of C62? U45 runs all third-party code in a Worker, so a DOM shim or `OffscreenCanvas` may be needed. A new drawing library needs a conflict log row against C62. Mermaid MUST NOT move back to the frame window (LC3). | Renderer lead | M2 | SL-07, SL-24 | Open |
 | O40 | Lint cannot name every HTML sink: `script.text`, `script.textContent`, `script.src`, `javascript:` URLs, `Attr.value` and computed keys. The strict host CSP blocks them with `require-trusted-types-for 'script'` and a `script-src` with no `'unsafe-inline'`. Which check guards a host page that has neither? | Security lead | M2 | SL-21 | Open |
+| O43 | The `browser` export of `decode-named-character-reference`, a helper of micromark, decodes through `innerHTML`. Trusted Types blocks that sink, and it is an HTML sink in the bundle. Which build rule makes each browser bundle of `@tavola/core` take the default export, and which test proves it ([SL-09 research](../../features/013-core-parse/research.md#1-decisions))? | Security lead | M2 | SL-21 | Open |

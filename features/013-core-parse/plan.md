@@ -68,11 +68,13 @@ The unit tests in `packages/core/test/unit/` check the byte map and the region s
 | Addition | Reason (scenario id) | Simpler option, and why not |
 |---|---|---|
 | micromark 4.0.3, `micromark-extension-gfm` 3.0.0, runtime | S-003, S-004 | None: ENG-02 names them |
+| Four micromark helper packages, runtime ([research §2](research.md#2-dependency-admission)) | S-003 | Copy them: the named entity table holds over 2,000 entries |
+| esbuild 0.28.2 in `@tavola/core`, development | The SL-01 browser test, which now bundles the core | Serve each module file: the bare imports of micromark do not resolve in a page |
 | In-house event-to-tree builder | S-003 | `mdast-util-from-markdown` at run time: ENG-02 allows only micromark, and its points count code units |
 | Byte map | S-003, S-005 | Encode each node's text again: it costs a pass for each node |
 | `mdast-util-from-markdown` 2.1.0, `mdast-util-gfm` 3.1.0, `commonmark-spec` 0.31.2, development | S-003 | Only hand cases: they miss edges that the 652 examples cover |
 | `@tavola/schemas`, workspace development dependency | S-001 | Copy the tree types: a second home of a fact |
-| Vitest setup file | S-006 | None: engineering §5.1 asks for it |
+| Vitest setup file and root `vitest.config.ts` | S-006 | None: engineering §5.1 asks for it |
 
 ## 5. Names
 
@@ -88,7 +90,7 @@ The unit tests in `packages/core/test/unit/` check the byte map and the region s
 |---|---|
 | Simplicity: no structure for a future need | Pass. One public function. No plugin point, no option beyond the file name and the mode. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. micromark runs through its own API. The tree uses the types of `@tavola/schemas`. |
-| Appetite: estimate of changed lines | About 2,000 of 1,200, a warning (U36). The builder takes about 650, the scenario tests about 450 and the cases about 400. The simplest cut considered: only the differential test for CommonMark, with hand cases for GFM, footnotes, alerts, regions and limits. The plan takes that cut. Under twice the appetite, so the work goes on. |
+| Appetite: estimate of changed lines | About 3,000 of 1,200, over twice the appetite (U36). The builder takes about 1,000, the tests about 900 and the cases about 1,500. The simplest cut considered: only the differential test for CommonMark, with hand cases for GFM, footnotes, alerts, regions and limits. The plan takes that cut. The project lead accepted about 3,000 lines on a card on 27 December 2026. |
 
 ## 7. Read next
 
