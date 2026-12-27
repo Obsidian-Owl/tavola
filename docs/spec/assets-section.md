@@ -53,6 +53,7 @@ media-type     = %s"image/png" / %s"image/jpeg" / %s"image/webp" / %s"image/avif
 | R-PKG-008 | A link `assets/P` resolves only to the embedded asset with path `P`. Open item O10 decides the folder form. |
 | R-PKG-009 | Each asset MUST have at least one link from the body. The front matter `theme` key counts as the link of a theme asset. An asset with no link gives `asset.unused`. |
 | R-PKG-010 | The SHA-256 is the hash of the decoded bytes, in lowercase hexadecimal. |
+| R-PKG-011 | Assets count in file order against the asset limits of [pins](../architecture/pins.md#10-resource-limits), by their declared `size`. The first asset over a limit, and each later one, fail with `limit.exceeded` and show as a placeholder. A parser does not decode them (U65). |
 
 ## 4. Media types
 

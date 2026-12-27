@@ -41,7 +41,7 @@ All text semantics live once, in `@tavola/core`. Two parsers can read one file i
 | Trust | The core belongs to trusted viewer code. [Security §1](security.md#1-trust-boundaries) gives the trust zones. |
 | Parser interface | Code calls the parser through `parse(bytes, options)`, which gives the tree and its diagnostics. A faster parser MAY replace micromark if it passes 100% of the Parser cases. |
 | Renderer interface | `render(element, source, options)` ([renderer interface §1](../spec/renderer-api.md#1-module-interface)). The browser mode sets the DOM id form. |
-| Hashes | SHA-256 comes from Web Crypto, `crypto.subtle.digest`, in every runtime. |
+| Hashes | `@tavola/assets` holds an in-house SHA-256, so `parse` stays synchronous in every runtime (U65). |
 
 ## 3. Runtimes and packages
 
