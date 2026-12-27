@@ -270,6 +270,8 @@ Homes: [factory](factory/README.md), [guardrails](factory/guardrails.md), [code 
 | Appetite | The target size, in changed lines of code and config, that a brief sets (U36, U52). [Factory §2](factory/README.md#2-lanes) gives the rule. |
 | Forecast | A brief's size of code and config, tests, test data and review fixes, from the closest finished slice. [Slice size](factory/sizing.md#2-forecast-steps) gives the steps. |
 | Size log | The table of each slice's appetite, forecast and size before review ([size log](architecture/size-log.md#1-rows), U52) |
+| Goal result | One measured result against a promise or target, with a verdict: `meets`, `partly`, `misses` or `baseline` ([goal results](architecture/goal-results.md#1-results), U67) |
+| Goal tracker | The generated page of each promise and target with its latest results, and the parser case count of each area. Not OpenSSF Scorecard. ([goal tracker](architecture/goal-tracker.md#1-promises)) |
 | Test data | Cases, examples and fixtures that tests read. [Slice size §1](factory/sizing.md#1-what-each-class-counts) gives the paths. |
 | Non-goal | A thing that a brief or spec says the change does not do |
 | Scenario | A given, when, then case in a spec, with an id such as `S-004` |
@@ -372,7 +374,7 @@ A name in code never uses a word of the first column. It uses the glossary term 
 |---|---|---|
 | K1 to K15 | The 15 key decisions | [overview §2](architecture/README.md#2-the-15-key-decisions) |
 | SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids by area: syntax, blocks, views, security, agents, packaging, PowerPoint, browser, engineering | [decision register](architecture/decision-register.md) |
-| U1 to U45, U48 to U64 | Owner decisions. They override every other decision. The register gives the reason for each gap. | [decision register](architecture/decision-register.md#owner-decisions-u) |
+| U1 to U45, U48 to U64, U67 | Owner decisions. They override every other decision. The register gives the reason for each gap. | [decision register](architecture/decision-register.md#owner-decisions-u) |
 | C01 to C71 | Conflicts between earlier decisions, and their resolutions | [conflict log](architecture/conflict-log.md) |
 | EXP-01 to EXP-21 | Validation experiments | [experiments](architecture/experiments.md#1-product-experiments) |
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |

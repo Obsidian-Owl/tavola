@@ -1,0 +1,72 @@
+# Goal tracker
+
+> **Summary**
+> - **What:** each promise of the requirements and each quality target, with its latest result and trend, and the parser case count of each area.
+> - **Who:** the project lead and each session that reports a result or adds a case.
+> - **Decision:** `mise run factory:goals` writes this page, and `factory:check` fails when it is stale (U67). Do not edit it by hand.
+
+**Status:** current. **Read next:** [goal results](goal-results.md#1-results), [traceability](traceability.md#1-features), [pins §11](pins.md#11-quality-targets-for-v1).
+
+## 1. Promises
+
+Each row is a feature of the [requirements](../requirements.md#key-features). [Traceability §1](traceability.md#1-features) gives its proof. [Experiments](experiments.md#1-product-experiments) give each target.
+
+| Group | Feature | Proof | Verdict | Latest results | Trend |
+|---|---|---|---|---|---|
+| "Writing" | "Markdown at heart" | EXP-02, EXP-18 | misses | EXP-02 Tools that hide Tavola markup: 2 of 5 tools in full. Obsidian Live Preview fails. (partly, 2026-12-26, [EXP-02 report §2](../../features/011-plain-tools-yaml/report.md#2-display-s-001)). EXP-18 YAML readers with Tavola values: 1 of 3. PyYAML and go-yaml give 86 of 200. (misses, 2026-12-26, [EXP-18 report §6](../../features/011-plain-tools-yaml/report.md#6-yaml-values-s-005)). EXP-18 Stable second format run: 220 of 220 cases (meets, 2026-12-26, [EXP-18 report §7](../../features/011-plain-tools-yaml/report.md#7-format-stability-s-006)). | first, first, first |
+| "Writing" | "Rich blocks by name" | EXP-01 | Not tested | EXP-01 in M0 | none |
+| "Writing" | "Check before sharing" | EXP-01 | Not tested | EXP-01 in M0 | none |
+| "Writing" | "Predictable for agents" | EXP-01 | Not tested | EXP-01 in M0 | none |
+| "Visuals" | "Charts and data tables" | EXP-07, EXP-11 | Not tested | EXP-07 in M2, EXP-11 in M2 | none |
+| "Visuals" | "Diagrams" | EXP-08 | meets | EXP-08 Diagrams that fit the subset: 70.4% of 490 (meets, 2026-12-27, [EXP-08 report §2](../../features/012-mermaid-subset-fit/report.md#2-fit)). | first |
+| "Visuals" | "Doc and deck from one file" | EXP-09 | Not tested | EXP-09 in M3 | none |
+| "Visuals" | "Consistent look" | EXP-20 | Not tested | EXP-20 in M3 | none |
+| "Finding and reusing knowledge" | "Searchable by meaning" | EXP-05 | Not tested | EXP-05 in M4 | none |
+| "Finding and reusing knowledge" | "Precise citations" | EXP-15, EXP-17 | Not tested | EXP-15 in M3, EXP-17 in M4 | none |
+| "Finding and reusing knowledge" | "Self-describing" | EXP-05 | Not tested | EXP-05 in M4 | none |
+| "Safety" | "Safe to open from anyone" | EXP-03 | partly | EXP-03 Leak channels with no canary request: 16 of 18 channels in Chromium only (partly, 2026-12-27, [SL-16 spec §2](../../features/009-frame-sandbox/spec.md#2-scenarios)). | first |
+| "Safety" | "Self-contained by default" | EXP-03, EXP-04 | partly | EXP-03 Leak channels with no canary request: 16 of 18 channels in Chromium only (partly, 2026-12-27, [SL-16 spec §2](../../features/009-frame-sandbox/spec.md#2-scenarios)). | first |
+| "Safety" | "Organisation control" | EXP-21 | Not tested | EXP-21 in v1.1 | none |
+| "Extending" | "New components, same safety" | EXP-12 | Not tested | EXP-12 in M1 | none |
+| "Extending" | "Graceful fallback" | EXP-11 | Not tested | EXP-11 in M2 | none |
+
+## 2. Quality targets
+
+Each row is a criterion of [pins §11](pins.md#11-quality-targets-for-v1), which holds its target.
+
+| Criterion | Target | Proof | Verdict | Latest results | Trend |
+|---|---|---|---|---|---|
+| Safety | [pins §11](pins.md#11-quality-targets-for-v1) | EXP-03 | partly | EXP-03 Leak channels with no canary request: 16 of 18 channels in Chromium only (partly, 2026-12-27, [SL-16 spec §2](../../features/009-frame-sandbox/spec.md#2-scenarios)). | first |
+| Markdown compatibility | [pins §11](pins.md#11-quality-targets-for-v1) | EXP-02 | partly | EXP-02 Tools that hide Tavola markup: 2 of 5 tools in full. Obsidian Live Preview fails. (partly, 2026-12-26, [EXP-02 report §2](../../features/011-plain-tools-yaml/report.md#2-display-s-001)). | first |
+| Agent reliability | [pins §11](pins.md#11-quality-targets-for-v1) | EXP-01 | Not tested | EXP-01 in M0 | none |
+| Experience | [pins §11](pins.md#11-quality-targets-for-v1) | EXP-09 | Not tested | EXP-09 in M3 | none |
+| Implementation cost | [pins §11](pins.md#11-quality-targets-for-v1) | EXP-06 | meets | EXP-06 Core parse of 50 KiB, laptop median: 44.2 ms against 150 ms (meets, 2026-12-26, [EXP-06 report §2](../../features/002-parse-speed/report.md#2-budgets)). | first |
+| Bundle size | [pins §11](pins.md#11-quality-targets-for-v1) | EXP-07 | Not tested | EXP-07 in M2 | none |
+| Accessibility | [pins §11](pins.md#11-quality-targets-for-v1) | EXP-11 | Not tested | EXP-11 in M2 | none |
+| Behaviour with JavaScript off | [pins §11](pins.md#11-quality-targets-for-v1) | BRW-08 | Not tested | BRW-08 | none |
+| Agent and crawler access | [pins §11](pins.md#11-quality-targets-for-v1) | EXP-15 | Not tested | EXP-15 in M3 | none |
+
+## 3. Parser cases
+
+The count holds each case file whose classes hold `parser`, under the area with the longest matching prefix. [Goal results §2](goal-results.md#2-case-targets) gives the targets.
+
+| Area | Prefixes | Cases | Target | Owner |
+|---|---|---|---|---|
+| Base syntax | `syn-base`, `syn-alert`, `syn-footnote` | 9 | 80 | SL-66 |
+| Encoding and mode | `syn-encoding`, `syn-mode` | 4 | 30 | SL-66 |
+| Front matter and version | `syn-front-matter`, `syn-fields`, `syn-version` | 10 | 40 | SL-66 |
+| Tavola YAML | `syn-yaml` | 0 | 50 | SL-66 |
+| Rich blocks | `syn-rich` | 13 | 40 | SL-66 |
+| Raw HTML and comments | `syn-html` | 8 | 20 | SL-66 |
+| Reserved containers | `syn-container` | 5 | 20 | SL-66 |
+| Ids and slugs | `syn-id` | 0 | 40 | SL-59 |
+| Assets | `pkg` | 0 | 40 | SL-11, then SL-66 |
+| Limits | `syn-limit` | 0 | 40 | SL-66 |
+| Other | none | 0 | none | none |
+| Total | all | 49 | 400 | none |
+
+## 4. Other results
+
+| Proof | Verdict | Latest results | Trend |
+|---|---|---|---|
+| ENG-10 | partly | ENG-10 Core parser mutation score, `all` set: 78.8% against 80% at M2 (partly, 2026-12-27, [SL-57 report §1](../../features/016-mutation-score-trial/report.md#1-scores)). | first |

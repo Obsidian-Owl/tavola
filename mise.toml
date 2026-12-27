@@ -76,6 +76,10 @@ run = "node --test --test-concurrency=1 --experimental-test-coverage --test-cove
 description = "Run the factory gates: trace matrix, skipped tests, CALM, CODEOWNERS; with BASE, the scenario test guard"
 run = 'node tools/factory/src/cli.ts check ${BASE:+--base "$BASE"}'
 
+[tasks."factory:goals"]
+description = "Write the goal tracker page from the goal results, traceability, pins and parser cases"
+run = "node tools/factory/src/cli.ts goals"
+
 [tasks."factory:names"]
 description = "Check names against docs/factory/names.md; pass TERM, --ratchet, --write, --commits --base REF, --plan FILE or --hook"
 run = "node tools/factory/src/cli.ts names"

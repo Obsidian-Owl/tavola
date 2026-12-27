@@ -37,7 +37,7 @@ The slice has three parts. Each fact keeps one home, and the page links targets 
 ## 3. Non-goals
 
 - No new conformance cases. The owning slices write them.
-- No browser adapter. The tracker shows the Chromium run of the M1 exit as a row with no owner.
+- No browser adapter. The case targets note that no slice owns the Chromium run of the M1 exit.
 - No `tools/spec-extract` and no `R-SYN` ids. SL-66 owns them.
 - No measures that only CI holds, such as coverage and the mutation score. A pull request logs them by hand, like any result.
 - No dashboard outside the repository. The page is Markdown, read on GitHub.

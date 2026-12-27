@@ -5,7 +5,7 @@
 > - **Who:** the implementer, and the reviewer of this plan.
 > - **Decision:** the command reads Markdown tables with the existing `tableRows` helper and writes one page. `factory check` compares that page with a fresh render.
 
-**Status:** draft. **Read next:** [spec](spec.md#2-scenarios), [tasks](tasks.md).
+**Status:** current. **Read next:** [spec](spec.md#2-scenarios), [tasks](tasks.md).
 
 ## 1. Approach
 
@@ -15,7 +15,7 @@ Proof ids come from each proof cell, by the pattern `[A-Z]+(-[A-Z]+)?-[0-9]+`. A
 
 The case count reads `conformance/cases/**/*.json`. It counts a file whose `classes` holds `parser`, under the area with the longest prefix of its `id`. A case with no area counts under "Other".
 
-`factory goals` writes the page. `factory check` renders it again and reports a problem when the file differs or is missing (FR-008). `mise run factory:goals` runs the command. `ci-ok` already runs `factory:check`, so no CI change is needed.
+`factory goals` writes the page. `factory check` renders it again and reports a problem when the file differs or is missing (FR-008). The check runs only where the results file exists, so the fixtures of other factory tests need no goal files. `mise run factory:goals` runs the command. `ci-ok` already runs `factory:check`, so no CI change is needed.
 
 ## 2. Architecture
 
@@ -73,7 +73,7 @@ No new dependency, package or config option.
 |---|---|
 | Simplicity: no structure for a future need | Pass. One module, one command, no new CI job. |
 | Anti-abstraction: the framework directly | Pass. It reuses `tableRows` from `lexicon.ts`. |
-| Appetite: forecast of code and config | About 290 of 300: `goals.ts` 230, the CLI command and check 45, the task 5, the scenario fixture 10. Tests about 300, test data about 60. |
+| Appetite: forecast of code and config | Warning: 396 of 300, or 1.3 times the appetite. `goals.ts` is 383 lines after formatting, because each table needs a reader with errors that name the row (FR-009). The simplest cut considered was to drop §4 of the page, "Other results", which saves about 15 lines and hides the ENG-10 score. Tests are 331 lines. |
 
 ## 7. Read next
 
