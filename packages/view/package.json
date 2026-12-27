@@ -1,6 +1,7 @@
 {
   "name": "@tavola/view",
   "private": true,
+  "license": "Apache-2.0",
   "version": "0.0.0",
   "description": "The Tavola renderer: typed DOM builder, frames, policy gate, consent, trust store and fetcher",
   "type": "module",
