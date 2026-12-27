@@ -6,6 +6,9 @@
     { "path": "packages/schemas" },
     { "path": "packages/schemas/scripts" },
     { "path": "tools/conformance" },
+    { "path": "packages/view" },
+    { "path": "packages/view/test" },
+    { "path": "conformance/browser" },
     { "path": "tools/factory" }
   ]
 }

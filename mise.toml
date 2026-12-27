@@ -41,7 +41,7 @@ run = "pnpm exec knip"
 
 [tasks."test:unit"]
 description = "Run the unit tests of the packages with Vitest"
-run = "NO_COLOR=1 pnpm exec vitest run --dir packages/core/test/unit --reporter=verbose"
+run = "NO_COLOR=1 pnpm exec vitest run packages/core/test/unit packages/view/test/unit --reporter=verbose"
 
 [tasks."test:browser"]
 description = "Build, then run the browser tests with Playwright in Chromium"

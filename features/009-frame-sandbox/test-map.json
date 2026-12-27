@@ -1,0 +1,8 @@
+{
+  "tests": [
+    { "scenario": "S-001", "layer": 5, "file": "conformance/browser/frame-sandbox.spec.ts" },
+    { "scenario": "S-002", "layer": 5, "file": "conformance/browser/frame-sandbox.spec.ts" },
+    { "scenario": "S-003", "layer": 5, "file": "conformance/browser/leak-matrix.spec.ts" },
+    { "scenario": "S-004", "layer": 5, "file": "conformance/browser/frame-sandbox.spec.ts" }
+  ]
+}

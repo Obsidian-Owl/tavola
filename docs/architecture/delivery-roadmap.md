@@ -166,8 +166,8 @@ flowchart LR
 | SL-13 | Binary and serve protocol: `tavola` on six targets, with `version` and `serve --stdio` | SL-09 | `packages/cli/`: the build, `version` and `serve` | The [protocol](implementation.md#32-the-binary) answers `parse`. X-ENG-1 and X-ENG-3 pass. | Not ready |
 | SL-14 | Go wrapper | SL-13 | `go/` | All parser cases pass through the Go adapter. The revive rule `var-naming` and staticcheck `ST1003` run in `ci-ok`, and the Go [exemplar module](../factory/names.md#6-names-in-the-factory-flow) exists. | Not ready |
 | SL-15 | Python wrapper | SL-13 | `python/` | All parser cases pass through the Python adapter. The ruff `N` rules run in `ci-ok`, and the Python [exemplar module](../factory/names.md#6-names-in-the-factory-flow) exists. | Not ready |
-| SL-16 | Frame sandbox: Diagram and Scene frames, with the leak matrix in Chromium | SL-01 | `packages/view/` frames, `conformance/browser/` | The Chromium part of EXP-03 passes | Ready |
-| SL-17 | Extension runtime: EXP-12 | SL-16 | A branch | EXP-12 reports | Not ready |
+| SL-16 | Frame sandbox: Diagram and Scene frames, with the leak matrix in Chromium | SL-01 | `packages/view/` frames, `conformance/browser/` | The Chromium part of EXP-03 passes, for leak channels LC1 to LC16 | Done: [009-frame-sandbox](../../features/009-frame-sandbox/brief.md#1-problem) |
+| SL-17 | Extension runtime: EXP-12 | SL-16 | A branch | EXP-12 reports | Ready |
 | SL-18 | Fuzz and coverage: F1 to F4 nightly, and the coverage ratchet | SL-09 | `tools/fuzz/`, `.github/` | The coverage and fuzz rows of the M1 [platform gate](roadmap.md#22-platform-gates) hold | Not ready |
 | SL-19 | Release 0.1.0: signed binaries, SBOMs and the advisory path | SL-13 | `.github/`, `tools/release/` | The release rows of the M1 platform gate hold. X-ENG-2, X-ENG-7 and X-ENG-8 pass. | Not ready |
 | SL-20 | M1 decisions: O7, O11, O12, O21, O26, O27 and the IANA template | None | `docs/` records | Each item closes, or records a new date | Ready |
@@ -197,7 +197,7 @@ flowchart LR
 
 | Id | Slice: the outcome | Needs | Owns | Done when | Status |
 |---|---|---|---|---|---|
-| SL-21 | Doc view: `@tavola/view` shows a file in the standalone viewer | SL-10, SL-16 | `packages/view/` | The [doc view contract](views-and-deck.md#8-page-contract-doc-view-and-deck-view) holds in Chromium. EXP-07 reports. | Not ready |
+| SL-21 | Doc view: `@tavola/view` shows a file in the standalone viewer | SL-10, SL-16 | `packages/view/` | The [doc view contract](views-and-deck.md#8-page-contract-doc-view-and-deck-view) holds in Chromium. EXP-07 reports. The EXP-03 image channels LC17 and LC18 pass in Chromium. | Not ready |
 | SL-22 | Theme file: a DTCG theme styles every page | SL-21 | `packages/view/` theme code | The theme cases for the [theme rules](themes-and-pdf.md#2-theme-file) pass, with the contrast gate | Not ready |
 | SL-23 | Dataset and chart blocks | SL-21 | `packages/chart/` | The [chart](components.md#4-the-chart-block) and [dataset](components.md#3-the-dataset-block) cases pass | Not ready |
 | SL-24 | Mermaid block | SL-21, SL-07 | `packages/diagram/` | The [Mermaid block](components.md#5-the-mermaid-block) cases pass within its chunk budget | Not ready |
