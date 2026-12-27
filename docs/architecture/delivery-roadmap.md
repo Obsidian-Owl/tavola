@@ -145,7 +145,7 @@ The repository part of the M0 [platform gate](roadmap.md#22-platform-gates) exis
 ```mermaid
 flowchart LR
   accTitle: M1 slices
-  accDescr: Core parse leads to rich blocks, assets, the HTML mapper and the native binary. Tavola YAML also leads to rich blocks. Rich blocks and assets lead to the canonical writer. The binary leads to the Go and Python wrappers, and to the 0.1.0 release. The frame sandbox leads to the extension runtime experiment. Core parse also leads to the mutation score trial.
+  accDescr: Core parse leads to rich blocks, assets, the HTML mapper and the native binary. Tavola YAML also leads to rich blocks. Rich blocks and assets lead to the canonical writer. The binary leads to the Go and Python wrappers, and to the 0.1.0 release. Core parse and Tavola YAML lead to fuzz and coverage. The frame sandbox leads to the extension runtime experiment. Core parse also leads to the mutation score trial.
   S09["SL-09 Core parse"] --> S10["SL-10 Rich blocks and ids"]
   S09 --> S11["SL-11 Assets"]
   S54["SL-54 Tavola YAML"] --> S10
@@ -156,6 +156,7 @@ flowchart LR
   S13 --> S14["SL-14 Go wrapper"]
   S13 --> S15["SL-15 Python wrapper"]
   S09 --> S18[["SL-18 Fuzz and coverage"]]
+  S54 --> S18
   S09 --> S57["SL-57 Mutation score trial"]
   S13 --> S19[["SL-19 Release 0.1.0"]]
   S16["SL-16 Frame sandbox"] --> S17(["SL-17 Extension runtime"])
@@ -165,7 +166,7 @@ flowchart LR
 | Id | Slice: the outcome | Needs | Owns | Done when | Status |
 |---|---|---|---|---|---|
 | SL-09 | Core parse: bytes to the version, the front matter and the Tavola tree for base syntax, and the I/O ban lint rules of [engineering §3](engineering.md#3-languages-and-tools) for `packages/core/src/` | SL-02, SL-03, SL-04 | `packages/core/`, `.oxlintrc.json` | The parser cases for [base syntax](format.md#2-base-syntax), the file regions and the [version line](../spec/tavola-grammar.md#3-front-matter-and-the-version-line) pass on Node | Done: [013-core-parse](../../features/013-core-parse/brief.md#1-problem) |
-| SL-54 | Tavola YAML: the in-house parser of [Tavola YAML](../spec/tavola-grammar.md#8-tavola-yaml), from text to values and diagnostics | SL-03 | YAML code in `packages/core/` | Scenario tests on each rule of grammar §8 and the YAML limits of [pins §10](pins.md#10-resource-limits) pass on Node | Ready |
+| SL-54 | Tavola YAML: the in-house parser of [Tavola YAML](../spec/tavola-grammar.md#8-tavola-yaml), from text to values and diagnostics | SL-03 | YAML code in `packages/core/` | Scenario tests on each rule of grammar §8 and the YAML limits of [pins §10](pins.md#10-resource-limits) pass on Node | Done: [014-tavola-yaml](../../features/014-tavola-yaml/brief.md#1-problem) |
 | SL-55 | HTML mapper and containers: [raw HTML and comments](format.md#8-raw-html-and-comments) and [reserved containers](format.md#9-reserved-containers) in the Tavola tree | SL-09 | Mapper code in `packages/core/` | The parser cases for format §8 and §9 pass on Node | Ready |
 | SL-57 | Mutation score trial: `mise run test:mutation` reports the mutation score of `@tavola/core` for a named test set, and a CI job reports it without blocking | SL-09 | `stryker.config.json`, `stryker.all.config.json`, `vitest.mutation.config.ts`, `tools/factory/`, `mise.toml`, `.github/` | The CI job writes the score of the changed core files to its summary, and the report proposes a threshold | Done: [016-mutation-score-trial](../../features/016-mutation-score-trial/report.md#1-scores) |
 | SL-10 | Rich blocks and ids: fences, YAML bodies, front matter fields, heading ids and slugs | SL-09, SL-54 | `packages/core/` | The cases for [rich blocks](format.md#4-rich-blocks), [ids](format.md#7-ids) and [front matter](format.md#6-front-matter) fields pass | Not ready |
@@ -176,7 +177,7 @@ flowchart LR
 | SL-15 | Python wrapper | SL-13 | `python/` | All parser cases pass through the Python adapter. The ruff `N` rules run in `ci-ok`, and the Python [exemplar module](../factory/names.md#6-names-in-the-factory-flow) exists. | Not ready |
 | SL-16 | Frame sandbox: Diagram and Scene frames, with the leak matrix in Chromium | SL-01 | `packages/view/` frames, `conformance/browser/` | The Chromium part of EXP-03 passes, for leak channels LC1 to LC16 | Done: [009-frame-sandbox](../../features/009-frame-sandbox/brief.md#1-problem) |
 | SL-17 | Extension runtime: EXP-12 | SL-16 | A branch | EXP-12 reports | Ready |
-| SL-18 | Fuzz and coverage: F1 to F4 nightly, and the coverage ratchet | SL-09 | `tools/fuzz/`, `.github/` | The coverage and fuzz rows of the M1 [platform gate](roadmap.md#22-platform-gates) hold | Not ready |
+| SL-18 | Fuzz and coverage: F1 to F4 nightly, and the coverage ratchet | SL-09, SL-54 | `tools/fuzz/`, `.github/` | The coverage and fuzz rows of the M1 [platform gate](roadmap.md#22-platform-gates) hold | Not ready |
 | SL-19 | Release 0.1.0: signed binaries, SBOMs and the advisory path | SL-13 | `.github/`, `tools/release/` | The release rows of the M1 platform gate hold. X-ENG-2, X-ENG-7 and X-ENG-8 pass. | Not ready |
 | SL-20 | M1 decisions: O7, O11, O12, O21, O26, O27 and the IANA template | None | `docs/` records | Each item closes, or records a new date | Ready |
 

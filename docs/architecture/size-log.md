@@ -23,7 +23,8 @@ The verify report counts each class, and the pull request step adds the slice's 
 | SL-03 | [008-schemas-and-tree-types](../../features/008-schemas-and-tree-types/brief.md#1-problem) | 450 | none | 209 | 258 | 129 | 596 |
 | SL-16 | [009-frame-sandbox](../../features/009-frame-sandbox/brief.md#1-problem) | 900 | none | 472 | 233 | 0 | 705 |
 | SL-56 | [015-estimation-rubric](../../features/015-estimation-rubric/brief.md#1-problem) | 60 | 45 | 17 | 0 | 0 | 17 |
+| SL-54 | [014-tavola-yaml](../../features/014-tavola-yaml/brief.md#1-problem) | 1,300 | none | 1,257 | 440 | 0 | 1,697 |
 | SL-57 | [016-mutation-score-trial](../../features/016-mutation-score-trial/brief.md#1-problem) | 200 | 420 | 200 | 206 | 0 | 406 |
 
-The appetites of the first nine rows counted tests too, under U36. From SL-56 on, the appetite counts code and config only.
+The appetites of the first nine rows and SL-54 counted tests too, under U36. SL-54 was briefed before U52, so it has no forecast. From SL-56 on, the appetite counts code and config only.
 

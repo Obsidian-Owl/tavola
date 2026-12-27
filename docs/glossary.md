@@ -33,6 +33,7 @@ Homes: [format](architecture/format.md), [packaging](architecture/packaging.md).
 | Tavola layer | Everything Tavola adds to CommonMark: front matter, heading ids, view markers and rich blocks. Not a format layer. |
 | Tavola YAML | A safe subset of [YAML](architecture/pins.md#3-standards) ([format §5](architecture/format.md#5-tavola-yaml)) |
 | Front matter | The YAML mapping that starts with `---` at byte 0 |
+| YAML node, scalar style, sequence, comment, byte span, text start, parse result, JSON value | Tavola YAML parser output |
 | Version line | The front matter line `tavola:` that declares the format version ([packaging §4](architecture/packaging.md#4-versions)) |
 | Format version | The `MAJOR.MINOR` version in the file, separate from the package version |
 | Rich block | A fenced code block that a Tavola-mode parser reads as typed data. Its first info-string word is a built-in or listed extension block name ([format §4](architecture/format.md#4-rich-blocks)) |
@@ -228,9 +229,7 @@ Homes: [implementation](architecture/implementation.md), [engineering](architect
 | Browser test | A test of test layer 5, run by Playwright Test in a browser engine ([engineering §5.1](architecture/engineering.md#51-test-layers)) |
 | Property test | A test that checks one rule on many generated inputs |
 | Differential test | A test that gives one input to two implementations and compares their output |
-| Mutation score | The share of injected code faults that the tests detect |
-| Mutant | One injected code fault. No test detects a survivor. |
-| Equivalent mutant | A mutant with no change of behaviour |
+| Mutation score | The share of mutants, or injected code faults, that the tests detect |
 | Calibration factor | The ratio from a CI time to a reference laptop time |
 | Conformant | Passes every required test of its conformance class |
 | Reference laptop, reference phone | The devices of the time budgets ([pins §9](architecture/pins.md#9-time-budgets)) |
@@ -369,7 +368,7 @@ A name in code never uses a word of the first column. It uses the glossary term 
 |---|---|---|
 | K1 to K15 | The 15 key decisions | [overview §2](architecture/README.md#2-the-15-key-decisions) |
 | SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids by area: syntax, blocks, views, security, agents, packaging, PowerPoint, browser, engineering | [decision register](architecture/decision-register.md) |
-| U1 to U45, U48 to U50, U52 | Owner decisions. They override every other decision. The id after U45 is reserved for SL-05. | [decision register](architecture/decision-register.md#owner-decisions-u) |
+| U1 to U45, U48 to U52 | Owner decisions. They override every other decision. The id after U45 is reserved for SL-05. | [decision register](architecture/decision-register.md#owner-decisions-u) |
 | C01 to C71 | Conflicts between earlier decisions, and their resolutions | [conflict log](architecture/conflict-log.md) |
 | EXP-01 to EXP-21 | Validation experiments | [experiments](architecture/experiments.md#1-product-experiments) |
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |

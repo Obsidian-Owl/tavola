@@ -61,7 +61,7 @@ flowchart LR
 |---|---|---|
 | `test:mutation` (task) | Mutation score | `test:unit`, `test:browser`: the `area:name` form |
 | `mutation` (CI job and factory command) | Mutation score | The `mutation` job of engineering §7 |
-| `unit`, `all` (test sets of a mutation run) | Unit test, mutant | `test:unit` |
+| `unit`, `all` (test sets of a mutation run) | Unit test, mutation score | `test:unit` |
 | `mutation-score.test.ts`, `mutation.ts` | Mutation score | `core-build.test.ts`: one file for the scenarios of a slice |
 
 ## 6. Gates

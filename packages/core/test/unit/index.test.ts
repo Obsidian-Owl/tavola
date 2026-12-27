@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
 import * as core from "../../src/index.ts";
 
-test("@tavola/core exports parse only", () => {
-  expect(Object.keys(core)).toEqual(["parse"]);
+test("@tavola/core exports parse and the Tavola YAML parser", () => {
+  expect(Object.keys(core).toSorted()).toEqual(["parse", "parseTavolaYaml", "toJsonValue"]);
 });
 
 test("parse gives a plain-mode root for a Markdown file", () => {
