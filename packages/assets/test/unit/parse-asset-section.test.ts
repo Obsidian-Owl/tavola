@@ -55,6 +55,11 @@ test.each([
   expect(parseHeaderLine(line)).toBeUndefined();
 });
 
+test("a size of 309 digits stays a finite number in the entry", () => {
+  const header = parseHeaderLine(HEADER_A.replace(" 1 ", ` ${"9".repeat(309)} `));
+  expect(header?.size).toBe(Number.MAX_SAFE_INTEGER);
+});
+
 test("a size of 20 digits reads as a number over every limit", () => {
   const section = parseAssetSection(
     `<!-- tavola-assets\nasset assets/a.txt text/plain 99999999999999999999 sha256:${HASH_A}\nQQ==\n-->`,

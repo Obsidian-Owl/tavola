@@ -24,7 +24,7 @@ const PATH_LIMIT = 255;
 export interface HeaderLine {
   path: string;
   mediaType: string;
-  /** The declared size. A size past `Number.MAX_SAFE_INTEGER` is not exact, but it is over the limit. */
+  /** The declared size. A longer number reads as `Number.MAX_SAFE_INTEGER`, which is still over the limit. */
   size: number;
   sha256: string;
 }
@@ -43,5 +43,5 @@ export function parseHeaderLine(line: string): HeaderLine | undefined {
   const [, path = "", mediaType = "", digits = "", sha256 = ""] = match;
   if (path.length > PATH_LIMIT) return undefined;
   if (!path.split("/").slice(1).every(isSafeSegment)) return undefined;
-  return { path, mediaType, size: Number(digits), sha256 };
+  return { path, mediaType, size: Math.min(Number(digits), Number.MAX_SAFE_INTEGER), sha256 };
 }
