@@ -2,6 +2,7 @@
  * The five GitHub alerts (format §2): a block quote at the root whose first line is the alert
  * marker, with content after it (FR-011). The marker line does not become a child.
  */
+import { buildBody } from "./build-tree.ts";
 import type { BuildNode } from "./tree-node.ts";
 
 const MARKER = /^\[!(note|tip|important|warning|caution)\](\r\n|\r|\n|$)/i;
@@ -53,9 +54,9 @@ function dropMarker(
 }
 
 /**
- * A setext heading whose text is only the marker: CommonMark reads the next line as its
- * underline. In an alert the marker line stands alone, so the underline becomes a thematic break
- * (three or more `-`) or a paragraph (`--` or `===`). Returns false when the heading holds more than the marker.
+ * A setext heading whose text is only the marker: CommonMark read the next line as its underline.
+ * In an alert the marker line stands alone, so the quote is read again from the next line.
+ * Returns false when no content follows the marker line.
  */
 function dropSetextMarker(
   quote: BuildNode,
@@ -67,56 +68,14 @@ function dropSetextMarker(
   if ((heading.children ?? []).some((child) => child.endUnit > markerEnd)) {
     return dropMarker(quote, heading, markerEnd, text);
   }
-  const start = skipPrefix(text, markerEnd);
-  const underline = text.slice(start, heading.endUnit);
-  delete heading.depth;
-  heading.startUnit = start;
-  // A setext underline has no inner spaces, so three or more hyphens make a thematic break.
-  if (/^ {0,3}-{3,}[ \t]*$/.test(underline)) {
-    heading.type = "thematicBreak";
-    delete heading.children;
-    return true;
+  // The depth limits met here were already reported by the first read of the same quote.
+  const { children } = buildBody(text, markerEnd, quote.endUnit);
+  const [rest] = children;
+  if (children.length !== 1 || rest?.type !== "blockquote" || !rest.children?.length) {
+    return false;
   }
-  const next = quote.children?.[1];
-  const gap =
-    next === undefined ? null : LINE_GAP.exec(text.slice(heading.endUnit, next.startUnit));
-  if (next !== undefined && gap !== null && joinsParagraph(next, text)) {
-    // With the marker line gone, the underline and the next line make one paragraph.
-    prependText(next, underline.replace(/[ \t]+$/, "") + gap[1], start);
-    quote.children?.shift();
-    return true;
-  }
-  heading.type = "paragraph";
-  heading.children = [
-    { type: "text", value: underline, startUnit: start, endUnit: heading.endUnit },
-  ];
+  quote.children = rest.children;
   return true;
-}
-
-/** One line end, then the quote prefix: no blank line parts two blocks. */
-const LINE_GAP = /^[ \t]*(\r\n|\r|\n) {0,3}>[ \t]*$/;
-
-/** Whether `block` is a paragraph, or a setext heading, that a paragraph line above would join. */
-function joinsParagraph(block: BuildNode, text: string): boolean {
-  if (block.type === "paragraph") return true;
-  return (
-    block.type === "heading" &&
-    !/^#{1,6}(?:[ \t]|$)/.test(text.slice(block.startUnit, block.startUnit + 8))
-  );
-}
-
-/** Put `value` before the first inline node of `block`, from code unit `start`. */
-function prependText(block: BuildNode, value: string, start: number): void {
-  const children = block.children ?? [];
-  const [first] = children;
-  if (first?.type === "text") {
-    first.value = value + String(first.value);
-    first.startUnit = start;
-  } else {
-    children.unshift({ type: "text", value, startUnit: start, endUnit: block.startUnit });
-  }
-  block.children = children;
-  block.startUnit = start;
 }
 
 /** The kind of alert that `quote` starts with, and the match of its marker line, or undefined. */

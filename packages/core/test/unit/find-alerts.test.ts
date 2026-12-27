@@ -125,3 +125,18 @@ test("the content start skips the indent of a lazy continuation line", () => {
     ],
   });
 });
+
+test("a hyphen line after a paragraph underline makes the two one heading", () => {
+  const { tree } = parse(new TextEncoder().encode("> [!NOTE]\n> ===\n> ---\n"));
+  expect(tree.children[0]).toMatchObject({
+    type: "alert",
+    children: [
+      {
+        type: "heading",
+        depth: 2,
+        position: { start: { offset: 12 } },
+        children: [{ type: "text", value: "===" }],
+      },
+    ],
+  });
+});
