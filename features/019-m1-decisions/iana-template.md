@@ -20,7 +20,7 @@
 |---|---|
 | Identifier | `tavola` |
 | Name | Tavola |
-| Description | Tavola is a document format on CommonMark with the GitHub Flavored Markdown extensions. It adds YAML front matter, rich blocks in fenced code and a version line. New files end in `.tavola.md`, and a `.md` file with a version line is also a Tavola file. A conforming Tavola viewer shows each file as a web page or a slide deck. It shows raw HTML as text and runs no content of the file. A file can end with an asset section, an HTML comment that holds base64 assets, such as images and data. A generic Markdown processor gives none of these protections, so it treats the file as untrusted Markdown (RFC 7763). |
+| Description | Tavola is a document format on CommonMark with the GitHub Flavored Markdown extensions. It adds YAML front matter, rich blocks in fenced code and a version line. New files end in `.tavola.md`, and a `.md` file with a version line is also a Tavola file. A conforming Tavola viewer shows each file as a web page or a slide deck. It shows raw HTML as text and runs no content of the file. A file can end with an asset section, an HTML comment that holds base64 assets, such as images and data. A generic Markdown processor gives none of these protections. Treat the file as untrusted Markdown (RFC 7763). |
 | Additional parameters | None |
 | Fragment identifiers | An explicit id or a heading slug, then optional directives after `:~:`. A `text` directive selects a quote, and a `tavola-row` directive selects dataset rows. `https://<domain>/spec/1.0/fragment` gives the grammar. |
 | References | `https://<domain>/spec/1.0/` |
