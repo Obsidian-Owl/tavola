@@ -1,0 +1,64 @@
+{
+  "id": "syn-rich-code-001",
+  "requirement": "R-SYN-003",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntavola: \"1.0\"\ntitle: Q4 review\ndescription: Revenue for Q4 2026.\ndate: 2026-12-11\n---\n\n```math\nx^2\n```\n\n```acme.chart\nid: a\n```\n\n```ts\nconst a = 1;\n```\n\n```\nplain\n```\n\n```chart{\nid: b\n```\n\n```CHART\nid: c\n```\n\n```map\nid: d\n```\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "tavola",
+      "children": [
+        {
+          "type": "frontmatter",
+          "format": "yaml",
+          "fields": {
+            "tavola": "1.0",
+            "title": "Q4 review",
+            "description": "Revenue for Q4 2026.",
+            "date": "2026-12-11"
+          }
+        },
+        {
+          "type": "code",
+          "value": "x^2",
+          "lang": "math"
+        },
+        {
+          "type": "code",
+          "value": "id: a",
+          "lang": "acme.chart"
+        },
+        {
+          "type": "code",
+          "value": "const a = 1;",
+          "lang": "ts"
+        },
+        {
+          "type": "code",
+          "value": "plain"
+        },
+        {
+          "type": "code",
+          "value": "id: b",
+          "lang": "chart{"
+        },
+        {
+          "type": "code",
+          "value": "id: c",
+          "lang": "CHART"
+        },
+        {
+          "type": "code",
+          "value": "id: d",
+          "lang": "map"
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}

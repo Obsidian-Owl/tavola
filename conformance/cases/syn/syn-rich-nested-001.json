@@ -1,0 +1,168 @@
+{
+  "id": "syn-rich-nested-001",
+  "requirement": "R-SYN-004",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntavola: \"1.0\"\ntitle: Q4 review\ndescription: Revenue for Q4 2026.\ndate: 2026-12-11\n---\n\n- Item\n\n  ```chart\n  id: in-list\n  ```\n\n> ```dataset\n> id: in-quote\n> ```\n\n> [!NOTE]\n> ```mermaid\n> flowchart LR\n> ```\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "tavola",
+      "children": [
+        {
+          "type": "frontmatter",
+          "format": "yaml",
+          "fields": {
+            "tavola": "1.0",
+            "title": "Q4 review",
+            "description": "Revenue for Q4 2026.",
+            "date": "2026-12-11"
+          }
+        },
+        {
+          "type": "list",
+          "children": [
+            {
+              "type": "listItem",
+              "children": [
+                {
+                  "type": "paragraph"
+                },
+                {
+                  "type": "richBlock",
+                  "name": "chart",
+                  "kind": "mapping",
+                  "status": "invalid",
+                  "value": "id: in-list",
+                  "fence": {
+                    "char": "`",
+                    "length": 3
+                  },
+                  "position": {
+                    "start": {
+                      "line": 10,
+                      "column": 3,
+                      "offset": 101
+                    },
+                    "end": {
+                      "line": 12,
+                      "column": 6,
+                      "offset": 129
+                    }
+                  },
+                  "bodyPosition": {
+                    "start": {
+                      "line": 11,
+                      "column": 1,
+                      "offset": 110
+                    },
+                    "end": {
+                      "line": 11,
+                      "column": 14,
+                      "offset": 123
+                    }
+                  },
+                  "id": "in-list",
+                  "params": {
+                    "id": "in-list"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "blockquote",
+          "children": [
+            {
+              "type": "richBlock",
+              "name": "dataset",
+              "kind": "mapping",
+              "status": "invalid",
+              "value": "id: in-quote",
+              "fence": {
+                "char": "`",
+                "length": 3
+              },
+              "position": {
+                "start": {
+                  "line": 14,
+                  "column": 3,
+                  "offset": 133
+                },
+                "end": {
+                  "line": 16,
+                  "column": 6,
+                  "offset": 164
+                }
+              },
+              "bodyPosition": {
+                "start": {
+                  "line": 15,
+                  "column": 1,
+                  "offset": 144
+                },
+                "end": {
+                  "line": 15,
+                  "column": 15,
+                  "offset": 158
+                }
+              },
+              "id": "in-quote",
+              "params": {
+                "id": "in-quote"
+              }
+            }
+          ]
+        },
+        {
+          "type": "alert",
+          "kind": "note",
+          "children": [
+            {
+              "type": "richBlock",
+              "name": "mermaid",
+              "kind": "payload",
+              "status": "ok",
+              "value": "flowchart LR",
+              "fence": {
+                "char": "`",
+                "length": 3
+              },
+              "position": {
+                "start": {
+                  "line": 19,
+                  "column": 3,
+                  "offset": 178
+                },
+                "end": {
+                  "line": 21,
+                  "column": 6,
+                  "offset": 209
+                }
+              },
+              "bodyPosition": {
+                "start": {
+                  "line": 20,
+                  "column": 1,
+                  "offset": 189
+                },
+                "end": {
+                  "line": 20,
+                  "column": 15,
+                  "offset": 203
+                }
+              },
+              "payload": "flowchart LR"
+            }
+          ]
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}

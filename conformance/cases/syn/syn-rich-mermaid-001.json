@@ -1,0 +1,147 @@
+{
+  "id": "syn-rich-mermaid-001",
+  "requirement": "R-SYN-004",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntavola: \"1.0\"\ntitle: Q4 review\ndescription: Revenue for Q4 2026.\ndate: 2026-12-11\n---\n\n```mermaid\n---\nid: flow-yaml\ntitle: Order flow\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\n{\"id\": \"flow-json\"}\n---\nflowchart LR\n  C --> D\n```\n\n```mermaid\nflowchart LR\n  E --> F\n```\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "tavola",
+      "children": [
+        {
+          "type": "frontmatter",
+          "format": "yaml",
+          "fields": {
+            "tavola": "1.0",
+            "title": "Q4 review",
+            "description": "Revenue for Q4 2026.",
+            "date": "2026-12-11"
+          }
+        },
+        {
+          "type": "richBlock",
+          "name": "mermaid",
+          "kind": "payload",
+          "status": "ok",
+          "payload": "flowchart LR\n  A --> B",
+          "fence": {
+            "char": "`",
+            "length": 3
+          },
+          "value": "---\nid: flow-yaml\ntitle: Order flow\n---\nflowchart LR\n  A --> B",
+          "position": {
+            "start": {
+              "line": 8,
+              "column": 1,
+              "offset": 91
+            },
+            "end": {
+              "line": 15,
+              "column": 4,
+              "offset": 168
+            }
+          },
+          "bodyPosition": {
+            "start": {
+              "line": 9,
+              "column": 1,
+              "offset": 102
+            },
+            "end": {
+              "line": 14,
+              "column": 10,
+              "offset": 164
+            }
+          },
+          "id": "flow-yaml",
+          "params": {
+            "id": "flow-yaml",
+            "title": "Order flow"
+          }
+        },
+        {
+          "type": "richBlock",
+          "name": "mermaid",
+          "kind": "payload",
+          "status": "ok",
+          "payload": "flowchart LR\n  C --> D",
+          "fence": {
+            "char": "`",
+            "length": 3
+          },
+          "value": "\n```mermaid\n---\n{\"id\": \"flow-json\"}\n---\nflowchart LR\n  C --> D",
+          "position": {
+            "start": {
+              "line": 15,
+              "column": 1,
+              "offset": 165
+            },
+            "end": {
+              "line": 23,
+              "column": 4,
+              "offset": 235
+            }
+          },
+          "bodyPosition": {
+            "start": {
+              "line": 16,
+              "column": 1,
+              "offset": 169
+            },
+            "end": {
+              "line": 22,
+              "column": 10,
+              "offset": 231
+            }
+          },
+          "id": "flow-json",
+          "params": {
+            "id": "flow-json"
+          }
+        },
+        {
+          "type": "richBlock",
+          "name": "mermaid",
+          "kind": "payload",
+          "status": "ok",
+          "payload": "flowchart LR\n  E --> F",
+          "fence": {
+            "char": "`",
+            "length": 3
+          },
+          "value": "---\n{\"id\": \"flow-json\"}\n---\nflowchart LR\n  C --> D",
+          "position": {
+            "start": {
+              "line": 17,
+              "column": 1,
+              "offset": 170
+            },
+            "end": {
+              "line": 23,
+              "column": 4,
+              "offset": 235
+            }
+          },
+          "bodyPosition": {
+            "start": {
+              "line": 18,
+              "column": 1,
+              "offset": 181
+            },
+            "end": {
+              "line": 22,
+              "column": 10,
+              "offset": 231
+            }
+          }
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}

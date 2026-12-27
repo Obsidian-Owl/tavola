@@ -1,0 +1,108 @@
+{
+  "id": "syn-rich-extension-001",
+  "requirement": "R-SYN-003",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntavola: \"1.0\"\ntitle: Q4 review\ndescription: Revenue for Q4 2026.\ndate: 2026-12-11\nextensions:\n  acme.waterfall: \"1.2.0 sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"\n  acme.score: \"0.3.1 sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"\n---\n\n```acme.waterfall\nid: bridge\nsteps: 3\n```\n\n```acme.score\n---\nid: tune\n---\nC D E F\n```\n\n```acme.other\nid: x\n```\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "tavola",
+      "children": [
+        {
+          "type": "frontmatter"
+        },
+        {
+          "type": "richBlock",
+          "name": "acme.waterfall",
+          "kind": "unknown",
+          "status": "unsupported",
+          "id": "bridge",
+          "params": {
+            "id": "bridge",
+            "steps": 3
+          },
+          "fence": {
+            "char": "`",
+            "length": 3
+          },
+          "value": "id: bridge\nsteps: 3",
+          "position": {
+            "start": {
+              "line": 11,
+              "column": 1,
+              "offset": 295
+            },
+            "end": {
+              "line": 14,
+              "column": 4,
+              "offset": 336
+            }
+          },
+          "bodyPosition": {
+            "start": {
+              "line": 12,
+              "column": 1,
+              "offset": 313
+            },
+            "end": {
+              "line": 13,
+              "column": 9,
+              "offset": 332
+            }
+          }
+        },
+        {
+          "type": "richBlock",
+          "name": "acme.score",
+          "kind": "unknown",
+          "status": "unsupported",
+          "id": "tune",
+          "params": {
+            "id": "tune"
+          },
+          "payload": "C D E F",
+          "fence": {
+            "char": "`",
+            "length": 3
+          },
+          "value": "\n```acme.score\n---\nid: tune\n---\nC D E F",
+          "position": {
+            "start": {
+              "line": 14,
+              "column": 1,
+              "offset": 333
+            },
+            "end": {
+              "line": 21,
+              "column": 4,
+              "offset": 380
+            }
+          },
+          "bodyPosition": {
+            "start": {
+              "line": 15,
+              "column": 1,
+              "offset": 337
+            },
+            "end": {
+              "line": 20,
+              "column": 8,
+              "offset": 376
+            }
+          }
+        },
+        {
+          "type": "code",
+          "lang": "acme.other",
+          "value": "id: x"
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}

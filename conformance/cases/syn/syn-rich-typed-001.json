@@ -1,0 +1,87 @@
+{
+  "id": "syn-rich-typed-001",
+  "requirement": "R-SYN-005",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntavola: \"1.0\"\ntitle: Q4 review\ndescription: Revenue for Q4 2026.\ndate: 2026-12-11\n---\n\n```chart\nid: typed\ntype: area\ntitle: 2026\ndescription: 1.10\ndata:\n  fields:\n    year: integer\n    total: number\n  csv: \"year,total\\n2026,1\\n\"\nx: year\ny: total\nstack: true\nlabels: false\nx-title: 1.10\nhints:\n  x-size: 2\n```\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "tavola",
+      "children": [
+        {
+          "type": "frontmatter",
+          "format": "yaml",
+          "fields": {
+            "tavola": "1.0",
+            "title": "Q4 review",
+            "description": "Revenue for Q4 2026.",
+            "date": "2026-12-11"
+          }
+        },
+        {
+          "type": "richBlock",
+          "name": "chart",
+          "kind": "mapping",
+          "id": "typed",
+          "status": "ok",
+          "params": {
+            "id": "typed",
+            "type": "area",
+            "title": "2026",
+            "description": "1.10",
+            "data": {
+              "fields": {
+                "year": "integer",
+                "total": "number"
+              },
+              "csv": "year,total\n2026,1\n"
+            },
+            "x": "year",
+            "y": "total",
+            "stack": true,
+            "labels": false,
+            "x-title": "1.10",
+            "hints": {
+              "x-size": 2
+            }
+          },
+          "fence": {
+            "char": "`",
+            "length": 3
+          },
+          "value": "id: typed\ntype: area\ntitle: 2026\ndescription: 1.10\ndata:\n  fields:\n    year: integer\n    total: number\n  csv: \"year,total\\n2026,1\\n\"\nx: year\ny: total\nstack: true\nlabels: false\nx-title: 1.10\nhints:\n  x-size: 2",
+          "position": {
+            "start": {
+              "line": 8,
+              "column": 1,
+              "offset": 91
+            },
+            "end": {
+              "line": 25,
+              "column": 4,
+              "offset": 312
+            }
+          },
+          "bodyPosition": {
+            "start": {
+              "line": 9,
+              "column": 1,
+              "offset": 100
+            },
+            "end": {
+              "line": 24,
+              "column": 12,
+              "offset": 308
+            }
+          }
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}

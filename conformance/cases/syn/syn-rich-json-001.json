@@ -1,0 +1,76 @@
+{
+  "id": "syn-rich-json-001",
+  "requirement": "R-SYN-004",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntavola: \"1.0\"\ntitle: Q4 review\ndescription: Revenue for Q4 2026.\ndate: 2026-12-11\n---\n\n```chart\n{\n  \"id\": \"revenue-json\",\n  \"type\": \"line\",\n  \"title\": \"Revenue\",\n  \"description\": \"Revenue rose.\",\n  \"data\": \"sales-2026\",\n  \"x\": \"quarter\",\n  \"y\": [\"revenue\", \"cost\"],\n  \"zero\": false\n}\n```\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "tavola",
+      "children": [
+        {
+          "type": "frontmatter",
+          "format": "yaml",
+          "fields": {
+            "tavola": "1.0",
+            "title": "Q4 review",
+            "description": "Revenue for Q4 2026.",
+            "date": "2026-12-11"
+          }
+        },
+        {
+          "type": "richBlock",
+          "name": "chart",
+          "kind": "mapping",
+          "id": "revenue-json",
+          "status": "ok",
+          "params": {
+            "id": "revenue-json",
+            "type": "line",
+            "title": "Revenue",
+            "description": "Revenue rose.",
+            "data": "sales-2026",
+            "x": "quarter",
+            "y": ["revenue", "cost"],
+            "zero": false
+          },
+          "fence": {
+            "char": "`",
+            "length": 3
+          },
+          "value": "{\n  \"id\": \"revenue-json\",\n  \"type\": \"line\",\n  \"title\": \"Revenue\",\n  \"description\": \"Revenue rose.\",\n  \"data\": \"sales-2026\",\n  \"x\": \"quarter\",\n  \"y\": [\"revenue\", \"cost\"],\n  \"zero\": false\n}",
+          "position": {
+            "start": {
+              "line": 8,
+              "column": 1,
+              "offset": 91
+            },
+            "end": {
+              "line": 19,
+              "column": 4,
+              "offset": 291
+            }
+          },
+          "bodyPosition": {
+            "start": {
+              "line": 9,
+              "column": 1,
+              "offset": 100
+            },
+            "end": {
+              "line": 18,
+              "column": 2,
+              "offset": 287
+            }
+          }
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}
