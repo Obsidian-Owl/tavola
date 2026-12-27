@@ -1,0 +1,131 @@
+import { isLineEnd, type ParseState } from "./parse-state.ts";
+import type { YamlScalar } from "./types.ts";
+
+type Chomping = "clip" | "strip" | "keep";
+
+interface BlockHeader {
+  chomping: Chomping;
+  /** The indentation indicator, or 0 when the content sets the indentation. */
+  indent: number;
+}
+
+interface BlockLines {
+  /** The content lines without their indentation. An empty line is `""`. */
+  lines: string[];
+  trailingEmpty: number;
+  end: number;
+}
+
+/** Read a literal (`|`) or folded (`>`) block scalar whose parent node has `parentIndent`. */
+export function readBlockScalar(state: ParseState, parentIndent: number): YamlScalar {
+  const start = state.index;
+  state.countNode(start);
+  const style = state.current() === "|" ? "literal" : "folded";
+  const header = readHeader(state, start + 1);
+  const headerEnd = state.index;
+  state.finishLine();
+  const fixedIndent = header.indent === 0 ? undefined : Math.max(parentIndent, 0) + header.indent;
+  const body = readLines(state, fixedIndent, parentIndent);
+  const text = style === "literal" ? body.lines.join("\n") : foldLines(body.lines);
+  const value = chomp(text, body, header.chomping);
+  return state.makeScalar(style, start, Math.max(body.end, headerEnd), value);
+}
+
+function readHeader(state: ParseState, from: number): BlockHeader {
+  const header: BlockHeader = { chomping: "clip", indent: 0 };
+  state.index = from;
+  for (let count = 0; count < 2; count += 1) {
+    const char = state.current();
+    if (char === "+" || char === "-") header.chomping = char === "+" ? "keep" : "strip";
+    else if (char >= "1" && char <= "9") header.indent = Number(char);
+    else break;
+    state.index += 1;
+  }
+  return header;
+}
+
+/** One line of a block scalar: its text without the indentation, or undefined when it ends the scalar. */
+function readLine(
+  state: ParseState,
+  contentIndent: number | undefined,
+  parentIndent: number,
+): { text: string; isEmpty: boolean; lineEnd: number; indent: number; spaces: number } | undefined {
+  const lineStart = state.index;
+  let spaces = 0;
+  while (state.charAt(lineStart + spaces) === " ") spaces += 1;
+  const lineEnd = findLineEnd(state, lineStart + spaces);
+  const isEmpty = lineEnd === lineStart + spaces;
+  const indent = contentIndent ?? (isEmpty ? undefined : spaces);
+  if (indent === undefined) return { text: "", isEmpty, lineEnd, indent: -1, spaces };
+  if (!isEmpty && (spaces < indent || spaces <= parentIndent)) return undefined;
+  const text = spaces <= indent && isEmpty ? "" : state.text.slice(lineStart + indent, lineEnd);
+  return { text, isEmpty, lineEnd, indent, spaces };
+}
+
+/** Read the lines of a block scalar, from the line after its header. */
+function readLines(
+  state: ParseState,
+  fixedIndent: number | undefined,
+  parentIndent: number,
+): BlockLines {
+  const lines: string[] = [];
+  let contentIndent = fixedIndent;
+  let end = -1;
+  let leadingSpaces = 0;
+  while (state.index < state.limit) {
+    const line = readLine(state, contentIndent, parentIndent);
+    if (line === undefined) break;
+    if (line.indent === -1) leadingSpaces = Math.max(leadingSpaces, line.spaces);
+    else if (contentIndent === undefined && leadingSpaces > line.indent) {
+      throw state.stopParse("an empty line is indented more than the block content", state.index);
+    }
+    if (line.indent !== -1) contentIndent = line.indent;
+    lines.push(line.text);
+    if (!line.isEmpty) end = line.lineEnd;
+    state.index = line.lineEnd;
+    state.skipLineBreak();
+  }
+  let trailingEmpty = 0;
+  while (lines.at(-1) === "") {
+    lines.pop();
+    trailingEmpty += 1;
+  }
+  return { lines, trailingEmpty, end };
+}
+
+function findLineEnd(state: ParseState, from: number): number {
+  let index = from;
+  while (!isLineEnd(state.charAt(index))) index += 1;
+  return index;
+}
+
+/** The folding of a folded block scalar. More-indented lines keep their line breaks. */
+function foldLines(lines: readonly string[]): string {
+  let text = "";
+  let pending = 0;
+  let previousNormal = false;
+  let first = true;
+  for (const line of lines) {
+    if (line === "") {
+      pending += 1;
+      continue;
+    }
+    const isNormal = !line.startsWith(" ") && !line.startsWith("\t");
+    if (first) text += "\n".repeat(pending);
+    else if (previousNormal && isNormal) text += pending === 0 ? " " : "\n".repeat(pending);
+    else text += "\n".repeat(pending + 1);
+    text += line;
+    previousNormal = isNormal;
+    pending = 0;
+    first = false;
+  }
+  return text;
+}
+
+function chomp(text: string, body: BlockLines, chomping: Chomping): string {
+  // Like `yaml`, the last content line keeps a line break even at the end of the text.
+  const finalBreak = body.lines.length > 0 ? "\n" : "";
+  if (chomping === "strip") return text;
+  if (chomping === "clip") return text + finalBreak;
+  return text + finalBreak + "\n".repeat(body.trailingEmpty);
+}

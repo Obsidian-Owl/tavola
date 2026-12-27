@@ -14,10 +14,12 @@ The parser reads the text once, from left to right, by UTF-16 index. A position 
 | File | Part |
 |---|---|
 | `types.ts` | The node, comment, option and result types of §5 |
-| `parse-tavola-yaml.ts` | The entry, the block parser (mappings, sequences, block scalars) and the checks for features outside the subset |
+| `parse-state.ts` | The cursor, the depth and node counters, the byte offset table and the stop of the first error |
+| `parse-tavola-yaml.ts` | The entry, the block parser (mappings and sequences) and the checks for features outside the subset |
 | `parse-flow.ts` | Flow mappings and sequences. The option `json` makes it strict: double-quoted names and strings, no plain scalar but `true`, `false`, `null` and numbers, no comment and no trailing comma. |
 | `read-scalar.ts` | Plain, single-quoted and double-quoted scalars, line folding, escapes and the typing row of grammar §8 |
-| `build-yaml-diagnostic.ts` | The position table and one `Diagnostic` for each stop, with its JSON Pointer |
+| `read-block-scalar.ts` | Literal and folded block scalars, with their chomping and indentation indicators |
+| `build-yaml-diagnostic.ts` | The line and column of a stop, and its `Diagnostic` with its JSON Pointer |
 | `to-json-value.ts` | `toJsonValue` |
 | `index.ts` | The exports of the folder |
 
@@ -61,7 +63,7 @@ The string view turns each scalar into its string: the value of a quoted or bloc
 
 | Addition | Reason (scenario id) | Simpler option, and why not |
 |---|---|---|
-| Folder `packages/core/src/yaml/` and its seven files | S-001 to S-006 | One file: about 900 lines, past the review limits of guardrails §2 |
+| Folder `packages/core/src/yaml/` and its nine files | S-001 to S-006 | One file: about 900 lines, past the review limits of guardrails §2 |
 | Option `start` | S-003 | Spans from 0, moved by SL-10: each caller would move every span and each diagnostic location |
 | Option `json` | S-006 | Always read `{` as JSON: front matter may hold a YAML flow mapping, which is not JSON |
 | Strict JSON mode in the flow parser | S-006 | `JSON.parse`: no duplicate name check, no position and no limit before memory use |
@@ -84,7 +86,7 @@ The string view turns each scalar into its string: the value of a quoted or bloc
 |---|---|
 | Simplicity: no structure for a future need | Pass. No schema typing, no writer, no streaming and no error recovery. One error stops the parse. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. One node model serves YAML and JSON. The JSON mode reuses the flow parser. |
-| Appetite: estimate of changed lines | About 1,400 of 1,300, a warning (U36). The parser takes about 950 and the tests about 450. The simplest cut considered: drop the flow parser's single-pair mappings (`[a: 1]`). It saves about 20 lines and breaks valid YAML, so the plan keeps them. |
+| Appetite: estimate of changed lines | About 1,690 of 1,300, a warning (U36), under twice the appetite. The parser takes about 1,240 and the tests about 430. The lint limit of 12 on complexity split the readers into small functions, and the layer 3 test holds every hand-written case. The simplest cut considered: drop the single-pair mappings (`[a: 1]`) and the `start` option. It saves about 40 lines, breaks valid YAML and moves span work to SL-10, so the plan keeps both. |
 
 ## 7. Read next
 
