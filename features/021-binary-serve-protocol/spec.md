@@ -5,7 +5,7 @@
 > - **Who:** the sessions that build the Go and Python wrappers, the validator and the release, and the project lead, who reviews this spec.
 > - **Decision:** `serve` answers `parse` for `text` or base64 `bytes`. Each parse runs in a Worker with the 2 s deadline of pins §10, and a request line has a size cap.
 
-**Status:** draft. **Read next:** [brief](brief.md#1-problem), [plan](plan.md), [implementation §3.2](../../docs/architecture/implementation.md#32-the-binary).
+**Status:** current. **Read next:** [brief](brief.md#1-problem), [plan](plan.md), [implementation §3.2](../../docs/architecture/implementation.md#32-the-binary).
 
 ## 1. Journey
 
@@ -48,7 +48,7 @@ The CI job of FR-011 runs S-001, S-002 and S-008 on each of the six targets.
 |---|---|
 | FR-001 | `tavola version` MUST print `tavola X.Y.Z`. `tavola version --json` MUST print `{"version": "X.Y.Z"}` on one line. `X.Y.Z` is the version of `@tavola/cli`. |
 | FR-002 | An unknown command or option MUST print usage to standard error and exit with code 2. Only `serve --stdio` starts the protocol. |
-| FR-003 | A request is one JSON object on one line, ended by `\n`. It holds `id`, a number or a string, `op`, and `input`. A `\r` before the `\n` is allowed. |
+| FR-003 | A request is one JSON object on one line, ended by `\n`. It holds `id`, an integer or a string, `op`, one of `parse`, `validate` and `fix`, and `input`, an object. A `\r` before the `\n` is allowed. |
 | FR-004 | `input` holds exactly one of `text`, a string, and `bytes`, base64 with padding as in RFC 4648 §4. It MAY hold `fileName`, a string, which `parse` receives. |
 | FR-005 | `serve` MUST answer each request with one line, in request order. A good `parse` gives `{"id", "ok": true, "result": {"tree", "diagnostics"}}`, as `parse` of `@tavola/core` gives them. `text` reaches `parse` as its UTF-8 bytes. |
 | FR-006 | Each failure MUST give `{"id", "ok": false, "error": {"code", "message"}}`. `id` is the request's, or `null` if the line has no valid `id`. Codes: `request.invalid` for any line that breaks FR-003 or FR-004, and `op.unsupported` for `validate` and `fix`. |

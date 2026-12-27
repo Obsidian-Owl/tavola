@@ -1,0 +1,126 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, it } from "node:test";
+import {
+  errorCode,
+  errorMessage,
+  expectedResult,
+  parseLine,
+  runCli,
+  ServeSession,
+} from "./cli-fixture.ts";
+import { REPO_ROOT } from "./names-fixture.ts";
+
+const VERSION: string = JSON.parse(
+  readFileSync(join(REPO_ROOT, "packages/cli/package.json"), "utf8"),
+).version;
+const FILES = [
+  {
+    text: '---\ntavola: "1.0"\ntitle: Note\n---\n\n# Note\n\nSome *text*.\n',
+    fileName: "a.tavola.md",
+  },
+  { text: "- one\n- two\n\n> quote\n", fileName: "b.md" },
+  { text: "| a | b |\n|---|---|\n| 1 | 2 |\n", fileName: "c.tavola.md" },
+];
+
+describe("021 binary and serve protocol", () => {
+  it("021/S-001 version prints the package version, and a bad command prints usage", () => {
+    const text = runCli(["version"]);
+    assert.equal(text.status, 0);
+    assert.equal(text.stdout, `tavola ${VERSION}\n`);
+    const json = runCli(["version", "--json"]);
+    assert.equal(json.status, 0);
+    assert.equal(json.stdout.split("\n").length, 2, "one line");
+    assert.deepEqual(JSON.parse(json.stdout), { version: VERSION });
+    for (const args of [["frobnicate"], ["serve"], ["version", "--yaml"]]) {
+      const bad = runCli(args);
+      assert.equal(bad.status, 2, `exit code of ${args.join(" ")}`);
+      assert.equal(bad.stdout, "");
+      assert.match(bad.stderr, /usage/i);
+    }
+  });
+
+  it("021/S-002 serve answers parse requests with text in request order", async () => {
+    const session = new ServeSession();
+    session.write(FILES.map((file, index) => parseLine(index + 1, file)).join(""));
+    for (const [index, file] of FILES.entries()) {
+      // oxlint-disable-next-line no-await-in-loop -- responses come in request order.
+      const [response, result] = await Promise.all([
+        session.next(),
+        expectedResult(Buffer.from(file.text), file.fileName),
+      ]);
+      assert.deepEqual(response, { id: index + 1, ok: true, result });
+    }
+    assert.equal(await session.close(), 0);
+  });
+
+  it("021/S-003 serve answers parse requests with base64 bytes, valid or not", async () => {
+    const session = new ServeSession();
+    const files = [
+      Buffer.from("# Title\n\nText.\n"),
+      Buffer.from([0x23, 0x20, 0xff, 0xfe, 0x0a, 0x61, 0xc3, 0x0a]),
+      Buffer.alloc(0),
+    ];
+    for (const [index, bytes] of files.entries()) {
+      session.write(
+        parseLine(`b${index}`, { bytes: bytes.toString("base64"), fileName: "x.tavola.md" }),
+      );
+      // oxlint-disable-next-line no-await-in-loop -- one request at a time.
+      const [response, result] = await Promise.all([
+        session.next(),
+        expectedResult(bytes, "x.tavola.md"),
+      ]);
+      assert.deepEqual(response, { id: `b${index}`, ok: true, result });
+    }
+    assert.equal(await session.close(), 0);
+  });
+
+  it("021/S-004 serve answers each bad line with an error and stays alive", async () => {
+    const session = new ServeSession();
+    const bad: Array<[string, unknown]> = [
+      ["not json\n", null],
+      ["[1, 2]\n", null],
+      ["\n", null],
+      [`${JSON.stringify({ op: "parse", input: { text: "a" } })}\n`, null],
+      [`${JSON.stringify({ id: 1.5, op: "parse", input: { text: "a" } })}\n`, null],
+      [`${JSON.stringify({ id: 3, op: "parse", input: { text: "a", bytes: "YQ==" } })}\n`, 3],
+      [`${JSON.stringify({ id: 4, op: "parse", input: { bytes: "not base64!" } })}\n`, 4],
+      [`${JSON.stringify({ id: 5, op: "parse", input: { bytes: "YQ" } })}\n`, 5],
+      [`${JSON.stringify({ id: 6, op: "parse", input: {} })}\n`, 6],
+      [`${JSON.stringify({ id: 7, op: "parse", input: { text: 7 } })}\n`, 7],
+      [`${JSON.stringify({ id: 8, op: "parse", input: { text: "a", fileName: 1 } })}\n`, 8],
+      [`${JSON.stringify({ id: 9, op: "render", input: { text: "a" } })}\n`, 9],
+      [`${JSON.stringify({ id: 10, op: "parse" })}\n`, 10],
+    ];
+    for (const [line, id] of bad) {
+      session.write(line);
+      // oxlint-disable-next-line no-await-in-loop -- one request at a time.
+      const response = await session.next();
+      assert.equal(response.ok, false, line);
+      assert.equal(response.id, id, line);
+      assert.equal(errorCode(response), "request.invalid", line);
+      assert.equal(typeof errorMessage(response), "string", line);
+    }
+    session.write(parseLine(11, { text: "# ok\n" }));
+    assert.deepEqual(await session.next(), {
+      id: 11,
+      ok: true,
+      result: await expectedResult(Buffer.from("# ok\n")),
+    });
+    assert.equal(await session.close(), 0);
+  });
+
+  it("021/S-005 serve answers validate and fix with op.unsupported", async () => {
+    const session = new ServeSession();
+    for (const op of ["validate", "fix"]) {
+      session.write(`${JSON.stringify({ id: op, op, input: { text: "# a\n" } })}\n`);
+      // oxlint-disable-next-line no-await-in-loop -- one request at a time.
+      const response = await session.next();
+      assert.equal(response.id, op);
+      assert.equal(response.ok, false);
+      assert.equal(errorCode(response), "op.unsupported");
+    }
+    assert.equal(await session.close(), 0);
+  });
+});
