@@ -252,8 +252,9 @@ This table is the one home of the licences. Other files link it.
 |---|---|
 | Specification text | CC BY 4.0. Contributors sign the OWF CLA 1.0. |
 | Code | Apache-2.0, with DCO sign-off |
-| Every other file, such as the design docs and examples | Apache-2.0 |
-| Schemas, cases and corpus | CC0 1.0 |
+| Files from another project, such as Spec Kit in `.specify/` and the `speckit-*` skills | The upstream licence and notice; Spec Kit is MIT |
+| Every other file, such as the design docs | Apache-2.0 |
+| Schemas and their examples, extension schemas, cases and corpus | CC0 1.0 |
 | Patents | An OWFa 1.0 commitment for each final version |
 | Name | Register "Tavola" as a trademark after a clearance search in M0. "Tavola-compatible" needs 100% results in the claimed class. |
 
