@@ -14,3 +14,17 @@ test("an escaped or entity-encoded marker stays a block quote", () => {
   expect(rootTypes("> \\[!NOTE]\n> hello\n")).toEqual(["blockquote"]);
   expect(rootTypes("> &#91;!NOTE]\n> hello\n")).toEqual(["blockquote"]);
 });
+
+test("a reference definition that matches the marker does not stop the alert", () => {
+  const { tree } = parse(new TextEncoder().encode("> [!NOTE]\n> hello\n\n[!NOTE]: /url\n"));
+  expect(tree.children[0]).toMatchObject({
+    type: "alert",
+    children: [
+      {
+        type: "paragraph",
+        position: { start: { line: 2, column: 3, offset: 12 } },
+        children: [{ type: "text", value: "hello" }],
+      },
+    ],
+  });
+});

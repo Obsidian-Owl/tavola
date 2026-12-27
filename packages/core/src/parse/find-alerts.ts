@@ -15,54 +15,49 @@ function skipPrefix(text: string, unit: number): number {
   return unit + (prefix?.[0].length ?? 0);
 }
 
-/** Drop the marker line from the first paragraph. Returns false when no content follows it. */
+/**
+ * Drop the marker line from the first paragraph, whatever inline nodes micromark made of it.
+ * Returns false when no content follows the marker line.
+ */
 function dropMarker(
   quote: BuildNode,
   paragraph: BuildNode,
-  head: BuildNode,
+  markerEnd: number,
   text: string,
 ): boolean {
-  const match = MARKER.exec(String(head.value));
-  if (match === null) return false;
-  const rest = String(head.value).slice(match[0].length);
-  const restFirst = (paragraph.children ?? [])[1];
-  if (match[2] === "") {
+  const kept: BuildNode[] = [];
+  for (const child of paragraph.children ?? []) {
+    if (child.endUnit <= markerEnd) continue;
+    if (child.startUnit < markerEnd) {
+      // Only a text node can run on past the marker line: cut the literal marker and line end.
+      if (child.type !== "text") return false;
+      child.value = String(child.value).slice(markerEnd - child.startUnit);
+      child.startUnit = skipPrefix(text, markerEnd);
+    }
+    kept.push(child);
+  }
+  const [first] = kept;
+  if (first === undefined) {
     // The marker is the whole paragraph: the content is the next block.
-    if (rest !== "" || restFirst !== undefined || (quote.children ?? []).length < 2) return false;
+    if ((quote.children ?? []).length < 2) return false;
     quote.children?.shift();
     return true;
   }
-  if (rest === "") {
-    if (restFirst === undefined) return false;
-    paragraph.children?.shift();
-    paragraph.startUnit = restFirst.startUnit;
-    return true;
-  }
-  head.value = rest;
-  head.startUnit = skipPrefix(text, head.startUnit + match[0].length);
-  paragraph.startUnit = head.startUnit;
+  paragraph.children = kept;
+  paragraph.startUnit = first.startUnit;
   return true;
-}
-
-/** The first paragraph and its first text node, when the node is a block quote that starts so. */
-function readHead(quote: BuildNode): { paragraph: BuildNode; head: BuildNode } | undefined {
-  const paragraph = quote.children?.[0];
-  const head = paragraph?.children?.[0];
-  if (quote.type !== "blockquote" || paragraph?.type !== "paragraph" || head?.type !== "text") {
-    return undefined;
-  }
-  return { paragraph, head };
 }
 
 /** Turn each alert block quote of the root children into an `alert` node. */
 export function findAlerts(children: BuildNode[], text: string): void {
   for (const quote of children) {
-    const parts = readHead(quote);
-    if (parts === undefined) continue;
+    const paragraph = quote.children?.[0];
+    if (quote.type !== "blockquote" || paragraph?.type !== "paragraph") continue;
     // The marker must be literal in the source: an escape or a character reference is not one.
-    const source = text.slice(parts.head.startUnit, parts.head.startUnit + MARKER_SPAN);
-    const kind = MARKER.exec(source)?.[1]?.toLowerCase();
-    if (kind === undefined || !dropMarker(quote, parts.paragraph, parts.head, text)) continue;
+    const match = MARKER.exec(text.slice(paragraph.startUnit, paragraph.startUnit + MARKER_SPAN));
+    const kind = match?.[1]?.toLowerCase();
+    if (match === null || kind === undefined) continue;
+    if (!dropMarker(quote, paragraph, paragraph.startUnit + match[0].length, text)) continue;
     quote.type = "alert";
     quote.kind = kind;
   }
