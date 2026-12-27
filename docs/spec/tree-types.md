@@ -69,7 +69,7 @@ interface Container extends Parent {
   attributes: Record<string, string>;
 }
 interface Html extends Node { type: "html"; value: string }       // shown as literal text
-interface Comment extends Node { type: "comment"; value: string } // shown as a closed "Hidden comment" marker
+interface Comment extends Node { type: "comment"; value: string } // value: the text between <!-- and -->, as written (U54); shown as a closed "Hidden comment" marker
 interface Subscript extends Parent { type: "subscript" }
 interface Superscript extends Parent { type: "superscript" }
 interface Keyboard extends Parent { type: "keyboard" }
@@ -79,7 +79,7 @@ interface Keyboard extends Parent { type: "keyboard" }
 // image, linkReference, imageReference.
 ```
 
-The heading id comment, the asset section and the signature line do not become `comment` nodes. The id comment sets `Heading.id`. `@tavola/core` reads a valid asset section into `Root.assets`. An invalid section ([asset section §3](assets-section.md#3-asset-section-rules)) becomes one `html` node at the end of the root, which a viewer shows as literal text. [Security §9](../architecture/security.md#9-signature) is the home of the signature line.
+The asset section and the signature line do not become `comment` nodes. From SL-10 on, the heading id comment sets `Heading.id` and does not become one either. Until then, it is a `comment` node ([U54](../architecture/decision-register.md#owner-decisions-u)). `@tavola/core` reads a valid asset section into `Root.assets`. An invalid section ([asset section §3](assets-section.md#3-asset-section-rules)) becomes one `html` node at the end of the root, which a viewer shows as literal text. [Security §9](../architecture/security.md#9-signature) is the home of the signature line.
 
 ## 3. JSON example
 

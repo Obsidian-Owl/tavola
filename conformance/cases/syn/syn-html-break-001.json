@@ -1,0 +1,144 @@
+{
+  "id": "syn-html-break-001",
+  "requirement": "R-SYN-008",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "a<br>b<br/>c<br />d\n\n# h<br>i\n\n| x |\n|---|\n| p<br>q |\n\ne<BR>f<br class=\"x\">g\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "children": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "value": "a"
+            },
+            {
+              "type": "break",
+              "position": {
+                "start": {
+                  "line": 1,
+                  "column": 2,
+                  "offset": 1
+                },
+                "end": {
+                  "line": 1,
+                  "column": 6,
+                  "offset": 5
+                }
+              }
+            },
+            {
+              "type": "text",
+              "value": "b"
+            },
+            {
+              "type": "break"
+            },
+            {
+              "type": "text",
+              "value": "c"
+            },
+            {
+              "type": "break"
+            },
+            {
+              "type": "text",
+              "value": "d"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "depth": 1,
+          "children": [
+            {
+              "type": "text",
+              "value": "h"
+            },
+            {
+              "type": "break"
+            },
+            {
+              "type": "text",
+              "value": "i"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "children": [
+            {
+              "type": "tableRow",
+              "children": [
+                {
+                  "type": "tableCell",
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "x"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "tableRow",
+              "children": [
+                {
+                  "type": "tableCell",
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "p"
+                    },
+                    {
+                      "type": "break"
+                    },
+                    {
+                      "type": "text",
+                      "value": "q"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "value": "e"
+            },
+            {
+              "type": "html",
+              "value": "<BR>"
+            },
+            {
+              "type": "text",
+              "value": "f"
+            },
+            {
+              "type": "html",
+              "value": "<br class=\"x\">"
+            },
+            {
+              "type": "text",
+              "value": "g"
+            }
+          ]
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "id": "syn-html-raw-001",
+  "requirement": "R-SYN-008",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "<?php echo 1; ?>\n\n<!DOCTYPE html>\n\n<![CDATA[x]]>\n\n<script>alert(1)</script>\n\n<br>\n\nInline <b>bold</b> and <a href=\"x\">link</a>.\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "children": [
+        {
+          "type": "html",
+          "value": "<?php echo 1; ?>"
+        },
+        {
+          "type": "html",
+          "value": "<!DOCTYPE html>"
+        },
+        {
+          "type": "html",
+          "value": "<![CDATA[x]]>"
+        },
+        {
+          "type": "html",
+          "value": "<script>alert(1)</script>"
+        },
+        {
+          "type": "html",
+          "value": "<br>"
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "value": "Inline "
+            },
+            {
+              "type": "html",
+              "value": "<b>"
+            },
+            {
+              "type": "text",
+              "value": "bold"
+            },
+            {
+              "type": "html",
+              "value": "</b>"
+            },
+            {
+              "type": "text",
+              "value": " and "
+            },
+            {
+              "type": "html",
+              "value": "<a href=\"x\">"
+            },
+            {
+              "type": "text",
+              "value": "link"
+            },
+            {
+              "type": "html",
+              "value": "</a>"
+            },
+            {
+              "type": "text",
+              "value": "."
+            }
+          ]
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}
