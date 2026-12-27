@@ -311,6 +311,9 @@ importers:
 
   packages/core:
     dependencies:
+      '@tavola/schemas':
+        specifier: workspace:*
+        version: link:../schemas
       decode-named-character-reference:
         specifier: 'catalog:'
         version: 1.3.0
@@ -330,9 +333,6 @@ importers:
         specifier: 'catalog:'
         version: 2.0.1
     devDependencies:
-      '@tavola/schemas':
-        specifier: workspace:*
-        version: link:../schemas
       micromark-util-types:
         specifier: 'catalog:'
         version: 2.0.3
