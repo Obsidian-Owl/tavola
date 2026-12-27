@@ -13,7 +13,7 @@ Dec 10, 2026 · @Daniel McCarthy
 
 ## Elevator pitch
 
-Tavola is an open document format for the agent era. It reads and writes like Markdown, looks like a modern web page or slide deck, and is safe to open from anyone because nothing in the file can run.
+Tavola is an open document format for the agent era. It reads and writes like Markdown, looks like a modern web page or slide deck, and is safe to open from anyone because nothing in the file can run. It is the open alternative to HTML pages and hosted artifacts for documents that agents write for people: as good to read, safe to open, and yours to keep and share on any host.
 
 Agents write it reliably, people read it as a polished doc or present it as a deck, and a library of Tavola files can be searched by meaning out of the box. In Italian, a *tavola* is a board, a table and the illustrated plate in a book: a surface where words and pictures sit together.
 
@@ -23,6 +23,7 @@ AI can now produce rich, visual documents, but no existing format is a good home
 
 - **Markdown** is safe and easy for agents to write, but too plain for charts, diagrams or a presentation.
 - **HTML** is rich, but it can carry scripts, trackers and phishing, so sharing an agent-written page is a security risk.
+- **Hosted artifacts** from AI vendors are rich and access-controlled, but they live on the vendor's servers, and readers need that vendor's account.
 - **Word and PowerPoint** are visual, but hard for agents to edit precisely and hard to search across.
 - **None of them** is designed for agents to find and cite knowledge across a library of documents.
 
@@ -68,6 +69,8 @@ Each feature is written as what a user gets, not how it is built.
 - **Safe to open from anyone.** Nothing in a document can run code, so opening an unknown file carries no more risk than opening a text file.
 - **Self-contained by default.** A document reaches nothing outside itself; any external data source must be declared, and approved by the reader or by the reader's organisation.
 - **Organisation control.** Organisation admins can set data-source policy that readers cannot override: allow, deny, or require a reader prompt. Enforcement can come after v1, but the v1 design must make it possible.
+- **Your host, your access.** Tavola makes a file safe to open and shows who wrote it. Where you keep the file decides who can open it.
+- **Share like a document, not a website.** Send it by email, Teams or Slack, where HTML is often blocked, and readers open the polished doc or deck with nothing to install.
 
 ### Extending (extension builders)
 
@@ -78,9 +81,9 @@ Each feature is written as what a user gets, not how it is built.
 
 Version 1 focuses on the three visuals that most often push people from Markdown to slides or HTML, inside a safety model that is on from day one.
 
-- **In v1:** Markdown-compatible writing; charts and data tables; diagrams; doc and deck views of one file; no network access by default; sandboxed extensions. Documents render in browsers easily and securely; PDF is the only export at launch.
+- **In v1:** Markdown-compatible writing; charts and data tables; diagrams; layout blocks: grids with cards, KPI tiles, titled callouts, collapsible sections and a contents list; doc and deck views of one file; no network access by default; sandboxed extensions. Documents render in browsers easily and securely; PDF is the only export at launch.
 - **Out of scope:** PowerPoint and Word export. The format must not be shaped by any office suite.
-- **Later:** richer layout blocks such as grids, cards, titled callouts, tabs and KPI tiles. (The five GitHub alert types, such as `> [!NOTE]`, are in v1.)
+- **Later:** tabs. (The five GitHub alert types, such as `> [!NOTE]`, are in v1.)
 
 **Principles**
 

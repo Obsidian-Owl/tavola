@@ -45,7 +45,7 @@ A parser reads any Markdown file as a [Tavola document](../glossary.md#3-words-w
 | Heading attributes `{#id}` | Input only | Section 7 |
 | Wikilinks, emoji shortcodes, definition lists | No | They stay text |
 
-Callouts with custom titles, icons or tones are "Later" layout blocks. No specification defines footnotes or alerts, so the Tavola test suite defines them. A footnote has a reference and a definition, which W19 (section 11) puts at the end of the body. An alert is a block quote whose first line is the alert name:
+Titled callouts with tones are v1 layout blocks, with `grid`, `card`, `kpi` and `toc` (U68). SL-62 specifies them. No specification defines footnotes or alerts, so the Tavola test suite defines them. A footnote has a reference and a definition, which W19 (section 11) puts at the end of the body. An alert is a block quote whose first line is the alert name:
 
 ```markdown
 Revenue rose 12% in Q4.[^q4]
