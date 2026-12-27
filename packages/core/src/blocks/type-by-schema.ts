@@ -1,6 +1,6 @@
 /**
- * `toTypedValue`: the JSON value of a Tavola YAML node, typed by its JSON Schema (grammar §8)
- * (grammar §8). A plain scalar keeps its value when its subschemas allow its type. Else it
+ * `toTypedValue`: the JSON value of a Tavola YAML node, typed by its JSON Schema (grammar §8).
+ * A plain scalar keeps its value when its subschemas allow its type. Else it
  * takes its source text when they allow a string, so `tavola: 1.10` gives `"1.10"`.
  */
 import { SCHEMA_DOCUMENTS, type SchemaName } from "@tavola/schemas";
@@ -88,7 +88,7 @@ function findItemSubschemas(subschemas: readonly Subschema[]): Subschema[] {
   return subschemas.flatMap(({ schema, document }) => expandSubschema(schema.items, document));
 }
 
-/** The typed JSON value of a node by its subschemas. No subschema allows every type. */
+/** The typed JSON value of a node by its subschemas. An empty list allows every type, so the value keeps its default typing. */
 function typeBySubschemas(node: YamlNode, subschemas: readonly Subschema[]): JsonValue {
   if (subschemas.length === 0) return toJsonValue(node);
   if (node.kind === "sequence") {

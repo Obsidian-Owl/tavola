@@ -5,7 +5,8 @@
 import { findSchemaMismatches, type Position } from "@tavola/schemas";
 import type { ByteMap } from "../parse/byte-map.ts";
 import type { BuildNode } from "../parse/tree-node.ts";
-import { type JsonValue, parseTavolaYaml } from "../yaml/index.ts";
+import { type JsonValue, parseTavolaYaml, toJsonValue } from "../yaml/index.ts";
+import { isJsonText } from "../yaml/parse-tavola-yaml.ts";
 import { toCommonValue, toTypedValue } from "./type-by-schema.ts";
 
 /** The body kind of a block: the catalogue gives it for a built-in name. */
@@ -72,7 +73,10 @@ function parseParams(
 ): Record<string, JsonValue> | undefined {
   const { root } = parseTavolaYaml(text, { json: true });
   if (root?.kind !== "mapping") return undefined;
-  const params = schema === undefined ? toCommonValue(root) : toTypedValue(root, schema);
+  // JSON values keep their RFC 8259 types: schema typing reads only YAML plain scalars.
+  let params: JsonValue;
+  if (isJsonText(text)) params = toJsonValue(root);
+  else params = schema === undefined ? toCommonValue(root) : toTypedValue(root, schema);
   return typeof params === "object" && params !== null && !Array.isArray(params)
     ? params
     : undefined;

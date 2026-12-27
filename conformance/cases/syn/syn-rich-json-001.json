@@ -4,7 +4,7 @@
   "classes": ["parser"],
   "since": "1.0",
   "input": {
-    "text": "---\ntavola: \"1.0\"\ntitle: Q4 review\ndescription: Revenue for Q4 2026.\ndate: 2026-12-11\n---\n\n```chart\n{\n  \"id\": \"revenue-json\",\n  \"type\": \"line\",\n  \"title\": \"Revenue\",\n  \"description\": \"Revenue rose.\",\n  \"data\": \"sales-2026\",\n  \"x\": \"quarter\",\n  \"y\": [\"revenue\", \"cost\"],\n  \"zero\": false\n}\n```\n",
+    "text": "---\ntavola: \"1.0\"\ntitle: Q4 review\ndescription: Revenue for Q4 2026.\ndate: 2026-12-11\n---\n\n```chart\n{\n  \"id\": \"revenue-json\",\n  \"type\": \"line\",\n  \"title\": \"Revenue\",\n  \"description\": \"Revenue rose.\",\n  \"data\": \"sales-2026\",\n  \"x\": \"quarter\",\n  \"y\": [\"revenue\", \"cost\"],\n  \"zero\": false\n}\n```\n\n```chart\n{\"id\": \"json-typed\", \"type\": \"line\", \"title\": 2026, \"description\": \"Rose.\", \"data\": \"s\", \"x\": \"q\", \"y\": \"r\"}\n```\n",
     "fileName": "case.tavola.md"
   },
   "expect": {
@@ -66,6 +66,51 @@
               "line": 18,
               "column": 2,
               "offset": 287
+            }
+          }
+        },
+        {
+          "type": "richBlock",
+          "name": "chart",
+          "kind": "mapping",
+          "id": "json-typed",
+          "status": "invalid",
+          "params": {
+            "id": "json-typed",
+            "type": "line",
+            "title": 2026,
+            "description": "Rose.",
+            "data": "s",
+            "x": "q",
+            "y": "r"
+          },
+          "fence": {
+            "char": "`",
+            "length": 3
+          },
+          "value": "{\"id\": \"json-typed\", \"type\": \"line\", \"title\": 2026, \"description\": \"Rose.\", \"data\": \"s\", \"x\": \"q\", \"y\": \"r\"}",
+          "position": {
+            "start": {
+              "line": 21,
+              "column": 1,
+              "offset": 293
+            },
+            "end": {
+              "line": 23,
+              "column": 4,
+              "offset": 414
+            }
+          },
+          "bodyPosition": {
+            "start": {
+              "line": 22,
+              "column": 1,
+              "offset": 302
+            },
+            "end": {
+              "line": 22,
+              "column": 109,
+              "offset": 410
             }
           }
         }
