@@ -26,7 +26,7 @@ interface AgentReply {
   readonly model?: string;
   readonly inputTokens?: number;
   readonly ok: boolean;
-  readonly skillSeen?: boolean; // Codex only: its event stream names SKILL.md
+  readonly skillFiles?: readonly string[]; // Codex only: Skill files its commands named (a `$tavola` prompt injects SKILL.md without a read)
   readonly text: string;
 }
 
@@ -119,7 +119,7 @@ async function askCodex(prompt: string, cwd: string, sessionId?: string): Promis
   let model: string | undefined;
   let inputTokens = 0;
   let lastMessage = "";
-  const skillSeen = result.stdout.includes("SKILL.md");
+  const skillFiles = [...new Set(result.stdout.match(/SKILL\.md|references\/[\w-]+\.md|assets\/[\w.-]+\.md/g) ?? [])].sort();
   let failed = result.code !== 0;
   for (const line of result.stdout.split("\n")) {
     if (line.trim() === "") {
@@ -147,7 +147,7 @@ async function askCodex(prompt: string, cwd: string, sessionId?: string): Promis
     }
   }
   model ??= /^model:\s*(\S+)/m.exec(result.stderr)?.[1] ?? codexConfigModel() ?? codexHeaderModel(cwd);
-  return { sessionId: threadId ?? sessionId, model, inputTokens, ok: !failed, skillSeen, text: `${lastMessage}\n${result.stderr.slice(-2000)}` };
+  return { sessionId: threadId ?? sessionId, model, inputTokens, ok: !failed, skillFiles, text: `${lastMessage}\n${result.stderr.slice(-2000)}` };
 }
 
 let headerModel: string | undefined;
@@ -240,7 +240,7 @@ export async function runTask(agent: AgentName, task: Task, attempt: number, run
   const startedAt = new Date().toISOString();
   const reply = await ask(agent, draftPrompt(agent, task, file), folder, undefined, retries);
   const files = writtenFiles(folder);
-  const base = { agent, cliVersion: cliVersion(agent), model: reply.model, taskId: task.id, kind: task.kind, attempt, sessionId: reply.sessionId, startedAt, inputTokens: reply.inputTokens, skillSeen: reply.skillSeen };
+  const base = { agent, cliVersion: cliVersion(agent), model: reply.model, taskId: task.id, kind: task.kind, attempt, sessionId: reply.sessionId, startedAt, inputTokens: reply.inputTokens, skillFiles: reply.skillFiles };
   if (files.length !== 1) {
     return { ...base, retries: retries.count, agentOk: reply.ok, files: files.length, valid: false, validAfterRepair: false, agentText: reply.text.slice(0, 2000) };
   }
