@@ -1,10 +1,10 @@
 # Tavola v1 decision register
 
-**Status:** current. **Purpose:** the status and title of the 144 decision ids, and the owner decisions U1 to U45, U48 to U54 and U56 to U63. **Owner:** specification editor.
+**Status:** current. **Purpose:** the status and title of the 144 decision ids, and the owner decisions U1 to U45, U48 to U54, U56 to U63 and U66. **Owner:** specification editor.
 
-This register lists every decision id from the nine analyses, with its final status. It also lists the owner decisions U1 to U45, U48 to U54 and U56 to U63. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C71) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
+This register lists every decision id from the nine analyses, with its final status. It also lists the owner decisions U1 to U45, U48 to U54, U56 to U63 and U66. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C71) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
 
-The owner decision id after U45 is reserved for SL-05, and the next one stays a gap. SL-10 holds the id after U54.
+The owner decision id after U45 is reserved for SL-05, and the next one stays a gap. SL-10 holds the id after U54 and the first id after U63. SL-11 holds the second id after U63.
 
 To find one row, search for `^| SEC-07 |`.
 
@@ -293,6 +293,7 @@ These decisions override every analysis. "Question" names the question that each
 | U61 | Form of the Apple type identifier | The exported Apple type identifier is `page.tavola.document`: the project domain in reverse order, then `.document`. A shipped app keeps it. | O27, and the type id card; The SL-20 cards; owner answers of 27 December 2026 | [packaging §2](packaging.md#2-suffix-media-type-and-system-types); PKG-05; O15 |
 | U62 | When to send the IANA template | The project lead sends the template of the variant `tavola` when the specification pages work at the project domain, within M1. IANA checks each reference when it gets the template. | IANA template; The SL-20 cards; owner answers of 27 December 2026 | [packaging §2](packaging.md#2-suffix-media-type-and-system-types); [IANA template](../../features/019-m1-decisions/iana-template.md#2-template); PKG-05 |
 | U63 | Project domain `tavola.page` | The project domain is `tavola.page`, which the project lead owns. Schema `$id` values, rule pages, the fragment grammar and the Apple type identifier use it. The draft addresses of U10 move to it at the M0 exit. | O15; the domain card and "I bought it"; owner answers of 27 December 2026 | [implementation §4.4](implementation.md#44-published-addresses); U10; U60, U61 |
+| U66 | Serve protocol details and the binary experiments | A `serve` request MAY carry the file as base64 `bytes`, so a file that is not valid UTF-8 reaches the core unchanged. Errors carry one of five codes. A request line has a 48 MiB cap. Each parse runs in a Worker with the parse time limit of pins §10. X-ENG-1 and X-ENG-3 move from SL-13 to the Experiment slice SL-60. | O46; the SL-13 cards; owner answers of 27 December 2026 | [implementation §3.2](implementation.md#32-the-binary); ENG-04; O33 |
 
 U14 confirms the REV-05 answer to RQ3: Go and Python wrappers over one native binary ship in v1, built in M1. No U row answers RQ6. REV-08 decides it: the safety claim holds in embedded mode only with a `frame-src` rule in the host page, else restricted mode. It stands as decided. U13 and U14 close open item O19.
 

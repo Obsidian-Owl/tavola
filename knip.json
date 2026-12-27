@@ -11,7 +11,7 @@
       "project": ["src/**/*.ts", "test/**/*.ts"]
     },
     "packages/cli": {
-      "entry": ["src/cli.ts", "src/parse-worker.ts", "scripts/build-binary.ts", "test/**/*.test.ts"],
+      "entry": ["src/cli.ts", "src/parse-worker.ts", "test/**/*.test.ts"],
       "project": ["src/**/*.ts", "scripts/**/*.ts", "test/**/*.ts"]
     },
     "packages/view": {
@@ -19,7 +19,7 @@
       "project": ["src/**/*.ts", "test/**/*.ts"]
     },
     "tools/conformance": {
-      "entry": ["src/node-adapter.ts"],
+      "entry": ["src/node-adapter.ts", "src/binary-adapter.ts"],
       "project": ["src/**/*.ts"]
     },
     "tools/factory": {

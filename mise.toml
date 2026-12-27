@@ -41,7 +41,7 @@ run = "pnpm exec knip"
 
 [tasks."test:unit"]
 description = "Run the unit tests of the packages with Vitest"
-run = "NO_COLOR=1 pnpm exec vitest run packages/core/test/unit packages/view/test/unit --reporter=verbose"
+run = "NO_COLOR=1 pnpm exec vitest run packages/core/test/unit packages/view/test/unit packages/cli/test --reporter=verbose"
 
 [tasks."test:mutation"]
 description = "Run Stryker on @tavola/core and print the mutation score; pass --set unit|all, --base REF or --file FILE"
@@ -51,6 +51,10 @@ run = "node tools/factory/src/cli.ts mutation"
 description = "Build, then run the browser tests with Playwright in Chromium"
 depends = ["types"]
 run = "pnpm exec playwright test"
+
+[tasks."build:binary"]
+description = "Build the native tavola binary for this machine in packages/cli/dist"
+run = "node packages/cli/scripts/build-binary.ts"
 
 [tasks.conformance]
 description = "Run the conformance suite through the Node adapter, and write its results file"

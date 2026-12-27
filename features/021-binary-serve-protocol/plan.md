@@ -5,7 +5,7 @@
 > - **Who:** the implementer, and the reviewers of the review panel.
 > - **Decision:** each parse runs in a Worker built from a bundled string, so the same code runs from source, from the npm bundle and in the binary.
 
-**Status:** draft. **Read next:** [spec](spec.md#2-scenarios), [research](research.md#1-decisions), [tasks](tasks.md).
+**Status:** current. **Read next:** [spec](spec.md#2-scenarios), [research](research.md#1-decisions), [tasks](tasks.md).
 
 ## 1. Approach
 
@@ -30,7 +30,7 @@ flowchart LR
 
 | Item | Value |
 |---|---|
-| CALM change | The `cli` node gains the control `serve-time-limit`, with decision U66 and its home in [implementation §3.2](../../docs/architecture/implementation.md#32-the-binary). `cli-uses-core` already exists. |
+| CALM change | The `cli` node gains the decisions ENG-04 and U66, and the control `serve-time-limit` under SEC-17, with its home in [implementation §3.2](../../docs/architecture/implementation.md#32-the-binary). `cli-uses-core` already exists. |
 | Decision records | U66: the `bytes` member, the error codes, the 48 MiB line cap, the Worker deadline for `serve` and the SL-60 split. ENG-04 stays as it is. |
 | Docs | Implementation §3.2: the request, response and error rows. Open items: the O46 row records the `serve` answer and drops SL-13 from its gates. |
 | Impact | New package `packages/cli/` (medium risk). `.github/workflows/ci.yml`, `mise.toml`, `pnpm-workspace.yaml`, `tsconfig.json`, `knip.json` and `calm/` (high risk). |

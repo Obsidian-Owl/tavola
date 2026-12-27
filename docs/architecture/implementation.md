@@ -69,8 +69,10 @@ The native binary, `tavola`, is a Node single executable application. It holds t
 |---|---|
 | Build | `node --build-sea`, for the six targets in the [pins](pins.md#4-runtimes) |
 | Protocol | `tavola serve --stdio` reads one JSON request on each line and writes one JSON response on each line. |
-| Request | `{"id": 7, "op": "parse", "input": {"text": "…", "fileName": "a.tavola.md"}}`. The operations are `parse`, `validate` and `fix`. |
-| Response | `{"id": 7, "ok": true, "result": {…}}`, with the same `id` |
+| Request | `{"id": 7, "op": "parse", "input": {"text": "…", "fileName": "a.tavola.md"}}`. The operations are `parse`, `validate` and `fix`. In place of `text`, `input` MAY hold `bytes`: the file in base64 (U66). |
+| Response | `{"id": 7, "ok": true, "result": {…}}`, with the same `id`, in request order |
+| Error | `{"id": 7, "ok": false, "error": {"code": "…", "message": "…"}}`. `id` is `null` when the line has no valid `id`. The codes are `request.invalid`, `request.too-large`, `op.unsupported`, `limit.exceeded` and `parse.failed` (U66). |
+| Limits | Each parse runs in a Worker. At the parse time limit of [pins §10](pins.md#10-resource-limits), `serve` ends the Worker and answers `limit.exceeded`. A line over 48 MiB gives `request.too-large`. |
 | Process | A wrapper keeps one binary process open. A request line that is not a valid request gives an error response, and the process stays alive. |
 | Version check | A wrapper requires the same `MAJOR.MINOR` from `tavola version --json` as its own version. |
 
