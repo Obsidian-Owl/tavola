@@ -118,6 +118,20 @@ const TYPE_KEYWORDS = new Set([
   "properties",
   "type",
 ]);
+/** The keywords that could change a type but that core does not read. The build fails on each. */
+const UNREAD_KEYWORDS = new Set([
+  "allOf",
+  "dependentSchemas",
+  "else",
+  "if",
+  "not",
+  "oneOf",
+  "patternProperties",
+  "prefixItems",
+  "then",
+]);
+/** The schemas that `@tavola/core` types values by. The others ship only as checks. */
+const TYPED_SCHEMAS = new Set(["chart", "dataset", "front-matter"]);
 /** The keywords whose value maps names to schemas, so every name stays. */
 const NAMED_SCHEMAS = new Set(["$defs", "properties"]);
 
@@ -125,6 +139,9 @@ const NAMED_SCHEMAS = new Set(["$defs", "properties"]);
 function keepTypeKeywords(schema: unknown): unknown {
   if (Array.isArray(schema)) return schema.map(keepTypeKeywords);
   if (!isRecord(schema)) return schema;
+  for (const keyword of Object.keys(schema)) {
+    if (UNREAD_KEYWORDS.has(keyword)) throw new Error(`core cannot type a value by ${keyword}`);
+  }
   const kept = Object.entries(schema)
     .filter(([keyword]) => TYPE_KEYWORDS.has(keyword))
     .map(([keyword, value]) => {
@@ -139,13 +156,13 @@ function keepTypeKeywords(schema: unknown): unknown {
 }
 
 function buildDocumentSource(schemas: SchemaSource[]): string {
-  const entries = schemas.map(
-    (source) => `  "${source.name}": ${JSON.stringify(keepTypeKeywords(source.schema))},`,
-  );
+  const entries = schemas
+    .filter((source) => TYPED_SCHEMAS.has(source.name))
+    .map((source) => `  "${source.name}": ${JSON.stringify(keepTypeKeywords(source.schema))},`);
   return `${BANNER}import type { SchemaName } from "./schema-names.ts";
 
-/** Each schema of docs/spec/schemas/, with only the keywords that set a type. */
-export const SCHEMA_DOCUMENTS: Readonly<Record<SchemaName, unknown>> = Object.freeze({
+/** Each schema that core types values by, with only the keywords that set a type. */
+export const SCHEMA_DOCUMENTS: Readonly<Partial<Record<SchemaName, unknown>>> = Object.freeze({
 ${entries.join("\n")}
 });
 `;
