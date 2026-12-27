@@ -5,7 +5,7 @@
 > - **Who:** the session that builds SL-10 on this parser, and the project lead, who approves this brief.
 > - **Decision:** Feature lane, with an appetite of 1,300 changed lines.
 
-**Status:** draft. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [grammar §8](../../docs/spec/tavola-grammar.md#8-tavola-yaml), [format §5](../../docs/architecture/format.md#5-tavola-yaml).
+**Status:** current. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [grammar §8](../../docs/spec/tavola-grammar.md#8-tavola-yaml), [format §5](../../docs/architecture/format.md#5-tavola-yaml).
 
 ## 1. Problem
 
@@ -48,6 +48,6 @@ Shared paths: `packages/core/src/index.ts`, `package.json`, the lockfile, `calm/
 | `packages/core/package.json` and the lockfile clash with SL-09 | A merge conflict | SL-09 owns the runtime dependencies. This slice adds one root dev dependency. The second to merge resolves. |
 | The diff exceeds the appetite | The review takes too long | Over twice the appetite, go back to the project lead (U36). |
 
-## 5. Next step
+## 5. Approval
 
-The project lead approves the lane and the appetite. Then run `/speckit-specify`.
+The project lead approved the brief as drafted, in the Feature lane, on 27 December 2026. Next: `/speckit-specify`.
