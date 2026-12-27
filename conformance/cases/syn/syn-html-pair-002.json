@@ -1,0 +1,101 @@
+{
+  "id": "syn-html-pair-002",
+  "requirement": "R-SYN-008",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "<sub>a<sup>b</sup>c</sub> and <sub><sub>x</sub></sub> and <sup>*em*</sup> and *<kbd>k</kbd>*\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "children": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "subscript",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "a"
+                },
+                {
+                  "type": "superscript",
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "b"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "value": "c"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "value": " and "
+            },
+            {
+              "type": "subscript",
+              "children": [
+                {
+                  "type": "subscript",
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "x"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "value": " and "
+            },
+            {
+              "type": "superscript",
+              "children": [
+                {
+                  "type": "emphasis",
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "em"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "value": " and "
+            },
+            {
+              "type": "emphasis",
+              "children": [
+                {
+                  "type": "keyboard",
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "k"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}

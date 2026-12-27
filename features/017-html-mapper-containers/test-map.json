@@ -1,0 +1,39 @@
+{
+  "tests": [
+    {
+      "scenario": "S-001",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/html-mapper.test.ts"
+    },
+    {
+      "scenario": "S-002",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/html-mapper.test.ts"
+    },
+    {
+      "scenario": "S-003",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/html-mapper.test.ts"
+    },
+    {
+      "scenario": "S-004",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/html-mapper.test.ts"
+    },
+    {
+      "scenario": "S-005",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/containers.test.ts"
+    },
+    {
+      "scenario": "S-006",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/containers.test.ts"
+    },
+    {
+      "scenario": "S-007",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/containers.test.ts"
+    }
+  ]
+}
