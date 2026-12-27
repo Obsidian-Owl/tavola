@@ -46,7 +46,7 @@ flowchart LR
 |---|---|
 | CALM change | The `core` node adds ENG-02 to its decisions. The `core-uses-schemas` link gains its first code import. No new node or link. |
 | Decision records | [U51](../../docs/architecture/decision-register.md#owner-decisions-u): each scalar keeps its style and its source text, and spans count from the start of the text plus the option `start`. ENG-02 chose an in-house parser. U38 allows layer 3 tests. |
-| Impact | `calm/tavola.arch.json`, `packages/core/`, `tools/factory/test/scenarios/`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, the twelve glossary rows of §5, the U range, U51, the SL-54 roadmap row |
+| Impact | `calm/tavola.arch.json`, `packages/core/`, `tools/factory/test/scenarios/`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, the eleven glossary rows of §5, the U range, U51, the SL-54 roadmap row |
 
 `yaml` is a development dependency of `@tavola/core`, so the admission rules of [engineering §4](../../docs/architecture/engineering.md#4-dependencies) do not apply. [Pins §7](../../docs/architecture/pins.md#7-tools) already holds it. `@tavola/schemas` is also a development dependency: core imports only its types, so `@tavola/core` keeps no runtime dependency (ENG-02).
 

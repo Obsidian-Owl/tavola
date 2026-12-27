@@ -16,7 +16,7 @@ mermaid.initialize({
   securityLevel: "strict",
   htmlLabels: false,
   flowchart: { htmlLabels: false },
-  layout: "dagre",
+  layout: "elk",
   look: "classic",
   maxTextSize: pinned.maxTextSize,              // pins section 10
   maxEdges: pinned.maxEdges,                    // pins section 10
@@ -38,7 +38,7 @@ mermaid.initialize({
 | Key | Rule |
 |---|---|
 | `securityLevel`, `htmlLabels` | Strict, with no HTML labels. Labels are SVG text. |
-| `layout` | `dagre`. EXP-08 compares dagre with ELK on grouped diagrams. |
+| `layout` | `elk`. Dagre has four times the layout defects on grouped flowcharts ([U48](../architecture/decision-register.md#owner-decisions-u)). |
 | `maxTextSize`, `maxEdges` | The values of the locked Mermaid configuration row in [pins](../architecture/pins.md#10-resource-limits) |
 | `deterministicIDSeed` | A constant value. No string from the file reaches the configuration. |
 | `themeVariables`, `fontFamily` | The theme compiler writes them from the design token table in [themes and PDF](../architecture/themes-and-pdf.md). `darkMode` follows the colour scheme of the theme. |

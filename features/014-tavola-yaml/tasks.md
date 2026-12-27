@@ -11,7 +11,7 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 
 ## Phase 0: setup (implementer, no product code)
 
-- [X] T012 Add the twelve glossary rows, U51, the U range and ENG-02 on the CALM `core` node, in the docs commit before setup. Files: `docs/glossary.md`, `docs/architecture/decision-register.md`, `calm/tavola.arch.json`
+- [X] T012 Add the eleven glossary rows, U51, the U range and ENG-02 on the CALM `core` node, in the docs commit before setup. Files: `docs/glossary.md`, `docs/architecture/decision-register.md`, `calm/tavola.arch.json`
 - [X] T001 [S-004] Pin `yaml` 2.9.1 in the catalogue. Add it and `@tavola/schemas` to `@tavola/core` as development dependencies. Add the schemas reference to the core tsconfig. Run `pnpm install`. Files: `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `packages/core/package.json`, `packages/core/tsconfig.json`
 - [X] T002 Run `mise run format`. Commit as `build(core): add the yaml pin and the schemas dependency`.
 
