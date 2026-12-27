@@ -13,7 +13,10 @@ interface BlockLines {
   /** The content lines without their indentation. An empty line is `""`. */
   lines: string[];
   trailingEmpty: number;
+  /** The end of the last content line, or -1. */
   end: number;
+  /** The index after the last line that the block scalar read, its line break included. */
+  extent: number;
 }
 
 /** Read a literal (`|`) or folded (`>`) block scalar whose parent node has `parentIndent`. */
@@ -28,7 +31,10 @@ export function parseBlockScalar(state: ParseState, parentIndent: number): YamlS
   const body = parseLines(state, fixedIndent, parentIndent);
   const text = style === "literal" ? body.lines.join("\n") : foldLines(body.lines);
   const value = chomp(text, body, header.chomping);
-  return state.buildScalar(style, start, Math.max(body.end, headerEnd), value);
+  // With keep chomping, the trailing line breaks are part of the value, so the source holds them.
+  const keepsBreaks = header.chomping === "keep" && body.trailingEmpty > 0;
+  const end = keepsBreaks ? body.extent : Math.max(body.end, headerEnd);
+  return state.buildScalar(style, start, end, value);
 }
 
 function parseHeader(state: ParseState, from: number): BlockHeader {
@@ -92,7 +98,7 @@ function parseLines(
     lines.pop();
     trailingEmpty += 1;
   }
-  return { lines, trailingEmpty, end };
+  return { lines, trailingEmpty, end, extent: state.index };
 }
 
 /** The folding of a folded block scalar. More-indented lines keep their line breaks. */

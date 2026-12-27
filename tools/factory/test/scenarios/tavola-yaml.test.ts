@@ -272,6 +272,14 @@ describe("Tavola YAML", () => {
       indent: "  two spaces\n",
     });
     const { root } = getCore().parseTavolaYaml(text);
+    // Keep chomping keeps the trailing line breaks, so the source holds them too.
+    const kept = getCore().parseTavolaYaml("a: |+\n  hello\n\n\nnext: v\n").root;
+    const keptValue = findEntryValue(kept, "a");
+    assert.ok(keptValue.kind === "scalar");
+    assert.deepEqual(
+      [keptValue.value, keptValue.source, keptValue.byteStart, keptValue.byteEnd],
+      ["hello\n\n\n", "|+\n  hello\n\n\n", 3, 16],
+    );
     assert.deepEqual(
       ["single", "double", "plain", "literal", "strip"].map((key) => findEntryStyle(root, key)),
       ["single-quoted", "double-quoted", "plain", "literal", "folded"],

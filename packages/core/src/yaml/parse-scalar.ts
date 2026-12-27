@@ -244,7 +244,7 @@ export function parseDoubleQuoted(state: ParseState, parentIndent: number): Yaml
   state.index = index + 1;
   const text = value + state.text.slice(run, index);
   // An escape such as `\uD800` can make a surrogate that UTF-8 cannot hold.
-  if (LONE_SURROGATE.test(text)) throw state.stopParse("an escape gives a lone surrogate", start);
+  if (LONE_SURROGATE.test(text)) throw state.stopParse("the value holds a lone surrogate", start);
   return state.buildScalar("double-quoted", start, state.index, text);
 }
 
