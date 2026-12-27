@@ -257,9 +257,21 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
+      commonmark-spec:
+        specifier: 'catalog:'
+        version: 0.31.2
       knip:
         specifier: 'catalog:'
         version: 6.52.0
+      mdast-util-from-markdown:
+        specifier: 'catalog:'
+        version: 2.1.0
+      mdast-util-gfm:
+        specifier: 'catalog:'
+        version: 3.1.0
+      micromark-extension-gfm:
+        specifier: 'catalog:'
+        version: 3.0.0
       oxlint:
         specifier: 'catalog:'
         version: 1.96.0(oxlint-tsgolint@7.0.2009)
@@ -314,18 +326,6 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
-      commonmark-spec:
-        specifier: 'catalog:'
-        version: 0.31.2
-      mdast-util-from-markdown:
-        specifier: 'catalog:'
-        version: 2.1.0
-      mdast-util-gfm:
-        specifier: 'catalog:'
-        version: 3.1.0
-      micromark-extension-gfm:
-        specifier: 'catalog:'
-        version: 3.0.0
       oxc-parser:
         specifier: 'catalog:'
         version: 0.161.0
