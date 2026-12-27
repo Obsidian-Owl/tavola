@@ -6,6 +6,9 @@
 import manifest from "../package.json" with { type: "json" };
 import { serve } from "./serve.ts";
 
+// The parse Worker must not read V8 code from a folder that the environment names.
+delete process.env.NODE_COMPILE_CACHE;
+
 const USAGE = "usage: tavola version [--json]\n       tavola serve --stdio\n";
 
 async function main(args: string[]): Promise<number> {

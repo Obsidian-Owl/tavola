@@ -74,10 +74,14 @@ export class ServeSession {
   private readonly lines: string[] = [];
   private readonly waiters: Array<(line: string) => void> = [];
   readonly exited: Promise<number | null>;
+  /** Everything serve wrote to standard error. */
+  stderr = "";
 
-  constructor() {
+  constructor(environment: NodeJS.ProcessEnv = {}) {
     const [command, ...first] = cliCommand();
-    this.child = spawn(command, [...first, "serve", "--stdio"], { env: childEnvironment() });
+    this.child = spawn(command, [...first, "serve", "--stdio"], {
+      env: { ...childEnvironment(), ...environment },
+    });
     this.child.stdout.setEncoding("utf8");
     this.child.stdout.on("data", (chunk: string) => {
       this.buffer += chunk;
@@ -91,7 +95,10 @@ export class ServeSession {
         end = this.buffer.indexOf("\n");
       }
     });
-    this.child.stderr.resume();
+    this.child.stderr.setEncoding("utf8");
+    this.child.stderr.on("data", (chunk: string) => {
+      this.stderr += chunk;
+    });
     this.exited = new Promise((resolve) => this.child.on("close", resolve));
   }
 

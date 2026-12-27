@@ -31,7 +31,7 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/`. A test runs
 
 | Id | Given | When | Then | Test |
 |---|---|---|---|---|
-| S-001 | The CLI | The caller runs `tavola version`, `tavola version --json`, an unknown command and `serve` with no `--stdio` | The first two print the package version, as text and as JSON, and exit 0. The last two print usage to standard error and exit 2. The binary ignores `NODE_OPTIONS`. | 3, from the plan |
+| S-001 | The CLI | The caller runs `tavola version`, `tavola version --json`, an unknown command and `serve` with no `--stdio` | The first two print the package version, as text and as JSON, and exit 0. The last two print usage to standard error and exit 2. The binary ignores `NODE_OPTIONS`, `NODE_COMPILE_CACHE` and `SIGUSR1`. | 3, from the plan |
 | S-002 | `serve --stdio` | The caller writes three `parse` requests, with `text`, at once | Three responses come back in request order, each with `ok: true` and the tree and diagnostics that `parse` of `@tavola/core` gives | 3, from the plan |
 | S-003 | `serve --stdio` | The caller sends `bytes` in base64, for valid UTF-8 and for invalid bytes | Each result equals `parse` of those exact bytes. The invalid bytes give U+FFFD, as in the core (U50). | 3, from the plan |
 | S-004 | `serve --stdio` | The caller sends a line that is not JSON, a JSON array, a request with no `id`, both `text` and `bytes`, bad base64 and an unknown `op` | Each line gets one error response with the code of FR-006. A valid request after them still gets its result. | 3, from the plan |
@@ -55,7 +55,7 @@ The CI job of FR-011 runs S-001, S-002 and S-008 on each of the six targets.
 | FR-007 | Each parse MUST run in a Worker thread. The time starts when the Worker is ready. If a parse runs past the parse time limit of [pins §10](../../docs/architecture/pins.md#10-resource-limits), `serve` MUST end the Worker, answer `parse.timeout` and start a new Worker. A Worker that ends for any other reason gives `parse.failed`. |
 | FR-008 | A line over the serve request line limit of pins §10 MUST give `request.too-large`. `serve` MUST NOT hold more than the cap of one line in memory. It drops the rest of that line. |
 | FR-009 | After any error, `serve` MUST stay alive and answer the next line. At the end of standard input, it MUST answer each pending request, then exit with code 0. |
-| FR-010 | `node --build-sea`, with the Node.js version of [pins §4](../../docs/architecture/pins.md#4-runtimes), MUST build the binary from a bundle of `@tavola/cli`. The binary needs no file beside it, loads no native addon and ignores `NODE_OPTIONS`. |
+| FR-010 | `node --build-sea`, with the Node.js version of [pins §4](../../docs/architecture/pins.md#4-runtimes), MUST build the binary from a bundle of `@tavola/cli`. The binary needs no file beside it, loads no native addon and ignores `NODE_OPTIONS`, `NODE_COMPILE_CACHE` and `SIGUSR1`. |
 | FR-011 | A CI job MUST build the binary on a native runner for each of the six targets of pins §4. On each runner, it runs `version --json`, one `parse` request and all parser cases through the binary adapter. |
 | FR-012 | The binary adapter in `tools/conformance/` MUST turn each case request of [conformance §4](../../docs/spec/conformance.md#4-adapters-and-results) into a `parse` request with `bytes`, and answer with the tree and diagnostics. |
 

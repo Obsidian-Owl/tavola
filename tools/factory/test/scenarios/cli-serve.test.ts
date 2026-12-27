@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import { describe, it } from "node:test";
 import {
   errorCode,
@@ -24,8 +26,46 @@ const FILES = [
   { text: "| a | b |\n|---|---|\n| 1 | 2 |\n", fileName: "c.tavola.md" },
 ];
 
+/** The binary reads no V8 code cache from NODE_COMPILE_CACHE, so that folder holds no file. */
+async function checkCompileCache(): Promise<void> {
+  const folder = mkdtempSync(join(tmpdir(), "tavola-cache-"));
+  try {
+    for (const id of [1, 2]) {
+      const session = new ServeSession({ NODE_COMPILE_CACHE: folder });
+      session.write(parseLine(id, { text: "# cache\n" }));
+      // oxlint-disable-next-line no-await-in-loop -- the second run would read the first run's cache.
+      assert.equal((await session.next()).ok, true);
+      // oxlint-disable-next-line no-await-in-loop -- one process at a time.
+      assert.equal(await session.close(), 0);
+    }
+    // Node makes an empty version folder at start-up, but the Worker must write no cache file.
+    const files = readdirSync(folder, { recursive: true, withFileTypes: true }).filter((entry) =>
+      entry.isFile(),
+    );
+    assert.deepEqual(
+      files.map((entry) => entry.name),
+      [],
+    );
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+}
+
+/** SIGUSR1 opens no inspector on a running serve, which still answers. */
+async function checkInspectorSignal(): Promise<void> {
+  const session = new ServeSession();
+  session.write(parseLine(1, { text: "# before\n" }));
+  assert.equal((await session.next()).ok, true);
+  session.child.kill("SIGUSR1");
+  await delay(500);
+  session.write(parseLine(2, { text: "# after\n" }));
+  assert.equal((await session.next()).ok, true);
+  assert.equal(await session.close(), 0);
+  assert.doesNotMatch(session.stderr, /Debugger listening/);
+}
+
 describe("021 binary and serve protocol", () => {
-  it("021/S-001 version prints the package version, and a bad command prints usage", () => {
+  it("021/S-001 version prints the package version, and a bad command prints usage", async () => {
     const text = runCli(["version"]);
     assert.equal(text.status, 0);
     assert.equal(text.stdout, `tavola ${VERSION}\n`);
@@ -38,6 +78,8 @@ describe("021 binary and serve protocol", () => {
       const guarded = runCli(["version", "--json"], { NODE_OPTIONS: "--require=/nonexistent.js" });
       assert.equal(guarded.status, 0, guarded.stderr);
       assert.deepEqual(JSON.parse(guarded.stdout), { version: VERSION });
+      await checkCompileCache();
+      if (process.platform !== "win32") await checkInspectorSignal();
     }
     for (const args of [["frobnicate"], ["serve"], ["version", "--yaml"]]) {
       const bad = runCli(args);

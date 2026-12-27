@@ -53,6 +53,8 @@ writeFileSync(
     useSnapshot: false,
     // NODE_OPTIONS never reaches the parser of hostile files, so it cannot add --require or --inspect.
     execArgvExtension: "none",
+    // SIGUSR1 must not open the inspector on a running serve.
+    execArgv: ["--disable-sigusr1"],
   })}\n`,
 );
 run(process.execPath, ["--build-sea", config]);

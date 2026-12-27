@@ -17,6 +17,7 @@
 | Code cache or snapshot? | Neither. Both must be off for a cross-platform build, and snapshots do not work with an ESM main. | Node.js 26 SEA docs |
 | Where does each target build? | On a native GitHub runner, so each target runs its own tests. Node's own CI skips SEA tests on macOS x64. | Node.js 26 SEA docs |
 | `NODE_OPTIONS` | `execArgvExtension: "none"`, so the environment cannot add `--require` or `--inspect` to the binary. The default, `env`, reads `NODE_OPTIONS`. | Node.js 26 SEA docs |
+| `NODE_COMPILE_CACHE` and `SIGUSR1` | `cli.ts` deletes `NODE_COMPILE_CACHE`, so the parse Worker reads no V8 code cache from that folder. The SEA config sets `--disable-sigusr1`, so the signal opens no inspector port. | At 32fffba, a separate validation session saw the Worker accept a cached V8 code file, and SIGUSR1 open port 9229. |
 | macOS signature | `codesign --sign -` after the build, so the binary runs on Apple silicon. SL-60 tests the Developer ID signature. | Node.js 26 SEA docs |
 | Binary size | About 146 MiB on Linux x64, mostly the Node.js executable | Spike, 27 December 2026 |
 | Line cap | 48 MiB, the serve request line row of pins §10. A 32 MiB file is 44,739,244 bytes of base64, and the cap leaves over 3 MiB for the envelope. | Pins §10 file limit |

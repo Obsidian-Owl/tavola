@@ -15,7 +15,9 @@ function peakMemory(pid: number | undefined): number | undefined {
 }
 
 describe("021 serve limits", () => {
-  it("021/S-006 serve ends a parse at the 2 s limit and answers the next request", async () => {
+  it("021/S-006 serve ends a parse at the 2 s limit and answers the next request", {
+    timeout: 60_000,
+  }, async () => {
     const session = new ServeSession();
     // O46 bodies: micromark takes far more than 2 s on each one.
     const bodies = [
@@ -26,7 +28,7 @@ describe("021 serve limits", () => {
       const started = performance.now();
       session.write(parseLine(index + 1, { text }));
       // oxlint-disable-next-line no-await-in-loop -- one request at a time
-      const response = await session.next();
+      const response = await session.next(5000);
       const elapsed = performance.now() - started;
       assert.equal(response.id, index + 1);
       assert.equal(response.ok, false);
@@ -42,7 +44,9 @@ describe("021 serve limits", () => {
     assert.equal(await session.close(), 0);
   });
 
-  it("021/S-007 serve answers a line over the cap with request.too-large and stays small", async (context) => {
+  it("021/S-007 serve answers a line over the cap with request.too-large and stays small", {
+    timeout: 300_000,
+  }, async (context) => {
     const session = new ServeSession();
     const chunk = "a".repeat(MEBIBYTE);
     await session.writeAndDrain('{"id": 1, "op": "parse", "input": {"text": "');
