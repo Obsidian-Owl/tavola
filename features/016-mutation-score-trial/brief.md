@@ -5,7 +5,7 @@
 > - **Who:** the project lead, who sets a mutation score threshold from real numbers and approves this brief, and each session that adds core code.
 > - **Decision:** Small lane, with an appetite of 200 changed lines of code and config. A non-blocking mutation command and CI job merge, with a report of the first scores.
 
-**Status:** draft. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [engineering §5](../../docs/architecture/engineering.md#5-tests), [pins §12.1](../../docs/architecture/pins.md#121-coverage-and-mutation-score).
+**Status:** current. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [engineering §5](../../docs/architecture/engineering.md#5-tests), [pins §12.1](../../docs/architecture/pins.md#121-coverage-and-mutation-score).
 
 ## 1. Problem
 
@@ -25,8 +25,8 @@ A spike on 27 December 2026 ran Stryker 10.2.0 with Vitest 5.1.2 on `packages/co
 
 The slice has these parts:
 
-- **Command.** `mise run test:mutation` runs Stryker on `packages/core/src/`. It scores two test sets and labels each score with its set. The fast set is the core unit tests, with coverage per test. The whole set adds the conformance cases and the core scenario tests, through the Stryker command runner.
-- **CI job.** A `mutation` job in `ci.yml` runs the fast set on the changed core files of a pull request. It writes the score to the job summary. `ci-ok` does not need it, as [engineering §6](../../docs/architecture/engineering.md#6-pull-request-gates) states.
+- **Command.** `mise run test:mutation` runs Stryker on `packages/core/src/`. It scores one of two test sets and labels the score with its set. The unit set is the core unit tests, with coverage per test. The all set adds the conformance cases and the core scenario tests, through the Stryker command runner.
+- **CI job.** A `mutation` job in `ci.yml` runs the unit set on the changed core files of a pull request. It writes the score to the job summary. `ci-ok` does not need it, as [engineering §6](../../docs/architecture/engineering.md#6-pull-request-gates) states.
 - **Report.** `report.md` in this folder gives both scores for each file, the run times and the main kinds of surviving mutant. It ends with a threshold proposal for the project lead.
 
 ## 3. Non-goals
@@ -42,11 +42,11 @@ The slice has these parts:
 | Risk | Effect | Response |
 |---|---|---|
 | The four limit tests in `limits.test.ts` time out under Stryker | The first test run fails | Leave them out of both sets, and say so in the report |
-| The whole set runs every test for each mutant | A whole run took 21 minutes on 4 CPUs | The whole set runs only by hand. CI runs the fast set on changed files within the 10 minute budget of [pins §9](../../docs/architecture/pins.md#9-time-budgets). |
+| The all set runs every test for each mutant | A run of the all set took 21 minutes on 4 CPUs | The all set runs only by hand. CI runs the unit set on changed files within the 10 minute budget of [pins §9](../../docs/architecture/pins.md#9-time-budgets). |
 | Equivalent mutants do not change behaviour | 100% is not reachable, and a score misleads | The report samples the survivors and counts the equivalent ones |
-| A scenario test of Stryker itself is slow | The factory tests take longer | The scenario test mutates one small fixture file, not the parser |
+| A scenario test of Stryker itself is slow | The factory tests take longer | The scenario tests mutate one small core file, not the whole parser |
 | The diff exceeds the appetite | The review takes too long | Over twice the appetite, go back to the project lead (U36) |
 
-## 5. Next step
+## 5. Approval
 
-The project lead approves the lane and the appetite. Then run `/speckit-specify`.
+The project lead approved the brief as drafted, in the Small lane, on 27 December 2026. Next: `/speckit-specify`.

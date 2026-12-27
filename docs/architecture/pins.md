@@ -145,7 +145,7 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | Fuzz | Jazzer.js | 4.0.0 | Fuzz tests for JavaScript | ENG-11 |
 | Differential parser test | commonmark.js | 0.31.2 | CommonMark reference parser in JavaScript | ENG-11 |
 | Differential YAML test | `yaml` | 2.9.1 | JavaScript YAML parser, a reference for fuzz target F3 | ENG-11 |
-| Mutation | Stryker, Vitest runner | 10.1.1 | Mutation tests | ENG-10 |
+| Mutation | Stryker, Vitest runner | 10.2.0 | Mutation tests | ENG-10 |
 | Benchmarks | tinybench | 6.2.5 | JavaScript micro-benchmarks | ENG-10 |
 | Benchmarks | Go `testing.B` | Go toolchain (§4) | Go benchmarks | ENG-10 |
 | Go | `gofmt` | Go toolchain (§4) | Go code formatter | ENG-07 |
