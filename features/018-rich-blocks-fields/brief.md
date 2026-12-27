@@ -5,7 +5,7 @@
 > - **Who:** each session that builds SL-12, SL-21, SL-27 or SL-39 on the tree, and the project lead, who approves this brief.
 > - **Decision:** Feature lane, with an appetite of 550 lines of code and config. Heading ids and slugs move to a new slice, SL-59.
 
-**Status:** draft. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [format §4](../../docs/architecture/format.md#4-rich-blocks), [format §6](../../docs/architecture/format.md#6-front-matter).
+**Status:** approved by the project lead on 27 December 2026. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [format §4](../../docs/architecture/format.md#4-rich-blocks), [format §6](../../docs/architecture/format.md#6-front-matter).
 
 ## 1. Problem
 
