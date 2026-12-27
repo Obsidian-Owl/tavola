@@ -153,6 +153,338 @@
       "rules": {
         "no-restricted-properties": "off"
       }
+    },
+    {
+      "files": ["packages/core/src/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "fs",
+                "message": "@tavola/core does no I/O (engineering §3)."
+              },
+              {
+                "name": "path",
+                "message": "@tavola/core does no I/O (engineering §3)."
+              },
+              {
+                "name": "child_process",
+                "message": "@tavola/core does no I/O (engineering §3)."
+              },
+              {
+                "name": "net",
+                "message": "@tavola/core does no I/O (engineering §3)."
+              },
+              {
+                "name": "http",
+                "message": "@tavola/core does no I/O (engineering §3)."
+              },
+              {
+                "name": "https",
+                "message": "@tavola/core does no I/O (engineering §3)."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["node:*"],
+                "message": "@tavola/core does no I/O (engineering §3)."
+              }
+            ]
+          }
+        ],
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "fetch",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "name": "XMLHttpRequest",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "name": "WebSocket",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "name": "EventSource",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "name": "process",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "name": "require",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "name": "navigator",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "name": "importScripts",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "name": "WebTransport",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "name": "Worker",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "name": "SharedWorker",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "name": "RTCPeerConnection",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "name": "WebSocketStream",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          }
+        ],
+        "no-restricted-properties": [
+          "error",
+          {
+            "property": "innerHTML",
+            "message": "An HTML sink. @tavola/core writes no markup (engineering §3)."
+          },
+          {
+            "property": "outerHTML",
+            "message": "An HTML sink. @tavola/core writes no markup (engineering §3)."
+          },
+          {
+            "property": "insertAdjacentHTML",
+            "message": "An HTML sink. @tavola/core writes no markup (engineering §3)."
+          },
+          {
+            "property": "srcdoc",
+            "message": "An HTML sink. @tavola/core writes no markup (engineering §3)."
+          },
+          {
+            "property": "setHTMLUnsafe",
+            "message": "An HTML sink. @tavola/core writes no markup (engineering §3)."
+          },
+          {
+            "property": "createContextualFragment",
+            "message": "An HTML sink. @tavola/core writes no markup (engineering §3)."
+          },
+          {
+            "property": "parseFromString",
+            "message": "An HTML sink. @tavola/core writes no markup (engineering §3)."
+          },
+          {
+            "property": "parseHTMLUnsafe",
+            "message": "An HTML sink. @tavola/core writes no markup (engineering §3)."
+          },
+          {
+            "object": "globalThis",
+            "property": "fetch",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "globalThis",
+            "property": "XMLHttpRequest",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "globalThis",
+            "property": "WebSocket",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "globalThis",
+            "property": "EventSource",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "globalThis",
+            "property": "navigator",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "globalThis",
+            "property": "importScripts",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "globalThis",
+            "property": "process",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "globalThis",
+            "property": "require",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "self",
+            "property": "fetch",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "self",
+            "property": "XMLHttpRequest",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "self",
+            "property": "WebSocket",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "self",
+            "property": "EventSource",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "self",
+            "property": "navigator",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "self",
+            "property": "importScripts",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "self",
+            "property": "process",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "self",
+            "property": "require",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "window",
+            "property": "fetch",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "window",
+            "property": "XMLHttpRequest",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "window",
+            "property": "WebSocket",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "window",
+            "property": "EventSource",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "window",
+            "property": "navigator",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "window",
+            "property": "importScripts",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "window",
+            "property": "process",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "window",
+            "property": "require",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "property": "sendBeacon",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "globalThis",
+            "property": "WebTransport",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "globalThis",
+            "property": "Worker",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "globalThis",
+            "property": "SharedWorker",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "globalThis",
+            "property": "RTCPeerConnection",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "globalThis",
+            "property": "WebSocketStream",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "self",
+            "property": "WebTransport",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "self",
+            "property": "Worker",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "self",
+            "property": "SharedWorker",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "self",
+            "property": "RTCPeerConnection",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "self",
+            "property": "WebSocketStream",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "window",
+            "property": "WebTransport",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "window",
+            "property": "Worker",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "window",
+            "property": "SharedWorker",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "window",
+            "property": "RTCPeerConnection",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          },
+          {
+            "object": "window",
+            "property": "WebSocketStream",
+            "message": "@tavola/core does no I/O (engineering §3)."
+          }
+        ],
+        "import/no-nodejs-modules": "error"
+      }
     }
   ]
 }

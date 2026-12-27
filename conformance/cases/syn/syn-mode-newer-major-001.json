@@ -1,0 +1,49 @@
+{
+  "id": "syn-mode-newer-major-001",
+  "requirement": "R-SYN-007",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntavola: \"2.0\"\n---\n\nText.\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "tavola",
+      "version": "2.0",
+      "position": {
+        "start": { "line": 1, "column": 1, "offset": 0 },
+        "end": { "line": 6, "column": 1, "offset": 29 }
+      },
+      "children": [
+        {
+          "type": "frontmatter",
+          "format": "yaml",
+          "value": "tavola: \"2.0\"",
+          "position": {
+            "start": { "line": 1, "column": 1, "offset": 0 },
+            "end": { "line": 3, "column": 4, "offset": 21 }
+          }
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "value": "Text."
+            }
+          ]
+        }
+      ]
+    },
+    "diagnostics": [
+      {
+        "rule": "meta.version-unsupported",
+        "severity": "error",
+        "location": { "startLine": 2, "startColumn": 1 }
+      }
+    ]
+  }
+}

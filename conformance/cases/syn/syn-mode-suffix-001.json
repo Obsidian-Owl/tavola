@@ -1,0 +1,42 @@
+{
+  "id": "syn-mode-suffix-001",
+  "requirement": "R-SYN-007",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "# Note\n",
+    "fileName": "note.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "tavola",
+      "children": [
+        {
+          "type": "heading",
+          "depth": 1,
+          "children": [
+            {
+              "type": "text",
+              "value": "Note",
+              "position": {
+                "start": { "line": 1, "column": 3, "offset": 2 },
+                "end": { "line": 1, "column": 7, "offset": 6 }
+              }
+            }
+          ],
+          "position": {
+            "start": { "line": 1, "column": 1, "offset": 0 },
+            "end": { "line": 1, "column": 7, "offset": 6 }
+          }
+        }
+      ],
+      "position": {
+        "start": { "line": 1, "column": 1, "offset": 0 },
+        "end": { "line": 2, "column": 1, "offset": 7 }
+      }
+    },
+    "diagnostics": []
+  }
+}

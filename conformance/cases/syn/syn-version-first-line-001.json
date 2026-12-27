@@ -1,0 +1,43 @@
+{
+  "id": "syn-version-first-line-001",
+  "requirement": "R-SYN-007",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntitle: x\ntavola: \"1.10\"\ntavola: \"1.2\"\n---\n\nText.\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "tavola",
+      "version": "1.10",
+      "position": {
+        "start": { "line": 1, "column": 1, "offset": 0 },
+        "end": { "line": 8, "column": 1, "offset": 53 }
+      },
+      "children": [
+        {
+          "type": "frontmatter",
+          "format": "yaml",
+          "value": "title: x\ntavola: \"1.10\"\ntavola: \"1.2\"",
+          "position": {
+            "start": { "line": 1, "column": 1, "offset": 0 },
+            "end": { "line": 5, "column": 4, "offset": 45 }
+          }
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "value": "Text."
+            }
+          ]
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}

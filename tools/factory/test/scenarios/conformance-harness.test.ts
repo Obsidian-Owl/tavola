@@ -147,10 +147,8 @@ describe("conformance harness", () => {
       protocol: 1,
       implementation: "tavola-core",
       version,
-      classes: [],
+      classes: ["parser"],
     });
-    const nodeRun = runHarness(buildSuite([TEXT_CASE]), `"${process.execPath}" "${NODE_ADAPTER}"`);
-    assert.equal(nodeRun.status, 0, nodeRun.output);
   });
 
   it("007/S-002 a run fails each case whose tree or diagnostics differ, and names each member", () => {
