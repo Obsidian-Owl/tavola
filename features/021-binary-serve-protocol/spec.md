@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** `@tavola/cli` gives `tavola version` and `tavola serve --stdio`, and `node --build-sea` builds it as the native binary on six targets.
 > - **Who:** the sessions that build the Go and Python wrappers, the validator and the release, and the project lead, who reviews this spec.
-> - **Decision:** `serve` answers `parse` for `text` or base64 `bytes`. Each parse runs in a Worker with the 2 s deadline of pins §10, and a request line has a size cap.
+> - **Decision:** `serve` answers `parse` for `text` or base64 `bytes`. Each parse runs in a Worker with the parse time limit of pins §10, and a request line has a size cap.
 
 **Status:** current. **Read next:** [brief](brief.md#1-problem), [plan](plan.md), [implementation §3.2](../../docs/architecture/implementation.md#32-the-binary).
 

@@ -3,7 +3,7 @@
  * It posts `ready` once the core has loaded. `serve` ends it at the parse time limit (FR-007).
  */
 import { parentPort } from "node:worker_threads";
-import { parse } from "../../core/src/index.ts";
+import { parse } from "@tavola/core";
 
 /** The request that serve posts. serve builds it, so a wrong shape is a fault in serve. */
 function readMessage(message: unknown): { bytes: Uint8Array; fileName?: string } | undefined {

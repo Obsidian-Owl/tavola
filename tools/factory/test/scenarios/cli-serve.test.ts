@@ -81,7 +81,7 @@ describe("021 binary and serve protocol", () => {
       await checkCompileCache();
       if (process.platform !== "win32") await checkInspectorSignal();
     }
-    for (const args of [["frobnicate"], ["serve"], ["version", "--yaml"]]) {
+    for (const args of [["frobnicate"], ["serve"], ["version", "--yaml"], ["version --json"]]) {
       const bad = runCli(args);
       assert.equal(bad.status, 2, `exit code of ${args.join(" ")}`);
       assert.equal(bad.stdout, "");

@@ -11,7 +11,7 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 
 ## Phase 0: setup (implementer, no product code)
 
-- [X] T001 Add the package shell of `@tavola/cli`: its manifest with the `tavola` bin, `@tavola/core` and esbuild, its `tsconfig.json`, and the workspace, `tsc -b` and knip entries. Commit as `chore(cli): add the @tavola/cli package shell`. Files: `packages/cli/package.json`, `packages/cli/tsconfig.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `tsconfig.json`, `knip.json`
+- [X] T001 Add the package shell of `@tavola/cli`: its manifest with `@tavola/core` and esbuild (SL-19 adds the `tavola` bin), its `tsconfig.json`, and the workspace, `tsc -b` and knip entries. Commit as `chore(cli): add the @tavola/cli package shell`. Files: `packages/cli/package.json`, `packages/cli/tsconfig.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `tsconfig.json`, `knip.json`
 
 ## Phase 1: red tests (test author)
 

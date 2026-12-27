@@ -59,6 +59,8 @@ The CI job `binary` runs on `ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15`, `mac
 | A Worker for each parse | S-006 | A timer on the main thread cannot stop a synchronous parse. A child process for each request costs about 40 ms of start-up. |
 | The Worker as a bundled string | S-008, FR-010 | A Worker file beside the binary breaks FR-010. SEA assets would need two code paths, one for npm and one for the binary. |
 | A chunked line reader | S-007 | `readline` holds a whole line in memory before it gives it, so a huge line fills memory. |
+| The package `@tavola/cli` | S-001 | Core exports a library and has no command line. A script in `tools/` would not ship in the binary or on npm. |
+| `TAVOLA_BIN` in the scenario tests | S-008, FR-011 | Tests that run only from source would not prove the built binary on each target. |
 | A six-target matrix job | FR-011 | One Linux job cannot prove the macOS signature step or the Windows `.exe`. |
 
 ## 5. Names

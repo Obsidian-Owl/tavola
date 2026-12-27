@@ -24,7 +24,7 @@
 The slice has three parts:
 
 - **CLI and protocol.** `@tavola/cli` with `tavola version`, `version --json` and `serve --stdio`, as implementation §3.2 gives them. `serve` answers `parse` with the tree and diagnostics of `@tavola/core`. A line that is not a valid request gives an error response, and the process stays alive. A request MAY carry `bytes` (base64) in place of `text`, so a file that is not valid UTF-8 reaches the core unchanged (O33).
-- **Time and size limits (O46).** Each parse runs in a Worker thread. At the 2 s parse time limit of [pins §10](../../docs/architecture/pins.md#10-resource-limits), `serve` ends the Worker, answers `limit.exceeded` and starts a new Worker. A request line over the file limit, as base64, plus a small envelope gives an error. `serve` never buffers more.
+- **Time and size limits (O46).** Each parse runs in a Worker thread. At the parse time limit of [pins §10](../../docs/architecture/pins.md#10-resource-limits), `serve` ends the Worker, answers the [timeout error](../../docs/architecture/implementation.md#32-the-binary) and starts a new Worker. A request line over the file limit, as base64, plus a small envelope gives an error. `serve` never buffers more.
 - **Build and proof.** `node --build-sea` with Node 26.15.0 builds `tavola` on each of the six targets, on a native GitHub runner. On each runner, the job runs `version --json` and all parser cases through a binary adapter in `tools/conformance/`. A spike built a Linux binary with a Worker that ends at its deadline.
 
 Shared paths: implementation §3.2, the O46 row, `.github/workflows/ci.yml`, `mise.toml` and the roadmap rows of SL-13 and SL-60.

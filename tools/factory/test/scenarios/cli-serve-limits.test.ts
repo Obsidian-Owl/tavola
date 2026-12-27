@@ -17,8 +17,10 @@ function peakMemory(pid: number | undefined): number | undefined {
 describe("021 serve limits", () => {
   it("021/S-006 serve ends a parse at the 2 s limit and answers the next request", {
     timeout: 60_000,
-  }, async () => {
+  }, async (context) => {
     const session = new ServeSession();
+    // A failed test must not leave serve running, or the job waits on it.
+    context.after(() => session.child.kill());
     // O46 bodies: micromark takes far more than 2 s on each one.
     const bodies = [
       `${"*a".repeat(16_000)}${"a*".repeat(16_000)}\n`,
@@ -48,6 +50,8 @@ describe("021 serve limits", () => {
     timeout: 300_000,
   }, async (context) => {
     const session = new ServeSession();
+    // A failed test must not leave serve running, or the job waits on it.
+    context.after(() => session.child.kill());
     const chunk = "a".repeat(MEBIBYTE);
     await session.writeAndDrain('{"id": 1, "op": "parse", "input": {"text": "');
     // 400 MiB, far over the cap plus the memory margin, so a serve that held the line would fail.

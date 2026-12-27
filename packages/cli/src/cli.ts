@@ -12,16 +12,17 @@ delete process.env.NODE_COMPILE_CACHE;
 const USAGE = "usage: tavola version [--json]\n       tavola serve --stdio\n";
 
 async function main(args: string[]): Promise<number> {
-  const command = args.join(" ");
-  if (command === "version") {
+  // Each argument is compared whole, so one argument "version --json" is not two.
+  const command = JSON.stringify(args);
+  if (command === JSON.stringify(["version"])) {
     process.stdout.write(`tavola ${manifest.version}\n`);
     return 0;
   }
-  if (command === "version --json") {
+  if (command === JSON.stringify(["version", "--json"])) {
     process.stdout.write(`${JSON.stringify({ version: manifest.version })}\n`);
     return 0;
   }
-  if (command === "serve --stdio") {
+  if (command === JSON.stringify(["serve", "--stdio"])) {
     await serve(process.stdin, process.stdout);
     return 0;
   }
