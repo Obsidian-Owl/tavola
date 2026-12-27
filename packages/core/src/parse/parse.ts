@@ -37,7 +37,11 @@ function toTreeNode(map: ByteMap, built: BuildNode): Node {
   for (const [key, field] of Object.entries(fields)) {
     if (field !== null && field !== undefined) converted[key] = field;
   }
-  const result: Node & Record<string, unknown> = { ...converted, type: built.type, position };
+  const result: { [field: string]: unknown; type: string; position: Position } = {
+    ...converted,
+    type: built.type,
+    position,
+  };
   if (children !== undefined) result.children = children.map((child) => toTreeNode(map, child));
   return result;
 }
