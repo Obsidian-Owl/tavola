@@ -28,6 +28,13 @@ describe("readRequest", () => {
     });
   });
 
+  it("reads 30 MB of base64 without a stack overflow", () => {
+    const request = readRequest(
+      line({ id: 1, op: "parse", input: { bytes: "AAAA".repeat(10_000_000) } }),
+    );
+    expect(request.ok && request.bytes.length).toBe(30_000_000);
+  });
+
   it("writes a lone surrogate in text as U+FFFD", () => {
     const request = readRequest(line({ id: 1, op: "parse", input: { text: "\ud800" } }));
     expect(request).toMatchObject({ ok: true, bytes: Buffer.from([0xef, 0xbf, 0xbd]) });
@@ -52,6 +59,9 @@ describe("readRequest", () => {
     [line({ id: 1, op: "parse", input: { bytes: "Y Q==" } }), 1],
     [line({ id: 1, op: "parse", input: { bytes: "YQ==YQ==" } }), 1],
     [line({ id: 1, op: "parse", input: { bytes: "-_8=" } }), 1],
+    [line({ id: 1, op: "parse", input: { bytes: "A===" } }), 1],
+    [line({ id: 1, op: "parse", input: { bytes: "AA=A" } }), 1],
+    [line({ id: 1, op: "parse", input: { bytes: "AAA" } }), 1],
     [line({ id: 1, op: "parse", input: { text: "", fileName: 3 } }), 1],
   ])("gives a fault for %s", (text, id) => {
     const request = readRequest(text);

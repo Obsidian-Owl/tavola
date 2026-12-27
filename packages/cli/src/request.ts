@@ -20,8 +20,16 @@ export interface RequestFault {
 }
 
 const OPERATIONS: ReadonlySet<string> = new Set(["parse", "validate", "fix"]);
-/** Base64 with padding, as RFC 4648 §4 gives it. Each group has one match, so the test is linear. */
-const BASE64 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
+/**
+ * Base64 alphabet with up to two pad characters at the end. With a length that is a multiple
+ * of 4, that is base64 with padding, as RFC 4648 §4 gives it. A repeated group would overflow
+ * the regular expression stack on a 30 MB input, so the pattern has none.
+ */
+const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/;
+
+function isBase64(text: string): boolean {
+  return text.length % 4 === 0 && BASE64.test(text);
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -43,7 +51,7 @@ function readBytes(input: Record<string, unknown>): Uint8Array | string {
   if (text !== undefined) {
     return typeof text === "string" ? Buffer.from(text, "utf8") : "input.text is not a string";
   }
-  if (typeof bytes !== "string" || !BASE64.test(bytes)) {
+  if (typeof bytes !== "string" || !isBase64(bytes)) {
     return "input.bytes is not base64 with padding";
   }
   return Buffer.from(bytes, "base64");

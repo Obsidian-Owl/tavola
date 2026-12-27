@@ -121,10 +121,20 @@ export async function serve(input: Readable, output: Writable): Promise<void> {
   const runner = new ParseRunner();
   try {
     for await (const line of readLines(input)) {
-      const response =
-        line === undefined
-          ? failure(null, "request.too-large", "the line is over the 48 MiB cap")
-          : await answer(runner, line);
+      let response: object;
+      try {
+        response =
+          line === undefined
+            ? failure(null, "request.too-large", "the line is over the 48 MiB cap")
+            : await answer(runner, line);
+      } catch (cause) {
+        // A fault in serve itself still gives one response, so the process stays alive (FR-009).
+        response = failure(
+          null,
+          "parse.failed",
+          cause instanceof Error ? cause.message : String(cause),
+        );
+      }
       if (!output.write(`${JSON.stringify(response)}\n`)) await once(output, "drain");
     }
   } finally {
