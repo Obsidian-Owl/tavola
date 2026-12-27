@@ -5,7 +5,7 @@
 > - **Who:** each session that builds the viewer, the canonical writer or the validator on the tree, and the project lead, who approves this brief.
 > - **Decision:** Feature lane, with an appetite of 450 lines of code and config, and an in-house SHA-256 so that `parse` stays synchronous.
 
-**Status:** draft. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [asset section](../../docs/spec/assets-section.md), [packaging §3](../../docs/architecture/packaging.md#3-asset-section).
+**Status:** current. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [asset section](../../docs/spec/assets-section.md), [packaging §3](../../docs/architecture/packaging.md#3-asset-section).
 
 ## 1. Problem
 
@@ -54,6 +54,6 @@ Shared paths: `packages/core/src/parse/parse.ts`, `packages/core/package.json`, 
 | A section that is not quite valid is read as valid | A tree that other parsers do not give | A case for each grammar rule, and near misses such as a space at a line end, `--` in a path and non-canonical padding |
 | The diff exceeds the appetite | The review takes too long | Over twice the appetite, go back to the project lead (U36) |
 
-## 6. Next step
+## 6. Approval
 
-The project lead approves the lane, the appetite and the two choices. Then run `/speckit-specify`.
+The project lead approved the brief as drafted, in the Feature lane, on 27 December 2026. They chose the in-house SHA-256. An asset over a limit fails, with every later asset in file order. Next: `/speckit-specify`.
