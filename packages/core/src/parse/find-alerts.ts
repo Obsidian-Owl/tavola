@@ -73,11 +73,46 @@ function dropSetextMarker(
     delete heading.children;
     return true;
   }
+  const next = quote.children?.[1];
+  const gap =
+    next === undefined ? null : LINE_GAP.exec(text.slice(heading.endUnit, next.startUnit));
+  if (next !== undefined && gap !== null && joinsParagraph(next, text)) {
+    // With the marker line gone, the underline and the next line make one paragraph.
+    prependText(next, underline.replace(/[ \t]+$/, "") + gap[1], start);
+    quote.children?.shift();
+    return true;
+  }
   heading.type = "paragraph";
   heading.children = [
     { type: "text", value: underline, startUnit: start, endUnit: heading.endUnit },
   ];
   return true;
+}
+
+/** One line end, then the quote prefix: no blank line parts two blocks. */
+const LINE_GAP = /^[ \t]*(\r\n|\r|\n) {0,3}>[ \t]*$/;
+
+/** Whether `block` is a paragraph, or a setext heading, that a paragraph line above would join. */
+function joinsParagraph(block: BuildNode, text: string): boolean {
+  if (block.type === "paragraph") return true;
+  return (
+    block.type === "heading" &&
+    !/^#{1,6}(?:[ \t]|$)/.test(text.slice(block.startUnit, block.startUnit + 8))
+  );
+}
+
+/** Put `value` before the first inline node of `block`, from code unit `start`. */
+function prependText(block: BuildNode, value: string, start: number): void {
+  const children = block.children ?? [];
+  const [first] = children;
+  if (first?.type === "text") {
+    first.value = value + String(first.value);
+    first.startUnit = start;
+  } else {
+    children.unshift({ type: "text", value, startUnit: start, endUnit: block.startUnit });
+  }
+  block.children = children;
+  block.startUnit = start;
 }
 
 /** The kind of alert that `quote` starts with, and the match of its marker line, or undefined. */

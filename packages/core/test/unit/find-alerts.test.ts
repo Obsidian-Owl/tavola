@@ -71,3 +71,29 @@ test("the content start skips every space after the quote marker", () => {
     children: [{ type: "paragraph", position: { start: { offset: 14 } } }],
   });
 });
+
+test("a paragraph underline after the marker joins the next line", () => {
+  const { tree } = parse(new TextEncoder().encode("> [!NOTE]\n> ===\n> hello *x*\n"));
+  expect(tree.children[0]).toMatchObject({
+    type: "alert",
+    children: [
+      {
+        type: "paragraph",
+        position: { start: { offset: 12 }, end: { offset: 27 } },
+        children: [
+          { type: "text", value: "===\nhello ", position: { start: { offset: 12 } } },
+          { type: "emphasis" },
+        ],
+      },
+    ],
+  });
+  const crlf = parse(new TextEncoder().encode("> [!NOTE]\r\n> --\r\n> hello\r\n")).tree;
+  expect(crlf.children[0]).toMatchObject({
+    type: "alert",
+    children: [{ type: "paragraph", children: [{ type: "text", value: "--\r\nhello" }] }],
+  });
+  const apart = parse(new TextEncoder().encode("> [!NOTE]\n> ===\n>\n> hello\n")).tree;
+  expect(apart.children[0]).toMatchObject({
+    children: [{ type: "paragraph" }, { type: "paragraph" }],
+  });
+});
