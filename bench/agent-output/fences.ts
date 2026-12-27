@@ -128,7 +128,8 @@ export function checkFences(text: string, bodyStart: number): Diagnostic[] {
       });
     } else {
       const open = stack[0].fence;
-      const closer = open.char.repeat(open.length);
+      // Close the inner fences first: a closer for the outer fence alone would close an inner fence instead.
+      const closer = [...stack].reverse().map((item) => item.fence.char.repeat(item.fence.length)).join("\n");
       const needsNewline = !text.endsWith("\n");
       diagnostics.push({
         rule: "fence.unclosed",
@@ -139,7 +140,7 @@ export function checkFences(text: string, bodyStart: number): Diagnostic[] {
         fixes: [
           {
             applicability: "machineApplicable",
-            description: "Close the fence at the end of the file.",
+            description: "Close the open fences at the end of the file.",
             edits: [{ start: text.length, end: text.length, newText: `${needsNewline ? "\n" : ""}${closer}\n` }],
           },
         ],
