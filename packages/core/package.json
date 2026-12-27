@@ -23,6 +23,7 @@
   },
   "devDependencies": {
     "@tavola/schemas": "workspace:*",
-    "micromark-util-types": "catalog:"
+    "micromark-util-types": "catalog:",
+    "yaml": "catalog:"
   }
 }
