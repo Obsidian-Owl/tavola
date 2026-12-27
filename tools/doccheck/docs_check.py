@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Structure checks for the Tavola documentation standard (docs/STANDARD.md).
 
-Checks every Markdown file in the repository (except node_modules and .git):
+Checks every Markdown file in the repository (except node_modules, .git and the .stryker-tmp sandbox):
   - links: each relative link resolves to a file, and each #anchor to a heading
   - header: the header rule of docs/STANDARD.md section 3, for each layer:
       L0      summary box and Status line
@@ -178,7 +178,7 @@ def anchors(text):
 
 def md_files(root):
     for d, dirs, files in os.walk(root):
-        dirs[:] = [x for x in dirs if x not in (".git", "node_modules")]
+        dirs[:] = [x for x in dirs if x not in (".git", "node_modules", ".stryker-tmp")]
         for f in files:
             if f.endswith(".md"):
                 yield os.path.join(d, f)
