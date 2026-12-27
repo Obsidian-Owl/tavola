@@ -121,7 +121,17 @@ async function answer(runner: ParseRunner, line: string): Promise<object> {
   if (request.op !== "parse") {
     return failure(request.id, "op.unsupported", `${request.op} needs the validator of SL-27`);
   }
-  const outcome = await runner.run(request);
+  let outcome: Outcome;
+  try {
+    outcome = await runner.run(request);
+  } catch (cause) {
+    // A fault in the runner keeps the request id, so the caller can match the answer.
+    return failure(
+      request.id,
+      "parse.failed",
+      cause instanceof Error ? cause.message : String(cause),
+    );
+  }
   if (outcome.kind === "result") return { id: request.id, ok: true, result: outcome.result };
   if (outcome.kind === "timeout") {
     return failure(request.id, "parse.timeout", "the parse ran past the parse time limit");
@@ -173,7 +183,8 @@ export async function serve(input: Readable, output: Writable): Promise<void> {
             ? failure(null, "request.too-large", "the line is over the 48 MiB cap")
             : await answer(runner, line);
       } catch (cause) {
-        // A fault in serve itself still gives one response, so the process stays alive (FR-009).
+        // Last defence: no input is known to reach here. A fault before the request id
+        // is read still gives one response, so the process stays alive (FR-009).
         response = failure(
           null,
           "parse.failed",
