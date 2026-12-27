@@ -34,7 +34,7 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/`. Each test r
 | S-004 | Inline comments, a comment block, a block with a comment and other text, a processing instruction, a declaration, CDATA and a `<script>` line | `parse` reads each file | Each whole comment gives a `comment` node with the text between `<!--` and `-->`. Each other run stays an `html` node. | 3, from the plan |
 | S-005 | Reserved containers with a name, a label and attributes, inside the root, a list item and a block quote | `parse` reads each file | Each gives a `container` node with its `name`, `label`, `id` and `attributes`. Its children are the blocks between its fence lines. | 3, from the plan |
 | S-006 | Nested containers, an unclosed container, near-miss fence lines, leaf and inline forms, and `:::` in a code block | `parse` reads each file | Nesting and closing follow FR-009. Each line that does not match the grammar stays text, and so do `::name` and `:name`. | 3, from the plan |
-| S-007 | Bodies at the body byte limit, made of nested containers, open containers, a fence line of spaces with no closing brace, unpaired tags, tag pairs or nested tag pairs | `parse` reads each file | Containers and pairs past the nesting limits give the fallback of FR-011. Each body parses in less than 3 times a control body of the same size, plus 500 ms. | 3, from the plan |
+| S-007 | Bodies up to the body byte limit, made of nested containers, open containers, a fence line of spaces with no closing brace, unpaired tags, tag pairs or nested tag pairs | `parse` reads each file | Containers and pairs past the nesting limits give the fallback of FR-011. Each body parses in less than 3 times a control body of the same size, plus 500 ms. | 3, from the plan |
 
 ## 3. Rules
 
@@ -45,7 +45,7 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/`. Each test r
 | FR-003 | The opening tags are exactly `<sub>`, `<sup>` and `<kbd>`, and the closing tags `</sub>`, `</sup>` and `</kbd>`. Two tags MUST pair only as inline `html` nodes with the same parent, in one paragraph, heading or table cell. |
 | FR-004 | A closing tag pairs with the innermost open tag of its name. The pair becomes a `subscript`, `superscript` or `keyboard` node, whose children are the nodes between the tags. |
 | FR-005 | A closing tag with no open tag of its name MUST stay an `html` node. When an open tag of another name is inside the innermost one of its name, the pairs overlap. Each open tag from the innermost one of its name on, and the closing tag, MUST stay `html` nodes. |
-| FR-006 | An `html` node whose value is one whole HTML comment MUST become a `comment` node. Its `value` is the text between `<!--` and `-->`, as written. This holds for inline comments and for comment blocks. |
+| FR-006 | An `html` node whose value is one whole HTML comment MUST become a `comment` node. Its `value` is the text between `<!--` and `-->`, as written. This holds for inline comments and for comment blocks. Spaces and tabs after the `-->` of a comment block still leave one whole comment. A comment whose text holds `--!>` MUST stay an `html` node. |
 | FR-007 | Every other `html` node MUST stay an `html` node with its value unchanged. That covers HTML blocks, other tags, processing instructions, declarations and CDATA. |
 | FR-008 | A reserved container opens on a line that matches `container-open` and closes on a line that matches `container-close` ([grammar §6](../../docs/spec/tavola-grammar.md#6-reserved-containers)). A line that does not match MUST parse as it would without containers. |
 | FR-009 | The content between the fence lines MUST parse as blocks, as in a block quote. The first line that matches `container-close`, with at least as many colons as the opener, closes it. An unclosed container ends where its parent ends. |
@@ -67,6 +67,7 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/`. Each test r
 - `<sub >` and `</sub >` are valid HTML, but not exact, so they stay `html` nodes.
 - `*a<sub>b*</sub>` opens in emphasis and closes outside it. The tags have two parents, so both stay `html` nodes.
 - `<!-- a --> b` as a block holds a comment and other text, so it stays one `html` node. `<!-->` and `<!--->` give empty comments.
+- `<!-- a --!> b -->` is one comment in CommonMark, but a browser ends it at `--!>` and shows ` b -->`. It stays an `html` node, so both show the same text.
 - A `:::` line inside a `:::` container closes the outer container. A nested container needs an outer fence with more colons, such as `::::`.
 - `:::note Title`, `:::Note` and `::: note extra` do not match the grammar, so they stay paragraph text.
 - A container opener can interrupt a paragraph, like a code fence.

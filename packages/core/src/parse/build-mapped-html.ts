@@ -14,8 +14,9 @@ const PAIR_TYPES: Readonly<Record<string, string>> = {
 const TAG = /^<(\/?)(sub|sup|kbd)>$/;
 const COMMENT_OPEN = "<!--";
 const COMMENT_CLOSE = "-->";
-
-/** The inline nesting limit of pins §10, which a pair counts in (FR-011 of SL-09). */
+/** The close that browsers also accept, so a comment that holds it reads differently there. */
+const BROWSER_CLOSE = "--!>";
+const TRAILING_BLANKS = /[ \t]+$/;
 
 /** Parents whose `html` children are HTML blocks, not inline HTML. */
 const FLOW_PARENTS = new Set([
@@ -31,13 +32,19 @@ const BLOCK_PARENTS = new Set(["list", "table", "tableRow"]);
 /** Parents of inline content, at inline depth 0. */
 const INLINE_ROOTS = new Set(["heading", "paragraph", "tableCell"]);
 
-/** The text of a whole comment, or undefined when the value holds anything else too. */
-function findCommentText(value: string): string | undefined {
+/**
+ * The text of a whole comment, or undefined when the value holds anything else too (FR-006).
+ * Spaces and tabs after the close, which a comment block keeps, still leave a whole comment. A
+ * comment that holds `--!>` stays HTML, because a browser ends it there and shows the rest.
+ */
+function findCommentText(raw: string): string | undefined {
+  const value = raw.replace(TRAILING_BLANKS, "");
   if (!value.startsWith(COMMENT_OPEN)) return undefined;
   // `<!-->` and `<!--->` are whole comments too, so the search starts inside the opener.
   const end = value.indexOf(COMMENT_CLOSE, 2);
   if (end + COMMENT_CLOSE.length !== value.length) return undefined;
-  return value.slice(COMMENT_OPEN.length, Math.max(COMMENT_OPEN.length, end));
+  const text = value.slice(COMMENT_OPEN.length, Math.max(COMMENT_OPEN.length, end));
+  return text.includes(BROWSER_CLOSE) ? undefined : text;
 }
 
 /** The node that an `html` node becomes on its own: a comment, a break, or itself. */
@@ -130,6 +137,7 @@ class Mapper {
       const { slash, name } = readTag(child);
       const opened = slash === "/" ? stack.close(name) : undefined;
       const height = 1 + (opened?.height ?? 0);
+      // A pair counts in the inline limit of pins §10 (FR-011 of SL-55).
       if (opened !== undefined && depth + height <= DEPTH_LIMIT) {
         stack.note(height);
         out.push(this.foldPair(out, opened.index, child, name, height));

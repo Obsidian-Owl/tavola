@@ -107,3 +107,26 @@ test("pairs inside the inline nesting limit give no hit", () => {
     buildMappedHtml([paragraph(html("<sub>", 0), text("x", 5), html("</sub>", 6))]).hit,
   ).toBeUndefined();
 });
+
+/** A run of `count` nested `<sub>` pairs around `x`, from code unit `at`. */
+function nestedPairs(count: number, at: number): BuildNode[] {
+  const opens = Array.from({ length: count }, (_unused, index) => html("<sub>", at + index * 5));
+  const middle = at + count * 5;
+  const closes = Array.from({ length: count }, (_unused, index) =>
+    html("</sub>", middle + 1 + index * 6),
+  );
+  return [...opens, text("x", middle), ...closes];
+}
+
+test("the hit is the first pair in the text that meets the limit, not the first one mapped", () => {
+  const outer = nestedPairs(40, 0);
+  const emphasis: BuildNode = {
+    type: "emphasis",
+    startUnit: 1_000,
+    endUnit: 2_000,
+    children: nestedPairs(40, 1_000),
+  };
+  const built = buildMappedHtml([paragraph(...outer, emphasis)]);
+  // The 33rd closing tag of the outer run is the first that the limit keeps.
+  expect(built.hit).toBe(outer[40 + 1 + 32]?.startUnit);
+});

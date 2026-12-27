@@ -15,11 +15,11 @@ Each part is one file in `packages/core/src/parse/`, or a change to an SL-09 fil
 |---|---|---|
 | Fence line | `parse-container-fence.ts` | Parses one fence line with the regular expressions of [grammar §6](../../docs/spec/tavola-grammar.md#6-reserved-containers). It gives the colon count, `name`, `label`, `id` and `attributes`, or `undefined` (FR-008, FR-010). |
 | Construct | `container-construct.ts` | A micromark `document` construct on `:`. It opens on a line that the fence parser accepts. Its continuation closes the container on a `container-close` line with enough colons (FR-009). |
-| Tree | `build-tree.ts` | Opens a `container` node with the fence fields, and closes it. `tavolaContainer` joins the block levels of the depth cut (FR-011). |
+| Tree | `build-tree.ts` | Opens a `container` node with the fence fields, and closes it. `tavolaContainer` joins the block levels of the nesting fallback (FR-011). |
 | Mapper | `build-mapped-html.ts` | One pass over the body tree after the alert pass. It maps `break`, the three pairs and `comment` nodes (FR-002 to FR-007). |
 | Pass call | `parse.ts` | Calls the mapper on the body children. |
 
-**Construct.** A document construct, like a block quote, feeds every line to one flow tokenizer. A flow construct would parse each nesting level again, which cost 1.2 s for 800 nested containers in a spike ([research §1](research.md#1-decisions)). The construct counts its open containers in a per-parse map. Past 33 open, an opener line stays text inside the 33rd container, and the depth cut turns the 33rd into source text (FR-011).
+**Construct.** A document construct, like a block quote, feeds every line to one flow tokenizer. A flow construct would parse each nesting level again, which cost 1.2 s for 800 nested containers in a spike ([research §1](research.md#1-decisions)). The construct counts its open containers in a per-parse map. Past 33 open, an opener line stays text inside the 33rd container, and the nesting fallback turns the 33rd into source text (FR-011).
 
 **Continuation.** A line that does not start with a space or `:` continues at once. Else a sticky regular expression on the body text checks for `container-close` before any micromark attempt. A match sets `_closeFlow`, so micromark closes the flow and the deeper containers first. The next line then ends the container.
 

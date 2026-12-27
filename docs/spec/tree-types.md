@@ -69,7 +69,7 @@ interface Container extends Parent {
   attributes: Record<string, string>;
 }
 interface Html extends Node { type: "html"; value: string }       // shown as literal text
-interface Comment extends Node { type: "comment"; value: string } // shown as a closed "Hidden comment" marker
+interface Comment extends Node { type: "comment"; value: string } // value: the text between <!-- and -->, as written (U54); shown as a closed "Hidden comment" marker
 interface Subscript extends Parent { type: "subscript" }
 interface Superscript extends Parent { type: "superscript" }
 interface Keyboard extends Parent { type: "keyboard" }

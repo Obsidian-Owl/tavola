@@ -1,0 +1,45 @@
+{
+  "id": "syn-html-comment-002",
+  "requirement": "R-SYN-008",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "<!-- x -->  \t\n\n<!-- a --!> b -->\n\np <!-- c --!> d --> q\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "children": [
+        {
+          "type": "comment",
+          "value": " x "
+        },
+        {
+          "type": "html",
+          "value": "<!-- a --!> b -->"
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "value": "p "
+            },
+            {
+              "type": "html",
+              "value": "<!-- c --!> d -->"
+            },
+            {
+              "type": "text",
+              "value": " q"
+            }
+          ]
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}

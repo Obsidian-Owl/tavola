@@ -78,6 +78,24 @@ function assertDepthFallback(parse: Parse): void {
   assert.equal(countType(mixed, "container"), 12);
 }
 
+/** A paragraph of `levels` nested emphasis runs around `x`. */
+function deepEmphasis(levels: number): string {
+  let open = "";
+  let close = "";
+  for (let level = 0; level < levels; level += 1) {
+    const mark = level % 2 === 0 ? "*" : "_";
+    open += `${mark}a `;
+    close = ` a${mark}${close}`;
+  }
+  return `${open}x${close}`;
+}
+
+/** The count of `limit.exceeded` diagnostics for `text`. */
+function countHits(parse: Parse, text: string): number {
+  const { result } = timeParse(parse, text);
+  return result.diagnostics.filter((hit) => hit.rule === "limit.exceeded").length;
+}
+
 /** Assert that `text` parses within `bound` ms, and give its result. */
 function assertWithin(parse: Parse, label: string, text: string, bound: number): ParseResult {
   const { result, millis } = timeParse(parse, text);
@@ -127,6 +145,7 @@ describe("reserved containers", () => {
     assert.equal(countType(nestedPairs.tree, "html"), 2 * (10_000 - 32));
     const pairHits = nestedPairs.diagnostics.filter((hit) => hit.rule === "limit.exceeded");
     assert.equal(pairHits.length, 1);
+    assert.equal(countHits(parse, `${deepEmphasis(40)}\n\n${deepPairs}`), 1);
     const pairs = assertWithin(parse, "tag pairs", "<sub>x</sub>".repeat(BODY_BYTES / 12), bound);
     assert.equal(countType(pairs.tree, "subscript"), Math.floor(BODY_BYTES / 12));
   });
