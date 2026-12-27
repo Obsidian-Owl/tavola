@@ -67,6 +67,8 @@ Each scenario has a layer 3 test ([U38](../../docs/architecture/decision-registe
 - A number past the range of a double, such as `1e400`, gives `Infinity`, as `yaml` does. The source text keeps the digits.
 - An empty key, such as `: value`, gives `schema.body-parse`.
 - A tab in indentation gives `schema.body-parse`, as YAML requires.
+- A character outside the printable set of YAML 1.2, such as U+0000 or U+007F, gives `schema.body-parse`. Tab, LF and CR are printable.
+- In a flow sequence, the `:` of a single pair is on the line of its key. In a flow mapping it may be on a later line, as YAML allows.
 - A `---` or `...` line inside a block scalar or a quoted scalar is still a document marker. It gives `syntax.yaml-feature`.
 - A line ends at LF, CR or CRLF ([grammar §7](../../docs/spec/tavola-grammar.md#7-common-rules)). Columns, line numbers and document markers count each as one line end.
 - Each new line of a flow collection in a block node is indented more than its parent node, unless it closes the collection. Less indentation gives `schema.body-parse`.

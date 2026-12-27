@@ -50,6 +50,8 @@ const TEXTS: readonly string[] = [
   "flow-tab: [a,\n \tb]\n",
   "crlf:\r\n  key: one\r\n  more: |+\r\n    kept\r\n  \r\n",
   "keep-at-end: |+\n  text\n  ",
+  'printable: a\u0085b \u00A0c\ntab: "a\tb"\n',
+  'flow-colon: {"key"\n  : value}\n',
 ];
 
 describe("Tavola YAML against yaml 2.9.1", () => {

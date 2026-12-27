@@ -155,6 +155,9 @@ function parseFlowPair(
   if (key.kind !== "scalar") throw state.stopParse("a mapping key must be a scalar", state.index);
   state.enterCollection(pair.start);
   assertNewKey(state, key, pair.start, new Set());
+  if (state.lineOf(state.index) !== state.lineOf(pair.start)) {
+    throw state.stopParse("the : of a flow pair must be on the line of its key", state.index);
+  }
   const keyString = buildKeyString(key);
   const value = parseFlowValue(state, parentIndent, "]");
   state.leaveCollection();
