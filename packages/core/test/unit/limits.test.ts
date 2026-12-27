@@ -96,15 +96,15 @@ test("alert quotes read again with many labels cost no more than other alert quo
     .map((index) => `[d${index}]: u\n`)
     .join("");
   /** The time to parse 2,000 copies of `quote` and the labels, and the count of alerts. */
-  function time(quote: string): { ms: number; alerts: number } {
+  function time(quote: string): { millis: number; alerts: number } {
     const started = performance.now();
     const { tree } = parse(encode(`${quote.repeat(2_000)}${labels}`));
     const alerts = tree.children.filter((node) => node.type === "alert").length;
-    return { ms: performance.now() - started, alerts };
+    return { millis: performance.now() - started, alerts };
   }
   // Long runs of quotes are slow in micromark itself (O46), so the bound is against a control.
   const control = time("> [!NOTE]\n> x\n\n");
   const again = time("> [!NOTE]\n> -\n\n");
   expect(again.alerts).toBe(2_000);
-  expect(again.ms).toBeLessThan(control.ms * 2 + 500);
+  expect(again.millis).toBeLessThan(control.millis * 2 + 500);
 }, 30_000);
