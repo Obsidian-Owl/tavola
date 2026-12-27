@@ -15,6 +15,10 @@ test("an escaped or entity-encoded marker stays a block quote", () => {
   expect(rootTypes("> &#91;!NOTE]\n> hello\n")).toEqual(["blockquote"]);
 });
 
+test("a marker after the first line of the quote stays a block quote", () => {
+  expect(rootTypes(">\n> [!NOTE]\n> hello\n")).toEqual(["blockquote"]);
+});
+
 test("a reference definition that matches the marker does not stop the alert", () => {
   const { tree } = parse(new TextEncoder().encode("> [!NOTE]\n> hello\n\n[!NOTE]: /url\n"));
   expect(tree.children[0]).toMatchObject({

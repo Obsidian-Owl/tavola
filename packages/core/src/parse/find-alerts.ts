@@ -53,6 +53,8 @@ export function findAlerts(children: BuildNode[], text: string): void {
   for (const quote of children) {
     const paragraph = quote.children?.[0];
     if (quote.type !== "blockquote" || paragraph?.type !== "paragraph") continue;
+    // The paragraph must start on the first line of the quote, right after its prefix.
+    if (skipPrefix(text, quote.startUnit) !== paragraph.startUnit) continue;
     // The marker must be literal in the source: an escape or a character reference is not one.
     const match = MARKER.exec(text.slice(paragraph.startUnit, paragraph.startUnit + MARKER_SPAN));
     const kind = match?.[1]?.toLowerCase();
