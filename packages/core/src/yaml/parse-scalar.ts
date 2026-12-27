@@ -137,7 +137,9 @@ function continuesPlain(
 ): boolean {
   const char = state.charAt(start);
   if (start >= state.limit || isLineEnd(char) || char === "#") return false;
-  if (flow && (FLOW_INDICATORS.includes(char) || char === ":")) return false;
+  if (flow && FLOW_INDICATORS.includes(char)) return false;
+  // A `:` that a separator follows is a mapping indicator. A `:` in `:x` is content.
+  if (flow && char === ":" && isSeparator(charAfterIndicator(state, start, true))) return false;
   return state.indentOf(start) > parentIndent;
 }
 
