@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** `@tavola/core` cannot read a file. No code turns bytes into the version, the front matter and the Tavola tree.
 > - **Who:** each session that builds SL-10, SL-11, SL-13 or SL-18 on the parser, and the project lead, who approves this brief.
-> - **Decision:** Feature lane, with an appetite of 1,200 changed lines, after a split of Tavola YAML into SL-54.
+> - **Decision:** Feature lane, with an appetite of 1,200 changed lines, after splits of Tavola YAML into SL-54 and the HTML mapper into SL-55. The project lead later accepted about 3,000 lines ([U50](../../docs/architecture/decision-register.md#owner-decisions-u)).
 
 **Status:** current. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [format §1](../../docs/architecture/format.md#1-the-parse-pipeline), [tree types](../../docs/spec/tree-types.md).
 
@@ -16,7 +16,7 @@
 | Field | Value |
 |---|---|
 | Roadmap slice | SL-09 ([delivery roadmap](../../docs/architecture/delivery-roadmap.md#5-m1-core-and-suite)) |
-| Lane | Feature ([factory §2](../../docs/factory/README.md#2-lanes)): six scenarios. The CALM `core` node gets its `micromark` link and an enforced `no-io` control. The plan records owner decision U50. |
+| Lane | Feature ([factory §2](../../docs/factory/README.md#2-lanes)): seven scenarios. The CALM `core` node gets its `micromark` link and an enforced `no-io` control. The plan records owner decision U50. |
 | Appetite | 1,200 changed lines, tests and cases included. The tree builder takes about half. |
 | Risk class | high: `packages/core/src/`, `.oxlintrc.json`, the lockfile and the first runtime dependencies. |
 

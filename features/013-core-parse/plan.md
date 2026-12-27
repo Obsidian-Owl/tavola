@@ -13,15 +13,15 @@
 
 | Step | File | What it does |
 |---|---|---|
-| 1. Decode | `decode-utf8.ts` | Decodes UTF-8 with U+FFFD for each bad sequence (FR-008). It keeps the byte offset of each UTF-16 code unit, for the byte map. |
+| 1. Decode | `decode-utf8.ts`, `byte-map.ts`, `report.ts` | Decodes UTF-8 with U+FFFD for each bad sequence (FR-008). It keeps the byte offset of each UTF-16 code unit, for the byte map. |
 | 2. Regions | `split-regions.ts` | Finds the BOM, the front matter with its line 2, and the start of the asset section ([grammar §2](../../docs/spec/tavola-grammar.md#2-file-regions)). Applies the file, front matter and body limits (FR-009). |
 | 3. Version and mode | `read-version.ts` | Reads the version from the raw lines with the regular expression of [grammar §3](../../docs/spec/tavola-grammar.md#3-front-matter-and-the-version-line). Sets the mode (FR-005). |
 | 4. Events | `build-tree.ts` | Runs micromark `preprocess`, `parse` and `postprocess` with `gfm()` on the body text. |
-| 5. Tree | `build-tree.ts`, `gfm-nodes.ts`, `find-alerts.ts` | Folds the events into mdast nodes, applies the depth limits (FR-010) and finds the alerts (FR-011). Each point goes through the byte map. |
+| 5. Tree | `build-tree.ts`, `prepare-lists.ts`, `tree-node.ts`, `find-alerts.ts` | Folds the events into mdast nodes, applies the depth limits (FR-010) and finds the alerts (FR-011). Each point goes through the byte map. |
 
 micromark parses the body only, so its points start at the body. The byte map adds the body start offset and turns code units into bytes. `line` comes from the file, and `column` counts bytes from the line start. The front matter and the asset section stay out of micromark, so a `---` in YAML never becomes a thematic break.
 
-`src/index.ts` exports `parse` and the `ParseResult` type. The tree and `Diagnostic` types come from `@tavola/schemas` as type-only imports. `@tavola/schemas` is a workspace development dependency, so `@tavola/core` keeps the two runtime dependencies of ENG-02.
+`src/index.ts` exports `parse` and the `ParseResult` type. The tree and `Diagnostic` types come from `@tavola/schemas` as type-only imports. `@tavola/schemas` is a workspace development dependency, so it adds nothing to the runtime dependencies of [engineering §3](../../docs/architecture/engineering.md#3-languages-and-tools).
 
 ## 2. Architecture
 

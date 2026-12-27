@@ -34,13 +34,13 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/`. S-001 to S-
 | S-004 | Files with footnotes, the five alerts and other `[!word]` block quotes | `parse` reads each file | Footnotes give `footnoteReference` and `footnoteDefinition` nodes. Each alert gives an `alert` node of its `kind`. Every other block quote stays a `blockquote`. | 3, from the plan |
 | S-005 | A file that is not valid UTF-8, and files over the body, front matter and nesting limits of [pins §10](../../docs/architecture/pins.md#10-resource-limits) | `parse` reads each file | Each gives the rule, the location and the fallback of FR-008 to FR-010. `parse` never throws. | 3, from the plan |
 | S-006 | A file in `packages/core/src/` that imports `node:fs` or calls `fetch`, and a core test that opens a socket | Lint runs, and the unit tests run | Lint rejects the file. The hermetic test setup fails the test. | 3, from the plan |
-| S-007 | The Node adapter and every case in `conformance/cases/` | The harness runs the `parser` class | The adapter claims `parser`. Every case passes, and the results file records them. | 3, from the plan |
+| S-007 | The Node adapter and every case in `conformance/cases/syn/` | The harness runs the `parser` class | The adapter claims `parser`. Every case passes, and the results file records them. | 3, from the plan |
 
 ## 3. Rules
 
 | Id | Rule |
 |---|---|
-| FR-001 | `parse(bytes, fileName)` MUST return a `Root` and a list of `Diagnostic` objects. It MUST NOT throw on any input, and it MUST do no I/O. |
+| FR-001 | `parse(bytes, options)` ([implementation §2](../../docs/architecture/implementation.md#2-one-core)) MUST return a `Root` and a list of `Diagnostic` objects. It MUST NOT throw on any input, and it MUST do no I/O. |
 | FR-002 | `parse` MUST split the regions of [grammar §2](../../docs/spec/tavola-grammar.md#2-file-regions). The asset section starts at its opening line ([asset section](../../docs/spec/assets-section.md)) and stays one `html` node at the end of the root. |
 | FR-003 | The front matter MUST follow [grammar §3](../../docs/spec/tavola-grammar.md#3-front-matter-and-the-version-line). `value` is the raw text between the delimiters, without a line 2 that matches `signature-candidate`. This slice sets no `fields`. |
 | FR-004 | `Root.version` MUST come from the first top-level line that matches `version-line`. `tavola: 1` gives `"1.0"`. |

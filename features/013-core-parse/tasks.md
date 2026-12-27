@@ -24,13 +24,13 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 
 ## Phase 2: code (implementer)
 
-- [X] T010 [S-005] Write the UTF-8 decode with U+FFFD and the byte map, with unit tests. Files: `packages/core/src/parse/decode-utf8.ts`, `packages/core/test/unit/decode-utf8.test.ts`
+- [X] T010 [S-005] Write the UTF-8 decode with U+FFFD and the byte map, with unit tests. Files: `packages/core/src/parse/decode-utf8.ts`, `packages/core/src/parse/byte-map.ts`, `packages/core/src/parse/report.ts`, `packages/core/test/unit/decode-utf8.test.ts`
 - [X] T011 [S-001, S-002, S-005] Write the region split, the limits, the version line and the mode, with unit tests. Files: `packages/core/src/parse/split-regions.ts`, `packages/core/src/parse/read-version.ts`, `packages/core/test/unit/split-regions.test.ts`
-- [X] T012 [S-003, S-005] Write the event-to-tree builder for CommonMark, with the depth limits. Files: `packages/core/src/parse/build-tree.ts`
-- [X] T013 [S-003, S-004] Write the GFM nodes and the alert pass. Files: `packages/core/src/parse/gfm-nodes.ts`, `packages/core/src/parse/find-alerts.ts`
+- [X] T012 [S-003, S-005] Write the event-to-tree builder for CommonMark, with the depth limits. Files: `packages/core/src/parse/build-tree.ts`, `packages/core/src/parse/prepare-lists.ts`, `packages/core/src/parse/tree-node.ts`, `packages/core/test/unit/limits.test.ts`
+- [X] T013 [S-003, S-004] Write the GFM nodes and the alert pass. Files: `packages/core/src/parse/build-tree.ts`, `packages/core/src/parse/find-alerts.ts`, `packages/core/test/unit/find-alerts.test.ts`
 - [X] T014 [S-001 to S-005] Write `parse` and the package entry, with the names of plan §5. Replace the placeholder test of SL-01. Files: `packages/core/src/parse/parse.ts`, `packages/core/src/index.ts`, `packages/core/test/unit/index.test.ts`, `packages/core/test/browser/load.spec.ts`
 - [X] T015 [S-007] Make the Node adapter claim `parser` and answer each case with `parse`. The SL-02 test of the hello now expects `parser`. Files: `tools/conformance/src/node-adapter.ts`, `tools/conformance/tsconfig.json`, `tools/factory/test/scenarios/conformance-harness.test.ts`
-- [X] T015a [P] [S-006] Add an oxlint override for `packages/core/src/**/*.ts`. It bans the imports `node:*`, `fs`, `path` and `child_process`. It bans the globals `fetch`, `XMLHttpRequest`, `WebSocket` and `EventSource`. It bans the HTML sink properties of `packages/view/src`. Files: `.oxlintrc.json`
+- [X] T015a [P] [S-006] Add an oxlint override for `packages/core/src/**/*.ts`. It bans the imports `node:*`, `fs`, `path` and `child_process`. It bans the globals `fetch`, `XMLHttpRequest`, `WebSocket` and `EventSource`. It bans the HTML sink properties of `packages/view/src`. oxlint has no rule for `import()`, so a unit test bans it. Files: `.oxlintrc.json`, `packages/core/test/unit/no-dynamic-import.test.ts`
 - [X] T015b [P] [S-006] Add the Vitest setup file that fails a socket, `fetch` or a child process in a core unit test. Files: `packages/core/test/unit/hermetic-setup.ts`, `vitest.config.ts`
 - [X] T015c [S-006] Narrow the SL-16 sink lint test to the overrides of `packages/view/`. Files: `packages/view/test/unit/sink-lint.test.ts`
 
