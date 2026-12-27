@@ -141,7 +141,7 @@ v1 has one pre-render profile, `static`. It writes no script.
 | No network at build | The build runs with request interception. It aborts every request except `data:`, `blob:` and the renderer files. It never fetches declared data sources or remote images. |
 | No secrets | The publish action MUST NOT run on `pull_request_target` events. It gets no secrets. |
 | Page content | Text and tables come from the typed DOM of the renderer. The build writes that DOM as HTML and escapes all file text. Charts, diagrams and extension output become inline SVG from the checked scene. |
-| Not indexed by default | Each page, the index included, MUST carry `<meta name="robots" content="noindex">`. The build writes no sitemap, and writes a `robots.txt` that disallows the copied sources. `tavola build --public`, or the action's `public` input, lifts all three. This is not access control: anyone with a URL can read the page (U69). |
+| Not indexed by default | Each page, the index included, MUST carry `<meta name="robots" content="noindex">`. The build writes no sitemap, and writes a `robots.txt` that disallows the copied sources. Crawlers read that file only at a host root, so the build warns when a default site sits below one. `tavola build --public`, or the action's `public` input, lifts all three. It is not access control: anyone with the URL reads the page (U69). |
 | No signature badge | The page shows no "signed" badge, because any HTML page can copy a badge. Readers check a signature on the source. |
 
 ## 5. Content security policies
