@@ -45,7 +45,9 @@ strictDepBuilds: true
 allowBuilds:
   esbuild: false
 
-# Stryker 10.2.0 pins minimatch ~10.2.4, which GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4 affect.
-# No 10.x fix exists; 11.0.8 fixes both (features/016-mutation-score-trial).
+# Dev-only fixes for Stryker 10.2.0 (features/016-mutation-score-trial). It pins minimatch
+# ~10.2.4 (GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4; no 10.x fix). Its typed-rest-client pins
+# qs 6.15.1 (GHSA-q8mj-m7cp-5q26, GHSA-4mjr-xmp4-gh2g, GHSA-x5fp-wj9c-mxmx, GHSA-6pq8-jhm2-2vcw).
 overrides:
   "@stryker-mutator/core>minimatch": 11.0.19
+  "typed-rest-client>qs": 6.17.2
