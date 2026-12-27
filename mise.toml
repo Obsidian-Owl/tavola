@@ -57,6 +57,8 @@ run = "pnpm exec playwright test"
 
 [tasks."build:binary"]
 description = "Build the native tavola binary for this machine in packages/cli/dist"
+# Core imports the built @tavola/schemas at run time.
+depends = ["types"]
 run = "node packages/cli/scripts/build-binary.ts"
 
 [tasks.conformance]
