@@ -33,6 +33,14 @@ Homes: [format](architecture/format.md), [packaging](architecture/packaging.md).
 | Tavola layer | Everything Tavola adds to CommonMark: front matter, heading ids, view markers and rich blocks. Not a format layer. |
 | Tavola YAML | A safe subset of [YAML](architecture/pins.md#3-standards) ([format §5](architecture/format.md#5-tavola-yaml)) |
 | Front matter | The YAML mapping that starts with `---` at byte 0 |
+| YAML node | A YAML mapping, YAML sequence or YAML scalar that the Tavola YAML parser returns, with its byte span |
+| YAML sequence | A YAML list, in block or flow style |
+| YAML scalar | One YAML value that is not a collection, with its scalar style and its source text |
+| Scalar style | How a YAML scalar is written: plain, single-quoted, double-quoted, literal or folded |
+| YAML comment | A `#` comment in Tavola YAML text, with its byte span |
+| YAML text start | The byte offset and the line at which a Tavola YAML text starts in its file |
+| Parse result | What the Tavola YAML parser returns: the root YAML node, the YAML comments and the diagnostics |
+| JSON value | An RFC 8259 object, array, string, number, boolean or null |
 | Version line | The front matter line `tavola:` that declares the format version ([packaging §4](architecture/packaging.md#4-versions)) |
 | Format version | The `MAJOR.MINOR` version in the file, separate from the package version |
 | Rich block | A fenced code block that a Tavola-mode parser reads as typed data. Its first info-string word is a built-in or listed extension block name ([format §4](architecture/format.md#4-rich-blocks)) |
@@ -363,7 +371,7 @@ A name in code never uses a word of the first column. It uses the glossary term 
 |---|---|---|
 | K1 to K15 | The 15 key decisions | [overview §2](architecture/README.md#2-the-15-key-decisions) |
 | SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids by area: syntax, blocks, views, security, agents, packaging, PowerPoint, browser, engineering | [decision register](architecture/decision-register.md) |
-| U1 to U45 | Owner decisions. They override every other decision. | [decision register](architecture/decision-register.md#owner-decisions-u) |
+| U1 to U51 | Owner decisions. They override every other decision. | [decision register](architecture/decision-register.md#owner-decisions-u) |
 | C01 to C71 | Conflicts between earlier decisions, and their resolutions | [conflict log](architecture/conflict-log.md) |
 | EXP-01 to EXP-21 | Validation experiments | [experiments](architecture/experiments.md#1-product-experiments) |
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |

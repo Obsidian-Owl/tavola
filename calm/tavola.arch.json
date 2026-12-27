@@ -206,6 +206,7 @@
         ],
         "owner-role": "Core lead",
         "decisions": [
+          "ENG-02",
           "PKG-18",
           "SEC-01",
           "SEC-07"
