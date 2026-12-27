@@ -59,7 +59,7 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/`. S-001 to S-
 - No Tavola YAML and no front matter `fields`: SL-54 and SL-10. No rich blocks, heading ids or slugs: SL-10.
 - No HTML mapper, `comment` nodes or containers: SL-55. No asset entries or hashes: SL-11. No signature check: SL-42.
 - No Structure stage rules, such as `meta.version-line` and `meta.field-required`. The validator slices add them.
-- No browser test, bundle, npm publication or fuzz. SL-18 adds the fuzz and the coverage ratchet.
+- No new browser test, browser bundle, npm publication or fuzz. The SL-01 browser test now bundles the core. SL-18 adds the fuzz and the coverage ratchet.
 
 ## 5. Edge cases
 

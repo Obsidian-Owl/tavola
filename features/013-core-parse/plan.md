@@ -15,7 +15,7 @@
 |---|---|---|
 | 1. Decode | `decode-utf8.ts`, `byte-map.ts`, `report.ts` | Decodes UTF-8 with U+FFFD for each bad sequence (FR-008). It keeps the byte offset of each UTF-16 code unit, for the byte map. |
 | 2. Regions | `split-regions.ts` | Finds the BOM, the front matter with its line 2, and the start of the asset section ([grammar §2](../../docs/spec/tavola-grammar.md#2-file-regions)). Applies the file, front matter and body limits (FR-009). |
-| 3. Version and mode | `read-version.ts` | Reads the version from the raw lines with the regular expression of [grammar §3](../../docs/spec/tavola-grammar.md#3-front-matter-and-the-version-line). Sets the mode (FR-005). |
+| 3. Version and mode | `find-version.ts` | Reads the version from the raw lines with the regular expression of [grammar §3](../../docs/spec/tavola-grammar.md#3-front-matter-and-the-version-line). Sets the mode (FR-005). |
 | 4. Events | `build-tree.ts` | Runs micromark `preprocess`, `parse` and `postprocess` with `gfm()` on the body text. |
 | 5. Tree | `build-tree.ts`, `prepare-lists.ts`, `tree-node.ts`, `find-alerts.ts` | Folds the events into mdast nodes, applies the depth limits (FR-010) and finds the alerts (FR-011). Each point goes through the byte map. |
 
@@ -45,7 +45,7 @@ flowchart LR
 | Decision records | U50: the two splits (SL-54, SL-55), the interim answer to O33, and the in-house builder with its differential test. ENG-02 limits the runtime dependencies. U38 allows layer 3 tests on the real repository. |
 | Impact | `packages/core/`, `.oxlintrc.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `knip.json`, `tools/conformance/src/node-adapter.ts`, `conformance/cases/syn/`, `tools/factory/test/scenarios/`, `calm/tavola.arch.json`, U50 and the U-range rows, the SL-09 roadmap row |
 
-micromark 4.0.3 and `micromark-extension-gfm` 3.0.0 are the first runtime dependencies. ENG-02 names both, and pins §6 pins them. [Engineering §3](../../docs/architecture/engineering.md#3-languages-and-tools) gives the full count. The plan checks the admission rules of [engineering §4](../../docs/architecture/engineering.md#4-dependencies) in [research §2](research.md#2-dependency-admission). The other new packages are development dependencies.
+micromark 4.0.3 and `micromark-extension-gfm` 3.0.0 are the first runtime dependencies. ENG-02 names both, and pins §6 pins them. [Engineering §3](../../docs/architecture/engineering.md#3-languages-and-tools) gives the full count. The plan checks the admission rules of [engineering §4](../../docs/architecture/engineering.md#4-dependencies) in [research §2](research.md#2-dependency-admission). The four micromark helpers of U50 are runtime dependencies too. The other new packages are development dependencies.
 
 ## 3. Test strategy
 

@@ -25,7 +25,7 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 ## Phase 2: code (implementer)
 
 - [X] T010 [S-005] Write the UTF-8 decode with U+FFFD and the byte map, with unit tests. Files: `packages/core/src/parse/decode-utf8.ts`, `packages/core/src/parse/byte-map.ts`, `packages/core/src/parse/report.ts`, `packages/core/test/unit/decode-utf8.test.ts`
-- [X] T011 [S-001, S-002, S-005] Write the region split, the limits, the version line and the mode, with unit tests. Files: `packages/core/src/parse/split-regions.ts`, `packages/core/src/parse/read-version.ts`, `packages/core/test/unit/split-regions.test.ts`
+- [X] T011 [S-001, S-002, S-005] Write the region split, the limits, the version line and the mode, with unit tests. Files: `packages/core/src/parse/split-regions.ts`, `packages/core/src/parse/find-version.ts`, `packages/core/test/unit/split-regions.test.ts`
 - [X] T012 [S-003, S-005] Write the event-to-tree builder for CommonMark, with the depth limits. Files: `packages/core/src/parse/build-tree.ts`, `packages/core/src/parse/prepare-lists.ts`, `packages/core/src/parse/tree-node.ts`, `packages/core/test/unit/limits.test.ts`, `packages/core/test/unit/list-pass.test.ts`
 - [X] T013 [S-003, S-004] Write the GFM nodes and the alert pass. Files: `packages/core/src/parse/build-tree.ts`, `packages/core/src/parse/find-alerts.ts`, `packages/core/test/unit/find-alerts.test.ts`
 - [X] T014 [S-001 to S-005] Write `parse` and the package entry, with the names of plan §5. Replace the placeholder test of SL-01. Files: `packages/core/src/parse/parse.ts`, `packages/core/src/index.ts`, `packages/core/test/unit/index.test.ts`, `packages/core/test/browser/load.spec.ts`

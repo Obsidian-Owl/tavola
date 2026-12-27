@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** the quality checks of the SL-09 spec before the plan.
 > - **Who:** the session that writes the plan, and the project lead.
-> - **Decision:** each item passes, except the one open question on O33.
+> - **Decision:** each item passes. FR-008 and U50 hold the O33 interim answer.
 
 **Status:** current. **Read next:** [spec](../spec.md#2-scenarios).
 
