@@ -30,7 +30,7 @@ Each scenario has a layer 3 test of a repository fact ([U38](../../docs/architec
 |---|---|---|---|---|
 | S-001 | The workspace of this branch, after `mise run install` | A user runs `mise run test:mutation -- --set unit --file packages/core/src/parse/report.ts` | The command exits 0. It prints a Markdown table labelled with the `unit` set, with a score for the file and for all files. | 3, from the plan |
 | S-002 | The same workspace | A user runs the task with `--set all` on the same file | The command exits 0, and the table names the `all` set. The `all` set runs the conformance cases, the core parser scenario tests and the core unit tests. | 3, from the plan |
-| S-003 | The CI workflow, and a base with no change to `packages/core/src/` | A user reads `ci.yml`, and runs the task with `--base HEAD` | A `mutation` job runs `test:mutation` with the base of the pull request and writes to the job summary. `ci-ok` does not need it. The command prints that no core source file changed, and exits 0. | 3, from the plan |
+| S-003 | The CI workflow, and a base with no change to `packages/core/src/` | A user reads `ci.yml`, and runs the task with `--base HEAD` | A `mutation` job runs `test:mutation` with the base of the pull request and writes to the job summary. `ci-ok` does not need it. The command prints that no core parser file changed, and exits 0. | 3, from the plan |
 
 ## 3. Rules
 
@@ -52,7 +52,7 @@ The [brief](brief.md#3-non-goals) lists the non-goals: no threshold, no TypeScri
 ## 5. Edge cases
 
 - A pull request deletes a core file. FR-004 drops it, because Stryker cannot mutate a missing file.
-- A pull request changes only a test or a doc. The job prints that no core source file changed, and passes.
+- A pull request changes only a test, a doc or the YAML code. The job prints that no core parser file changed, and passes.
 - Stryker cannot start, for example because a test fails before any mutant runs. The command exits non-zero with Stryker's error, and the job shows red. `ci-ok` still passes.
 - Stryker reports a mutant as a compile or runtime error. FR-005 leaves it out of the score, as Stryker does.
 

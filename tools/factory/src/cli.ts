@@ -253,7 +253,12 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
     if (!isMutationSet(set)) throw new UsageError(`unknown set "${set}": use unit or all`);
     const files = listMutationFiles(root, options);
     if (files.length === 0) {
-      return { code: 0, stdout: "No core source file changed, so no mutant ran.\n", stderr: "" };
+      return {
+        code: 0,
+        stdout:
+          "No core parser file changed, so no mutant ran. SL-58 adds packages/core/src/yaml/.\n",
+        stderr: "",
+      };
     }
     const { config } = MUTATION_SETS[set];
     const reportPath = findReportPath(root, config);

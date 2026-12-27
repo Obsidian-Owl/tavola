@@ -3,7 +3,12 @@ import { rmSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { run } from "../src/cli.ts";
-import { findReportPath, listMutationFiles, renderScoreTable } from "../src/mutation.ts";
+import {
+  findReportPath,
+  listMutationFiles,
+  MUTATION_SETS,
+  renderScoreTable,
+} from "../src/mutation.ts";
 import { Fixture } from "./fixture.ts";
 
 /** A Stryker JSON report with the given mutant statuses for each file. */
@@ -107,6 +112,11 @@ describe("mutation file list", () => {
     assert.match(run(["mutation", "--set", "big"], root).stderr, /unknown set "big"/);
     const none = run(["mutation", "--base", "HEAD"], root);
     assert.equal(none.code, 0);
-    assert.match(none.stdout, /No core source file changed/);
+    assert.match(none.stdout, /No core parser file changed/);
+  });
+
+  it("runs each set with its own Stryker config", () => {
+    assert.equal(MUTATION_SETS.unit.config, "stryker.config.json");
+    assert.equal(MUTATION_SETS.all.config, "stryker.all.config.json");
   });
 });

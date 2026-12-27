@@ -109,6 +109,6 @@ describe("mutation score trial", () => {
     );
     const result = runMutationTask(["--base", "HEAD"]);
     assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-    assert.match(result.stdout, /No core source file changed/);
+    assert.match(result.stdout, /No core parser file changed/);
   });
 });
