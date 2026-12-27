@@ -5,7 +5,7 @@
 > - **Who:** the leads that own each item, and the project lead, who decides each item and approves this brief.
 > - **Decision:** Small lane, with an appetite of 40 changed lines of code and config. Slice SL-20. Owner decisions U56 to U62.
 
-**Status:** draft. **Read next:** [factory §2](../../docs/factory/README.md#2-lanes), [open items](../../docs/architecture/open-items.md).
+**Status:** current. **Read next:** [factory §2](../../docs/factory/README.md#2-lanes), [open items](../../docs/architecture/open-items.md).
 
 ## 1. Problem
 
@@ -50,4 +50,4 @@ The slice has seven items, more than three parts. It stays one slice, because ea
 
 ## 5. Next step
 
-The project lead approves the lane and the appetite. Then run `/speckit-specify`.
+The project lead approved the lane and the appetite on 27 December 2026. The [spec](spec.md#2-rules) is next.

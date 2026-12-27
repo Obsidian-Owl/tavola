@@ -154,7 +154,7 @@ The reference indexer is the npm package `@tavola/index`. It runs on Node and in
 | Keyword search | SQLite FTS5 from `node:sqlite`, with the `unicode61` tokeniser, which removes diacritics |
 | Vector search | A Float32 vector column in a plain table. The indexer scores vectors in JavaScript behind a `VectorStore` interface. |
 | Scale | The JavaScript scan has a size limit in the [pins](pins.md#10-resource-limits). Above it, sqlite-vec MAY replace the scan behind the same interface. |
-| Embedding model | A default embedding model with an open licence and a size limit ships with the indexer. Open item O7 names it. |
+| Embedding model | The indexer bundles a default embedding model with an open licence and a size limit. [Pins §6](pins.md#6-libraries) names it, and [pins §10](pins.md#10-resource-limits) gives its limit (U56). |
 | Embedding model interface | `id`, `dimensions`, `maxTokens` and `embed(texts)`. Local embedding models by default. A remote endpoint only by explicit configuration. |
 | Embedding runtime | It MUST NOT need a native addon, because the binary holds none. |
 | No embedding model | Keyword search with BM25 only. Each result states its `mode`. |

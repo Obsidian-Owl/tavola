@@ -224,7 +224,7 @@ The suite runs in CI at four points ([engineering §7](engineering.md#7-ci-on-gi
 | Rule pages | `https://obsidian-owl.github.io/tavola/rules/<rule-id>` until the domain decision | One page for each rule id ([validator §3](validator.md#3-diagnostics)) |
 | Agent Skill | Release asset `tavola-skill-X.Y.Z.zip`, with provenance | The release fails if the Skill main files, `SKILL.md` and `references/vocabulary-card.md`, pass their token budget ([pins](pins.md#10-resource-limits)). |
 | Results page | `https://obsidian-owl.github.io/tavola/conformance/` until the domain decision | One row for each implementation and version |
-| Fragment grammar | `https://obsidian-owl.github.io/tavola/spec/1.0/fragment` until open item O26 closes | The `conformsTo` value of a [citation](../spec/citation.md#example) |
+| Fragment grammar | `https://<domain>/spec/1.0/fragment` (U60). Until O15 sets the domain, drafts use `https://obsidian-owl.github.io/tavola/spec/1.0/fragment`. | The `conformsTo` value of a [citation](../spec/citation.md#example) |
 
 ## 5. Governance
 

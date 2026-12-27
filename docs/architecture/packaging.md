@@ -39,8 +39,8 @@ asset assets/x.png image/png 1234 sha256:…
 | Suffix | Producer-class tools MUST save new documents as `NAME.tavola.md` (PKG-04). A Markdown file with the suffix `.md` and a version line is also in Tavola mode ([format](format.md#3-tavola-mode)). |
 | Media type | `text/markdown; charset=UTF-8; variant=tavola` (PKG-05). This is the one home of the media type. |
 | Fragments | The fragment grammar of [search and citations §3](search-and-citations.md#3-fragments) |
-| IANA | The project registers the variant `tavola`. v1 does not depend on the registration. |
-| Apple | The exported type conforms to `net.daringfireball.markdown`, the system type for Markdown. Its identifier needs the project domain (U10). |
+| IANA | The project registers the variant `tavola` with the [IANA template](../../features/019-m1-decisions/iana-template.md#2-template). It sends it when the specification pages work at the project domain (U62). v1 does not depend on the registration. |
+| Apple | The exported type conforms to `net.daringfireball.markdown`, the system type for Markdown. Its identifier is the project domain in reverse order, then `.tavola` (U61). |
 | Windows | `Tavola.Document.1` under `.md\OpenWithProgids` |
 | Linux | `text/x-tavola`, a subclass of `text/markdown`, with the glob `*.tavola.md` |
 | VS Code | The language id stays `markdown`. The Tavola VS Code extension starts on the suffix or the version line. |
@@ -145,7 +145,7 @@ An extension name is `prefix.name` (PKG-10). Themes use the same name rule, but 
 |---|---|
 | Prefix | `[a-z][a-z0-9]{1,15}`, or the private prefix `x` |
 | Name | `[a-z][a-z0-9]*(-[a-z0-9]+)*`; the full name is within the length in [pins](pins.md#10-resource-limits) |
-| Registry | The first valid request gets the prefix. The requester shows control of a domain or a GitHub organisation. Open item O11 decides who runs it. |
+| Registry | The first valid request gets the prefix. The requester shows control of a domain, by a DNS TXT record, or of a GitHub organisation. The registry is a file in this repository (U57). A request is an issue, and the specification editor merges each entry. CI checks each entry against these rules, and GitHub Pages publishes the file. |
 | Reserved prefixes | `tavola` (ratified), `ext` (multi-vendor), `x` (private extensions), `test`, `example`. The prefix `x` is the one exception to the prefix grammar, and the registry never assigns it (C47). |
 | Refused prefixes | `asp`, `asn`, `cmake`, `gemfile`, `go`, `html`, `peg`, `pf`, `robotx`, `vb`: they start dotted keys in code language registries |
 | Built-in blocks | No prefix |
