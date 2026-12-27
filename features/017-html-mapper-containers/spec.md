@@ -5,7 +5,7 @@
 > - **Who:** each session that builds SL-10, SL-21 or SL-27 on the tree, and the project lead, who reviews this spec.
 > - **Decision:** only exact lowercase tags with no attributes map, and only in pairs that do not overlap. Containers follow the [grammar](../../docs/spec/tavola-grammar.md#6-reserved-containers) exactly. Every other run stays an `html` node.
 
-**Status:** draft. **Read next:** [brief](brief.md#1-problem), [plan](plan.md).
+**Status:** current. **Read next:** [brief](brief.md#1-problem), [plan](plan.md).
 
 ## 1. Journey
 
