@@ -1,0 +1,119 @@
+{
+  "id": "syn-html-unpaired-001",
+  "requirement": "R-SYN-008",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "<SUB>a</SUB> <sub class=\"x\">b</sub> <sub>c\n\nd</sub> *e<sub>f*</sub> <sub>g</sup>\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "children": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "html",
+              "value": "<SUB>"
+            },
+            {
+              "type": "text",
+              "value": "a"
+            },
+            {
+              "type": "html",
+              "value": "</SUB>"
+            },
+            {
+              "type": "text",
+              "value": " "
+            },
+            {
+              "type": "html",
+              "value": "<sub class=\"x\">"
+            },
+            {
+              "type": "text",
+              "value": "b"
+            },
+            {
+              "type": "html",
+              "value": "</sub>"
+            },
+            {
+              "type": "text",
+              "value": " "
+            },
+            {
+              "type": "html",
+              "value": "<sub>"
+            },
+            {
+              "type": "text",
+              "value": "c"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "value": "d"
+            },
+            {
+              "type": "html",
+              "value": "</sub>"
+            },
+            {
+              "type": "text",
+              "value": " "
+            },
+            {
+              "type": "emphasis",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "e"
+                },
+                {
+                  "type": "html",
+                  "value": "<sub>"
+                },
+                {
+                  "type": "text",
+                  "value": "f"
+                }
+              ]
+            },
+            {
+              "type": "html",
+              "value": "</sub>"
+            },
+            {
+              "type": "text",
+              "value": " "
+            },
+            {
+              "type": "html",
+              "value": "<sub>"
+            },
+            {
+              "type": "text",
+              "value": "g"
+            },
+            {
+              "type": "html",
+              "value": "</sup>"
+            }
+          ]
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "id": "syn-container-edge-001",
+  "requirement": "R-SYN-009",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "::::outer\n:::inner\nx\n:::\ny\n::::\n\n:::a\n:::b\nz\n:::\nw\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "children": [
+        {
+          "type": "container",
+          "name": "outer",
+          "children": [
+            {
+              "type": "container",
+              "name": "inner",
+              "children": [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "x"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "y"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "container",
+          "name": "a",
+          "children": [
+            {
+              "type": "container",
+              "name": "b",
+              "children": [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "z"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "value": "w"
+            }
+          ]
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}

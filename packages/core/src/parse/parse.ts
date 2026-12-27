@@ -4,6 +4,7 @@
  */
 import type { Diagnostic, Node, Position, Root } from "@tavola/schemas";
 import { readBlocks } from "../blocks/read-blocks.ts";
+import { buildMappedHtml } from "./build-mapped-html.ts";
 import { buildBody, DEPTH_LIMIT } from "./build-tree.ts";
 import { ByteMap } from "./byte-map.ts";
 import { decodeUtf8 } from "./decode-utf8.ts";
@@ -81,20 +82,18 @@ function buildBodyNodes(map: ByteMap, regions: Regions, diagnostics: Diagnostic[
     );
     return [];
   }
-  const { children, hits, known } = buildBody(map.text, bodyStart, bodyEnd);
-  for (const hit of hits) {
+  const built = buildBody(map.text, bodyStart, bodyEnd);
+  findAlerts(built.children, map.text, built.known);
+  const { children, hit: pairHit } = buildMappedHtml(built.children);
+  for (const hit of built.hits) {
     const what = hit.kind === "block" ? "Block containers" : "Inline elements";
-    diagnostics.push(
-      report(
-        map,
-        "limit.exceeded",
-        `${what} nest deeper than ${DEPTH_LIMIT} levels, so the deeper content is text.`,
-        hit.at,
-        hit.at,
-      ),
-    );
+    const message = `${what} nest deeper than ${DEPTH_LIMIT} levels, so the deeper content is text.`;
+    diagnostics.push(report(map, "limit.exceeded", message, hit.at, hit.at));
   }
-  findAlerts(children, map.text, known);
+  if (pairHit !== undefined && !built.hits.some((hit) => hit.kind === "inline")) {
+    const message = `Inline elements nest deeper than ${DEPTH_LIMIT} levels, so the deeper tags stay as HTML.`;
+    diagnostics.push(report(map, "limit.exceeded", message, pairHit, pairHit));
+  }
   return children;
 }
 

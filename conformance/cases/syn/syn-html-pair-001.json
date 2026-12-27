@@ -1,0 +1,146 @@
+{
+  "id": "syn-html-pair-001",
+  "requirement": "R-SYN-008",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "H<sub>2</sub>O and x<sup>2</sup> and <kbd>Ctrl</kbd>+<kbd>C</kbd>\n\n# E = mc<sup>2</sup>\n\n| k |\n|---|\n| <kbd>Esc</kbd> |\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "children": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "value": "H"
+            },
+            {
+              "type": "subscript",
+              "position": {
+                "start": {
+                  "line": 1,
+                  "column": 2,
+                  "offset": 1
+                },
+                "end": {
+                  "line": 1,
+                  "column": 14,
+                  "offset": 13
+                }
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "value": "2"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "value": "O and x"
+            },
+            {
+              "type": "superscript",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "2"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "value": " and "
+            },
+            {
+              "type": "keyboard",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Ctrl"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "value": "+"
+            },
+            {
+              "type": "keyboard",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "C"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "depth": 1,
+          "children": [
+            {
+              "type": "text",
+              "value": "E = mc"
+            },
+            {
+              "type": "superscript",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "2"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "children": [
+            {
+              "type": "tableRow",
+              "children": [
+                {
+                  "type": "tableCell",
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "k"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "tableRow",
+              "children": [
+                {
+                  "type": "tableCell",
+                  "children": [
+                    {
+                      "type": "keyboard",
+                      "children": [
+                        {
+                          "type": "text",
+                          "value": "Esc"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}

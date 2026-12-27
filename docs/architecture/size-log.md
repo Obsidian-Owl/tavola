@@ -9,7 +9,7 @@
 
 ## 1. Rows
 
-The verify report counts each class, and the pull request step adds the slice's row before the first review. So each row holds sizes before review. The forecast column holds steps 2 to 4 of the forecast, without review fixes, on the same base. Git history gives the first nine rows, at the last commit before each first review in December 2026. They have no forecast.
+The verify report counts each class, and the pull request step adds the slice's row before the first review. So each row holds sizes before review. The forecast column holds steps 2 to 4 of the forecast, without review fixes, on the same base. Git history gives the first nine rows and the SL-09 row, at the last commit before each first review in December 2026. They have no forecast.
 
 | Slice | Feature folder | Appetite | Forecast without review fixes | Code and config | Tests | Test data | Total |
 |---|---|---|---|---|---|---|---|
@@ -22,10 +22,12 @@ The verify report counts each class, and the pull request step adds the slice's 
 | SL-02 | [007-conformance-harness](../../features/007-conformance-harness/brief.md#1-problem) | 450 | none | 549 | 248 | 0 | 797 |
 | SL-03 | [008-schemas-and-tree-types](../../features/008-schemas-and-tree-types/brief.md#1-problem) | 450 | none | 209 | 258 | 129 | 596 |
 | SL-16 | [009-frame-sandbox](../../features/009-frame-sandbox/brief.md#1-problem) | 900 | none | 472 | 233 | 0 | 705 |
+| SL-09 | [013-core-parse](../../features/013-core-parse/brief.md#1-problem) | 1,200 | none | 1,442 | 513 | 1,473 | 3,428 |
 | SL-56 | [015-estimation-rubric](../../features/015-estimation-rubric/brief.md#1-problem) | 60 | 45 | 17 | 0 | 0 | 17 |
 | SL-54 | [014-tavola-yaml](../../features/014-tavola-yaml/brief.md#1-problem) | 1,300 | none | 1,257 | 440 | 0 | 1,697 |
 | SL-57 | [016-mutation-score-trial](../../features/016-mutation-score-trial/brief.md#1-problem) | 200 | 420 | 200 | 206 | 0 | 406 |
+| SL-55 | [017-html-mapper-containers](../../features/017-html-mapper-containers/brief.md#1-problem) | 650 | 1,850 | 385 | 332 | 1,168 | 1,885 |
 | SL-10 | [018-rich-blocks-fields](../../features/018-rich-blocks-fields/brief.md#1-problem) | 550 | 2,005 | 428 | 214 | 1,218 | 1,860 |
 
-The appetites of the first nine rows and SL-54 counted tests too, under U36. SL-54 was briefed before U52, so it has no forecast. From SL-56 on, the appetite counts code and config only.
+The appetites of the first nine rows, SL-09 and SL-54 counted tests too, under U36. SL-09 and SL-54 were briefed before U52, so they have no forecast. From SL-56 on, the appetite counts code and config only.
 

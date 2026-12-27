@@ -21,6 +21,23 @@ const CORE_ENTRY = join(REPO_ROOT, "packages/core/src/index.ts");
  */
 const LEFT_OUT_EXAMPLES = new Set([96, 98, 606]);
 
+/** The `html` values that the HTML mapper of SL-55 changes: the mapped tags and whole comments. */
+const MAPPED_TAG = /^(?:<br>|<br\/>|<br \/>|<\/?(?:sub|sup|kbd)>)$/;
+
+/**
+ * True when the reference tree holds an `html` node that the mapper changes. Those trees differ
+ * from mdast by design, and the SL-55 cases prove them (017 research §1).
+ */
+function hasMappedHtml(node: TreeNode): boolean {
+  if (node.type === "html" && typeof node.value === "string") {
+    const value = node.value;
+    const isComment = value.startsWith("<!--") && value.indexOf("-->", 2) + 3 === value.length;
+    if (isComment || MAPPED_TAG.test(value)) return true;
+  }
+  const children = Array.isArray(node.children) ? node.children.filter(isNode) : [];
+  return children.some(hasMappedHtml);
+}
+
 interface Point {
   line: number;
   column: number;
@@ -150,6 +167,7 @@ describe("core parse: base syntax", () => {
       const bytes = new TextEncoder().encode(example.markdown);
       const { tree } = parse(bytes, { fileName: "case.md" });
       const reference = buildReferenceTree(example.markdown);
+      if (hasMappedHtml(reference)) continue;
       try {
         assert.deepEqual(tree.children, reference.children);
         assert.deepEqual(tree.position, reference.position);

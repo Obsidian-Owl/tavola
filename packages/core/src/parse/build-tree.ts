@@ -10,6 +10,8 @@ import { decodeNumericCharacterReference } from "micromark-util-decode-numeric-c
 import { decodeString } from "micromark-util-decode-string";
 import { normalizeIdentifier } from "micromark-util-normalize-identifier";
 import type { Event, Token } from "micromark-util-types";
+import { buildReservedContainerSyntax } from "./container-construct.ts";
+import { parseContainerFence } from "./parse-container-fence.ts";
 import { prepareLists, type SpreadMap } from "./prepare-lists.ts";
 import { type BuildNode, toText } from "./tree-node.ts";
 
@@ -22,6 +24,7 @@ const BLOCK_LEVELS = new Set([
   "gfmFootnoteDefinition",
   "listOrdered",
   "listUnordered",
+  "tavolaContainer",
 ]);
 const INLINE_LEVELS = new Set([
   "emphasis",
@@ -127,6 +130,26 @@ function exitMedia(builder: TreeBuilder): void {
     delete media.label;
   }
   builder.flags.referenceType = undefined;
+}
+
+/** Read the opening fence of a container into its fields, and keep the end of each fence. */
+function exitContainerFence(builder: TreeBuilder, token: Token): void {
+  const container = builder.current();
+  if (container.type !== "container") return;
+  builder.fenceEnds.set(container, builder.unit(token.end.offset));
+  if (container.name !== "") return;
+  const fence = parseContainerFence(builder.serialize(token));
+  if (fence === undefined) return;
+  const { colons: _colons, ...fields } = fence;
+  Object.assign(container, fields);
+}
+
+/** Close a container at the end of its last fence or its last child, without a line end (FR-012). */
+function exitContainer(builder: TreeBuilder): void {
+  const container = builder.current();
+  builder.stack.pop();
+  const lastChild = container.children?.at(-1)?.endUnit ?? 0;
+  container.endUnit = Math.max(builder.fenceEnds.get(container) ?? 0, lastChild);
 }
 
 function exitLabelText(builder: TreeBuilder, token: Token): void {
@@ -260,6 +283,7 @@ const ENTER: Record<string, Handler> = {
   hardBreakEscape: opener(() => node("break")),
   hardBreakTrailing: opener(() => node("break")),
   htmlFlow: opener(() => node("html", { value: "" }), buffer),
+  tavolaContainer: opener(() => parent("container", { name: "", attributes: {} })),
   htmlFlowData: enterData,
   htmlText: opener(() => node("html", { value: "" }), buffer),
   htmlTextData: enterData,
@@ -355,6 +379,8 @@ const EXIT: Record<string, Handler> = {
     builder.flags.atHardBreak = true;
   }),
   htmlFlow: closer(store("value")),
+  tavolaContainer: exitContainer,
+  tavolaContainerFence: exitContainerFence,
   htmlFlowData: exitData,
   htmlText: closer(store("value")),
   htmlTextData: exitData,
@@ -419,6 +445,8 @@ class TreeBuilder {
   readonly stack: BuildNode[];
   readonly flags: Flags = {};
   readonly spreads: SpreadMap = new Map();
+  /** The end of the last fence line of each container. */
+  readonly fenceEnds = new WeakMap<BuildNode, number>();
   readonly #base: number;
   readonly #sealed = new WeakSet<BuildNode>();
   #context: Event[2] | undefined;
@@ -535,8 +563,8 @@ export function cutDeep(raw: Event[], base: number): CutEvents {
  * The children of the body from `start` to `end` of `text`, and the depth limits that it met.
  * Content deeper than the limit stays as its source text (FR-010).
  */
-/** The micromark options, made once: the GFM extensions hold no state. */
-const GFM = { extensions: [gfm()] };
+/** The GFM extensions, made once: they hold no state. */
+const GFM = gfm();
 
 export function buildBody(
   text: string,
@@ -547,8 +575,9 @@ export function buildBody(
   // An empty first chunk stops micromark from dropping a U+FEFF at the body start, which would
   // shift every body offset. Only the file BOM at byte 0 is outside the body.
   const pre = preprocess();
-  const chunks = [...pre("", undefined, false), ...pre(text.slice(start, end), undefined, true)];
-  const parser = parse(GFM);
+  const body = text.slice(start, end);
+  const chunks = [...pre("", undefined, false), ...pre(body, undefined, true)];
+  const parser = parse({ extensions: [GFM, buildReservedContainerSyntax(body, DEPTH_LIMIT)] });
   // A part read again shares the label lists of the whole body, without a copy.
   parser.defined = known.defined;
   parser.gfmFootnotes = known.footnotes;

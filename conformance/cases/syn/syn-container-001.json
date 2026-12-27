@@ -1,0 +1,88 @@
+{
+  "id": "syn-container-001",
+  "requirement": "R-SYN-009",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": ":::note[Read \\] this]{#intro .wide tone=warm title=\"A \\\"b\\\"\"}\n# Inside\n\nText.\n:::\n\n::: tip\nShort.\n:::\n\nAfter.\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "children": [
+        {
+          "type": "container",
+          "name": "note",
+          "label": "Read ] this",
+          "id": "intro",
+          "attributes": {
+            "tone": "warm",
+            "title": "A \"b\""
+          },
+          "position": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "offset": 0
+            },
+            "end": {
+              "line": 5,
+              "column": 4,
+              "offset": 81
+            }
+          },
+          "children": [
+            {
+              "type": "heading",
+              "depth": 1,
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Inside"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Text."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "container",
+          "name": "tip",
+          "attributes": {},
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Short."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "value": "After."
+            }
+          ]
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}

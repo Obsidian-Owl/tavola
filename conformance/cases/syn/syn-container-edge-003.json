@@ -1,0 +1,59 @@
+{
+  "id": "syn-container-edge-003",
+  "requirement": "R-SYN-009",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": ":::x{constructor=a id=b #c #d tostring=c}\n:::\n\nPara\n:::tip\nIn.\n```\n:::\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "children": [
+        {
+          "type": "container",
+          "name": "x",
+          "id": "d",
+          "attributes": {
+            "constructor": "a",
+            "id": "b",
+            "tostring": "c"
+          },
+          "children": []
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "value": "Para"
+            }
+          ]
+        },
+        {
+          "type": "container",
+          "name": "tip",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "In."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "value": ""
+            }
+          ]
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}
