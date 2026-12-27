@@ -13,7 +13,7 @@ const MEDIA_TYPES = [
 ] as const;
 
 const HEADER = new RegExp(
-  `^asset (assets(?:/[a-z0-9_.-]+)+) (${MEDIA_TYPES.join("|")}) (0|[1-9][0-9]*) sha256:([0-9a-f]{64})$`,
+  `^asset (assets/[a-z0-9_./-]+) (${MEDIA_TYPES.join("|")}) (0|[1-9][0-9]*) sha256:([0-9a-f]{64})$`,
 );
 
 /** Names that Windows reserves for devices, before the first `.` of a segment. */
@@ -29,9 +29,9 @@ export interface HeaderLine {
   sha256: string;
 }
 
-/** True when a segment of a path keeps R-PKG-004. */
+/** True when a segment of a path keeps R-PKG-004. An empty segment comes from `//` or a final `/`. */
 function isSafeSegment(segment: string): boolean {
-  if (segment === "." || segment === ".." || segment === ".git") return false;
+  if (segment === "" || segment === "." || segment === ".." || segment === ".git") return false;
   if (segment.endsWith(".") || segment.includes("--")) return false;
   return !DEVICE_NAME.test(segment.split(".")[0] ?? "");
 }

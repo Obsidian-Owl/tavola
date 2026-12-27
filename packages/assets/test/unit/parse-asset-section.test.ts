@@ -142,3 +142,8 @@ test("a start line and 32 MiB of line ends stop at the first empty line", () => 
     },
   ]);
 });
+
+test("a header path of 15 million segments gives no header and does not throw", () => {
+  const path = `assets${"/a".repeat(15_000_000)}`;
+  expect(parseHeaderLine(`asset ${path} text/plain 1 sha256:${HASH_A}`)).toBeUndefined();
+});
