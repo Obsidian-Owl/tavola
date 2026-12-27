@@ -37,9 +37,15 @@ const SIZE_LIMIT = 8 * 1024 * 1024;
 const TOTAL_LIMIT = 22 * 1024 * 1024;
 
 const START_LINE = /^<!-- tavola-assets[ \t]*$/;
-const END_LINE = /^-->[ \t]*$/;
+/** Only spaces or tabs, or nothing. */
+const BLANK = /^[ \t]*$/;
 const FULL_LINE = /^[A-Za-z0-9+/=]{64}$/;
 const SHORT_LINE = /^[A-Za-z0-9+/=]{1,63}$/;
+
+/** The end line of asset section §2: `-->`, then only spaces or tabs. String methods keep it plain. */
+function isEndLine(text: string): boolean {
+  return text.startsWith("-->") && BLANK.test(text.slice(3));
+}
 
 interface Line {
   text: string;
@@ -119,7 +125,7 @@ class EntryReader {
       this.state = "gap";
       return undefined;
     }
-    if (END_LINE.test(line.text) && this.state === "closed") {
+    if (isEndLine(line.text) && this.state === "closed") {
       this.state = "end";
       return undefined;
     }

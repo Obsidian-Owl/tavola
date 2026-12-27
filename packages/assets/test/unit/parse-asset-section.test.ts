@@ -118,7 +118,7 @@ test("a size and a hash mismatch in one section give one asset.mismatch each", (
   ]);
 });
 
-test.each(["--!>", "--!> ", "-- >", "--->", "-->x", " -->"])(
+test.each(["--!>", "--!> ", "-- >", "--->", "-->x", " -->", "abc", "-->\u00a0", "-->\f"])(
   "the end line is exactly -->, so %s is a stray line and the section shows as text",
   (end) => {
     const section = parseAssetSection(`<!-- tavola-assets\n${HEADER_A}\nQQ==\n${end}`);
@@ -128,6 +128,12 @@ test.each(["--!>", "--!> ", "-- >", "--->", "-->x", " -->"])(
     ]);
   },
 );
+
+test("an end line may end in spaces and tabs", () => {
+  const section = parseAssetSection(`<!-- tavola-assets\n${HEADER_A}\nQQ==\n--> \t `);
+  expect(section.isValid).toBe(true);
+  expect(section.diagnostics).toEqual([]);
+});
 
 test("a start line and 32 MiB of line ends stop at the first empty line", () => {
   const text = `<!-- tavola-assets\n${"\n".repeat(32 * 1024 * 1024)}x`;
