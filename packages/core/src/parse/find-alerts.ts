@@ -7,12 +7,13 @@ import type { BuildNode } from "./tree-node.ts";
 const MARKER = /^\[!(note|tip|important|warning|caution)\](\r\n|\r|\n|$)/i;
 /** The longest marker line, `[!important]` and CRLF, in code units. */
 const MARKER_SPAN = 14;
-const QUOTE_PREFIX = /^ {0,3}>[ \t]*/;
+/** The quote prefix and every space after it, matched in place from `lastIndex`. */
+const QUOTE_PREFIX = / {0,3}>[ \t]*/y;
 
 /** The code unit where the content after the marker line starts, past the quote prefix. */
 function skipPrefix(text: string, unit: number): number {
-  const prefix = QUOTE_PREFIX.exec(text.slice(unit, unit + 16));
-  return unit + (prefix?.[0].length ?? 0);
+  QUOTE_PREFIX.lastIndex = unit;
+  return QUOTE_PREFIX.test(text) ? QUOTE_PREFIX.lastIndex : unit;
 }
 
 /**

@@ -97,3 +97,17 @@ test("a paragraph underline after the marker joins the next line", () => {
     children: [{ type: "paragraph" }, { type: "paragraph" }],
   });
 });
+
+test("the content start skips a long run of spaces after the quote marker", () => {
+  const { tree } = parse(new TextEncoder().encode(`> [!NOTE]\n>${" ".repeat(20)}hello\n`));
+  expect(tree.children[0]).toMatchObject({
+    type: "alert",
+    children: [
+      {
+        type: "paragraph",
+        position: { start: { offset: 31 } },
+        children: [{ type: "text", value: "hello", position: { start: { offset: 31 } } }],
+      },
+    ],
+  });
+});
