@@ -4,7 +4,6 @@
   "testRunner": "vitest",
   "vitest": { "configFile": "vitest.mutation.config.ts", "related": false },
   "coverageAnalysis": "perTest",
-  "mutate": ["packages/core/src/**/*.ts", "!packages/core/src/yaml/**"],
   "reporters": ["json", "progress"],
   "jsonReporter": { "fileName": "reports/mutation/unit.json" },
   "tempDirName": ".stryker-tmp",

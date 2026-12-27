@@ -11,7 +11,7 @@
 
 Stryker runs from the workspace root. `stryker.config.json` holds the `unit` set: the Vitest runner, coverage per test and `vitest.mutation.config.ts`. That Vitest config takes `packages/core/test/unit/` and leaves out `limits.test.ts`. `stryker.all.config.json` holds the `all` set: the command runner runs the conformance suite, the three core scenario test files and the same Vitest config.
 
-`factory mutation` picks the config of the set. It lists the files to mutate from `--file` or `--base`, and passes them to `stryker run --mutate`. Stryker writes its JSON report to `reports/mutation/`. The command reads it and prints the table. Stryker's output goes to standard error, so CI can append standard output to the job summary.
+`factory mutation` picks the config of the set. It lists the files to mutate from `--file`, `--base` or `git ls-files`, and always passes them to `stryker run --mutate`. So the list of files lives only in `mutation.ts`. Stryker writes its JSON report to the path in the config, and the command reads that path from it. Stryker's output goes to standard error, so CI can append standard output to the job summary.
 
 The command sets no Stryker threshold, so a low score never fails it. With pnpm's strict layout, Stryker finds the Vitest runner only through the `plugins` field of its config.
 
@@ -33,7 +33,7 @@ flowchart LR
 |---|---|
 | CALM change | None. `tools/**` is outside the model, and Stryker is a dev tool. |
 | Decision records | None new. ENG-10 chose Stryker and a reporting job. U38 allows layer 3 tests on the real repository. U52 sets what the appetite counts. |
-| Impact | Root `package.json`, `pnpm-workspace.yaml`, the lockfile, `stryker.config.json`, `stryker.all.config.json`, `vitest.mutation.config.ts`, `.gitignore`, `mise.toml`, `.github/workflows/ci.yml`, `tools/factory/src/`, `tools/factory/test/`, the Stryker row in pins §7 and the SL-57 roadmap row |
+| Impact | Root `package.json`, `pnpm-workspace.yaml` and the lockfile. The three Stryker and Vitest configs, and `vitest.config.ts`. `.gitignore`, `biome.json` and `tools/doccheck/docs_check.py`. `mise.toml` and `.github/workflows/ci.yml`. `tools/factory/src/` and `tools/factory/test/`. The docs: pins §7, the glossary, the size log, and the SL-57 and SL-58 roadmap rows. |
 
 ## 3. Test strategy
 

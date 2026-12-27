@@ -1,7 +1,7 @@
 # Report: mutation score trial
 
 > **Summary**
-> - **What:** the mutation score of `@tavola/core` for the `unit` set and the `all` set, on the 1,393 mutants of the parser.
+> - **What:** the mutation score of `@tavola/core` for the `unit` set and the `all` set, on the 1,393 mutants of `packages/core/src/parse/`.
 > - **Who:** the project lead, who sets a threshold from it.
 > - **Decision:** the `all` set scores 78.8%, and about 84% without equivalent mutants. The `unit` set scores 39.9%, because most proof sits in other tests.
 
@@ -9,7 +9,7 @@
 
 ## 1. Scores
 
-Both runs used the `factory mutation` command at the code commit of this slice, on 27 December 2026. They ran in a cloud container with an Intel Xeon at 2.30 GHz, 4 cores and Node.js 26.15.0. Stryker 10.2.0 made 1,393 mutants in `packages/core/src/`. No mutant was a compile or runtime error.
+Both runs used the `factory mutation` command at the code commit of this slice, on 27 December 2026. They ran in a cloud container with an Intel Xeon at 2.30 GHz, 4 cores and Node.js 26.15.0. Stryker 10.2.0 made 1,393 mutants in `packages/core/src/parse/`. The YAML code of `packages/core/src/yaml/` merged later, and these runs leave it out. No mutant was a compile or runtime error.
 
 | File | Mutants | `unit` set | `all` set |
 |---|---|---|---|
@@ -34,7 +34,7 @@ In the `unit` set, 331 mutants had no coverage: no unit test ran their code. In 
 | `unit` | Vitest, coverage per test | 2 minutes 29 seconds | 9 minutes |
 | `all` | Command runner, every test for each mutant | 18 minutes 29 seconds | 63 minutes |
 
-The `all` set costs about 0.8 seconds of wall time for each mutant on 4 cores. A pull request that changes `build-tree.ts` alone would take about 6.5 minutes. A change to every core file would pass the 10 minute budget of [pins §9](../../docs/architecture/pins.md#9-time-budgets).
+The `all` set costs about 0.8 seconds of wall time for each mutant on 4 cores. A pull request that changes `build-tree.ts` alone would take about 6.5 minutes. A change to every core file would take about 18.5 minutes, over the 10 minute budget of [pins §9](../../docs/architecture/pins.md#9-time-budgets).
 
 ## 3. Survivors
 
@@ -51,9 +51,9 @@ These counts are the 296 survivors of the `all` set, by the Stryker mutator.
 
 A random sample of 20 survivors, with seed 57, gave 6 equivalent mutants and 14 real gaps. An equivalent mutant changes no behaviour, such as `?.` on a value that is never undefined. So about 30% of the survivors are equivalent, and the real score is about 84%.
 
-The real gaps in the sample include these:
+The sample and the full run show these real gaps:
 
-- `find-version.ts`: 18 changes to the version line pattern survive. No test tries a leading zero, a quote mismatch or extra spaces.
+- `find-version.ts`: in the full run, 18 changes to the version line pattern survive. No test tries a leading zero, a quote mismatch or extra spaces.
 - `decode-utf8.ts`: `&&` to `||` in the range check for lead bytes F1 to F3 survives. No test tries a lead byte from F5 to FF.
 - `byte-map.ts`: a sign change in the column of a character past U+FFFF survives.
 - `split-regions.ts`: the CRLF check and the `...` closer of YAML front matter can change, and no test fails.
@@ -65,7 +65,7 @@ The `unit` set is not a fair measure of the core. The conformance cases and the 
 The proposal has three parts:
 
 1. Read the ENG-10 targets of [pins §12.1](../../docs/architecture/pins.md#121-coverage-and-mutation-score) on the `all` set. Keep 80% at M2 and 85% at M5. Today the core is 1.2 points short of the M2 target.
-2. Keep the score report-only until M2, as ENG-10 states. A later slice can add a check that a pull request lowers the score by no more than 1 point.
+2. Keep the score report-only, as ENG-10 states. This proposal adds that M2 is the earliest point to make it block. A later slice can add a check that a pull request lowers the score by no more than 1 point.
 3. Move the CI job to the `all` set on the changed files, with a cap of 700 mutants. Over the cap, it runs the `unit` set and says so.
 
 The project lead chooses. The record of that choice goes in the decision register.

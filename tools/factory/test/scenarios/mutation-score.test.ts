@@ -94,7 +94,8 @@ describe("mutation score trial", () => {
     const workflow = readRepositoryText(".github/workflows/ci.yml");
     const job = findJobBody(workflow, "mutation");
     assert.ok(job !== undefined, "ci.yml has no mutation job");
-    assert.match(job, /mise run test:mutation -- --base /);
+    assert.match(job, /BASE: \$\{\{ github\.event\.pull_request\.base\.sha \}\}/);
+    assert.match(job, /mise run test:mutation -- --base "\$BASE"/);
     assert.match(job, /GITHUB_STEP_SUMMARY/);
     assert.match(job, /github\.event_name == 'pull_request'/);
     const needs = /needs: \[(.+)\]/.exec(findJobBody(workflow, "ci-ok") ?? "")?.[1] ?? "";

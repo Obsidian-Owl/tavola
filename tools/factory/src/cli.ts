@@ -26,7 +26,13 @@ import {
   writeBaseline,
 } from "./names.ts";
 import { changedFiles } from "./git.ts";
-import { isMutationSet, listMutationFiles, MUTATION_SETS, renderScoreTable } from "./mutation.ts";
+import {
+  findReportPath,
+  isMutationSet,
+  listMutationFiles,
+  MUTATION_SETS,
+  renderScoreTable,
+} from "./mutation.ts";
 import { type GitHubApi, restApi } from "./github.ts";
 import { editBlockReason, guardScenarioTests } from "./guard.ts";
 import { findEditedPaths } from "./hook-input.ts";
@@ -246,12 +252,13 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
     const set = options.set ?? "unit";
     if (!isMutationSet(set)) throw new UsageError(`unknown set "${set}": use unit or all`);
     const files = listMutationFiles(root, options);
-    if (files?.length === 0) {
+    if (files.length === 0) {
       return { code: 0, stdout: "No core source file changed, so no mutant ran.\n", stderr: "" };
     }
-    const { config, report: reportPath } = MUTATION_SETS[set];
+    const { config } = MUTATION_SETS[set];
+    const reportPath = findReportPath(root, config);
     rmSync(join(root, reportPath), { force: true });
-    const mutate = files === undefined ? [] : ["--mutate", files.join(",")];
+    const mutate = ["--mutate", files.join(",")];
     // Stryker's own output goes to standard error, so standard output holds only the table.
     const stryker = spawnSync("pnpm", ["exec", "stryker", "run", config, ...mutate], {
       cwd: root,

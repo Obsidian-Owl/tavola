@@ -3,7 +3,7 @@ import { rmSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { run } from "../src/cli.ts";
-import { listMutationFiles, renderScoreTable } from "../src/mutation.ts";
+import { findReportPath, listMutationFiles, renderScoreTable } from "../src/mutation.ts";
 import { Fixture } from "./fixture.ts";
 
 /** A Stryker JSON report with the given mutant statuses for each file. */
@@ -77,12 +77,29 @@ describe("mutation file list", () => {
     ]);
   });
 
-  it("takes one file as given, and gives undefined for the whole package", () => {
-    const root = new Fixture().root;
+  it("takes one file as given, and lists every core source file but the YAML code with neither", () => {
+    const root = new Fixture({
+      "packages/core/src/a.ts": "1",
+      "packages/core/src/parse/b.ts": "1",
+      "packages/core/src/yaml/c.ts": "1",
+      "packages/core/test/unit/d.test.ts": "1",
+    }).root;
     assert.deepEqual(listMutationFiles(root, { file: "packages/core/src/a.ts" }), [
       "packages/core/src/a.ts",
     ]);
-    assert.equal(listMutationFiles(root, {}), undefined);
+    assert.deepEqual(listMutationFiles(root, {}), [
+      "packages/core/src/a.ts",
+      "packages/core/src/parse/b.ts",
+    ]);
+  });
+
+  it("reads the report path of a config, and rejects a config with none", () => {
+    const root = new Fixture({
+      "good.json": JSON.stringify({ jsonReporter: { fileName: "reports/x.json" } }),
+      "bad.json": "{}",
+    }).root;
+    assert.equal(findReportPath(root, "good.json"), "reports/x.json");
+    assert.throws(() => findReportPath(root, "bad.json"), /no jsonReporter\.fileName/);
   });
 
   it("rejects an unknown set, and passes when no core source file changed", () => {

@@ -11,7 +11,7 @@
 
 ENG-10 plans a Stryker job that reports the mutation score of the changed core files in each pull request. No slice builds it yet. SL-09 merged about 1,400 lines of parser code on 27 December 2026. Nobody knows how many faults its tests would miss. The project lead wants a measure of test effectiveness, not of test size, before they set a threshold.
 
-A spike on 27 December 2026 ran Stryker 10.2.0 with Vitest 5.1.2 on `packages/core/src/`. It made 1,393 mutants. The unit tests alone scored 39.9% in 2 minutes 44 seconds on 4 CPUs. Most proof of the parser sits in the conformance cases and the layer 3 scenario tests, so that score understates the suite. The whole suite, with the conformance cases and the core scenario tests, scored 78.8% in 21 minutes. The ENG-10 target for M2 is 80%.
+A spike on 27 December 2026 ran Stryker 10.2.0 with Vitest 5.1.2 on `packages/core/src/parse/`. It made 1,393 mutants. The unit tests alone scored 39.9% in 2 minutes 44 seconds on 4 CPUs. Most proof of the parser sits in the conformance cases and the layer 3 scenario tests, so that score understates the suite. The whole suite, with the conformance cases and the core scenario tests, scored 78.8% in 21 minutes. The ENG-10 target for M2 is 80%.
 
 ## 2. Lane and appetite
 
@@ -33,8 +33,8 @@ The slice has these parts:
 
 - No threshold and no blocking gate. ENG-10 keeps its 80% and 85% targets until the project lead decides from the report.
 - No Stryker TypeScript checker. TypeScript 7.0.2 has no JS API, so mutants that break types run as plain JS.
-- No weekly full run in `nightly.yml`. SL-18 owns the nightly jobs.
-- No mutation run on `@tavola/schemas`, `@tavola/view` or the YAML code of SL-54. The command takes a path, so a later slice can add them.
+- No weekly full run in `nightly.yml`. SL-58 adds it.
+- No mutation run on `@tavola/schemas`, `@tavola/assets` or the YAML code of SL-54. SL-58 adds them.
 - No new tests to raise the score. The report lists the gaps, and later slices close them.
 
 ## 4. Risks

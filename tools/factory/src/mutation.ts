@@ -1,43 +1,52 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { changedFiles } from "./git.ts";
+import { changedFiles, git } from "./git.ts";
 import { field, isRecord } from "./json.ts";
 
 /** The test sets of a mutation run (features/016-mutation-score-trial). */
 export const MUTATION_SETS = {
   unit: {
     config: "stryker.config.json",
-    report: "reports/mutation/unit.json",
     tests: "the core unit tests",
   },
   all: {
     config: "stryker.all.config.json",
-    report: "reports/mutation/all.json",
     tests: "the conformance cases, the core scenario tests and the core unit tests",
   },
 } as const;
 
 export type MutationSet = keyof typeof MUTATION_SETS;
 
-// SL-54 owns the YAML code, and the all set does not run its scenario tests yet.
+// The one list of the files to mutate. SL-58 adds the YAML code, whose scenario tests the all set
+// does not run yet.
 const CORE_SOURCE = /^packages\/core\/src\/(?!yaml\/).+\.ts$/;
-const DETECTED = new Set(["Killed", "Timeout"]);
 const COLUMNS = ["Killed", "Timeout", "Survived", "NoCoverage"] as const;
 
 export function isMutationSet(name: string): name is MutationSet {
   return Object.hasOwn(MUTATION_SETS, name);
 }
 
-/** The files to mutate: one given file, the core source files changed from a base, or `undefined` for all. */
+/** The files to mutate: one given file, or the core source files that changed from a base, or all of them. */
 export function listMutationFiles(
   root: string,
   choice: { readonly base?: string | undefined; readonly file?: string | undefined },
-): string[] | undefined {
+): string[] {
   if (choice.file !== undefined) return [choice.file];
-  if (choice.base === undefined) return undefined;
-  return changedFiles(root, choice.base)
-    .filter((path) => CORE_SOURCE.test(path) && existsSync(join(root, path)))
-    .toSorted();
+  const paths =
+    choice.base === undefined
+      ? git(root, ["ls-files", "packages/core/src"]).split("\n")
+      : changedFiles(root, choice.base);
+  return paths.filter((path) => CORE_SOURCE.test(path) && existsSync(join(root, path))).toSorted();
+}
+
+/** The path of the JSON report that a Stryker config writes. */
+export function findReportPath(root: string, config: string): string {
+  const path = field(
+    field(JSON.parse(readFileSync(join(root, config), "utf8")), "jsonReporter"),
+    "fileName",
+  );
+  if (typeof path !== "string") throw new Error(`${config} has no jsonReporter.fileName`);
+  return path;
 }
 
 /** A Markdown table of the score of each file and of all files, from a Stryker JSON report. */
@@ -79,10 +88,7 @@ function countStatuses(mutants: unknown): Map<string, number> {
 function renderRow(label: string, counts: ReadonlyMap<string, number>): string {
   const cells = COLUMNS.map((status) => counts.get(status) ?? 0);
   const valid = cells.reduce((sum, count) => sum + count, 0);
-  const detected = COLUMNS.filter((status) => DETECTED.has(status)).reduce(
-    (sum, status) => sum + (counts.get(status) ?? 0),
-    0,
-  );
+  const detected = (counts.get("Killed") ?? 0) + (counts.get("Timeout") ?? 0);
   const score = valid === 0 ? "none" : `${((detected / valid) * 100).toFixed(1)}%`;
   return `| ${label} | ${score} | ${cells.join(" | ")} | ${valid} |`;
 }
