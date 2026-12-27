@@ -55,7 +55,7 @@ Each case is a JSON file in `conformance/cases/syn/`, with `classes: ["parser"]`
 |---|---|---|
 | S-001 | 3 | `tools/factory/test/scenarios/html-mapper.test.ts`: runs the `syn-html-break-*` cases through the harness |
 | S-002 | 3 | The same file: the `syn-html-pair-*` cases |
-| S-003 | 3 | The same file: the `syn-html-unpaired-*` cases. Each checks that the text of the tree equals the source text. |
+| S-003 | 3 | The same file: the `syn-html-unpaired-*` cases, which hold each tag and each text run in order |
 | S-004 | 3 | The same file: the `syn-html-comment-*` and `syn-html-raw-*` cases |
 | S-005 | 3 | `tools/factory/test/scenarios/containers.test.ts`: the `syn-container-*` cases |
 | S-006 | 3 | The same file: the `syn-container-edge-*` cases |

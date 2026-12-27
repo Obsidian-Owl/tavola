@@ -44,7 +44,7 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/`. Each test r
 | FR-002 | An inline `html` node whose value is exactly `<br>`, `<br/>` or `<br />` MUST become a `break` node. |
 | FR-003 | The opening tags are exactly `<sub>`, `<sup>` and `<kbd>`, and the closing tags `</sub>`, `</sup>` and `</kbd>`. Two tags MUST pair only as inline `html` nodes with the same parent, in one paragraph, heading or table cell. |
 | FR-004 | A closing tag pairs with the innermost open tag of its name. The pair becomes a `subscript`, `superscript` or `keyboard` node, whose children are the nodes between the tags. |
-| FR-005 | When a closing tag meets an open tag of another name first, the pairs overlap. Each tag from that open tag on, and the closing tag, MUST stay `html` nodes. |
+| FR-005 | A closing tag with no open tag of its name MUST stay an `html` node. When an open tag of another name is inside the innermost one of its name, the pairs overlap. Each open tag from the innermost one of its name on, and the closing tag, MUST stay `html` nodes. |
 | FR-006 | An `html` node whose value is one whole HTML comment MUST become a `comment` node. Its `value` is the text between `<!--` and `-->`, as written. This holds for inline comments and for comment blocks. |
 | FR-007 | Every other `html` node MUST stay an `html` node with its value unchanged. That covers HTML blocks, other tags, processing instructions, declarations and CDATA. |
 | FR-008 | A reserved container opens on a line that matches `container-open` and closes on a line that matches `container-close` ([grammar §6](../../docs/spec/tavola-grammar.md#6-reserved-containers)). A line that does not match MUST parse as it would without containers. |
@@ -71,7 +71,7 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/`. Each test r
 - `:::note Title`, `:::Note` and `::: note extra` do not match the grammar, so they stay paragraph text.
 - A container opener can interrupt a paragraph, like a code fence.
 - A closing line inside a code block of the container still closes the container, and the code block ends there too.
-- An attribute named `__proto__` is an ordinary key of `attributes`.
+- An attribute named `constructor` is an ordinary key of `attributes`. A key such as `__proto__` does not match the grammar.
 
 ## 6. Open questions
 

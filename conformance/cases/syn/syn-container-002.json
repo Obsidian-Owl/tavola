@@ -1,0 +1,87 @@
+{
+  "id": "syn-container-002",
+  "requirement": "R-SYN-009",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "- item\n\n  :::box\n  inner\n  :::\n\n> :::quote[Q]\n> in quote\n> :::\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "children": [
+        {
+          "type": "list",
+          "children": [
+            {
+              "type": "listItem",
+              "children": [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "item"
+                    }
+                  ]
+                },
+                {
+                  "type": "container",
+                  "name": "box",
+                  "children": [
+                    {
+                      "type": "paragraph",
+                      "children": [
+                        {
+                          "type": "text",
+                          "value": "inner"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "blockquote",
+          "children": [
+            {
+              "type": "container",
+              "name": "quote",
+              "label": "Q",
+              "position": {
+                "start": {
+                  "line": 7,
+                  "column": 3,
+                  "offset": 34
+                },
+                "end": {
+                  "line": 9,
+                  "column": 6,
+                  "offset": 62
+                }
+              },
+              "children": [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "in quote"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}
