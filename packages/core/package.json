@@ -14,10 +14,15 @@
     }
   },
   "dependencies": {
+    "decode-named-character-reference": "catalog:",
     "micromark": "catalog:",
-    "micromark-extension-gfm": "catalog:"
+    "micromark-extension-gfm": "catalog:",
+    "micromark-util-decode-numeric-character-reference": "catalog:",
+    "micromark-util-decode-string": "catalog:",
+    "micromark-util-normalize-identifier": "catalog:"
   },
   "devDependencies": {
-    "@tavola/schemas": "workspace:*"
+    "@tavola/schemas": "workspace:*",
+    "micromark-util-types": "catalog:"
   }
 }
