@@ -2,12 +2,12 @@ import { expect, test } from "vitest";
 import { findCloseColons, parseContainerFence } from "../../src/parse/parse-container-fence.ts";
 
 test("an opener gives its colons, name, label, id and attributes", () => {
-  expect(parseContainerFence(':::: box[A \\[b\\]]{#c .d e=f.g h="i \\"j\\""}')).toEqual({
+  expect(parseContainerFence(':::: box[A \\[b\\]]{#c .d tone=f.g title="i \\"j\\""}')).toEqual({
     colons: 4,
     name: "box",
     label: "A [b]",
     id: "c",
-    attributes: { e: "f.g", h: 'i "j"' },
+    attributes: { tone: "f.g", title: 'i "j"' },
   });
 });
 
@@ -33,9 +33,9 @@ test.each([
 });
 
 test("the last id and the last value of a name win", () => {
-  expect(parseContainerFence(":::a{#b #c k=1 k=2}")).toMatchObject({
+  expect(parseContainerFence(":::a{#b #c key=1 key=2}")).toMatchObject({
     id: "c",
-    attributes: { k: "2" },
+    attributes: { key: "2" },
   });
 });
 
