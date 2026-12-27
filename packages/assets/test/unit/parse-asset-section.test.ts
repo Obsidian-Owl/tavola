@@ -113,11 +113,13 @@ test("a size and a hash mismatch in one section give one asset.mismatch each", (
   ]);
 });
 
-test.each(["--!>", "--!> ", "-- >", "--->"])(
+test.each(["--!>", "--!> ", "-- >", "--->", "-->x", " -->"])(
   "the end line is exactly -->, so %s is a stray line and the section shows as text",
   (end) => {
-    const section = parseAssetSection(`<!-- tavola-assets\n${HEADER_A}\nQQ==\n${end}\n-->`);
+    const section = parseAssetSection(`<!-- tavola-assets\n${HEADER_A}\nQQ==\n${end}`);
     expect(section.isValid).toBe(false);
-    expect(section.diagnostics.map((diagnostic) => diagnostic.rule)).toEqual(["asset.invalid"]);
+    expect(section.diagnostics.map((diagnostic) => diagnostic.message)).toEqual([
+      "A stray line breaks the grammar of the asset section.",
+    ]);
   },
 );
