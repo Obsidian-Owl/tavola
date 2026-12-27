@@ -16,7 +16,7 @@ SL-09 splits the asset section from the body and keeps it as one `html` node. No
 | Field | Value |
 |---|---|
 | Roadmap slice | SL-11 ([delivery roadmap](../../docs/architecture/delivery-roadmap.md#5-m1-core-and-suite)) |
-| Lane | Feature ([factory §2](../../docs/factory/README.md#2-lanes)): about eight scenarios. The CALM model already holds `@tavola/assets` and `core-uses-assets`, so it does not change. The plan records owner decision U65. |
+| Lane | Feature ([factory §2](../../docs/factory/README.md#2-lanes)): about eight scenarios. The CALM model already holds `@tavola/assets` and `core-uses-assets`, so its nodes stay. Review round 1 added the no-I/O controls to the `assets` node. The plan records owner decision U65. |
 | Appetite | 450 changed lines of code and config: the package and its setup about 70, the section reader about 160, base64 and SHA-256 about 90, magic bytes, paths and limits about 70, and the core wiring about 60 |
 | Forecast | 450 code and config, 390 tests, 1,000 test data and 550 review fixes: 2,390 in total. The closest slice is SL-55 ([size log](../../docs/architecture/size-log.md#1-rows)), with tests at 0.86 of code. The test data is about 20 parser cases of 50 lines. |
 | Risk class | high: `packages/core/src/`, `docs/spec/` and the decision register |
@@ -34,7 +34,7 @@ Shared paths: `packages/core/src/parse/parse.ts`, `packages/core/package.json`, 
 | Choice | Recommendation |
 |---|---|
 | Where SHA-256 comes from. [Implementation §2](../../docs/architecture/implementation.md#2-one-core) says Web Crypto, which is asynchronous, but `parse` is synchronous. | An in-house SHA-256 of about 45 lines. A spike hashed 22 MiB in 160 ms on Node, and matched `node:crypto`. U65 amends the Hashes row. |
-| What an asset over a limit gives. [Security §7](../../docs/architecture/security.md#7-resource-limits) says "Placeholder", but `AssetEntry.status` has no value for it. | Count in file order. The asset over a limit and every later one get `limit.exceeded` and a new status `limit`. Earlier assets still show. |
+| What an asset over a limit gives. [Security §7](../../docs/architecture/security.md#7-resource-limits) says "Placeholder", but `AssetEntry.status` has no value for it. | Count in file order. The asset over a limit and every later one get a new status `limit`. The first gives one `limit.exceeded`. Earlier assets still show. |
 
 ## 4. Non-goals
 

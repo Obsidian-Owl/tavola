@@ -137,7 +137,10 @@ test("an end line may end in spaces and tabs", () => {
 
 test("a start line and 32 MiB of line ends stop at the first empty line", () => {
   const text = `<!-- tavola-assets\n${"\n".repeat(32 * 1024 * 1024)}x`;
+  const begin = performance.now();
   const section = parseAssetSection(text);
+  // Reading lines lazily takes about 15 ms. Splitting all 32 MiB first takes seconds.
+  expect(performance.now() - begin).toBeLessThan(1000);
   expect(section.isValid).toBe(false);
   expect(section.diagnostics).toEqual([
     {

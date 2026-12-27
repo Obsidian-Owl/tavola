@@ -29,7 +29,7 @@ The verify report counts each class, and the pull request step adds the slice's 
 | SL-55 | [017-html-mapper-containers](../../features/017-html-mapper-containers/brief.md#1-problem) | 650 | 1,850 | 385 | 332 | 1,168 | 1,885 |
 | SL-10 | [018-rich-blocks-fields](../../features/018-rich-blocks-fields/brief.md#1-problem) | 550 | 2,005 | 428 | 214 | 1,218 | 1,860 |
 | SL-20 | [019-m1-decisions](../../features/019-m1-decisions/brief.md#1-problem) | 40 | 40 | 26 | 0 | 0 | 26 |
-| SL-11 | [020-asset-section](../../features/020-asset-section/brief.md#1-problem) | 450 | 1,840 | 841 | 528 | 1,704 | 3,073 |
+| SL-11 | [020-asset-section](../../features/020-asset-section/brief.md#1-problem) | 450 | 1,840 | 632 | 424 | 1,666 | 2,722 |
 
 The appetites of the first nine rows, SL-09 and SL-54 counted tests too, under U36. SL-09 and SL-54 were briefed before U52, so they have no forecast. From SL-56 on, the appetite counts code and config only.
 

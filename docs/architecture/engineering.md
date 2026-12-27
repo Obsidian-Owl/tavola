@@ -79,7 +79,7 @@ One `mise.toml` pins every tool and defines every task. CI runs the same tasks t
 | Node runtimes | `vscode-languageserver`, `@modelcontextprotocol/server`, `node:sqlite` with FTS5, `puppeteer-core` with Chrome for Testing `chrome-headless-shell` |
 | Wrappers and binary | The Go and Python wrappers have zero runtime dependencies. The binary holds no native addon. |
 
-The lint rules of `@tavola/core` ban I/O imports (`node:*`, `fs`, `path`, `child_process`) and network globals such as `fetch`. They also ban `eval`, `new Function`, HTML sinks (`innerHTML`, `outerHTML`, `srcdoc`) and floating promises. `packages/view` uses the same rules, except `fetch`. Only `src/frames/trusted-types.ts` can set `srcdoc`, and the security lead maintains it.
+The lint rules of `@tavola/core` and `@tavola/assets` ban I/O imports (`node:*`, `fs`, `path`, `child_process`) and network globals such as `fetch`. They also ban `eval`, `new Function`, HTML sinks (`innerHTML`, `outerHTML`, `srcdoc`) and floating promises. `packages/view` uses the same rules, except `fetch`. Only `src/frames/trusted-types.ts` can set `srcdoc`, and the security lead maintains it.
 
 ## 4. Dependencies
 

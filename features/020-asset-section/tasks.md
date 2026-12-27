@@ -12,7 +12,7 @@ Each task gives its id, its scenario ids and the files that it changes. `[P]` ma
 ## Phase 0: setup (implementer, no product logic)
 
 - [X] T001 Add the empty `@tavola/assets` package to the workspace, the build, knip and the unit test run. Files: `packages/assets/package.json`, `packages/assets/tsconfig.json`, `packages/assets/test/tsconfig.json`, `packages/assets/src/index.ts`, `pnpm-workspace.yaml`, `tsconfig.json`, `knip.json`, `mise.toml`, `pnpm-lock.yaml`
-- [X] T002 [S-001 to S-006] Write the asset cases in `conformance/cases/pkg/`, with `classes: ["parser"]`. Valid: 4. Grammar: 10. Rules: 6. Mismatch: 2. Magic: 2. Limits: 2. Grammar 010 came with review round 1. Files: `conformance/cases/pkg/pkg-asset-*.json`
+- [X] T002 [S-001 to S-006] Write the asset cases in `conformance/cases/pkg/`, with `classes: ["parser"]`. Valid: 4. Grammar: 10. Rules: 6. Mismatch: 2. Magic: 2. Limits: 3. Grammar 010 came with review round 1, and limit 003 with round 2. Files: `conformance/cases/pkg/pkg-asset-*.json`
 
 ## Phase 1: red tests (test author)
 

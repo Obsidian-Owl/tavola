@@ -42,9 +42,9 @@ flowchart LR
 
 | Item | Value |
 |---|---|
-| CALM change | None. The `assets` node and `core-uses-assets` already exist. |
+| CALM change | The `assets` node and `core-uses-assets` already exist. Review round 1 gave the `assets` node the `no-io` and `no-code-generation` controls, and both nodes U65. |
 | Decision records | U65: the in-house SHA-256, the limit order with status `limit`, `ParseResult.assetBytes`, and `@tavola/assets` as a runtime dependency of core |
-| Impact | `packages/assets/`, `packages/core/src/parse/`, `packages/core/package.json`, root `tsconfig.json`, `knip.json`, `mise.toml`, `vitest` include, `conformance/cases/pkg/`, `tools/factory/test/scenarios/`, implementation §2, tree types, asset section §3, pins §6, the register, the SL-11 roadmap row, the size log |
+| Impact | `packages/assets/`, `packages/core/src/parse/`, `packages/core/package.json`, root `tsconfig.json`, `knip.json`, `mise.toml`, `vitest` include, `conformance/cases/pkg/`, `tools/factory/test/scenarios/`, implementation §2, tree types, asset section §3, pins §6, the register, the SL-11 roadmap row, the size log, `calm/tavola.arch.json`, `.oxlintrc.json`, engineering §3 |
 
 ## 3. Test strategy
 
@@ -81,7 +81,7 @@ Unit tests in `packages/assets/test/unit/` check the SHA-256 against the NIST ve
 | `parseAssetSection` | Asset section | `parse`, `parseTavolaYaml` |
 | `hashSha256` | SHA-256 | none |
 | `fromBase64`, `getBase64Length` | Asset | none |
-| `hasMagicBytes` | Asset (the glossary has no term for magic bytes) | none |
+| `hasMagicBytes` | magic bytes | none |
 | `assetBytes` | Asset | `assets` |
 
 `ParseResult` gains one member. `parse` keeps its signature.
@@ -92,7 +92,7 @@ Unit tests in `packages/assets/test/unit/` check the SHA-256 against the NIST ve
 |---|---|
 | Simplicity: no structure for a future need | Pass. No writer and no option. |
 | Anti-abstraction: one model for each concept | Pass with one reader type. `AssetEntry` of the tree types is the entry of the tree. `AssetSectionEntry` adds code unit offsets and bytes, and keeps `@tavola/assets` free of dependencies. Core maps it to `AssetEntry`. |
-| Appetite: forecast of code and config | Warning: 841 of 450 (1.9x) after review round 1. The in-house SHA-256 (U65), the path rules of R-PKG-004 and the no-I/O lint and CALM controls cost the most. The simplest cut considered was the magic byte check, but FR-008 needs it. |
+| Appetite: forecast of code and config | Warning: 841 of 450 (1.9x) after review rounds 1 and 2, and 632 before review. The in-house SHA-256 (U65), the path rules of R-PKG-004 and the no-I/O lint and CALM controls cost the most. The simplest cut considered was the magic byte check, but FR-008 needs it. |
 
 ## 7. Read next
 

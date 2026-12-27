@@ -68,7 +68,7 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/`. A "case" is
 - `size` with 20 digits is over the 8 MiB limit, so it gets status `limit` and no decode.
 - Base64 with non-zero padding bits, or `=` before the end, is not canonical: `asset.invalid`.
 - `assets/con.txt.png`, `assets/a--b.png` and `assets/a./b.png` break R-PKG-004. `assets/console.png` does not.
-- AVIF checks the major brand at bytes 8 to 11. CSV, JSON and plain text have no magic bytes.
+- AVIF checks the major brand at bytes 8 to 11 ([asset section §4](../../docs/spec/assets-section.md#4-media-types)). CSV, JSON and plain text have no magic bytes.
 
 ## 6. Open questions
 
