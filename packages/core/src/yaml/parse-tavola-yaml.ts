@@ -143,8 +143,11 @@ function findQuoteEnd(state: ParseState, index: number): number {
   const quote = state.charAt(index);
   for (let i = index + 1; !isLineEnd(state.charAt(i)); i += 1) {
     const char = state.charAt(i);
-    if (quote === '"' && char === "\\") i += 1;
-    else if (char === quote && quote === "'" && state.charAt(i + 1) === "'") i += 1;
+    // An escaped line break would carry the key onto a second line.
+    if (quote === '"' && char === "\\") {
+      if (isLineEnd(state.charAt(i + 1))) return -1;
+      i += 1;
+    } else if (char === quote && quote === "'" && state.charAt(i + 1) === "'") i += 1;
     else if (char === quote) return i + 1;
   }
   return -1;

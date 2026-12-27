@@ -204,8 +204,8 @@ export class ParseState {
     while (isBlank(this.current())) this.index += 1;
   }
 
-  /** Read a comment from a `#` to the line end. */
-  parseComment(): void {
+  /** Add the comment from a `#` to the line end, and move the cursor past it. */
+  addComment(): void {
     const start = this.index;
     while (!isLineEnd(this.current())) this.index += 1;
     this.comments.push({
@@ -225,7 +225,7 @@ export class ParseState {
     const before = this.index;
     this.skipBlanks();
     if (this.current() === "#" && (this.index > before || isSeparator(this.charAt(before - 1)))) {
-      this.parseComment();
+      this.addComment();
     }
     if (!isLineEnd(this.current()))
       throw this.stopParse("unexpected text after a value", this.index);
@@ -243,7 +243,7 @@ export class ParseState {
       const indentEnd = this.index;
       this.skipBlanks();
       const char = this.current();
-      if (char === "#") this.parseComment();
+      if (char === "#") this.addComment();
       else if (!isLineEnd(char)) {
         if (this.index > indentEnd) throw this.stopParse("a tab in the indentation", indentEnd);
         return;

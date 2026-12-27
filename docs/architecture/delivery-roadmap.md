@@ -143,7 +143,7 @@ The repository part of the M0 [platform gate](roadmap.md#22-platform-gates) exis
 ```mermaid
 flowchart LR
   accTitle: M1 slices
-  accDescr: Core parse leads to rich blocks, assets and the native binary. Rich blocks and assets lead to the canonical writer. The binary leads to the Go and Python wrappers, and to the 0.1.0 release. Core parse and Tavola YAML lead to fuzz and coverage. The frame sandbox leads to the extension runtime experiment.
+  accDescr: Core parse leads to rich blocks, assets and the native binary. Rich blocks and assets lead to the canonical writer. The binary leads to the Go and Python wrappers, and to the 0.1.0 release. Tavola YAML also leads to rich blocks. Core parse and Tavola YAML lead to fuzz and coverage. The frame sandbox leads to the extension runtime experiment.
   S09["SL-09 Core parse"] --> S10["SL-10 Rich blocks and ids"]
   S09 --> S11["SL-11 Assets"]
   S10 --> S12["SL-12 Canonical writer"]
@@ -153,6 +153,7 @@ flowchart LR
   S13 --> S15["SL-15 Python wrapper"]
   S09 --> S18[["SL-18 Fuzz and coverage"]]
   S54["SL-54 Tavola YAML"] --> S18
+  S54 --> S10
   S13 --> S19[["SL-19 Release 0.1.0"]]
   S16["SL-16 Frame sandbox"] --> S17(["SL-17 Extension runtime"])
   S20[/"SL-20 M1 decisions"/]
@@ -162,7 +163,7 @@ flowchart LR
 |---|---|---|---|---|---|
 | SL-09 | Core parse: bytes to the version, the front matter and the Tavola tree for base syntax, and the I/O ban lint rules of [engineering §3](engineering.md#3-languages-and-tools) for `packages/core/src/` | SL-02, SL-03, SL-04 | `packages/core/`, `.oxlintrc.json` | The parser cases for [base syntax](format.md#2-base-syntax) and [front matter](format.md#6-front-matter) pass on Node | Ready |
 | SL-54 | Tavola YAML: the in-house parser of [Tavola YAML](../spec/tavola-grammar.md#8-tavola-yaml), from text to values and diagnostics | SL-03 | YAML code in `packages/core/` | Scenario tests on each rule of grammar §8 and the YAML limits of [pins §10](pins.md#10-resource-limits) pass on Node | Done: [014-tavola-yaml](../../features/014-tavola-yaml/brief.md#1-problem) |
-| SL-10 | Rich blocks and ids: fences, YAML bodies, heading ids and slugs | SL-09 | `packages/core/` | The cases for [rich blocks](format.md#4-rich-blocks) and [ids](format.md#7-ids) pass | Not ready |
+| SL-10 | Rich blocks and ids: fences, YAML bodies, heading ids and slugs | SL-09, SL-54 | `packages/core/` | The cases for [rich blocks](format.md#4-rich-blocks) and [ids](format.md#7-ids) pass | Not ready |
 | SL-11 | Assets: the asset section with verified hashes | SL-09 | `packages/assets/` | The cases for the [asset section](../spec/assets-section.md) pass | Not ready |
 | SL-12 | Canonical writer: a canonical save that keeps unknown content | SL-10, SL-11 | Writer code in `packages/core/` | The Producer class passes. A second format run changes no byte. | Not ready |
 | SL-13 | Binary and serve protocol: `tavola` on six targets, with `version` and `serve --stdio` | SL-09 | `packages/cli/`: the build, `version` and `serve` | The [protocol](implementation.md#32-the-binary) answers `parse`. X-ENG-1 and X-ENG-3 pass. | Not ready |

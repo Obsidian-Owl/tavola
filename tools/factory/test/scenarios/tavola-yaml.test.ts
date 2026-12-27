@@ -365,6 +365,7 @@ describe("Tavola YAML", () => {
       ['{"a\n b": 1}\n', '"a'],
       ["[a\n b: 1]\n", "a"],
       ['a: "one\\\ntwo"\n', "two"],
+      ['a: 1\n"x\\\ny": 2\n', '"x'],
       ["text: |++\n  x\n", "++"],
     ];
     for (const [text, at] of invalid) readError(text, "schema.body-parse", at);

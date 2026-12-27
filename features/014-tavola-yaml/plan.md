@@ -74,10 +74,10 @@ The string view turns each scalar into its string: the value of a quoted or bloc
 
 | New public name | Glossary term | Existing names searched |
 |---|---|---|
-| `parseTavolaYaml`, the option `start` | Tavola YAML, YAML text start (new row) | `yaml`: none in code |
+| `parseTavolaYaml`, the option `start` | Tavola YAML, YAML text start | `yaml`: none in code |
 | `YamlParseResult` | YAML parse result (new row) | `result`: none in product code |
-| `YamlNode`, `YamlMapping`, `YamlSequence`, `YamlScalar`, `YamlEntry`, `YamlComment` | YAML node, YAML mapping, YAML sequence, YAML scalar, YAML entry, YAML comment (new rows) |
-| `YamlSpan`, `YamlTextStart` | Byte span, YAML text start (new rows) | `span`: none in code | `node`: `AstNode` in `tools/factory` only |
+| `YamlNode`, `YamlMapping`, `YamlSequence`, `YamlScalar`, `YamlEntry`, `YamlComment` | YAML node, YAML mapping, YAML sequence, YAML scalar, YAML entry, YAML comment (new rows) | `node`: `AstNode` in `tools/factory` only |
+| `YamlSpan`, `YamlTextStart` | Byte span, YAML text start (new rows) | `span`: none in code |
 | `ScalarStyle`, `source`, `keyString`, `JsonValue` | Scalar style, key string, JSON value (new rows), source | `scalar`, `mapping`, `sequence`: none |
 | `toJsonValue` | JSON value, with the `to*` verb of names §3 | `json`: `parseJson` in `tools/factory` |
 

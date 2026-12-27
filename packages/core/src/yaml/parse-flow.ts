@@ -51,7 +51,7 @@ export function skipFlowSpace(state: ParseState, parentIndent: number): void {
       state.index += 1;
       isNewLine = true;
     } else if (char === "#" && !state.json && isSeparator(state.charAt(state.index - 1))) {
-      state.parseComment();
+      state.addComment();
     } else break;
   }
   if (isNewLine && !state.json) assertFlowIndent(state, parentIndent);
