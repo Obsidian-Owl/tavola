@@ -321,6 +321,19 @@ describe("Tavola YAML", () => {
     assert.ok(accent.kind === "scalar");
     const accentStart = 100 + Buffer.byteLength(text.slice(0, text.indexOf('"ü"')));
     assert.deepEqual([accent.byteStart, accent.byteEnd], [accentStart, accentStart + 4]);
+    // A key such as `__proto__` stays an own key, in block, flow and JSON form.
+    for (const [hostile, options] of [
+      ["__proto__: {admin: true}\nconstructor: x\n", undefined],
+      ["{__proto__: {admin: true}, constructor: x}\n", undefined],
+      ['{"__proto__": {"admin": true}, "constructor": "x"}', { json: true }],
+    ] as const) {
+      const value = readValue(hostile, options);
+      assert.ok(typeof value === "object" && value !== null);
+      assert.equal(Object.getPrototypeOf(value), Object.prototype);
+      assert.ok(Object.hasOwn(value, "__proto__"));
+      assert.deepEqual(Object.keys(value), ["__proto__", "constructor"]);
+      assert.equal(Reflect.get(value, "admin"), undefined);
+    }
     // A lone CR ends a line (grammar §7), so columns and line numbers count it.
     assert.deepEqual(readValue("outer:\r inner: 1\rnext: 2"), { outer: { inner: 1 }, next: 2 });
     const crError = readError("a: 1\r\rb: [\r", "schema.body-parse", "[");
@@ -370,6 +383,9 @@ describe("Tavola YAML", () => {
       ['a: "x\u0000y"\n', "\u0000"],
       ["a: x\u007Fy\n", "\u007F"],
       ["# bell \u0007\na: 1\n", "\u0007"],
+      ["[a\n: 1]\n", ":"],
+      ['key: "\\uD800"\n', '"'],
+      ["key: \uD800\n", "\uD800"],
       ["text: |++\n  x\n", "++"],
     ];
     for (const [text, at] of invalid) readError(text, "schema.body-parse", at);
@@ -413,6 +429,8 @@ describe("Tavola YAML", () => {
     readError("{key: 1}", "schema.body-parse", "key", json);
     readError('{"key": 1} # comment', "schema.body-parse", "#", json);
     readError('{"key": 1, "key": 2}', "syntax.yaml-feature", '"key": 2', json);
+    readError('{"key": "\\uDC00"}', "schema.body-parse", '"\\uDC00"', json);
+    assert.deepEqual(readValue('{"key": "\\uD83D\\uDE00"}', json), { key: "😀" });
     readValue(nestJson(32), json);
     readError(nestJson(33), "limit.exceeded", '{"key":'.length * 32, json);
     // A mapping, a key, a sequence and 9,997 numbers are 10,000 nodes.

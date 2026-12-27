@@ -1,4 +1,4 @@
-import { isBlank, isLineEnd, isSeparator, type ParseState } from "./parse-state.ts";
+import { isBlank, isLineEnd, isSeparator, LONE_SURROGATE, type ParseState } from "./parse-state.ts";
 import type { YamlScalar } from "./types.ts";
 
 const JSON_NUMBER = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/;
@@ -242,12 +242,10 @@ export function parseDoubleQuoted(state: ParseState, parentIndent: number): Yaml
     }
   }
   state.index = index + 1;
-  return state.buildScalar(
-    "double-quoted",
-    start,
-    state.index,
-    value + state.text.slice(run, index),
-  );
+  const text = value + state.text.slice(run, index);
+  // An escape such as `\uD800` can make a surrogate that UTF-8 cannot hold.
+  if (LONE_SURROGATE.test(text)) throw state.stopParse("an escape gives a lone surrogate", start);
+  return state.buildScalar("double-quoted", start, state.index, text);
 }
 
 /** One escape after a backslash, and the index after it. */

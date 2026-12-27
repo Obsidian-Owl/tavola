@@ -209,11 +209,10 @@ function parseFlowEntry(state: ParseState, parentIndent: number, keys: Set<strin
     throw state.stopParse("a JSON name needs double quotes", keyStart);
   if (char === "[" || char === "{")
     throw state.stopParse("a mapping key must be a scalar", keyStart);
-  const key =
-    char === '"' || char === "'"
-      ? parseFlowItem(state, parentIndent)
-      : parsePlainScalar(state, parentIndent, true);
-  if (key.kind !== "scalar") throw state.stopParse("a mapping key must be a scalar", keyStart);
+  let key: YamlScalar;
+  if (char === '"') key = parseDoubleQuoted(state, parentIndent);
+  else if (char === "'") key = parseSingleQuoted(state, parentIndent);
+  else key = parsePlainScalar(state, parentIndent, true);
   assertNewKey(state, key, keyStart, keys);
   const keyString = buildKeyString(key);
   skipFlowSpace(state, parentIndent);

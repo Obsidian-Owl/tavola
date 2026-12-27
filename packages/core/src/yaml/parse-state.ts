@@ -70,6 +70,10 @@ export function findLineEnd(state: ParseState, from: number): number {
   return index;
 }
 
+/** A UTF-16 surrogate with no partner. UTF-8 cannot hold it, so YAML 1.2 leaves it out. */
+export const LONE_SURROGATE: RegExp =
+  /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+
 export function isLineEnd(char: string): boolean {
   return char === "\n" || char === "\r" || char === "";
 }

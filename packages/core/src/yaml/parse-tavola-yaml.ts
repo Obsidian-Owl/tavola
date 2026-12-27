@@ -9,6 +9,7 @@ import {
 import {
   findLineEnd,
   isBlank,
+  LONE_SURROGATE,
   isLineEnd,
   isSeparator,
   ParseState,
@@ -34,10 +35,9 @@ import type {
 
 const JSON_START = /^[ \t\n\r]*\{/;
 
-/** A character outside the printable set of YAML 1.2, or a lone surrogate. Tab, LF and CR are printable. */
-const NON_PRINTABLE =
-  // oxlint-disable-next-line no-control-regex -- the set names the control characters on purpose.
-  /[\0-\x08\v\f\x0E-\x1F\x7F-\x84\x86-\x9F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+/** A control character outside the printable set of YAML 1.2. Tab, LF and CR are printable. */
+// oxlint-disable-next-line no-control-regex -- the set names the control characters on purpose.
+const CONTROL = /[\0-\x08\v\f\x0E-\x1F\x7F-\x84\x86-\x9F\uFFFE\uFFFF]/;
 
 /**
  * Parse Tavola YAML text (grammar §8) into YAML nodes and diagnostics. With `json`, a text whose
@@ -73,8 +73,11 @@ function parseJsonRoot(state: ParseState): YamlNode {
 
 function parseYamlRoot(state: ParseState): YamlNode {
   state.limit = findDocumentMarker(state);
-  const unprintable = state.text.slice(0, state.limit).search(NON_PRINTABLE);
-  if (unprintable !== -1) throw state.stopParse("a control character", unprintable);
+  const head = state.text.slice(0, state.limit);
+  const control = head.search(CONTROL);
+  if (control !== -1) throw state.stopParse("a control character", control);
+  const surrogate = head.search(LONE_SURROGATE);
+  if (surrogate !== -1) throw state.stopParse("a lone surrogate", surrogate);
   state.skipEmptyLines();
   if (state.current() === "%")
     throw state.stopFeature("a directive", state.index, findLineEnd(state, state.index));
