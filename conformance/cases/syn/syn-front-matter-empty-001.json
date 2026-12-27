@@ -1,0 +1,46 @@
+{
+  "id": "syn-front-matter-empty-001",
+  "requirement": "R-SYN-007",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "---\n---\n\nText.\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "children": [
+        {
+          "type": "frontmatter",
+          "format": "yaml",
+          "value": "",
+          "position": {
+            "start": { "line": 1, "column": 1, "offset": 0 },
+            "end": { "line": 2, "column": 4, "offset": 7 }
+          }
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "value": "Text.",
+              "position": {
+                "start": { "line": 4, "column": 1, "offset": 9 },
+                "end": { "line": 4, "column": 6, "offset": 14 }
+              }
+            }
+          ],
+          "position": {
+            "start": { "line": 4, "column": 1, "offset": 9 },
+            "end": { "line": 4, "column": 6, "offset": 14 }
+          }
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}

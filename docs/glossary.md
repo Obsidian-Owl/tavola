@@ -33,17 +33,7 @@ Homes: [format](architecture/format.md), [packaging](architecture/packaging.md).
 | Tavola layer | Everything Tavola adds to CommonMark: front matter, heading ids, view markers and rich blocks. Not a format layer. |
 | Tavola YAML | A safe subset of [YAML](architecture/pins.md#3-standards) ([format §5](architecture/format.md#5-tavola-yaml)) |
 | Front matter | The YAML mapping that starts with `---` at byte 0 |
-| YAML node | A YAML mapping, sequence or scalar |
-| YAML entry | A scalar key and its value |
-| Key string | Plain key source text, or quoted key value |
-| Byte span | The UTF-8 start and end of a YAML node or comment |
-| YAML mapping, YAML sequence | YAML entries, or a YAML list |
-| YAML scalar | A single YAML value, with its source text |
-| Scalar style | Plain, single-quoted, double-quoted, literal or folded |
-| YAML comment | A `#` comment, with a byte span |
-| YAML text start | Where Tavola YAML text starts: byte offset and line |
-| YAML parse result | The root YAML node, comments and diagnostics |
-| JSON value | Any RFC 8259 value |
+| YAML node, scalar style, sequence, comment, byte span, text start, parse result, JSON value | Tavola YAML parser output |
 | Version line | The front matter line `tavola:` that declares the format version ([packaging §4](architecture/packaging.md#4-versions)) |
 | Format version | The `MAJOR.MINOR` version in the file, separate from the package version |
 | Rich block | A fenced code block that a Tavola-mode parser reads as typed data. Its first info-string word is a built-in or listed extension block name ([format §4](architecture/format.md#4-rich-blocks)) |
@@ -273,7 +263,10 @@ Homes: [factory](factory/README.md), [guardrails](factory/guardrails.md), [code 
 | Contract slice | A slice that freezes a seam, such as a schema or a protocol, before other slices build on it |
 | Brief | One page that scopes an idea: problem, user, lane, appetite, non-goals |
 | Lane | Fix, Small, Feature or Experiment: how much process a change gets |
-| Appetite | The target size, in changed lines of code, config and tests, that a brief sets (U36). [Factory §2](factory/README.md#2-lanes) gives the rule. |
+| Appetite | The target size, in changed lines of code and config, that a brief sets (U36, U52). [Factory §2](factory/README.md#2-lanes) gives the rule. |
+| Forecast | A brief's size of code and config, tests, test data and review fixes, from the closest finished slice. [Slice size](factory/sizing.md#2-forecast-steps) gives the steps. |
+| Size log | The table of each slice's appetite, forecast and size before review ([size log](architecture/size-log.md#1-rows), U52) |
+| Test data | Cases, examples and fixtures that tests read. [Slice size §1](factory/sizing.md#1-what-each-class-counts) gives the paths. |
 | Non-goal | A thing that a brief or spec says the change does not do |
 | Scenario | A given, when, then case in a spec, with an id such as `S-004` |
 | Trace matrix | The table from requirement to decision, rule id, scenario and test |
@@ -375,13 +368,13 @@ A name in code never uses a word of the first column. It uses the glossary term 
 |---|---|---|
 | K1 to K15 | The 15 key decisions | [overview §2](architecture/README.md#2-the-15-key-decisions) |
 | SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids by area: syntax, blocks, views, security, agents, packaging, PowerPoint, browser, engineering | [decision register](architecture/decision-register.md) |
-| U1 to U45, U48, U49, U51 | Owner decisions. They override every other decision. | [decision register](architecture/decision-register.md#owner-decisions-u) |
+| U1 to U45, U48 to U52 | Owner decisions. They override every other decision. The id after U45 is reserved for SL-05. | [decision register](architecture/decision-register.md#owner-decisions-u) |
 | C01 to C71 | Conflicts between earlier decisions, and their resolutions | [conflict log](architecture/conflict-log.md) |
 | EXP-01 to EXP-21 | Validation experiments | [experiments](architecture/experiments.md#1-product-experiments) |
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |
-| O1 to O42 | Open items, each with an owner role and a due milestone | [open items](architecture/open-items.md) |
+| O1 to O46 | Open items, each with an owner role and a due milestone. Work in flight reserves some ids before their rows merge. | [open items](architecture/open-items.md) |
 | RK1 to RK7 | Main risks | [roadmap §3](architecture/roadmap.md#3-main-risks) |
-| SL-01 to SL-51 | Delivery roadmap slices | [delivery roadmap](architecture/delivery-roadmap.md#2-rules-for-the-slice-graph) |
+| SL-01 to SL-55 | Delivery roadmap slices. Work in flight reserves some ids before their rows merge. | [delivery roadmap](architecture/delivery-roadmap.md#2-rules-for-the-slice-graph) |
 | `S-NNN` | Scenario ids, unique within one feature folder | [factory §5](factory/README.md#5-proof-by-tests) |
 | `R-<AREA>-<NNN>` | Requirement ids: one for each BCP 14 requirement of the specification, such as `R-PKG-001` | [implementation §4.3](architecture/implementation.md#43-language-policy) |
 | M0 to M5 | Milestones before v1.0 | [roadmap](architecture/roadmap.md#1-milestones) |

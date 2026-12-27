@@ -52,7 +52,7 @@ Follow [names](../../docs/factory/names.md#2-the-lexicon). Add a glossary row be
 |---|---|
 | Simplicity: no structure for a future need | [pass, or the reason] |
 | Anti-abstraction: the framework directly, one model for each concept | [pass, or the reason] |
-| Appetite: estimate of changed lines | [estimate] of [appetite]; if over: reason, simplest cut considered |
+| Appetite: forecast of code and config | [forecast] of [appetite]; if over: reason, simplest cut considered. Also tests, test data and review fixes. |
 
 ## 7. Read next
 

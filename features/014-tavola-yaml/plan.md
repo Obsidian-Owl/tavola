@@ -46,7 +46,7 @@ flowchart LR
 |---|---|
 | CALM change | The `core` node adds ENG-02 to its decisions. The `core-uses-schemas` link gains its first code import. No new node or link. |
 | Decision records | [U51](../../docs/architecture/decision-register.md#owner-decisions-u): each scalar keeps its style and its source text, and spans count from the start of the text plus the option `start`. ENG-02 chose an in-house parser. U38 allows layer 3 tests. |
-| Impact | `calm/tavola.arch.json`, `packages/core/`, `tools/factory/test/scenarios/`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, the eleven glossary rows of §5, the U range, U51, the SL-54 roadmap row |
+| Impact | `calm/tavola.arch.json`, `packages/core/`, `tools/factory/test/scenarios/`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, the one glossary row of §5, which the glossary word budget keeps short, the U range, U51, the SL-54 roadmap row |
 
 `yaml` is a development dependency of `@tavola/core`, so the admission rules of [engineering §4](../../docs/architecture/engineering.md#4-dependencies) do not apply. [Pins §7](../../docs/architecture/pins.md#7-tools) already holds it. `@tavola/schemas` is also a development dependency: core imports only its types, so `@tavola/core` keeps no runtime dependency (ENG-02).
 
@@ -75,10 +75,10 @@ The string view turns each scalar into its string: the value of a quoted or bloc
 | New public name | Glossary term | Existing names searched |
 |---|---|---|
 | `parseTavolaYaml`, the option `start` | Tavola YAML, YAML text start | `yaml`: none in code |
-| `YamlParseResult` | YAML parse result (new row) | `result`: none in product code |
-| `YamlNode`, `YamlMapping`, `YamlSequence`, `YamlScalar`, `YamlEntry`, `YamlComment` | YAML node, YAML mapping, YAML sequence, YAML scalar, YAML entry, YAML comment (new rows) | `node`: `AstNode` in `tools/factory` only |
-| `YamlSpan`, `YamlTextStart` | Byte span, YAML text start (new rows) | `span`: none in code |
-| `ScalarStyle`, `source`, `keyString`, `JsonValue` | Scalar style, key string, JSON value (new rows), source | `scalar`, `mapping`, `sequence`: none |
+| `YamlParseResult` | YAML parse result | `result`: none in product code |
+| `YamlNode`, `YamlMapping`, `YamlSequence`, `YamlScalar`, `YamlEntry`, `YamlComment` | YAML node, YAML mapping, YAML sequence, YAML scalar, YAML entry, YAML comment | `node`: `AstNode` in `tools/factory` only |
+| `YamlSpan`, `YamlTextStart` | Byte span, YAML text start | `span`: none in code |
+| `ScalarStyle`, `source`, `keyString`, `JsonValue` | Scalar style, key string, JSON value, source | `scalar`, `mapping`, `sequence`: none |
 | `toJsonValue` | JSON value, with the `to*` verb of names §3 | `json`: `parseJson` in `tools/factory` |
 
 ## 6. Gates

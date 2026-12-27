@@ -3,7 +3,8 @@
   "workspaces": {
     ".": {
       "entry": ["conformance/browser/**/*.spec.ts"],
-      "project": ["conformance/browser/**/*.ts"]
+      "project": ["conformance/browser/**/*.ts"],
+      "ignoreDependencies": ["commonmark-spec"]
     },
     "packages/core": {
       "entry": ["test/**/*.test.ts", "test/**/*.spec.ts"],

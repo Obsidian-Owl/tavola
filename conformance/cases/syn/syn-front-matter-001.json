@@ -1,0 +1,44 @@
+{
+  "id": "syn-front-matter-001",
+  "requirement": "R-SYN-007",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntavola: \"1.0\"\ntitle: Q4 review\n---\n\n# Q4 review\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "tavola",
+      "version": "1.0",
+      "position": {
+        "start": { "line": 1, "column": 1, "offset": 0 },
+        "end": { "line": 7, "column": 1, "offset": 52 }
+      },
+      "children": [
+        {
+          "type": "frontmatter",
+          "format": "yaml",
+          "value": "tavola: \"1.0\"\ntitle: Q4 review",
+          "position": {
+            "start": { "line": 1, "column": 1, "offset": 0 },
+            "end": { "line": 4, "column": 4, "offset": 38 }
+          }
+        },
+        {
+          "type": "heading",
+          "depth": 1,
+          "children": [
+            {
+              "type": "text",
+              "value": "Q4 review"
+            }
+          ]
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}

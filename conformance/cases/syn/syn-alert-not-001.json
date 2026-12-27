@@ -1,0 +1,93 @@
+{
+  "id": "syn-alert-not-001",
+  "requirement": "R-SYN-001",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "- > [!NOTE]\n  > In a list.\n\n> [!NOTE]\n\n> [!NOTE] Same line.\n\n> [!SLIDE]\n> A view marker.\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "children": [
+        {
+          "type": "list",
+          "ordered": false,
+          "spread": false,
+          "children": [
+            {
+              "type": "listItem",
+              "spread": false,
+              "children": [
+                {
+                  "type": "blockquote",
+                  "children": [
+                    {
+                      "type": "paragraph",
+                      "children": [
+                        {
+                          "type": "text",
+                          "value": "[!NOTE]\nIn a list."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "blockquote",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "[!NOTE]"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "blockquote",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "[!NOTE] Same line."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "blockquote",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "[!SLIDE]\nA view marker."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "position": {
+        "start": { "line": 1, "column": 1, "offset": 0 },
+        "end": { "line": 10, "column": 1, "offset": 89 }
+      }
+    },
+    "diagnostics": []
+  }
+}

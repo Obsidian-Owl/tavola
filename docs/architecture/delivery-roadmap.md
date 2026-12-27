@@ -108,11 +108,12 @@ flowchart LR
 ```mermaid
 flowchart LR
   accTitle: M0 slices
-  accDescr: The name checks lead to the end-to-end skeleton and to the name fixes in the factory tools. The skeleton leads to two contracts, the conformance harness and the schemas. The spec risk class and the Antigravity harness slices stand alone. Four experiments, on parse speed, agent output, plain tools and the Mermaid subset, feed the draft 0.1 decisions.
+  accDescr: The name checks lead to the end-to-end skeleton and to the name fixes in the factory tools. The skeleton leads to two contracts, the conformance harness and the schemas. The spec risk class, Antigravity harness and estimation rubric slices stand alone. Four experiments, on parse speed, agent output, plain tools and the Mermaid subset, feed the draft 0.1 decisions.
   S50["SL-50 Name checks"] --> S01["SL-01 End-to-end skeleton"]
   S50 --> S51["SL-51 Name fixes"]
   S52["SL-52 Spec risk class"]
   S53["SL-53 Antigravity harness"]
+  S56["SL-56 Estimation rubric"]
   S01 --> S02{{"SL-02 Conformance harness"}}
   S01 --> S03{{"SL-03 Schemas and tree types"}}
   S04(["SL-04 Parse speed"]) --> S08[/"SL-08 Draft 0.1 decisions"/]
@@ -127,6 +128,7 @@ flowchart LR
 | SL-51 | Name fixes: the verbs, one-letter names and file names of `tools/factory`, and the `mise` task `test:factory`, which becomes `factory:test` | SL-50 | `tools/factory/`, `mise.toml`, `.github/` | The ratchet baseline of `factory:names` is zero. `id-length` and `id-denylist` apply to `tools/factory`. One `tools/factory` module is the TypeScript [exemplar module](../factory/names.md#6-names-in-the-factory-flow). | Done: [002-name-fixes](../../features/002-name-fixes/brief.md#1-problem) |
 | SL-52 | Spec risk class: each feature's `spec.md` and `test-map.json` are high risk | None | `tools/factory/`, `docs/factory/` | `mise run factory:risk` says high for a change to either file alone, and CODEOWNERS lists both | Done: [005-spec-risk-class](../../features/005-spec-risk-class/brief.md#1-problem) |
 | SL-53 | Antigravity harness: the edit guard runs in Antigravity and fails closed, with its skills and a checked cloud bootstrap. No name hook (U42). | None | `tools/factory/`, `.agents/`, `docs/factory/` | An Antigravity edit to a frozen scenario test is denied, also when the guard cannot run | Done: [006-antigravity-harness](../../features/006-antigravity-harness/brief.md#1-problem) |
+| SL-56 | Estimation rubric: the appetite counts code and config, and a brief forecasts tests, test data and review fixes (U52) | None | `docs/factory/`, `tools/speckit/`, `.specify/`, `.claude/agents/`, the decision register, the glossary and the size log | The brief template and scope command give a forecast, and the size log holds each merged slice | Done: [015-estimation-rubric](../../features/015-estimation-rubric/brief.md#1-problem) |
 | SL-01 | End-to-end skeleton: an empty `@tavola/core` builds, and one test of each runner runs in `ci-ok` | SL-50 | Root workspace files, `packages/core/` | `ci-ok` runs the tests on a pull request | Done: [004-end-to-end-skeleton](../../features/004-end-to-end-skeleton/brief.md#1-problem) |
 | SL-02 | Conformance harness: JSON cases run through a Node adapter and write results | SL-01 | `conformance/`, `tools/conformance/` | The harness runs the [case format](../spec/conformance.md#2-conformance-case) and [results](../spec/conformance.md#4-adapters-and-results) | Done: [007-conformance-harness](../../features/007-conformance-harness/brief.md#1-problem) |
 | SL-03 | Schemas and tree types: one schema package and the types of the Tavola tree and diagnostics | SL-01 | `schemas/`, `packages/schemas/` | Each schema in `docs/spec/schemas/` validates its examples. The [tree types](../spec/tree-types.md) compile. | Done: [008-schemas-and-tree-types](../../features/008-schemas-and-tree-types/brief.md#1-problem) |
@@ -143,17 +145,18 @@ The repository part of the M0 [platform gate](roadmap.md#22-platform-gates) exis
 ```mermaid
 flowchart LR
   accTitle: M1 slices
-  accDescr: Core parse leads to rich blocks, assets and the native binary. Rich blocks and assets lead to the canonical writer. The binary leads to the Go and Python wrappers, and to the 0.1.0 release. Tavola YAML also leads to rich blocks. Core parse and Tavola YAML lead to fuzz and coverage. The frame sandbox leads to the extension runtime experiment.
+  accDescr: Core parse leads to rich blocks, assets, the HTML mapper and the native binary. Tavola YAML also leads to rich blocks. Rich blocks and assets lead to the canonical writer. The binary leads to the Go and Python wrappers, and to the 0.1.0 release. Core parse and Tavola YAML lead to fuzz and coverage. The frame sandbox leads to the extension runtime experiment.
   S09["SL-09 Core parse"] --> S10["SL-10 Rich blocks and ids"]
   S09 --> S11["SL-11 Assets"]
+  S54["SL-54 Tavola YAML"] --> S10
+  S09 --> S55["SL-55 HTML mapper and containers"]
   S10 --> S12["SL-12 Canonical writer"]
   S11 --> S12
   S09 --> S13{{"SL-13 Binary and serve protocol"}}
   S13 --> S14["SL-14 Go wrapper"]
   S13 --> S15["SL-15 Python wrapper"]
   S09 --> S18[["SL-18 Fuzz and coverage"]]
-  S54["SL-54 Tavola YAML"] --> S18
-  S54 --> S10
+  S54 --> S18
   S13 --> S19[["SL-19 Release 0.1.0"]]
   S16["SL-16 Frame sandbox"] --> S17(["SL-17 Extension runtime"])
   S20[/"SL-20 M1 decisions"/]
@@ -161,9 +164,10 @@ flowchart LR
 
 | Id | Slice: the outcome | Needs | Owns | Done when | Status |
 |---|---|---|---|---|---|
-| SL-09 | Core parse: bytes to the version, the front matter and the Tavola tree for base syntax, and the I/O ban lint rules of [engineering §3](engineering.md#3-languages-and-tools) for `packages/core/src/` | SL-02, SL-03, SL-04 | `packages/core/`, `.oxlintrc.json` | The parser cases for [base syntax](format.md#2-base-syntax) and [front matter](format.md#6-front-matter) pass on Node | Ready |
+| SL-09 | Core parse: bytes to the version, the front matter and the Tavola tree for base syntax, and the I/O ban lint rules of [engineering §3](engineering.md#3-languages-and-tools) for `packages/core/src/` | SL-02, SL-03, SL-04 | `packages/core/`, `.oxlintrc.json` | The parser cases for [base syntax](format.md#2-base-syntax), the file regions and the [version line](../spec/tavola-grammar.md#3-front-matter-and-the-version-line) pass on Node | Done: [013-core-parse](../../features/013-core-parse/brief.md#1-problem) |
 | SL-54 | Tavola YAML: the in-house parser of [Tavola YAML](../spec/tavola-grammar.md#8-tavola-yaml), from text to values and diagnostics | SL-03 | YAML code in `packages/core/` | Scenario tests on each rule of grammar §8 and the YAML limits of [pins §10](pins.md#10-resource-limits) pass on Node | Done: [014-tavola-yaml](../../features/014-tavola-yaml/brief.md#1-problem) |
-| SL-10 | Rich blocks and ids: fences, YAML bodies, heading ids and slugs | SL-09, SL-54 | `packages/core/` | The cases for [rich blocks](format.md#4-rich-blocks) and [ids](format.md#7-ids) pass | Not ready |
+| SL-55 | HTML mapper and containers: [raw HTML and comments](format.md#8-raw-html-and-comments) and [reserved containers](format.md#9-reserved-containers) in the Tavola tree | SL-09 | Mapper code in `packages/core/` | The parser cases for format §8 and §9 pass on Node | Ready |
+| SL-10 | Rich blocks and ids: fences, YAML bodies, front matter fields, heading ids and slugs | SL-09, SL-54 | `packages/core/` | The cases for [rich blocks](format.md#4-rich-blocks), [ids](format.md#7-ids) and [front matter](format.md#6-front-matter) fields pass | Not ready |
 | SL-11 | Assets: the asset section with verified hashes | SL-09 | `packages/assets/` | The cases for the [asset section](../spec/assets-section.md) pass | Not ready |
 | SL-12 | Canonical writer: a canonical save that keeps unknown content | SL-10, SL-11 | Writer code in `packages/core/` | The Producer class passes. A second format run changes no byte. | Not ready |
 | SL-13 | Binary and serve protocol: `tavola` on six targets, with `version` and `serve --stdio` | SL-09 | `packages/cli/`: the build, `version` and `serve` | The [protocol](implementation.md#32-the-binary) answers `parse`. X-ENG-1 and X-ENG-3 pass. | Not ready |
@@ -200,13 +204,13 @@ flowchart LR
 
 | Id | Slice: the outcome | Needs | Owns | Done when | Status |
 |---|---|---|---|---|---|
-| SL-21 | Doc view: `@tavola/view` shows a file in the standalone viewer | SL-10, SL-16 | `packages/view/` | The [doc view contract](views-and-deck.md#8-page-contract-doc-view-and-deck-view) holds in Chromium. EXP-07 reports. The EXP-03 image channels LC17 and LC18 pass in Chromium. | Not ready |
+| SL-21 | Doc view: `@tavola/view` shows a file in the standalone viewer | SL-10, SL-16, SL-55 | `packages/view/` | The [doc view contract](views-and-deck.md#8-page-contract-doc-view-and-deck-view) holds in Chromium. EXP-07 reports. The EXP-03 image channels LC17 and LC18 pass in Chromium. | Not ready |
 | SL-22 | Theme file: a DTCG theme styles every page | SL-21 | `packages/view/` theme code | The theme cases for the [theme rules](themes-and-pdf.md#2-theme-file) pass, with the contrast gate | Not ready |
 | SL-23 | Dataset and chart blocks | SL-21 | `packages/chart/` | The [chart](components.md#4-the-chart-block) and [dataset](components.md#3-the-dataset-block) cases pass | Not ready |
 | SL-24 | Mermaid block | SL-21, SL-07 | `packages/diagram/` | The [Mermaid block](components.md#5-the-mermaid-block) cases pass within its chunk budget, O41 is closed, and the elkjs notice of U49 ships | Not ready |
 | SL-25 | Placeholder, fallback and accessibility | SL-21 | `packages/view/` fallback code | The axe-core gate passes. EXP-11 reports. | Not ready |
 | SL-26 | Browser modes: embedded, restricted and three browser engines | SL-21 | `packages/view/` entry points | The [mode tests](browser.md#8-tests-for-each-browser-mode) pass. EXP-03 passes in Firefox and WebKit. O4 closes. | Not ready |
-| SL-27 | Validator: diagnostics, fixes, fence repair, SARIF and `tavola check` | SL-10, SL-13 | Validator code in `packages/core/`, the `check` commands in `packages/cli/` | The Validator class passes. Each [rule](../spec/rules.md) has a case. | Not ready |
+| SL-27 | Validator: diagnostics, fixes, fence repair, SARIF and `tavola check` | SL-10, SL-13, SL-55 | Validator code in `packages/core/`, the `check` commands in `packages/cli/` | The Validator class passes. Each [rule](../spec/rules.md) has a case. | Not ready |
 | SL-28 | LSP | SL-27 | `packages/lsp/` | The LSP speed budget of [pins §9](pins.md#9-time-budgets) holds | Not ready |
 | SL-29 | Agent Skill and agent view | SL-27 | `skill/tavola/` | The [Agent Skill](validator.md#7-agent-skill) and the [agent view](validator.md#8-agent-view) cases pass | Not ready |
 | SL-30 | Policy and consent: the policy gate, the decision report and the data prompt | SL-21 | Policy code in `packages/view/` | The [policy rules](data-policy.md#6-organisation-policy) show their decision report (U11). EXP-04 reports. | Not ready |

@@ -1,0 +1,150 @@
+{
+  "id": "syn-base-inlines-001",
+  "requirement": "R-SYN-001",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "Some *em*, **strong**, `code`, [a link](https://example.com \"t\"), ![alt](a.png), [ref][], <https://example.com>, <span>raw</span> and a hard  \nbreak.\n\n[ref]: https://example.com\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "children": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "value": "Some "
+            },
+            {
+              "type": "emphasis",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "em"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "value": ", "
+            },
+            {
+              "type": "strong",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "strong"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "value": ", "
+            },
+            {
+              "type": "inlineCode",
+              "value": "code"
+            },
+            {
+              "type": "text",
+              "value": ", "
+            },
+            {
+              "type": "link",
+              "title": "t",
+              "url": "https://example.com",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "a link"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "value": ", "
+            },
+            {
+              "type": "image",
+              "url": "a.png",
+              "alt": "alt"
+            },
+            {
+              "type": "text",
+              "value": ", "
+            },
+            {
+              "type": "linkReference",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "ref"
+                }
+              ],
+              "label": "ref",
+              "identifier": "ref",
+              "referenceType": "collapsed"
+            },
+            {
+              "type": "text",
+              "value": ", "
+            },
+            {
+              "type": "link",
+              "url": "https://example.com",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "https://example.com"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "value": ", "
+            },
+            {
+              "type": "html",
+              "value": "<span>"
+            },
+            {
+              "type": "text",
+              "value": "raw"
+            },
+            {
+              "type": "html",
+              "value": "</span>"
+            },
+            {
+              "type": "text",
+              "value": " and a hard"
+            },
+            {
+              "type": "break"
+            },
+            {
+              "type": "text",
+              "value": "break."
+            }
+          ]
+        },
+        {
+          "type": "definition",
+          "identifier": "ref",
+          "label": "ref",
+          "url": "https://example.com"
+        }
+      ],
+      "position": {
+        "start": { "line": 1, "column": 1, "offset": 0 },
+        "end": { "line": 5, "column": 1, "offset": 178 }
+      }
+    },
+    "diagnostics": []
+  }
+}

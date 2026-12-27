@@ -1,0 +1,139 @@
+{
+  "id": "syn-alert-001",
+  "requirement": "R-SYN-001",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "> [!NOTE]\n> Body of note.\n\n> [!tip]\n> Body of tip.\n\n> [!Important]\n> Body of important.\n\n> [!WARNING]\n> Body of warning.\n\n> [!caution]\n> Body of caution.\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "position": {
+        "start": { "line": 1, "column": 1, "offset": 0 },
+        "end": { "line": 15, "column": 1, "offset": 154 }
+      },
+      "children": [
+        {
+          "type": "alert",
+          "kind": "note",
+          "position": {
+            "start": { "line": 1, "column": 1, "offset": 0 },
+            "end": { "line": 2, "column": 16, "offset": 25 }
+          },
+          "children": [
+            {
+              "type": "paragraph",
+              "position": {
+                "start": { "line": 2, "column": 3, "offset": 12 },
+                "end": { "line": 2, "column": 16, "offset": 25 }
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Body of note."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "alert",
+          "kind": "tip",
+          "position": {
+            "start": { "line": 4, "column": 1, "offset": 27 },
+            "end": { "line": 5, "column": 15, "offset": 50 }
+          },
+          "children": [
+            {
+              "type": "paragraph",
+              "position": {
+                "start": { "line": 5, "column": 3, "offset": 38 },
+                "end": { "line": 5, "column": 15, "offset": 50 }
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Body of tip."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "alert",
+          "kind": "important",
+          "position": {
+            "start": { "line": 7, "column": 1, "offset": 52 },
+            "end": { "line": 8, "column": 21, "offset": 87 }
+          },
+          "children": [
+            {
+              "type": "paragraph",
+              "position": {
+                "start": { "line": 8, "column": 3, "offset": 69 },
+                "end": { "line": 8, "column": 21, "offset": 87 }
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Body of important."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "alert",
+          "kind": "warning",
+          "position": {
+            "start": { "line": 10, "column": 1, "offset": 89 },
+            "end": { "line": 11, "column": 19, "offset": 120 }
+          },
+          "children": [
+            {
+              "type": "paragraph",
+              "position": {
+                "start": { "line": 11, "column": 3, "offset": 104 },
+                "end": { "line": 11, "column": 19, "offset": 120 }
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Body of warning."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "alert",
+          "kind": "caution",
+          "position": {
+            "start": { "line": 13, "column": 1, "offset": 122 },
+            "end": { "line": 14, "column": 19, "offset": 153 }
+          },
+          "children": [
+            {
+              "type": "paragraph",
+              "position": {
+                "start": { "line": 14, "column": 3, "offset": 137 },
+                "end": { "line": 14, "column": 19, "offset": 153 }
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Body of caution."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}
