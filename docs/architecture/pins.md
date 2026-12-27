@@ -98,6 +98,7 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | `@tavola/core` | `micromark-util-decode-string` | 2.0.1 | Decodes escapes and references in strings. micromark already uses it. | ENG-02, U50 |
 | `@tavola/core` | `micromark-util-decode-numeric-character-reference` | 2.0.2 | Decodes numeric character references. micromark already uses it. | ENG-02, U50 |
 | `@tavola/core` | `micromark-util-normalize-identifier` | 2.0.1 | Normalises link and footnote labels. micromark already uses it. | ENG-02, U50 |
+| `@tavola/core` | `@tavola/schemas` | Same release | Schema checks and the type keywords of block bodies. It has no runtime dependency. | U55 |
 | `@tavola/schemas` (build time only) | ajv, with standalone code output | 8.20.0 | Compiles JSON Schema validators at build time. The build inlines its runtime helpers, which this pin covers. | ENG-02 |
 | `@tavola/lsp` | `vscode-languageserver`, `vscode-languageserver-textdocument` | 11.0.2, 1.0.16 | Language server framework and its text document library | ENG-03 |
 | `@tavola/index` | `@modelcontextprotocol/server` | 2.5.0 | MCP server framework | ENG-03 |
@@ -107,7 +108,7 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | `@tavola/index` | `onnxruntime-web`, chosen with the embedding model (O7) | 1.31.1 | Runs the embedding model | AGT-13, O7 |
 | Reference only, not a dependency | `github-slugger` | 2.0.0 | Defines the slug algorithm of GitHub headings, which Tavola follows | SYN-06 |
 
-`@tavola/core` has no other runtime dependency, and the four helpers add no package to its tree. The Go and Python wrappers have none (ENG-02, ENG-07).
+`@tavola/core` has no other runtime dependency. The four helpers and `@tavola/schemas` add no package to its tree. The Go and Python wrappers have none (ENG-02, ENG-07).
 
 ## 7. Tools
 

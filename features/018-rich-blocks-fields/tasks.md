@@ -11,8 +11,8 @@ Each task gives its id, its scenario ids and the files that it changes. `[P]` ma
 
 ## Phase 0: docs and setup (implementer, no product code)
 
-- [X] T001 Add U55 and the U range, O49, and the roadmap rows of SL-10 and SL-59. Files: `docs/architecture/decision-register.md`, `docs/architecture/open-items.md`, `docs/glossary.md`, `docs/architecture/delivery-roadmap.md`
-- [X] T002 [S-002, S-005] Move `@tavola/schemas` from a development to a runtime dependency of `@tavola/core`. Run `pnpm install`. Files: `packages/core/package.json`, `pnpm-lock.yaml`
+- [X] T001 Add U55 and the U range, O49, and the roadmap rows of SL-10 and SL-59. Record U64 and raise the roadmap word budget. Files: `docs/architecture/decision-register.md`, `docs/architecture/open-items.md`, `docs/glossary.md`, `docs/architecture/delivery-roadmap.md`, `docs/STANDARD.md`, `tools/doccheck/docs_check.py`
+- [X] T002 [S-002, S-005] Move `@tavola/schemas` from a development to a runtime dependency of `@tavola/core`. Run `pnpm install`. Make the tasks that run core build the schema sources first. Files: `packages/core/package.json`, `pnpm-lock.yaml`, `mise.toml`
 
 ## Phase 1: red tests (test author)
 
@@ -28,5 +28,5 @@ Each task gives its id, its scenario ids and the files that it changes. `[P]` ma
 
 ## Phase 3: checks (verifier)
 
-- [ ] T009 Run `/speckit-factory-verify`. Count the changed lines against the appetite of 550, and add the size log row.
-- [ ] T010 Set SL-10 to Done. Files: `docs/architecture/delivery-roadmap.md`, `docs/architecture/size-log.md`
+- [X] T009 Run `/speckit-factory-verify`. Count the changed lines against the appetite of 550, and add the size log row.
+- [X] T010 Set SL-10 to Done. Files: `docs/architecture/delivery-roadmap.md`, `docs/architecture/size-log.md`

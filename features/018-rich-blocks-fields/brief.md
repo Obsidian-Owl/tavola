@@ -25,7 +25,7 @@ The slice has three parts:
 
 - **Schema types.** A plain scalar in a field of type string keeps its source text, so `tavola: 1.10` gives `"1.10"` ([tavola-grammar §8](../../docs/spec/tavola-grammar.md#8-tavola-yaml)). One function reads the type of each field from its JSON Schema. A field with no schema keeps the default typing of SL-54.
 - **Front matter fields.** The YAML front matter value goes through `parseTavolaYaml`, then the schema types, into `FrontMatter.fields`. `fields` is absent for TOML, for a parse error and for a value that is not a mapping.
-- **Rich blocks.** A pass after the tree builder turns each fence that format §4 names into a `richBlock` node. It reads the mode, the version and the `extensions` keys. It fills `name`, `kind`, `fence`, `bodyPosition`, `value`, `params`, `payload` and `id`. `status` is `ok` when the body parses and matches its schema. A body that does not is `invalid`, and an extension or newer block is `unsupported`. A fence with extra info words gives `fence.info-params`.
+- **Rich blocks.** A pass after the tree builder turns each fence that format §4 names into a `richBlock` node. It reads the mode, the version and the `extensions` keys. It fills `name`, `kind`, `fence`, `bodyPosition`, `value`, `params`, `payload` and `id`. `status` is `ok` when the body parses and matches its schema. A body that does not is `invalid`, and a listed extension block is `unsupported`. An undotted name of a newer minor version stays code until O49 closes. A fence with extra info words gives `fence.info-params`.
 
 Shared paths: `packages/core/src/parse/parse.ts`, `packages/core/package.json`, `conformance/cases/syn/` and the roadmap rows of SL-10 and SL-59. SL-55 edits the tree builder, which this slice leaves alone.
 

@@ -22,7 +22,7 @@
 
 The walk uses a stack, not recursion, so its depth never meets the call stack. Each node is visited once, and each body is parsed once, so the time is linear (FR-010). SL-55's containers are `children` lists too, so the walk finds them with no extra code.
 
-`@tavola/schemas` gains one generated export, `SCHEMA_DOCUMENTS`: the parsed JSON of each schema file. `toTypedValue` reads it to find the types of a place. `findSchemaMismatches` gives `status`.
+`@tavola/schemas` gains one generated export, `SCHEMA_DOCUMENTS`: the type keywords of the chart, dataset and front matter schemas. The build fails on a keyword that could change a type but that core does not read, such as `oneOf`. `toTypedValue` reads it to find the types of a place. `findSchemaMismatches` gives `status`.
 
 ## 2. Architecture
 
@@ -84,7 +84,7 @@ About 16 cases hold the inputs and the expected trees. One copies the [tree type
 |---|---|
 | Simplicity: no structure for a future need | Pass. No catalogue, no extension manifest and no diagnostics past `fence.info-params`. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. The pass calls `parseTavolaYaml` and `findSchemaMismatches` directly. One walk serves front matter and bodies. |
-| Appetite | 550 code and config, as the brief forecast. The built slice has 428 code and config lines, 214 test lines and 1,218 test data lines. |
+| Appetite | 550 code and config, as the brief forecast. The [size log](../../docs/architecture/size-log.md#1-rows) gives the built size. |
 
 ## 7. Read next
 

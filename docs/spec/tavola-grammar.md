@@ -147,7 +147,7 @@ Tavola YAML is the YAML that front matter, mapping bodies and payload headers us
 | Writer form | Block style; each list of scalars has one value on each line. No flow sequences and no flow mappings (W12 and W21 in [format](../architecture/format.md#11-canonical-writer-rules)). |
 | Plain scalar, no schema type | `null` or empty is null. `true` and `false` are booleans. A match of the JSON number grammar is a number. All other text is a string. |
 | Quoted scalar | Always a string |
-| Field with type string | The source text of the plain scalar: `tavola: 1.10` gives `"1.10"` |
+| Plain scalar, schema type | It keeps its value of the row above when its schema allows that JSON type. Otherwise it takes its source text when the schema allows a string: `tavola: 1.10` gives `"1.10"`. |
 | Dates | Strings: an RFC 3339 full-date, or a date-time with an offset. A parser MUST NOT make date objects. |
 | Limits | Size, depth and node count: see [pins](../architecture/pins.md#10-resource-limits). Over a limit gives `limit.exceeded`. [Security](../architecture/security.md#7-resource-limits) gives what the viewer shows. |
 | JSON instead | A mapping body or a header whose first non-space character is `{` is one RFC 8259 object, under the same limits |
