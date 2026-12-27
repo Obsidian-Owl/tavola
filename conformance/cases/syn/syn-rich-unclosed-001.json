@@ -1,0 +1,51 @@
+{
+  "id": "syn-rich-unclosed-001",
+  "requirement": "R-SYN-004",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntavola: \"1.0\"\ntitle: Q4 review\ndescription: Revenue for Q4 2026.\ndate: 2026-12-11\n---\n\n> ```chart\n> id: open\n\nAfter\n\n```dataset\nid: tail\ntitle: Tail\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "tavola",
+      "children": [
+        {
+          "type": "frontmatter",
+          "format": "yaml",
+          "fields": {
+            "tavola": "1.0",
+            "title": "Q4 review",
+            "description": "Revenue for Q4 2026.",
+            "date": "2026-12-11"
+          }
+        },
+        {
+          "type": "blockquote",
+          "children": [
+            {
+              "type": "richBlock",
+              "name": "chart",
+              "id": "open",
+              "value": "id: open"
+            }
+          ]
+        },
+        {
+          "type": "paragraph"
+        },
+        {
+          "type": "richBlock",
+          "name": "dataset",
+          "id": "tail",
+          "value": "id: tail\ntitle: Tail",
+          "status": "invalid"
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}

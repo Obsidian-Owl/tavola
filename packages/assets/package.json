@@ -1,6 +1,7 @@
 {
   "name": "@tavola/assets",
   "private": true,
+  "license": "Apache-2.0",
   "version": "0.0.0",
   "description": "Reads and checks the asset section of a Tavola file",
   "type": "module",

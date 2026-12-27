@@ -7,6 +7,7 @@ export type ParseRule =
   | "syntax.bom"
   | "meta.version-unsupported"
   | "limit.exceeded"
+  | "fence.info-params"
   | "asset.invalid"
   | "asset.mismatch";
 
@@ -15,6 +16,7 @@ const SEVERITIES: Record<ParseRule, Diagnostic["severity"]> = {
   "syntax.bom": "note",
   "meta.version-unsupported": "error",
   "limit.exceeded": "error",
+  "fence.info-params": "warning",
   "asset.invalid": "error",
   "asset.mismatch": "error",
 };
