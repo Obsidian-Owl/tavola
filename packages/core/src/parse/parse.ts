@@ -3,7 +3,7 @@
  * It does no I/O and never throws on any input (FR-001).
  */
 import type { Diagnostic, Node, Position, Root } from "@tavola/schemas";
-import { readBlocks } from "../blocks/read-blocks.ts";
+import { buildRichBlocks } from "../blocks/build-rich-blocks.ts";
 import { buildMappedHtml } from "./build-mapped-html.ts";
 import { buildBody, DEPTH_LIMIT } from "./build-tree.ts";
 import { ByteMap } from "./byte-map.ts";
@@ -97,7 +97,7 @@ function buildBodyNodes(map: ByteMap, regions: Regions, diagnostics: Diagnostic[
   return children;
 }
 
-/** The front matter node, without `fields`: `readBlocks` adds the Tavola YAML values. */
+/** The front matter node, without `fields`: `buildRichBlocks` adds the Tavola YAML values. */
 function buildFrontMatter(map: ByteMap, regions: Regions): BuildNode | undefined {
   const region = regions.frontMatter;
   if (region === undefined) return undefined;
@@ -155,7 +155,7 @@ function buildFile(
     (options.fileName ?? "").endsWith(".tavola.md");
   tree.mode = isTavola ? "tavola" : "plain";
   const children = buildBodyNodes(map, regions, diagnostics);
-  readBlocks(map, frontMatter, children, isTavola, diagnostics);
+  buildRichBlocks(map, frontMatter, children, isTavola, diagnostics);
   const all = [...(frontMatter ? [frontMatter] : []), ...children, ...buildAssets(map, regions)];
   tree.children = all.map((built) => toTreeNode(map, built));
 }

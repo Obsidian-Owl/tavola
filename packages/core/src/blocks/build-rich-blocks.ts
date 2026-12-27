@@ -1,13 +1,18 @@
 /**
- * `readBlocks`: the SL-10 pass over the built tree. It fills the front matter `fields`, then turns
+ * `buildRichBlocks`: the SL-10 pass over the built tree. It fills the front matter `fields`, then turns
  * each fence that format §4 names into a `richBlock` node, in every container (FR-002, FR-010).
  */
 import type { Diagnostic } from "@tavola/schemas";
 import type { ByteMap } from "../parse/byte-map.ts";
 import { report } from "../parse/report.ts";
 import type { BuildNode } from "../parse/tree-node.ts";
-import { readFrontMatter } from "./read-front-matter.ts";
-import { type BlockKind, type FenceLine, readFenceLine, readRichBlock } from "./read-rich-block.ts";
+import { buildFrontMatter } from "./build-front-matter.ts";
+import {
+  type BlockKind,
+  type FenceLine,
+  findFenceLine,
+  buildRichBlock,
+} from "./build-rich-block.ts";
 
 /** The body kind of each v1 built-in name ([components §1](docs/architecture/components.md)). */
 const BUILT_IN_KINDS: ReadonlyMap<string, BlockKind> = new Map([
@@ -33,7 +38,7 @@ interface Context {
 }
 
 /** The block name and kind of a fence line, and `fence.info-params` for words after it. */
-function readName(
+function findBlockName(
   context: Context,
   fence: FenceLine,
 ): { name: string; kind: BlockKind } | undefined {
@@ -60,22 +65,22 @@ function readName(
 /** The rich block of a node, or undefined when the node stays as it is. */
 function toRichBlock(context: Context, node: BuildNode): BuildNode | undefined {
   if (node.type !== "code") return undefined;
-  const fence = readFenceLine(context.map.text, node);
+  const fence = findFenceLine(context.map.text, node);
   if (fence === undefined) return undefined;
-  const block = readName(context, fence);
+  const block = findBlockName(context, fence);
   if (block === undefined) return undefined;
-  return readRichBlock(context.map, node, fence, block.name, block.kind);
+  return buildRichBlock(context.map, node, fence, block.name, block.kind);
 }
 
 /** Read the front matter, then each rich block of the body in document order. */
-export function readBlocks(
+export function buildRichBlocks(
   map: ByteMap,
   frontMatter: BuildNode | undefined,
   children: BuildNode[],
   isTavola: boolean,
   diagnostics: Diagnostic[],
 ): void {
-  const fields = frontMatter === undefined ? undefined : readFrontMatter(frontMatter);
+  const fields = frontMatter === undefined ? undefined : buildFrontMatter(frontMatter);
   if (!isTavola) return;
   const context: Context = { map, extensions: findExtensionNames(fields), diagnostics };
   // An explicit stack of lists and indexes, so deep containers never meet the call stack limit.

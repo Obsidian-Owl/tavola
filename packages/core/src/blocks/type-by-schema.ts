@@ -1,15 +1,15 @@
 /**
  * `toTypedValue`: the JSON value of a Tavola YAML node, typed by its JSON Schema (grammar §8)
- * (FR-003 of feature 018). A plain scalar keeps its value when the place allows its type. Else it
- * takes its source text when the place allows a string, so `tavola: 1.10` gives `"1.10"`.
+ * (grammar §8). A plain scalar keeps its value when its subschemas allow its type. Else it
+ * takes its source text when they allow a string, so `tavola: 1.10` gives `"1.10"`.
  */
 import { SCHEMA_DOCUMENTS, type SchemaName } from "@tavola/schemas";
 import { type JsonValue, toJsonValue, type YamlNode } from "../yaml/index.ts";
 
 type SchemaObject = Record<string, unknown>;
 
-/** One schema that applies at a place, with the document that its `$ref` values resolve in. */
-interface PlaceSchema {
+/** One subschema that applies to a value, with the document that its `$ref` values resolve in. */
+interface Subschema {
   schema: SchemaObject;
   document: SchemaName;
 }
@@ -27,7 +27,7 @@ function isSchemaName(name: string): name is SchemaName {
 }
 
 /** The schema that a `$ref` names: a JSON Pointer in this document or in another schema file. */
-function resolveReference(reference: string, document: SchemaName): PlaceSchema | undefined {
+function resolveReference(reference: string, document: SchemaName): Subschema | undefined {
   const [file = "", pointer = ""] = reference.split("#");
   const name = file === "" ? document : file.slice(0, -SCHEMA_SUFFIX.length);
   if (!isSchemaName(name)) return undefined;
@@ -39,16 +39,17 @@ function resolveReference(reference: string, document: SchemaName): PlaceSchema 
   return isSchemaObject(target) ? { schema: target, document: name } : undefined;
 }
 
-/** Each schema object that applies at a place, after `$ref` and `anyOf`. A boolean adds none. */
-function expandPlace(schema: unknown, document: SchemaName, depth = 0): PlaceSchema[] {
+/** Each subschema that applies to a value, after `$ref` and `anyOf`. A boolean adds none. */
+function expandSubschema(schema: unknown, document: SchemaName, depth = 0): Subschema[] {
   if (!isSchemaObject(schema) || depth > EXPAND_LIMIT) return [];
-  const found: PlaceSchema[] = [{ schema, document }];
+  const found: Subschema[] = [{ schema, document }];
   if (typeof schema.$ref === "string") {
     const target = resolveReference(schema.$ref, document);
-    if (target !== undefined) found.push(...expandPlace(target.schema, target.document, depth + 1));
+    if (target !== undefined)
+      found.push(...expandSubschema(target.schema, target.document, depth + 1));
   }
   if (Array.isArray(schema.anyOf)) {
-    for (const branch of schema.anyOf) found.push(...expandPlace(branch, document, depth + 1));
+    for (const branch of schema.anyOf) found.push(...expandSubschema(branch, document, depth + 1));
   }
   return found;
 }
@@ -60,10 +61,10 @@ function getJsonType(value: unknown): string {
   return typeof value;
 }
 
-/** The types that a place allows, or undefined when no schema there names a type. */
-function findAllowedTypes(place: readonly PlaceSchema[]): Set<string> | undefined {
+/** The types that subschemas allow, or undefined when none of them names a type. */
+function findAllowedTypes(subschemas: readonly Subschema[]): Set<string> | undefined {
   const types = new Set<string>();
-  for (const { schema } of place) {
+  for (const { schema } of subschemas) {
     const named = Array.isArray(schema.type) ? schema.type : [schema.type];
     for (const type of named) {
       if (typeof type === "string") types.add(type === "integer" ? "number" : type);
@@ -74,32 +75,32 @@ function findAllowedTypes(place: readonly PlaceSchema[]): Set<string> | undefine
   return types.size === 0 ? undefined : types;
 }
 
-/** The place of a mapping value: the `properties` entry of its key, else `additionalProperties`. */
-function findKeyPlace(place: readonly PlaceSchema[], key: string): PlaceSchema[] {
-  return place.flatMap(({ schema, document }) => {
+/** The subschemas of a mapping value: the `properties` entry of its key, else `additionalProperties`. */
+function findKeySubschemas(subschemas: readonly Subschema[], key: string): Subschema[] {
+  return subschemas.flatMap(({ schema, document }) => {
     const properties = isSchemaObject(schema.properties) ? schema.properties : {};
     const child = Object.hasOwn(properties, key) ? properties[key] : schema.additionalProperties;
-    return expandPlace(child, document);
+    return expandSubschema(child, document);
   });
 }
 
-function findItemPlace(place: readonly PlaceSchema[]): PlaceSchema[] {
-  return place.flatMap(({ schema, document }) => expandPlace(schema.items, document));
+function findItemSubschemas(subschemas: readonly Subschema[]): Subschema[] {
+  return subschemas.flatMap(({ schema, document }) => expandSubschema(schema.items, document));
 }
 
-/** The typed JSON value of a node at a place. An empty place allows every type. */
-function typeAtPlace(node: YamlNode, place: readonly PlaceSchema[]): JsonValue {
-  if (place.length === 0) return toJsonValue(node);
+/** The typed JSON value of a node by its subschemas. No subschema allows every type. */
+function typeBySubschemas(node: YamlNode, subschemas: readonly Subschema[]): JsonValue {
+  if (subschemas.length === 0) return toJsonValue(node);
   if (node.kind === "sequence") {
-    const items = findItemPlace(place);
-    return node.items.map((child) => typeAtPlace(child, items));
+    const items = findItemSubschemas(subschemas);
+    return node.items.map((child) => typeBySubschemas(child, items));
   }
   if (node.kind === "mapping") {
     const object: { [key: string]: JsonValue } = {};
     for (const entry of node.entries) {
       // defineProperty, so a key such as `__proto__` stays an own property.
       Object.defineProperty(object, entry.keyString, {
-        value: typeAtPlace(entry.value, findKeyPlace(place, entry.keyString)),
+        value: typeBySubschemas(entry.value, findKeySubschemas(subschemas, entry.keyString)),
         enumerable: true,
         writable: true,
         configurable: true,
@@ -107,14 +108,14 @@ function typeAtPlace(node: YamlNode, place: readonly PlaceSchema[]): JsonValue {
     }
     return object;
   }
-  const allowed = findAllowedTypes(place);
+  const allowed = findAllowedTypes(subschemas);
   if (node.style !== "plain" || allowed === undefined) return node.value;
   if (allowed.has(getJsonType(node.value)) || !allowed.has("string")) return node.value;
   return node.source;
 }
 
 /** The keys that mean the same in every rich block (grammar §4 rule 4): each is a string. */
-const COMMON_PLACE: readonly PlaceSchema[] = [
+const COMMON_SUBSCHEMAS: readonly Subschema[] = [
   {
     schema: {
       properties: {
@@ -129,11 +130,13 @@ const COMMON_PLACE: readonly PlaceSchema[] = [
 
 /** The JSON value of a block body or header with no block schema. Only the common keys are typed. */
 export function toCommonValue(node: YamlNode): JsonValue {
-  return typeAtPlace(node, COMMON_PLACE);
+  return typeBySubschemas(node, COMMON_SUBSCHEMAS);
 }
 
-/** The JSON value of a node, typed by one schema of `@tavola/schemas`, or untyped with none. */
-export function toTypedValue(node: YamlNode, schema?: SchemaName): JsonValue {
-  if (schema === undefined) return toJsonValue(node);
-  return typeAtPlace(node, expandPlace(SCHEMA_DOCUMENTS[schema], schema));
+/** The JSON value of a node, typed by one schema that core types by (`SCHEMA_DOCUMENTS`). */
+export function toTypedValue(node: YamlNode, schema: SchemaName): JsonValue {
+  const document = SCHEMA_DOCUMENTS[schema];
+  if (document === undefined)
+    throw new Error(`@tavola/schemas ships no type keywords for ${schema}`);
+  return typeBySubschemas(node, expandSubschema(document, schema));
 }

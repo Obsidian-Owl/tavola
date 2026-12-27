@@ -1,5 +1,5 @@
 /**
- * `readRichBlock`: one fenced `code` node as a `richBlock` node (FR-004 to FR-008 of feature
+ * `buildRichBlock`: one fenced `code` node as a `richBlock` node (FR-004 to FR-008 of feature
  * 018). It parses the body with Tavola YAML, types it by its block schema and sets its status.
  */
 import { findSchemaMismatches, type Position } from "@tavola/schemas";
@@ -27,14 +27,14 @@ export interface FenceLine {
   lineEnd: number;
 }
 
-/** The most spaces before a fence (CommonMark §4.5). Four make indented code. */
-const FENCE_INDENT_LIMIT = 3;
 const FENCE_MIN_LENGTH = 3;
 
-/** The fence line at the start of a code node, or undefined for indented code. */
-export function readFenceLine(text: string, node: BuildNode): FenceLine | undefined {
-  let index = node.startUnit;
-  while (text[index] === " " && index - node.startUnit < FENCE_INDENT_LIMIT) index += 1;
+/**
+ * The fence line at the start of a code node, or undefined for indented code. A fenced node starts
+ * at its fence, after up to three spaces. An indented node starts at its indent, so it never matches.
+ */
+export function findFenceLine(text: string, node: BuildNode): FenceLine | undefined {
+  const index = node.startUnit;
   const char = text[index];
   if (char !== "`" && char !== "~") return undefined;
   let end = index;
@@ -66,7 +66,7 @@ function findBodyRange(text: string, node: BuildNode, fence: FenceLine): [number
 }
 
 /** A body or header as typed parameters, or undefined when it does not parse as one mapping. */
-function readParams(
+function parseParams(
   text: string,
   schema?: "chart" | "dataset",
 ): Record<string, JsonValue> | undefined {
@@ -87,7 +87,7 @@ interface Body {
 }
 
 /** Split a body at its header (grammar §4 rule 3), and read the header. */
-function readHeader(value: string): Body {
+function parseHeader(value: string): Body {
   const lines = value.split(LINE_END);
   if (lines[0] !== "---") return { payload: value, isClosed: true, hasHeader: false };
   const close = lines.indexOf("---", 1);
@@ -99,19 +99,19 @@ function readHeader(value: string): Body {
   }
   const header = lines.slice(1, close).join("\n");
   return {
-    params: readParams(header),
+    params: parseParams(header),
     payload: value.slice(offset),
     isClosed: true,
     hasHeader: true,
   };
 }
 
-function readBody(value: string, name: string, kind: BlockKind): Body {
+function parseBody(value: string, name: string, kind: BlockKind): Body {
   if (kind === "mapping") {
-    return { params: readParams(value, findBlockSchema(name)), isClosed: true, hasHeader: false };
+    return { params: parseParams(value, findBlockSchema(name)), isClosed: true, hasHeader: false };
   }
-  if (kind === "payload" || value.split(LINE_END)[0] === "---") return readHeader(value);
-  return { params: readParams(value), isClosed: true, hasHeader: false };
+  if (kind === "payload" || value.split(LINE_END)[0] === "---") return parseHeader(value);
+  return { params: parseParams(value), isClosed: true, hasHeader: false };
 }
 
 function findStatus(name: string, kind: BlockKind, body: Body): "ok" | "invalid" | "unsupported" {
@@ -124,7 +124,7 @@ function findStatus(name: string, kind: BlockKind, body: Body): "ok" | "invalid"
 }
 
 /** The `richBlock` node of one fenced code node, with the same code unit offsets. */
-export function readRichBlock(
+export function buildRichBlock(
   map: ByteMap,
   node: BuildNode,
   fence: FenceLine,
@@ -132,7 +132,7 @@ export function readRichBlock(
   kind: BlockKind,
 ): BuildNode {
   const value = typeof node.value === "string" ? node.value : "";
-  const body = readBody(value, name, kind);
+  const body = parseBody(value, name, kind);
   const id = body.params?.id;
   const [bodyStart, bodyEnd] = findBodyRange(map.text, node, fence);
   const bodyPosition: Position = { start: map.pointAt(bodyStart), end: map.pointAt(bodyEnd) };

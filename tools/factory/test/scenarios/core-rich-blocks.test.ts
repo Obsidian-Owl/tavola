@@ -170,6 +170,12 @@ describe("rich blocks and front matter fields", () => {
     assertAllPass(["syn-rich-code-", "syn-rich-plain-", "syn-rich-extension-", "syn-rich-nested-"]);
     const plain = parseText("```chart\nid: plain\n```\n", "case.md");
     assert.equal(findNodes(plain.tree, "richBlock").length, 0, "plain mode makes no rich block");
+    const indented = parseText(`${FRONT_MATTER}   \`\`\`chart\n   id: three\n   \`\`\`\n`);
+    assert.equal(
+      firstNode(indented.tree, "richBlock").id,
+      "three",
+      "three spaces still open a fence",
+    );
     const badExtensions = parseText(
       '---\ntavola: "1.0"\nextensions:\n  - acme.waterfall\n---\n\n```acme.waterfall\nid: w\n```\n',
     );
@@ -193,6 +199,10 @@ describe("rich blocks and front matter fields", () => {
       assert.equal(Object.hasOwn(block, "id"), false, `id for:\n${body}`);
       assert.deepEqual(diagnostics, [], `the parser gives no body diagnostic for:\n${body}`);
     }
+    const listId = parseText(`${FRONT_MATTER}\`\`\`chart\nid:\n  - a\n\`\`\`\n`);
+    const listBlock = firstNode(listId.tree, "richBlock");
+    assert.equal(listBlock.status, "invalid", "a list id fails the schema");
+    assert.equal(Object.hasOwn(listBlock, "id"), false, "a list id leaves id absent");
   });
 
   it("018/S-006 parse reads 200 large rich blocks within the time budget", () => {
