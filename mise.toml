@@ -53,7 +53,9 @@ depends = ["types"]
 run = "pnpm exec playwright test"
 
 [tasks.conformance]
-description = "Run the conformance suite through the Node adapter, and write its results file"
+description = "Build, then run the conformance suite through the Node adapter, and write its results file"
+# The Node adapter loads core sources, which import the built @tavola/schemas.
+depends = ["types"]
 run = 'node tools/conformance/src/cli.ts run --adapter "node tools/conformance/src/node-adapter.ts"'
 
 [tasks."factory:test"]
