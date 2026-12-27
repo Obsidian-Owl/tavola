@@ -27,6 +27,7 @@ The verify report counts each class, and the pull request step adds the slice's 
 | SL-54 | [014-tavola-yaml](../../features/014-tavola-yaml/brief.md#1-problem) | 1,300 | none | 1,257 | 440 | 0 | 1,697 |
 | SL-57 | [016-mutation-score-trial](../../features/016-mutation-score-trial/brief.md#1-problem) | 200 | 420 | 200 | 206 | 0 | 406 |
 | SL-55 | [017-html-mapper-containers](../../features/017-html-mapper-containers/brief.md#1-problem) | 650 | 1,850 | 385 | 332 | 1,168 | 1,885 |
+| SL-10 | [018-rich-blocks-fields](../../features/018-rich-blocks-fields/brief.md#1-problem) | 550 | 2,005 | 428 | 214 | 1,218 | 1,860 |
 | SL-20 | [019-m1-decisions](../../features/019-m1-decisions/brief.md#1-problem) | 40 | 40 | 26 | 0 | 0 | 26 |
 | SL-13 | [021-binary-serve-protocol](../../features/021-binary-serve-protocol/brief.md#1-problem) | 550 | 860 | 486 | 424 | 0 | 910 |
 

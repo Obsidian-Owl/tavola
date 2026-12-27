@@ -1,0 +1,67 @@
+{
+  "id": "syn-rich-info-001",
+  "requirement": "R-SYN-002",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntavola: \"1.0\"\ntitle: Q4 review\ndescription: Revenue for Q4 2026.\ndate: 2026-12-11\n---\n\n```chart  title=Revenue  \nid: info\n```\n\n~~~ mermaid {.wide} `x`\nflowchart LR\n~~~\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "tavola",
+      "children": [
+        {
+          "type": "frontmatter",
+          "format": "yaml",
+          "fields": {
+            "tavola": "1.0",
+            "title": "Q4 review",
+            "description": "Revenue for Q4 2026.",
+            "date": "2026-12-11"
+          }
+        },
+        {
+          "type": "richBlock",
+          "name": "chart",
+          "kind": "mapping",
+          "id": "info",
+          "fence": {
+            "char": "`",
+            "length": 3
+          }
+        },
+        {
+          "type": "richBlock",
+          "name": "mermaid",
+          "kind": "payload",
+          "status": "ok",
+          "fence": {
+            "char": "~",
+            "length": 3
+          }
+        }
+      ]
+    },
+    "diagnostics": [
+      {
+        "rule": "fence.info-params",
+        "severity": "warning",
+        "location": {
+          "startLine": 8,
+          "startColumn": 11
+        }
+      },
+      {
+        "rule": "fence.info-params",
+        "severity": "warning",
+        "location": {
+          "startLine": 12,
+          "startColumn": 13
+        }
+      }
+    ]
+  }
+}

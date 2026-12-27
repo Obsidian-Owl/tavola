@@ -1,6 +1,7 @@
 {
   "name": "@tavola/cli",
   "private": true,
+  "license": "Apache-2.0",
   "version": "0.0.0",
   "description": "The tavola command line, the JSON line protocol for the wrappers and the native binary build",
   "type": "module",

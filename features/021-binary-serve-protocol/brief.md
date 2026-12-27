@@ -50,4 +50,4 @@ Shared paths: implementation §3.2, the O46 row, `.github/workflows/ci.yml`, `mi
 
 ## 5. Approval
 
-The project lead approved the brief as drafted, in the Feature lane, on 27 December 2026. They chose the `bytes` member and the SL-60 split. The SL-60 roadmap row waits for the 4,500-word roadmap budget of U64. Next: `/speckit-specify`.
+The project lead approved the brief as drafted, in the Feature lane, on 27 December 2026. They chose the `bytes` member and the SL-60 split. The SL-60 roadmap row needed the 4,500-word roadmap budget of U64. Next: `/speckit-specify`.

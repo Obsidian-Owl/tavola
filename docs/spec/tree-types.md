@@ -79,7 +79,7 @@ interface Keyboard extends Parent { type: "keyboard" }
 // image, linkReference, imageReference.
 ```
 
-The asset section and the signature line do not become `comment` nodes. From SL-10 on, the heading id comment sets `Heading.id` and does not become one either. Until then, it is a `comment` node ([U54](../architecture/decision-register.md#owner-decisions-u)). `@tavola/core` reads a valid asset section into `Root.assets`. An invalid section ([asset section §3](assets-section.md#3-asset-section-rules)) becomes one `html` node at the end of the root, which a viewer shows as literal text. [Security §9](../architecture/security.md#9-signature) is the home of the signature line.
+The asset section and the signature line do not become `comment` nodes. From SL-59 on, the heading id comment sets `Heading.id` and does not become one either. Until then, it is a `comment` node ([U54](../architecture/decision-register.md#owner-decisions-u)). `@tavola/core` reads a valid asset section into `Root.assets`. An invalid section ([asset section §3](assets-section.md#3-asset-section-rules)) becomes one `html` node at the end of the root, which a viewer shows as literal text. [Security §9](../architecture/security.md#9-signature) is the home of the signature line.
 
 ## 3. JSON example
 

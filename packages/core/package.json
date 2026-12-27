@@ -1,6 +1,7 @@
 {
   "name": "@tavola/core",
   "private": true,
+  "license": "Apache-2.0",
   "version": "0.0.0",
   "description": "Parser, validator, fixes, agent view and canonical writer of Tavola documents",
   "type": "module",
@@ -14,6 +15,7 @@
     }
   },
   "dependencies": {
+    "@tavola/schemas": "workspace:*",
     "decode-named-character-reference": "catalog:",
     "micromark": "catalog:",
     "micromark-extension-gfm": "catalog:",
@@ -22,7 +24,6 @@
     "micromark-util-normalize-identifier": "catalog:"
   },
   "devDependencies": {
-    "@tavola/schemas": "workspace:*",
     "micromark-util-types": "catalog:",
     "yaml": "catalog:"
   }

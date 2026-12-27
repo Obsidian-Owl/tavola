@@ -1,6 +1,7 @@
 {
   "name": "@tavola/schemas",
   "private": true,
+  "license": "Apache-2.0 AND CC0-1.0 AND CC-BY-4.0",
   "version": "0.0.0",
   "description": "JSON Schema checks and the types of the Tavola tree and of a diagnostic",
   "type": "module",
