@@ -11,7 +11,7 @@ const NODE_ADAPTER = join(REPO_ROOT, "tools/conformance/src/node-adapter.ts");
 const CASES = join(REPO_ROOT, "conformance/cases/syn");
 
 /** The entry of `@tavola/core`, which Node loads from its TypeScript source. */
-export const CORE_ENTRY = join(REPO_ROOT, "packages/core/src/index.ts");
+export const CORE_ENTRY: string = join(REPO_ROOT, "packages/core/src/index.ts");
 
 interface CaseResult {
   id: string;

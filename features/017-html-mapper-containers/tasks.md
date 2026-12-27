@@ -11,21 +11,21 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 
 ## Phase 0: setup (implementer, no product code)
 
-- [ ] T001 [S-001 to S-006] Write the parser cases in `conformance/cases/syn/`, with `classes: ["parser"]`. Breaks: 1. Pairs: 2. Unpaired and overlapping tags: 2. Comments and other raw HTML: 2. Containers: 2. Container edges: 3. Commit as `test(core): add the parser cases of the HTML mapper and containers`. Files: `conformance/cases/syn/syn-html-*.json`, `conformance/cases/syn/syn-container-*.json`
+- [X] T001 [S-001 to S-006] Write the parser cases in `conformance/cases/syn/`, with `classes: ["parser"]`. Breaks: 1. Pairs: 2. Unpaired and overlapping tags: 2. Comments and other raw HTML: 2. Containers: 2. Container edges: 3. Commit as `test(core): add the parser cases of the HTML mapper and containers`. Files: `conformance/cases/syn/syn-html-*.json`, `conformance/cases/syn/syn-container-*.json`
 
 ## Phase 1: red tests (test author)
 
-- [ ] T002 [S-001 to S-004] Write `017/S-001 …` to `017/S-004 …` as the plan's test strategy says. Files: `tools/factory/test/scenarios/html-mapper.test.ts`
-- [ ] T003 [P] [S-005 to S-007] Write `017/S-005 …` to `017/S-007 …`. S-007 builds its bodies at run time. Files: `tools/factory/test/scenarios/containers.test.ts`
-- [ ] T004 [P] Leave out of the SL-09 differential test each CommonMark example whose reference holds a mapped `html` node. Files: `tools/factory/test/scenarios/core-parse-commonmark.test.ts`
-- [ ] T005 Write `test-map.json`: S-001 to S-007 in layer 3. Set the spec status to `current`. Run each test, and confirm that each fails for want of the new nodes. Commit with the trailer `Factory-Step: red`. Then run `mise run factory:red-first`. Files: `features/017-html-mapper-containers/spec.md`, `features/017-html-mapper-containers/test-map.json`
+- [X] T002 [S-001 to S-004] Write `017/S-001 …` to `017/S-004 …` as the plan's test strategy says. Files: `tools/factory/test/scenarios/html-mapper.test.ts`
+- [X] T003 [P] [S-005 to S-007] Write `017/S-005 …` to `017/S-007 …`. S-007 builds its bodies at run time. Files: `tools/factory/test/scenarios/containers.test.ts`
+- [X] T004 [P] Leave out of the SL-09 differential test each CommonMark example whose reference holds a mapped `html` node. Files: `tools/factory/test/scenarios/core-parse-commonmark.test.ts`
+- [X] T005 Write `test-map.json`: S-001 to S-007 in layer 3. Set the spec status to `current`. Run each test, and confirm that each fails for want of the new nodes. Commit with the trailer `Factory-Step: red`. Then run `mise run factory:red-first`. Files: `features/017-html-mapper-containers/spec.md`, `features/017-html-mapper-containers/test-map.json`
 
 ## Phase 2: code (implementer)
 
-- [ ] T006 [S-005, S-006] Write the fence parser, with unit tests. Files: `packages/core/src/parse/parse-container-fence.ts`, `packages/core/test/unit/parse-container-fence.test.ts`
-- [ ] T007 [S-005 to S-007] Write the container construct and the `container` node in the builder, with the nesting cap. Files: `packages/core/src/parse/container-construct.ts`, `packages/core/src/parse/build-tree.ts`
-- [ ] T008 [S-001 to S-004] Write the mapper pass, with unit tests for the pair stack, and call it from `parse`. Files: `packages/core/src/parse/build-mapped-html.ts`, `packages/core/src/parse/parse.ts`, `packages/core/test/unit/build-mapped-html.test.ts`
-- [ ] T009 Record U54 and the U-range rows. Files: `docs/architecture/decision-register.md`, `docs/glossary.md`
+- [X] T006 [S-005, S-006] Write the fence parser, with unit tests. Files: `packages/core/src/parse/parse-container-fence.ts`, `packages/core/test/unit/parse-container-fence.test.ts`
+- [X] T007 [S-005 to S-007] Write the container construct and the `container` node in the builder, with the nesting cap. Files: `packages/core/src/parse/container-construct.ts`, `packages/core/src/parse/build-tree.ts`
+- [X] T008 [S-001 to S-004] Write the mapper pass, with unit tests for the pair stack, and call it from `parse`. Files: `packages/core/src/parse/build-mapped-html.ts`, `packages/core/src/parse/parse.ts`, `packages/core/test/unit/build-mapped-html.test.ts`
+- [X] T009 Record U54 and the U-range rows. Files: `docs/architecture/decision-register.md`, `docs/glossary.md`
 
 ## Phase 3: checks (verifier)
 

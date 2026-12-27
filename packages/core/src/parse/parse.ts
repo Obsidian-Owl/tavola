@@ -3,6 +3,7 @@
  * It does no I/O and never throws on any input (FR-001).
  */
 import type { Diagnostic, Node, Position, Root } from "@tavola/schemas";
+import { buildMappedHtml } from "./build-mapped-html.ts";
 import { buildBody, DEPTH_LIMIT } from "./build-tree.ts";
 import { ByteMap } from "./byte-map.ts";
 import { decodeUtf8 } from "./decode-utf8.ts";
@@ -94,7 +95,7 @@ function buildBodyNodes(map: ByteMap, regions: Regions, diagnostics: Diagnostic[
     );
   }
   findAlerts(children, map.text, known);
-  return children;
+  return buildMappedHtml(children);
 }
 
 /** The front matter node, without `fields`: SL-10 adds the Tavola YAML values. */
