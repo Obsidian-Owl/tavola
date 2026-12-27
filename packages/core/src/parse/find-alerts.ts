@@ -48,19 +48,59 @@ function dropMarker(
   return true;
 }
 
+/**
+ * A setext heading whose text is only the marker: CommonMark reads the next line as its
+ * underline. In an alert the marker line stands alone, so the underline becomes a thematic break
+ * (`---`) or a paragraph (`===`). Returns false when the heading holds more than the marker.
+ */
+function dropSetextMarker(heading: BuildNode, markerEnd: number, text: string): boolean {
+  if ((heading.children ?? []).some((child) => child.endUnit > markerEnd)) return false;
+  const start = skipPrefix(text, markerEnd);
+  const underline = text.slice(start, heading.endUnit);
+  delete heading.depth;
+  heading.startUnit = start;
+  if (heading.type === "heading" && underline.trimStart().startsWith("-")) {
+    heading.type = "thematicBreak";
+    delete heading.children;
+    return true;
+  }
+  heading.type = "paragraph";
+  heading.children = [
+    { type: "text", value: underline, startUnit: start, endUnit: heading.endUnit },
+  ];
+  return true;
+}
+
+/** The kind of alert that `quote` starts with, and the match of its marker line, or undefined. */
+function readMarker(
+  quote: BuildNode,
+  text: string,
+): { kind: string; match: RegExpExecArray } | undefined {
+  const first = quote.children?.[0];
+  if (quote.type !== "blockquote" || (first?.type !== "paragraph" && first?.type !== "heading")) {
+    return undefined;
+  }
+  // The block must start on the first line of the quote, right after its prefix.
+  if (skipPrefix(text, quote.startUnit) !== first.startUnit) return undefined;
+  // The marker must be literal in the source: an escape or a character reference is not one.
+  const match = MARKER.exec(text.slice(first.startUnit, first.startUnit + MARKER_SPAN));
+  const kind = match?.[1]?.toLowerCase();
+  return match === null || kind === undefined ? undefined : { kind, match };
+}
+
 /** Turn each alert block quote of the root children into an `alert` node. */
 export function findAlerts(children: BuildNode[], text: string): void {
   for (const quote of children) {
-    const paragraph = quote.children?.[0];
-    if (quote.type !== "blockquote" || paragraph?.type !== "paragraph") continue;
-    // The paragraph must start on the first line of the quote, right after its prefix.
-    if (skipPrefix(text, quote.startUnit) !== paragraph.startUnit) continue;
-    // The marker must be literal in the source: an escape or a character reference is not one.
-    const match = MARKER.exec(text.slice(paragraph.startUnit, paragraph.startUnit + MARKER_SPAN));
-    const kind = match?.[1]?.toLowerCase();
-    if (match === null || kind === undefined) continue;
-    if (!dropMarker(quote, paragraph, paragraph.startUnit + match[0].length, text)) continue;
+    const marker = readMarker(quote, text);
+    const first = quote.children?.[0];
+    if (marker === undefined || first === undefined) continue;
+    const markerEnd = first.startUnit + marker.match[0].length;
+    const dropped =
+      first.type === "paragraph"
+        ? dropMarker(quote, first, markerEnd, text)
+        : marker.match[2] !== "" && dropSetextMarker(first, markerEnd, text);
+    if (!dropped) continue;
     quote.type = "alert";
-    quote.kind = kind;
+    quote.kind = marker.kind;
   }
 }

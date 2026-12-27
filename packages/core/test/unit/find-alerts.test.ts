@@ -32,3 +32,17 @@ test("a reference definition that matches the marker does not stop the alert", (
     ],
   });
 });
+
+test("a setext underline after the marker becomes the alert content", () => {
+  const { tree } = parse(new TextEncoder().encode("> [!NOTE]\n> ---\n> hello\n"));
+  expect(tree.children[0]).toMatchObject({
+    type: "alert",
+    kind: "note",
+    children: [
+      { type: "thematicBreak", position: { start: { offset: 12 }, end: { offset: 15 } } },
+      { type: "paragraph", children: [{ type: "text", value: "hello" }] },
+    ],
+  });
+  expect(rootTypes("> [!TIP]\n> ===\n")).toEqual(["alert"]);
+  expect(rootTypes("# [!NOTE]\n")).toEqual(["heading"]);
+});
