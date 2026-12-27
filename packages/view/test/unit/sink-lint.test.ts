@@ -16,11 +16,7 @@ function readOverrides(): Override[] {
   const config: { overrides: Override[] } = JSON.parse(
     readFileSync(join(ROOT, ".oxlintrc.json"), "utf8"),
   );
-  return config.overrides.filter(
-    (override) =>
-      "no-restricted-properties" in override.rules &&
-      override.files.every((glob) => glob.startsWith("packages/view/")),
-  );
+  return config.overrides.filter((override) => "no-restricted-properties" in override.rules);
 }
 
 test("lint bans HTML sinks in packages/view/src, except trusted-types.ts", () => {
