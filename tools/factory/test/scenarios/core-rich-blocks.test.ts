@@ -196,15 +196,19 @@ describe("rich blocks and front matter fields", () => {
   });
 
   it("018/S-006 parse reads 200 large rich blocks within the time budget", () => {
-    const rows = Array.from({ length: 150 }, (_value, index) => `  k${index}: v${index}`).join(
-      "\n",
-    );
+    // Fixed-width rows, so the file comes to about 93% of the body limit.
+    const rows = Array.from(
+      { length: 150 },
+      (_value, index) => `  k${String(index).padStart(3, "0")}: value-${index % 10}`,
+    ).join("\n");
     const blocks = Array.from(
       { length: 200 },
       (_value, index) => `\`\`\`chart\nid: block-${index}\nhints:\n${rows}\n\`\`\`\n`,
     ).join("\n");
     const text = `${FRONT_MATTER}${blocks}`;
-    assert.ok(text.length < 512 * 1024, "the file stays inside the body limit");
+    const limit = 512 * 1024;
+    assert.ok(text.length < limit, "the file stays inside the body limit");
+    assert.ok(text.length > 0.9 * limit, "the file comes close to the body limit");
     const started = performance.now();
     const { tree } = parseText(text);
     const elapsed = performance.now() - started;

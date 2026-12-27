@@ -1,5 +1,5 @@
 /**
- * `toTypedValue`: the JSON value of a Tavola YAML node, typed by the JSON Schema of its place
+ * `toTypedValue`: the JSON value of a Tavola YAML node, typed by its JSON Schema (grammar §8)
  * (FR-003 of feature 018). A plain scalar keeps its value when the place allows its type. Else it
  * takes its source text when the place allows a string, so `tavola: 1.10` gives `"1.10"`.
  */
@@ -111,6 +111,25 @@ function typeAtPlace(node: YamlNode, place: readonly PlaceSchema[]): JsonValue {
   if (node.style !== "plain" || allowed === undefined) return node.value;
   if (allowed.has(getJsonType(node.value)) || !allowed.has("string")) return node.value;
   return node.source;
+}
+
+/** The keys that mean the same in every rich block (grammar §4 rule 4): each is a string. */
+const COMMON_PLACE: readonly PlaceSchema[] = [
+  {
+    schema: {
+      properties: {
+        id: { type: "string" },
+        title: { type: "string" },
+        description: { type: "string" },
+      },
+    },
+    document: "chart",
+  },
+];
+
+/** The JSON value of a block body or header with no block schema. Only the common keys are typed. */
+export function toCommonValue(node: YamlNode): JsonValue {
+  return typeAtPlace(node, COMMON_PLACE);
 }
 
 /** The JSON value of a node, typed by one schema of `@tavola/schemas`, or untyped with none. */

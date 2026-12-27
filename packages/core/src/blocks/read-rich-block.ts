@@ -6,19 +6,23 @@ import { findSchemaMismatches, type Position } from "@tavola/schemas";
 import type { ByteMap } from "../parse/byte-map.ts";
 import type { BuildNode } from "../parse/tree-node.ts";
 import { type JsonValue, parseTavolaYaml } from "../yaml/index.ts";
-import { toTypedValue } from "./type-by-schema.ts";
+import { toCommonValue, toTypedValue } from "./type-by-schema.ts";
 
 /** The body kind of a block: the catalogue gives it for a built-in name. */
 export type BlockKind = "mapping" | "payload" | "unknown";
 
-/** The schema of each built-in block that has one. */
-const BLOCK_SCHEMAS = { chart: "chart", dataset: "dataset" } as const;
+/** The block schema of a built-in name, or undefined for a block with none. */
+function findBlockSchema(name: string): "chart" | "dataset" | undefined {
+  return name === "chart" || name === "dataset" ? name : undefined;
+}
 const LINE_END = /\r\n|\r|\n/;
 
 /** The fence line of a code node: its character, length and the info text after the fence. */
 export interface FenceLine {
   char: "`" | "~";
   length: number;
+  /** The code unit index of the first fence character. */
+  start: number;
   /** The code unit index of the end of the fence line, before its line end. */
   lineEnd: number;
 }
@@ -37,7 +41,12 @@ export function readFenceLine(text: string, node: BuildNode): FenceLine | undefi
   while (text[end] === char) end += 1;
   if (end - index < FENCE_MIN_LENGTH) return undefined;
   const match = LINE_END.exec(text.slice(end, node.endUnit));
-  return { char, length: end - index, lineEnd: match === null ? node.endUnit : end + match.index };
+  return {
+    char,
+    length: end - index,
+    start: index,
+    lineEnd: match === null ? node.endUnit : end + match.index,
+  };
 }
 
 /** The body lines of a code node, in code units: from the line after the fence line to the end of the last body line. */
@@ -63,7 +72,7 @@ function readParams(
 ): Record<string, JsonValue> | undefined {
   const { root } = parseTavolaYaml(text, { json: true });
   if (root?.kind !== "mapping") return undefined;
-  const params = toTypedValue(root, schema);
+  const params = schema === undefined ? toCommonValue(root) : toTypedValue(root, schema);
   return typeof params === "object" && params !== null && !Array.isArray(params)
     ? params
     : undefined;
@@ -99,8 +108,7 @@ function readHeader(value: string): Body {
 
 function readBody(value: string, name: string, kind: BlockKind): Body {
   if (kind === "mapping") {
-    const schema = name === "chart" || name === "dataset" ? BLOCK_SCHEMAS[name] : undefined;
-    return { params: readParams(value, schema), isClosed: true, hasHeader: false };
+    return { params: readParams(value, findBlockSchema(name)), isClosed: true, hasHeader: false };
   }
   if (kind === "payload" || value.split(LINE_END)[0] === "---") return readHeader(value);
   return { params: readParams(value), isClosed: true, hasHeader: false };
@@ -110,8 +118,8 @@ function findStatus(name: string, kind: BlockKind, body: Body): "ok" | "invalid"
   if (kind === "unknown") return "unsupported";
   if (kind === "payload")
     return body.isClosed && (!body.hasHeader || body.params) ? "ok" : "invalid";
-  if (body.params === undefined) return "invalid";
-  const schema = name === "chart" ? "chart" : "dataset";
+  const schema = findBlockSchema(name);
+  if (body.params === undefined || schema === undefined) return "invalid";
   return findSchemaMismatches(schema, body.params).length === 0 ? "ok" : "invalid";
 }
 

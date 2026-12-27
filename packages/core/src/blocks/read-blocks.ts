@@ -32,12 +32,13 @@ interface Context {
   diagnostics: Diagnostic[];
 }
 
-/** The block name of a fence line, and `fence.info-params` for words after it. */
-function readName(context: Context, fence: FenceLine, node: BuildNode): string | undefined {
+/** The block name and kind of a fence line, and `fence.info-params` for words after it. */
+function readName(
+  context: Context,
+  fence: FenceLine,
+): { name: string; kind: BlockKind } | undefined {
   const { text } = context.map;
-  let start = node.startUnit;
-  while (text[start] === " ") start += 1;
-  start += fence.length;
+  let start = fence.start + fence.length;
   while (SPACE.test(text[start] ?? "")) start += 1;
   let end = start;
   while (end < fence.lineEnd && !SPACE.test(text[end] ?? "")) end += 1;
@@ -53,7 +54,7 @@ function readName(context: Context, fence: FenceLine, node: BuildNode): string |
       report(context.map, "fence.info-params", message, end + offset, wordEnd),
     );
   }
-  return name;
+  return { name, kind };
 }
 
 /** The rich block of a node, or undefined when the node stays as it is. */
@@ -61,10 +62,9 @@ function toRichBlock(context: Context, node: BuildNode): BuildNode | undefined {
   if (node.type !== "code") return undefined;
   const fence = readFenceLine(context.map.text, node);
   if (fence === undefined) return undefined;
-  const name = readName(context, fence, node);
-  if (name === undefined) return undefined;
-  const kind = BUILT_IN_KINDS.get(name) ?? "unknown";
-  return readRichBlock(context.map, node, fence, name, kind);
+  const block = readName(context, fence);
+  if (block === undefined) return undefined;
+  return readRichBlock(context.map, node, fence, block.name, block.kind);
 }
 
 /** Read the front matter, then each rich block of the body in document order. */

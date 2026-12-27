@@ -4,7 +4,7 @@
   "classes": ["parser"],
   "since": "1.0",
   "input": {
-    "text": "---\ntavola: \"1.0\"\ntitle: Q4 review\ndescription: Revenue for Q4 2026.\ndate: 2026-12-11\n---\n\n```chart\nid: revenue-2026\ntype: bar\ntitle: Revenue by quarter, 2026\ndescription: Revenue rose in each quarter of 2026.\ndata: sales-2026\nx: quarter\ny: revenue\n```\n",
+    "text": "---\ntavola: \"1.0\"\ntitle: Q4 review\ndescription: Revenue for Q4 2026.\ndate: 2026-12-11\n---\n\n```chart\nid: revenue-2026\ntype: bar\ntitle: Revenue by quarter, 2026\ndescription: Revenue rose in each quarter of 2026.\ndata: sales-2026\nx: quarter\ny: revenue\n```\n\n~~~chart\nid: revenue-tilde\ntype: line\ntitle: Revenue\ndescription: Revenue rose.\ndata: sales-2026\nx: quarter\ny: revenue\n~~~\n",
     "fileName": "case.tavola.md"
   },
   "expect": {
@@ -66,6 +66,51 @@
               "line": 15,
               "column": 11,
               "offset": 248
+            }
+          }
+        },
+        {
+          "type": "richBlock",
+          "name": "chart",
+          "kind": "mapping",
+          "id": "revenue-tilde",
+          "status": "ok",
+          "params": {
+            "id": "revenue-tilde",
+            "type": "line",
+            "title": "Revenue",
+            "description": "Revenue rose.",
+            "data": "sales-2026",
+            "x": "quarter",
+            "y": "revenue"
+          },
+          "fence": {
+            "char": "~",
+            "length": 3
+          },
+          "value": "id: revenue-tilde\ntype: line\ntitle: Revenue\ndescription: Revenue rose.\ndata: sales-2026\nx: quarter\ny: revenue",
+          "position": {
+            "start": {
+              "line": 18,
+              "column": 1,
+              "offset": 254
+            },
+            "end": {
+              "line": 26,
+              "column": 4,
+              "offset": 376
+            }
+          },
+          "bodyPosition": {
+            "start": {
+              "line": 19,
+              "column": 1,
+              "offset": 263
+            },
+            "end": {
+              "line": 25,
+              "column": 11,
+              "offset": 372
             }
           }
         }
