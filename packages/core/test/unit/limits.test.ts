@@ -43,4 +43,5 @@ test("a 32 MiB file of line ends parses within a bounded heap", () => {
   const { diagnostics } = parse(new Uint8Array(32 * 1024 * 1024).fill(0x0a));
   expect(diagnostics.map((diagnostic) => diagnostic.rule)).toEqual(["limit.exceeded"]);
   expect(process.memoryUsage().heapUsed - before).toBeLessThan(400 * 1024 * 1024);
-});
+  // A 32 MiB parse takes about 3 s on a laptop, and more under CI coverage.
+}, 30_000);
