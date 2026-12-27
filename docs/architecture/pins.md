@@ -94,6 +94,10 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 |---|---|---|---|---|
 | `@tavola/core` | `micromark` | 4.0.3 | CommonMark parser | ENG-02 |
 | `@tavola/core` | `micromark-extension-gfm` | 3.0.0 | GFM syntax for micromark | ENG-02 |
+| `@tavola/core` | `decode-named-character-reference` | 1.3.0 | Decodes named character references. micromark already uses it. | ENG-02, U50 |
+| `@tavola/core` | `micromark-util-decode-string` | 2.0.1 | Decodes escapes and references in strings. micromark already uses it. | ENG-02, U50 |
+| `@tavola/core` | `micromark-util-decode-numeric-character-reference` | 2.0.2 | Decodes numeric character references. micromark already uses it. | ENG-02, U50 |
+| `@tavola/core` | `micromark-util-normalize-identifier` | 2.0.1 | Normalises link and footnote labels. micromark already uses it. | ENG-02, U50 |
 | `@tavola/schemas` (build time only) | ajv, with standalone code output | 8.20.0 | Compiles JSON Schema validators at build time. The build inlines its runtime helpers, which this pin covers. | ENG-02 |
 | `@tavola/lsp` | `vscode-languageserver`, `vscode-languageserver-textdocument` | 11.0.2, 1.0.16 | Language server framework and its text document library | ENG-03 |
 | `@tavola/index` | `@modelcontextprotocol/server` | 2.5.0 | MCP server framework | ENG-03 |
@@ -103,7 +107,7 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | `@tavola/index` | `onnxruntime-web`, chosen with the embedding model (O7) | 1.31.1 | Runs the embedding model | AGT-13, O7 |
 | Reference only, not a dependency | `github-slugger` | 2.0.0 | Defines the slug algorithm of GitHub headings, which Tavola follows | SYN-06 |
 
-`@tavola/core` has no other runtime dependency. The Go and Python wrappers have none (ENG-02, ENG-07).
+`@tavola/core` has no other runtime dependency, and the four helpers add no package to its tree. The Go and Python wrappers have none (ENG-02, ENG-07).
 
 ## 7. Tools
 
@@ -118,6 +122,8 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | Types | `tsc` | 7.0.2 | TypeScript type checker and compiler | ENG-06 |
 | Bundles | esbuild | 0.28.2 | JavaScript bundler | ENG-06 |
 | Code generators | json-schema-to-typescript | 16.0.0 | Makes the `Diagnostic` type of `@tavola/schemas` from its schema at build time | U44 |
+| Differential tests | `mdast-util-from-markdown` and `mdast-util-gfm` | 2.1.0 and 3.1.0 | The reference tree for the tree test of `@tavola/core` | U50 |
+| Differential tests | `commonmark-spec` | 0.31.2 | The examples of the pinned CommonMark specification | U50 |
 | Lint | oxlint | 1.96.0 | JavaScript and TypeScript linter | ENG-06 |
 | Lint | oxlint-tsgolint | 7.0.2009 | Type-aware rules for oxlint | ENG-06 |
 | Lint | `eslint-plugin-no-unsanitized` | 4.1.5 | Bans unsafe writes to DOM HTML sinks | ENG-06 |

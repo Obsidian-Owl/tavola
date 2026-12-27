@@ -1,0 +1,54 @@
+{
+  "id": "syn-footnote-001",
+  "requirement": "R-SYN-001",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "Revenue rose.[^q4]\n\n[^q4]: Unaudited figures.\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "children": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "value": "Revenue rose."
+            },
+            {
+              "type": "footnoteReference",
+              "identifier": "q4",
+              "label": "q4"
+            }
+          ]
+        },
+        {
+          "type": "footnoteDefinition",
+          "identifier": "q4",
+          "label": "q4",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Unaudited figures."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "position": {
+        "start": { "line": 1, "column": 1, "offset": 0 },
+        "end": { "line": 4, "column": 1, "offset": 46 }
+      }
+    },
+    "diagnostics": []
+  }
+}
