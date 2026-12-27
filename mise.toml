@@ -40,11 +40,14 @@ depends = ["types"]
 run = "pnpm exec knip"
 
 [tasks."test:unit"]
-description = "Run the unit tests of the packages with Vitest"
+description = "Build, then run the unit tests of the packages with Vitest"
+# Core imports the built @tavola/schemas at run time.
+depends = ["types"]
 run = "NO_COLOR=1 pnpm exec vitest run packages/core/test/unit packages/view/test/unit --reporter=verbose"
 
 [tasks."test:mutation"]
 description = "Run Stryker on @tavola/core and print the mutation score; pass --set unit|all, --base REF or --file FILE"
+depends = ["types"]
 run = "node tools/factory/src/cli.ts mutation"
 
 [tasks."test:browser"]
@@ -53,7 +56,9 @@ depends = ["types"]
 run = "pnpm exec playwright test"
 
 [tasks.conformance]
-description = "Run the conformance suite through the Node adapter, and write its results file"
+description = "Build, then run the conformance suite through the Node adapter, and write its results file"
+# The Node adapter loads core sources, which import the built @tavola/schemas.
+depends = ["types"]
 run = 'node tools/conformance/src/cli.ts run --adapter "node tools/conformance/src/node-adapter.ts"'
 
 [tasks."factory:test"]
@@ -61,7 +66,9 @@ description = "Run the factory tool tests with coverage gates"
 # The 004 and 008 scenarios delete and rebuild packages/*/dist, so wait for the tasks that build or read it.
 # One test file at a time, so two of them never build the workspace at once.
 # Node passes its coverage folder to child processes, so keep the package builds that they load out of the gates.
-wait_for = ["types", "knip", "test:browser"]
+# The 007 harness test runs the Node adapter, whose core sources import the built @tavola/schemas.
+depends = ["types"]
+wait_for = ["knip", "test:browser"]
 dir = "tools/factory"
 run = "node --test --test-concurrency=1 --experimental-test-coverage --test-coverage-lines=85 --test-coverage-branches=75 --test-coverage-functions=85 --test-coverage-exclude='test/**' --test-coverage-exclude='../../packages/**' 'test/**/*.test.ts'"
 

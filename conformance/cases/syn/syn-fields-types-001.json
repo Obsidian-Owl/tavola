@@ -1,0 +1,39 @@
+{
+  "id": "syn-fields-types-001",
+  "requirement": "R-SYN-005",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntavola: 1.0\ntitle: 2026\ndescription: \"yes\"\ndate: 2026-12-11\ntopics:\n  - 01234\n  - true\n  - 1.10\ndeck:\n  slide-level: 2\nx-flag: yes\nx-number: 1.10\nx-empty:\n__proto__: kept\n---\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "tavola",
+      "version": "1.0",
+      "children": [
+        {
+          "type": "frontmatter",
+          "format": "yaml",
+          "fields": {
+            "tavola": "1.0",
+            "title": "2026",
+            "description": "yes",
+            "date": "2026-12-11",
+            "topics": ["01234", "true", "1.10"],
+            "deck": {
+              "slide-level": 2
+            },
+            "x-flag": "yes",
+            "x-number": 1.1,
+            "x-empty": null,
+            "__proto__": "kept"
+          }
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}

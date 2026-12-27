@@ -35,6 +35,11 @@ import type {
 
 const JSON_START = /^[ \t\n\r]*\{/;
 
+/** True when a text with the `json` option is read as one JSON object (grammar §8). */
+export function isJsonText(text: string): boolean {
+  return JSON_START.test(text);
+}
+
 /** A control character outside the printable set of YAML 1.2. Tab, LF and CR are printable. */
 // oxlint-disable-next-line no-control-regex -- the set names the control characters on purpose.
 const CONTROL = /[\0-\x08\v\f\x0E-\x1F\x7F-\x84\x86-\x9F\uFFFE\uFFFF]/;
@@ -49,7 +54,7 @@ export function parseTavolaYaml(
   options: { start?: YamlTextStart; json?: boolean } = {},
 ): YamlParseResult {
   const start = options.start ?? { byte: 0, line: 1 };
-  const state = new ParseState(text, start, options.json === true && JSON_START.test(text));
+  const state = new ParseState(text, start, options.json === true && isJsonText(text));
   try {
     const root = state.json ? parseJsonRoot(state) : parseYamlRoot(state);
     return { root, comments: state.comments, diagnostics: [] };

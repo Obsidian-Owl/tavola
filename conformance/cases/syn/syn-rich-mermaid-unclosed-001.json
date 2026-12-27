@@ -1,0 +1,66 @@
+{
+  "id": "syn-rich-mermaid-unclosed-001",
+  "requirement": "R-SYN-004",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntavola: \"1.0\"\ntitle: Q4 review\ndescription: Revenue for Q4 2026.\ndate: 2026-12-11\n---\n\n```mermaid\n---\nid: open-header\nflowchart LR\n  A --> B\n```\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "tavola",
+      "children": [
+        {
+          "type": "frontmatter",
+          "format": "yaml",
+          "fields": {
+            "tavola": "1.0",
+            "title": "Q4 review",
+            "description": "Revenue for Q4 2026.",
+            "date": "2026-12-11"
+          }
+        },
+        {
+          "type": "richBlock",
+          "name": "mermaid",
+          "kind": "payload",
+          "status": "invalid",
+          "payload": "---\nid: open-header\nflowchart LR\n  A --> B",
+          "fence": {
+            "char": "`",
+            "length": 3
+          },
+          "value": "---\nid: open-header\nflowchart LR\n  A --> B",
+          "position": {
+            "start": {
+              "line": 8,
+              "column": 1,
+              "offset": 91
+            },
+            "end": {
+              "line": 13,
+              "column": 4,
+              "offset": 148
+            }
+          },
+          "bodyPosition": {
+            "start": {
+              "line": 9,
+              "column": 1,
+              "offset": 102
+            },
+            "end": {
+              "line": 12,
+              "column": 10,
+              "offset": 144
+            }
+          }
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}

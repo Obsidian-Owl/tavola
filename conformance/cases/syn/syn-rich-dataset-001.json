@@ -1,0 +1,84 @@
+{
+  "id": "syn-rich-dataset-001",
+  "requirement": "R-SYN-004",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntavola: \"1.0\"\ntitle: Q4 review\ndescription: Revenue for Q4 2026.\ndate: 2026-12-11\n---\n\n~~~~dataset\nid: sales-2026\ntitle: Sales by quarter, 2026\ndisplay: table\nfields:\n  quarter: string\n  revenue:\n    type: number\n    title: Revenue\n    number-format:\n      style: currency\n      currency: AUD\n      decimals: 0\ncsv: |\n  quarter,revenue\n  Q1,120\n  Q2,135\n~~~~\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "tavola",
+      "children": [
+        {
+          "type": "frontmatter",
+          "format": "yaml",
+          "fields": {
+            "tavola": "1.0",
+            "title": "Q4 review",
+            "description": "Revenue for Q4 2026.",
+            "date": "2026-12-11"
+          }
+        },
+        {
+          "type": "richBlock",
+          "name": "dataset",
+          "kind": "mapping",
+          "id": "sales-2026",
+          "status": "ok",
+          "params": {
+            "id": "sales-2026",
+            "title": "Sales by quarter, 2026",
+            "display": "table",
+            "fields": {
+              "quarter": "string",
+              "revenue": {
+                "type": "number",
+                "title": "Revenue",
+                "number-format": {
+                  "style": "currency",
+                  "currency": "AUD",
+                  "decimals": 0
+                }
+              }
+            },
+            "csv": "quarter,revenue\nQ1,120\nQ2,135\n"
+          },
+          "fence": {
+            "char": "~",
+            "length": 4
+          },
+          "value": "id: sales-2026\ntitle: Sales by quarter, 2026\ndisplay: table\nfields:\n  quarter: string\n  revenue:\n    type: number\n    title: Revenue\n    number-format:\n      style: currency\n      currency: AUD\n      decimals: 0\ncsv: |\n  quarter,revenue\n  Q1,120\n  Q2,135",
+          "position": {
+            "start": {
+              "line": 8,
+              "column": 1,
+              "offset": 91
+            },
+            "end": {
+              "line": 25,
+              "column": 5,
+              "offset": 362
+            }
+          },
+          "bodyPosition": {
+            "start": {
+              "line": 9,
+              "column": 1,
+              "offset": 103
+            },
+            "end": {
+              "line": 24,
+              "column": 9,
+              "offset": 357
+            }
+          }
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}

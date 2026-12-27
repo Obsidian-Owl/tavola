@@ -3,6 +3,7 @@
  * It does no I/O and never throws on any input (FR-001).
  */
 import type { Diagnostic, Node, Position, Root } from "@tavola/schemas";
+import { buildRichBlocks } from "../blocks/build-rich-blocks.ts";
 import { buildMappedHtml } from "./build-mapped-html.ts";
 import { buildBody, DEPTH_LIMIT } from "./build-tree.ts";
 import { ByteMap } from "./byte-map.ts";
@@ -96,8 +97,8 @@ function buildBodyNodes(map: ByteMap, regions: Regions, diagnostics: Diagnostic[
   return children;
 }
 
-/** The front matter node, without `fields`: SL-10 adds the Tavola YAML values. */
-function buildFrontMatter(map: ByteMap, regions: Regions): BuildNode | undefined {
+/** The front matter node, without `fields`: `buildRichBlocks` adds the Tavola YAML values. */
+function buildFrontMatterNode(map: ByteMap, regions: Regions): BuildNode | undefined {
   const region = regions.frontMatter;
   if (region === undefined) return undefined;
   const value = map.text.slice(region.valueStart, region.valueEnd);
@@ -145,7 +146,7 @@ function buildFile(
   if (regions.bom) {
     diagnostics.push(report(map, "syntax.bom", "A UTF-8 byte order mark stands at byte 0.", 0, 1));
   }
-  const frontMatter = buildFrontMatter(map, regions);
+  const frontMatter = buildFrontMatterNode(map, regions);
   const version = findVersionLine(map, regions, diagnostics);
   if (version !== undefined) tree.version = version;
   const isTavola =
@@ -154,6 +155,7 @@ function buildFile(
     (options.fileName ?? "").endsWith(".tavola.md");
   tree.mode = isTavola ? "tavola" : "plain";
   const children = buildBodyNodes(map, regions, diagnostics);
+  buildRichBlocks(map, frontMatter, children, isTavola, diagnostics);
   const all = [...(frontMatter ? [frontMatter] : []), ...children, ...buildAssets(map, regions)];
   tree.children = all.map((built) => toTreeNode(map, built));
 }
