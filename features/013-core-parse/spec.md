@@ -50,7 +50,7 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/`. S-001 to S-
 | FR-008 | Invalid UTF-8 MUST give `syntax.encoding` at the first bad byte. Until O33 closes, `parse` MUST decode each bad sequence as U+FFFD and build the full tree on the original byte positions (U50). |
 | FR-009 | A body over the body byte limit, or a file over the file limit, MUST give `limit.exceeded` and a root with no body children. Front matter over its limit MUST give `limit.exceeded`, and the file reads as plain Markdown. |
 | FR-010 | Block containers deeper than the limit MUST hold their deeper content as one paragraph with one `text` node. Inline elements deeper than the limit MUST flatten to text. Each gives `limit.exceeded` once. |
-| FR-011 | An alert is a block quote at the root with content after its first line. That line is `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]`, in any case. The marker line is not a child. |
+| FR-011 | An alert is a block quote at the root with content after its first line. That line is `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]`, in any case. The marker line is not a child. The rest of the quote parses as though the marker line were absent. Only references in alerts can resolve to a definition there. |
 | FR-012 | Lint MUST reject imports of `node:*`, `fs`, `path` and `child_process`, network globals, `eval`, `new Function` and HTML sinks in `packages/core/src/` ([engineering §3](../../docs/architecture/engineering.md#3-languages-and-tools)). |
 | FR-013 | A diagnostic MUST match the [diagnostic object](../../docs/spec/diagnostic.md) and its rule id in [rules](../../docs/spec/rules.md). `parse` gives only Parse stage rules and `limit.exceeded`. |
 
