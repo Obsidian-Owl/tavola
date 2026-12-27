@@ -5,6 +5,8 @@
 import type { BuildNode } from "./tree-node.ts";
 
 const MARKER = /^\[!(note|tip|important|warning|caution)\](\r\n|\r|\n|$)/i;
+/** The longest marker line, `[!important]` and CRLF, in code units. */
+const MARKER_SPAN = 14;
 const QUOTE_PREFIX = /^ {0,3}>[ \t]?/;
 
 /** The code unit where the content after the marker line starts, past the quote prefix. */
@@ -57,7 +59,9 @@ export function findAlerts(children: BuildNode[], text: string): void {
   for (const quote of children) {
     const parts = readHead(quote);
     if (parts === undefined) continue;
-    const kind = MARKER.exec(String(parts.head.value))?.[1]?.toLowerCase();
+    // The marker must be literal in the source: an escape or a character reference is not one.
+    const source = text.slice(parts.head.startUnit, parts.head.startUnit + MARKER_SPAN);
+    const kind = MARKER.exec(source)?.[1]?.toLowerCase();
     if (kind === undefined || !dropMarker(quote, parts.paragraph, parts.head, text)) continue;
     quote.type = "alert";
     quote.kind = kind;
