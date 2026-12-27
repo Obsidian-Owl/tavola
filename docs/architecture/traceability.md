@@ -18,7 +18,7 @@ The requirements list 16 features in five groups.
 | "Visuals" | "Diagrams" | [components](components.md), [browser](browser.md) | CMP-11 to CMP-13, CMP-19, SEC-12, BRW-04 | EXP-08 | Designed (EXP-08) |
 | "Visuals" | "Doc and deck from one file" | [views-and-deck](views-and-deck.md) | VIE-01 to VIE-09, BRW-06 | EXP-09 | Designed (EXP-09) |
 | "Visuals" | "Consistent look" | [themes-and-pdf](themes-and-pdf.md) | VIE-10 to VIE-14 | EXP-20 | Designed (EXP-20) |
-| "Finding and reusing knowledge" | "Searchable by meaning" | [search-and-citations](search-and-citations.md) | AGT-09, AGT-13, CMP-18 | EXP-05 | Partly designed (EXP-05). The default embedding model waits for O7. |
+| "Finding and reusing knowledge" | "Searchable by meaning" | [search-and-citations](search-and-citations.md) | AGT-09, AGT-13, CMP-18 | EXP-05 | Partly designed (EXP-05). U56 chose the default embedding model. |
 | "Finding and reusing knowledge" | "Precise citations" | [search-and-citations](search-and-citations.md) | SYN-06, AGT-10 to AGT-12 | EXP-15, EXP-17 | Designed (EXP-15, EXP-17) |
 | "Finding and reusing knowledge" | "Self-describing" | [format](format.md), [search-and-citations](search-and-citations.md) | SYN-07, AGT-09 | EXP-05 | Partly designed (EXP-05). Of the three fields that the requirement names (topic, audience and date), Tavola mode requires only `date`. An absent `topics` or `audience` gives a warning (O18). |
 | "Safety" | "Safe to open from anyone" | [security](security.md), [browser](browser.md) | SEC-01 to SEC-06, SEC-16, SEC-19, BRW-02 | EXP-03 (18 channels) | Designed (EXP-03) |

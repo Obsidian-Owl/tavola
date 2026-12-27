@@ -136,7 +136,7 @@ flowchart LR
 | SL-05 | Agent output: EXP-01 | None | A branch | EXP-01 reports against [pins §11](pins.md#11-quality-targets-for-v1) | Ready |
 | SL-06 | Plain tools and YAML: EXP-02 and EXP-18 | None | A branch | Both experiments report | Done: [011-plain-tools-yaml](../../features/011-plain-tools-yaml/brief.md#1-problem) |
 | SL-07 | Mermaid subset: EXP-08 | None | A branch | EXP-08 reports, and O17 closes | Done: [012-mermaid-subset-fit](../../features/012-mermaid-subset-fit/report.md#1-runs) |
-| SL-08 | Draft 0.1 decisions: EXP-19, the names on npm and PyPI, and O3, O10, O15, O18, O33, O35 to O38 | SL-04, SL-05, SL-06, SL-07 | `docs/` records | Every M0 row of [roadmap §2.1](roadmap.md#21-milestone-exit-criteria) holds | Not ready |
+| SL-08 | Draft 0.1 decisions: EXP-19, the names on npm and PyPI, and O3, O10, O18, O33, O35 to O38 | SL-04, SL-05, SL-06, SL-07 | `docs/` records | Every M0 row of [roadmap §2.1](roadmap.md#21-milestone-exit-criteria) holds | Not ready |
 
 The repository part of the M0 [platform gate](roadmap.md#22-platform-gates) exists: rulesets, the merge queue, `ci-ok`, zizmor, actionlint and harden-runner. SL-04 gives its calibration factor.
 
@@ -182,7 +182,7 @@ flowchart LR
 | SL-17 | Extension runtime: EXP-12 | SL-16 | A branch | EXP-12 reports | Ready |
 | SL-18 | Fuzz and coverage: F1 to F4 nightly, and the coverage ratchet | SL-09, SL-54 | `tools/fuzz/`, `.github/` | The coverage and fuzz rows of the M1 [platform gate](roadmap.md#22-platform-gates) hold | Not ready |
 | SL-19 | Release 0.1.0: signed binaries, SBOMs and the advisory path | SL-13 | `.github/`, `tools/release/` | The release rows of the M1 platform gate hold. X-ENG-2, X-ENG-7 and X-ENG-8 pass. | Not ready |
-| SL-20 | M1 decisions: O7, O11, O12, O21, O26, O27 and the IANA template | None | `docs/` records | Each item closes, or records a new date | Ready |
+| SL-20 | M1 decisions: O7, O11, O12, O21, O26, O27 and the IANA template | None | `docs/` records | Each item closes, or records a new date | Done: [019-m1-decisions](../../features/019-m1-decisions/brief.md#1-problem) |
 
 ## 6. M2: renderer and validator
 
