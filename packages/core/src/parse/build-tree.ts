@@ -9,13 +9,20 @@ import { gfm } from "micromark-extension-gfm";
 import { decodeNumericCharacterReference } from "micromark-util-decode-numeric-character-reference";
 import { decodeString } from "micromark-util-decode-string";
 import { normalizeIdentifier } from "micromark-util-normalize-identifier";
-import { type MarkEvent, type MarkToken, prepareLists, type SpreadMap } from "./prepare-lists.ts";
+import type { Event, Token } from "micromark-util-types";
+import { prepareLists, type SpreadMap } from "./prepare-lists.ts";
 import { type BuildNode, toText } from "./tree-node.ts";
 
 /** The block and inline nesting limits of pins §10. */
 export const DEPTH_LIMIT = 32;
 
-const BLOCK_LEVELS = new Set(["blockQuote", "listOrdered", "listUnordered"]);
+// Every micromark container counts, so the limit bounds the depth of the whole tree.
+const BLOCK_LEVELS = new Set([
+  "blockQuote",
+  "gfmFootnoteDefinition",
+  "listOrdered",
+  "listUnordered",
+]);
 const INLINE_LEVELS = new Set(["emphasis", "strong", "strikethrough", "link", "literalAutolink"]);
 const EOL_PARENTS = new Set(["emphasis", "fragment", "heading", "paragraph", "strong", "delete"]);
 
@@ -25,7 +32,7 @@ export interface DepthHit {
   at: number;
 }
 
-type Handler = (builder: TreeBuilder, token: MarkToken) => void;
+type Handler = (builder: TreeBuilder, token: Token) => void;
 
 function node(type: string, fields: Record<string, unknown> = {}): BuildNode {
   return { type, startUnit: 0, endUnit: 0, ...fields };
@@ -36,8 +43,8 @@ function parent(type: string, fields: Record<string, unknown> = {}): BuildNode {
 }
 
 /** An enter handler that opens a node, then runs `then`. */
-function opener(create: (builder: TreeBuilder, token: MarkToken) => BuildNode, then?: Handler) {
-  return (builder: TreeBuilder, token: MarkToken): void => {
+function opener(create: (builder: TreeBuilder, token: Token) => BuildNode, then?: Handler) {
+  return (builder: TreeBuilder, token: Token): void => {
     builder.open(create(builder, token), token);
     then?.(builder, token);
   };
@@ -45,7 +52,7 @@ function opener(create: (builder: TreeBuilder, token: MarkToken) => BuildNode, t
 
 /** An exit handler that runs `first`, then closes the node. */
 function closer(first?: Handler) {
-  return (builder: TreeBuilder, token: MarkToken): void => {
+  return (builder: TreeBuilder, token: Token): void => {
     first?.(builder, token);
     builder.close(token);
   };
@@ -63,7 +70,7 @@ function store(field: string, clean: (text: string) => string = (text) => text):
   };
 }
 
-function enterData(builder: TreeBuilder, token: MarkToken): void {
+function enterData(builder: TreeBuilder, token: Token): void {
   const siblings = builder.current().children ?? [];
   let tail = siblings.at(-1);
   if (tail?.type !== "text" || builder.isSealed(tail)) {
@@ -73,14 +80,14 @@ function enterData(builder: TreeBuilder, token: MarkToken): void {
   builder.stack.push(tail);
 }
 
-function exitData(builder: TreeBuilder, token: MarkToken): void {
+function exitData(builder: TreeBuilder, token: Token): void {
   const tail = builder.stack.pop();
   if (tail === undefined) return;
   tail.value = `${String(tail.value)}${builder.serialize(token)}`;
   tail.endUnit = builder.unit(token.end.offset);
 }
 
-function exitLineEnding(builder: TreeBuilder, token: MarkToken): void {
+function exitLineEnding(builder: TreeBuilder, token: Token): void {
   const context = builder.current();
   if (builder.flags.atHardBreak) {
     const tail = context.children?.at(-1);
@@ -109,7 +116,7 @@ function exitMedia(builder: TreeBuilder): void {
   builder.flags.referenceType = undefined;
 }
 
-function exitLabelText(builder: TreeBuilder, token: MarkToken): void {
+function exitLabelText(builder: TreeBuilder, token: Token): void {
   const text = builder.serialize(token);
   const media = builder.stack.at(-2);
   if (media === undefined) return;
@@ -126,7 +133,7 @@ function exitLabel(builder: TreeBuilder): void {
   else media.alt = text;
 }
 
-function exitReferenceString(builder: TreeBuilder, token: MarkToken): void {
+function exitReferenceString(builder: TreeBuilder, token: Token): void {
   const label = builder.resume();
   const media = builder.current();
   media.label = label;
@@ -134,14 +141,14 @@ function exitReferenceString(builder: TreeBuilder, token: MarkToken): void {
   builder.flags.referenceType = "full";
 }
 
-function exitDefinitionLabel(builder: TreeBuilder, token: MarkToken): void {
+function exitDefinitionLabel(builder: TreeBuilder, token: Token): void {
   const label = builder.resume();
   const target = builder.current();
   target.label = label;
   target.identifier = normalizeIdentifier(builder.serialize(token)).toLowerCase();
 }
 
-function exitCharacterReferenceValue(builder: TreeBuilder, token: MarkToken): void {
+function exitCharacterReferenceValue(builder: TreeBuilder, token: Token): void {
   const text = builder.serialize(token);
   const type = builder.flags.characterReferenceType;
   const decoded =
@@ -153,7 +160,7 @@ function exitCharacterReferenceValue(builder: TreeBuilder, token: MarkToken): vo
   tail.value = `${String(tail.value)}${decoded === false ? "" : decoded}`;
 }
 
-function exitCharacterReference(builder: TreeBuilder, token: MarkToken): void {
+function exitCharacterReference(builder: TreeBuilder, token: Token): void {
   const tail = builder.stack.pop();
   if (tail) tail.endUnit = builder.unit(token.end.offset);
 }
@@ -165,14 +172,14 @@ function exitAutolink(prefix: string): Handler {
   };
 }
 
-function exitCheck(builder: TreeBuilder, token: MarkToken): void {
+function exitCheck(builder: TreeBuilder, token: Token): void {
   const entry = builder.stack.at(-2);
   const type: string = token.type;
   if (entry?.type === "listItem") entry.checked = type === "taskListCheckValueChecked";
 }
 
 /** In a task list entry, drop the space after the check from the first paragraph. */
-function exitParagraph(builder: TreeBuilder, token: MarkToken): void {
+function exitParagraph(builder: TreeBuilder, token: Token): void {
   const paragraph = builder.current();
   const entry = builder.stack.at(-2);
   const head = paragraph.children?.[0];
@@ -191,7 +198,7 @@ function exitParagraph(builder: TreeBuilder, token: MarkToken): void {
   builder.close(token);
 }
 
-function enterTable(builder: TreeBuilder, token: MarkToken): void {
+function enterTable(builder: TreeBuilder, token: Token): void {
   const align: unknown = Reflect.get(token, "_align");
   const columns = Array.isArray(align) ? align : [];
   builder.open(
@@ -201,7 +208,7 @@ function enterTable(builder: TreeBuilder, token: MarkToken): void {
   builder.flags.inTable = true;
 }
 
-function exitCodeText(builder: TreeBuilder, token: MarkToken): void {
+function exitCodeText(builder: TreeBuilder, token: Token): void {
   let text = builder.resume();
   if (builder.flags.inTable)
     text = text.replaceAll(/\\([\\|])/g, (all, char) => (char === "|" ? char : all));
@@ -209,7 +216,7 @@ function exitCodeText(builder: TreeBuilder, token: MarkToken): void {
   builder.close(token);
 }
 
-function setDepth(builder: TreeBuilder, token: MarkToken): void {
+function setDepth(builder: TreeBuilder, token: Token): void {
   const heading = builder.current();
   if (heading.depth === 0) heading.depth = builder.serialize(token).length;
 }
@@ -401,7 +408,7 @@ class TreeBuilder {
   readonly spreads: SpreadMap = new Map();
   readonly #base: number;
   readonly #sealed = new WeakSet<BuildNode>();
-  #context: MarkEvent[2] | undefined;
+  #context: Event[2] | undefined;
 
   constructor(root: BuildNode, base: number) {
     this.stack = [root];
@@ -417,18 +424,18 @@ class TreeBuilder {
     return this.stack.at(-1) ?? node("fragment");
   }
 
-  serialize(token: MarkToken): string {
+  serialize(token: Token): string {
     return this.#context?.sliceSerialize(token) ?? "";
   }
 
   /** Add `child` to the open node and open it. */
-  open(child: BuildNode, token: MarkToken): void {
+  open(child: BuildNode, token: Token): void {
     this.current().children?.push(child);
     this.stack.push(child);
     child.startUnit = this.unit(token.start.offset);
   }
 
-  close(token: MarkToken): void {
+  close(token: Token): void {
     const closed = this.stack.pop();
     if (closed) closed.endUnit = this.unit(token.end.offset);
   }
@@ -448,14 +455,14 @@ class TreeBuilder {
     return this.#sealed.has(text);
   }
 
-  run(kind: "enter" | "exit", token: MarkToken, context: MarkEvent[2]): void {
+  run(kind: "enter" | "exit", token: Token, context: Event[2]): void {
     this.#context = context;
     (kind === "enter" ? ENTER : EXIT)[token.type]?.(this, token);
   }
 }
 
 /** The source text of a token that the depth limit cuts, as one sealed text node. */
-function cutToken(builder: TreeBuilder, token: MarkToken, text: string, block: boolean): void {
+function cutToken(builder: TreeBuilder, token: Token, text: string, block: boolean): void {
   const start = builder.unit(token.start.offset);
   const end = builder.unit(token.end.offset);
   const cut = node("text", { value: text.slice(start, end), startUnit: start, endUnit: end });
@@ -467,26 +474,48 @@ function cutToken(builder: TreeBuilder, token: MarkToken, text: string, block: b
     );
 }
 
-function levelOf(token: MarkToken): DepthHit["kind"] | undefined {
+function levelOf(token: Token): DepthHit["kind"] | undefined {
   if (BLOCK_LEVELS.has(token.type)) return "block";
   return INLINE_LEVELS.has(token.type) ? "inline" : undefined;
 }
 
-/** The depth count of the open block and inline levels, and the limits met. */
-class DepthGuard {
-  readonly hits: DepthHit[] = [];
-  readonly #depth = { block: 0, inline: 0 };
+/** The events with each token past a depth limit emptied, the cut tokens and the limits met. */
+interface CutEvents {
+  events: Event[];
+  cuts: Map<Token, DepthHit["kind"]>;
+  hits: DepthHit[];
+}
 
-  /** Count one event. Returns the level when an enter event goes over the limit. */
-  count(kind: "enter" | "exit", token: MarkToken, at: number): DepthHit["kind"] | undefined {
+/**
+ * One linear pass that cuts each token deeper than the limit to its enter and exit events. It runs
+ * before the list pass, so the list pass never sees more than the limit of nested lists (SEC-17).
+ */
+function cutDeep(raw: Event[], base: number): CutEvents {
+  const out: CutEvents = { events: [], cuts: new Map(), hits: [] };
+  const depth = { block: 0, inline: 0 };
+  let skipUntil: Token | undefined;
+  for (const event of raw) {
+    const [kind, token] = event;
+    if (skipUntil !== undefined) {
+      if (kind === "exit" && token === skipUntil) {
+        skipUntil = undefined;
+        out.events.push(event);
+      }
+      continue;
+    }
+    out.events.push(event);
     const level = levelOf(token);
-    if (level === undefined) return undefined;
-    this.#depth[level] += kind === "enter" ? 1 : -1;
-    if (kind === "exit" || this.#depth[level] <= DEPTH_LIMIT) return undefined;
-    this.#depth[level] -= 1;
-    if (!this.hits.some((hit) => hit.kind === level)) this.hits.push({ kind: level, at });
-    return level;
+    if (level === undefined) continue;
+    depth[level] += kind === "enter" ? 1 : -1;
+    if (kind === "exit" || depth[level] <= DEPTH_LIMIT) continue;
+    depth[level] -= 1;
+    out.cuts.set(token, level);
+    if (!out.hits.some((hit) => hit.kind === level)) {
+      out.hits.push({ kind: level, at: base + token.start.offset });
+    }
+    skipUntil = token;
   }
+  return out;
 }
 
 /**
@@ -498,28 +527,22 @@ export function buildBody(
   start: number,
   end: number,
 ): { children: BuildNode[]; hits: DepthHit[] } {
-  const chunks = preprocess()(text.slice(start, end), undefined, true);
+  // An empty first chunk stops micromark from dropping a U+FEFF at the body start, which would
+  // shift every body offset. Only the file BOM at byte 0 is outside the body.
+  const pre = preprocess();
+  const chunks = [...pre("", undefined, false), ...pre(text.slice(start, end), undefined, true)];
   const raw = postprocess(
     parse({ extensions: [gfm()] })
       .document()
       .write(chunks),
   );
+  const { events, cuts, hits } = cutDeep(raw, start);
   const root = parent("root");
   const builder = new TreeBuilder(root, start);
-  const guard = new DepthGuard();
-  let skipUntil: MarkToken | undefined;
-  for (const [kind, token, context] of prepareLists(raw, builder.spreads)) {
-    if (skipUntil !== undefined) {
-      if (kind === "exit" && token === skipUntil) skipUntil = undefined;
-      continue;
-    }
-    const over = guard.count(kind, token, builder.unit(token.start.offset));
-    if (over === undefined) {
-      builder.run(kind, token, context);
-    } else {
-      cutToken(builder, token, text, over === "block");
-      skipUntil = token;
-    }
+  for (const [kind, token, context] of prepareLists(events, builder.spreads)) {
+    const cut = cuts.get(token);
+    if (cut === undefined) builder.run(kind, token, context);
+    else if (kind === "enter") cutToken(builder, token, text, cut === "block");
   }
-  return { children: root.children ?? [], hits: guard.hits };
+  return { children: root.children ?? [], hits };
 }

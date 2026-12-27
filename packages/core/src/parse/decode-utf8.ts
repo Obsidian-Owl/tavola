@@ -7,7 +7,7 @@
 export interface DecodedText {
   text: string;
   /** `unitBytes[unit]` is the byte offset of code unit `unit`. The last entry is the byte length. */
-  unitBytes: number[];
+  unitBytes: Uint32Array;
   firstBadByte?: number;
 }
 
@@ -42,10 +42,14 @@ function readCodePoint(bytes: Uint8Array, start: number): { code: number; next: 
   return { code, next: start + shape.count + 1 };
 }
 
-/** Decode `bytes` as UTF-8. A bad sequence is a maximal subpart, as in the WHATWG decoder. */
+/**
+ * Decode `bytes` as UTF-8. A bad sequence is a maximal subpart, as in the WHATWG decoder.
+ * A file never has more code units than bytes, so fixed typed arrays hold the result (SEC-17).
+ */
 export function decodeUtf8(bytes: Uint8Array): DecodedText {
-  const units: number[] = [];
-  const unitBytes: number[] = [];
+  const units = new Uint16Array(bytes.length);
+  const allBytes = new Uint32Array(bytes.length + 1);
+  let count = 0;
   let firstBadByte: number | undefined;
   let offset = 0;
   while (offset < bytes.length) {
@@ -53,18 +57,23 @@ export function decodeUtf8(bytes: Uint8Array): DecodedText {
     if (code === -1) firstBadByte ??= offset;
     const point = code === -1 ? REPLACEMENT : code;
     if (point > 0xffff) {
-      units.push(0xd800 + ((point - 0x10000) >> 10), 0xdc00 + ((point - 0x10000) & 0x3ff));
-      unitBytes.push(offset, offset);
+      units[count] = 0xd800 + ((point - 0x10000) >> 10);
+      units[count + 1] = 0xdc00 + ((point - 0x10000) & 0x3ff);
+      allBytes[count] = offset;
+      allBytes[count + 1] = offset;
+      count += 2;
     } else {
-      units.push(point);
-      unitBytes.push(offset);
+      units[count] = point;
+      allBytes[count] = offset;
+      count += 1;
     }
     offset = next;
   }
-  unitBytes.push(bytes.length);
+  allBytes[count] = bytes.length;
+  const unitBytes = allBytes.subarray(0, count + 1);
   let text = "";
-  for (let index = 0; index < units.length; index += 8192) {
-    text += String.fromCharCode(...units.slice(index, index + 8192));
+  for (let index = 0; index < count; index += 8192) {
+    text += String.fromCharCode(...units.subarray(index, Math.min(index + 8192, count)));
   }
   return firstBadByte === undefined ? { text, unitBytes } : { text, unitBytes, firstBadByte };
 }

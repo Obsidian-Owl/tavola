@@ -16,12 +16,24 @@ function childEnvironment(): NodeJS.ProcessEnv {
   return environment;
 }
 
-/** The rules of the lint override for the core source, or undefined. */
+/** The eval rules of the root config, which the core source also gets. */
+const EVAL_RULES = new Set(["no-eval", "no-new-func", "no-implied-eval"]);
+
+/**
+ * The lint rules of the core source: the eval rules of the root config and the rules of its
+ * override. Undefined when the config has no override for the core source.
+ */
 function readCoreRules(): Record<string, unknown> | undefined {
-  const config: { overrides: { files: string[]; rules: Record<string, unknown> }[] } = JSON.parse(
-    readFileSync(join(REPO_ROOT, ".oxlintrc.json"), "utf8"),
+  const config: {
+    rules: Record<string, unknown>;
+    overrides: { files: string[]; rules: Record<string, unknown> }[];
+  } = JSON.parse(readFileSync(join(REPO_ROOT, ".oxlintrc.json"), "utf8"));
+  const override = config.overrides.find((entry) => entry.files.includes(CORE_GLOB))?.rules;
+  if (override === undefined) return undefined;
+  const evalRules = Object.fromEntries(
+    Object.entries(config.rules).filter(([name]) => EVAL_RULES.has(name)),
   );
-  return config.overrides.find((override) => override.files.includes(CORE_GLOB))?.rules;
+  return { ...evalRules, ...override };
 }
 
 const BAD_FILE = [
@@ -36,6 +48,11 @@ const BAD_FILE = [
   "export function setHtml(element: { innerHTML: string }): void {",
   '  element.innerHTML = "<b>x</b>";',
   "}",
+  'export const make = new Function("return 1");',
+  'import { readFile } from "fs/promises";',
+  "export const browser = globalThis.navigator;",
+  "export const later = globalThis.fetch;",
+  'export const send = (nav: { sendBeacon(url: string): boolean }) => nav.sendBeacon("u");',
   "",
 ].join("\n");
 
@@ -45,7 +62,7 @@ describe("core parse: guards", () => {
     assert.ok(rules !== undefined, `.oxlintrc.json has no override for ${CORE_GLOB}`);
     const folder = mkdtempSync(join(tmpdir(), "tavola-core-lint-"));
     const configPath = join(folder, "oxlintrc.json");
-    writeFileSync(configPath, JSON.stringify({ rules: { ...rules, "no-eval": "error" } }));
+    writeFileSync(configPath, JSON.stringify({ plugins: ["import"], rules }));
     writeFileSync(join(folder, "bad.ts"), BAD_FILE);
     const lint = spawnSync(
       "pnpm",
@@ -67,7 +84,7 @@ describe("core parse: guards", () => {
     const lines = new Set(report.diagnostics.map((diagnostic) => diagnostic.labels[0]?.span.line));
     assert.deepEqual(
       [...lines].toSorted((first = 0, second = 0) => first - second),
-      [1, 2, 3, 7, 8, 10],
+      [1, 2, 3, 7, 8, 10, 12, 13, 14, 15, 16],
     );
 
     const unit = spawnSync("pnpm", ["exec", "vitest", "run", HERMETIC_TEST], {

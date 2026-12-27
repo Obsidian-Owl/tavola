@@ -6,7 +6,7 @@ test("each bad sequence becomes one U+FFFD, as in the WHATWG decoder", () => {
   const decoded = decodeUtf8(bytes);
   expect(decoded.text).toBe(new TextDecoder().decode(bytes));
   expect(decoded.firstBadByte).toBe(1);
-  expect(decoded.unitBytes).toEqual([0, 1, 3, 4, 4, 8, 9]);
+  expect([...decoded.unitBytes]).toEqual([0, 1, 3, 4, 4, 8, 9]);
 });
 
 test("valid UTF-8 has no bad byte", () => {

@@ -11,13 +11,8 @@ declare module "micromark-util-types" {
   }
 }
 
-/** A token of micromark, or a list entry token that this module adds. */
-export type MarkToken = Token;
-
-export type MarkEvent = Event;
-
 /** The loose state of each list and list entry token. */
-export type SpreadMap = Map<MarkToken, boolean>;
+export type SpreadMap = Map<Token, boolean>;
 
 const CONTAINERS = new Set(["listUnordered", "listOrdered", "blockQuote"]);
 const MARKER_PARTS = new Set([
@@ -38,14 +33,14 @@ const PREFIXES = new Set([
 interface ListState {
   balance: number;
   spread: boolean;
-  entry?: MarkToken;
+  entry?: Token;
   firstBlank?: number;
   atMarker: boolean;
-  insertions: { at: number; event: MarkEvent }[];
+  insertions: { at: number; event: Event }[];
 }
 
 /** Track the container balance and the first blank line of the open entry. */
-function trackEvent(state: ListState, event: MarkEvent, index: number): void {
+function trackEvent(state: ListState, event: Event, index: number): void {
   const [kind, token] = event;
   if (CONTAINERS.has(token.type)) {
     state.balance += kind === "enter" ? 1 : -1;
@@ -66,7 +61,7 @@ function trackEvent(state: ListState, event: MarkEvent, index: number): void {
  * The last line end of the open entry before `index`, past the line prefixes. Each earlier line
  * end of that run becomes a blank line, which makes the list loose.
  */
-function findLastLineEnd(events: MarkEvent[], state: ListState, index: number): number | undefined {
+function findLastLineEnd(events: Event[], state: ListState, index: number): number | undefined {
   let lineIndex: number | undefined;
   for (let tail = index - 1; tail >= 0; tail -= 1) {
     const [kind, token] = events[tail] ?? [];
@@ -86,7 +81,7 @@ function findLastLineEnd(events: MarkEvent[], state: ListState, index: number): 
 }
 
 /** Close the open entry before `index`: set its end and its loose state. */
-function closeItem(events: MarkEvent[], state: ListState, index: number, spreads: SpreadMap): void {
+function closeItem(events: Event[], state: ListState, index: number, spreads: SpreadMap): void {
   const entry = state.entry;
   if (entry === undefined) return;
   const lineIndex = findLastLineEnd(events, state, index);
@@ -101,7 +96,7 @@ function closeItem(events: MarkEvent[], state: ListState, index: number, spreads
 }
 
 /** Add the list entry events of the list that opens at `start` and ends at the last event. */
-function prepareList(events: MarkEvent[], start: number, spreads: SpreadMap): void {
+function prepareList(events: Event[], start: number, spreads: SpreadMap): void {
   const state: ListState = { balance: -1, spread: false, atMarker: false, insertions: [] };
   for (let index = start; index < events.length; index += 1) {
     const event = events[index];
@@ -113,7 +108,7 @@ function prepareList(events: MarkEvent[], start: number, spreads: SpreadMap): vo
     if (!opensItem && !endsList) continue;
     closeItem(events, state, index, spreads);
     if (opensItem) {
-      const entry: MarkToken = {
+      const entry: Token = {
         type: "listItem",
         start: { ...token.start },
         end: { ...token.end },
@@ -140,8 +135,8 @@ function prepareList(events: MarkEvent[], start: number, spreads: SpreadMap): vo
 }
 
 /** The events with list entry events added, as mdast-util-from-markdown prepares them. */
-export function prepareLists(source: MarkEvent[], spreads: SpreadMap): MarkEvent[] {
-  const events: MarkEvent[] = [];
+export function prepareLists(source: Event[], spreads: SpreadMap): Event[] {
+  const events: Event[] = [];
   const open: number[] = [];
   for (const event of source) {
     events.push(event);

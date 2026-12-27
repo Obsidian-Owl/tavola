@@ -13,10 +13,10 @@ function findLineStarts(text: string): number[] {
 
 export class ByteMap {
   readonly text: string;
-  readonly #unitBytes: number[];
+  readonly #unitBytes: Uint32Array;
   readonly #lineStarts: number[];
 
-  constructor(text: string, unitBytes: number[]) {
+  constructor(text: string, unitBytes: Uint32Array) {
     this.text = text;
     this.#unitBytes = unitBytes;
     this.#lineStarts = findLineStarts(text);

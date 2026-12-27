@@ -21,7 +21,7 @@ export interface ParseOptions {
   /** The file name. A name that ends in `.tavola.md` gives Tavola mode. */
   fileName?: string;
   /** `tavola` when the caller asks for Tavola mode. */
-  mode?: "tavola" | "plain";
+  mode?: "tavola";
 }
 
 export interface ParseResult {
