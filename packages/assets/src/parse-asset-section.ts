@@ -47,6 +47,7 @@ interface Line {
   end: number;
 }
 
+/** An open entry: its header line and the base64 lines read so far. */
 interface Draft {
   header: HeaderLine;
   line: Line;
@@ -54,20 +55,30 @@ interface Draft {
   base64: string[];
 }
 
+/** A closed entry: the base64 joined once, with its canonical decoded length. */
+interface Closed {
+  header: HeaderLine;
+  line: Line;
+  end: number;
+  text: string;
+  length: number;
+}
+
 /** Where the first pass is: after the start line, in an entry, after its short line, in empty lines, or past the end line. */
 type State = "first" | "entry" | "closed" | "gap" | "end";
 
-/** The lines of the section text, split at CRLF, LF or CR, without their line ends. */
-function splitLines(text: string): Line[] {
-  const lines: Line[] = [];
+/**
+ * The lines of the section text, split at CRLF, LF or CR, without their line ends. It yields one
+ * line at a time, so a reader that stops early holds no array of lines.
+ */
+function* splitLines(text: string): Generator<Line, void, undefined> {
   const ends = /\r\n|\r|\n/g;
   let start = 0;
   for (let match = ends.exec(text); match !== null; match = ends.exec(text)) {
-    lines.push({ text: text.slice(start, match.index), start, end: match.index });
+    yield { text: text.slice(start, match.index), start, end: match.index };
     start = match.index + match[0].length;
   }
-  lines.push({ text: text.slice(start), start, end: text.length });
-  return lines;
+  yield { text: text.slice(start), start, end: text.length };
 }
 
 function buildInvalid(line: Line, message: string): AssetSection {
@@ -86,7 +97,7 @@ interface Failure {
 
 /** The first pass over the lines after the start line: the entries, or the first failure. */
 class EntryReader {
-  readonly drafts: Draft[] = [];
+  readonly drafts: Closed[] = [];
   state: State = "first";
   readonly #paths = new Set<string>();
   #draft: Draft | undefined;
@@ -154,14 +165,19 @@ class EntryReader {
     this.state = "closed";
     this.#draft = undefined;
     if (draft === undefined) return undefined;
-    this.drafts.push(draft);
-    if (getBase64Length(draft.base64.join("")) !== undefined) return undefined;
-    return { line: draft.line, message: "The base64 of the asset is not canonical (R-PKG-003)." };
+    const { header, line, end } = draft;
+    const text = draft.base64.join("");
+    const length = getBase64Length(text);
+    if (length === undefined) {
+      return { line, message: "The base64 of the asset is not canonical (R-PKG-003)." };
+    }
+    this.drafts.push({ header, line, end, text, length });
+    return undefined;
   }
 }
 
 /** The index of the first asset over a limit, counted in file order, or the count of assets. */
-function findLimitIndex(drafts: Draft[]): number {
+function findLimitIndex(drafts: Closed[]): number {
   let total = 0;
   for (const [index, draft] of drafts.entries()) {
     total += draft.header.size;
@@ -171,7 +187,7 @@ function findLimitIndex(drafts: Draft[]): number {
 }
 
 /** An entry of a draft, with no bytes. */
-function buildEntry(draft: Draft, status: AssetStatus): AssetSectionEntry {
+function buildEntry(draft: Closed, status: AssetStatus): AssetSectionEntry {
   const { path, mediaType, size, sha256 } = draft.header;
   return { path, mediaType, size, sha256, status, start: draft.line.start, end: draft.end };
 }
@@ -183,7 +199,7 @@ interface Checked {
 }
 
 /** Check one asset within the limits: its size and SHA-256, then its magic bytes. */
-function buildChecked(draft: Draft): Checked {
+function buildChecked(draft: Closed): Checked {
   const { header, line } = draft;
   const entry = buildEntry(draft, "mismatch");
   const fail = (kind: "size" | "magic", message: string): Checked => {
@@ -195,11 +211,10 @@ function buildChecked(draft: Draft): Checked {
     };
     return { entry, fault: { kind, diagnostic } };
   };
-  const text = draft.base64.join("");
-  if (getBase64Length(text) !== header.size) {
+  if (draft.length !== header.size) {
     return fail("size", `The base64 of ${header.path} does not decode to ${header.size} bytes.`);
   }
-  const bytes = fromBase64(text) ?? new Uint8Array();
+  const bytes = fromBase64(draft.text) ?? new Uint8Array();
   if (hashSha256(bytes) !== header.sha256) {
     return fail("size", `The SHA-256 of ${header.path} does not match its header line.`);
   }
@@ -220,7 +235,7 @@ function findFaults(checked: Checked[], kind: "size" | "magic"): AssetSectionDia
 }
 
 /** The entries and diagnostics of a section that passed the first pass (FR-004 to FR-008). */
-function buildEntries(drafts: Draft[]): AssetSection {
+function buildEntries(drafts: Closed[]): AssetSection {
   const limitIndex = findLimitIndex(drafts);
   const checked = drafts.slice(0, limitIndex).map(buildChecked);
   const sizeFaults = findFaults(checked, "size");
@@ -245,12 +260,14 @@ function buildEntries(drafts: Draft[]): AssetSection {
  * never throws. Offsets count code units of `text`.
  */
 export function parseAssetSection(text: string): AssetSection {
-  const [startLine, ...rest] = splitLines(text);
-  if (startLine === undefined || !START_LINE.test(startLine.text)) {
-    return buildInvalid(startLine ?? { text, start: 0, end: 0 }, "The text has no start line.");
+  const lines = splitLines(text);
+  const first = lines.next();
+  const startLine = first.done === true ? { text, start: 0, end: 0 } : first.value;
+  if (!START_LINE.test(startLine.text)) {
+    return buildInvalid(startLine, "The text has no start line.");
   }
   const reader = new EntryReader();
-  for (const line of rest) {
+  for (const line of lines) {
     const failure = reader.readLine(line);
     if (failure !== undefined) return buildInvalid(failure.line, failure.message);
   }

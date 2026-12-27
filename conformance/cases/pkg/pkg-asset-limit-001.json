@@ -1,6 +1,6 @@
 {
   "id": "pkg-asset-limit-001",
-  "requirement": "R-PKG-006",
+  "requirement": "R-PKG-011",
   "classes": ["parser"],
   "since": "1.0",
   "input": {

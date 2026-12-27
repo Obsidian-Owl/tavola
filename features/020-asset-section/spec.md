@@ -43,8 +43,8 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/`. A "case" is
 |---|---|
 | FR-001 | `parse` MUST read the section that SL-09 splits off, in Tavola mode and in plain mode, with the rules of [asset section §2 and §3](../../docs/spec/assets-section.md#2-grammar). It MUST still never throw. |
 | FR-002 | The reader checks in three passes. First the grammar, R-PKG-003, R-PKG-004 and duplicate paths. Then the limits. Then the size, the SHA-256 and the magic bytes. |
-| FR-003 | A failure of the first pass gives one `asset.invalid`, at the first bad line, and stops the read. |
-| FR-004 | Each asset counts in file order. The first asset that makes the count over 100, its declared size over 8 MiB, or the declared total over 22 MiB, gets status `limit` ([pins §10](../../docs/architecture/pins.md#10-resource-limits)). So does each later asset. In a valid section, the first gives one `limit.exceeded`. |
+| FR-003 | A failure of the first pass gives one `asset.invalid` and stops the read. It sits at the first line that the grammar cannot take. A duplicate path or base64 that is not canonical sits at its header line. |
+| FR-004 | Each asset counts in file order. The first asset that makes the count, its declared size or the declared total go over a limit of pins §10 gets status `limit` ([pins §10](../../docs/architecture/pins.md#10-resource-limits)). So does each later asset. In a valid section, the first gives one `limit.exceeded`. |
 | FR-005 | An asset with status `limit` gets no size, SHA-256 or magic byte check. |
 | FR-006 | For each other asset, the length that its base64 decodes to MUST equal `size`, and the SHA-256 of the decoded bytes MUST equal its hash. Each failure gives `asset.mismatch` at its header line. The reader decodes and hashes an asset only when its length matches. |
 | FR-007 | Any `asset.invalid` or size or SHA-256 `asset.mismatch` makes the section invalid. An invalid section MUST stay one `html` node at the end of the root, as SL-09 makes it. `Root.assets` is then absent, and the section gives no other diagnostic. |
@@ -63,7 +63,7 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/`. A "case" is
 ## 5. Edge cases
 
 - The section starts at the last start line, even one in a code block of the body (R-PKG-001).
-- An empty line before the end line, or a line of spaces after it, is a stray line.
+- Empty lines may sit between entries, so after an empty line the end line is the stray line. A line of spaces after the end line is a stray line.
 - A last base64 line of 64 characters is a full line, so the entry has no short line.
 - `size` with 20 digits is over the 8 MiB limit, so it gets status `limit` and no decode.
 - Base64 with non-zero padding bits, or `=` before the end, is not canonical: `asset.invalid`.

@@ -71,7 +71,7 @@ Unit tests in `packages/assets/test/unit/` check the SHA-256 against the NIST ve
 |---|---|---|
 | In-house SHA-256 | S-001, S-004 | Web Crypto: asynchronous, so `parse` would change for every caller (U65) |
 | In-house base64 decoder | S-003, S-007 | `Uint8Array.fromBase64`: Node 24, which the engines field allows, does not have it |
-| Length check before decode | S-008 | Decode then compare: a hostile file decodes 32 MiB |
+| Length check before decode | S-008, with a unit test that no asset past a limit is decoded or hashed | Decode then compare: a hostile file decodes 32 MiB |
 | A new package | S-001 | Code in core: the CALM model and engineering §2 already place it in `@tavola/assets` |
 
 ## 5. Names
@@ -79,8 +79,9 @@ Unit tests in `packages/assets/test/unit/` check the SHA-256 against the NIST ve
 | New name | Glossary term | Existing names searched |
 |---|---|---|
 | `parseAssetSection` | Asset section | `parse`, `parseTavolaYaml` |
-| `hashSha256`, `fromBase64`, `getBase64Length` | Asset | none |
-| `hasMagicBytes` | Asset | none |
+| `hashSha256` | SHA-256 | none |
+| `fromBase64`, `getBase64Length` | Asset | none |
+| `hasMagicBytes` | Asset (the glossary has no term for magic bytes) | none |
 | `assetBytes` | Asset | `assets` |
 
 `ParseResult` gains one member. `parse` keeps its signature.
@@ -90,8 +91,8 @@ Unit tests in `packages/assets/test/unit/` check the SHA-256 against the NIST ve
 | Gate | Result |
 |---|---|
 | Simplicity: no structure for a future need | Pass. No writer and no option. |
-| Anti-abstraction: one model for each concept | Pass. `AssetEntry` of the tree types is the one entry type. |
-| Appetite: forecast of code and config | About 450 of 450, as the brief forecasts |
+| Anti-abstraction: one model for each concept | Pass with one reader type. `AssetEntry` of the tree types is the entry of the tree. `AssetSectionEntry` adds code unit offsets and bytes, and keeps `@tavola/assets` free of dependencies. Core maps it to `AssetEntry`. |
+| Appetite: forecast of code and config | Warning: 824 of 450 (1.8x) after review round 1. The in-house SHA-256 (U65), the path rules of R-PKG-004 and the no-I/O lint and CALM controls cost the most. The simplest cut considered was the magic byte check, but FR-008 needs it. |
 
 ## 7. Read next
 

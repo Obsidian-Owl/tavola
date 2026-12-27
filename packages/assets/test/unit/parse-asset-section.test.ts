@@ -128,3 +128,17 @@ test.each(["--!>", "--!> ", "-- >", "--->", "-->x", " -->"])(
     ]);
   },
 );
+
+test("a start line and 32 MiB of line ends stop at the first empty line", () => {
+  const text = `<!-- tavola-assets\n${"\n".repeat(32 * 1024 * 1024)}x`;
+  const section = parseAssetSection(text);
+  expect(section.isValid).toBe(false);
+  expect(section.diagnostics).toEqual([
+    {
+      rule: "asset.invalid",
+      message: "A stray line breaks the grammar of the asset section.",
+      start: 19,
+      end: 19,
+    },
+  ]);
+});

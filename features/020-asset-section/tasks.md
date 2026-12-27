@@ -11,8 +11,8 @@ Each task gives its id, its scenario ids and the files that it changes. `[P]` ma
 
 ## Phase 0: setup (implementer, no product logic)
 
-- [X] T001 Add the empty `@tavola/assets` package to the workspace, the build, knip and the unit test run. Files: `packages/assets/package.json`, `packages/assets/tsconfig.json`, `packages/assets/src/index.ts`, `pnpm-workspace.yaml`, `tsconfig.json`, `knip.json`, `mise.toml`, `pnpm-lock.yaml`
-- [X] T002 [S-001 to S-006] Write the asset cases in `conformance/cases/pkg/`, with `classes: ["parser"]`. Valid: 4. Grammar: 4. Rules: 3. Mismatch: 2. Magic: 2. Limits: 3. Files: `conformance/cases/pkg/pkg-asset-*.json`
+- [X] T001 Add the empty `@tavola/assets` package to the workspace, the build, knip and the unit test run. Files: `packages/assets/package.json`, `packages/assets/tsconfig.json`, `packages/assets/test/tsconfig.json`, `packages/assets/src/index.ts`, `pnpm-workspace.yaml`, `tsconfig.json`, `knip.json`, `mise.toml`, `pnpm-lock.yaml`
+- [X] T002 [S-001 to S-006] Write the asset cases in `conformance/cases/pkg/`, with `classes: ["parser"]`. Valid: 4. Grammar: 10. Rules: 6. Mismatch: 2. Magic: 2. Limits: 2. Grammar 010 came with review round 1. Files: `conformance/cases/pkg/pkg-asset-*.json`
 
 ## Phase 1: red tests (test author)
 
@@ -23,8 +23,8 @@ Each task gives its id, its scenario ids and the files that it changes. `[P]` ma
 
 - [X] T005 [P] Write the SHA-256, the base64 decoder and the magic bytes, with unit tests. Files: `packages/assets/src/hash-sha256.ts`, `from-base64.ts`, `has-magic-bytes.ts`, `packages/assets/test/unit/*.test.ts`
 - [X] T006 [S-001 to S-006] Write the header line parser and the section reader. Files: `packages/assets/src/parse-header-line.ts`, `parse-asset-section.ts`, `index.ts`
-- [X] T007 [S-001 to S-008] Call the reader from `parse`, and add `ParseResult.assetBytes`. Files: `packages/core/src/parse/parse.ts`, `report.ts`, `packages/core/package.json`
-- [X] T008 Record U65, the status `limit` and the Hashes row. Files: `docs/architecture/decision-register.md`, `docs/glossary.md`, `docs/spec/tree-types.md`, `docs/spec/assets-section.md`, `docs/architecture/implementation.md`, `docs/architecture/pins.md`
+- [X] T007 [S-001 to S-008] Call the reader from `parse`, and add `ParseResult.assetBytes`. Files: `packages/core/src/parse/parse.ts`, `report.ts`, `packages/core/package.json`, `packages/core/tsconfig.json`
+- [X] T008 Record U65, the status `limit` and the Hashes row. Files: `docs/architecture/decision-register.md`, `docs/glossary.md`, `docs/spec/tree-types.md`, `docs/spec/assets-section.md`, `docs/architecture/implementation.md`, `docs/architecture/pins.md`, `calm/tavola.arch.json`, `.oxlintrc.json`
 
 ## Phase 3: checks (verifier)
 
