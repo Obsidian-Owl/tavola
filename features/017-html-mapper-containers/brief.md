@@ -5,7 +5,7 @@
 > - **Who:** each session that builds SL-21 or SL-27 on the tree, and the project lead, who approves this brief.
 > - **Decision:** Feature lane, with an appetite of 650 lines of code and config, and an in-house micromark construct for reserved containers.
 
-**Status:** draft. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [format §8](../../docs/architecture/format.md#8-raw-html-and-comments), [format §9](../../docs/architecture/format.md#9-reserved-containers).
+**Status:** current. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [format §8](../../docs/architecture/format.md#8-raw-html-and-comments), [format §9](../../docs/architecture/format.md#9-reserved-containers).
 
 ## 1. Problem
 
@@ -46,6 +46,6 @@ Shared paths: `packages/core/src/parse/build-tree.ts`, `parse.ts`, `conformance/
 | The container construct accepts a line that the grammar rejects | A tree that other parsers do not give | Cases for each grammar rule, and for near misses that stay text |
 | The diff exceeds the appetite | The review takes too long | Over twice the appetite, go back to the project lead (U36) |
 
-## 5. Next step
+## 5. Approval
 
-The project lead approves the lane, the appetite and the container approach. Then run `/speckit-specify`.
+The project lead approved the brief as drafted, in the Feature lane, on 27 December 2026. They chose the in-house micromark construct for reserved containers. Next: `/speckit-specify`.
