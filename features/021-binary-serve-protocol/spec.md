@@ -36,7 +36,7 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/`. A test runs
 | S-003 | `serve --stdio` | The caller sends `bytes` in base64, for valid UTF-8 and for invalid bytes | Each result equals `parse` of those exact bytes. The invalid bytes give U+FFFD, as in the core (U50). | 3, from the plan |
 | S-004 | `serve --stdio` | The caller sends a line that is not JSON, a JSON array, a request with no `id`, both `text` and `bytes`, bad base64 and an unknown `op` | Each line gets one error response with the code of FR-006. A valid request after them still gets its result. | 3, from the plan |
 | S-005 | `serve --stdio` | The caller sends `validate` and `fix` | Each gets the error `op.unsupported` | 3, from the plan |
-| S-006 | `serve --stdio` | The caller sends an O46 body, such as 16,000 `*` pairs, then a valid request | The first gets `parse.timeout` after 2 s and within 3 s. The second gets its result. | 3, from the plan |
+| S-006 | `serve --stdio` | The caller sends two O46 bodies, 16,000 `*` pairs and 7,000 fences in lists 31 deep, then a valid request | Each body gets `parse.timeout` after 2 s and within 3 s. The valid request gets its result. | 3, from the plan |
 | S-007 | `serve --stdio` | The caller sends a 400 MiB line, then a 30 MB file in base64, then a valid request | The first gets `request.too-large`, and the process memory stays under the cap plus 256 MiB. The second and third get results. | 3, from the plan |
 | S-008 | The binary built on the host | The harness runs all parser cases through the binary adapter | Every case passes, as it does through the Node adapter | 3, from the plan |
 
