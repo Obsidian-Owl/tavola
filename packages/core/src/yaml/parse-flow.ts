@@ -14,13 +14,14 @@ export function buildKeyString(key: YamlScalar): string {
   return key.style === "plain" ? key.source : String(key.value);
 }
 
-/** Stop at the merge key or a duplicate key. Otherwise add the key string to `keys`. */
+/** Stop at a key on two lines, the merge key or a duplicate key. Otherwise add the key string to `keys`. */
 export function assertNewKey(
   state: ParseState,
   key: YamlScalar,
   keyStart: number,
   keys: Set<string>,
 ): void {
+  if (/[\r\n]/.test(key.source)) throw state.stopParse("a key must be on one line", keyStart);
   const keyString = buildKeyString(key);
   if (key.style === "plain" && keyString === "<<") {
     throw state.stopFeature("the merge key <<", keyStart, keyStart + 2);
@@ -210,9 +211,6 @@ function parseFlowEntry(state: ParseState, parentIndent: number, keys: Set<strin
       ? parseFlowItem(state, parentIndent)
       : parsePlainScalar(state, parentIndent, true);
   if (key.kind !== "scalar") throw state.stopParse("a mapping key must be a scalar", keyStart);
-  if (key.style === "plain" && /[\r\n]/.test(key.source)) {
-    throw state.stopParse("a plain key of a flow mapping must be on one line", keyStart);
-  }
   assertNewKey(state, key, keyStart, keys);
   const keyString = buildKeyString(key);
   skipFlowSpace(state, parentIndent);

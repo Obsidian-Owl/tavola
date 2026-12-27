@@ -173,10 +173,15 @@ function foldQuotedBreak(
   let end = run.length;
   while (end > 0 && isBlank(run.charAt(end - 1))) end -= 1;
   const next = findNextContent(state, index);
-  if (next.start < state.limit && state.indentOf(next.start) <= parentIndent) {
-    throw state.stopParse("a line of a quoted value is not indented enough", next.start);
-  }
+  assertQuotedIndent(state, next.start, parentIndent);
   return { text: run.slice(0, end) + foldBreak(next.empty), index: next.start };
+}
+
+/** Each next line of a quoted scalar must be indented more than the parent node. */
+function assertQuotedIndent(state: ParseState, start: number, parentIndent: number): void {
+  if (start < state.limit && state.indentOf(start) <= parentIndent) {
+    throw state.stopParse("a line of a quoted value is not indented enough", start);
+  }
 }
 
 const SIMPLE_ESCAPES: ReadonlyMap<string, string> = new Map([
@@ -220,7 +225,7 @@ export function parseDoubleQuoted(state: ParseState, parentIndent: number): Yaml
     if (char === "") throw state.stopParse("a quoted value has no closing quote", start);
     if (char === '"') break;
     if (char === "\\") {
-      const escape = parseEscape(state, index);
+      const escape = parseEscape(state, index, parentIndent);
       value += state.text.slice(run, index) + escape.text;
       index = escape.index;
       run = index;
@@ -246,12 +251,17 @@ export function parseDoubleQuoted(state: ParseState, parentIndent: number): Yaml
 }
 
 /** One escape after a backslash, and the index after it. */
-function parseEscape(state: ParseState, index: number): { text: string; index: number } {
+function parseEscape(
+  state: ParseState,
+  index: number,
+  parentIndent: number,
+): { text: string; index: number } {
   const code = state.charAt(index + 1);
   if (state.json && !JSON_ESCAPES.has(code))
     throw state.stopParse(`the escape \\${code} is not JSON`, index);
   if (isLineEnd(code) && code !== "") {
     const next = findNextContent(state, index + 1);
+    assertQuotedIndent(state, next.start, parentIndent);
     return { text: "\n".repeat(next.empty), index: next.start };
   }
   const simple = SIMPLE_ESCAPES.get(code);
