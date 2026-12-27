@@ -5,7 +5,7 @@
 > - **Who:** the project lead, who reads progress and approves this brief, and each session that merges a result or a case.
 > - **Decision:** Small lane, with an appetite of 300 changed lines of code and config. A generated goal tracker page merges, with a target and an owner for each area of parser cases.
 
-**Status:** draft. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [traceability](../../docs/architecture/traceability.md#1-features), [pins §11](../../docs/architecture/pins.md#11-quality-targets-for-v1).
+**Status:** current. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [traceability](../../docs/architecture/traceability.md#1-features), [pins §11](../../docs/architecture/pins.md#11-quality-targets-for-v1).
 
 ## 1. Problem
 
@@ -53,6 +53,6 @@ The slice has three parts. Each fact keeps one home, and the page links targets 
 | PRs 36, 40 and 41 edit the roadmap, register and glossary | Merge conflicts | Keep to the SL-61 rows. The second to merge resolves. |
 | The diff exceeds the appetite | The review takes too long | Over twice the appetite, go back to the project lead (U36) |
 
-## 5. Next step
+## 5. Approval
 
-The project lead approves the lane and the appetite. Then run `/speckit-specify`.
+The project lead approved the brief as drafted, in the Small lane, on 27 December 2026. Next: `/speckit-specify`.
