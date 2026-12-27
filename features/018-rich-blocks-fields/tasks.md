@@ -11,20 +11,20 @@ Each task gives its id, its scenario ids and the files that it changes. `[P]` ma
 
 ## Phase 0: docs and setup (implementer, no product code)
 
-- [ ] T001 Add U55 and the U range, O49, and the roadmap rows of SL-10 and SL-59. Files: `docs/architecture/decision-register.md`, `docs/architecture/open-items.md`, `docs/glossary.md`, `docs/architecture/delivery-roadmap.md`
-- [ ] T002 [S-002, S-005] Move `@tavola/schemas` from a development to a runtime dependency of `@tavola/core`. Run `pnpm install`. Files: `packages/core/package.json`, `pnpm-lock.yaml`
+- [X] T001 Add U55 and the U range, O49, and the roadmap rows of SL-10 and SL-59. Files: `docs/architecture/decision-register.md`, `docs/architecture/open-items.md`, `docs/glossary.md`, `docs/architecture/delivery-roadmap.md`
+- [X] T002 [S-002, S-005] Move `@tavola/schemas` from a development to a runtime dependency of `@tavola/core`. Run `pnpm install`. Files: `packages/core/package.json`, `pnpm-lock.yaml`
 
 ## Phase 1: red tests (test author)
 
-- [ ] T003 [S-001 to S-005] Write the parser cases of plan §3. Files: `conformance/cases/syn/syn-fields-*.json`, `conformance/cases/syn/syn-rich-*.json`
-- [ ] T004 [S-001 to S-006] Write `018/S-001 …` to `018/S-006 …`, one for each row of spec §2. Files: `tools/factory/test/scenarios/core-rich-blocks.test.ts`
-- [ ] T005 Write `test-map.json`: S-001 to S-006 in layer 3. Set the spec status to `current`. Confirm that each test fails. Commit with the trailer `Factory-Step: red`. Then run `mise run factory:red-first`. Files: `features/018-rich-blocks-fields/spec.md`, `features/018-rich-blocks-fields/test-map.json`
+- [X] T003 [S-001 to S-005] Write the parser cases of plan §3. Files: `conformance/cases/syn/syn-fields-*.json`, `conformance/cases/syn/syn-rich-*.json`
+- [X] T004 [S-001 to S-006] Write `018/S-001 …` to `018/S-006 …`, one for each row of spec §2. Files: `tools/factory/test/scenarios/core-rich-blocks.test.ts`
+- [X] T005 Write `test-map.json`: S-001 to S-006 in layer 3. Set the spec status to `current`. Confirm that each test fails. Commit with the trailer `Factory-Step: red`. Then run `mise run factory:red-first`. Files: `features/018-rich-blocks-fields/spec.md`, `features/018-rich-blocks-fields/test-map.json`
 
 ## Phase 2: code (implementer)
 
-- [ ] T006 [S-001, S-002] Generate `SCHEMA_DOCUMENTS` and export it. Files: `packages/schemas/scripts/build-schemas.ts`, `packages/schemas/src/index.ts`
-- [ ] T007 [S-001] Write `toTypedValue` and the front matter reader. Files: `packages/core/src/blocks/type-by-schema.ts`, `packages/core/src/blocks/read-front-matter.ts`
-- [ ] T008 [S-002 to S-006] Write the rich block reader, the walk and the new rule, and call the pass from `parse`. Files: `packages/core/src/blocks/read-rich-block.ts`, `packages/core/src/blocks/read-blocks.ts`, `packages/core/src/parse/report.ts`, `packages/core/src/parse/parse.ts`
+- [X] T006 [S-001, S-002] Generate `SCHEMA_DOCUMENTS` and export it. Files: `packages/schemas/scripts/build-schemas.ts`, `packages/schemas/src/index.ts`
+- [X] T007 [S-001] Write `toTypedValue` and the front matter reader. Files: `packages/core/src/blocks/type-by-schema.ts`, `packages/core/src/blocks/read-front-matter.ts`
+- [X] T008 [S-002 to S-006] Write the rich block reader, the walk and the new rule, and call the pass from `parse`. Files: `packages/core/src/blocks/read-rich-block.ts`, `packages/core/src/blocks/read-blocks.ts`, `packages/core/src/parse/report.ts`, `packages/core/src/parse/parse.ts`
 
 ## Phase 3: checks (verifier)
 

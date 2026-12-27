@@ -48,7 +48,7 @@ flowchart LR
 | Decision records | [U55](../../docs/architecture/decision-register.md#owner-decisions-u): the split of heading ids into SL-59, the typing rule of FR-003, and the Parse-only diagnostics. Open item O49 holds the newer-minor name rule. |
 | Impact | `packages/core/`, `packages/schemas/scripts/build-schemas.ts`, `packages/schemas/src/index.ts`, `conformance/cases/syn/`, `tools/factory/test/scenarios/`, U55, O49, the roadmap rows of SL-10 and SL-59 |
 
-The schema checks add about 26 KiB gzip to a bundle that holds core. SL-21 owns the `view.js` budget of [pins](../../docs/architecture/pins.md#8-bundle-chunk-budgets), and the verify report gives the measured size.
+The schema checks and documents add about 31 KiB gzip to a bundle that holds core: 41 KiB before and 72 KiB after. SL-21 owns the `view.js` budget of [pins](../../docs/architecture/pins.md#8-bundle-chunk-budgets), and the verify report gives the measured size.
 
 ## 3. Test strategy
 
@@ -84,7 +84,7 @@ About 16 cases hold the inputs and the expected trees. One copies the [tree type
 |---|---|
 | Simplicity: no structure for a future need | Pass. No catalogue, no extension manifest and no diagnostics past `fence.info-params`. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. The pass calls `parseTavolaYaml` and `findSchemaMismatches` directly. One walk serves front matter and bodies. |
-| Appetite | 550 code and config, as the brief forecast. The spec adds no part. |
+| Appetite | 550 code and config, as the brief forecast. The built slice has 428 code and config lines, 214 test lines and 1,218 test data lines. |
 
 ## 7. Read next
 
