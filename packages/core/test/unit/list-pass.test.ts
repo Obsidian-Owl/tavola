@@ -1,8 +1,33 @@
 import { parse, postprocess, preprocess } from "micromark";
 import type { Event, Point, Token, TokenType } from "micromark-util-types";
-import { expect, test } from "vitest";
-import { cutDeep, DEPTH_LIMIT } from "../../src/parse/build-tree.ts";
+import { expect, test, vi } from "vitest";
+import { buildBody, cutDeep, DEPTH_LIMIT } from "../../src/parse/build-tree.ts";
 import { prepareLists } from "../../src/parse/prepare-lists.ts";
+
+/** The deepest list nesting in the events that each list pass got. */
+const seenDepths: number[] = [];
+
+vi.mock(import("../../src/parse/prepare-lists.ts"), async (importOriginal) => {
+  const original = await importOriginal();
+  return {
+    ...original,
+    prepareLists: (source, spreads) => {
+      seenDepths.push(deepestList(source));
+      return original.prepareLists(source, spreads);
+    },
+  };
+});
+
+function deepestList(events: Event[]): number {
+  let depth = 0;
+  let deepest = 0;
+  for (const [kind, entry] of events) {
+    if (entry.type !== "listUnordered") continue;
+    depth += kind === "enter" ? 1 : -1;
+    deepest = Math.max(deepest, depth);
+  }
+  return deepest;
+}
 
 const LEVELS = 100_000;
 
@@ -52,4 +77,12 @@ test("the depth cut runs in one pass, so the list pass sees at most the limit of
     ([kind, entry]) => kind === "enter" && entry.type === "listUnordered",
   );
   expect(lists).toHaveLength(DEPTH_LIMIT + 1);
+});
+
+test("buildBody cuts deep content before the list pass sees it", () => {
+  seenDepths.length = 0;
+  const text = `${"- ".repeat(1_000)}x`;
+  buildBody(text, 0, text.length);
+  expect(seenDepths).toHaveLength(1);
+  expect(seenDepths[0]).toBeLessThanOrEqual(DEPTH_LIMIT + 1);
 });
