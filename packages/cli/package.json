@@ -1,0 +1,17 @@
+{
+  "name": "@tavola/cli",
+  "private": true,
+  "version": "0.0.0",
+  "description": "The tavola command line, the JSON line protocol for the wrappers and the native binary build",
+  "type": "module",
+  "engines": {
+    "node": "^24.11.0 || >=26.0.0"
+  },
+  "bin": {
+    "tavola": "./dist/tavola.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "esbuild": "catalog:"
+  }
+}
