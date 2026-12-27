@@ -48,3 +48,26 @@ test("a setext underline after the marker becomes the alert content", () => {
   expect(short).toMatchObject({ type: "alert", children: [{ type: "paragraph" }] });
   expect(rootTypes("# [!NOTE]\n")).toEqual(["heading"]);
 });
+
+test("a setext title after the marker stays a heading in the alert", () => {
+  const { tree } = parse(new TextEncoder().encode("> [!NOTE]\n> Title\n> ---\n"));
+  expect(tree.children[0]).toMatchObject({
+    type: "alert",
+    children: [
+      {
+        type: "heading",
+        depth: 2,
+        position: { start: { offset: 12 } },
+        children: [{ type: "text", value: "Title" }],
+      },
+    ],
+  });
+});
+
+test("the content start skips every space after the quote marker", () => {
+  const { tree } = parse(new TextEncoder().encode("> [!NOTE]\n>   hello\n"));
+  expect(tree.children[0]).toMatchObject({
+    type: "alert",
+    children: [{ type: "paragraph", position: { start: { offset: 14 } } }],
+  });
+});

@@ -1,6 +1,7 @@
 import type { Node } from "@tavola/schemas";
 import { expect, test } from "vitest";
 import { parse } from "../../src/index.ts";
+import { DEPTH_LIMIT } from "../../src/parse/build-tree.ts";
 
 function encode(text: string): Uint8Array {
   return new TextEncoder().encode(text);
@@ -27,6 +28,15 @@ test("nested footnote definitions count toward the block limit", () => {
   expect(depthOf(tree)).toBeLessThan(100);
 });
 
+test("nested images count toward the inline limit, so their labels are not joined at each level", () => {
+  const text = `${"![".repeat(500)}${"x".repeat(200_000)}${"](u)".repeat(500)}\n`;
+  const started = performance.now();
+  const { tree, diagnostics } = parse(encode(text));
+  expect(performance.now() - started).toBeLessThan(5_000);
+  expect(diagnostics.map((diagnostic) => diagnostic.rule)).toEqual(["limit.exceeded"]);
+  expect(depthOf(tree)).toBeLessThan(DEPTH_LIMIT + 5);
+}, 30_000);
+
 test("a U+FEFF at the body start stays in the body and keeps the offsets", () => {
   const text = "---\na: 1\n---\n\uFEFF# Hi\n";
   const { tree } = parse(encode(text));
@@ -38,10 +48,18 @@ test("a U+FEFF at the body start stays in the body and keeps the offsets", () =>
   });
 });
 
-test("a 32 MiB file of line ends parses within a bounded heap", () => {
-  const before = process.memoryUsage().heapUsed;
-  const { diagnostics } = parse(new Uint8Array(32 * 1024 * 1024).fill(0x0a));
-  expect(diagnostics.map((diagnostic) => diagnostic.rule)).toEqual(["limit.exceeded"]);
-  expect(process.memoryUsage().heapUsed - before).toBeLessThan(400 * 1024 * 1024);
+/** The heap and the array buffers in use, in bytes. */
+function used(): number {
+  const memory = process.memoryUsage();
+  return memory.heapUsed + memory.arrayBuffers;
+}
+
+test("a 32 MiB file of line ends parses within a bounded memory", () => {
+  const before = used();
+  const result = parse(new Uint8Array(32 * 1024 * 1024).fill(0x0a));
+  // Nothing is collected yet, so every array that parse made counts: about 13 bytes for each
+  // file byte. Growable number arrays took more than twice that.
+  expect(used() - before).toBeLessThan(512 * 1024 * 1024);
+  expect(result.diagnostics.map((diagnostic) => diagnostic.rule)).toEqual(["limit.exceeded"]);
   // A 32 MiB parse takes about 3 s on a laptop, and more under CI coverage.
 }, 30_000);

@@ -7,11 +7,11 @@ import type { BuildNode } from "./tree-node.ts";
 const MARKER = /^\[!(note|tip|important|warning|caution)\](\r\n|\r|\n|$)/i;
 /** The longest marker line, `[!important]` and CRLF, in code units. */
 const MARKER_SPAN = 14;
-const QUOTE_PREFIX = /^ {0,3}>[ \t]?/;
+const QUOTE_PREFIX = /^ {0,3}>[ \t]*/;
 
 /** The code unit where the content after the marker line starts, past the quote prefix. */
 function skipPrefix(text: string, unit: number): number {
-  const prefix = QUOTE_PREFIX.exec(text.slice(unit, unit + 8));
+  const prefix = QUOTE_PREFIX.exec(text.slice(unit, unit + 16));
   return unit + (prefix?.[0].length ?? 0);
 }
 
@@ -53,8 +53,16 @@ function dropMarker(
  * underline. In an alert the marker line stands alone, so the underline becomes a thematic break
  * (three or more `-`) or a paragraph (`--` or `===`). Returns false when the heading holds more than the marker.
  */
-function dropSetextMarker(heading: BuildNode, markerEnd: number, text: string): boolean {
-  if ((heading.children ?? []).some((child) => child.endUnit > markerEnd)) return false;
+function dropSetextMarker(
+  quote: BuildNode,
+  heading: BuildNode,
+  markerEnd: number,
+  text: string,
+): boolean {
+  // A title after the marker keeps the heading: only the marker line goes.
+  if ((heading.children ?? []).some((child) => child.endUnit > markerEnd)) {
+    return dropMarker(quote, heading, markerEnd, text);
+  }
   const start = skipPrefix(text, markerEnd);
   const underline = text.slice(start, heading.endUnit);
   delete heading.depth;
@@ -73,7 +81,7 @@ function dropSetextMarker(heading: BuildNode, markerEnd: number, text: string): 
 }
 
 /** The kind of alert that `quote` starts with, and the match of its marker line, or undefined. */
-function readMarker(
+function findMarker(
   quote: BuildNode,
   text: string,
 ): { kind: string; match: RegExpExecArray } | undefined {
@@ -92,14 +100,14 @@ function readMarker(
 /** Turn each alert block quote of the root children into an `alert` node. */
 export function findAlerts(children: BuildNode[], text: string): void {
   for (const quote of children) {
-    const marker = readMarker(quote, text);
+    const marker = findMarker(quote, text);
     const first = quote.children?.[0];
     if (marker === undefined || first === undefined) continue;
     const markerEnd = first.startUnit + marker.match[0].length;
     const dropped =
       first.type === "paragraph"
         ? dropMarker(quote, first, markerEnd, text)
-        : marker.match[2] !== "" && dropSetextMarker(first, markerEnd, text);
+        : marker.match[2] !== "" && dropSetextMarker(quote, first, markerEnd, text);
     if (!dropped) continue;
     quote.type = "alert";
     quote.kind = marker.kind;

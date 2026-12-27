@@ -47,7 +47,7 @@ function toTreeNode(map: ByteMap, built: BuildNode): Node {
 }
 
 /** Split the regions, and apply the front matter limit: over it, the file reads as plain Markdown. */
-function readRegions(map: ByteMap, diagnostics: Diagnostic[]): Regions {
+function findRegions(map: ByteMap, diagnostics: Diagnostic[]): Regions {
   const regions = splitRegions(map.text);
   const frontMatter = regions.frontMatter;
   if (frontMatter === undefined) return regions;
@@ -66,7 +66,7 @@ function readRegions(map: ByteMap, diagnostics: Diagnostic[]): Regions {
 }
 
 /** The body children, or none when the body is over its limit. */
-function readBody(map: ByteMap, regions: Regions, diagnostics: Diagnostic[]): BuildNode[] {
+function buildBodyNodes(map: ByteMap, regions: Regions, diagnostics: Diagnostic[]): BuildNode[] {
   const { bodyStart, bodyEnd } = regions;
   if (map.byteAt(bodyEnd) - map.byteAt(bodyStart) > BODY_LIMIT) {
     diagnostics.push(
@@ -98,7 +98,7 @@ function readBody(map: ByteMap, regions: Regions, diagnostics: Diagnostic[]): Bu
 }
 
 /** The front matter node, without `fields`: SL-10 adds the Tavola YAML values. */
-function readFrontMatter(map: ByteMap, regions: Regions): BuildNode | undefined {
+function buildFrontMatter(map: ByteMap, regions: Regions): BuildNode | undefined {
   const region = regions.frontMatter;
   if (region === undefined) return undefined;
   const value = map.text.slice(region.valueStart, region.valueEnd);
@@ -112,7 +112,7 @@ function readFrontMatter(map: ByteMap, regions: Regions): BuildNode | undefined 
 }
 
 /** The version line of YAML front matter, with `meta.version-unsupported` for a newer major. */
-function readVersionLine(
+function findVersionLine(
   map: ByteMap,
   regions: Regions,
   diagnostics: Diagnostic[],
@@ -128,7 +128,7 @@ function readVersionLine(
 }
 
 /** The asset section as one `html` node: SL-11 reads its entries. */
-function readAssets(map: ByteMap, regions: Regions): BuildNode[] {
+function buildAssets(map: ByteMap, regions: Regions): BuildNode[] {
   const assets = regions.assets;
   if (assets === undefined) return [];
   const value = map.text.slice(assets.start, assets.end);
@@ -136,26 +136,26 @@ function readAssets(map: ByteMap, regions: Regions): BuildNode[] {
 }
 
 /** The file regions and their nodes, for a file within the file limit. */
-function readFile(
+function buildFile(
   map: ByteMap,
   tree: Root,
   options: ParseOptions,
   diagnostics: Diagnostic[],
 ): void {
-  const regions = readRegions(map, diagnostics);
+  const regions = findRegions(map, diagnostics);
   if (regions.bom) {
     diagnostics.push(report(map, "syntax.bom", "A UTF-8 byte order mark stands at byte 0.", 0, 1));
   }
-  const frontMatter = readFrontMatter(map, regions);
-  const version = readVersionLine(map, regions, diagnostics);
+  const frontMatter = buildFrontMatter(map, regions);
+  const version = findVersionLine(map, regions, diagnostics);
   if (version !== undefined) tree.version = version;
   const isTavola =
     version !== undefined ||
     options.mode === "tavola" ||
     (options.fileName ?? "").endsWith(".tavola.md");
   tree.mode = isTavola ? "tavola" : "plain";
-  const children = readBody(map, regions, diagnostics);
-  const all = [...(frontMatter ? [frontMatter] : []), ...children, ...readAssets(map, regions)];
+  const children = buildBodyNodes(map, regions, diagnostics);
+  const all = [...(frontMatter ? [frontMatter] : []), ...children, ...buildAssets(map, regions)];
   tree.children = all.map((built) => toTreeNode(map, built));
 }
 
@@ -182,6 +182,6 @@ export function parse(bytes: Uint8Array, options: ParseOptions = {}): ParseResul
       report(map, "syntax.encoding", "The file is not valid UTF-8.", unit, unit + 1),
     );
   }
-  readFile(map, tree, options, diagnostics);
+  buildFile(map, tree, options, diagnostics);
   return { tree, diagnostics };
 }

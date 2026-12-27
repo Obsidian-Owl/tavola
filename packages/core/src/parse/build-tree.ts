@@ -23,7 +23,14 @@ const BLOCK_LEVELS = new Set([
   "listOrdered",
   "listUnordered",
 ]);
-const INLINE_LEVELS = new Set(["emphasis", "strong", "strikethrough", "link", "literalAutolink"]);
+const INLINE_LEVELS = new Set([
+  "emphasis",
+  "image",
+  "link",
+  "literalAutolink",
+  "strikethrough",
+  "strong",
+]);
 const EOL_PARENTS = new Set(["emphasis", "fragment", "heading", "paragraph", "strong", "delete"]);
 
 /** A depth limit that the body met: the code unit where it was first met. */
@@ -490,7 +497,7 @@ interface CutEvents {
  * One linear pass that cuts each token deeper than the limit to its enter and exit events. It runs
  * before the list pass, so the list pass never sees more than the limit of nested lists (SEC-17).
  */
-function cutDeep(raw: Event[], base: number): CutEvents {
+export function cutDeep(raw: Event[], base: number): CutEvents {
   const out: CutEvents = { events: [], cuts: new Map(), hits: [] };
   const depth = { block: 0, inline: 0 };
   let skipUntil: Token | undefined;
