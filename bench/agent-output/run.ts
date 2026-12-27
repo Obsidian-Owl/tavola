@@ -2,6 +2,7 @@
 // new folder with the Skill, then the repair loop, and appends one line to results.jsonl.
 // Usage: node run.ts [--agent claude] [--agent codex] [--tasks N] [--attempts N] [--out results.jsonl] [--profile DIR] [--codex-effort LEVEL]
 import { spawn, spawnSync } from "node:child_process";
+import { RATE_LIMIT, readRows, stoppedByLimit } from "./rows.ts";
 import { appendFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
@@ -31,10 +32,9 @@ interface AgentReply {
 }
 
 const here = dirname(fileURLToPath(import.meta.url));
-const RATE_LIMIT = /rate.?limit|usage limit|too many requests|\b429\b|quota|limit reached|try again (?:later|in)/i;
 const CALL_TIMEOUT_MS = 15 * 60 * 1000;
 const RETRY_WAIT_MS = 15 * 60 * 1000;
-const MAX_RETRIES = 8;
+const MAX_RETRIES = 24; // 6 hours: a subscription limit can last 5 hours
 const REPAIR_ROUNDS = 3; // pins §10, repair rounds
 
 export function readTasks(): Task[] {
@@ -303,17 +303,7 @@ export async function runTask(agent: AgentName, task: Task, attempt: number, run
 }
 
 function finished(out: string): Set<string> {
-  const keys = new Set<string>();
-  if (!existsSync(out)) {
-    return keys;
-  }
-  for (const line of readFileSync(out, "utf8").split("\n")) {
-    if (line.trim() !== "") {
-      const row = JSON.parse(line) as { agent: string; taskId: string; attempt: number };
-      keys.add(`${row.agent}/${row.taskId}/${row.attempt}`);
-    }
-  }
-  return keys;
+  return new Set(readRows(out).filter((row) => !stoppedByLimit(row)).map((row) => `${row.agent}/${row.taskId}/${row.attempt}`));
 }
 
 async function main(): Promise<void> {

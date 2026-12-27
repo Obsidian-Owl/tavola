@@ -2,6 +2,7 @@
 // interval and verdict, for each agent and for both together.
 // Usage: node report.ts results.jsonl [fix-checks.json]
 import { existsSync, readFileSync } from "node:fs";
+import { readRows } from "./rows.ts";
 import { TRAPS } from "./traps.ts";
 
 interface Row {
@@ -112,7 +113,7 @@ export function renderReport(rows: readonly Row[], fixChecks: readonly { source:
 if (process.argv[1]?.endsWith("report.ts")) {
   const input = process.argv[2] ?? "results.jsonl";
   const fixFile = process.argv[3] ?? "fix-checks.json";
-  const rows = readFileSync(input, "utf8").split("\n").filter((line) => line.trim() !== "").map((line) => JSON.parse(line) as Row);
+  const rows = readRows<Row>(input);
   const fixChecks = existsSync(fixFile) ? JSON.parse(readFileSync(fixFile, "utf8")) : [];
   process.stdout.write(`${renderReport(rows, fixChecks)}\n`);
 }

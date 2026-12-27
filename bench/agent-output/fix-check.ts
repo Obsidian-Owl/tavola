@@ -2,6 +2,7 @@
 // valid drafts until 200 fixes exist, and writes fix-checks.json for the report.
 // Usage: node fix-check.ts results.jsonl [--target 200]
 import { readFileSync, writeFileSync } from "node:fs";
+import { readRows } from "./rows.ts";
 import { checkFile } from "./check.ts";
 import { checkFix, machineFix } from "./fixes.ts";
 import { FAULT_KINDS, seedFault } from "./seed-faults.ts";
@@ -19,7 +20,7 @@ interface Row {
 const args = process.argv.slice(2);
 const input = args[0] ?? "results.jsonl";
 const target = args.includes("--target") ? Number(args[args.indexOf("--target") + 1]) : 200;
-const rows = readFileSync(input, "utf8").split("\n").filter((line) => line.trim() !== "").map((line) => JSON.parse(line) as Row);
+const rows = readRows<Row>(input);
 const checks: { ruleId: string; source: string; wrong: boolean; reason?: string; run: string; fault?: string }[] = [];
 for (const row of rows) {
   for (const check of row.fixChecks ?? []) {
