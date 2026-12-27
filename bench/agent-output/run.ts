@@ -26,6 +26,7 @@ interface AgentReply {
   readonly model?: string;
   readonly inputTokens?: number;
   readonly ok: boolean;
+  readonly skillSeen?: boolean; // Codex only: its event stream names SKILL.md
   readonly text: string;
 }
 
@@ -118,6 +119,7 @@ async function askCodex(prompt: string, cwd: string, sessionId?: string): Promis
   let model: string | undefined;
   let inputTokens = 0;
   let lastMessage = "";
+  const skillSeen = result.stdout.includes("SKILL.md");
   let failed = result.code !== 0;
   for (const line of result.stdout.split("\n")) {
     if (line.trim() === "") {
@@ -144,8 +146,23 @@ async function askCodex(prompt: string, cwd: string, sessionId?: string): Promis
       // Not a JSON line.
     }
   }
-  model ??= /^model:\s*(\S+)/m.exec(result.stderr)?.[1] ?? codexConfigModel();
-  return { sessionId: threadId ?? sessionId, model, inputTokens, ok: !failed, text: `${lastMessage}\n${result.stderr.slice(-2000)}` };
+  model ??= /^model:\s*(\S+)/m.exec(result.stderr)?.[1] ?? codexConfigModel() ?? codexHeaderModel(cwd);
+  return { sessionId: threadId ?? sessionId, model, inputTokens, ok: !failed, skillSeen, text: `${lastMessage}\n${result.stderr.slice(-2000)}` };
+}
+
+let headerModel: string | undefined;
+
+// `codex exec --json` does not name its model, so ask once without --json and read the header.
+function codexHeaderModel(cwd: string): string | undefined {
+  if (headerModel === undefined) {
+    const args = ["exec", "--skip-git-repo-check", "-C", cwd];
+    if (codexEffort !== undefined) {
+      args.push("-c", `model_reasoning_effort="${codexEffort}"`);
+    }
+    const result = spawnSync("codex", [...args, "Reply with OK."], { encoding: "utf8", env: agentEnv("codex"), stdio: ["ignore", "pipe", "pipe"] });
+    headerModel = /^model:\s*(\S+)/m.exec(`${result.stdout}\n${result.stderr}`)?.[1] ?? "unknown";
+  }
+  return headerModel;
 }
 
 function codexConfigModel(): string | undefined {
@@ -200,8 +217,10 @@ function summarise(diagnostics: readonly Diagnostic[]) {
   return diagnostics.map((item) => ({ rule: item.rule, severity: item.severity, message: item.message }));
 }
 
-function draftPrompt(task: Task, file: string): string {
-  return `${task.prompt}\n\nUse the tavola skill. Write the whole document as one file named ${file} in the current folder. Do not create any other file. Do not run any command. When the file is written, stop.`;
+function draftPrompt(agent: AgentName, task: Task, file: string): string {
+  // Codex names a skill with `$name` (research row "Skill install").
+  const skill = agent === "codex" ? "Use the $tavola skill." : "Use the tavola skill.";
+  return `${task.prompt}\n\n${skill} Write the whole document as one file named ${file} in the current folder. Do not create any other file. Do not run any command. When the file is written, stop.`;
 }
 
 function repairPrompt(file: string, report: string): string {
@@ -213,13 +232,15 @@ export async function runTask(agent: AgentName, task: Task, attempt: number, run
   rmSync(folder, { recursive: true, force: true });
   mkdirSync(folder, { recursive: true });
   installSkill(agent, folder, false);
+  // Codex finds repository skills only from the root of a Git repository, so each run folder is one.
+  spawnSync("git", ["init", "-q"], { cwd: folder });
   const file = `${task.id}.tavola.md`;
   const options = task.kind === "deck" ? { profile: "deck" as const } : {};
   const retries = { count: 0 };
   const startedAt = new Date().toISOString();
-  const reply = await ask(agent, draftPrompt(task, file), folder, undefined, retries);
+  const reply = await ask(agent, draftPrompt(agent, task, file), folder, undefined, retries);
   const files = writtenFiles(folder);
-  const base = { agent, cliVersion: cliVersion(agent), model: reply.model, taskId: task.id, kind: task.kind, attempt, sessionId: reply.sessionId, startedAt, inputTokens: reply.inputTokens };
+  const base = { agent, cliVersion: cliVersion(agent), model: reply.model, taskId: task.id, kind: task.kind, attempt, sessionId: reply.sessionId, startedAt, inputTokens: reply.inputTokens, skillSeen: reply.skillSeen };
   if (files.length !== 1) {
     return { ...base, retries: retries.count, agentOk: reply.ok, files: files.length, valid: false, validAfterRepair: false, agentText: reply.text.slice(0, 2000) };
   }
