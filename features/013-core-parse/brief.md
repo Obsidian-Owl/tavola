@@ -16,7 +16,7 @@
 | Field | Value |
 |---|---|
 | Roadmap slice | SL-09 ([delivery roadmap](../../docs/architecture/delivery-roadmap.md#5-m1-core-and-suite)) |
-| Lane | Feature ([factory §2](../../docs/factory/README.md#2-lanes)): seven scenarios. The CALM `core` node gets its `micromark` link and an enforced `no-io` control. The plan records owner decision U50. |
+| Lane | Feature ([factory §2](../../docs/factory/README.md#2-lanes)): seven scenarios. The CALM `core` node adds the decisions ENG-02 and U50. The plan records owner decision U50. |
 | Appetite | 1,200 changed lines, tests and cases included. The tree builder takes about half. |
 | Risk class | high: `packages/core/src/`, `.oxlintrc.json`, the lockfile and the first runtime dependencies. |
 

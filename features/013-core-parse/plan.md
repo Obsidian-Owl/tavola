@@ -45,7 +45,7 @@ flowchart LR
 | Decision records | U50: the two splits (SL-54, SL-55), the interim answer to O33, and the in-house builder with its differential test. ENG-02 limits the runtime dependencies. U38 allows layer 3 tests on the real repository. |
 | Impact | `packages/core/`, `.oxlintrc.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `knip.json`, `tools/conformance/src/node-adapter.ts`, `conformance/cases/syn/`, `tools/factory/test/scenarios/`, `calm/tavola.arch.json`, U50 and the U-range rows, the SL-09 roadmap row |
 
-micromark 4.0.3 and `micromark-extension-gfm` 3.0.0 are the first runtime dependencies. ENG-02 names both, and pins §6 pins them. The plan checks the admission rules of [engineering §4](../../docs/architecture/engineering.md#4-dependencies) in [research §2](research.md#2-dependency-admission). The other new packages are development dependencies.
+micromark 4.0.3 and `micromark-extension-gfm` 3.0.0 are the first runtime dependencies. ENG-02 names both, and pins §6 pins them. [Engineering §3](../../docs/architecture/engineering.md#3-languages-and-tools) gives the full count. The plan checks the admission rules of [engineering §4](../../docs/architecture/engineering.md#4-dependencies) in [research §2](research.md#2-dependency-admission). The other new packages are development dependencies.
 
 ## 3. Test strategy
 
@@ -69,10 +69,11 @@ The unit tests in `packages/core/test/unit/` check the byte map and the region s
 |---|---|---|
 | micromark 4.0.3, `micromark-extension-gfm` 3.0.0, runtime | S-003, S-004 | None: ENG-02 names them |
 | Four micromark helper packages, runtime ([research §2](research.md#2-dependency-admission)) | S-003 | Copy them: the named entity table holds over 2,000 entries |
-| esbuild 0.28.2 in `@tavola/core`, development | The SL-01 browser test, which now bundles the core | Serve each module file: the bare imports of micromark do not resolve in a page |
+| esbuild 0.28.2 in the root manifest, development | The SL-01 browser test, which now bundles the core, and the S-006 scan for `import()` | Serve each module file: the bare imports of micromark do not resolve in a page |
 | In-house event-to-tree builder | S-003 | `mdast-util-from-markdown` at run time: ENG-02 allows only micromark, and its points count code units |
 | Byte map | S-003, S-005 | Encode each node's text again: it costs a pass for each node |
-| `mdast-util-from-markdown` 2.1.0, `mdast-util-gfm` 3.1.0, `commonmark-spec` 0.31.2, development | S-003 | Only hand cases: they miss edges that the 652 examples cover |
+| `mdast-util-from-markdown` 2.1.0, `mdast-util-gfm` 3.1.0, `commonmark-spec` 0.31.2, and `micromark-extension-gfm` in the root manifest, development | S-003: the red-first worktree links only the root `node_modules` | Only hand cases: they miss edges that the 652 examples cover |
+| `micromark-util-types` 2.0.3 in `@tavola/core`, development | S-003: the types of the micromark events | Write the event types by hand: a copy of a fact |
 | `@tavola/schemas`, workspace development dependency | S-001 | Copy the tree types: a second home of a fact |
 | Vitest setup file and root `vitest.config.ts` | S-006 | None: engineering §5.1 asks for it |
 

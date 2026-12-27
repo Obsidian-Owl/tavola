@@ -15,7 +15,7 @@
 
 ## Completeness
 
-- [ ] No open question remains: one question on O33 waits for the project lead.
+- [x] No open question remains: the project lead answered the O33 interim question, which FR-008 and U50 hold.
 - [x] Each rule is testable, and a scenario covers it.
 - [x] The edge cases and the non-goals bound the scope.
 - [x] The needs SL-02, SL-03 and SL-04 are done.
