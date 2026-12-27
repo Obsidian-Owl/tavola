@@ -1,7 +1,7 @@
 # Plan: mutation score trial
 
 > **Summary**
-> - **What:** add Stryker 10.2.0 at the workspace root, two Stryker configs, a Vitest config for mutation runs, a `factory mutation` command, a `mise` task and a CI job.
+> - **What:** add Stryker 10.2.0, two Stryker configs, a Vitest config, a `factory mutation` command, a `mise` task and a CI job.
 > - **Who:** the implementer, and the reviewer of this plan.
 > - **Decision:** the command lives in `tools/factory`, beside the other gates. It spawns Stryker and turns its JSON report into a Markdown table.
 
@@ -61,7 +61,7 @@ flowchart LR
 |---|---|---|
 | `test:mutation` (task) | Mutation score | `test:unit`, `test:browser`: the `area:name` form |
 | `mutation` (CI job and factory command) | Mutation score | The `mutation` job of engineering §7 |
-| `unit`, `all` (test sets) | Unit test | `test:unit` |
+| `unit`, `all` (test sets of a mutation run) | Unit test, mutant | `test:unit` |
 | `mutation-score.test.ts`, `mutation.ts` | Mutation score | `core-build.test.ts`: one file for the scenarios of a slice |
 
 ## 6. Gates

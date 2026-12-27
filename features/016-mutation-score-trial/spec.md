@@ -12,7 +12,7 @@
 ```mermaid
 journey
   accTitle: A session reads the mutation score of its change
-  accDescr: A session changes core code and opens a pull request. The mutation job scores the changed files with the unit tests and writes the table to its summary. The session reads the surviving mutants. To see the score of every test, it runs the all set by hand.
+  accDescr: A session changes core code and opens a pull request. The mutation job scores the changed files with the unit tests and writes the table to its summary. The session reads the survivors. To see the score of every test, it runs the all set by hand.
   title A session reads the mutation score of its change
   section Pull request
     Change core code: 4: Agent
@@ -29,7 +29,7 @@ Each scenario has a layer 3 test of a repository fact ([U38](../../docs/architec
 | Id | Given | When | Then | Test |
 |---|---|---|---|---|
 | S-001 | The workspace of this branch, after `mise run install` | A user runs `mise run test:mutation -- --set unit --file packages/core/src/parse/report.ts` | The command exits 0. It prints a Markdown table labelled with the `unit` set, with a score for the file and for all files. | 3, from the plan |
-| S-002 | The same workspace | A user runs the task with `--set all` on the same file | The command exits 0, and the table is labelled with the `all` set. The `all` set runs the conformance cases, the core scenario tests and the core unit tests. | 3, from the plan |
+| S-002 | The same workspace | A user runs the task with `--set all` on the same file | The command exits 0, and the table names the `all` set. The `all` set runs the conformance cases, the core scenario tests and the core unit tests. | 3, from the plan |
 | S-003 | The CI workflow, and a base with no change to `packages/core/src/` | A user reads `ci.yml`, and runs the task with `--base HEAD` | A `mutation` job runs `test:mutation` with the base of the pull request and writes to the job summary. `ci-ok` does not need it. The command prints that no core source file changed, and exits 0. | 3, from the plan |
 
 ## 3. Rules
@@ -40,7 +40,7 @@ Each scenario has a layer 3 test of a repository fact ([U38](../../docs/architec
 | FR-002 | The `unit` set MUST run the Vitest tests of `packages/core/test/unit/` with coverage per test. The `all` set MUST also run the conformance suite and the core scenario tests, through the Stryker command runner. |
 | FR-003 | Both sets MUST leave out `limits.test.ts`, and the table MUST say so. |
 | FR-004 | With `--base REF`, the command MUST mutate only the files under `packages/core/src/` that changed from REF and still exist. With `--file FILE`, it MUST mutate that file. With neither, it MUST mutate all of `packages/core/src/`. |
-| FR-005 | The table MUST give, for each file and for all files, the score, the killed, timed out, survived and no coverage counts, and the mutant total. The score is detected over detected plus undetected, as Stryker counts it. |
+| FR-005 | For each file and for all files, the table MUST give the score and the counts of killed, timed out, survived and no coverage mutants. It MUST also give the count of scored mutants. Stryker's score is the detected count over the detected and undetected counts. |
 | FR-006 | The command MUST print the table on standard output, and Stryker's own output on standard error. It MUST exit 0 for any score, and non-zero only when Stryker fails. |
 | FR-007 | The `mutation` job MUST follow the workflow controls of [engineering §7](../../docs/architecture/engineering.md#7-ci-on-github-actions): pinned SHAs, `permissions` set to read, no credentials kept and harden-runner. It MUST run only on a pull request. |
 | FR-008 | Stryker MUST use the version of [pins §7](../../docs/architecture/pins.md#7-tools), as exact pins in the workspace catalogue. |

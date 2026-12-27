@@ -229,6 +229,8 @@ Homes: [implementation](architecture/implementation.md), [engineering](architect
 | Property test | A test that checks one rule on many generated inputs |
 | Differential test | A test that gives one input to two implementations and compares their output |
 | Mutation score | The share of injected code faults that the tests detect |
+| Mutant | One injected code fault. No test detects a survivor. |
+| Equivalent mutant | A mutant with no change of behaviour |
 | Calibration factor | The ratio from a CI time to a reference laptop time |
 | Conformant | Passes every required test of its conformance class |
 | Reference laptop, reference phone | The devices of the time budgets ([pins §9](architecture/pins.md#9-time-budgets)) |
