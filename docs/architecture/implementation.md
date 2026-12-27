@@ -256,6 +256,8 @@ This table is the one home of the licences. Other files link it.
 | Patents | An OWFa 1.0 commitment for each final version |
 | Name | Register "Tavola" as a trademark after a clearance search in M0. "Tavola-compatible" needs 100% results in the claimed class. |
 
+A `LICENSE` file holds each licence text. The root file covers code. `docs/spec/` holds the CC BY 4.0 text. `docs/spec/schemas/`, `schemas/`, `conformance/cases/` and `conformance/files/` hold the CC0 text.
+
 ### 5.3 Roles
 
 Five roles maintain the code, the specification and the docs. Each top-level folder of the repository has one owner role ([engineering §2](engineering.md#2-repository-layout)).
