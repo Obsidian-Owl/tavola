@@ -98,6 +98,14 @@ describe("reserved containers", () => {
     const unpaired = timeParse(parse, "<sub>".repeat(BODY_BYTES / 5));
     assert.equal(countType(unpaired.result.tree, "html"), BODY_BYTES / 5);
     assert.ok(unpaired.millis < bound, `unpaired tags: ${unpaired.millis} ms, bound ${bound} ms`);
+    const nestedPairs = timeParse(parse, `x ${"<sub>".repeat(10_000)}y${"</sub>".repeat(10_000)}`);
+    assert.equal(countType(nestedPairs.result.tree, "subscript"), 32);
+    const pairHits = nestedPairs.result.diagnostics.filter((hit) => hit.rule === "limit.exceeded");
+    assert.equal(pairHits.length, 1);
+    assert.ok(
+      nestedPairs.millis < bound,
+      `nested pairs: ${nestedPairs.millis} ms, bound ${bound} ms`,
+    );
     const pairs = timeParse(parse, "<sub>x</sub>".repeat(BODY_BYTES / 12));
     assert.equal(countType(pairs.result.tree, "subscript"), Math.floor(BODY_BYTES / 12));
     assert.ok(pairs.millis < bound, `tag pairs: ${pairs.millis} ms, bound ${bound} ms`);

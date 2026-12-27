@@ -21,7 +21,9 @@ function shape(node: BuildNode): unknown {
 }
 
 test("a pair takes the positions of its two tags", () => {
-  const [mapped] = buildMappedHtml([paragraph(html("<sub>", 0), text("x", 5), html("</sub>", 6))]);
+  const [mapped] = buildMappedHtml([
+    paragraph(html("<sub>", 0), text("x", 5), html("</sub>", 6)),
+  ]).children;
   expect(mapped?.children?.[0]).toMatchObject({ type: "subscript", startUnit: 0, endUnit: 12 });
 });
 
@@ -33,7 +35,7 @@ test("a closing tag pairs with the innermost open tag of its name", () => {
     html("</sub>", 11),
     html("</sub>", 17),
   ];
-  expect(buildMappedHtml([paragraph(...children)]).map(shape)).toEqual([
+  expect(buildMappedHtml([paragraph(...children)]).children.map(shape)).toEqual([
     { paragraph: [{ subscript: [{ subscript: ["x"] }] }] },
   ]);
 });
@@ -47,14 +49,14 @@ test("an overlap leaves each tag from the innermost open one of its name unpaire
     html("</kbd>", 21),
   ];
   // The </sub> overlaps the open <sup>: <sub>, <sup> and </sub> stay html. <kbd> still pairs.
-  expect(buildMappedHtml([paragraph(...children)]).map(shape)).toEqual([
+  expect(buildMappedHtml([paragraph(...children)]).children.map(shape)).toEqual([
     { paragraph: [{ keyboard: ["<sub>", "<sup>", "</sub>"] }] },
   ]);
 });
 
 test("an HTML block maps only a whole comment", () => {
   const blocks = [html("<br>", 0), html("<!-- a -->", 5), html("<!-- a --> b", 16)];
-  expect(buildMappedHtml(blocks).map((node) => [node.type, node.value])).toEqual([
+  expect(buildMappedHtml(blocks).children.map((node) => [node.type, node.value])).toEqual([
     ["html", "<br>"],
     ["comment", " a "],
     ["html", "<!-- a --> b"],
@@ -62,7 +64,7 @@ test("an HTML block maps only a whole comment", () => {
 });
 
 test("the shortest comments have empty text", () => {
-  const mapped = buildMappedHtml([html("<!-->", 0), html("<!--->", 6)]);
+  const mapped = buildMappedHtml([html("<!-->", 0), html("<!--->", 6)]).children;
   expect(mapped.map((node) => node.value)).toEqual(["", ""]);
 });
 
@@ -71,7 +73,30 @@ test("many closing tags with no open tag of their name take linear time", () => 
   for (let index = 0; index < 50_000; index += 1) children.push(html("<sub>", index));
   for (let index = 0; index < 50_000; index += 1) children.push(html("</sup>", index));
   const started = performance.now();
-  const [mapped] = buildMappedHtml([paragraph(...children)]);
+  const [mapped] = buildMappedHtml([paragraph(...children)]).children;
   expect(mapped?.children).toHaveLength(100_000);
   expect(performance.now() - started).toBeLessThan(2_000);
+});
+
+function deepest(node: BuildNode): number {
+  const below = (node.children ?? []).map(deepest);
+  return (node.type === "subscript" ? 1 : 0) + Math.max(0, ...below);
+}
+
+test("pairs past the inline nesting limit stay as their tags", () => {
+  const count = 10_000;
+  const opens = Array.from({ length: count }, (_unused, index) => html("<sub>", index * 5));
+  const closes = Array.from({ length: count }, (_unused, index) =>
+    html("</sub>", count * 5 + 1 + index * 6),
+  );
+  const built = buildMappedHtml([paragraph(...opens, text("x", count * 5), ...closes)]);
+  const [mapped] = built.children;
+  expect(built.hit).toBeDefined();
+  expect(mapped === undefined ? 0 : deepest(mapped)).toBe(32);
+});
+
+test("pairs inside the inline nesting limit give no hit", () => {
+  expect(
+    buildMappedHtml([paragraph(html("<sub>", 0), text("x", 5), html("</sub>", 6))]).hit,
+  ).toBeUndefined();
 });

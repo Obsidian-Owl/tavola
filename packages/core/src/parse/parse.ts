@@ -81,7 +81,13 @@ function buildBodyNodes(map: ByteMap, regions: Regions, diagnostics: Diagnostic[
     );
     return [];
   }
-  const { children, hits, known } = buildBody(map.text, bodyStart, bodyEnd);
+  const built = buildBody(map.text, bodyStart, bodyEnd);
+  findAlerts(built.children, map.text, built.known);
+  const { children, hit: pairHit } = buildMappedHtml(built.children);
+  const hits = [...built.hits];
+  if (pairHit !== undefined && !hits.some((hit) => hit.kind === "inline")) {
+    hits.push({ kind: "inline", at: pairHit });
+  }
   for (const hit of hits) {
     const what = hit.kind === "block" ? "Block containers" : "Inline elements";
     diagnostics.push(
@@ -94,8 +100,7 @@ function buildBodyNodes(map: ByteMap, regions: Regions, diagnostics: Diagnostic[
       ),
     );
   }
-  findAlerts(children, map.text, known);
-  return buildMappedHtml(children);
+  return children;
 }
 
 /** The front matter node, without `fields`: SL-10 adds the Tavola YAML values. */

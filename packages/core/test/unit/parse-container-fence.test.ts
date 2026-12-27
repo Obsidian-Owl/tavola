@@ -50,5 +50,9 @@ test("a long line that fails the grammar takes linear time", () => {
   const started = performance.now();
   expect(parseContainerFence(`:::a{${"b=c ".repeat(100_000)}`)).toBeUndefined();
   expect(parseContainerFence(`:::a[${"\\x".repeat(100_000)}`)).toBeUndefined();
+  expect(parseContainerFence(`:::a{${" ".repeat(64_000)}!`)).toBeUndefined();
+  expect(
+    parseContainerFence(`:::a{b=c${" ".repeat(64_000)}}${" ".repeat(64_000)}!`),
+  ).toBeUndefined();
   expect(performance.now() - started).toBeLessThan(2_000);
 });

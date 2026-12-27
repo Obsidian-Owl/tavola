@@ -1,6 +1,6 @@
 /**
  * The fence lines of reserved containers, by the grammar of tavola-grammar §6. Each pattern is
- * linear: no two branches of a repeat can match the same text.
+ * linear: no two branches of a repeat can match the same text, and no two runs of spaces touch.
  */
 
 /** The fields of a `container` node that its opening line gives. */
@@ -17,7 +17,7 @@ const LABEL = String.raw`\[((?:[\x20-\x5a\x5e-\x7e\u{80}-\u{10ffff}]|\\[\x21-\x7
 const QUOTED = String.raw`"((?:[\x20\x21\x23-\x5b\x5d-\x7e\u{80}-\u{10ffff}]|\\")*)"`;
 const ATTRIBUTE = `(?:#${WORD}|\\.${WORD}|${WORD}=(?:[a-z0-9._-]+|${QUOTED}))`;
 const OPEN = new RegExp(
-  String.raw`^ {0,3}(:{3,})[ \t]*(${WORD})(?:${LABEL})?(?:\{[ \t]*(${ATTRIBUTE}(?:[ \t]+${ATTRIBUTE})*)?[ \t]*\})?[ \t]*$`,
+  String.raw`^ {0,3}(:{3,})[ \t]*(${WORD})(?:${LABEL})?(?:\{[ \t]*(?:(${ATTRIBUTE}(?:[ \t]+${ATTRIBUTE})*)[ \t]*)?\})?[ \t]*$`,
   "u",
 );
 /** One attribute, read in turn from the attribute list that OPEN accepted. */
