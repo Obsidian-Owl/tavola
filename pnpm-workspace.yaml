@@ -10,6 +10,8 @@ catalog:
   "@biomejs/biome": 2.6.10
   "@finos/calm-cli": 1.74.4
   "@playwright/test": 1.66.0
+  "@stryker-mutator/core": 10.2.0
+  "@stryker-mutator/vitest-runner": 10.2.0
   "@types/node": 26.6.11
   ajv: 8.20.0
   commonmark-spec: 0.31.2
@@ -42,3 +44,10 @@ strictDepBuilds: true
 # esbuild finds its binary in its platform package, so its install script never runs.
 allowBuilds:
   esbuild: false
+
+# Dev-only fixes for Stryker 10.2.0 (features/016-mutation-score-trial). It pins minimatch
+# ~10.2.4 (GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4; no 10.x fix). Its typed-rest-client pins
+# qs 6.15.1 (GHSA-q8mj-m7cp-5q26, GHSA-4mjr-xmp4-gh2g, GHSA-x5fp-wj9c-mxmx, GHSA-6pq8-jhm2-2vcw).
+overrides:
+  "@stryker-mutator/core>minimatch": 11.0.19
+  "typed-rest-client>qs": 6.17.2

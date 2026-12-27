@@ -10,6 +10,8 @@
     "@biomejs/biome": "catalog:",
     "@finos/calm-cli": "catalog:",
     "@playwright/test": "catalog:",
+    "@stryker-mutator/core": "catalog:",
+    "@stryker-mutator/vitest-runner": "catalog:",
     "@types/node": "catalog:",
     "commonmark-spec": "catalog:",
     "esbuild": "catalog:",

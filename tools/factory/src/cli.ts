@@ -25,6 +25,13 @@ import {
   writeBaseline,
 } from "./names.ts";
 import { changedFiles } from "./git.ts";
+import {
+  fitMutationSet,
+  isMutationSet,
+  listMutationFiles,
+  renderScoreTable,
+  runStryker,
+} from "./mutation.ts";
 import { type GitHubApi, restApi } from "./github.ts";
 import { editBlockReason, guardScenarioTests } from "./guard.ts";
 import { findEditedPaths } from "./hook-input.ts";
@@ -74,6 +81,10 @@ interface Options {
   readonly write: boolean;
   readonly dryRun: boolean;
   readonly stdin: string | undefined;
+  /** The test set of `mutation`. */
+  readonly set: string | undefined;
+  /** The most mutants that `mutation --set all` runs before it falls back to the unit set. */
+  readonly cap: string | undefined;
 }
 
 /** Input that the command reads from outside its arguments. */
@@ -114,6 +125,11 @@ Commands:
                             With --request-run, first check that the request job of that
                             workflow run passed. Needs GITHUB_REPOSITORY and GH_TOKEN.
   review-scan --file FILE   Fail when the review output matches a secret pattern
+  mutation [--set unit|all] [--cap N] [--base REF | --file FILE]
+                            Run Stryker on @tavola/core with a test set (default unit), on
+                            the core source files changed from REF, one FILE or all files.
+                            With --cap, the all set over N mutants runs the unit set instead.
+                            Print the score table. Exit 0 for any score.
   review-post --bundle DIR --file FILE [--dry-run]
                             Check the review output against the bundle and post one
                             COMMENT review. Needs GH_TOKEN unless --dry-run.`;
@@ -234,6 +250,29 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
     const calm = checkCalm(root, config);
     return report(calm.errors, calm.warnings, "calm: the package graph matches the model");
   },
+  mutation(root, _config, options) {
+    const asked = options.set ?? "unit";
+    if (!isMutationSet(asked)) throw new UsageError(`unknown set "${asked}": use unit or all`);
+    const cap = options.cap === undefined ? undefined : Number(options.cap);
+    if (cap !== undefined && !(Number.isInteger(cap) && cap > 0)) {
+      throw new UsageError(`--cap needs a positive whole number, not "${options.cap}"`);
+    }
+    const files = listMutationFiles(root, options);
+    if (files.length === 0) {
+      return {
+        code: 0,
+        stdout:
+          "No core parser file changed, so no mutant ran. SL-58 adds packages/core/src/yaml/.\n",
+        stderr: "",
+      };
+    }
+    const { set, note } = fitMutationSet(root, asked, cap, files);
+    const strykerReport = runStryker(root, set, files);
+    if (strykerReport === undefined) {
+      return { code: 1, stdout: "", stderr: "mutation: Stryker failed\n" };
+    }
+    return { code: 0, stdout: `${note}${renderScoreTable(strykerReport, set)}`, stderr: "" };
+  },
 };
 
 /** Runs one factory command in the repository at `root`. */
@@ -292,6 +331,8 @@ function parse(
       plan: { type: "string" },
       write: { type: "boolean", default: false },
       "dry-run": { type: "boolean", default: false },
+      set: { type: "string" },
+      cap: { type: "string" },
       help: { type: "boolean", default: false },
     },
   });
@@ -317,6 +358,8 @@ function parse(
       write: values.write,
       dryRun: values["dry-run"],
       stdin: input.stdin,
+      set: values.set,
+      cap: values.cap,
     },
   };
 }

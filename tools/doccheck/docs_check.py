@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Structure checks for the Tavola documentation standard (docs/STANDARD.md).
 
-Checks every Markdown file in the repository (except node_modules and .git):
+Checks every Markdown file in the repository (except node_modules, .git and the .stryker-tmp sandbox):
   - links: each relative link resolves to a file, and each #anchor to a heading
   - header: the header rule of docs/STANDARD.md section 3, for each layer:
       L0      summary box and Status line
@@ -54,7 +54,7 @@ LAYERS = [
 ]
 BUDGET = {"L0": 500, "L1": 2500, "L2": 3500}
 # Files with their own budget (docs/STANDARD.md section 7).
-FILE_BUDGET = {"README.md": 150, "docs/README.md": 1500, "docs/glossary.md": 6500,
+FILE_BUDGET = {"README.md": 150, "docs/README.md": 1500, "docs/glossary.md": 6600,
                "docs/architecture/pins.md": 5500}
 # A preset template becomes a file in this folder, so its links resolve from here.
 # A link to a sibling feature file, such as plan.md, is not checked.
@@ -178,7 +178,7 @@ def anchors(text):
 
 def md_files(root):
     for d, dirs, files in os.walk(root):
-        dirs[:] = [x for x in dirs if x not in (".git", "node_modules")]
+        dirs[:] = [x for x in dirs if x not in (".git", "node_modules", ".stryker-tmp")]
         for f in files:
             if f.endswith(".md"):
                 yield os.path.join(d, f)
