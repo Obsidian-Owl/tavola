@@ -3,7 +3,8 @@ import { runInNewContext } from "node:vm";
 import type { Node } from "@tavola/schemas";
 import { expect, test } from "vitest";
 import { parse } from "../../src/index.ts";
-import { DEPTH_LIMIT } from "../../src/parse/build-tree.ts";
+import { buildBody, DEPTH_LIMIT } from "../../src/parse/build-tree.ts";
+import { ByteMap } from "../../src/parse/byte-map.ts";
 
 function encode(text: string): Uint8Array {
   return new TextEncoder().encode(text);
@@ -107,4 +108,23 @@ test("alert quotes read again with many labels cost no more than other alert quo
   const again = time("> [!NOTE]\n> -\n\n");
   expect(again.alerts).toBe(2_000);
   expect(again.millis).toBeLessThan(control.millis * 2 + 500);
+}, 30_000);
+
+test("a second read shares the label lists of the first read, with no copy", () => {
+  const known = { defined: ["A"], footnotes: ["n"] };
+  const text = "> x\n";
+  const result = buildBody(text, 0, text.length, known);
+  expect(result.known.defined).toBe(known.defined);
+  expect(result.known.footnotes).toBe(known.footnotes);
+});
+
+test("the code point column of a long astral line takes linear time and no strings", () => {
+  const text = "\u{1F600}".repeat(8 * 1024 * 1024);
+  const map = new ByteMap(text, new Uint32Array(text.length + 1));
+  const started = performance.now();
+  for (let call = 0; call < 10; call += 1) {
+    expect(map.lineAndCodePointColumn(text.length).column).toBe(8 * 1024 * 1024 + 1);
+  }
+  // A loop takes about 0.5 s on a laptop, and a regular expression match about 9 s.
+  expect(performance.now() - started).toBeLessThan(3_000);
 }, 30_000);
