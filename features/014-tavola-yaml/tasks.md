@@ -29,6 +29,6 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 
 ## Phase 3: checks (verifier)
 
-- [ ] T010 Run `/speckit-factory-verify`. Count the changed lines against the appetite of 1,300.
-- [ ] T011 Set SL-54 to Done. Files: `docs/architecture/delivery-roadmap.md`
+- [X] T010 Run `/speckit-factory-verify`. Count the changed lines against the appetite of 1,300.
+- [X] T011 Set SL-54 to Done. Files: `docs/architecture/delivery-roadmap.md`
 - [X] T012 Add the eight glossary rows, U51, the U range and ENG-02 on the CALM `core` node, in the docs commit before setup. Files: `calm/tavola.arch.json`
