@@ -5,7 +5,7 @@
 > - **Who:** each session that builds SL-10, SL-11, SL-13 or SL-18 on the parser, and the project lead, who approves this brief.
 > - **Decision:** Feature lane, with an appetite of 1,200 changed lines, after a split of Tavola YAML into SL-54.
 
-**Status:** draft. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [format §1](../../docs/architecture/format.md#1-the-parse-pipeline), [tree types](../../docs/spec/tree-types.md).
+**Status:** current. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [format §1](../../docs/architecture/format.md#1-the-parse-pipeline), [tree types](../../docs/spec/tree-types.md).
 
 ## 1. Problem
 
@@ -31,9 +31,9 @@ Shared and unowned paths: `package.json`, the lockfile, `conformance/cases/`, `t
 
 ## 3. Non-goals
 
-- No Tavola YAML parser and no front matter `fields`. The front matter node holds its raw `value`. The proposed SL-54 builds Tavola YAML, and SL-10 wires it into the front matter and the block bodies.
+- No Tavola YAML parser and no front matter `fields`. The front matter node holds its raw `value`. SL-54 builds Tavola YAML, and SL-10 wires it into the front matter and the block bodies.
 - No rich blocks, heading ids or slugs. SL-10 adds them, after O35 closes the slug rule.
-- No HTML mapper of [format §8](../../docs/architecture/format.md#8-raw-html-and-comments) and no reserved containers. Raw HTML and comments stay `html` nodes. No slice owns them today, so the brief proposes SL-55.
+- No HTML mapper of [format §8](../../docs/architecture/format.md#8-raw-html-and-comments) and no reserved containers. Raw HTML and comments stay `html` nodes. SL-55 adds them.
 - No validator diagnostics past stage 1, such as `meta.field-required`. O36 changes only a validator warning, so it does not affect this slice.
 - No asset section, signature check, browser bundle, size budget or npm publication.
 
@@ -47,6 +47,6 @@ Shared and unowned paths: `package.json`, the lockfile, `conformance/cases/`, `t
 | The first runtime dependencies | Supply-chain risk in `@tavola/core` | Exact pins of ENG-02. The plan checks the admission rules of [engineering §4](../../docs/architecture/engineering.md#4-dependencies). |
 | The diff exceeds the appetite | The review takes too long | Over twice the appetite, go back to the project lead (U36). |
 
-## 5. Next step
+## 5. Approval
 
-The project lead approves the lane, the appetite and the split. Then run `/speckit-specify`.
+The project lead approved the brief as drafted on 27 December 2026. They chose two splits: SL-54 builds Tavola YAML in parallel, and SL-55 owns the HTML mapper and the containers. Next: `/speckit-specify`.
