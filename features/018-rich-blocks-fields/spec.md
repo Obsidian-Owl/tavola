@@ -5,7 +5,7 @@
 > - **Who:** the sessions that build SL-12, SL-21, SL-27, SL-39 and SL-59 on the tree, and the project lead, who reviews this spec.
 > - **Decision:** values take their types from the JSON Schema of their place. The parser gives only the Parse rule `fence.info-params`.
 
-**Status:** draft. **Read next:** [brief](brief.md#1-problem), [format §4](../../docs/architecture/format.md#4-rich-blocks), [plan](plan.md).
+**Status:** current. **Read next:** [brief](brief.md#1-problem), [format §4](../../docs/architecture/format.md#4-rich-blocks), [plan](plan.md).
 
 ## 1. Journey
 
