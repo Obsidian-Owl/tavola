@@ -111,3 +111,17 @@ test("the content start skips a long run of spaces after the quote marker", () =
     ],
   });
 });
+
+test("the content start skips the indent of a lazy continuation line", () => {
+  const { tree } = parse(new TextEncoder().encode("> [!NOTE]\n  hello\n"));
+  expect(tree.children[0]).toMatchObject({
+    type: "alert",
+    children: [
+      {
+        type: "paragraph",
+        position: { start: { offset: 12 } },
+        children: [{ type: "text", value: "hello", position: { start: { offset: 12 } } }],
+      },
+    ],
+  });
+});
