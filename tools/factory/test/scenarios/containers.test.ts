@@ -55,10 +55,9 @@ function firstChild(node: TreeNode): TreeNode {
   return child;
 }
 
-/** Assert that the 33rd nested container becomes one paragraph of its source text (FR-011). */
-function assertDepthFallback(parse: Parse): void {
-  const deep = timeParse(parse, `${":::a\n".repeat(40)}deep\n`).result;
-  assert.equal(containerDepth(deep.tree), 32);
+/** Assert that the 33rd block level of `text` becomes one paragraph of its source text (FR-011). */
+function assertCut(parse: Parse, text: string): TreeNode {
+  const deep = timeParse(parse, text).result;
   let innermost = deep.tree;
   for (let level = 0; level < 32; level += 1) innermost = firstChild(innermost);
   const cut = firstChild(innermost);
@@ -67,11 +66,40 @@ function assertDepthFallback(parse: Parse): void {
   assert.ok(firstChild(cut).value?.startsWith(":::a\n"), "the cut keeps its source text");
   const hits = deep.diagnostics.filter((diagnostic) => diagnostic.rule === "limit.exceeded");
   assert.equal(hits.length, 1);
+  return deep.tree;
+}
+
+/** Assert the fallback for nested containers, and for containers inside block quotes. */
+function assertDepthFallback(parse: Parse): void {
+  assert.equal(containerDepth(assertCut(parse, `${":::a\n".repeat(40)}deep\n`)), 32);
+  const quotes = "> ".repeat(20);
+  const mixed = assertCut(parse, `${`${quotes}:::a\n`.repeat(20)}${quotes}deep\n`);
+  assert.equal(countType(mixed, "blockquote"), 20);
+  assert.equal(countType(mixed, "container"), 12);
+}
+
+/** Assert that `text` parses within `bound` ms, and give its result. */
+function assertWithin(parse: Parse, label: string, text: string, bound: number): ParseResult {
+  const { result, millis } = timeParse(parse, text);
+  assert.ok(millis < bound, `${label}: ${millis} ms, bound ${bound} ms`);
+  return result;
 }
 
 describe("reserved containers", () => {
-  it("017/S-005 containers give container nodes with name, label, id, attributes and children", () => {
+  it("017/S-005 containers give container nodes with name, label, id, attributes and children", async () => {
+    const parse = await loadParse();
     assertCasesPass(["syn-container-00"]);
+    const { result } = timeParse(
+      parse,
+      ':::note{#intro .wide tone=warm title="A b"}\nx\n:::\n\n::: tip\ny\n:::\n',
+    );
+    const containers = (result.tree.children ?? []).map(
+      (node) => node as TreeNode & { attributes?: object },
+    );
+    assert.deepEqual(
+      containers.map((node) => node.attributes),
+      [{ tone: "warm", title: "A b" }, {}],
+    );
   });
 
   it("017/S-006 nesting, closing, unclosed containers and near-miss lines follow the grammar", () => {
@@ -86,28 +114,19 @@ describe("reserved containers", () => {
     // micromark itself is slow on long inputs (O46), so each bound is against a control body.
     const control = timeParse(parse, "x\n".repeat(BODY_BYTES / 2)).millis;
     const bound = control * 3 + 500;
-    const nested = timeParse(parse, ":::a\n".repeat(BODY_BYTES / 5));
-    assert.ok(containerDepth(nested.result.tree) <= 32);
-    assert.ok(nested.millis < bound, `nested openers: ${nested.millis} ms, bound ${bound} ms`);
-    const content = timeParse(parse, `${":::a\n".repeat(32)}${"x\n".repeat(BODY_BYTES / 2 - 80)}`);
-    assert.equal(containerDepth(content.result.tree), 32);
-    assert.ok(
-      content.millis < bound,
-      `content at depth 32: ${content.millis} ms, bound ${bound} ms`,
-    );
-    const unpaired = timeParse(parse, "<sub>".repeat(BODY_BYTES / 5));
-    assert.equal(countType(unpaired.result.tree, "html"), BODY_BYTES / 5);
-    assert.ok(unpaired.millis < bound, `unpaired tags: ${unpaired.millis} ms, bound ${bound} ms`);
-    const nestedPairs = timeParse(parse, `x ${"<sub>".repeat(10_000)}y${"</sub>".repeat(10_000)}`);
-    assert.equal(countType(nestedPairs.result.tree, "subscript"), 32);
-    const pairHits = nestedPairs.result.diagnostics.filter((hit) => hit.rule === "limit.exceeded");
+    const nested = assertWithin(parse, "nested openers", ":::a\n".repeat(BODY_BYTES / 5), bound);
+    assert.ok(containerDepth(nested.tree) <= 32);
+    const body = `${":::a\n".repeat(32)}${"x\n".repeat(BODY_BYTES / 2 - 80)}`;
+    assert.equal(containerDepth(assertWithin(parse, "content at depth 32", body, bound).tree), 32);
+    assertWithin(parse, "fence of spaces", `:::a{${" ".repeat(BODY_BYTES - 7)}!\n`, bound);
+    const unpaired = assertWithin(parse, "unpaired tags", "<sub>".repeat(BODY_BYTES / 5), bound);
+    assert.equal(countType(unpaired.tree, "html"), BODY_BYTES / 5);
+    const deepPairs = `x ${"<sub>".repeat(10_000)}y${"</sub>".repeat(10_000)}`;
+    const nestedPairs = assertWithin(parse, "nested pairs", deepPairs, bound);
+    assert.equal(countType(nestedPairs.tree, "subscript"), 32);
+    const pairHits = nestedPairs.diagnostics.filter((hit) => hit.rule === "limit.exceeded");
     assert.equal(pairHits.length, 1);
-    assert.ok(
-      nestedPairs.millis < bound,
-      `nested pairs: ${nestedPairs.millis} ms, bound ${bound} ms`,
-    );
-    const pairs = timeParse(parse, "<sub>x</sub>".repeat(BODY_BYTES / 12));
-    assert.equal(countType(pairs.result.tree, "subscript"), Math.floor(BODY_BYTES / 12));
-    assert.ok(pairs.millis < bound, `tag pairs: ${pairs.millis} ms, bound ${bound} ms`);
+    const pairs = assertWithin(parse, "tag pairs", "<sub>x</sub>".repeat(BODY_BYTES / 12), bound);
+    assert.equal(countType(pairs.tree, "subscript"), Math.floor(BODY_BYTES / 12));
   });
 });

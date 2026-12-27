@@ -45,7 +45,7 @@ flowchart LR
 |---|---|
 | CALM change | None. The `core` node keeps its links and controls. The construct uses only micromark's own API. |
 | Decision records | U54: the in-house construct, the nesting cap, the comment value without its delimiters, and the interim heading id comment |
-| Impact | `packages/core/src/parse/`, `packages/core/test/unit/`, `conformance/cases/syn/`, `tools/factory/test/scenarios/`, U54 and the U-range rows, the SL-55 roadmap row, the size log |
+| Impact | `packages/core/src/parse/`, `packages/core/test/unit/`, `conformance/cases/syn/`, `tools/factory/test/scenarios/`, U54 and the U-range rows, O46 in the open items, a note in tree types §2, the SL-55 roadmap row, the size log |
 
 ## 3. Test strategy
 
@@ -79,7 +79,7 @@ The unit tests in `packages/core/test/unit/` check the fence parser and the pair
 | New name | Glossary term | Existing names searched |
 |---|---|---|
 | `parseContainerFence` | Reserved container | `parse`, `parseTavolaYaml` |
-| `buildContainerExtension` | Reserved container | `buildBody` |
+| `buildReservedContainerSyntax` | Reserved container | `buildBody` |
 | `buildMappedHtml` | Tavola tree | `buildBody`, `findAlerts` |
 
 No public name changes. `parse` and `ParseResult` keep their shape.

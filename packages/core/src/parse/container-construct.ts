@@ -44,7 +44,7 @@ function isLineEnd(code: Code): boolean {
  * `depthLimit` keeps each of its lines as one raw token, so no deeper construct parses. The depth
  * cut then turns it into its source text and reports it (FR-011).
  */
-export function buildContainerExtension(text: string, depthLimit: number): Extension {
+export function buildReservedContainerSyntax(text: string, depthLimit: number): Extension {
   const states = new WeakMap<ContainerState, Open>();
   const openAt = new Set<number>();
 

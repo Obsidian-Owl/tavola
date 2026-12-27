@@ -24,8 +24,8 @@ SL-09 leaves raw HTML and HTML comments as `html` nodes. So `<br>`, `<sub>`, `<s
 The slice has three parts:
 
 - **HTML mapper.** A pass over the tree after the builder. `<br>`, `<br/>` and `<br />` become `break` nodes. A lowercase `<sub>`, `<sup>` or `<kbd>` pair with no attributes becomes a `subscript`, `superscript` or `keyboard` node. Each pair opens and closes in one paragraph, heading or table cell, and pairs do not overlap. Each HTML comment becomes a `comment` node. Every other run stays an `html` node, shown as literal text.
-- **Reserved containers.** A micromark flow construct for the exact grammar of [tavola-grammar §6](../../docs/spec/tavola-grammar.md#6-reserved-containers). The builder makes a `container` node with its `name`, `label`, `id` and `attributes`. A line that does not match the grammar stays text, and so do the leaf form `::name` and the inline form `:name`. A container counts as one level of the block nesting limit of [pins §10](../../docs/architecture/pins.md#10-resource-limits).
-- **Proof.** Parser cases in `conformance/cases/syn/` for format §8 and §9 that pass on Node. The SL-09 differential test compares the tree before the mapper, so mdast stays its reference.
+- **Reserved containers.** A micromark document construct, like a block quote, for the exact grammar of [tavola-grammar §6](../../docs/spec/tavola-grammar.md#6-reserved-containers). The builder makes a `container` node with its `name`, `label`, `id` and `attributes`. A line that does not match the grammar stays text, and so do the leaf form `::name` and the inline form `:name`. A container counts as one level of the block nesting limit of [pins §10](../../docs/architecture/pins.md#10-resource-limits).
+- **Proof.** Parser cases in `conformance/cases/syn/` for format §8 and §9 that pass on Node. The SL-09 differential test leaves out each CommonMark example whose reference holds a mapped `html` node ([research §1](research.md#1-decisions)).
 
 Shared paths: `packages/core/src/parse/build-tree.ts`, `parse.ts`, `conformance/cases/` and the roadmap row of SL-55.
 

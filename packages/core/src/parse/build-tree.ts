@@ -10,7 +10,7 @@ import { decodeNumericCharacterReference } from "micromark-util-decode-numeric-c
 import { decodeString } from "micromark-util-decode-string";
 import { normalizeIdentifier } from "micromark-util-normalize-identifier";
 import type { Event, Token } from "micromark-util-types";
-import { buildContainerExtension } from "./container-construct.ts";
+import { buildReservedContainerSyntax } from "./container-construct.ts";
 import { parseContainerFence } from "./parse-container-fence.ts";
 import { prepareLists, type SpreadMap } from "./prepare-lists.ts";
 import { type BuildNode, toText } from "./tree-node.ts";
@@ -577,7 +577,7 @@ export function buildBody(
   const pre = preprocess();
   const body = text.slice(start, end);
   const chunks = [...pre("", undefined, false), ...pre(body, undefined, true)];
-  const parser = parse({ extensions: [GFM, buildContainerExtension(body, DEPTH_LIMIT)] });
+  const parser = parse({ extensions: [GFM, buildReservedContainerSyntax(body, DEPTH_LIMIT)] });
   // A part read again shares the label lists of the whole body, without a copy.
   parser.defined = known.defined;
   parser.gfmFootnotes = known.footnotes;
