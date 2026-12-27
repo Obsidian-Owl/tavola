@@ -36,23 +36,21 @@ function readAgain(quote: BuildNode, markerEnd: number, text: string, known: Def
 }
 
 /**
- * Drop the marker line from the first paragraph, whatever inline nodes micromark made of it.
- * Returns false when no content follows the marker line.
+ * Drop the marker line from the first paragraph, for a quote whose next line is lazy, so that
+ * it cannot be read again on its own. Returns false when no content follows the marker line.
  */
 function dropMarker(
   quote: BuildNode,
   paragraph: BuildNode,
   markerEnd: number,
   text: string,
-  known: Definitions,
 ): boolean {
   const kept: BuildNode[] = [];
   for (const child of paragraph.children ?? []) {
     if (child.endUnit <= markerEnd) continue;
     if (child.startUnit < markerEnd) {
-      // A text node that runs on past the marker line loses the marker and its line end. Any
-      // other node, such as a reference that spans both lines, means the rest must be read again.
-      if (child.type !== "text") return readAgain(quote, markerEnd, text, known);
+      // Only a text node can run on past the marker line: cut the literal marker and line end.
+      if (child.type !== "text") return false;
       child.value = String(child.value).slice(markerEnd - child.startUnit);
       child.startUnit = skipPrefix(text, markerEnd);
     }
@@ -68,25 +66,6 @@ function dropMarker(
   paragraph.children = kept;
   paragraph.startUnit = first.startUnit;
   return true;
-}
-
-/**
- * A setext heading whose text is only the marker: CommonMark read the next line as its underline.
- * In an alert the marker line stands alone, so the quote is read again from the next line.
- * Returns false when no content follows the marker line.
- */
-function dropSetextMarker(
-  quote: BuildNode,
-  heading: BuildNode,
-  markerEnd: number,
-  text: string,
-  known: Definitions,
-): boolean {
-  // A title after the marker keeps the heading: only the marker line goes.
-  if ((heading.children ?? []).some((child) => child.endUnit > markerEnd)) {
-    return dropMarker(quote, heading, markerEnd, text, known);
-  }
-  return readAgain(quote, markerEnd, text, known);
 }
 
 /** The kind of alert that `quote` starts with, and the match of its marker line, or undefined. */
@@ -113,10 +92,12 @@ export function findAlerts(children: BuildNode[], text: string, known: Definitio
     const first = quote.children?.[0];
     if (marker === undefined || first === undefined) continue;
     const markerEnd = first.startUnit + marker.match[0].length;
+    // Without the marker line, the rest can parse in a new way: a setext underline, a reference
+    // that spanned both lines or a definition. So the rest is read again.
     const dropped =
-      first.type === "paragraph"
-        ? dropMarker(quote, first, markerEnd, text, known)
-        : marker.match[2] !== "" && dropSetextMarker(quote, first, markerEnd, text, known);
+      marker.match[2] !== "" &&
+      (readAgain(quote, markerEnd, text, known) ||
+        (first.type === "paragraph" && dropMarker(quote, first, markerEnd, text)));
     if (!dropped) continue;
     quote.type = "alert";
     quote.kind = marker.kind;

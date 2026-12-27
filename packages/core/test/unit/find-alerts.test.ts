@@ -98,18 +98,23 @@ test("a paragraph underline after the marker joins the next line", () => {
   });
 });
 
-test("the content start skips a long run of spaces after the quote marker", () => {
-  const { tree } = parse(new TextEncoder().encode(`> [!NOTE]\n>${" ".repeat(20)}hello\n`));
+test("the content start skips a long indent on a lazy line", () => {
+  const { tree } = parse(new TextEncoder().encode(`> [!NOTE]\n${" ".repeat(20)}hello\n`));
   expect(tree.children[0]).toMatchObject({
     type: "alert",
     children: [
       {
         type: "paragraph",
-        position: { start: { offset: 31 } },
-        children: [{ type: "text", value: "hello", position: { start: { offset: 31 } } }],
+        position: { start: { offset: 30 } },
+        children: [{ type: "text", value: "hello", position: { start: { offset: 30 } } }],
       },
     ],
   });
+});
+
+test("content after the marker line parses as though the marker line were absent", () => {
+  const { tree } = parse(new TextEncoder().encode(`> [!NOTE]\n>${" ".repeat(20)}hello\n`));
+  expect(tree.children[0]).toMatchObject({ type: "alert", children: [{ type: "code" }] });
 });
 
 test("the content start skips the indent of a lazy continuation line", () => {
@@ -169,6 +174,23 @@ test("a reference that spans the marker line is read again as the alert content"
         type: "paragraph",
         position: { start: { offset: 12 } },
         children: [{ type: "linkReference", identifier: "foo" }],
+      },
+    ],
+  });
+});
+
+test("a definition after the marker line is a definition in the alert", () => {
+  const { tree } = parse(new TextEncoder().encode("> [!NOTE]\n> [foo]: /url\n> hello [foo]\n"));
+  expect(tree.children[0]).toMatchObject({
+    type: "alert",
+    children: [
+      { type: "definition", identifier: "foo", url: "/url" },
+      {
+        type: "paragraph",
+        children: [
+          { type: "text", value: "hello " },
+          { type: "linkReference", identifier: "foo" },
+        ],
       },
     ],
   });
