@@ -6,13 +6,17 @@ export type ParseRule =
   | "syntax.encoding"
   | "syntax.bom"
   | "meta.version-unsupported"
-  | "limit.exceeded";
+  | "limit.exceeded"
+  | "asset.invalid"
+  | "asset.mismatch";
 
 const SEVERITIES: Record<ParseRule, Diagnostic["severity"]> = {
   "syntax.encoding": "error",
   "syntax.bom": "note",
   "meta.version-unsupported": "error",
   "limit.exceeded": "error",
+  "asset.invalid": "error",
+  "asset.mismatch": "error",
 };
 
 /** A diagnostic for the code units from `start` to `end` of the decoded text. */

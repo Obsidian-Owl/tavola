@@ -2,7 +2,8 @@
  * `parse`: the bytes of a file to the Tavola tree and the Parse stage diagnostics of SL-09.
  * It does no I/O and never throws on any input (FR-001).
  */
-import type { Diagnostic, Node, Position, Root } from "@tavola/schemas";
+import { parseAssetSection } from "@tavola/assets";
+import type { AssetEntry, Diagnostic, Node, Position, Root } from "@tavola/schemas";
 import { buildMappedHtml } from "./build-mapped-html.ts";
 import { buildBody, DEPTH_LIMIT } from "./build-tree.ts";
 import { ByteMap } from "./byte-map.ts";
@@ -28,6 +29,8 @@ export interface ParseOptions {
 export interface ParseResult {
   tree: Root;
   diagnostics: Diagnostic[];
+  /** The decoded bytes of each asset with status `ok`, by path (SL-11 FR-010). */
+  assetBytes: ReadonlyMap<string, Uint8Array>;
 }
 
 /** A node with code unit offsets, as a tree node with points. */
@@ -126,12 +129,36 @@ function findVersionLine(
   return line?.version;
 }
 
-/** The asset section as one `html` node: SL-11 reads its entries. */
-function buildAssets(map: ByteMap, regions: Regions): BuildNode[] {
-  const assets = regions.assets;
-  if (assets === undefined) return [];
-  const value = map.text.slice(assets.start, assets.end);
-  return [{ type: "html", value, startUnit: assets.start, endUnit: assets.end }];
+/**
+ * Read the asset section. A valid section fills `tree.assets` and `bytes`. An invalid one stays
+ * one `html` node, which a viewer shows as text (SL-11 FR-007).
+ */
+function buildAssets(
+  map: ByteMap,
+  regions: Regions,
+  found: { tree: Root; bytes: Map<string, Uint8Array>; diagnostics: Diagnostic[] },
+): BuildNode[] {
+  const region = regions.assets;
+  if (region === undefined) return [];
+  const value = map.text.slice(region.start, region.end);
+  const section = parseAssetSection(value);
+  for (const { rule, message, start, end } of section.diagnostics) {
+    found.diagnostics.push(report(map, rule, message, region.start + start, region.start + end));
+  }
+  if (!section.isValid) {
+    return [{ type: "html", value, startUnit: region.start, endUnit: region.end }];
+  }
+  found.tree.assets = section.entries.map(
+    ({ path, mediaType, size, sha256, status, start, end, bytes }): AssetEntry => {
+      if (bytes !== undefined) found.bytes.set(path, bytes);
+      const position = {
+        start: map.pointAt(region.start + start),
+        end: map.pointAt(region.start + end),
+      };
+      return { path, mediaType, size, sha256, status, position };
+    },
+  );
+  return [];
 }
 
 /** The file regions and their nodes, for a file within the file limit. */
@@ -140,7 +167,7 @@ function buildFile(
   tree: Root,
   options: ParseOptions,
   diagnostics: Diagnostic[],
-): void {
+): Map<string, Uint8Array> {
   const regions = findRegions(map, diagnostics);
   if (regions.bom) {
     diagnostics.push(report(map, "syntax.bom", "A UTF-8 byte order mark stands at byte 0.", 0, 1));
@@ -154,8 +181,11 @@ function buildFile(
     (options.fileName ?? "").endsWith(".tavola.md");
   tree.mode = isTavola ? "tavola" : "plain";
   const children = buildBodyNodes(map, regions, diagnostics);
-  const all = [...(frontMatter ? [frontMatter] : []), ...children, ...buildAssets(map, regions)];
+  const bytes = new Map<string, Uint8Array>();
+  const assets = buildAssets(map, regions, { tree, bytes, diagnostics });
+  const all = [...(frontMatter ? [frontMatter] : []), ...children, ...assets];
   tree.children = all.map((built) => toTreeNode(map, built));
+  return bytes;
 }
 
 /** Parse the bytes of one file. */
@@ -173,7 +203,7 @@ export function parse(bytes: Uint8Array, options: ParseOptions = {}): ParseResul
   if (isOverLimit) {
     const message = "The file is over 32 MiB, so it shows as plain text.";
     diagnostics.push(report(map, "limit.exceeded", message, 0, 0));
-    return { tree, diagnostics };
+    return { tree, diagnostics, assetBytes: new Map() };
   }
   if (decoded.firstBadByte !== undefined) {
     const unit = decoded.unitBytes.indexOf(decoded.firstBadByte);
@@ -181,6 +211,6 @@ export function parse(bytes: Uint8Array, options: ParseOptions = {}): ParseResul
       report(map, "syntax.encoding", "The file is not valid UTF-8.", unit, unit + 1),
     );
   }
-  buildFile(map, tree, options, diagnostics);
-  return { tree, diagnostics };
+  const assetBytes = buildFile(map, tree, options, diagnostics);
+  return { tree, diagnostics, assetBytes };
 }

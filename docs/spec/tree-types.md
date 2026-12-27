@@ -35,7 +35,8 @@ interface AssetEntry {
   mediaType: string;
   size: number;                        // decoded octets
   sha256: string;                      // 64 lowercase hex characters
-  status: "ok" | "mismatch" | "unused"; // mismatch: the magic bytes do not match the media type
+  status: "ok" | "mismatch" | "unused" | "limit"; // mismatch: the magic bytes do not match the media type;
+                                       // limit: it or an earlier asset is over a limit (U65)
   position: Position;                  // the header line and its base64 lines
 }
 interface FrontMatter extends Node {

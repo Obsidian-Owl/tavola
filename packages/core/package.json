@@ -14,6 +14,7 @@
     }
   },
   "dependencies": {
+    "@tavola/assets": "workspace:*",
     "decode-named-character-reference": "catalog:",
     "micromark": "catalog:",
     "micromark-extension-gfm": "catalog:",

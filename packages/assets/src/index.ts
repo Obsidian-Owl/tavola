@@ -1,5 +1,11 @@
-/* oxlint-disable unicorn/no-empty-file -- SL-11 adds the first export. */
 /**
- * `@tavola/assets`: reads and checks the asset section of a Tavola file. The package type makes
- * this file a module. It exports nothing until SL-11 adds the reader.
+ * `@tavola/assets`: reads and checks the asset section of a Tavola file (SL-11). It has no runtime
+ * dependency and does no I/O.
  */
+export {
+  type AssetSection,
+  type AssetSectionDiagnostic,
+  type AssetSectionEntry,
+  type AssetStatus,
+  parseAssetSection,
+} from "./parse-asset-section.ts";
