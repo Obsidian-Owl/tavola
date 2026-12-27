@@ -128,7 +128,8 @@ function allTableRows(markdown: string): string[][] {
     .map(cellsOf);
 }
 
-function cellsOf(line: string): string[] {
+/** The trimmed cells of one Markdown table line. */
+export function cellsOf(line: string): string[] {
   return line
     .split("|")
     .slice(1, -1)

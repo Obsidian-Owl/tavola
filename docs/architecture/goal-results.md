@@ -1,11 +1,11 @@
 # Goal results
 
 > **Summary**
-> - **What:** the one home of each measured result against a promise or a target, and of the parser case target of each area.
-> - **Who:** each session that reports a result or adds parser cases, and the project lead, who reads the [goal tracker](goal-tracker.md#1-promises).
+> - **What:** the one home of each measured result against a feature or a quality target, and of the parser case target of each area.
+> - **Who:** each session that reports a result or adds parser cases, and the project lead, who reads the [goal tracker](goal-tracker.md#1-features).
 > - **Decision:** a pull request that reports a result adds its row to §1 (U67). `mise run factory:goals` then writes the goal tracker from this file.
 
-**Status:** current. **Read next:** [goal tracker](goal-tracker.md#1-promises), [experiments](experiments.md#1-product-experiments), [pins §11](pins.md#11-quality-targets-for-v1).
+**Status:** current. **Read next:** [goal tracker](goal-tracker.md#1-features), [experiments](experiments.md#1-product-experiments), [pins §11](pins.md#11-quality-targets-for-v1).
 
 ## 1. Results
 
@@ -28,7 +28,7 @@ Each row is one result. The proof id is an experiment or a decision, such as `EX
 
 ## 2. Case targets
 
-The [M1 exit](roadmap.md#21-milestone-exit-criteria) needs 400 parser cases. Each area holds the cases whose `id` starts with one of its prefixes. The longest prefix wins. The owner writes the cases up to the target (U67). The M1 exit also runs the cases in Chromium, and no slice owns that run yet.
+The [M1 exit](roadmap.md#21-milestone-exit-criteria) needs 400 parser cases. Each area holds the cases whose `id` starts with one of its prefixes. The longest prefix wins. The owner writes the cases up to the target (U67). The M1 exit also runs the cases in Chromium, and no slice owns that run yet ([O53](open-items.md)).
 
 | Area | Prefixes | Target | Owner |
 |---|---|---|---|

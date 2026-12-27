@@ -1,34 +1,34 @@
 # Goal tracker
 
 > **Summary**
-> - **What:** each promise of the requirements and each quality target, with its latest result and trend, and the parser case count of each area.
+> - **What:** each feature of the requirements and each quality target, with its latest result and trend, and the parser case count of each area.
 > - **Who:** the project lead and each session that reports a result or adds a case.
 > - **Decision:** `mise run factory:goals` writes this page, and `factory:check` fails when it is stale (U67). Do not edit it by hand.
 
 **Status:** current. **Read next:** [goal results](goal-results.md#1-results), [traceability](traceability.md#1-features), [pins §11](pins.md#11-quality-targets-for-v1).
 
-## 1. Promises
+## 1. Features
 
-Each row is a feature of the [requirements](../requirements.md#key-features). [Traceability §1](traceability.md#1-features) gives its proof. [Experiments](experiments.md#1-product-experiments) give each target.
+Each row is a feature of the [requirements](../requirements.md#key-features). [Traceability §1](traceability.md#1-features) gives its proof. The success criterion of each proof experiment is its target.
 
-| Group | Feature | Proof | Verdict | Latest results | Trend |
-|---|---|---|---|---|---|
-| "Writing" | "Markdown at heart" | EXP-02, EXP-18 | misses | EXP-02 Tools that hide Tavola markup: 2 of 5 tools in full. Obsidian Live Preview fails. (partly, 2026-12-26, [EXP-02 report §2](../../features/011-plain-tools-yaml/report.md#2-display-s-001)). EXP-02 Saves that keep the id comments: 4 of 4 tools; VS Code and Obsidian saved 1 of 5 files (partly, 2026-12-26, [EXP-02 report §3](../../features/011-plain-tools-yaml/report.md#3-save-s-002)). EXP-02 GitHub slug equals the Tavola slug: No: GitHub gives `revenue-` for `revenue` (O35) (misses, 2026-12-26, [EXP-02 report §4](../../features/011-plain-tools-yaml/report.md#4-slugs-s-003)). EXP-18 YAML readers with Tavola values: 1 of 3. PyYAML and go-yaml give 86 of 200. (misses, 2026-12-26, [EXP-18 report §6](../../features/011-plain-tools-yaml/report.md#6-yaml-values-s-005)). EXP-18 Stable second format run: 220 of 220 cases (meets, 2026-12-26, [EXP-18 report §7](../../features/011-plain-tools-yaml/report.md#7-format-stability-s-006)). | first, first, first, first, first |
-| "Writing" | "Rich blocks by name" | EXP-01 | Not tested | EXP-01 in M0 | none |
-| "Writing" | "Check before sharing" | EXP-01 | Not tested | EXP-01 in M0 | none |
-| "Writing" | "Predictable for agents" | EXP-01 | Not tested | EXP-01 in M0 | none |
-| "Visuals" | "Charts and data tables" | EXP-07, EXP-11 | Not tested | EXP-07 in M2, EXP-11 in M2 | none |
-| "Visuals" | "Diagrams" | EXP-08 | misses | EXP-08 Diagrams that fit the subset: 70.4% of 490 (meets, 2026-12-27, [EXP-08 report §2](../../features/012-mermaid-subset-fit/report.md#2-fit)). EXP-08 Scene keeps each node, edge and label: 0 lost on the 50 grouped diagrams (meets, 2026-12-27, [EXP-08 report §5](../../features/012-mermaid-subset-fit/report.md#5-loss)). EXP-08 Converter cost in the page, O17 limit: 3.8 KiB and 106.8 ms with ELK (meets, 2026-12-27, [EXP-08 report §6](../../features/012-mermaid-subset-fit/report.md#6-cost)). EXP-08 Converter cost in a Worker, O17 limit: 111.5 KiB against 45 KiB, and 322.5 ms against 300 ms (O41) (misses, 2026-12-27, [EXP-08 report §7](../../features/012-mermaid-subset-fit/report.md#7-worker)). | first, first, first, first |
-| "Visuals" | "Doc and deck from one file" | EXP-09 | Not tested | EXP-09 in M3 | none |
-| "Visuals" | "Consistent look" | EXP-20 | Not tested | EXP-20 in M3 | none |
-| "Finding and reusing knowledge" | "Searchable by meaning" | EXP-05 | Not tested | EXP-05 in M4 | none |
-| "Finding and reusing knowledge" | "Precise citations" | EXP-15, EXP-17 | Not tested | EXP-15 in M3, EXP-17 in M4 | none |
-| "Finding and reusing knowledge" | "Self-describing" | EXP-05 | Not tested | EXP-05 in M4 | none |
-| "Safety" | "Safe to open from anyone" | EXP-03 | partly | EXP-03 Leak channels with no canary request: 16 of 18 channels in Chromium only (partly, 2026-12-27, [SL-16 spec §2](../../features/009-frame-sandbox/spec.md#2-scenarios)). | first |
-| "Safety" | "Self-contained by default" | EXP-03, EXP-04 | partly | EXP-03 Leak channels with no canary request: 16 of 18 channels in Chromium only (partly, 2026-12-27, [SL-16 spec §2](../../features/009-frame-sandbox/spec.md#2-scenarios)). | first |
-| "Safety" | "Organisation control" | EXP-21 | Not tested | EXP-21 in v1.1 | none |
-| "Extending" | "New components, same safety" | EXP-12 | Not tested | EXP-12 in M1 | none |
-| "Extending" | "Graceful fallback" | EXP-11 | Not tested | EXP-11 in M2 | none |
+| Group | Feature | Target | Proof | Verdict | Latest results | Trend |
+|---|---|---|---|---|---|---|
+| "Writing" | "Markdown at heart" | [experiments §1](experiments.md#1-product-experiments) | EXP-02, EXP-18 | misses | EXP-02 Tools that hide Tavola markup: 2 of 5 tools in full. Obsidian Live Preview fails. (partly, 2026-12-26, [EXP-02 report §2](../../features/011-plain-tools-yaml/report.md#2-display-s-001)). EXP-02 Saves that keep the id comments: 4 of 4 tools; VS Code and Obsidian saved 1 of 5 files (partly, 2026-12-26, [EXP-02 report §3](../../features/011-plain-tools-yaml/report.md#3-save-s-002)). EXP-02 GitHub slug equals the Tavola slug: No: GitHub gives `revenue-` for `revenue` (O35) (misses, 2026-12-26, [EXP-02 report §4](../../features/011-plain-tools-yaml/report.md#4-slugs-s-003)). EXP-18 YAML readers with Tavola values: 1 of 3. PyYAML and go-yaml give 86 of 200. (misses, 2026-12-26, [EXP-18 report §6](../../features/011-plain-tools-yaml/report.md#6-yaml-values-s-005)). EXP-18 Stable second format run: 220 of 220 cases (meets, 2026-12-26, [EXP-18 report §7](../../features/011-plain-tools-yaml/report.md#7-format-stability-s-006)). | first, first, first, first, first |
+| "Writing" | "Rich blocks by name" | [experiments §1](experiments.md#1-product-experiments) | EXP-01 | Not tested | EXP-01 in M0 | none |
+| "Writing" | "Check before sharing" | [experiments §1](experiments.md#1-product-experiments) | EXP-01 | Not tested | EXP-01 in M0 | none |
+| "Writing" | "Predictable for agents" | [experiments §1](experiments.md#1-product-experiments) | EXP-01 | Not tested | EXP-01 in M0 | none |
+| "Visuals" | "Charts and data tables" | [experiments §1](experiments.md#1-product-experiments) | EXP-07, EXP-11 | Not tested | EXP-07 in M2, EXP-11 in M2 | none |
+| "Visuals" | "Diagrams" | [experiments §1](experiments.md#1-product-experiments) | EXP-08 | misses | EXP-08 Diagrams that fit the subset: 70.4% of 490 (meets, 2026-12-27, [EXP-08 report §2](../../features/012-mermaid-subset-fit/report.md#2-fit)). EXP-08 Scene keeps each node, edge and label: 0 lost on the 50 grouped diagrams (meets, 2026-12-27, [EXP-08 report §5](../../features/012-mermaid-subset-fit/report.md#5-loss)). EXP-08 Converter cost in the page, O17 limit: 3.8 KiB and 106.8 ms with ELK (meets, 2026-12-27, [EXP-08 report §6](../../features/012-mermaid-subset-fit/report.md#6-cost)). EXP-08 Converter cost in a Worker, O17 limit: 111.5 KiB against 45 KiB, and 322.5 ms against 300 ms (O41) (misses, 2026-12-27, [EXP-08 report §7](../../features/012-mermaid-subset-fit/report.md#7-worker)). | first, first, first, first |
+| "Visuals" | "Doc and deck from one file" | [experiments §1](experiments.md#1-product-experiments) | EXP-09 | Not tested | EXP-09 in M3 | none |
+| "Visuals" | "Consistent look" | [experiments §1](experiments.md#1-product-experiments) | EXP-20 | Not tested | EXP-20 in M3 | none |
+| "Finding and reusing knowledge" | "Searchable by meaning" | [experiments §1](experiments.md#1-product-experiments) | EXP-05 | Not tested | EXP-05 in M4 | none |
+| "Finding and reusing knowledge" | "Precise citations" | [experiments §1](experiments.md#1-product-experiments) | EXP-15, EXP-17 | Not tested | EXP-15 in M3, EXP-17 in M4 | none |
+| "Finding and reusing knowledge" | "Self-describing" | [experiments §1](experiments.md#1-product-experiments) | EXP-05 | Not tested | EXP-05 in M4 | none |
+| "Safety" | "Safe to open from anyone" | [experiments §1](experiments.md#1-product-experiments) | EXP-03 | partly | EXP-03 Leak channels with no canary request: 16 of 18 channels in Chromium only (partly, 2026-12-27, [SL-16 spec §2](../../features/009-frame-sandbox/spec.md#2-scenarios)). | first |
+| "Safety" | "Self-contained by default" | [experiments §1](experiments.md#1-product-experiments) | EXP-03, EXP-04 | partly | EXP-03 Leak channels with no canary request: 16 of 18 channels in Chromium only (partly, 2026-12-27, [SL-16 spec §2](../../features/009-frame-sandbox/spec.md#2-scenarios)). Not tested: EXP-04 in M2. | first |
+| "Safety" | "Organisation control" | [experiments §1](experiments.md#1-product-experiments) | EXP-21 | Not tested | EXP-21 in v1.1 | none |
+| "Extending" | "New components, same safety" | [experiments §1](experiments.md#1-product-experiments) | EXP-12 | Not tested | EXP-12 in M1 | none |
+| "Extending" | "Graceful fallback" | [experiments §1](experiments.md#1-product-experiments) | EXP-11 | Not tested | EXP-11 in M2 | none |
 
 ## 2. Quality targets
 

@@ -149,7 +149,24 @@ describe("goals", () => {
     );
   });
 
-  it("checks nothing where the results file is absent, and reports a missing page", () => {
+  it("lists the untested proof ids of a row beside its results", () => {
+    const page = renderGoalTracker(
+      inputs({
+        features: [{ cells: ["a", "b"], proofs: ["EXP-06", "EXP-09"] }],
+        milestones: new Map([
+          ["EXP-06", "M0"],
+          ["EXP-09", "M3"],
+        ]),
+        results: [result("2026-12-01", "meets")],
+      }),
+    );
+    assert.match(
+      page,
+      /\| meets \| EXP-06 Time: 1 \(meets.*\)\. Not tested: EXP-09 in M3\. \| first \|/,
+    );
+  });
+
+  it("checks nothing where goal results are absent, and reports a missing page", () => {
     assert.deepEqual(checkGoalTracker(new Fixture({}).root), []);
     assert.match(checkGoalTracker(new Fixture(SOURCES).root)[0] ?? "", /stale or missing/);
   });

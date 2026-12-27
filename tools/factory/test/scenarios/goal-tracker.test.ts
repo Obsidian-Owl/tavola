@@ -90,6 +90,8 @@ function goalRepo(files: Record<string, string> = {}): Fixture {
     "conformance/cases/pkg/pkg-assets-001.json": parserCase("pkg-assets-001"),
     "conformance/cases/syn/syn-alert-001.json": parserCase("syn-alert-001"),
     "conformance/cases/val/val-only-001.json": parserCase("val-only-001", ["validator"]),
+    "calm/model.json": JSON.stringify({ nodes: [] }),
+    "docs/register.md": "Decisions\n",
     ...files,
   });
 }
@@ -106,6 +108,19 @@ function readPage(fixture: Fixture): string {
   return readFileSync(join(fixture.root, PAGE), "utf8");
 }
 
+/** The first cells of the data rows of the table under the heading that contains `heading`. */
+function listRowLabels(page: string, heading: string): string[] {
+  const lines = page.split("\n");
+  const start = lines.findIndex((line) => line.startsWith("## ") && line.includes(heading));
+  const rows: string[] = [];
+  for (const line of lines.slice(start + 1)) {
+    if (line.startsWith("## ")) break;
+    if (line.startsWith("| ") && !line.startsWith("|---"))
+      rows.push(line.split("|")[1]?.trim() ?? "");
+  }
+  return rows.slice(1);
+}
+
 /** The table row whose first cell starts with `label`. */
 function findRow(page: string, label: string): string {
   const row = page.split("\n").find((line) => line.startsWith(`| ${label}`));
@@ -120,8 +135,16 @@ describe("goal tracker", () => {
     assert.equal(run.code, 0, run.output);
     const page = readPage(fixture);
 
+    assert.deepEqual(listRowLabels(page, "1. Features"), ['"Writing"', '"Visuals"']);
+    assert.deepEqual(listRowLabels(page, "2. Quality targets"), [
+      "Implementation cost",
+      "Experience",
+      "Behaviour with JavaScript off",
+    ]);
+
     const fast = findRow(page, '"Writing"');
     assert.match(fast, /"Fast core"/);
+    assert.match(fast, /experiments\.md#1-product-experiments/, "a feature row links its target");
     assert.match(fast, /44 ms/);
     assert.doesNotMatch(fast, /210 ms/);
     assert.match(fast, /better/);
@@ -135,6 +158,11 @@ describe("goal tracker", () => {
     assert.match(cost, /pins\.md#11-quality-targets-for-v1/);
     assert.doesNotMatch(cost, /The time budgets hold/, "the page links the target, not a copy");
     assert.match(cost, /44 ms/);
+    assert.match(cost, /better/);
+
+    const experience = findRow(page, "Experience");
+    assert.match(experience, /Not tested/);
+    assert.match(experience, /EXP-09 in M3/);
 
     const scriptOff = findRow(page, "Behaviour with JavaScript off");
     assert.match(scriptOff, /Not tested/);
@@ -149,13 +177,16 @@ describe("goal tracker", () => {
     assert.equal(runFactory(fixture, ["goals"]).code, 0);
     fixture.write({ [PAGE]: `${readPage(fixture)}\nA hand edit.\n` });
 
+    assert.equal(runFactory(fixture, ["codeowners", "--write"]).code, 0);
     const stale = runFactory(fixture, ["check"]);
-    assert.notEqual(stale.code, 0, stale.output);
-    assert.match(stale.output, /goal-tracker\.md/);
-    assert.match(stale.output, /mise run factory:goals/);
+    assert.equal(stale.code, 1, stale.output);
+    const problems = stale.output.split("\n").filter((line) => line.includes("goal-tracker.md"));
+    assert.equal(problems.length, 1, stale.output);
+    assert.match(problems[0] ?? "", /mise run factory:goals/);
 
     assert.equal(runFactory(fixture, ["goals"]).code, 0);
     const current = runFactory(fixture, ["check"]);
+    assert.equal(current.code, 0, current.output);
     assert.doesNotMatch(current.output, /goal-tracker\.md/);
     assert.doesNotMatch(current.output, /factory:goals/);
   });

@@ -31,8 +31,8 @@ The slice has three parts. Each fact keeps one home, and the page links targets 
 
 - **Results log.** A new log in `docs/architecture/` holds one row for each measured result: the date, the measure, the value and a link to its report. A pull request that reports a result adds its row (U67). The slice seeds it from the reports on `main`, such as EXP-06 and EXP-08.
 - **Goal tracker.** `mise run factory:goals` writes `docs/architecture/goal-tracker.md`. It has one row for each feature of the [traceability](../../docs/architecture/traceability.md#1-features) table, plus the "Presentation against HTML" row of pins §11 from PR 41. Each row links its target, and gives the latest result and its trend: better, worse, same or first. A promise with no result says "Not tested", with its experiment and milestone. `factory:check` fails when the page is stale, so each merge refreshes it.
-- **Case targets.** A table gives each area of parser cases a target and an owning slice, with a sum of 400. The tracker counts the cases on `main` against each target. The draft split is base syntax 80, front matter and version 40, Tavola YAML 50, rich blocks 40, HTML and containers 30, assets 40, ids 40, limits 40 and encoding 40. The spec fixes the numbers.
-- **Back-fill slice.** The project lead chose on 27 December 2026 to add SL-66, a new M1 row. It owns the cases of the done areas, the `R-SYN` ids and `tools/spec-extract`. This slice adds the row with Status Not ready, and names SL-66 as the owner in the case targets.
+- **Case targets.** A table gives each area of parser cases a target and an owning slice, with a sum of 400. The tracker counts the cases on `main` against each target. [Goal results §2](../../docs/architecture/goal-results.md#2-case-targets) holds the numbers.
+- **Back-fill slice.** The project lead chose on 27 December 2026 to add SL-66, a new M1 row. It owns the cases of the done areas, the `R-SYN` ids and `tools/spec-extract`. This slice adds the row, Ready once SL-61 is Done, and names SL-66 as the owner in the case targets.
 
 ## 3. Non-goals
 

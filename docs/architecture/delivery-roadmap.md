@@ -5,7 +5,7 @@
 > - **Who:** the project lead, who picks the next slices, and each agent or person who builds one.
 > - **Decision:** build any slice whose needs are done. Freeze contracts before fan-out. Each session designs its own slice inside its outcome, paths and proof.
 
-**Status:** current. **Read next:** [milestones](roadmap.md#1-milestones), [exit criteria](roadmap.md#2-exit-criteria-and-platform-gates), [factory steps](../factory/README.md#3-steps-and-gates).
+**Status:** current. **Read next:** [milestones](roadmap.md#1-milestones), [exit criteria](roadmap.md#2-exit-criteria-and-platform-gates), [factory steps](../factory/README.md#3-steps-and-gates), [goal tracker](goal-tracker.md#1-features).
 
 ## 1. How to use this roadmap
 

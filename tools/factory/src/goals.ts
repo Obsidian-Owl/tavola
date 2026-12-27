@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { findFiles, readText } from "./files.ts";
+import { cellsOf } from "./lexicon.ts";
 
 /** The goal tracker page that `factory goals` writes (U67). */
 export const GOAL_TRACKER = "docs/architecture/goal-tracker.md";
-/** The one home of each measured result and of the case targets (U67). */
+/** Goal results: the one home of each measured result and of the case targets (U67). */
 const GOAL_RESULTS = "docs/architecture/goal-results.md";
 const TRACEABILITY = "docs/architecture/traceability.md";
 const PINS = "docs/architecture/pins.md";
@@ -55,8 +56,11 @@ export interface GoalInputs {
   readonly parserCases: readonly string[];
 }
 
-/** The rows of the first table under the heading that contains `heading` and whose first header is `first`. */
-function loadTable(
+/**
+ * The rows of the first table under the heading that contains `heading` and whose first header is
+ * `first`. Unlike `tableRows`, it checks the columns and the cell count, and keeps line numbers (FR-009).
+ */
+function buildTableRows(
   markdown: string,
   file: string,
   heading: string,
@@ -100,14 +104,6 @@ function cellOf(row: TableRow, column: string): string {
   return row.cells.get(column) ?? "";
 }
 
-function cellsOf(line: string): string[] {
-  if (!line.startsWith("|")) return [];
-  return line
-    .split("|")
-    .slice(1, -1)
-    .map((cell) => cell.trim());
-}
-
 function findProofIds(cell: string): string[] {
   return [...new Set(cell.match(PROOF_ID) ?? [])];
 }
@@ -137,9 +133,9 @@ function loadParserCases(root: string): string[] {
   return ids;
 }
 
-function loadResults(text: string): GoalResult[] {
+function buildResults(text: string): GoalResult[] {
   const columns = ["Date", "Proof", "Measure", "Value", "Verdict", "Evidence"];
-  return loadTable(text, GOAL_RESULTS, "Results", "Date", columns).map((row) => {
+  return buildTableRows(text, GOAL_RESULTS, "Results", "Date", columns).map((row) => {
     const verdict = cellOf(row, "Verdict");
     if (!VERDICTS.includes(verdict)) {
       throw new Error(
@@ -162,9 +158,9 @@ function loadResults(text: string): GoalResult[] {
   });
 }
 
-function loadTargets(text: string): CaseTarget[] {
+function buildTargets(text: string): CaseTarget[] {
   const columns = ["Area", "Prefixes", "Target", "Owner"];
-  return loadTable(text, GOAL_RESULTS, "Case targets", "Area", columns).map((row) => {
+  return buildTableRows(text, GOAL_RESULTS, "Case targets", "Area", columns).map((row) => {
     const target = Number(cellOf(row, "Target"));
     if (!Number.isInteger(target) || target < 0) {
       throw new Error(
@@ -184,19 +180,19 @@ export function loadGoalInputs(root: string): GoalInputs {
   const pins = readRequired(root, PINS);
   const experiments = readRequired(root, EXPERIMENTS);
   const results = readRequired(root, GOAL_RESULTS);
-  const features = loadTable(traceability, TRACEABILITY, "1. Features", "Group", [
+  const features = buildTableRows(traceability, TRACEABILITY, "1. Features", "Group", [
     "Feature",
     "Proof",
   ]).map((row) => ({
     cells: [cellOf(row, "Group"), cellOf(row, "Feature")],
     proofs: findProofIds(cellOf(row, "Proof")),
   }));
-  const criteria = loadTable(pins, PINS, "11. Quality targets", "Criterion", ["Proof"]).map(
+  const criteria = buildTableRows(pins, PINS, "11. Quality targets", "Criterion", ["Proof"]).map(
     (row) => ({ cells: [cellOf(row, "Criterion")], proofs: findProofIds(cellOf(row, "Proof")) }),
   );
   const milestones = new Map<string, string>();
   for (const heading of ["1. Product experiments", "2. Platform experiments"]) {
-    for (const row of loadTable(experiments, EXPERIMENTS, heading, "ID", ["Milestone"])) {
+    for (const row of buildTableRows(experiments, EXPERIMENTS, heading, "ID", ["Milestone"])) {
       milestones.set(cellOf(row, "ID"), cellOf(row, "Milestone"));
     }
   }
@@ -204,8 +200,8 @@ export function loadGoalInputs(root: string): GoalInputs {
     features,
     criteria,
     milestones,
-    results: loadResults(results),
-    targets: loadTargets(results),
+    results: buildResults(results),
+    targets: buildTargets(results),
     parserCases: loadParserCases(root),
   };
 }
@@ -235,7 +231,7 @@ export function buildTrend(results: readonly GoalResult[], latest: GoalResult): 
   return change < 0 ? "worse" : "same";
 }
 
-/** The newest result of each proof id and measure of a row, in the order of first report. */
+/** The newest result of each proof id and measure of a row, in the order of latest report. */
 function findLatestResults(
   results: readonly GoalResult[],
   proofs: readonly string[],
@@ -258,22 +254,43 @@ function findWorstVerdict(latest: readonly GoalResult[]): string {
   return VERDICT_ORDER[Math.min(...ranked)] ?? "baseline";
 }
 
-/** The Verdict, Results and Trend cells of one row. */
-function renderResultCells(inputs: GoalInputs, proofs: readonly string[]): string {
-  const latest = findLatestResults(inputs.results, proofs);
-  if (latest.length === 0) {
-    const untested = proofs.map((proof) => {
+/** The proof ids of a row with no result, each with its milestone where it is an experiment. */
+function findUntested(inputs: GoalInputs, proofs: readonly string[]): string[] {
+  const tested = new Set(inputs.results.map((result) => result.proof));
+  return proofs
+    .filter((proof) => !tested.has(proof))
+    .map((proof) => {
       const milestone = inputs.milestones.get(proof);
       return milestone === undefined ? proof : `${proof} in ${milestone}`;
     });
+}
+
+/** The Verdict, Latest results and Trend cells of one row (FR-004, FR-005). */
+function renderResultCells(inputs: GoalInputs, proofs: readonly string[]): string {
+  const latest = findLatestResults(inputs.results, proofs);
+  const untested = findUntested(inputs, proofs);
+  if (latest.length === 0) {
     return `Not tested | ${untested.join(", ") || "no proof id"} | none`;
   }
   const cells = latest.map(
     (result) =>
-      `${result.proof} ${result.measure}: ${result.value} (${result.verdict}, ${result.date}, ${result.evidence})`,
+      `${result.proof} ${result.measure}: ${result.value} (${result.verdict}, ${result.date}, ${result.evidence}).`,
   );
+  if (untested.length > 0) cells.push(`Not tested: ${untested.join(", ")}.`);
   const trends = latest.map((result) => buildTrend(inputs.results, result));
-  return `${findWorstVerdict(latest)} | ${cells.map((cell) => `${cell}.`).join(" ")} | ${trends.join(", ")}`;
+  return `${findWorstVerdict(latest)} | ${cells.join(" ")} | ${trends.join(", ")}`;
+}
+
+/** The link to the home of a feature's target: the success criteria of its experiments (FR-003). */
+function renderTargetLink(proofs: readonly string[]): string {
+  const links: string[] = [];
+  if (proofs.some((proof) => proof.startsWith("EXP-"))) {
+    links.push("[experiments §1](experiments.md#1-product-experiments)");
+  }
+  if (proofs.some((proof) => proof.startsWith("X-ENG-"))) {
+    links.push("[experiments §2](experiments.md#2-platform-experiments)");
+  }
+  return links.join(", ") || "none";
 }
 
 /** The area of a case id: the target with the longest prefix of the id. */
@@ -320,21 +337,21 @@ export function renderGoalTracker(inputs: GoalInputs): string {
     "# Goal tracker",
     "",
     "> **Summary**",
-    "> - **What:** each promise of the requirements and each quality target, with its latest result and trend, and the parser case count of each area.",
+    "> - **What:** each feature of the requirements and each quality target, with its latest result and trend, and the parser case count of each area.",
     "> - **Who:** the project lead and each session that reports a result or adds a case.",
     "> - **Decision:** `mise run factory:goals` writes this page, and `factory:check` fails when it is stale (U67). Do not edit it by hand.",
     "",
     "**Status:** current. **Read next:** [goal results](goal-results.md#1-results), [traceability](traceability.md#1-features), [pins §11](pins.md#11-quality-targets-for-v1).",
     "",
-    "## 1. Promises",
+    "## 1. Features",
     "",
-    `Each row is a feature of the [requirements](../requirements.md#key-features). [Traceability §1](traceability.md#1-features) gives its proof. [Experiments](experiments.md#1-product-experiments) give each target.`,
+    `Each row is a feature of the [requirements](../requirements.md#key-features). [Traceability §1](traceability.md#1-features) gives its proof. The success criterion of each proof experiment is its target.`,
     "",
-    "| Group | Feature | Proof | Verdict | Latest results | Trend |",
-    "|---|---|---|---|---|---|",
+    "| Group | Feature | Target | Proof | Verdict | Latest results | Trend |",
+    "|---|---|---|---|---|---|---|",
     ...inputs.features.map(
       (row) =>
-        `| ${row.cells.join(" | ")} | ${row.proofs.join(", ") || "none"} | ${renderResultCells(inputs, row.proofs)} |`,
+        `| ${row.cells.join(" | ")} | ${renderTargetLink(row.proofs)} | ${row.proofs.join(", ") || "none"} | ${renderResultCells(inputs, row.proofs)} |`,
     ),
     "",
     "## 2. Quality targets",
@@ -357,7 +374,7 @@ export function renderGoalTracker(inputs: GoalInputs): string {
     "## 4. Other results",
     "",
     others.length === 0
-      ? "None. Each result belongs to a promise or a quality target."
+      ? "None. Each result belongs to a feature or a quality target."
       : [
           "| Proof | Verdict | Latest results | Trend |",
           "|---|---|---|---|",
@@ -369,7 +386,7 @@ export function renderGoalTracker(inputs: GoalInputs): string {
   ].join("\n");
 }
 
-/** The stale page problem of `factory check`, or none. The check runs only where the results file exists. */
+/** The stale page problem of `factory check`, or none. The check runs only where goal results exist. */
 export function checkGoalTracker(root: string): string[] {
   if (readText(root, GOAL_RESULTS) === undefined) return [];
   let page: string;
