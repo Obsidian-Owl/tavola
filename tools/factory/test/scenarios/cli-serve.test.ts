@@ -33,6 +33,12 @@ describe("021 binary and serve protocol", () => {
     assert.equal(json.status, 0);
     assert.equal(json.stdout.split("\n").length, 2, "one line");
     assert.deepEqual(JSON.parse(json.stdout), { version: VERSION });
+    if (process.env.TAVOLA_BIN !== undefined && process.env.TAVOLA_BIN !== "") {
+      // The binary ignores NODE_OPTIONS, so the environment cannot load code into it.
+      const guarded = runCli(["version", "--json"], { NODE_OPTIONS: "--require=/nonexistent.js" });
+      assert.equal(guarded.status, 0, guarded.stderr);
+      assert.deepEqual(JSON.parse(guarded.stdout), { version: VERSION });
+    }
     for (const args of [["frobnicate"], ["serve"], ["version", "--yaml"]]) {
       const bad = runCli(args);
       assert.equal(bad.status, 2, `exit code of ${args.join(" ")}`);

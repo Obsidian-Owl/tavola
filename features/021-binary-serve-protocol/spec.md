@@ -31,13 +31,13 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/`. A test runs
 
 | Id | Given | When | Then | Test |
 |---|---|---|---|---|
-| S-001 | The CLI | The caller runs `tavola version`, `tavola version --json`, an unknown command and `serve` with no `--stdio` | The first two print the package version, as text and as JSON, and exit 0. The last two print usage to standard error and exit 2. | 3, from the plan |
+| S-001 | The CLI | The caller runs `tavola version`, `tavola version --json`, an unknown command and `serve` with no `--stdio` | The first two print the package version, as text and as JSON, and exit 0. The last two print usage to standard error and exit 2. The binary ignores `NODE_OPTIONS`. | 3, from the plan |
 | S-002 | `serve --stdio` | The caller writes three `parse` requests, with `text`, at once | Three responses come back in request order, each with `ok: true` and the tree and diagnostics that `parse` of `@tavola/core` gives | 3, from the plan |
 | S-003 | `serve --stdio` | The caller sends `bytes` in base64, for valid UTF-8 and for invalid bytes | Each result equals `parse` of those exact bytes. The invalid bytes give U+FFFD, as in the core (U50). | 3, from the plan |
 | S-004 | `serve --stdio` | The caller sends a line that is not JSON, a JSON array, a request with no `id`, both `text` and `bytes`, bad base64 and an unknown `op` | Each line gets one error response with the code of FR-006. A valid request after them still gets its result. | 3, from the plan |
 | S-005 | `serve --stdio` | The caller sends `validate` and `fix` | Each gets the error `op.unsupported` | 3, from the plan |
-| S-006 | `serve --stdio` | The caller sends an O46 body, such as 16,000 `*` pairs, then a valid request | The first gets `limit.exceeded` within 2 s plus 1 s. The second gets its result. | 3, from the plan |
-| S-007 | `serve --stdio` | The caller sends one line over the cap of FR-008, then a valid request | The first gets `request.too-large`, and the process memory stays under the cap plus 256 MiB. The second gets its result. | 3, from the plan |
+| S-006 | `serve --stdio` | The caller sends an O46 body, such as 16,000 `*` pairs, then a valid request | The first gets `parse.timeout` after 2 s and within 3 s. The second gets its result. | 3, from the plan |
+| S-007 | `serve --stdio` | The caller sends a 400 MiB line, then a 30 MB file in base64, then a valid request | The first gets `request.too-large`, and the process memory stays under the cap plus 256 MiB. The second and third get results. | 3, from the plan |
 | S-008 | The binary built on the host | The harness runs all parser cases through the binary adapter | Every case passes, as it does through the Node adapter | 3, from the plan |
 
 The CI job of FR-011 runs S-001, S-002 and S-008 on each of the six targets.
@@ -51,11 +51,11 @@ The CI job of FR-011 runs S-001, S-002 and S-008 on each of the six targets.
 | FR-003 | A request is one JSON object on one line, ended by `\n`. It holds `id`, an integer or a string, `op`, one of `parse`, `validate` and `fix`, and `input`, an object. A `\r` before the `\n` is allowed. |
 | FR-004 | `input` holds exactly one of `text`, a string, and `bytes`, base64 with padding as in RFC 4648 §4. It MAY hold `fileName`, a string, which `parse` receives. |
 | FR-005 | `serve` MUST answer each request with one line, in request order. A good `parse` gives `{"id", "ok": true, "result": {"tree", "diagnostics"}}`, as `parse` of `@tavola/core` gives them. `text` reaches `parse` as its UTF-8 bytes. |
-| FR-006 | Each failure MUST give `{"id", "ok": false, "error": {"code", "message"}}`. `id` is the request's, or `null` if the line has no valid `id`. Codes: `request.invalid` for any line that breaks FR-003 or FR-004, and `op.unsupported` for `validate` and `fix`. |
-| FR-007 | Each parse MUST run in a Worker thread. If it runs past the 2 s parse time limit of [pins §10](../../docs/architecture/pins.md#10-resource-limits), `serve` MUST end the Worker, answer `limit.exceeded` and start a new Worker. A Worker that ends for any other reason gives `parse.failed`. |
-| FR-008 | A line over 48 MiB, which holds a 32 MiB file in base64 and its envelope, MUST give `request.too-large`. `serve` MUST NOT hold more than the cap of one line in memory. It drops the rest of that line. |
+| FR-006 | Each failure MUST give `{"id", "ok": false, "error": {"code", "message"}}`. `id` is the request's, or `null` if the line has no valid `id`. [Implementation §3.2](../../docs/architecture/implementation.md#32-the-binary) gives each code and its trigger. |
+| FR-007 | Each parse MUST run in a Worker thread. The time starts when the Worker is ready. If a parse runs past the parse time limit of [pins §10](../../docs/architecture/pins.md#10-resource-limits), `serve` MUST end the Worker, answer `parse.timeout` and start a new Worker. A Worker that ends for any other reason gives `parse.failed`. |
+| FR-008 | A line over the serve request line limit of pins §10 MUST give `request.too-large`. `serve` MUST NOT hold more than the cap of one line in memory. It drops the rest of that line. |
 | FR-009 | After any error, `serve` MUST stay alive and answer the next line. At the end of standard input, it MUST answer each pending request, then exit with code 0. |
-| FR-010 | `node --build-sea`, with the Node.js version of [pins §4](../../docs/architecture/pins.md#4-runtimes), MUST build the binary from a bundle of `@tavola/cli`. The binary needs no file beside it and loads no native addon. |
+| FR-010 | `node --build-sea`, with the Node.js version of [pins §4](../../docs/architecture/pins.md#4-runtimes), MUST build the binary from a bundle of `@tavola/cli`. The binary needs no file beside it, loads no native addon and ignores `NODE_OPTIONS`. |
 | FR-011 | A CI job MUST build the binary on a native runner for each of the six targets of pins §4. On each runner, it runs `version --json`, one `parse` request and all parser cases through the binary adapter. |
 | FR-012 | The binary adapter in `tools/conformance/` MUST turn each case request of [conformance §4](../../docs/spec/conformance.md#4-adapters-and-results) into a `parse` request with `bytes`, and answer with the tree and diagnostics. |
 

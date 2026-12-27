@@ -25,8 +25,8 @@ describe("021 serve limits", () => {
     const elapsed = performance.now() - started;
     assert.equal(response.id, 1);
     assert.equal(response.ok, false);
-    assert.equal(errorCode(response), "limit.exceeded");
-    assert.ok(elapsed < 3000, `answered in ${Math.round(elapsed)} ms`);
+    assert.equal(errorCode(response), "parse.timeout");
+    assert.ok(elapsed >= 2000 && elapsed < 3000, `answered in ${Math.round(elapsed)} ms`);
     session.write(parseLine(2, { text: "# after\n" }));
     assert.deepEqual(await session.next(), {
       id: 2,
@@ -36,23 +36,35 @@ describe("021 serve limits", () => {
     assert.equal(await session.close(), 0);
   });
 
-  it("021/S-007 serve answers a line over the cap with request.too-large and stays small", async () => {
+  it("021/S-007 serve answers a line over the cap with request.too-large and stays small", async (context) => {
     const session = new ServeSession();
     const chunk = "a".repeat(MEBIBYTE);
-    session.write('{"id": 1, "op": "parse", "input": {"text": "');
-    for (let written = 0; written <= LINE_CAP; written += MEBIBYTE) session.write(chunk);
-    session.write('"}}\n');
-    const response = await session.next(60_000);
+    await session.writeAndDrain('{"id": 1, "op": "parse", "input": {"text": "');
+    // 400 MiB, far over the cap plus the memory margin, so a serve that held the line would fail.
+    for (let written = 0; written < 400 * MEBIBYTE; written += MEBIBYTE) {
+      // oxlint-disable-next-line no-await-in-loop -- each chunk waits for the pipe to drain.
+      await session.writeAndDrain(chunk);
+    }
+    await session.writeAndDrain('"}}\n');
+    const response = await session.next(120_000);
     assert.equal(response.ok, false);
     assert.equal(response.id, null);
     assert.equal(errorCode(response), "request.too-large");
     const peak = peakMemory(session.child.pid);
-    if (peak !== undefined) {
+    if (process.platform === "linux") {
+      assert.ok(peak !== undefined, "VmHWM is in /proc on Linux");
       assert.ok(peak < LINE_CAP + 256 * MEBIBYTE, `peak memory ${Math.round(peak / MEBIBYTE)} MiB`);
+    } else {
+      context.diagnostic("the memory check reads /proc, so it runs on Linux only");
     }
-    session.write(parseLine(2, { text: "# after\n" }));
+    // A 30 MB file in base64 is under the cap, so it gets a result (FR-008).
+    await session.writeAndDrain(parseLine(2, { bytes: "AAAA".repeat(10_000_000) }));
+    const large = await session.next(120_000);
+    assert.equal(large.id, 2);
+    assert.equal(large.ok, true);
+    session.write(parseLine(3, { text: "# after\n" }));
     assert.deepEqual(await session.next(), {
-      id: 2,
+      id: 3,
       ok: true,
       result: await expectedResult(Buffer.from("# after\n")),
     });

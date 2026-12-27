@@ -6,16 +6,13 @@
 import { spawn, spawnSync } from "node:child_process";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
+import { isRecord } from "./case.ts";
 
 const SOURCE_CLI = fileURLToPath(new URL("../../../packages/cli/src/cli.ts", import.meta.url));
 
 function command(): [string, ...string[]] {
   const binary = process.env.TAVOLA_BIN;
   return binary === undefined || binary === "" ? [process.execPath, SOURCE_CLI] : [binary];
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 const [program, ...first] = command();

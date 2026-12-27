@@ -51,6 +51,8 @@ writeFileSync(
     disableExperimentalSEAWarning: true,
     useCodeCache: false,
     useSnapshot: false,
+    // NODE_OPTIONS never reaches the parser of hostile files, so it cannot add --require or --inspect.
+    execArgvExtension: "none",
   })}\n`,
 );
 run(process.execPath, ["--build-sea", config]);

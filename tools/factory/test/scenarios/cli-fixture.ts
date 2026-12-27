@@ -3,6 +3,7 @@
  * or the CLI from source with Node.
  */
 import { type ChildProcessWithoutNullStreams, spawn, spawnSync } from "node:child_process";
+import { once } from "node:events";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { REPO_ROOT } from "./names-fixture.ts";
@@ -31,11 +32,11 @@ export interface CliRun {
   stderr: string;
 }
 
-export function runCli(args: string[]): CliRun {
+export function runCli(args: string[], environment: NodeJS.ProcessEnv = {}): CliRun {
   const [command, ...first] = cliCommand();
   const result = spawnSync(command, [...first, ...args], {
     encoding: "utf8",
-    env: childEnvironment(),
+    env: { ...childEnvironment(), ...environment },
     timeout: 30_000,
   });
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
@@ -96,6 +97,11 @@ export class ServeSession {
 
   write(text: string): void {
     this.child.stdin.write(text);
+  }
+
+  /** Write text and wait until the pipe drains, so a large line never sits in this process. */
+  async writeAndDrain(text: string): Promise<void> {
+    if (!this.child.stdin.write(text)) await once(this.child.stdin, "drain");
   }
 
   /** The next response, parsed. Fails after the timeout. */

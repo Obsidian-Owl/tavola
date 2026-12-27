@@ -21,21 +21,70 @@ type Outcome =
   | { kind: "timeout" }
   | { kind: "failed"; message: string };
 
-function startWorker(): Worker {
-  return typeof TAVOLA_WORKER_SOURCE === "string"
-    ? new Worker(TAVOLA_WORKER_SOURCE, { eval: true })
-    : new Worker(new URL("./parse-worker.ts", import.meta.url));
+/** One Worker, and whether it has loaded the core and can take a request. */
+interface Slot {
+  worker: Worker;
+  /** `undefined` once the Worker is ready, or why it failed to start. */
+  ready: Promise<string | undefined>;
+  ended: boolean;
 }
 
-/** Keeps one Worker, and replaces it after a timeout or a fault. */
-class ParseRunner {
-  private worker: Worker | undefined;
+function startWorker(): Slot {
+  const worker =
+    typeof TAVOLA_WORKER_SOURCE === "string"
+      ? new Worker(TAVOLA_WORKER_SOURCE, { eval: true })
+      : new Worker(new URL("./parse-worker.ts", import.meta.url));
+  const slot: Slot = { worker, ready: Promise.resolve(undefined), ended: false };
+  // An idle Worker that fails must not end serve: the next request sees `ended` instead.
+  worker.on("error", () => {});
+  worker.on("exit", () => {
+    slot.ended = true;
+  });
+  slot.ready = new Promise((resolve) => {
+    const settle = (fault: string | undefined): void => {
+      worker.off("message", onReady).off("error", onError).off("exit", onExit);
+      resolve(fault);
+    };
+    const onReady = (): void => settle(undefined);
+    const onError = (cause: Error): void => settle(cause.message);
+    const onExit = (): void => settle("the parse Worker ended as it started");
+    worker.once("message", onReady).once("error", onError).once("exit", onExit);
+  });
+  return slot;
+}
 
-  run(request: Request): Promise<Outcome> {
-    const worker = this.worker ?? startWorker();
-    this.worker = worker;
+/** The result or the fault that the Worker posts for one request. */
+function readReply(reply: unknown): Outcome {
+  if (typeof reply === "object" && reply !== null && "result" in reply) {
+    return { kind: "result", result: reply.result };
+  }
+  const fault =
+    typeof reply === "object" && reply !== null && "fault" in reply ? reply.fault : reply;
+  return { kind: "failed", message: String(fault) };
+}
+
+/**
+ * Keeps one Worker ready, and starts a new one at once after a timeout or a fault. The time
+ * limit starts only when the Worker is ready, so start-up never counts against a parse (FR-007).
+ */
+class ParseRunner {
+  private slot: Slot = startWorker();
+
+  private replace(): void {
+    void this.slot.worker.terminate();
+    this.slot = startWorker();
+  }
+
+  async run(request: Request): Promise<Outcome> {
+    if (this.slot.ended) this.replace();
+    const fault = await this.slot.ready;
+    if (fault !== undefined) {
+      this.replace();
+      return { kind: "failed", message: fault };
+    }
+    const { worker } = this.slot;
     return new Promise((resolve) => {
-      const onMessage = (result: unknown): void => finish({ kind: "result", result }, true);
+      const onMessage = (reply: unknown): void => finish(readReply(reply), true);
       const onError = (cause: Error): void =>
         finish({ kind: "failed", message: cause.message }, false);
       const onExit = (): void =>
@@ -43,10 +92,7 @@ class ParseRunner {
       const finish = (outcome: Outcome, keep: boolean): void => {
         clearTimeout(timer);
         worker.off("message", onMessage).off("error", onError).off("exit", onExit);
-        if (!keep) {
-          this.worker = undefined;
-          void worker.terminate();
-        }
+        if (!keep) this.replace();
         resolve(outcome);
       };
       const timer = setTimeout(() => finish({ kind: "timeout" }, false), PARSE_TIME_LIMIT);
@@ -61,8 +107,7 @@ class ParseRunner {
   }
 
   async end(): Promise<void> {
-    await this.worker?.terminate();
-    this.worker = undefined;
+    await this.slot.worker.terminate();
   }
 }
 
@@ -79,7 +124,7 @@ async function answer(runner: ParseRunner, line: string): Promise<object> {
   const outcome = await runner.run(request);
   if (outcome.kind === "result") return { id: request.id, ok: true, result: outcome.result };
   if (outcome.kind === "timeout") {
-    return failure(request.id, "limit.exceeded", "the parse ran past the 2 s time limit");
+    return failure(request.id, "parse.timeout", "the parse ran past the parse time limit");
   }
   return failure(request.id, "parse.failed", outcome.message);
 }
