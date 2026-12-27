@@ -12,9 +12,14 @@ catalog:
   "@playwright/test": 1.66.0
   "@types/node": 26.6.11
   ajv: 8.20.0
+  commonmark-spec: 0.31.2
   esbuild: 0.28.2
   json-schema-to-typescript: 16.0.0
   knip: 6.52.0
+  mdast-util-from-markdown: 2.1.0
+  mdast-util-gfm: 3.1.0
+  micromark: 4.0.3
+  micromark-extension-gfm: 3.0.0
   oxc-parser: 0.161.0
   oxlint: 1.96.0
   oxlint-tsgolint: 7.0.2009

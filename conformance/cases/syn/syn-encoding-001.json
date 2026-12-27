@@ -1,0 +1,64 @@
+{
+  "id": "syn-encoding-001",
+  "requirement": "R-SYN-001",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "path": "conformance/files/syn-encoding-001.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "position": {
+        "start": { "line": 1, "column": 1, "offset": 0 },
+        "end": { "line": 4, "column": 1, "offset": 18 }
+      },
+      "children": [
+        {
+          "type": "heading",
+          "depth": 1,
+          "position": {
+            "start": { "line": 1, "column": 1, "offset": 0 },
+            "end": { "line": 1, "column": 7, "offset": 6 }
+          },
+          "children": [
+            {
+              "type": "text",
+              "value": "Caf�",
+              "position": {
+                "start": { "line": 1, "column": 3, "offset": 2 },
+                "end": { "line": 1, "column": 7, "offset": 6 }
+              }
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "position": {
+            "start": { "line": 3, "column": 1, "offset": 8 },
+            "end": { "line": 3, "column": 11, "offset": 18 }
+          },
+          "children": [
+            {
+              "type": "text",
+              "value": "OK �� end",
+              "position": {
+                "start": { "line": 3, "column": 1, "offset": 8 },
+                "end": { "line": 3, "column": 11, "offset": 18 }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "diagnostics": [
+      {
+        "rule": "syntax.encoding",
+        "severity": "error",
+        "location": { "startLine": 1, "startColumn": 6 }
+      }
+    ]
+  }
+}

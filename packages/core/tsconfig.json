@@ -9,5 +9,10 @@
     "tsBuildInfoFile": "dist/tsconfig.tsbuildinfo",
     "types": []
   },
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts"],
+  "references": [
+    {
+      "path": "../schemas"
+    }
+  ]
 }

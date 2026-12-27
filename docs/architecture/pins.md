@@ -118,6 +118,8 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | Types | `tsc` | 7.0.2 | TypeScript type checker and compiler | ENG-06 |
 | Bundles | esbuild | 0.28.2 | JavaScript bundler | ENG-06 |
 | Code generators | json-schema-to-typescript | 16.0.0 | Makes the `Diagnostic` type of `@tavola/schemas` from its schema at build time | U44 |
+| Differential tests | `mdast-util-from-markdown` and `mdast-util-gfm` | 2.1.0 and 3.1.0 | The reference tree for the tree test of `@tavola/core` | U50 |
+| Differential tests | `commonmark-spec` | 0.31.2 | The examples of the pinned CommonMark specification | U50 |
 | Lint | oxlint | 1.96.0 | JavaScript and TypeScript linter | ENG-06 |
 | Lint | oxlint-tsgolint | 7.0.2009 | Type-aware rules for oxlint | ENG-06 |
 | Lint | `eslint-plugin-no-unsanitized` | 4.1.5 | Bans unsafe writes to DOM HTML sinks | ENG-06 |

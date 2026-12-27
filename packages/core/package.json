@@ -12,5 +12,12 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     }
+  },
+  "dependencies": {
+    "micromark": "catalog:",
+    "micromark-extension-gfm": "catalog:"
+  },
+  "devDependencies": {
+    "@tavola/schemas": "workspace:*"
   }
 }

@@ -1,0 +1,41 @@
+{
+  "id": "syn-base-nul-001",
+  "requirement": "R-SYN-001",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "a\u0000b\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "children": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "value": "a�b",
+              "position": {
+                "start": { "line": 1, "column": 1, "offset": 0 },
+                "end": { "line": 1, "column": 4, "offset": 3 }
+              }
+            }
+          ],
+          "position": {
+            "start": { "line": 1, "column": 1, "offset": 0 },
+            "end": { "line": 1, "column": 4, "offset": 3 }
+          }
+        }
+      ],
+      "position": {
+        "start": { "line": 1, "column": 1, "offset": 0 },
+        "end": { "line": 2, "column": 1, "offset": 4 }
+      }
+    },
+    "diagnostics": []
+  }
+}

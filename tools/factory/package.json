@@ -12,6 +12,10 @@
   },
   "devDependencies": {
     "@types/node": "catalog:",
+    "commonmark-spec": "catalog:",
+    "mdast-util-from-markdown": "catalog:",
+    "mdast-util-gfm": "catalog:",
+    "micromark-extension-gfm": "catalog:",
     "oxc-parser": "catalog:"
   }
 }

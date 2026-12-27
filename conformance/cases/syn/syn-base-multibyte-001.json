@@ -1,0 +1,59 @@
+{
+  "id": "syn-base-multibyte-001",
+  "requirement": "R-SYN-001",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "# Héllo 世界 😀\n\nNaïve café, 𝔘𝔫𝔦.\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "children": [
+        {
+          "type": "heading",
+          "depth": 1,
+          "children": [
+            {
+              "type": "text",
+              "value": "Héllo 世界 😀",
+              "position": {
+                "start": { "line": 1, "column": 3, "offset": 2 },
+                "end": { "line": 1, "column": 21, "offset": 20 }
+              }
+            }
+          ],
+          "position": {
+            "start": { "line": 1, "column": 1, "offset": 0 },
+            "end": { "line": 1, "column": 21, "offset": 20 }
+          }
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "value": "Naïve café, 𝔘𝔫𝔦.",
+              "position": {
+                "start": { "line": 3, "column": 1, "offset": 22 },
+                "end": { "line": 3, "column": 28, "offset": 49 }
+              }
+            }
+          ],
+          "position": {
+            "start": { "line": 3, "column": 1, "offset": 22 },
+            "end": { "line": 3, "column": 28, "offset": 49 }
+          }
+        }
+      ],
+      "position": {
+        "start": { "line": 1, "column": 1, "offset": 0 },
+        "end": { "line": 4, "column": 1, "offset": 50 }
+      }
+    },
+    "diagnostics": []
+  }
+}
