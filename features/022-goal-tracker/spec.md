@@ -5,7 +5,7 @@
 > - **Who:** the project lead, who reads progress and reviews this spec, and each session that merges a result or a parser case.
 > - **Decision:** each promise shows its target link, its latest result, its trend and "Not tested" where no result exists. Each area of parser cases shows its count, its target and its owner (U67).
 
-**Status:** draft. **Read next:** [brief](brief.md#1-problem), [traceability](../../docs/architecture/traceability.md#1-features), [pins §11](../../docs/architecture/pins.md#11-quality-targets-for-v1).
+**Status:** current. **Read next:** [brief](brief.md#1-problem), [traceability](../../docs/architecture/traceability.md#1-features), [pins §11](../../docs/architecture/pins.md#11-quality-targets-for-v1).
 
 ## 1. Journey
 
