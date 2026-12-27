@@ -79,7 +79,7 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 
 | Drawing engine | Reference version | Purpose | Bundle chunk | Id |
 |---|---|---|---|---|
-| Mermaid | 12.4.1, `layout: "dagre"`; [subset](../spec/mermaid-subset.md#1-accepted-constructs) | Lays out and draws `mermaid` diagrams | `diagram.js` | C06, CMP-12, SEC-12 |
+| Mermaid | 12.4.1, `layout: "elk"`, its own ELK layout (U48); [subset](../spec/mermaid-subset.md#1-accepted-constructs) | Lays out and draws `mermaid` diagrams | `diagram.js` | C06, CMP-12, SEC-12 |
 | Vega | 6.4.2 | Draws a compiled chart as a scene | `chart.js` | C06, SEC-13 |
 | Vega-Lite | 6.5.0, locked Vega-Lite 6 profile | Chart grammar that a `chart` block compiles to | `chart.js` | C06, CMP-04 |
 | vega-interpreter | 2.3.2 (no `'unsafe-eval'`) | Runs Vega expressions with no `eval` | `chart.js` | C06 |
@@ -189,8 +189,9 @@ The docs name these tools and services. A Tavola release pins none of them. `too
 | Go checksum database `sum.golang.org` | None | Public log of the checksum of each Go module version |
 | OpenSSF Best Practices badge | None | Self-assessment of open source security practice |
 | unified | None | JavaScript project of syntax tree tools. It defines mdast. |
-| dagre | None | Mermaid graph layout that the locked Mermaid configuration selects, inside the Mermaid bundle |
-| ELK (Eclipse Layout Kernel) | None | Mermaid graph layout that EXP-08 compares with dagre |
+| dagre | None | Mermaid graph layout that EXP-08 compared with ELK. Tavola does not use it (U48). |
+| linkedom | None | DOM tree that EXP-08 used as the DOM shim in a Worker. Tavola does not ship it (O41). |
+| ELK (Eclipse Layout Kernel) | None | Mermaid graph layout that the locked Mermaid configuration selects, inside the Mermaid bundle |
 | vega-embed | None | Vega helper library for web pages. Tavola does not use it. |
 | QuickJS, V8 | None | JavaScript runtimes. QuickJS is an embeddable interpreter. V8 runs Chromium and Node.js, and runs extension Wasm in the native binary. |
 | Javy | None | Runs JavaScript in Wasm through QuickJS. Research only. |
@@ -226,11 +227,11 @@ The docs name these tools and services. A Tavola release pins none of them. `too
 |---|---|---|---|
 | `view.js` | 120 KiB; warn above 90 KiB | None | BRW-04, C07, C64 |
 | `chart.js` | 300 KiB | 277 KiB | BRW-04, C07, C64 |
-| `diagram.js` | 300 KiB; 750 KiB if EXP-08 chooses ELK | 255 KiB, before the scene converter | BRW-04, C07, C64 |
+| `diagram.js` | 750 KiB, with ELK (U48) | 701 KiB with ELK, before the scene converter ([EXP-08](../../features/012-mermaid-subset-fit/report.md#6-cost)) | BRW-04, C07, C64 |
 | `exthost.js` | 40 KiB | None | BRW-04, C64 |
-| `tavola-viewer.html` | 900 KiB, all bundle chunks inline | None | BRW-04, C64 |
+| `tavola-viewer.html` | 1,250 KiB, all bundle chunks inline | None | BRW-04, C64, U48 |
 
-[Browser §6](browser.md#6-bundle-chunks) gives the load rule of each bundle chunk. CI reads the gzip size of each bundle chunk from the esbuild metafile in each pull request. One byte over the budget fails the pull request (ENG-12).
+[Browser §6](browser.md#6-bundle-chunks) gives the load rule of each bundle chunk. CI reads the gzip size of each bundle chunk from the esbuild metafile in each pull request. One byte over the budget fails the pull request (ENG-12). The scene converter takes at most 45 KiB of `diagram.js` (U48).
 
 ## 9. Time budgets
 
@@ -244,6 +245,7 @@ The reference laptop and the reference phone are 2024 devices. Open item O20 nam
 | LSP check after an edit, file up to 1 MiB | 100 ms at the 95th percentile | Reference laptop | EXP-06; nightly | AGT-01, ENG-12, C64 |
 | Native binary, one check request, start-up included | 250 ms at the 95th percentile | Reference laptop | EXP-06 | ENG-04 |
 | Native binary cold start | 100 ms (measured 32 ms) | CI runner | Nightly | ENG-04, ENG-12 |
+| Scene conversion of one diagram, in the frame Worker of U45 | 300 ms at the 95th percentile, with a 4 times CPU throttle. A Worker time is scaled by the throttle ratio of the page. | CI runner | EXP-08 | U48 |
 | First render, 50 KiB of prose and 50 KiB of tables | 150 ms | Reference laptop, Chromium | Merge queue | BRW-08, ENG-12, C64 |
 | First render, same files | 400 ms | 4 times CPU throttle | Merge queue | BRW-08, ENG-12, C64 |
 | First screen of a long report | Less than 2 s | Reference phone | EXP-07 | BRW-04 |

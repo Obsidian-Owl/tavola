@@ -88,7 +88,7 @@ A runtime dependency is a package that ships in an npm `dependencies` field, the
 | Step | Admission rule |
 |---|---|
 | 1 | Open a "Dependency admission" issue. The core lead and the security lead approve it. |
-| 2 | Allow MIT, ISC, 0BSD, BSD-2-Clause, BSD-3-Clause, Apache-2.0, BlueOak-1.0.0 and MPL-2.0 (unmodified files only). Reject GPL, LGPL, AGPL and SSPL. |
+| 2 | Allow MIT, ISC, 0BSD, BSD-2-Clause, BSD-3-Clause, Apache-2.0, BlueOak-1.0.0 and MPL-2.0 (unmodified files only). [U49](decision-register.md#owner-decisions-u) also allows EPL-2.0 for elkjs only. Reject GPL, LGPL, AGPL and SSPL. |
 | 3 | Show the need: the code would cost more than 200 lines, or it implements a standard. |
 | 4 | Require a release in the last 12 months or a frozen specification, and an organisation or two maintainers. |
 | 5 | Require no open HIGH finding, and an OpenSSF Scorecard of 5.0 or more where one exists. |

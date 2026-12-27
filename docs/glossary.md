@@ -129,6 +129,7 @@ Homes: [browser](architecture/browser.md), [security](architecture/security.md),
 | Managed viewer build | A v1.1 standalone viewer that Tavola generates for one organisation, with its locked policy ([browser §5.1](architecture/browser.md#51-directives-for-each-browser-mode)) |
 | Diagram frame | The sandboxed frame whose Worker runs Mermaid and returns a scene, or PNG bytes ([components §5](architecture/components.md#5-the-mermaid-block)). It is a `srcdoc` frame, or a renderer origin frame under `isolation="origin"` ([browser §4.3](architecture/browser.md#43-isolation-options)). |
 | Scene frame | The sandboxed frame whose Worker runs Vega or an extension and returns a scene. It has the form of the diagram frame. |
+| DOM shim | Code that gives a Worker the DOM calls that Mermaid makes, such as linkedom with `OffscreenCanvas` text widths ([EXP-08 report](../features/012-mermaid-subset-fit/report.md#7-worker)) |
 | Frame page | The HTML page of a diagram frame or a scene frame: a fixed page that `@tavola/view` builds from its boot script (U45), never file content |
 | Boot script | The one script of a frame page. It starts the Worker for the frame bundle and passes messages through ([browser §1](architecture/browser.md#1-frames-and-data-flow)). |
 | Frame bundle | The third-party code that a frame runs in its Worker: Mermaid, Vega or an extension host. A build artefact, never file content. |
@@ -363,7 +364,7 @@ A name in code never uses a word of the first column. It uses the glossary term 
 |---|---|---|
 | K1 to K15 | The 15 key decisions | [overview §2](architecture/README.md#2-the-15-key-decisions) |
 | SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids by area: syntax, blocks, views, security, agents, packaging, PowerPoint, browser, engineering | [decision register](architecture/decision-register.md) |
-| U1 to U50 | Owner decisions. They override every other decision. Work in flight reserves some ids before their rows merge. | [decision register](architecture/decision-register.md#owner-decisions-u) |
+| U1 to U45, U48 to U50 | Owner decisions. They override every other decision. The id after U45 is reserved for SL-05. | [decision register](architecture/decision-register.md#owner-decisions-u) |
 | C01 to C71 | Conflicts between earlier decisions, and their resolutions | [conflict log](architecture/conflict-log.md) |
 | EXP-01 to EXP-21 | Validation experiments | [experiments](architecture/experiments.md#1-product-experiments) |
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |
