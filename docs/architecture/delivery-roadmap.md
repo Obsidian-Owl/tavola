@@ -143,7 +143,7 @@ The repository part of the M0 [platform gate](roadmap.md#22-platform-gates) exis
 ```mermaid
 flowchart LR
   accTitle: M1 slices
-  accDescr: Core parse leads to rich blocks, assets and the native binary. Rich blocks and assets lead to the canonical writer. The binary leads to the Go and Python wrappers, and to the 0.1.0 release. The frame sandbox leads to the extension runtime experiment.
+  accDescr: Core parse leads to rich blocks, assets and the native binary. Rich blocks and assets lead to the canonical writer. The binary leads to the Go and Python wrappers, and to the 0.1.0 release. Core parse and Tavola YAML lead to fuzz and coverage. The frame sandbox leads to the extension runtime experiment.
   S09["SL-09 Core parse"] --> S10["SL-10 Rich blocks and ids"]
   S09 --> S11["SL-11 Assets"]
   S10 --> S12["SL-12 Canonical writer"]
@@ -152,6 +152,7 @@ flowchart LR
   S13 --> S14["SL-14 Go wrapper"]
   S13 --> S15["SL-15 Python wrapper"]
   S09 --> S18[["SL-18 Fuzz and coverage"]]
+  S54["SL-54 Tavola YAML"] --> S18
   S13 --> S19[["SL-19 Release 0.1.0"]]
   S16["SL-16 Frame sandbox"] --> S17(["SL-17 Extension runtime"])
   S20[/"SL-20 M1 decisions"/]
@@ -169,7 +170,7 @@ flowchart LR
 | SL-15 | Python wrapper | SL-13 | `python/` | All parser cases pass through the Python adapter. The ruff `N` rules run in `ci-ok`, and the Python [exemplar module](../factory/names.md#6-names-in-the-factory-flow) exists. | Not ready |
 | SL-16 | Frame sandbox: Diagram and Scene frames, with the leak matrix in Chromium | SL-01 | `packages/view/` frames, `conformance/browser/` | The Chromium part of EXP-03 passes, for leak channels LC1 to LC16 | Done: [009-frame-sandbox](../../features/009-frame-sandbox/brief.md#1-problem) |
 | SL-17 | Extension runtime: EXP-12 | SL-16 | A branch | EXP-12 reports | Ready |
-| SL-18 | Fuzz and coverage: F1 to F4 nightly, and the coverage ratchet | SL-09 | `tools/fuzz/`, `.github/` | The coverage and fuzz rows of the M1 [platform gate](roadmap.md#22-platform-gates) hold | Not ready |
+| SL-18 | Fuzz and coverage: F1 to F4 nightly, and the coverage ratchet | SL-09, SL-54 | `tools/fuzz/`, `.github/` | The coverage and fuzz rows of the M1 [platform gate](roadmap.md#22-platform-gates) hold | Not ready |
 | SL-19 | Release 0.1.0: signed binaries, SBOMs and the advisory path | SL-13 | `.github/`, `tools/release/` | The release rows of the M1 platform gate hold. X-ENG-2, X-ENG-7 and X-ENG-8 pass. | Not ready |
 | SL-20 | M1 decisions: O7, O11, O12, O21, O26, O27 and the IANA template | None | `docs/` records | Each item closes, or records a new date | Ready |
 

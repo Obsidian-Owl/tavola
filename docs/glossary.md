@@ -33,14 +33,18 @@ Homes: [format](architecture/format.md), [packaging](architecture/packaging.md).
 | Tavola layer | Everything Tavola adds to CommonMark: front matter, heading ids, view markers and rich blocks. Not a format layer. |
 | Tavola YAML | A safe subset of [YAML](architecture/pins.md#3-standards) ([format §5](architecture/format.md#5-tavola-yaml)) |
 | Front matter | The YAML mapping that starts with `---` at byte 0 |
-| YAML node | A YAML mapping, YAML sequence or YAML scalar that the Tavola YAML parser returns, with its byte span |
-| YAML sequence | A YAML list, in block or flow style |
-| YAML scalar | One YAML value that is not a collection, with its scalar style and its source text |
-| Scalar style | How a YAML scalar is written: plain, single-quoted, double-quoted, literal or folded |
-| YAML comment | A `#` comment in Tavola YAML text, with its byte span |
-| YAML text start | The byte offset and the line at which a Tavola YAML text starts in its file |
-| Parse result | What the Tavola YAML parser returns: the root YAML node, the YAML comments and the diagnostics |
-| JSON value | An RFC 8259 object, array, string, number, boolean or null |
+| YAML node | A YAML mapping, sequence or scalar, with its byte span |
+| YAML mapping | YAML entries in block or flow style |
+| YAML entry | A scalar key and its value |
+| Key string | A plain key's source text, or a quoted key's value |
+| Byte span | UTF-8 offsets where a YAML node or comment starts and ends |
+| YAML sequence | A YAML list in block or flow style |
+| YAML scalar | A non-collection YAML value, with its style and source text |
+| Scalar style | Plain, single-quoted, double-quoted, literal or folded |
+| YAML comment | A `#` comment in Tavola YAML, with a byte span |
+| YAML text start | The byte offset and line where Tavola YAML text starts |
+| YAML parse result | The root YAML node, comments and diagnostics of one parse |
+| JSON value | Any RFC 8259 value |
 | Version line | The front matter line `tavola:` that declares the format version ([packaging §4](architecture/packaging.md#4-versions)) |
 | Format version | The `MAJOR.MINOR` version in the file, separate from the package version |
 | Rich block | A fenced code block that a Tavola-mode parser reads as typed data. Its first info-string word is a built-in or listed extension block name ([format §4](architecture/format.md#4-rich-blocks)) |

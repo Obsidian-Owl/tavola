@@ -17,8 +17,8 @@ The parser reads the text once, from left to right, by UTF-16 index. A position 
 | `parse-state.ts` | The cursor, the depth and node counters, the byte offset table and the stop of the first error |
 | `parse-tavola-yaml.ts` | The entry, the block parser (mappings and sequences) and the checks for features outside the subset |
 | `parse-flow.ts` | Flow mappings and sequences. The option `json` makes it strict: double-quoted names and strings, no plain scalar but `true`, `false`, `null` and numbers, no comment and no trailing comma. |
-| `read-scalar.ts` | Plain, single-quoted and double-quoted scalars, line folding, escapes and the typing row of grammar §8 |
-| `read-block-scalar.ts` | Literal and folded block scalars, with their chomping and indentation indicators |
+| `parse-scalar.ts` | Plain, single-quoted and double-quoted scalars, line folding, escapes and the typing row of grammar §8 |
+| `parse-block-scalar.ts` | Literal and folded block scalars, with their chomping and indentation indicators |
 | `build-yaml-diagnostic.ts` | The line and column of a stop, and its `Diagnostic` with its JSON Pointer |
 | `to-json-value.ts` | `toJsonValue` |
 | `index.ts` | The exports of the folder |
@@ -34,7 +34,7 @@ flowchart LR
   accTitle: Parts that this change touches
   accDescr: The core gains the yaml folder. Its entry uses the block parser, the flow parser and the scalar reader. The core uses the Diagnostic type of the schema package. The layer 3 tests and the differential test call the built core.
   E["yaml/parse-tavola-yaml.ts"] --> F["yaml/parse-flow.ts"]
-  E --> R["yaml/read-scalar.ts"]
+  E --> R["yaml/parse-scalar.ts"]
   F --> R
   E --> D["yaml/build-yaml-diagnostic.ts"]
   D --> S["@tavola/schemas: Diagnostic type"]
@@ -46,9 +46,9 @@ flowchart LR
 |---|---|
 | CALM change | The `core` node adds ENG-02 to its decisions. The `core-uses-schemas` link gains its first code import. No new node or link. |
 | Decision records | [U51](../../docs/architecture/decision-register.md#owner-decisions-u): each scalar keeps its style and its source text, and spans count from the start of the text plus the option `start`. ENG-02 chose an in-house parser. U38 allows layer 3 tests. |
-| Impact | `calm/tavola.arch.json`, `packages/core/`, `tools/factory/test/scenarios/`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, the eight glossary rows of §5, the U range, U51, the SL-54 roadmap row |
+| Impact | `calm/tavola.arch.json`, `packages/core/`, `tools/factory/test/scenarios/`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, the twelve glossary rows of §5, the U range, U51, the SL-54 roadmap row |
 
-`yaml` is a development dependency of `@tavola/core`, so the admission rules of [engineering §4](../../docs/architecture/engineering.md#4-dependencies) do not apply. Pins §6 already holds it. `@tavola/schemas` is a workspace dependency for its types only.
+`yaml` is a development dependency of `@tavola/core`, so the admission rules of [engineering §4](../../docs/architecture/engineering.md#4-dependencies) do not apply. [Pins §7](../../docs/architecture/pins.md#7-tools) already holds it. `@tavola/schemas` is also a development dependency: core imports only its types, so `@tavola/core` keeps no runtime dependency (ENG-02).
 
 ## 3. Test strategy
 
@@ -68,16 +68,17 @@ The string view turns each scalar into its string: the value of a quoted or bloc
 | Option `json` | S-006 | Always read `{` as JSON: front matter may hold a YAML flow mapping, which is not JSON |
 | Strict JSON mode in the flow parser | S-006 | `JSON.parse`: no duplicate name check, no position and no limit before memory use |
 | `yaml` 2.9.1, development dependency | Differential | Hand-written expected values only: one reading of YAML, with no second check |
-| Workspace dependency `@tavola/schemas` | S-004 | A local diagnostic type: a second home of the diagnostic fields |
+| Development dependency `@tavola/schemas` | S-004 | A local diagnostic type: a second home of the diagnostic fields |
 
 ## 5. Names
 
 | New public name | Glossary term | Existing names searched |
 |---|---|---|
 | `parseTavolaYaml`, the option `start` | Tavola YAML, YAML text start (new row) | `yaml`: none in code |
-| `ParseResult` | Parse result (new row) | `result`: none in product code |
-| `YamlNode`, `YamlMapping`, `YamlSequence`, `YamlScalar`, `YamlEntry`, `YamlComment` | YAML node, YAML sequence, YAML scalar, YAML comment (new rows); mapping | `node`: `AstNode` in `tools/factory` only |
-| `ScalarStyle`, `source`, `keyString`, `JsonValue` | Scalar style, JSON value (new rows), source | `scalar`, `mapping`, `sequence`: none |
+| `YamlParseResult` | YAML parse result (new row) | `result`: none in product code |
+| `YamlNode`, `YamlMapping`, `YamlSequence`, `YamlScalar`, `YamlEntry`, `YamlComment` | YAML node, YAML mapping, YAML sequence, YAML scalar, YAML entry, YAML comment (new rows) |
+| `YamlSpan`, `YamlTextStart` | Byte span, YAML text start (new rows) | `span`: none in code | `node`: `AstNode` in `tools/factory` only |
+| `ScalarStyle`, `source`, `keyString`, `JsonValue` | Scalar style, key string, JSON value (new rows), source | `scalar`, `mapping`, `sequence`: none |
 | `toJsonValue` | JSON value, with the `to*` verb of names §3 | `json`: `parseJson` in `tools/factory` |
 
 ## 6. Gates
@@ -86,7 +87,7 @@ The string view turns each scalar into its string: the value of a quoted or bloc
 |---|---|
 | Simplicity: no structure for a future need | Pass. No schema typing, no writer, no streaming and no error recovery. One error stops the parse. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. One node model serves YAML and JSON. The JSON mode reuses the flow parser. |
-| Appetite: estimate of changed lines | About 1,690 of 1,300, a warning (U36), under twice the appetite. The parser takes about 1,240 and the tests about 430. The lint limit of 12 on complexity split the readers into small functions, and the layer 3 test holds every hand-written case. The simplest cut considered: drop the single-pair mappings (`[a: 1]`) and the `start` option. It saves about 40 lines, breaks valid YAML and moves span work to SL-10, so the plan keeps both. |
+| Appetite: estimate of changed lines | About 1,860 of 1,300 after review round 1, a warning (U36), under twice the appetite. Code and config take about 1,340, and the tests about 520. The lint limit of 12 on complexity split the readers into small functions, and the layer 3 test holds every hand-written case. The simplest cut considered: drop the single-pair mappings (`[a: 1]`) and the `start` option. It saves about 40 lines, breaks valid YAML and moves span work to SL-10, so the plan keeps both. |
 
 ## 7. Read next
 

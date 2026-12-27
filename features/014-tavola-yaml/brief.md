@@ -22,11 +22,11 @@ Front matter, mapping bodies and payload headers all use Tavola YAML. No code re
 
 The slice has these parts:
 
-- **Parser.** `parseTavolaYaml(text)` in `packages/core/src/yaml/` returns a value tree and diagnostics. It reads block and flow collections, the five scalar styles and comments. Each scalar keeps its style and its source text, so a schema can type it later.
-- **Rules and limits.** Each feature outside the subset gives `syntax.yaml-feature`. Depth 32 and 10,000 nodes give `limit.exceeded` ([pins §10](../../docs/architecture/pins.md#10-resource-limits)). A text whose first non-space character is `{` is read as one JSON object, under the same limits.
+- **Parser.** `parseTavolaYaml(text, options)` in `packages/core/src/yaml/` returns a YAML node tree, the YAML comments and diagnostics. It reads block and flow collections, the five scalar styles and comments. Each scalar keeps its style and its source text, so a schema can type it later.
+- **Rules and limits.** Each feature outside the subset gives `syntax.yaml-feature`. The YAML depth limit and node limit of [pins §10](../../docs/architecture/pins.md#10-resource-limits) give `limit.exceeded`. A text whose first non-space character is `{` is read as one JSON object, under the same limits.
 - **Proof.** Six layer 3 scenarios, one for each rule group of grammar §8. A dev-only differential test compares the values with `yaml` 2.9.1, the F3 reference in pins.
 
-Spans in diagnostics are UTF-8 byte offsets from the start of the text. The caller adds the offset of its region.
+Each span and each diagnostic location adds the YAML text start that the caller passes in the option `start` ([U51](../../docs/architecture/decision-register.md#owner-decisions-u)).
 
 Shared paths: `packages/core/src/index.ts`, `package.json`, the lockfile, `calm/tavola.arch.json` and `tools/factory/test/scenarios/`.
 
@@ -45,7 +45,7 @@ Shared paths: `packages/core/src/index.ts`, `package.json`, the lockfile, `calm/
 |---|---|---|
 | YAML 1.2 has many edge cases in indentation, block scalars and plain multi-line scalars | Wrong values that SL-10 builds on | The differential test against `yaml` on each hand-made input |
 | A crafted input makes the parser slow or deep | A denial of service in the viewer | The node count and depth limits stop the parse early. Iteration, not recursion, past the depth limit. |
-| `packages/core/package.json` and the lockfile clash with SL-09 | A merge conflict | SL-09 owns the runtime dependencies. This slice adds one root dev dependency. The second to merge resolves. |
+| `packages/core/package.json` and the lockfile clash with SL-09 | A merge conflict | SL-09 owns the runtime dependencies. This slice adds two dev dependencies to `@tavola/core`: `yaml` and `@tavola/schemas`, for its types. The second to merge resolves. |
 | The diff exceeds the appetite | The review takes too long | Over twice the appetite, go back to the project lead (U36). |
 
 ## 5. Approval
