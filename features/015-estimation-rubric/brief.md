@@ -39,14 +39,14 @@ Only two slices had test data so far. Parser slices with many conformance cases 
 | Roadmap slice | SL-56, a new factory row in the [M0 table](../../docs/architecture/delivery-roadmap.md#4-m0-experiments-and-draft-01). It owns `docs/factory/` and `tools/speckit/`. |
 | Lane | Small ([factory §2](../../docs/factory/README.md#2-lanes)): docs and templates only. It has no scenario tests. Review proves the rules, and the project lead approved this brief on that basis. |
 | Appetite | 60 changed lines, approved before U52. Under U52 it would be the forecast of code and config, 45. |
-| Forecast | Code and config 45, tests 0, test data 0, review fixes 15: about 60. The closest slice is SL-52. |
+| Forecast | Code and config 45, tests 0, test data 0, review fixes 14: about 59. The closest slice is SL-52. |
 | Risk class | high: `docs/factory/` and the decision register |
 
 The slice has three parts:
 
 - **Rubric.** A new `docs/factory/sizing.md` says how to forecast. Split code and config, tests and test data. Start each from the closest finished slice, and its ratio of tests to code. Add 30% for review fixes. Factory §2 points to it, and keeps the over-twice rule of U36.
 - **Brief and plan.** The brief template gains a Forecast row. The scope command fills it, and the plan command checks it against the spec.
-- **Record.** Each slice's PR adds its forecast and its actual to a size log in `docs/architecture/`, which is low risk. The table starts with the nine slices above, at their sizes before review. Owner decision U52 records the rubric.
+- **Record.** Each slice's PR adds its forecast without review fixes and its size before review to a size log in `docs/architecture/`, which is low risk. The table starts with the nine slices above, at their sizes before review. Owner decision U52 records the rubric.
 
 ## 3. What the limit counts
 

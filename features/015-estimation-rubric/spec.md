@@ -1,7 +1,7 @@
 # Spec: estimation rubric
 
 > **Summary**
-> - **What:** the appetite counts code and config only. Each brief forecasts code, tests, test data and review fixes, and each slice logs its actual size.
+> - **What:** the appetite counts code and config only. Each brief forecasts code, tests, test data and review fixes, and each slice logs its size before review.
 > - **Who:** the agents that write briefs, plans and verify reports, and the project lead, who reviews this spec.
 > - **Decision:** a new slice size page in `docs/factory/`, with a Forecast row in the brief template and owner decision U52.
 

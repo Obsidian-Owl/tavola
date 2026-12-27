@@ -11,7 +11,7 @@
 
 The verify report counts each class, and the pull request step adds the slice's row before the first review. So each row holds sizes before review. The forecast column holds steps 2 to 4 of the forecast, without review fixes, on the same base. Git history gives the first nine rows, at the last commit before each first review in December 2026. They have no forecast.
 
-| Slice | Feature folder | Appetite | Forecast before review | Code and config | Tests | Test data | Total |
+| Slice | Feature folder | Appetite | Forecast without review fixes | Code and config | Tests | Test data | Total |
 |---|---|---|---|---|---|---|---|
 | SL-50 | [001-name-checks](../../features/001-name-checks/brief.md#1-problem) | 1,200 | none | 1,059 | 516 | 0 | 1,575 |
 | SL-51 | [002-name-fixes](../../features/002-name-fixes/brief.md#1-problem) | 400 | none | 363 | 267 | 0 | 630 |
