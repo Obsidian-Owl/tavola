@@ -31,5 +31,5 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 
 ## Phase 3: checks (verifier)
 
-- [ ] T012 Run `/speckit-factory-verify`. Count the changed lines by class against the appetite of 550. Measure one cold start and one request on the Linux runner.
-- [ ] T013 Set SL-13 to Done, and add its size log row. Files: `docs/architecture/delivery-roadmap.md`, `docs/architecture/size-log.md`
+- [X] T012 Run `/speckit-factory-verify`. Count the changed lines by class against the appetite of 550. Measure one cold start and one request on the Linux runner.
+- [X] T013 Set SL-13 to Done, and add its size log row. Files: `docs/architecture/delivery-roadmap.md`, `docs/architecture/size-log.md`
