@@ -144,7 +144,7 @@ Each night, the 12 fuzz targets take turns to run in the private repository `Obs
 | # | Target | Oracle |
 |---|---|---|
 | F1 | `split(bytes)` | No exception; ranges cover the file in order |
-| F2 | `parse` ([implementation §2](implementation.md#2-one-core)) | No exception; linear time; tree positions inside the file |
+| F2 | `parse` ([implementation §2](implementation.md#2-one-core)) | No exception; linear time, except micromark's own cases of O46; tree positions inside the file |
 | F3 | Tavola YAML subset | The same JSON value as `yaml`, ruamel.yaml, goccy/go-yaml and PyYAML for each canonical input |
 | F4 | Asset section and base64 | A line that fails the asset grammar never gives an asset; hashes match |
 | F5 | Fence repair | The result parses with no open fence and no new diagnostic |

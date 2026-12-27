@@ -18,6 +18,7 @@
 | Interim O33 answer: U+FFFD for each bad sequence, the full tree on the original bytes | The WHATWG decoder of browsers does the same. No content goes missing. The project lead chooses on a card. | An empty tree; wait for O33 |
 | Alerts at the root only, in any case, with content | GitHub shows an alert only at the top level and with content | Alerts at any depth: a GitHub file would then look different in Tavola |
 | Leave out the text transform of `mdast-util-gfm-autolink-literal` | micromark already finds GFM literals. The transform only adds a literal that an escape splits. That changes one CommonMark example, 606, which the test leaves out. | Port the transform: about 150 more lines for one edge |
+| Leave micromark's own superlinear cases to a time limit in each caller (O46) | The list pass is linear after the depth cut. micromark 4.0.3 alone takes 13 s on 8,000 nested list levels. The project lead chose an open item over input caps on 27 December 2026. | Cap container prefixes and delimiter runs before micromark: about 200 more lines, and some trees change |
 | Bundle the browser test with the default export conditions | The `browser` export of `decode-named-character-reference` decodes through `innerHTML`. Trusted Types blocks it, so O43 asks which build rule SL-21 uses. | The browser conditions: an HTML sink in the core bundle |
 | Type-only import of `@tavola/schemas` | The tree types have one home, and ENG-02 keeps two runtime dependencies | Copy the types into `@tavola/core` |
 

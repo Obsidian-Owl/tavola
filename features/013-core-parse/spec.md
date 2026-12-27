@@ -47,7 +47,7 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/`. S-001 to S-
 | FR-005 | `Root.mode` MUST be `tavola` when a version line exists, the file name ends in `.tavola.md`, or the caller asks for Tavola mode. Else it MUST be `plain`. |
 | FR-006 | A major version over the supported major gives `meta.version-unsupported` at the version line. `parse` still builds the tree. |
 | FR-007 | The body tree MUST use the mdast types of the [tree types](../../docs/spec/tree-types.md#2-types). Raw HTML and HTML comments stay `html` nodes. Positions count UTF-8 bytes from byte 0 of the file. |
-| FR-008 | Invalid UTF-8 MUST give `syntax.encoding` at the first bad byte. Answer of the open question below. |
+| FR-008 | Invalid UTF-8 MUST give `syntax.encoding` at the first bad byte. Until O33 closes, `parse` MUST decode each bad sequence as U+FFFD and build the full tree on the original byte positions (U50). |
 | FR-009 | A body over the body byte limit, or a file over the file limit, MUST give `limit.exceeded` and a root with no body children. Front matter over its limit MUST give `limit.exceeded`, and the file reads as plain Markdown. |
 | FR-010 | Block containers deeper than the limit MUST hold their deeper content as one paragraph with one `text` node. Inline elements deeper than the limit MUST flatten to text. Each gives `limit.exceeded` once. |
 | FR-011 | An alert is a block quote at the root with content after its first line. That line is `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]`, in any case. The marker line is not a child. |
@@ -72,7 +72,7 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/`. S-001 to S-
 
 ## 6. Open questions
 
-- [NEEDS CLARIFICATION: Open item O33 asks what tree `@tavola/core` builds from invalid UTF-8, and it closes only at M0 exit. Until then, does `parse` decode with U+FFFD in place of each bad sequence and build the full tree on the original byte positions?]
+None. The project lead answered the O33 interim question on 27 December 2026, and FR-008 holds the answer.
 
 ## 7. Read next
 
