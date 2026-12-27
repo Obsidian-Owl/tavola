@@ -159,3 +159,17 @@ test("a quote read again keeps the link and footnote labels of the whole body", 
     ],
   });
 });
+
+test("a reference that spans the marker line is read again as the alert content", () => {
+  const { tree } = parse(new TextEncoder().encode("> [!NOTE]\n> [foo]\n\n[foo]: /url\n"));
+  expect(tree.children[0]).toMatchObject({
+    type: "alert",
+    children: [
+      {
+        type: "paragraph",
+        position: { start: { offset: 12 } },
+        children: [{ type: "linkReference", identifier: "foo" }],
+      },
+    ],
+  });
+});

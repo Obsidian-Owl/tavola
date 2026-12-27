@@ -21,6 +21,21 @@ function skipPrefix(text: string, unit: number): number {
 }
 
 /**
+ * Read the quote again from the line after the marker, with the labels of the whole body.
+ * Each root quote is read again at most once. Returns false when no content follows.
+ */
+function readAgain(quote: BuildNode, markerEnd: number, text: string, known: Definitions): boolean {
+  // The depth limits met here were already reported by the first read of the same quote.
+  const { children } = buildBody(text, markerEnd, quote.endUnit, known);
+  const [rest] = children;
+  if (children.length !== 1 || rest?.type !== "blockquote" || !rest.children?.length) {
+    return false;
+  }
+  quote.children = rest.children;
+  return true;
+}
+
+/**
  * Drop the marker line from the first paragraph, whatever inline nodes micromark made of it.
  * Returns false when no content follows the marker line.
  */
@@ -29,13 +44,15 @@ function dropMarker(
   paragraph: BuildNode,
   markerEnd: number,
   text: string,
+  known: Definitions,
 ): boolean {
   const kept: BuildNode[] = [];
   for (const child of paragraph.children ?? []) {
     if (child.endUnit <= markerEnd) continue;
     if (child.startUnit < markerEnd) {
-      // Only a text node can run on past the marker line: cut the literal marker and line end.
-      if (child.type !== "text") return false;
+      // A text node that runs on past the marker line loses the marker and its line end. Any
+      // other node, such as a reference that spans both lines, means the rest must be read again.
+      if (child.type !== "text") return readAgain(quote, markerEnd, text, known);
       child.value = String(child.value).slice(markerEnd - child.startUnit);
       child.startUnit = skipPrefix(text, markerEnd);
     }
@@ -67,16 +84,9 @@ function dropSetextMarker(
 ): boolean {
   // A title after the marker keeps the heading: only the marker line goes.
   if ((heading.children ?? []).some((child) => child.endUnit > markerEnd)) {
-    return dropMarker(quote, heading, markerEnd, text);
+    return dropMarker(quote, heading, markerEnd, text, known);
   }
-  // The depth limits met here were already reported by the first read of the same quote.
-  const { children } = buildBody(text, markerEnd, quote.endUnit, known);
-  const [rest] = children;
-  if (children.length !== 1 || rest?.type !== "blockquote" || !rest.children?.length) {
-    return false;
-  }
-  quote.children = rest.children;
-  return true;
+  return readAgain(quote, markerEnd, text, known);
 }
 
 /** The kind of alert that `quote` starts with, and the match of its marker line, or undefined. */
@@ -105,7 +115,7 @@ export function findAlerts(children: BuildNode[], text: string, known: Definitio
     const markerEnd = first.startUnit + marker.match[0].length;
     const dropped =
       first.type === "paragraph"
-        ? dropMarker(quote, first, markerEnd, text)
+        ? dropMarker(quote, first, markerEnd, text, known)
         : marker.match[2] !== "" && dropSetextMarker(quote, first, markerEnd, text, known);
     if (!dropped) continue;
     quote.type = "alert";

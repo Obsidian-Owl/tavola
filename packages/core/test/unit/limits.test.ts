@@ -1,7 +1,7 @@
 import { setFlagsFromString } from "node:v8";
 import { runInNewContext } from "node:vm";
 import type { Node } from "@tavola/schemas";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { parse } from "../../src/index.ts";
 import { buildBody, DEPTH_LIMIT } from "../../src/parse/build-tree.ts";
 import { ByteMap } from "../../src/parse/byte-map.ts";
@@ -121,10 +121,17 @@ test("a second read shares the label lists of the first read, with no copy", () 
 test("the code point column of a long astral line takes linear time and no strings", () => {
   const text = "\u{1F600}".repeat(8 * 1024 * 1024);
   const map = new ByteMap(text, new Uint32Array(text.length + 1));
+  // A string for each character is what made this slow: the column must build none.
+  const spies = [vi.spyOn(String.prototype, "match"), vi.spyOn(String.prototype, "slice")];
   const started = performance.now();
   for (let call = 0; call < 10; call += 1) {
     expect(map.lineAndCodePointColumn(text.length).column).toBe(8 * 1024 * 1024 + 1);
   }
-  // A loop takes about 0.5 s on a laptop, and a regular expression match about 9 s.
-  expect(performance.now() - started).toBeLessThan(3_000);
-}, 30_000);
+  const elapsed = performance.now() - started;
+  for (const spy of spies) {
+    expect(spy).not.toHaveBeenCalled();
+    spy.mockRestore();
+  }
+  // The loop takes about 0.6 s on a laptop and 4 s under CI coverage, so this bound is loose.
+  expect(elapsed).toBeLessThan(20_000);
+}, 60_000);
