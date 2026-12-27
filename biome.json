@@ -8,6 +8,8 @@
       "!packages/*/dist",
       "!packages/schemas/src/generated",
       "!test-results",
+      "!reports",
+      "!.stryker-tmp",
       "!tools/doccheck",
       "!docs/spec/schemas",
       "!.specify",
