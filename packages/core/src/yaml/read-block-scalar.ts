@@ -32,16 +32,16 @@ export function readBlockScalar(state: ParseState, parentIndent: number): YamlSc
 }
 
 function readHeader(state: ParseState, from: number): BlockHeader {
-  const header: BlockHeader = { chomping: "clip", indent: 0 };
   state.index = from;
-  for (let count = 0; count < 2; count += 1) {
-    const char = state.current();
-    if (char === "+" || char === "-") header.chomping = char === "+" ? "keep" : "strip";
-    else if (char >= "1" && char <= "9") header.indent = Number(char);
-    else break;
-    state.index += 1;
+  while (/[-+1-9]/.test(state.current())) state.index += 1;
+  const indicators = state.text.slice(from, state.index);
+  const chomping = indicators.replaceAll(/\d/g, "");
+  const indent = indicators.replaceAll(/\D/g, "");
+  if (chomping.length > 1 || indent.length > 1) {
+    throw state.stopParse("a block scalar header repeats an indicator", from);
   }
-  return header;
+  const chompings: Record<string, Chomping> = { "+": "keep", "-": "strip" };
+  return { chomping: chompings[chomping] ?? "clip", indent: Number(indent || "0") };
 }
 
 /** One line of a block scalar: its text without the indentation, or undefined when it ends the scalar. */

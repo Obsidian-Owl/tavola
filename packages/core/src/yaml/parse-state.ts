@@ -53,6 +53,12 @@ function isHighSurrogate(unit: number): boolean {
   return unit >= 0xd8_00 && unit <= 0xdb_ff;
 }
 
+/** The start of the line that holds an index. A line ends at LF, CR or CRLF (grammar §7). */
+export function findLineStart(text: string, index: number): number {
+  const before = Math.max(text.lastIndexOf("\n", index - 1), text.lastIndexOf("\r", index - 1));
+  return before + 1;
+}
+
 export function isLineEnd(char: string): boolean {
   return char === "\n" || char === "\r" || char === "";
 }
@@ -236,7 +242,15 @@ export class ParseState {
 
   /** The column of an index, in UTF-16 units from 0. Block indentation uses spaces only. */
   columnOf(index: number): number {
-    return index - (this.text.lastIndexOf("\n", index - 1) + 1);
+    return index - findLineStart(this.text, index);
+  }
+
+  /** The count of spaces at the start of the line that holds an index. A tab is not indentation. */
+  indentOf(index: number): number {
+    const lineStart = findLineStart(this.text, index);
+    let end = lineStart;
+    while (this.text.charAt(end) === " ") end += 1;
+    return end - lineStart;
   }
 }
 

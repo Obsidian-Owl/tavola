@@ -69,11 +69,12 @@ function parseYamlRoot(state: ParseState): YamlNode {
 function findDocumentMarker(text: string): number {
   for (let lineStart = 0; lineStart < text.length; ) {
     const marker = text.slice(lineStart, lineStart + 3);
-    if ((marker === "---" || marker === "...") && isSeparator(text.charAt(lineStart + 3)))
+    if ((marker === "---" || marker === "...") && isSeparator(text.charAt(lineStart + 3))) {
       return lineStart;
-    const lineEnd = text.indexOf("\n", lineStart);
+    }
+    const lineEnd = text.slice(lineStart).search(/[\r\n]/);
     if (lineEnd === -1) break;
-    lineStart = lineEnd + 1;
+    lineStart += lineEnd + (text.startsWith("\r\n", lineStart + lineEnd) ? 2 : 1);
   }
   return text.length;
 }

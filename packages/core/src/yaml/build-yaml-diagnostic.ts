@@ -10,9 +10,13 @@ function findLineColumn(
 ): { line: number; column: number } {
   let line = startLine;
   let lineStart = 0;
-  for (let i = text.indexOf("\n"); i !== -1 && i < index; i = text.indexOf("\n", i + 1)) {
-    line += 1;
-    lineStart = i + 1;
+  for (let i = 0; i < index; i += 1) {
+    const char = text.charAt(i);
+    // CRLF is one line end, so its CR does not count.
+    if (char === "\n" || (char === "\r" && text.charAt(i + 1) !== "\n")) {
+      line += 1;
+      lineStart = i + 1;
+    }
   }
   let column = 1;
   for (let i = lineStart; i < index; i += 1) {

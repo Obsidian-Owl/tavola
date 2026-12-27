@@ -37,6 +37,7 @@ const TEXTS: readonly string[] = [
   "- |\n  in a list\n- >-\n  folded\n  item\n",
   "# comment\nkey: value # trailing\n# last\n",
   "crlf: one\r\nnext:\r\n  - two\r\n",
+  "tab-after-indent: first\n \tsecond\n",
   "\"quoted key\": 1\n'single key': 2\n",
   'café: "ü"\nemoji: 😀\n',
   "deep:\n  deeper:\n    deepest: x\n  back: y\n",
@@ -54,5 +55,26 @@ describe("Tavola YAML against yaml 2.9.1", () => {
     if (result.root === undefined) return;
     const expected: unknown = parse(text, { schema: "failsafe" }) ?? "";
     expect(toStringView(result.root)).toEqual(expected);
+  });
+});
+
+describe("Tavola YAML cases from review round 1", () => {
+  test("a CR alone ends a line, as grammar §7 says, although yaml 2.9.1 does not agree", () => {
+    const result = parseTavolaYaml("cr: one\rnext: two\r");
+    expect(result.diagnostics).toEqual([]);
+    expect(result.root === undefined ? undefined : toStringView(result.root)).toEqual({
+      cr: "one",
+      next: "two",
+    });
+  });
+
+  test.each([
+    ["a tab as the indentation of a continuation line", "key: first\n\tsecond\n"],
+    ["two chomping indicators", "key: |++\n  text\n"],
+    ["two indentation indicators", "key: |22\n  text\n"],
+  ])("%s", (_name, text) => {
+    const result = parseTavolaYaml(text);
+    expect(result.root).toBeUndefined();
+    expect(result.diagnostics.map((diagnostic) => diagnostic.rule)).toEqual(["schema.body-parse"]);
   });
 });

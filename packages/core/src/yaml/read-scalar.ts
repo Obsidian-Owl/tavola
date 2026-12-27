@@ -129,7 +129,7 @@ function continuesPlain(
   const char = state.charAt(start);
   if (start >= state.limit || isLineEnd(char) || char === "#") return false;
   if (flow) return !FLOW_INDICATORS.includes(char) && char !== ":";
-  return state.columnOf(start) > parentIndent;
+  return state.indentOf(start) > parentIndent;
 }
 
 /** Read a single-quoted scalar. `''` is a quote. Line breaks fold. */
@@ -173,7 +173,7 @@ function foldQuotedBreak(
   let end = run.length;
   while (end > 0 && isBlank(run.charAt(end - 1))) end -= 1;
   const next = findNextContent(state, index);
-  if (next.start < state.limit && state.columnOf(next.start) <= parentIndent) {
+  if (next.start < state.limit && state.indentOf(next.start) <= parentIndent) {
     throw state.stopParse("a line of a quoted value is not indented enough", next.start);
   }
   return { text: run.slice(0, end) + foldBreak(next.empty), index: next.start };
