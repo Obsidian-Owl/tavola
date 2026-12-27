@@ -48,6 +48,7 @@
       "features/*/spec.md",
       "features/*/test-map.json",
       "AGENTS.md",
+      "SECURITY.md",
       "CLAUDE.md",
       "tools/doccheck/**",
       "tsconfig.json",

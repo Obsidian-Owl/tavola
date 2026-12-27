@@ -105,7 +105,8 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | `@tavola/index` | `node:sqlite` with FTS5 (SQLite 3.54.1 in Node.js 26) | In Node.js | Full-text search store | ENG-03, C36 |
 | `@tavola/index` | sqlite-vec, only above 100,000 search chunks | 0.1.9 | SQLite extension for vector search | C36 |
 | `@tavola/export-pdf` | `puppeteer-core` | 26.1.0 | Controls headless Chrome for the PDF export | ENG-03 |
-| `@tavola/index` | `onnxruntime-web`, chosen with the embedding model (O7) | 1.31.1 | Runs the embedding model | AGT-13, O7 |
+| `@tavola/index` | `onnxruntime-web` | 1.31.1 | Runs the default embedding model | AGT-13, U56 |
+| `@tavola/index` | `granite-embedding-small-english-r2` from IBM, as the int8 ONNX files `onnx/model_quantized.onnx`, `onnx/model_quantized.onnx_data` and `tokenizer.json` of the Hugging Face repository `onnx-community/granite-embedding-small-english-r2-ONNX` | Commit `1dc7835ba0cb9c76a3618d0bf0c427c97671b3c8`. SHA-256 in the same order: `a3fad524afc3f060216a8ddbb1ac89c9b6498fba8995b5718bde879076a2e9ba`, `1f4cf47e4adec7f7ae09db03d071ba8667e07f9a4203142c7efa8d37fe453597`, `feeb83348dcb033bc6b9d2e1f7906ca9eb2d122845000c9416d894d7c2927149`. The build checks each hash. | The default embedding model: Apache-2.0, 384 dimensions, 8,192 tokens, English. The Hugging Face ONNX community converted it. | AGT-13, U56 |
 | Reference only, not a dependency | `github-slugger` | 2.0.0 | Defines the slug algorithm of GitHub headings, which Tavola follows | SYN-06 |
 
 `@tavola/core` has no other runtime dependency. The four helpers and `@tavola/schemas` add no package to its tree. The Go and Python wrappers have none (ENG-02, ENG-07).
@@ -259,7 +260,7 @@ The reference laptop and the reference phone are 2024 devices. Open item O20 nam
 | CI check, 1,000 files of 20 KiB | 15 s | Four CPU cores | Nightly | AGT-01, C64 |
 | Test layer in a pull request | Unit 90 s; property and differential 60 s; conformance 3 minutes; CodeQL 4 minutes. Browser 8 minutes for each browser engine; budgets 4 minutes; Stryker mutation run 10 minutes. | CI | Each pull request | ENG-14 |
 | Merge queue | Up to 5 pull requests in a group; 5 minutes maximum wait; 45-minute check timeout | CI | Merge queue | ENG-14 |
-| Nightly fuzz rotation | Three of the 12 fuzz targets, 20 minutes each | CI | Nightly | ENG-11 |
+| Nightly fuzz rotation | Five of the 12 fuzz targets, 12 minutes each, one job each on the 1-CPU `ubuntu-slim` runner. Its jobs stop at 15 minutes. | CI | Nightly | ENG-11, U59 |
 | Nightly workflow | 90 minutes | CI | Nightly | ENG-14 |
 | Release, tag to npm | 45 minutes, plus the notarisation wait | CI | Release | ENG-14 |
 
@@ -300,7 +301,8 @@ Most rows are the safety ceilings for every viewer (SEC-17, C23). A row named "b
 | Skill main files | 4,500 tokens: the `SKILL.md` body 2,000 and `references/vocabulary-card.md` 2,500, counted with the tokenisers of two language model families | AGT-08 |
 | Agent Skill files | 1,500 tokens for each reference; 2,000 for each example; 100 for metadata; 16 KiB for each schema | AGT-08 |
 | Reference indexer, JavaScript vector scan | 100,000 search chunks | AGT-13, C36 |
-| Private fuzz repository | 2,000 runner minutes each month on a Free plan (O21) | ENG-11 |
+| Default embedding model | 64 MiB for the model and tokeniser files that `@tavola/index` bundles | AGT-13, U56 |
+| Private fuzz repository | The GitHub Free plan: $12 of runner credit each month. The fuzz rotation uses about $4 of it. | ENG-11, U59 |
 | Chart groups | At most 8 colour groups (`content.group-count`); 2 to 6 `pie` or `donut` slices (`content.pie-data`) | CMP-03, C43 |
 | Small-slice share | A `pie` or `donut` slice below 3% of the total gives `content.pie-small-slice` | CMP-03 |
 | Percent-scale threshold | A `percent` column value above 1.5 gives `content.percent-scale` | CMP-03 |
@@ -516,4 +518,4 @@ Each value has one home, so two files cannot give two values. Exact pins make ea
 
 - [engineering](engineering.md): the process that applies these values.
 - [roadmap](roadmap.md#2-exit-criteria-and-platform-gates): the milestones, their exit criteria and their platform gates.
-- [open-items](open-items.md): O20 and O21 can change values here.
+- [open-items](open-items.md): O20 can change values here.
