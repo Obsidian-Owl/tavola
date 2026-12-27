@@ -5,7 +5,7 @@
 > - **Who:** each session that builds SL-12, SL-21 or SL-27 on the tree, and the project lead, who reviews this spec.
 > - **Decision:** a new `@tavola/assets` package reads the section, with an in-house SHA-256. An asset over a limit fails, with every later asset (U65).
 
-**Status:** draft. **Read next:** [brief](brief.md#1-problem), [plan](plan.md).
+**Status:** current. **Read next:** [brief](brief.md#1-problem), [plan](plan.md).
 
 ## 1. Journey
 
