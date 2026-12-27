@@ -5,7 +5,7 @@
 > - **Who:** the session that builds SL-10 on this parser, and the project lead, who reviews this spec.
 > - **Decision:** each scalar keeps its style and its source text, so a schema can type it later. Any error leaves no tree.
 
-**Status:** draft. **Read next:** [brief](brief.md#1-problem), [grammar §8](../../docs/spec/tavola-grammar.md#8-tavola-yaml), [plan](plan.md).
+**Status:** current. **Read next:** [brief](brief.md#1-problem), [grammar §8](../../docs/spec/tavola-grammar.md#8-tavola-yaml), [plan](plan.md).
 
 ## 1. Journey
 
