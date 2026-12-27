@@ -19,7 +19,8 @@ export const MUTATION_SETS = {
 
 export type MutationSet = keyof typeof MUTATION_SETS;
 
-const CORE_SOURCE = /^packages\/core\/src\/.+\.ts$/;
+// SL-54 owns the YAML code, and the all set does not run its scenario tests yet.
+const CORE_SOURCE = /^packages\/core\/src\/(?!yaml\/).+\.ts$/;
 const DETECTED = new Set(["Killed", "Timeout"]);
 const COLUMNS = ["Killed", "Timeout", "Survived", "NoCoverage"] as const;
 

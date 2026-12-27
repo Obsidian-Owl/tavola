@@ -58,11 +58,13 @@ describe("mutation file list", () => {
     const fixture = new Fixture({
       "packages/core/src/keep.ts": "1",
       "packages/core/src/gone.ts": "1",
+      "packages/core/src/yaml/skip.ts": "1",
     });
     fixture
       .write({
         "packages/core/src/keep.ts": "2",
         "packages/core/src/new.ts": "1",
+        "packages/core/src/yaml/skip.ts": "2",
         "packages/core/test/unit/a.test.ts": "1",
         "docs/a.md": "1",
       })
