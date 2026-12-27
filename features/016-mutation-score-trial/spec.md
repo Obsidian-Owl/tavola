@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** `mise run test:mutation` runs Stryker on `@tavola/core` with a named test set and prints a labelled score table. A CI job runs it on the changed core files.
 > - **Who:** each session that adds core code, and the project lead, who reviews this spec and sets a threshold from the report.
-> - **Decision:** two test sets, `unit` and `all`. The CI job runs the `unit` set, writes the table to its summary and never blocks the merge.
+> - **Decision:** two test sets, `unit` and `all`. The CI job runs the `all` set up to a mutant cap, writes the table to its summary and never blocks the merge (U53).
 
 **Status:** current. **Read next:** [brief](brief.md#1-problem), [factory steps](../../docs/factory/README.md#3-steps-and-gates), [pins §12.1](../../docs/architecture/pins.md#121-coverage-and-mutation-score).
 
@@ -29,8 +29,8 @@ Each scenario has a layer 3 test of a repository fact ([U38](../../docs/architec
 | Id | Given | When | Then | Test |
 |---|---|---|---|---|
 | S-001 | The workspace of this branch, after `mise run install` | A user runs `mise run test:mutation -- --set unit --file packages/core/src/parse/report.ts` | The command exits 0. It prints a Markdown table labelled with the `unit` set, with a score for the file and for all files. | 3, from the plan |
-| S-002 | The same workspace | A user runs the task with `--set all` on the same file | The command exits 0, and the table names the `all` set. The `all` set runs the conformance cases, the core parser scenario tests and the core unit tests. | 3, from the plan |
-| S-003 | The CI workflow, and a base with no change to `packages/core/src/` | A user reads `ci.yml`, and runs the task with `--base HEAD` | A `mutation` job runs `test:mutation` with the base of the pull request and writes to the job summary. `ci-ok` does not need it. The command prints that no core parser file changed, and exits 0. | 3, from the plan |
+| S-002 | The same workspace | A user runs the task with `--set all` on the same file, then with `--cap 1` too | The command exits 0, and the table names the `all` set. The `all` set runs the conformance cases, the core parser scenario tests and the core unit tests. With the cap, it says the unit set ran instead. | 3, from the plan |
+| S-003 | The CI workflow, and a base with no change to `packages/core/src/` | A user reads `ci.yml`, and runs the task with `--base HEAD` | A `mutation` job runs `test:mutation` with the `all` set, a cap and the base of the pull request, and writes to the job summary. `ci-ok` does not need it. The command prints that no core parser file changed, and exits 0. | 3, from the plan |
 
 ## 3. Rules
 
@@ -43,6 +43,7 @@ Each scenario has a layer 3 test of a repository fact ([U38](../../docs/architec
 | FR-005 | For each file and for all files, the table MUST give the score and the counts of killed, timed out, survived and no coverage mutants. It MUST also give the count of scored mutants. Stryker's score is the detected count over the detected and undetected counts. |
 | FR-006 | The command MUST print the table on standard output, and Stryker's own output on standard error. It MUST exit 0 for any score, and non-zero only when Stryker fails. |
 | FR-007 | The `mutation` job MUST follow the workflow controls of [engineering §7](../../docs/architecture/engineering.md#7-ci-on-github-actions): pinned SHAs, `permissions` set to read, no credentials kept and harden-runner. It MUST run only on a pull request. |
+| FR-009 | With `--cap N` and the `all` set, a dry run MUST count the mutants first. Over N, or when the count is unknown, the command MUST run the `unit` set and say so above the table ([U53](../../docs/architecture/decision-register.md#owner-decisions-u)). |
 | FR-008 | Stryker MUST use the version of [pins §7](../../docs/architecture/pins.md#7-tools), as exact pins in the workspace catalogue. |
 
 ## 4. Non-goals

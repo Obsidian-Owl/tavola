@@ -88,6 +88,10 @@ describe("mutation score trial", () => {
     assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
     assert.match(result.stdout, /^## Mutation score: all set/m);
     assert.match(findRow(result.stdout, "All files") ?? "", /^\| All files \| \d+\.\d% \|/);
+    const capped = runMutationTask(["--set", "all", "--cap", "1", "--file", SMALL_FILE]);
+    assert.equal(capped.status, 0, `${capped.stdout}\n${capped.stderr}`);
+    assert.match(capped.stdout, /over the cap of 1, so the unit set ran/);
+    assert.match(capped.stdout, /^## Mutation score: unit set/m);
   });
 
   it("016/S-003 a mutation job reports without blocking, and passes when no core file changed", () => {
@@ -95,7 +99,7 @@ describe("mutation score trial", () => {
     const job = findJobBody(workflow, "mutation");
     assert.ok(job !== undefined, "ci.yml has no mutation job");
     assert.match(job, /BASE: \$\{\{ github\.event\.pull_request\.base\.sha \}\}/);
-    assert.match(job, /mise run test:mutation -- --base "\$BASE"/);
+    assert.match(job, /mise run test:mutation -- --set all --cap \d+ --base "\$BASE"/);
     assert.match(job, /GITHUB_STEP_SUMMARY/);
     assert.match(job, /github\.event_name == 'pull_request'/);
     const needs = /needs: \[(.+)\]/.exec(findJobBody(workflow, "ci-ok") ?? "")?.[1] ?? "";

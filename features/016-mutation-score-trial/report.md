@@ -68,4 +68,4 @@ The proposal has three parts:
 2. Keep the score report-only, as ENG-10 states. This proposal adds that M2 is the earliest point to make it block. A later slice can add a check that a pull request lowers the score by no more than 1 point.
 3. Move the CI job to the `all` set on the changed files, with a cap of 700 mutants. Over the cap, it runs the `unit` set and says so.
 
-The project lead chooses. The record of that choice goes in the decision register.
+The project lead chose all three parts on 27 December 2026, as [U53](../../docs/architecture/decision-register.md#owner-decisions-u). The CI job now runs the `all` set with a cap of 700 mutants.

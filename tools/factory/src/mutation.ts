@@ -1,4 +1,5 @@
-import { existsSync, readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { changedFiles, git } from "./git.ts";
 import { field, isRecord } from "./json.ts";
@@ -91,4 +92,61 @@ function renderRow(label: string, counts: ReadonlyMap<string, number>): string {
   const detected = (counts.get("Killed") ?? 0) + (counts.get("Timeout") ?? 0);
   const score = valid === 0 ? "none" : `${((detected / valid) * 100).toFixed(1)}%`;
   return `| ${label} | ${score} | ${cells.join(" | ")} | ${valid} |`;
+}
+
+/** The mutant count from the log of a Stryker run, or `undefined` when the log has none. */
+export function readMutantCount(log: string): number | undefined {
+  const match = /Instrumented \d+ source file\(s\) with (\d+) mutant\(s\)/.exec(log);
+  return match?.[1] === undefined ? undefined : Number(match[1]);
+}
+
+/**
+ * The set to run. With a cap, a dry run counts the mutants of the all set, which runs every test
+ * for each one. Over the cap, or with no count, the unit set runs instead, with a note (U53).
+ */
+export function fitMutationSet(
+  root: string,
+  asked: MutationSet,
+  cap: number | undefined,
+  files: readonly string[],
+): { set: MutationSet; note: string } {
+  if (cap === undefined || asked !== "all") return { set: asked, note: "" };
+  const dryRun = spawnSync(
+    "pnpm",
+    [
+      "exec",
+      "stryker",
+      "run",
+      MUTATION_SETS.all.config,
+      "--mutate",
+      files.join(","),
+      "--dryRunOnly",
+    ],
+    { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", 2] },
+  );
+  const count = readMutantCount(dryRun.stdout ?? "");
+  if (count !== undefined && count <= cap) return { set: "all", note: "" };
+  const made = count === undefined ? "an unknown number of" : String(count);
+  return {
+    set: "unit",
+    note: `The all set would make ${made} mutants, over the cap of ${cap}, so the unit set ran.\n\n`,
+  };
+}
+
+/** Runs Stryker with the config of the set on the files, and gives its JSON report, or `undefined`. */
+export function runStryker(root: string, set: MutationSet, files: readonly string[]): unknown {
+  const { config } = MUTATION_SETS[set];
+  const reportPath = join(root, findReportPath(root, config));
+  rmSync(reportPath, { force: true });
+  // Stryker's own output goes to standard error, so standard output holds only the table.
+  const stryker = spawnSync(
+    "pnpm",
+    ["exec", "stryker", "run", config, "--mutate", files.join(",")],
+    {
+      cwd: root,
+      stdio: ["ignore", 2, 2],
+    },
+  );
+  if (stryker.status !== 0 || !existsSync(reportPath)) return undefined;
+  return JSON.parse(readFileSync(reportPath, "utf8"));
 }

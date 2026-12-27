@@ -85,8 +85,9 @@ jobs:
           version: ${{ env.MISE_VERSION }}
           install_args: node pnpm
       - run: mise run install
+      # U53: the all set, with a cap that keeps the run inside the 10 minute budget of pins §9.
       - name: Mutation score of the changed core files
-        run: mise run test:mutation -- --base "$BASE" >> "${GITHUB_STEP_SUMMARY}"
+        run: mise run test:mutation -- --set all --cap 700 --base "$BASE" >> "${GITHUB_STEP_SUMMARY}"
 
   browser:
     name: browser tests in Chromium

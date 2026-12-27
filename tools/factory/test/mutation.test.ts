@@ -7,6 +7,7 @@ import {
   findReportPath,
   listMutationFiles,
   MUTATION_SETS,
+  readMutantCount,
   renderScoreTable,
 } from "../src/mutation.ts";
 import { Fixture } from "./fixture.ts";
@@ -113,6 +114,22 @@ describe("mutation file list", () => {
     const none = run(["mutation", "--base", "HEAD"], root);
     assert.equal(none.code, 0);
     assert.match(none.stdout, /No core parser file changed/);
+  });
+
+  it("reads the mutant count from a Stryker log, and gives undefined for none", () => {
+    const log =
+      "\u001b[32m08:54 INFO Instrumenter\u001b[39m Instrumented 2 source file(s) with 20 mutant(s)\n";
+    assert.equal(readMutantCount(log), 20);
+    assert.equal(readMutantCount("no count here"), undefined);
+  });
+
+  it("rejects a cap that is not a positive whole number", () => {
+    const root = new Fixture().root;
+    assert.match(
+      run(["mutation", "--set", "all", "--cap", "0"], root).stderr,
+      /positive whole number/,
+    );
+    assert.match(run(["mutation", "--cap", "x"], root).stderr, /positive whole number/);
   });
 
   it("runs each set with its own Stryker config", () => {

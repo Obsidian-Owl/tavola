@@ -26,7 +26,7 @@ A spike on 27 December 2026 ran Stryker 10.2.0 with Vitest 5.1.2 on `packages/co
 The slice has these parts:
 
 - **Command.** `mise run test:mutation` runs Stryker on `packages/core/src/`. It scores one of two test sets and labels the score with its set. The unit set is the core unit tests, with coverage per test. The all set adds the conformance cases and the core parser scenario tests, through the Stryker command runner.
-- **CI job.** A `mutation` job in `ci.yml` runs the unit set on the changed core files of a pull request. It writes the score to the job summary. `ci-ok` does not need it, as [engineering §6](../../docs/architecture/engineering.md#6-pull-request-gates) states.
+- **CI job.** A `mutation` job in `ci.yml` runs the unit set on the changed core files of a pull request. After the report, U53 moved it to the all set with a mutant cap. It writes the score to the job summary. `ci-ok` does not need it, as [engineering §6](../../docs/architecture/engineering.md#6-pull-request-gates) states.
 - **Report.** `report.md` in this folder gives both scores for each file, the run times and the main kinds of survivor. It ends with a threshold proposal for the project lead.
 
 ## 3. Non-goals
