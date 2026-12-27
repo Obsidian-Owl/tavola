@@ -108,11 +108,12 @@ flowchart LR
 ```mermaid
 flowchart LR
   accTitle: M0 slices
-  accDescr: The name checks lead to the end-to-end skeleton and to the name fixes in the factory tools. The skeleton leads to two contracts, the conformance harness and the schemas. The spec risk class and the Antigravity harness slices stand alone. Four experiments, on parse speed, agent output, plain tools and the Mermaid subset, feed the draft 0.1 decisions.
+  accDescr: The name checks lead to the end-to-end skeleton and to the name fixes in the factory tools. The skeleton leads to two contracts, the conformance harness and the schemas. The spec risk class, Antigravity harness and estimation rubric slices stand alone. Four experiments, on parse speed, agent output, plain tools and the Mermaid subset, feed the draft 0.1 decisions.
   S50["SL-50 Name checks"] --> S01["SL-01 End-to-end skeleton"]
   S50 --> S51["SL-51 Name fixes"]
   S52["SL-52 Spec risk class"]
   S53["SL-53 Antigravity harness"]
+  S56["SL-56 Estimation rubric"]
   S01 --> S02{{"SL-02 Conformance harness"}}
   S01 --> S03{{"SL-03 Schemas and tree types"}}
   S04(["SL-04 Parse speed"]) --> S08[/"SL-08 Draft 0.1 decisions"/]
@@ -127,6 +128,7 @@ flowchart LR
 | SL-51 | Name fixes: the verbs, one-letter names and file names of `tools/factory`, and the `mise` task `test:factory`, which becomes `factory:test` | SL-50 | `tools/factory/`, `mise.toml`, `.github/` | The ratchet baseline of `factory:names` is zero. `id-length` and `id-denylist` apply to `tools/factory`. One `tools/factory` module is the TypeScript [exemplar module](../factory/names.md#6-names-in-the-factory-flow). | Done: [002-name-fixes](../../features/002-name-fixes/brief.md#1-problem) |
 | SL-52 | Spec risk class: each feature's `spec.md` and `test-map.json` are high risk | None | `tools/factory/`, `docs/factory/` | `mise run factory:risk` says high for a change to either file alone, and CODEOWNERS lists both | Done: [005-spec-risk-class](../../features/005-spec-risk-class/brief.md#1-problem) |
 | SL-53 | Antigravity harness: the edit guard runs in Antigravity and fails closed, with its skills and a checked cloud bootstrap. No name hook (U42). | None | `tools/factory/`, `.agents/`, `docs/factory/` | An Antigravity edit to a frozen scenario test is denied, also when the guard cannot run | Done: [006-antigravity-harness](../../features/006-antigravity-harness/brief.md#1-problem) |
+| SL-56 | Estimation rubric: the appetite counts code and config, and a brief forecasts tests, test data and review fixes (U52) | None | `docs/factory/`, `tools/speckit/` | The brief template and scope command give a forecast, and the size log holds each merged slice | In flight: [015-estimation-rubric](../../features/015-estimation-rubric/brief.md#1-problem) |
 | SL-01 | End-to-end skeleton: an empty `@tavola/core` builds, and one test of each runner runs in `ci-ok` | SL-50 | Root workspace files, `packages/core/` | `ci-ok` runs the tests on a pull request | Done: [004-end-to-end-skeleton](../../features/004-end-to-end-skeleton/brief.md#1-problem) |
 | SL-02 | Conformance harness: JSON cases run through a Node adapter and write results | SL-01 | `conformance/`, `tools/conformance/` | The harness runs the [case format](../spec/conformance.md#2-conformance-case) and [results](../spec/conformance.md#4-adapters-and-results) | Done: [007-conformance-harness](../../features/007-conformance-harness/brief.md#1-problem) |
 | SL-03 | Schemas and tree types: one schema package and the types of the Tavola tree and diagnostics | SL-01 | `schemas/`, `packages/schemas/` | Each schema in `docs/spec/schemas/` validates its examples. The [tree types](../spec/tree-types.md) compile. | Done: [008-schemas-and-tree-types](../../features/008-schemas-and-tree-types/brief.md#1-problem) |

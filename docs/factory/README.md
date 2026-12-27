@@ -42,7 +42,7 @@ The lane sets how much process a change gets. The brief sets the lane.
 
 The brief also states an appetite: the lane and a target diff size, such as "Small, 300 changed lines". The appetite is a target for parsimony, not a gate (U36). Over it, the agent records a warning, a reason and the simplest cut that it considered. Over twice the appetite, the change goes back to the project lead.
 
-The appetite counts the changed lines of code, config and tests. It leaves out `features/`, `docs/`, `.specify/`, `.claude/skills/`, lockfiles and other generated files, such as a ratchet baseline. The plan checks the appetite again against the spec, at about 100 lines for each layer 3 scenario. A brief with more than three separate parts proposes a split into slices. [Guardrails §2](guardrails.md#2-guardrails-against-excess-complexity) gives the other limits.
+The appetite counts the changed lines of code and config, not tests or test data (U52). No count includes `features/`, `docs/`, `.specify/`, `.claude/skills/`, lockfiles or other generated files, such as a ratchet baseline. The brief also gives a forecast of code, tests, test data and review fixes. [Slice size](sizing.md#2-forecast-steps) says how, and the plan checks it against the spec. A brief with more than three separate parts proposes a split into slices. [Guardrails §2](guardrails.md#2-guardrails-against-excess-complexity) gives the other limits.
 
 ## 3. Steps and gates
 
@@ -247,10 +247,12 @@ Phase 1 adds the factory tool versions to [pins §7](../architecture/pins.md#7-t
 | [U40](../architecture/decision-register.md#owner-decisions-u) | Setup commit before the red commit |
 | [U41](../architecture/decision-register.md#owner-decisions-u) | A feature's spec and test map are high risk |
 | [U42](../architecture/decision-register.md#owner-decisions-u) | Antigravity as a fourth agent harness |
+| [U52](../architecture/decision-register.md#owner-decisions-u) | Appetite of code and config, with a forecast |
 
 ## 14. Read next
 
 - [Guardrails](guardrails.md#1-where-guardrails-sit): scope, simplicity and the guardrail matrix.
 - [Code intelligence](code-intelligence.md#2-the-factory-graph): the factory graph, CALM conformance and security tools.
 - [Names](names.md#2-the-lexicon): the lexicon, the verb lexicon and the name checks.
+- [Slice size](sizing.md#2-forecast-steps): the forecast of a slice, and the log of forecast against actual.
 - [Review standard](../REVIEW-STANDARD.md#2-profiles): profiles, roles and exit routes.

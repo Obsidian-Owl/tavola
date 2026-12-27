@@ -3,9 +3,9 @@
 > **Summary**
 > - **What:** briefs size only the code, so most slices land over their appetite. Add a forecast that sizes code, tests, test data and review fixes from the closest finished slice.
 > - **Who:** the agents that write briefs and plans, and the project lead, who approves each brief and this one.
-> - **Decision:** Small lane, with an appetite of 60 changed lines. Slice SL-56. One open choice: what the appetite limit counts.
+> - **Decision:** Small lane, with an appetite of 60 changed lines. Slice SL-56. The appetite limit counts code and config only (U52).
 
-**Status:** draft. **Read next:** [factory §2](../../docs/factory/README.md#2-lanes), [U36](../../docs/architecture/decision-register.md#owner-decisions-u).
+**Status:** current. **Read next:** [factory §2](../../docs/factory/README.md#2-lanes), [U36](../../docs/architecture/decision-register.md#owner-decisions-u).
 
 ## 1. Problem
 
@@ -48,11 +48,11 @@ The slice has three parts:
 - **Brief and plan.** The brief template gains a Forecast row. The scope command fills it, and the plan command checks it against the spec.
 - **Record.** Each slice's PR adds its forecast and its actual to a table in `sizing.md`. The table starts with the nine rows above. Owner decision U52 records the rubric.
 
-## 3. Open choice
+## 3. What the limit counts
 
-What should the appetite limit count? The coordinator recommends option A. Daniel prefers judging tests by how well they work, not by size.
+The project lead chose option A on 27 December 2026. They prefer to judge tests by how well they work, not by size.
 
-- **A. Code and config only (recommended).** Tests and test data are forecast and reported, not limited. The limit then measures what parsimony is about.
+- **A. Code and config only (chosen).** Tests and test data are forecast and reported, not limited. The limit then measures what parsimony is about.
 - **B. Code, config and tests.** Test data alone leaves the limit. Over-twice escalations stay common.
 - **C. No change.** The forecast is added, and the limit still counts tests.
 
@@ -71,4 +71,4 @@ What should the appetite limit count? The coordinator recommends option A. Danie
 
 ## 6. Next step
 
-The project lead approves the lane, the appetite and the open choice. Then run `/speckit-specify`.
+The project lead approved the lane and the appetite on 27 December 2026. The [spec](spec.md#2-rules) is next.
