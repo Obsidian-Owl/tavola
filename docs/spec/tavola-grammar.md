@@ -150,7 +150,7 @@ Tavola YAML is the YAML that front matter, mapping bodies and payload headers us
 | Plain scalar, schema type | It keeps its value by the row "Plain scalar, no schema type" when its schema allows that JSON type. Otherwise it takes its source text when the schema allows a string: `tavola: 1.10` gives `"1.10"`. When the schema allows neither, it keeps its value, and the schema check reports it. |
 | Dates | Strings: an RFC 3339 full-date, or a date-time with an offset. A parser MUST NOT make date objects. |
 | Limits | Size, depth and node count: see [pins](../architecture/pins.md#10-resource-limits). Over a limit gives `limit.exceeded`. [Security](../architecture/security.md#7-resource-limits) gives what the viewer shows. |
-| JSON instead | A mapping body or a header whose first non-space character is `{` is one RFC 8259 object, under the same limits |
+| JSON instead | A mapping body or a header whose first non-space character is `{` is one RFC 8259 object, under the same limits. Its values keep their RFC 8259 types, and the schema type rows do not apply. |
 
 **Hazard warning.** The validator gives the warning `syntax.yaml-implicit-type` when a plain scalar in a string field has one of these forms. The fix quotes the source text.
 

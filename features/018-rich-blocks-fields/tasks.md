@@ -23,8 +23,8 @@ Each task gives its id, its scenario ids and the files that it changes. `[P]` ma
 ## Phase 2: code (implementer)
 
 - [X] T006 [S-001, S-002] Generate `SCHEMA_DOCUMENTS` and export it. Files: `packages/schemas/scripts/build-schemas.ts`, `packages/schemas/src/index.ts`
-- [X] T007 [S-001] Write `toTypedValue` and the front matter reader. Files: `packages/core/src/blocks/type-by-schema.ts`, `packages/core/src/blocks/build-front-matter.ts`
-- [X] T008 [S-002 to S-006] Write the rich block reader, the walk and the new rule, and call the pass from `parse`. Files: `packages/core/src/blocks/build-rich-block.ts`, `packages/core/src/blocks/build-rich-blocks.ts`, `packages/core/src/parse/report.ts`, `packages/core/src/parse/parse.ts`
+- [X] T007 [S-001] Write `toTypedValue` and `buildFrontMatter`. Files: `packages/core/src/blocks/type-by-schema.ts`, `packages/core/src/blocks/build-front-matter.ts`
+- [X] T008 [S-002 to S-006] Write `buildRichBlock`, the walk `buildRichBlocks` and the new rule, and call the pass from `parse`. Files: `packages/core/src/blocks/build-rich-block.ts`, `packages/core/src/blocks/build-rich-blocks.ts`, `packages/core/src/parse/report.ts`, `packages/core/src/parse/parse.ts`
 
 ## Phase 3: checks (verifier)
 

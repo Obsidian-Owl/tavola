@@ -75,7 +75,7 @@ About 16 cases hold the inputs and the expected trees. One copies the [tree type
 | New name | Glossary term | Existing names searched |
 |---|---|---|
 | `SCHEMA_DOCUMENTS` in `@tavola/schemas` | Schema, from the glossary | `schema`: `SchemaName`, `findSchemaMismatches` |
-| `buildRichBlocks`, `buildFrontMatter`, `buildRichBlock` (internal) | Rich block, front matter, with the `build*` verb of names §3 | `build`: `buildFile` and `buildBodyNodes` in core |
+| `buildRichBlocks`, `buildFrontMatter`, `buildRichBlock` (internal) | Rich block, front matter, with the `build*` verb of names §3 | `build`: `buildFile`, `buildBodyNodes` and `buildFrontMatterNode` in core |
 | `toTypedValue` (internal) | JSON value, with the `to*` verb | `toJsonValue` in core |
 
 ## 6. Gates
