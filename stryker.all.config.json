@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "command",
+  "commandRunner": {
+    "command": "node tools/conformance/src/cli.ts run --adapter \"node tools/conformance/src/node-adapter.ts\" && node --test tools/factory/test/scenarios/core-parse.test.ts tools/factory/test/scenarios/core-parse-commonmark.test.ts tools/factory/test/scenarios/core-parse-guards.test.ts && pnpm exec vitest run --config vitest.mutation.config.ts"
+  },
+  "reporters": ["json", "progress"],
+  "jsonReporter": { "fileName": "reports/mutation/all.json" },
+  "tempDirName": ".stryker-tmp",
+  "cleanTempDir": true,
+  "timeoutMS": 30000
+}

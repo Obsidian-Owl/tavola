@@ -229,7 +229,11 @@ Homes: [implementation](architecture/implementation.md), [engineering](architect
 | Browser test | A test of test layer 5, run by Playwright Test in a browser engine ([engineering §5.1](architecture/engineering.md#51-test-layers)) |
 | Property test | A test that checks one rule on many generated inputs |
 | Differential test | A test that gives one input to two implementations and compares their output |
-| Mutation score | The share of injected code faults that the tests detect |
+| Mutation score | The share of mutants that the tests of a mutation test set detect |
+| Mutant | One injected code fault of a mutation run |
+| Survivor | A mutant that no test detects |
+| Equivalent mutant | A mutant that changes no behaviour, so no test can detect it |
+| Mutation test set | The tests of one mutation run: the `unit` set or the `all` set (U53) |
 | Calibration factor | The ratio from a CI time to a reference laptop time |
 | Conformant | Passes every required test of its conformance class |
 | Reference laptop, reference phone | The devices of the time budgets ([pins §9](architecture/pins.md#9-time-budgets)) |
@@ -368,7 +372,7 @@ A name in code never uses a word of the first column. It uses the glossary term 
 |---|---|---|
 | K1 to K15 | The 15 key decisions | [overview §2](architecture/README.md#2-the-15-key-decisions) |
 | SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids by area: syntax, blocks, views, security, agents, packaging, PowerPoint, browser, engineering | [decision register](architecture/decision-register.md) |
-| U1 to U45, U48 to U52, U55 | Owner decisions. They override every other decision. The id after U45 is reserved for SL-05. | [decision register](architecture/decision-register.md#owner-decisions-u) |
+| U1 to U45, U48 to U53, U55 | Owner decisions. They override every other decision. The id after U45 is reserved for SL-05. | [decision register](architecture/decision-register.md#owner-decisions-u) |
 | C01 to C71 | Conflicts between earlier decisions, and their resolutions | [conflict log](architecture/conflict-log.md) |
 | EXP-01 to EXP-21 | Validation experiments | [experiments](architecture/experiments.md#1-product-experiments) |
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |

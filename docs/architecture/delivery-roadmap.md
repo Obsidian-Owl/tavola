@@ -145,7 +145,7 @@ The repository part of the M0 [platform gate](roadmap.md#22-platform-gates) exis
 ```mermaid
 flowchart LR
   accTitle: M1 slices
-  accDescr: Core parse leads to rich blocks, assets, the HTML mapper and the native binary. Tavola YAML also leads to rich blocks. Rich blocks and the HTML mapper lead to heading ids. Rich blocks and assets lead to the canonical writer. The binary leads to the Go and Python wrappers, and to the 0.1.0 release. Core parse and Tavola YAML lead to fuzz and coverage. The frame sandbox leads to the extension runtime experiment.
+  accDescr: Core parse leads to rich blocks, assets, the HTML mapper and the native binary. Tavola YAML also leads to rich blocks. Rich blocks and the mapper lead to heading ids. Rich blocks and assets lead to the canonical writer. The binary leads to the Go and Python wrappers, and to the 0.1.0 release. Core parse and Tavola YAML lead to fuzz and coverage. The frame sandbox leads to the extension runtime experiment. Mutation runs for each package follow the mutation trial and assets.
   S09["SL-09 Core parse"] --> S10["SL-10 Rich blocks and fields"]
   S09 --> S11["SL-11 Assets"]
   S54["SL-54 Tavola YAML"] --> S10
@@ -159,6 +159,9 @@ flowchart LR
   S13 --> S15["SL-15 Python wrapper"]
   S09 --> S18[["SL-18 Fuzz and coverage"]]
   S54 --> S18
+  S09 --> S57["SL-57 Mutation score trial"]
+  S57 --> S58["SL-58 Mutation runs for all packages"]
+  S11 --> S58
   S13 --> S19[["SL-19 Release 0.1.0"]]
   S16["SL-16 Frame sandbox"] --> S17(["SL-17 Extension runtime"])
   S20[/"SL-20 M1 decisions"/]
@@ -169,8 +172,10 @@ flowchart LR
 | SL-09 | Core parse: bytes to the version, the front matter and the Tavola tree for base syntax, and the I/O ban lint rules of [engineering §3](engineering.md#3-languages-and-tools) for `packages/core/src/` | SL-02, SL-03, SL-04 | `packages/core/`, `.oxlintrc.json` | The parser cases for [base syntax](format.md#2-base-syntax), the file regions and the [version line](../spec/tavola-grammar.md#3-front-matter-and-the-version-line) pass on Node | Done: [013-core-parse](../../features/013-core-parse/brief.md#1-problem) |
 | SL-54 | Tavola YAML: the in-house parser of [Tavola YAML](../spec/tavola-grammar.md#8-tavola-yaml), from text to values and diagnostics | SL-03 | YAML code in `packages/core/` | Scenario tests on each rule of grammar §8 and the YAML limits of [pins §10](pins.md#10-resource-limits) pass on Node | Done: [014-tavola-yaml](../../features/014-tavola-yaml/brief.md#1-problem) |
 | SL-55 | HTML mapper and containers: [raw HTML and comments](format.md#8-raw-html-and-comments) and [reserved containers](format.md#9-reserved-containers) in the Tavola tree | SL-09 | Mapper code in `packages/core/` | The parser cases for format §8 and §9 pass on Node | Ready |
-| SL-10 | Rich blocks and fields: fences, YAML bodies, block ids and front matter fields | SL-09, SL-54 | `packages/core/` | The cases for [rich blocks](format.md#4-rich-blocks) and [front matter](format.md#6-front-matter) fields pass | Done: [018-rich-blocks-fields](../../features/018-rich-blocks-fields/brief.md#1-problem) |
-| SL-59 | Heading ids and slugs: explicit and legacy heading ids, slugs and the id namespace, by the slug rule of O35 | SL-10, SL-55 | Id code in `packages/core/` | The cases for [ids](format.md#7-ids) pass | Not ready |
+| SL-57 | Mutation score trial: `test:mutation` and a CI job report the score of the core parser | SL-09 | Stryker configs, `tools/factory/`, `mise.toml`, `.github/` | The report proposes a threshold | Done: [016-mutation-score-trial](../../features/016-mutation-score-trial/report.md#1-scores) |
+| SL-58 | Mutation runs for all packages of [pins §12.1](pins.md#121-coverage-and-mutation-score): core YAML, schemas, assets and a Sunday full run | SL-11, SL-57 | `tools/factory/`, `.github/` | CI records the score of the three packages | Not ready |
+| SL-10 | Rich blocks and fields: fences, YAML bodies and front matter fields | SL-09, SL-54 | `packages/core/` | The cases for [rich blocks](format.md#4-rich-blocks) and [front matter](format.md#6-front-matter) fields pass | Done: [018-rich-blocks-fields](../../features/018-rich-blocks-fields/brief.md#1-problem) |
+| SL-59 | Heading ids and slugs, by the O35 slug rule | SL-10, SL-55 | `packages/core/` | The [id](format.md#7-ids) cases pass | Not ready |
 | SL-11 | Assets: the asset section with verified hashes | SL-09 | `packages/assets/` | The cases for the [asset section](../spec/assets-section.md) pass | Not ready |
 | SL-12 | Canonical writer: a canonical save that keeps unknown content | SL-10, SL-11 | Writer code in `packages/core/` | The Producer class passes. A second format run changes no byte. | Not ready |
 | SL-13 | Binary and serve protocol: `tavola` on six targets, with `version` and `serve --stdio` | SL-09 | `packages/cli/`: the build, `version` and `serve` | The [protocol](implementation.md#32-the-binary) answers `parse`. X-ENG-1 and X-ENG-3 pass. | Not ready |

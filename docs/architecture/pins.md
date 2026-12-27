@@ -145,7 +145,7 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | Fuzz | Jazzer.js | 4.0.0 | Fuzz tests for JavaScript | ENG-11 |
 | Differential parser test | commonmark.js | 0.31.2 | CommonMark reference parser in JavaScript | ENG-11 |
 | Differential YAML test | `yaml` | 2.9.1 | JavaScript YAML parser, a reference for fuzz target F3 | ENG-11 |
-| Mutation | Stryker, Vitest runner | 10.1.1 | Mutation tests | ENG-10 |
+| Mutation | Stryker, Vitest runner | 10.2.0 | Mutation tests | ENG-10 |
 | Benchmarks | tinybench | 6.2.5 | JavaScript micro-benchmarks | ENG-10 |
 | Benchmarks | Go `testing.B` | Go toolchain (§4) | Go benchmarks | ENG-10 |
 | Go | `gofmt` | Go toolchain (§4) | Go code formatter | ENG-07 |
@@ -398,6 +398,7 @@ Diagnostic messages and search use these limits.
 
 - A pull request MUST NOT lower the line coverage of a package by more than 0.5 percentage points (ENG-10).
 - Stryker runs on the changed files of `@tavola/core`, `@tavola/assets` and `@tavola/schemas` in each pull request, within its [§9](#9-time-budgets) time budget. It reports the score and does not block the merge. A full run happens each Sunday (ENG-10).
+- The mutation scores of this table count the `all` test set: the unit tests, the conformance cases and the scenario tests of the code (U53).
 - If the mutation score of these three packages stays below 70% for two weeks in M2, the M2 target covers the safety stages only (ENG-10).
 - A visual test fails at a pixel difference of 0.5% or more in any browser engine, in the pinned Playwright image (ENG-12).
 - Each property runs 100 times in each pull request, with a fixed seed in the log (ENG-11).
