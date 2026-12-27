@@ -127,10 +127,12 @@ Homes: [browser](architecture/browser.md), [security](architecture/security.md),
 | Standalone viewer | `tavola-viewer.html`: one file with all bundle chunks inline |
 | Viewer web app | The installable web app that runs standalone mode. Not "hosted viewer" or "viewer page". |
 | Managed viewer build | A v1.1 standalone viewer that Tavola generates for one organisation, with its locked policy ([browser §5.1](architecture/browser.md#51-directives-for-each-browser-mode)) |
-| Diagram frame | The sandboxed frame that runs Mermaid and returns a scene, or PNG bytes ([components §5](architecture/components.md#5-the-mermaid-block)). It is a `srcdoc` frame, or a renderer origin frame under `isolation="origin"` ([browser §4.3](architecture/browser.md#43-isolation-options)). |
+| Diagram frame | The sandboxed frame whose Worker runs Mermaid and returns a scene, or PNG bytes ([components §5](architecture/components.md#5-the-mermaid-block)). It is a `srcdoc` frame, or a renderer origin frame under `isolation="origin"` ([browser §4.3](architecture/browser.md#43-isolation-options)). |
 | Scene frame | The sandboxed frame whose Worker runs Vega or an extension and returns a scene. It has the form of the diagram frame. |
 | DOM shim | Code that gives a Worker the DOM calls that Mermaid makes, such as linkedom with `OffscreenCanvas` text widths ([EXP-08 report](../features/012-mermaid-subset-fit/report.md#7-worker)) |
-| Frame page | The HTML page of a diagram frame or a scene frame: a release build artefact, never file content |
+| Frame page | The HTML page of a diagram frame or a scene frame: a fixed page that `@tavola/view` builds from its boot script (U45), never file content |
+| Boot script | The one script of a frame page. It starts the Worker for the frame bundle and passes messages through ([browser §1](architecture/browser.md#1-frames-and-data-flow)). |
+| Frame bundle | The third-party code that a frame runs in its Worker: Mermaid, Vega or an extension host. A build artefact, never file content. |
 | Image box | What a remote image shows until it loads: a box with its alt text and its network host |
 | Restricted mode | A renderer state: each rich block shows its source as code. Not a browser mode ([browser §4.4](architecture/browser.md#44-restricted-mode)). |
 | Trust zone | Untrusted, trusted or sandboxed. [Security §1](architecture/security.md#1-trust-boundaries) gives what each zone holds. |
@@ -151,7 +153,9 @@ Homes: [browser](architecture/browser.md), [security](architecture/security.md),
 | Key fingerprint | The SHA-256 of a signer's public key, which the viewer shows |
 | Trust store | The reader's or the organisation's list of known signer keys |
 | Safety ceiling | A resource limit that every viewer applies, in [pins §10](architecture/pins.md#10-resource-limits). A schema can be stricter (C23). |
+| Schema | One JSON Schema file of `docs/spec/schemas/`, such as the chart schema. `@tavola/schemas` builds a check from each one. |
 | Schema limit | A stricter limit in a block schema, under a safety ceiling. [Rules](spec/rules.md#rule-ids) give the rule id of each. |
+| Schema mismatch | One way in which a value does not match a JSON Schema: the failing keyword and its JSON Pointer. Not yet a diagnostic. |
 | Static data | The rows that a block holds in the file. The block shows them before live data, or in place of it. |
 | Data source | A URL for live data that the front matter `sources` map declares. Also "external" or "declared" data source. |
 | Document key | The key of a remembered data answer: signer key and `id`, or the file SHA-256 if unsigned |
@@ -216,6 +220,8 @@ Homes: [implementation](architecture/implementation.md), [engineering](architect
 | Must-pass case | The example file. [Implementation §4.1](architecture/implementation.md#41-classes) gives its pass rule. |
 | Conformance harness | The program that runs the conformance suite against an implementation |
 | Adapter | A program that connects an implementation to the conformance harness by JSON lines |
+| Node adapter | The adapter of `@tavola/core`, in `tools/conformance` |
+| Results file | The JSON file of one conformance run: `conformance/results/<implementation>/<version>.json` ([conformance §4.2](spec/conformance.md#42-results-file)) |
 | Corpus | `conformance/corpus/`: real documents that CI checks ([engineering §2](architecture/engineering.md#2-repository-layout)) |
 | Hermetic test | A test that uses no network |
 | Unit test | A test of test layer 1, run by Vitest, `go test` or pytest ([engineering §5.1](architecture/engineering.md#51-test-layers)) |
@@ -358,11 +364,11 @@ A name in code never uses a word of the first column. It uses the glossary term 
 |---|---|---|
 | K1 to K15 | The 15 key decisions | [overview §2](architecture/README.md#2-the-15-key-decisions) |
 | SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids by area: syntax, blocks, views, security, agents, packaging, PowerPoint, browser, engineering | [decision register](architecture/decision-register.md) |
-| U1 to U42, U48, U49 | Owner decisions. They override every other decision. The five ids before U48 are reserved for planned slices. | [decision register](architecture/decision-register.md#owner-decisions-u) |
+| U1 to U45, U48, U49 | Owner decisions. They override every other decision. The id after U45 is reserved for SL-05. | [decision register](architecture/decision-register.md#owner-decisions-u) |
 | C01 to C71 | Conflicts between earlier decisions, and their resolutions | [conflict log](architecture/conflict-log.md) |
 | EXP-01 to EXP-21 | Validation experiments | [experiments](architecture/experiments.md#1-product-experiments) |
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |
-| O1 to O34, O41, O42 | Open items, each with an owner role and a due milestone. The six ids before O41 are reserved for open pull requests. | [open items](architecture/open-items.md) |
+| O1 to O42 | Open items, each with an owner role and a due milestone | [open items](architecture/open-items.md) |
 | RK1 to RK7 | Main risks | [roadmap §3](architecture/roadmap.md#3-main-risks) |
 | SL-01 to SL-51 | Delivery roadmap slices | [delivery roadmap](architecture/delivery-roadmap.md#2-rules-for-the-slice-graph) |
 | `S-NNN` | Scenario ids, unique within one feature folder | [factory §5](factory/README.md#5-proof-by-tests) |

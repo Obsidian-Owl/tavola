@@ -138,7 +138,7 @@ Two more findings for the shim:
 - The Worker measures text with `OffscreenCanvas`, not the DOM. So 24 of 1,364 flowchart labels overflow their shape by more than 1 px. In the page, none does.
 - A smaller shim needs only what Mermaid 12.4.1 calls: element create, attributes, `querySelector`, `<style>` rules, `getBBox`, `getComputedTextLength` and `getTotalLength`.
 
-[Spec Q4](spec.md#6-open-questions) and SL-16 ask whether pinned Mermaid lays out in a Worker with no DOM, and whether that Worker draws the PNG fallback of C62. Both hold for the 490 diagrams of the sample. The flowchart at the block limits fails until the PNG canvas has a cap. The Worker drew each scene on an `OffscreenCanvas` at 2 times scale and encoded a PNG, with no new library.
+[Spec Q4](spec.md#6-open-questions) and O39 ask whether pinned Mermaid lays out in a Worker with no DOM, and whether that Worker draws the PNG fallback of C62. Both hold for the 490 diagrams of the sample. The flowchart at the block limits fails until the PNG canvas has a cap. The Worker drew each scene on an `OffscreenCanvas` at 2 times scale and encoded a PNG, with no new library.
 
 | PNG measure | Result |
 |---|---|
@@ -153,7 +153,7 @@ So the PNG path must cap its scale or its canvas size. In the review, a separate
 ## 8. Records
 
 The merged change closes O17 (FR-013). U48 records the ELK layout, its budgets and the Worker result, and U49 the elkjs licence. These records change with it:
-- [Open items](../../docs/architecture/open-items.md): O17 closes. O41 gates SL-24 on a DOM shim within the O17 limit and a PNG cap. O42 asked about the elkjs licence, and U49 closes it.
+- [Open items](../../docs/architecture/open-items.md): O17 and O39 close. O41 gates SL-24 on a DOM shim within the O17 limit and a PNG cap. O42 asked about the elkjs licence, and U49 closes it.
 - [Pins](../../docs/architecture/pins.md#5-drawing-engines): Mermaid uses its own ELK layout. Pins §8 and §9 hold the budgets and the converter limit.
 - [Engine configuration](../../docs/spec/engine-config.md#11-configuration): `layout` is `elk`.
 - [Conflict log](../../docs/architecture/conflict-log.md): C06 and C07 carry a U48 note.

@@ -1,0 +1,9 @@
+{
+  "tavola-policy": 1,
+  "id": "finance-team",
+  "external-data": {
+    "default": "deny",
+    "rules": [{ "match": "https://data.example.com/finance/", "action": "allow" }]
+  },
+  "extensions": { "default": "allow" }
+}

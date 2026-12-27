@@ -1,0 +1,16 @@
+{
+  "id": "growth",
+  "type": "line",
+  "title": "Growth",
+  "description": "Growth by month.",
+  "data": {
+    "fields": {
+      "month": "yearmonth",
+      "growth": "number"
+    },
+    "csv": "month,growth\n2026-01,1.5\n"
+  },
+  "x": "month",
+  "y": "growth",
+  "x-title": "📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈📈"
+}

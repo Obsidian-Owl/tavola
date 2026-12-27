@@ -12,12 +12,12 @@
 ```mermaid
 flowchart LR
   accTitle: Frames and data flow in the browser
-  accDescr: Mermaid runs in the Diagram frame, and Vega or a Wasm extension in the Scene frame. Both are srcdoc frames with the default isolation value (section 4.3). Both return scene data to the view. If EXP-08 finds the scene conversion lossy, or over the cost limit of O17, the Diagram frame returns PNG bytes for all diagrams.
+  accDescr: Mermaid runs in a Worker in the Diagram frame, and Vega or a Wasm extension in a Worker in the Scene frame. Both are srcdoc frames with the default isolation value (section 4.3). Both return scene data to the view. If EXP-08 finds the scene conversion lossy, or over the cost limit of O17, the Diagram frame returns PNG bytes for all diagrams.
   subgraph host["Host page: CSP with a frame-src rule"]
     EL["tavola-view element"] --> SR["Open shadow root: typed DOM and theme"]
   end
   subgraph df["Diagram frame: srcdoc, sandbox allow-scripts, own CSP"]
-    MM["Mermaid, ELK, scene converter"]
+    MM["Worker: Mermaid, ELK, scene converter"]
   end
   subgraph sf["Scene frame: srcdoc, sandbox allow-scripts, own CSP"]
     WK["Worker: Vega or a Wasm extension"]
@@ -30,7 +30,7 @@ flowchart LR
   SR --> IMG["img from a blob URL: raster assets only"]
 ```
 
-Trusted viewer code runs in the page. Third-party code (Mermaid, Vega and Wasm extensions) runs only in the Diagram frame and the Scene frame. It returns scene data or PNG bytes, never HTML or SVG that the page runs. [Components §5](components.md#5-the-mermaid-block) gives when the Diagram frame returns PNG bytes. [Security §1](security.md#1-trust-boundaries) gives the trust zones.
+Trusted viewer code runs in the page. Third-party code (Mermaid, Vega and Wasm extensions) runs only in a Worker in the Diagram frame or the Scene frame. The frame window runs only its boot script, because a frame window can navigate itself (U45). The Worker returns scene data or PNG bytes, never HTML or SVG that the page runs. [Components §5](components.md#5-the-mermaid-block) gives when the Diagram frame returns PNG bytes. [Security §1](security.md#1-trust-boundaries) gives the trust zones.
 
 ## 2. Native rendering
 
@@ -48,9 +48,9 @@ The renderer applies these rules in every browser mode. It does not depend on th
 | Rule | How |
 |---|---|
 | No HTML sink for file content | The renderer builds the DOM with `createElement`, `createElementNS` and `textContent` only. A lint rule bans `innerHTML`, `outerHTML`, `insertAdjacentHTML` and `document.write`. |
-| No third-party code in the page | Mermaid, Vega and extensions exist only inside frames and Workers. |
+| No third-party code in the page | Mermaid, Vega and extensions run only in a Worker inside a frame (U45). |
 | No network in frames | Each frame page has its own `<meta>` CSP with `default-src 'none'` (§5.1, §5.2). |
-| No frame navigation | The host page policy MUST have a `frame-src` rule that allows no attacker network host. Without it, the renderer uses restricted mode (§4.4). |
+| No frame navigation | Third-party code runs in a Worker, which cannot navigate (U45). As a second check, the host page policy MUST have a `frame-src` rule that allows no attacker network host. Without it, the renderer uses restricted mode (§4.4). |
 | No active images | The renderer makes a `blob:` URL only for checked raster bytes ([security §4](security.md#4-images)). |
 | No fetch that the file names | Only a declared data source with approval reaches `fetch`, and only in embedded mode ([data policy §2](data-policy.md#2-who-fetches)). |
 | No navigation without a click | Frames have no `allow-top-navigation`, `allow-popups` or `allow-same-origin`. The link handler applies the link rules in [security §3](security.md#3-links). |
@@ -145,14 +145,14 @@ v1 has one pre-render profile, `static`. It writes no script.
 
 ## 5. Content security policies
 
-The renderer does not depend on the host page CSP for its own rules (§3). The policies below are a second check. In each value, `'sha256-…'` stands for the hashes that the release publishes. `BOOT` names the boot script of a frame, and `BUNDLE` names its Mermaid, Vega or extension host bundle.
+The renderer does not depend on the host page CSP for its own rules (§3). The policies below are a second check. In each value, `'sha256-…'` stands for the hashes that the release publishes. `BOOT` names the boot script, which both frame kinds share. The frame bundle runs in a `blob:` Worker, so no hash names it (U45).
 
 ### 5.1 Directives for each browser mode
 
 | Directive | Diagram frame and Scene frame (`<meta>` in `srcdoc`; §5.3 for `isolation="origin"`) | Embedded mode: host page adds | Standalone mode (`<meta>`) | Pre-rendered mode (`<meta>`) |
 |---|---|---|---|---|
 | `default-src` | `'none'` | Host page's own value | `'none'` | `'none'` |
-| `script-src` | `'sha256-BOOT' 'sha256-BUNDLE'`; the Scene frame adds `'wasm-unsafe-eval'` | The renderer files, each frame script hash and `'wasm-unsafe-eval'` | `'sha256-…'` for the viewer and each frame script, and `'wasm-unsafe-eval'` | None: no script |
+| `script-src` | `'sha256-BOOT'`; the Scene frame adds `'wasm-unsafe-eval'` | The renderer files, each frame script hash and `'wasm-unsafe-eval'` | `'sha256-…'` for the viewer and each frame script, and `'wasm-unsafe-eval'` | None: no script |
 | `style-src` | `'unsafe-inline'` | Host page's own value | `'sha256-…'` | `'self'` |
 | `img-src` | `data:` | `blob:` | `blob: data:` | `'self' data:` |
 | `font-src` | `data:` | Host page's own value | `data:` | `'self'` |
@@ -172,14 +172,14 @@ A managed viewer build (v1.1) is the one standalone policy with a `connect-src` 
 
 ### 5.2 Release files and headers
 
-Each frame page MUST start with `<meta charset="utf-8">`, then the frame `<meta>` CSP. A frame page in another encoding changes the bytes of the bundle, so its hash fails.
+Each frame page MUST start with `<meta charset="utf-8">`, then the frame `<meta>` CSP, then the boot script. A frame page in another encoding changes the bytes of the boot script, so its hash fails.
 
 Embedded mode: each renderer release publishes `tavola-csp.json` with the values that a host page adds.
 
 ```json
 {
   "release": "1.0.0",
-  "script-src": ["'self'", "'sha256-BOOT-MERMAID'", "'sha256-BUNDLE-MERMAID'", "'sha256-BOOT-SCENE'", "'sha256-BUNDLE-SCENE'", "'wasm-unsafe-eval'"],
+  "script-src": ["'self'", "'sha256-BOOT'", "'wasm-unsafe-eval'"],
   "worker-src": ["blob:"],
   "img-src": ["blob:"],
   "frame-src": ["'none'"],
@@ -231,13 +231,13 @@ The release folder holds `view.js` and its bundle chunks (BRW-04). [Pins](pins.m
 | Bundle chunk | Contents | Load rule |
 |---|---|---|
 | `view.js` | `@tavola/core`, Tavola tree, validator stages 1 to 6, doc and deck views, tables, scene-to-SVG code, themes | First render |
-| `chart.js` | The compiler from a `chart` block to the locked Vega-Lite profile; Vega-Lite, Vega, vega-interpreter, Vega-to-scene code, frame page | First chart within one viewport height |
-| `diagram.js` | Mermaid flowchart and sequence subset, ELK layout, scene converter, frame page | First diagram within one viewport height |
+| `chart.js` | The compiler from a `chart` block to the locked Vega-Lite profile; Vega-Lite, Vega, vega-interpreter, Vega-to-scene code, as a frame bundle | First chart within one viewport height |
+| `diagram.js` | Mermaid flowchart and sequence subset, ELK layout, scene converter, as a frame bundle | First diagram within one viewport height |
 | `exthost.js` | Extension host | First extension block |
 | `tavola-viewer.html` | All of the above, inline | Standalone viewer |
 
 - The renderer imports bundle chunks relative to `import.meta.url`. A file can never name a bundle chunk.
-- `chart.js` and `diagram.js` are JavaScript modules that export their frame page as a string. The host page needs no `connect-src` for the frame page.
+- `chart.js` and `diagram.js` are JavaScript modules that export their frame bundle as a string. `view.js` builds each frame page and posts the frame bundle to it, so the host page needs no `connect-src` for either (U45). `tavola-release.json` lists the SRI hash of each frame bundle and of `view.js` ([engineering §8](engineering.md#8-releases)).
 - A text-only document loads only `view.js`.
 - The validator stages in `view.js` give the fallback decisions, such as the theme fallback of [themes and PDF §2](themes-and-pdf.md#2-theme-file). [Validator §1](validator.md#1-stages) gives when a viewer runs stages 7 and 8.
 - Each rich block first shows its title, description and control at a fixed size ([components §6](components.md#6-render-paths-in-the-browser)).
@@ -273,7 +273,7 @@ The Browser Viewer class has three Browser Viewer profiles, one for each browser
 | Standalone | As Embedded, except the id test: author ids, not the `tav-` prefix. From `https:` and from `file:`, with zero requests of any kind. |
 | Pre-render | No script. The `<meta>` CSP, source link and SHA-256. The HTML passes the Nu validator. Display with JavaScript off, a crawler text check, zero requests. |
 
-The leak matrix uses three host page CSPs: "none", "lax" (`default-src *`) and "strict" (`tavola-csp.json`).
+The leak matrix uses three host page CSPs: "none", "lax" (`default-src * data: blob: 'unsafe-inline' 'unsafe-eval'`) and "strict" (`tavola-csp.json`). A `srcdoc` frame inherits the host page CSP, so `default-src *` alone would block the boot script and prove nothing.
 
 ## Decisions
 
@@ -294,12 +294,13 @@ The leak matrix uses three host page CSPs: "none", "lax" (`default-src *`) and "
 | [SEC-13](decision-register.md#04-security-and-trust-sec) | Vega in a sandboxed Worker |
 | [C39](conflict-log.md) | Public standalone viewer never fetches in v1 |
 | [C40](conflict-log.md) | Origin isolation limits `frame-src` |
+| [U45](decision-register.md#owner-decisions-u) | Third-party code runs in a Worker in each frame |
 
 ## Why this design
 
 - **Trust stays with the reader.** A browser cannot tell converter HTML from attacker HTML. With native rendering, the reader's own renderer applies the rules to files from anyone.
 - **`srcdoc` frames with their own CSP.** They work in third-party pages, offline and from `file:`. The frame CSP blocks each tested channel. Without it, seven channels leak (BRW-02).
-- **A `frame-src` rule in the host page.** A frame CSP cannot stop a navigation of the frame itself. Only the host page policy can.
+- **Third-party code in a Worker.** A frame window can navigate itself, and Chromium preconnects to the target before it applies `frame-src` (U45). A Worker cannot navigate. The host page `frame-src` rule stays as a second check.
 - **A pre-render as a cache.** It serves crawlers and readers with JavaScript off, and the source link keeps the source as the authority.
 
 | Id | Option | Who parses the hostile file | Safe for files from anyone | Offline and email | Agents get the source | Crawlers with no JavaScript | Cost |

@@ -84,10 +84,11 @@
       "unique-id": "diagram-frame",
       "node-type": "webclient",
       "name": "Diagram frame",
-      "description": "Pinned Mermaid in an opaque-origin frame. Returns a scene or a PNG.",
+      "description": "Pinned Mermaid in a Worker in an opaque-origin frame. Returns a scene or a PNG.",
       "metadata": {
         "decisions": [
-          "SEC-12"
+          "SEC-12",
+          "U45"
         ]
       },
       "controls": {
@@ -116,7 +117,8 @@
       "metadata": {
         "decisions": [
           "SEC-10",
-          "SEC-13"
+          "SEC-13",
+          "U45"
         ]
       },
       "controls": {
@@ -258,7 +260,7 @@
       "unique-id": "schemas",
       "node-type": "service",
       "name": "@tavola/schemas",
-      "description": "JSON Schemas for all runtimes, built from schemas/.",
+      "description": "JSON Schema checks for all runtimes, built from docs/spec/schemas/, and the Tavola tree and diagnostic types.",
       "metadata": {
         "tavola-folders": [
           "packages/schemas/**",
@@ -271,7 +273,7 @@
       "unique-id": "view",
       "node-type": "service",
       "name": "@tavola/view",
-      "description": "The renderer: typed DOM builder, policy gate, consent, trust store and fetcher.",
+      "description": "The renderer: typed DOM builder, frames, policy gate, consent, trust store and fetcher.",
       "metadata": {
         "tavola-folders": [
           "packages/view/**"
@@ -334,7 +336,7 @@
       "unique-id": "diagram",
       "node-type": "service",
       "name": "@tavola/diagram",
-      "description": "Mermaid subset check, frame page and scene converter.",
+      "description": "Mermaid subset check, frame bundle and scene converter.",
       "metadata": {
         "tavola-folders": [
           "packages/diagram/**"
@@ -476,7 +478,7 @@
     },
     {
       "unique-id": "core-uses-schemas",
-      "description": "The core validates against the JSON Schemas.",
+      "description": "The core validates against the JSON Schemas, and builds the Tavola tree with its types.",
       "relationship-type": {
         "connects": {
           "source": {
@@ -722,6 +724,34 @@
           },
           "destination": {
             "node": "cli"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "view-mounts-diagram-frame",
+      "description": "The view mounts the frame and sends the frame bundle over a message port.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "view"
+          },
+          "destination": {
+            "node": "diagram-frame"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "view-mounts-scene-frame",
+      "description": "The view mounts the frame and sends the frame bundle over a message port.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "view"
+          },
+          "destination": {
+            "node": "scene-frame"
           }
         }
       }
