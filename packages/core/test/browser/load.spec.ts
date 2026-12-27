@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, normalize } from "node:path";
 import { expect, test } from "@playwright/test";
 
 // A reserved origin that never resolves (RFC 6761). Each request is answered here, so the test opens no socket.
@@ -24,8 +24,10 @@ test("004/S-003 Chromium imports the built @tavola/core with no error", async ({
   await page.route("**/*", (route) => {
     const url = route.request().url();
     if (url === `${ORIGIN}/`) return route.fulfill({ contentType: "text/html", body: PAGE });
-    if (url === `${ORIGIN}/index.js`) {
-      return route.fulfill({ contentType: "text/javascript", body: readFileSync(entry) });
+    // Each module of the build, such as `yaml/index.js`, comes from dist/. Nothing outside it.
+    const file = join(DIST_DIR, normalize(url.slice(ORIGIN.length)));
+    if (url.endsWith(".js") && file.startsWith(`${DIST_DIR}/`) && existsSync(file)) {
+      return route.fulfill({ contentType: "text/javascript", body: readFileSync(file) });
     }
     return route.abort();
   });
