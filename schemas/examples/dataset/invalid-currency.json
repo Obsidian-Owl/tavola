@@ -1,0 +1,9 @@
+{
+  "keyword": "required",
+  "instance": {
+    "id": "sales-2026",
+    "title": "Revenue by quarter, 2026",
+    "fields": { "revenue": { "type": "number", "number-format": { "style": "currency" } } },
+    "csv": "revenue\n120\n"
+  }
+}

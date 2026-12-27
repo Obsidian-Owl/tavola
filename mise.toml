@@ -29,11 +29,14 @@ description = "Lint with type-aware oxlint rules"
 run = "pnpm exec oxlint --type-aware --deny-warnings"
 
 [tasks.types]
-description = "Type check every workspace package with tsc"
-run = "pnpm exec tsc -b"
+description = "Make the generated sources of @tavola/schemas, then type check every workspace package with tsc"
+# The run line makes the sources itself, so a scenario test that runs only this line builds on a fresh checkout.
+run = "node packages/schemas/scripts/build-schemas.ts && pnpm exec tsc -b"
 
 [tasks.knip]
 description = "Find unused files, exports and dependencies"
+# knip reads the generated sources of @tavola/schemas, which the types task makes.
+depends = ["types"]
 run = "pnpm exec knip"
 
 [tasks."test:unit"]
@@ -45,12 +48,18 @@ description = "Build, then run the browser tests with Playwright in Chromium"
 depends = ["types"]
 run = "pnpm exec playwright test"
 
+[tasks.conformance]
+description = "Run the conformance suite through the Node adapter, and write its results file"
+run = 'node tools/conformance/src/cli.ts run --adapter "node tools/conformance/src/node-adapter.ts"'
+
 [tasks."factory:test"]
 description = "Run the factory tool tests with coverage gates"
-# S-001 deletes and rebuilds packages/core/dist, so wait for the tasks that build or read it.
-wait_for = ["types", "test:browser"]
+# The 004 and 008 scenarios delete and rebuild packages/*/dist, so wait for the tasks that build or read it.
+# One test file at a time, so two of them never build the workspace at once.
+# Node passes its coverage folder to child processes, so keep the package builds that they load out of the gates.
+wait_for = ["types", "knip", "test:browser"]
 dir = "tools/factory"
-run = "node --test --experimental-test-coverage --test-coverage-lines=85 --test-coverage-branches=75 --test-coverage-functions=85 --test-coverage-exclude='test/**' 'test/**/*.test.ts'"
+run = "node --test --test-concurrency=1 --experimental-test-coverage --test-coverage-lines=85 --test-coverage-branches=75 --test-coverage-functions=85 --test-coverage-exclude='test/**' --test-coverage-exclude='../../packages/**' 'test/**/*.test.ts'"
 
 [tasks."factory:check"]
 description = "Run the factory gates: trace matrix, skipped tests, CALM, CODEOWNERS; with BASE, the scenario test guard"
@@ -100,4 +109,4 @@ run = [
 
 [tasks.ci]
 description = "Run every check that CI runs"
-depends = ["format", "lint", "types", "knip", "test:unit", "test:browser", "factory:test", "factory:check", "speckit:drift", "calm:validate", "workflows:check", "docs:check"]
+depends = ["format", "lint", "types", "knip", "test:unit", "test:browser", "conformance", "factory:test", "factory:check", "speckit:drift", "calm:validate", "workflows:check", "docs:check"]

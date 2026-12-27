@@ -1,0 +1,22 @@
+{
+  "name": "x.timeline",
+  "version": "0.3.0",
+  "contract": "tavola:extension/block-renderer@1.0.0",
+  "title": "Timeline",
+  "bodyKind": "mapping",
+  "formatVersions": ">=1.0",
+  "catalogue": {
+    "name": "x.timeline",
+    "version": "0.3.0",
+    "status": "extension",
+    "body": { "syntax": "yaml" },
+    "datasetRefs": [],
+    "render": { "output": "scene", "interactions": ["detail"] },
+    "accessible": { "name": "/title", "description": "/description", "long": "extension" },
+    "index": "extension",
+    "fallback": { "title": "/title", "description": "/description" },
+    "limits": { "events": 200 },
+    "export": { "pdf": "vector" },
+    "hints": []
+  }
+}

@@ -94,7 +94,7 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 |---|---|---|---|---|
 | `@tavola/core` | `micromark` | 4.0.3 | CommonMark parser | ENG-02 |
 | `@tavola/core` | `micromark-extension-gfm` | 3.0.0 | GFM syntax for micromark | ENG-02 |
-| `@tavola/schemas` (build time only) | ajv, with standalone code output | 8.20.0 | Compiles JSON Schema validators at build time | ENG-02 |
+| `@tavola/schemas` (build time only) | ajv, with standalone code output | 8.20.0 | Compiles JSON Schema validators at build time. The build inlines its runtime helpers, which this pin covers. | ENG-02 |
 | `@tavola/lsp` | `vscode-languageserver`, `vscode-languageserver-textdocument` | 11.0.2, 1.0.16 | Language server framework and its text document library | ENG-03 |
 | `@tavola/index` | `@modelcontextprotocol/server` | 2.5.0 | MCP server framework | ENG-03 |
 | `@tavola/index` | `node:sqlite` with FTS5 (SQLite 3.54.1 in Node.js 26) | In Node.js | Full-text search store | ENG-03, C36 |
@@ -117,6 +117,7 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | Workspaces | pnpm | 12.29.0 | JavaScript package manager with workspaces | ENG-06 |
 | Types | `tsc` | 7.0.2 | TypeScript type checker and compiler | ENG-06 |
 | Bundles | esbuild | 0.28.2 | JavaScript bundler | ENG-06 |
+| Code generators | json-schema-to-typescript | 16.0.0 | Makes the `Diagnostic` type of `@tavola/schemas` from its schema at build time | U44 |
 | Lint | oxlint | 1.96.0 | JavaScript and TypeScript linter | ENG-06 |
 | Lint | oxlint-tsgolint | 7.0.2009 | Type-aware rules for oxlint | ENG-06 |
 | Lint | `eslint-plugin-no-unsanitized` | 4.1.5 | Bans unsafe writes to DOM HTML sinks | ENG-06 |

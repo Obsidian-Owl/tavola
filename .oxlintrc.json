@@ -57,6 +57,7 @@
   "ignorePatterns": [
     "node_modules",
     "packages/*/dist",
+    "packages/schemas/src/generated",
     "tools/doccheck",
     ".specify",
     "docs/archive",

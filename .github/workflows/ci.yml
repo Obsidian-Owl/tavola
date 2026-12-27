@@ -91,6 +91,26 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
+  conformance:
+    name: conformance suite
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          version: ${{ env.MISE_VERSION }}
+          install_args: node pnpm
+      - run: mise run install
+      - run: mise run conformance
+
   factory:
     name: factory gates
     runs-on: ubuntu-24.04
@@ -195,7 +215,7 @@ jobs:
   ci-ok:
     name: ci-ok
     if: always()
-    needs: [lint, unit, browser, factory, docs, workflows]
+    needs: [lint, unit, browser, conformance, factory, docs, workflows]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}

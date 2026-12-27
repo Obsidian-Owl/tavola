@@ -1,0 +1,12 @@
+{
+  "keyword": "enum",
+  "instance": {
+    "id": "revenue-2026",
+    "type": "radar",
+    "title": "Revenue by quarter, 2026",
+    "description": "Revenue rose in each quarter of 2026.",
+    "data": "sales-2026",
+    "x": "quarter",
+    "y": "revenue"
+  }
+}
