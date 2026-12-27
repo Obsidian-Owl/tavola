@@ -1,3 +1,5 @@
+import { setFlagsFromString } from "node:v8";
+import { runInNewContext } from "node:vm";
 import type { Node } from "@tavola/schemas";
 import { expect, test } from "vitest";
 import { parse } from "../../src/index.ts";
@@ -48,6 +50,15 @@ test("a U+FEFF at the body start stays in the body and keeps the offsets", () =>
   });
 });
 
+setFlagsFromString("--expose-gc");
+/** The garbage collector, which the flag above exposes to new contexts. */
+const gc: unknown = runInNewContext("gc");
+
+function collect(): void {
+  if (typeof gc !== "function") throw new Error("the garbage collector is not exposed");
+  Reflect.apply(gc, undefined, []);
+}
+
 /** The heap and the array buffers in use, in bytes. */
 function used(): number {
   const memory = process.memoryUsage();
@@ -55,11 +66,45 @@ function used(): number {
 }
 
 test("a 32 MiB file of line ends parses within a bounded memory", () => {
+  const file = new Uint8Array(32 * 1024 * 1024).fill(0x0a);
+  collect();
   const before = used();
-  const result = parse(new Uint8Array(32 * 1024 * 1024).fill(0x0a));
-  // Nothing is collected yet, so every array that parse made counts: about 13 bytes for each
-  // file byte. Growable number arrays took more than twice that.
+  const result = parse(file);
+  // A collection during the parse can lower this figure, so it bounds what parse keeps at the
+  // end: the result and any garbage not yet collected. Growable number arrays took twice as much.
   expect(used() - before).toBeLessThan(512 * 1024 * 1024);
   expect(result.diagnostics.map((diagnostic) => diagnostic.rule)).toEqual(["limit.exceeded"]);
   // A 32 MiB parse takes about 3 s on a laptop, and more under CI coverage.
+}, 30_000);
+
+test("a 32 MiB line of astral characters with a late bad byte parses in bounded time", () => {
+  const smile = new TextEncoder().encode("\u{1F600}");
+  const file = new Uint8Array(32 * 1024 * 1024);
+  for (let at = 0; at + 4 <= file.length; at += 4) file.set(smile, at);
+  file[file.length - 4] = 0xff;
+  collect();
+  const before = used();
+  const started = performance.now();
+  const result = parse(file);
+  expect(performance.now() - started).toBeLessThan(10_000);
+  expect(used() - before).toBeLessThan(512 * 1024 * 1024);
+  expect(result.diagnostics.map((diagnostic) => diagnostic.rule)).toContain("limit.exceeded");
+}, 30_000);
+
+test("alert quotes read again with many labels cost no more than other alert quotes", () => {
+  const labels = [...Array.from({ length: 25_000 }).keys()]
+    .map((index) => `[d${index}]: u\n`)
+    .join("");
+  /** The time to parse 2,000 copies of `quote` and the labels, and the count of alerts. */
+  function time(quote: string): { ms: number; alerts: number } {
+    const started = performance.now();
+    const { tree } = parse(encode(`${quote.repeat(2_000)}${labels}`));
+    const alerts = tree.children.filter((node) => node.type === "alert").length;
+    return { ms: performance.now() - started, alerts };
+  }
+  // Long runs of quotes are slow in micromark itself (O46), so the bound is against a control.
+  const control = time("> [!NOTE]\n> x\n\n");
+  const again = time("> [!NOTE]\n> -\n\n");
+  expect(again.alerts).toBe(2_000);
+  expect(again.ms).toBeLessThan(control.ms * 2 + 500);
 }, 30_000);

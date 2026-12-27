@@ -1,5 +1,5 @@
 /** The version line of tavola-grammar §3, read from the raw front matter lines, and the mode. */
-import { readLines } from "./split-regions.ts";
+import { splitLines } from "./split-regions.ts";
 
 const VERSION_LINE =
   /^tavola:[ ]+(?:"(?<double>(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*))?)"|'(?<single>(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*))?)'|(?<plain>(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*))?))[ ]*$/;
@@ -16,8 +16,8 @@ export interface VersionLine {
 }
 
 /** The first top-level line from `start` to `end` that matches `version-line`. `1` means `1.0`. */
-export function readVersion(text: string, start: number, end: number): VersionLine | undefined {
-  for (const line of readLines(text, start, end)) {
+export function findVersion(text: string, start: number, end: number): VersionLine | undefined {
+  for (const line of splitLines(text, start, end)) {
     const match = VERSION_LINE.exec(text.slice(line.start, Math.min(line.end, end)));
     const raw = match?.groups?.double ?? match?.groups?.single ?? match?.groups?.plain;
     if (raw === undefined) continue;

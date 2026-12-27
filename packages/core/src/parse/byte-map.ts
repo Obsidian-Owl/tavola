@@ -64,8 +64,12 @@ export class ByteMap {
   /** The 1-based line and the column in code points of code unit `unit`, for a diagnostic. */
   lineAndCodePointColumn(unit: number): { line: number; column: number } {
     const line = this.#findLine(unit);
-    const before = this.text.slice(this.#lineStarts[line] ?? 0, unit);
-    const lowSurrogates = before.match(/[\uDC00-\uDFFF]/g)?.length ?? 0;
-    return { line: line + 1, column: before.length - lowSurrogates + 1 };
+    const start = this.#lineStarts[line] ?? 0;
+    let lowSurrogates = 0;
+    for (let at = start; at < unit; at += 1) {
+      const code = this.text.charCodeAt(at);
+      if (code >= 0xdc00 && code <= 0xdfff) lowSurrogates += 1;
+    }
+    return { line: line + 1, column: unit - start - lowSurrogates + 1 };
   }
 }

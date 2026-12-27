@@ -7,7 +7,7 @@ import { buildBody, DEPTH_LIMIT } from "./build-tree.ts";
 import { ByteMap } from "./byte-map.ts";
 import { decodeUtf8 } from "./decode-utf8.ts";
 import { findAlerts } from "./find-alerts.ts";
-import { readVersion, SUPPORTED_MAJOR } from "./read-version.ts";
+import { findVersion, SUPPORTED_MAJOR } from "./find-version.ts";
 import { report } from "./report.ts";
 import { type Regions, splitRegions } from "./split-regions.ts";
 import type { BuildNode } from "./tree-node.ts";
@@ -119,7 +119,7 @@ function findVersionLine(
 ): string | undefined {
   const region = regions.frontMatter;
   if (region?.format !== "yaml") return undefined;
-  const line = readVersion(map.text, region.valueStart, region.valueEnd);
+  const line = findVersion(map.text, region.valueStart, region.valueEnd);
   if (line !== undefined && line.major > SUPPORTED_MAJOR) {
     const message = `Version ${line.version} is newer than this parser reads.`;
     diagnostics.push(report(map, "meta.version-unsupported", message, line.start, line.end));

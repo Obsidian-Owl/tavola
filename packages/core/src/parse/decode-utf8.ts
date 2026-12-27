@@ -14,7 +14,7 @@ export interface DecodedText {
 const REPLACEMENT = 0xfffd;
 
 /** The count of continuation bytes and the bounds of the first one, for a lead byte. */
-function readLead(lead: number): { count: number; low: number; high: number } | undefined {
+function decodeLead(lead: number): { count: number; low: number; high: number } | undefined {
   if (lead >= 0xc2 && lead <= 0xdf) return { count: 1, low: 0x80, high: 0xbf };
   if (lead === 0xe0) return { count: 2, low: 0xa0, high: 0xbf };
   if (lead === 0xed) return { count: 2, low: 0x80, high: 0x9f };
@@ -26,10 +26,10 @@ function readLead(lead: number): { count: number; low: number; high: number } | 
 }
 
 /** One code point at `start`, and the byte after it. A bad sequence gives U+FFFD. */
-function readCodePoint(bytes: Uint8Array, start: number): { code: number; next: number } {
+function decodeCodePoint(bytes: Uint8Array, start: number): { code: number; next: number } {
   const lead = bytes[start] ?? 0;
   if (lead < 0x80) return { code: lead, next: start + 1 };
-  const shape = readLead(lead);
+  const shape = decodeLead(lead);
   if (shape === undefined) return { code: -1, next: start + 1 };
   let code = lead & (0xff >> (shape.count + 2));
   for (let index = 1; index <= shape.count; index += 1) {
@@ -53,7 +53,7 @@ export function decodeUtf8(bytes: Uint8Array): DecodedText {
   let firstBadByte: number | undefined;
   let offset = 0;
   while (offset < bytes.length) {
-    const { code, next } = readCodePoint(bytes, offset);
+    const { code, next } = decodeCodePoint(bytes, offset);
     if (code === -1) firstBadByte ??= offset;
     const point = code === -1 ? REPLACEMENT : code;
     if (point > 0xffff) {

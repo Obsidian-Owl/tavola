@@ -33,13 +33,13 @@ const INLINE_LEVELS = new Set([
 ]);
 const EOL_PARENTS = new Set(["emphasis", "fragment", "heading", "paragraph", "strong", "delete"]);
 
-/** A depth limit that the body met: the code unit where it was first met. */
 /** The link and footnote labels that a body defines, as micromark keeps them. */
 export interface Definitions {
   defined: string[];
   footnotes: string[];
 }
 
+/** A depth limit that the body met: the code unit where it was first met. */
 export interface DepthHit {
   kind: "block" | "inline";
   at: number;
@@ -535,6 +535,9 @@ export function cutDeep(raw: Event[], base: number): CutEvents {
  * The children of the body from `start` to `end` of `text`, and the depth limits that it met.
  * Content deeper than the limit stays as its source text (FR-010).
  */
+/** The micromark options, made once: the GFM extensions hold no state. */
+const GFM = { extensions: [gfm()] };
+
 export function buildBody(
   text: string,
   start: number,
@@ -545,10 +548,10 @@ export function buildBody(
   // shift every body offset. Only the file BOM at byte 0 is outside the body.
   const pre = preprocess();
   const chunks = [...pre("", undefined, false), ...pre(text.slice(start, end), undefined, true)];
-  const parser = parse({ extensions: [gfm()] });
-  // A part read again keeps the labels that the whole body defines.
-  parser.defined.push(...known.defined);
-  parser.gfmFootnotes = [...known.footnotes];
+  const parser = parse(GFM);
+  // A part read again shares the label lists of the whole body, without a copy.
+  parser.defined = known.defined;
+  parser.gfmFootnotes = known.footnotes;
   const raw = postprocess(parser.document().write(chunks));
   const { events, cuts, hits } = cutDeep(raw, start);
   const root = parent("root");

@@ -40,7 +40,7 @@ function token(type: TokenType, offset: number): Token {
 }
 
 /** A real micromark context, which the list pass keeps on the events that it adds. */
-function readContext(): Event[2] {
+function buildContext(): Event[2] {
   const events = postprocess(
     parse()
       .document()
@@ -53,7 +53,7 @@ function readContext(): Event[2] {
 
 /** The events of `LEVELS` nested lists, built without micromark, whose own cost is O46. */
 function nestedLists(): Event[] {
-  const context = readContext();
+  const context = buildContext();
   const lists: Token[] = [];
   const events: Event[] = [];
   for (let level = 0; level < LEVELS; level += 1) {
