@@ -59,7 +59,9 @@ Each case is a JSON file in `conformance/cases/syn/`, with `classes: ["parser"]`
 | S-004 | 3 | The same file: the `syn-html-comment-*` and `syn-html-raw-*` cases |
 | S-005 | 3 | `tools/factory/test/scenarios/containers.test.ts`: the `syn-container-*` cases |
 | S-006 | 3 | The same file: the `syn-container-edge-*` cases |
-| S-007 | 3 | The same file: builds four hostile bodies at the body byte limit and times `parse` against a control body of plain lines |
+| S-007 | 3 | The same file: builds six hostile bodies, up to the body byte limit, and times `parse` against a control body of plain lines |
+
+`parser-cases.ts` repeats the case runner of `core-parse.test.ts`. That file is a scenario test of 013, and the scenario guard lets it change only with a change to the 013 spec. So the copy stays until a 013 change can import the helper.
 
 The SL-09 differential test leaves out each CommonMark example whose reference holds an `html` node that the mapper changes. That is five of the 652 examples. The cases of S-001 to S-004 prove those nodes. The red commit holds that change, because the guard allows a change to another slice's scenario test only there.
 

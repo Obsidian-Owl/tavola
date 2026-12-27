@@ -83,6 +83,11 @@ function deepest(node: BuildNode): number {
   return (node.type === "subscript" ? 1 : 0) + Math.max(0, ...below);
 }
 
+function leaves(node: BuildNode, type: string): unknown[] {
+  const own = node.type === type ? [node.value] : [];
+  return [...own, ...(node.children ?? []).flatMap((child) => leaves(child, type))];
+}
+
 test("pairs past the inline nesting limit stay as their tags", () => {
   const count = 10_000;
   const opens = Array.from({ length: count }, (_unused, index) => html("<sub>", index * 5));
@@ -93,6 +98,8 @@ test("pairs past the inline nesting limit stay as their tags", () => {
   const [mapped] = built.children;
   expect(built.hit).toBeDefined();
   expect(mapped === undefined ? 0 : deepest(mapped)).toBe(32);
+  expect(mapped === undefined ? [] : leaves(mapped, "html")).toHaveLength(2 * (count - 32));
+  expect(mapped === undefined ? [] : leaves(mapped, "text")).toEqual(["x"]);
 });
 
 test("pairs inside the inline nesting limit give no hit", () => {

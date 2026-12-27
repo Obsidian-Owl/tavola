@@ -34,7 +34,7 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/`. Each test r
 | S-004 | Inline comments, a comment block, a block with a comment and other text, a processing instruction, a declaration, CDATA and a `<script>` line | `parse` reads each file | Each whole comment gives a `comment` node with the text between `<!--` and `-->`. Each other run stays an `html` node. | 3, from the plan |
 | S-005 | Reserved containers with a name, a label and attributes, inside the root, a list item and a block quote | `parse` reads each file | Each gives a `container` node with its `name`, `label`, `id` and `attributes`. Its children are the blocks between its fence lines. | 3, from the plan |
 | S-006 | Nested containers, an unclosed container, near-miss fence lines, leaf and inline forms, and `:::` in a code block | `parse` reads each file | Nesting and closing follow FR-009. Each line that does not match the grammar stays text, and so do `::name` and `:name`. | 3, from the plan |
-| S-007 | Bodies at the body byte limit, made of nested containers, open containers, unpaired tags, tag pairs or nested tag pairs | `parse` reads each file | Containers and pairs past the nesting limits give the fallback of FR-011. Each body parses in less than 3 times a control body of the same size, plus 500 ms. | 3, from the plan |
+| S-007 | Bodies at the body byte limit, made of nested containers, open containers, a fence line of spaces with no closing brace, unpaired tags, tag pairs or nested tag pairs | `parse` reads each file | Containers and pairs past the nesting limits give the fallback of FR-011. Each body parses in less than 3 times a control body of the same size, plus 500 ms. | 3, from the plan |
 
 ## 3. Rules
 

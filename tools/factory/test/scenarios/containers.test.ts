@@ -124,6 +124,7 @@ describe("reserved containers", () => {
     const deepPairs = `x ${"<sub>".repeat(10_000)}y${"</sub>".repeat(10_000)}`;
     const nestedPairs = assertWithin(parse, "nested pairs", deepPairs, bound);
     assert.equal(countType(nestedPairs.tree, "subscript"), 32);
+    assert.equal(countType(nestedPairs.tree, "html"), 2 * (10_000 - 32));
     const pairHits = nestedPairs.diagnostics.filter((hit) => hit.rule === "limit.exceeded");
     assert.equal(pairHits.length, 1);
     const pairs = assertWithin(parse, "tag pairs", "<sub>x</sub>".repeat(BODY_BYTES / 12), bound);

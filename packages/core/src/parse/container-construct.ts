@@ -39,6 +39,23 @@ function isLineEnd(code: Code): boolean {
   return code === null || code < -2;
 }
 
+/** A state that consumes codes up to the line end, then exits the `type` token and goes to `ok`. */
+function consumeToLineEnd(
+  effects: Effects,
+  type: "tavolaContainerFence" | "tavolaContainerRaw",
+  ok: State,
+): State {
+  const consume = (code: Code): State | undefined => {
+    if (isLineEnd(code)) {
+      effects.exit(type);
+      return ok(code);
+    }
+    effects.consume(code);
+    return consume;
+  };
+  return consume;
+}
+
 /**
  * The container extension for one body text, whose offsets micromark points use. A container past
  * `depthLimit` keeps each of its lines as one raw token, so no deeper construct parses. The depth
@@ -68,17 +85,8 @@ export function buildReservedContainerSyntax(text: string, depthLimit: number): 
       openAt.add(at);
       effects.enter("tavolaContainer");
       effects.enter("tavolaContainerFence");
-      return consumeLine(code);
+      return consumeToLineEnd(effects, "tavolaContainerFence", ok)(code);
     };
-
-    function consumeLine(code: Code): State | undefined {
-      if (isLineEnd(code)) {
-        effects.exit("tavolaContainerFence");
-        return ok(code);
-      }
-      effects.consume(code);
-      return consumeLine;
-    }
   }
 
   function tokenizeContinue(this: TokenizeContext, effects: Effects, ok: State, nok: State): State {
@@ -91,7 +99,7 @@ export function buildReservedContainerSyntax(text: string, depthLimit: number): 
       if (colons === undefined || colons < open.colons) {
         if (!open.raw || isLineEnd(code)) return ok(code);
         effects.enter("tavolaContainerRaw");
-        return consumeRaw(code);
+        return consumeToLineEnd(effects, "tavolaContainerRaw", ok)(code);
       }
       open.closed = true;
       // micromark then closes the flow and each deeper container before the fence. The field
@@ -99,26 +107,8 @@ export function buildReservedContainerSyntax(text: string, depthLimit: number): 
       // oxlint-disable-next-line no-underscore-dangle
       if (this.containerState !== undefined) this.containerState._closeFlow = true;
       effects.enter("tavolaContainerFence");
-      return consumeLine(code);
+      return consumeToLineEnd(effects, "tavolaContainerFence", ok)(code);
     };
-
-    function consumeLine(code: Code): State | undefined {
-      if (isLineEnd(code)) {
-        effects.exit("tavolaContainerFence");
-        return ok(code);
-      }
-      effects.consume(code);
-      return consumeLine;
-    }
-
-    function consumeRaw(code: Code): State | undefined {
-      if (isLineEnd(code)) {
-        effects.exit("tavolaContainerRaw");
-        return ok(code);
-      }
-      effects.consume(code);
-      return consumeRaw;
-    }
   }
 
   function exitContainer(this: TokenizeContext, effects: Effects): undefined {

@@ -2,6 +2,7 @@
  * The HTML mapper of format §8: one pass over the body tree. It maps three `<br>` forms, the
  * `<sub>`, `<sup>` and `<kbd>` pairs and whole comments. Every other `html` node stays as it is.
  */
+import { DEPTH_LIMIT } from "./build-tree.ts";
 import type { BuildNode } from "./tree-node.ts";
 
 const BREAKS = new Set(["<br>", "<br/>", "<br />"]);
@@ -15,7 +16,6 @@ const COMMENT_OPEN = "<!--";
 const COMMENT_CLOSE = "-->";
 
 /** The inline nesting limit of pins §10, which a pair counts in (FR-011 of SL-09). */
-const INLINE_LIMIT = 32;
 
 /** Parents whose `html` children are HTML blocks, not inline HTML. */
 const FLOW_PARENTS = new Set([
@@ -130,12 +130,12 @@ class Mapper {
       const { slash, name } = readTag(child);
       const opened = slash === "/" ? stack.close(name) : undefined;
       const height = 1 + (opened?.height ?? 0);
-      if (opened !== undefined && depth + height <= INLINE_LIMIT) {
+      if (opened !== undefined && depth + height <= DEPTH_LIMIT) {
         stack.note(height);
         out.push(this.foldPair(out, opened.index, child, name, height));
         continue;
       }
-      if (opened !== undefined) this.hit ??= child.startUnit;
+      if (opened !== undefined) this.hit = Math.min(this.hit ?? child.startUnit, child.startUnit);
       if (slash === "") stack.open(name, out.length);
       else stack.note(this.heights.get(child) ?? 0);
       out.push(child);
