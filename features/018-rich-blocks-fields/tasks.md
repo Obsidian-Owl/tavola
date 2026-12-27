@@ -11,7 +11,7 @@ Each task gives its id, its scenario ids and the files that it changes. `[P]` ma
 
 ## Phase 0: docs and setup (implementer, no product code)
 
-- [X] T001 Add U55 and the U range, O49, and the roadmap rows of SL-10 and SL-59. Record U64 and raise the roadmap word budget. Files: `docs/architecture/decision-register.md`, `docs/architecture/open-items.md`, `docs/glossary.md`, `docs/architecture/delivery-roadmap.md`, `docs/STANDARD.md`, `tools/doccheck/docs_check.py`
+- [X] T001 Add U55 and the U range, O49, and the roadmap rows of SL-10 and SL-59. Record U64 and raise the roadmap word budget. Files: `docs/architecture/decision-register.md`, `docs/architecture/open-items.md`, `docs/glossary.md`, `docs/architecture/delivery-roadmap.md`, `docs/STANDARD.md`, `tools/doccheck/docs_check.py`, `docs/README.md`. After review, record `@tavola/schemas` as a core dependency and move the typing rule to the grammar: `calm/tavola.arch.json`, `docs/architecture/engineering.md`, `docs/architecture/pins.md`, `docs/spec/tavola-grammar.md`, `docs/spec/tree-types.md`
 - [X] T002 [S-002, S-005] Move `@tavola/schemas` from a development to a runtime dependency of `@tavola/core`. Run `pnpm install`. Make the tasks that run core build the schema sources first. Files: `packages/core/package.json`, `pnpm-lock.yaml`, `mise.toml`
 
 ## Phase 1: red tests (test author)
@@ -23,8 +23,8 @@ Each task gives its id, its scenario ids and the files that it changes. `[P]` ma
 ## Phase 2: code (implementer)
 
 - [X] T006 [S-001, S-002] Generate `SCHEMA_DOCUMENTS` and export it. Files: `packages/schemas/scripts/build-schemas.ts`, `packages/schemas/src/index.ts`
-- [X] T007 [S-001] Write `toTypedValue` and the front matter reader. Files: `packages/core/src/blocks/type-by-schema.ts`, `packages/core/src/blocks/read-front-matter.ts`
-- [X] T008 [S-002 to S-006] Write the rich block reader, the walk and the new rule, and call the pass from `parse`. Files: `packages/core/src/blocks/read-rich-block.ts`, `packages/core/src/blocks/read-blocks.ts`, `packages/core/src/parse/report.ts`, `packages/core/src/parse/parse.ts`
+- [X] T007 [S-001] Write `toTypedValue` and the front matter reader. Files: `packages/core/src/blocks/type-by-schema.ts`, `packages/core/src/blocks/build-front-matter.ts`
+- [X] T008 [S-002 to S-006] Write the rich block reader, the walk and the new rule, and call the pass from `parse`. Files: `packages/core/src/blocks/build-rich-block.ts`, `packages/core/src/blocks/build-rich-blocks.ts`, `packages/core/src/parse/report.ts`, `packages/core/src/parse/parse.ts`
 
 ## Phase 3: checks (verifier)
 

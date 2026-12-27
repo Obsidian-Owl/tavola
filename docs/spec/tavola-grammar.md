@@ -95,7 +95,7 @@ Rules:
 1. A writer SHOULD put only the block name in the info string. A parser ignores other words and reports `fence.info-params` (warning).
 2. A mapping body MUST NOT start with a `---` line. Thus a parser that does not know the body kind can still find the id.
 3. A payload header starts when the first body line is exactly `---`. It ends at the next line that is exactly `---`.
-4. The keys `id`, `title` and `description` mean the same in every rich block.
+4. The keys `id`, `title` and `description` mean the same in every rich block. Each is a string, so a plain scalar takes its source text (section 8).
 5. A body or front matter that does not parse as YAML or JSON, or that is not one mapping or object, gives the error `schema.body-parse`. A YAML feature outside Tavola YAML gives only `syntax.yaml-feature` (section 8). The one exception is a second `tavola:` line, which gives only `meta.version-line` (section 3).
 
 ## 5. Ids
@@ -147,7 +147,7 @@ Tavola YAML is the YAML that front matter, mapping bodies and payload headers us
 | Writer form | Block style; each list of scalars has one value on each line. No flow sequences and no flow mappings (W12 and W21 in [format](../architecture/format.md#11-canonical-writer-rules)). |
 | Plain scalar, no schema type | `null` or empty is null. `true` and `false` are booleans. A match of the JSON number grammar is a number. All other text is a string. |
 | Quoted scalar | Always a string |
-| Plain scalar, schema type | It keeps its value of the row above when its schema allows that JSON type. Otherwise it takes its source text when the schema allows a string: `tavola: 1.10` gives `"1.10"`. |
+| Plain scalar, schema type | It keeps its value by the row "Plain scalar, no schema type" when its schema allows that JSON type. Otherwise it takes its source text when the schema allows a string: `tavola: 1.10` gives `"1.10"`. When the schema allows neither, it keeps its value, and the schema check reports it. |
 | Dates | Strings: an RFC 3339 full-date, or a date-time with an offset. A parser MUST NOT make date objects. |
 | Limits | Size, depth and node count: see [pins](../architecture/pins.md#10-resource-limits). Over a limit gives `limit.exceeded`. [Security](../architecture/security.md#7-resource-limits) gives what the viewer shows. |
 | JSON instead | A mapping body or a header whose first non-space character is `{` is one RFC 8259 object, under the same limits |
