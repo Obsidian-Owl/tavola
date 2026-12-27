@@ -45,7 +45,7 @@ A parser reads any Markdown file as a [Tavola document](../glossary.md#3-words-w
 | Heading attributes `{#id}` | Input only | Section 7 |
 | Wikilinks, emoji shortcodes, definition lists | No | They stay text |
 
-Titled callouts with tones are v1 layout blocks, with `grid`, `card`, `kpi` and `toc` (U68). SL-62 specifies them. No specification defines footnotes or alerts, so the Tavola test suite defines them. A footnote has a reference and a definition, which W19 (section 11) puts at the end of the body. An alert is a block quote whose first line is the alert name:
+Titled callouts with tones are one of the v1 [layout blocks of U68](decision-register.md#owner-decisions-u). SL-62 specifies them. No specification defines footnotes or alerts, so the Tavola test suite defines them. A footnote has a reference and a definition, which W19 (section 11) puts at the end of the body. An alert is a block quote whose first line is the alert name:
 
 ```markdown
 Revenue rose 12% in Q4.[^q4]
@@ -104,7 +104,7 @@ In Tavola mode, a fence is a rich block in two cases. Its name is a built-in nam
 
 A dotted name that `extensions` does not list gives the note `syntax.extension-undeclared`. A `chart` or `dataset` fence in a plain-mode file gives the warning `syntax.mode-undeclared`, with a fix that adds the version line.
 
-**Reserved names.** Tavola reserves these names for later built-in blocks: `math`, `map`, `kpi`, `card`, `grid`, `tabs`, `callout`, `figure`, `embed` and `toc`. A new built-in name MUST NOT be a name or alias in Linguist, Shiki, Prism or highlight.js, unless the body is that language.
+**Reserved names.** Tavola reserves these names for built-in blocks: `math`, `map`, `kpi`, `card`, `grid`, `tabs`, `callout`, `figure`, `embed` and `toc`. U68 makes `kpi`, `card`, `grid`, `callout` and `toc` v1 layout blocks; the others stay later. A new built-in name MUST NOT be a name or alias in Linguist, Shiki, Prism or highlight.js, unless the body is that language.
 
 ## 5. Tavola YAML
 
@@ -204,6 +204,8 @@ Tavola reserves the form `:::name[label]{attrs}` for reserved containers (SYN-09
 - A v1 viewer MUST show the label as a paragraph, then the children in place, with no fence lines.
 - A v1 validator reports `syntax.container-reserved` as a warning.
 - A v1 writer MUST NOT write reserved containers (W20).
+
+These rules hold for every name until SL-62 merges. SL-62 then replaces them for the layout blocks of U68.
 
 ## 10. The Tavola tree
 

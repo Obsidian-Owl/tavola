@@ -386,7 +386,7 @@ Diagnostic messages and search use these limits.
 | Accessibility | axe-core finds zero serious or critical issues. Screen reader users answer 8 of 10 data questions correctly. | EXP-11 |
 | Behaviour with JavaScript off | A `static` pre-render shows text, tables and chart data | BRW-08 |
 | Agent and crawler access | Agents get the agent view of the source bytes. Crawlers read all index text in a public pre-render (U69). | EXP-15 |
-| Presentation against HTML | Fact scores within 5 points of HTML. Readers prefer Tavola, or rate it equal, in 45% of pairs. | EXP-22 |
+| Presentation against HTML | The EXP-22 criterion: fact scores and reader preference against agent HTML | EXP-22 |
 
 ## 12. Quality gates
 

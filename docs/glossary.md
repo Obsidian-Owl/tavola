@@ -75,6 +75,7 @@ Homes: [views-and-deck](architecture/views-and-deck.md), [themes-and-pdf](archit
 | Title group | The title slide and the blocks before the first slide heading |
 | Title, section, content, statement, continuation slide | Slide kinds. Title: the file title. Section: a lone heading above level L. Content: a level L heading, or a heading above level L that slide items follow. Statement: one short claim. Continuation: a later slide part of a group. |
 | Layout | One of the eight slide arrangements of [views-and-deck §5](architecture/views-and-deck.md#5-cells-and-layouts) |
+| Layout block | A v1 block of U68 that arranges content in a document, such as a `grid` block. It is not a slide Layout or a slide cell. |
 | View marker | A marker that sets where content shows: `slide`, `slide-only`, `notes-only` or `doc-only` |
 | Presenter window | The second window of the deck view: current and next slide, notes and time ([views-and-deck §8](architecture/views-and-deck.md#8-page-contract-doc-view-and-deck-view)). Not "presenter view". |
 | Marker token | `[!name]` or `[!layout NAME]` at the start of a block quote |
@@ -378,7 +379,7 @@ A name in code never uses a word of the first column. It uses the glossary term 
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |
 | O1 to O46, O49, O50, O54 | Open items, each with an owner role and a due milestone. Work in flight reserves some ids before their rows merge. | [open items](architecture/open-items.md) |
 | RK1 to RK7 | Main risks | [roadmap §3](architecture/roadmap.md#3-main-risks) |
-| SL-01 to SL-59 | Delivery roadmap slices. Work in flight reserves some ids before their rows merge. | [delivery roadmap](architecture/delivery-roadmap.md#2-rules-for-the-slice-graph) |
+| SL-01 to SL-59, SL-62 to SL-65, SL-67 | Delivery roadmap slices. Work in flight reserves some ids before their rows merge. | [delivery roadmap](architecture/delivery-roadmap.md#2-rules-for-the-slice-graph) |
 | `S-NNN` | Scenario ids, unique within one feature folder | [factory §5](factory/README.md#5-proof-by-tests) |
 | `R-<AREA>-<NNN>` | Requirement ids: one for each BCP 14 requirement of the specification, such as `R-PKG-001` | [implementation §4.3](architecture/implementation.md#43-language-policy) |
 | M0 to M5 | Milestones before v1.0 | [roadmap](architecture/roadmap.md#1-milestones) |

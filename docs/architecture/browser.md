@@ -79,7 +79,7 @@ Each way in is one step, with no bundler or compile step for the site that embed
 | npm: `npm install @tavola/view`, then `render(element, source, options)` ([renderer interface](../spec/renderer-api.md#1-module-interface)) | Embedded mode |
 | Standalone viewer file `tavola-viewer.html`: open a file with the file picker or by drag and drop | Standalone mode |
 | Viewer web app: an installable web app on GitHub Pages, with a file handler for `.md` files | Standalone mode |
-| Publish action `Obsidian-Owl/tavola/publish-action`, or `tavola build` ([command table](implementation.md#32-the-binary)). It validates a folder, pre-renders each file, copies the sources and the renderer, and writes an index. It writes a sitemap only for a site marked public. | Pre-rendered mode |
+| Publish action `Obsidian-Owl/tavola/publish-action`, or `tavola build` ([command table](implementation.md#32-the-binary)). It validates a folder, pre-renders each file, copies the sources and the renderer, and writes an index. Its index rules are in [§4.6](#46-pre-rendered-mode). | Pre-rendered mode |
 
 `@tavola/view` runs only in a browser. A Node.js server cannot render HTML. Use `tavola build` for static pages, or call `render` in the client.
 
@@ -141,7 +141,7 @@ v1 has one pre-render profile, `static`. It writes no script.
 | No network at build | The build runs with request interception. It aborts every request except `data:`, `blob:` and the renderer files. It never fetches declared data sources or remote images. |
 | No secrets | The publish action MUST NOT run on `pull_request_target` events. It gets no secrets. |
 | Page content | Text and tables come from the typed DOM of the renderer. The build writes that DOM as HTML and escapes all file text. Charts, diagrams and extension output become inline SVG from the checked scene. |
-| Private by default | Each page MUST carry `<meta name="robots" content="noindex">`, and the build writes no sitemap, unless the author marks the site public (U69). |
+| Not indexed by default | Each page, the index included, MUST carry `<meta name="robots" content="noindex">`. The build writes no sitemap, and writes a `robots.txt` that disallows the copied sources. `tavola build --public`, or the action's `public` input, lifts all three. This is not access control: anyone with a URL can read the page (U69). |
 | No signature badge | The page shows no "signed" badge, because any HTML page can copy a badge. Readers check a signature on the source. |
 
 ## 5. Content security policies
