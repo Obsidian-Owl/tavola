@@ -25,6 +25,7 @@ The verify report counts each class, and the pull request step adds the slice's 
 | SL-09 | [013-core-parse](../../features/013-core-parse/brief.md#1-problem) | 1,200 | none | 1,442 | 513 | 1,473 | 3,428 |
 | SL-56 | [015-estimation-rubric](../../features/015-estimation-rubric/brief.md#1-problem) | 60 | 45 | 17 | 0 | 0 | 17 |
 | SL-54 | [014-tavola-yaml](../../features/014-tavola-yaml/brief.md#1-problem) | 1,300 | none | 1,257 | 440 | 0 | 1,697 |
+| SL-55 | [017-html-mapper-containers](../../features/017-html-mapper-containers/brief.md#1-problem) | 650 | 1,850 | 385 | 332 | 1,168 | 1,885 |
 
 The appetites of the first nine rows, SL-09 and SL-54 counted tests too, under U36. SL-09 and SL-54 were briefed before U52, so they have no forecast. From SL-56 on, the appetite counts code and config only.
 
