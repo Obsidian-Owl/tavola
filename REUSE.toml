@@ -9,13 +9,13 @@ SPDX-FileCopyrightText = "The Tavola authors"
 SPDX-License-Identifier = "Apache-2.0"
 
 [[annotations]]
-path = "docs/spec/**"
+path = ["docs/spec/**", "spec/**"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "The Tavola authors"
 SPDX-License-Identifier = "CC-BY-4.0"
 
 [[annotations]]
-path = ["docs/spec/schemas/**", "schemas/**", "conformance/cases/**", "conformance/files/**"]
+path = ["docs/spec/schemas/**", "schemas/**", "conformance/cases/**", "conformance/files/**", "conformance/corpus/**"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "The Tavola authors"
 SPDX-License-Identifier = "CC0-1.0"
