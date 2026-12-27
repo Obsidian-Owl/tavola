@@ -367,6 +367,8 @@ describe("Tavola YAML", () => {
       ["[<<: 1]\n", "<<"],
     ];
     for (const [text, at] of cases) readError(text, "syntax.yaml-feature", at);
+    const pairPointer = readError("[key: {nested: &x 1}]\n", "syntax.yaml-feature", "&x");
+    assert.equal(pairPointer.location.pointer, "/0/key/nested");
     const crMarker = readError('key: "x\r---\ry"\n', "syntax.yaml-feature", "---");
     assert.deepEqual([crMarker.location.startLine, crMarker.location.pointer], [2, ""]);
     const invalid: [text: string, at: string][] = [
@@ -392,6 +394,8 @@ describe("Tavola YAML", () => {
       ["a: x\u007Fy\n", "\u007F"],
       ["# bell \u0007\na: 1\n", "\u0007"],
       ["[a\n: 1]\n", ":"],
+      ["{: []}\n", ":"],
+      ["[: []]\n", ":"],
       ['key: "\\uD800"\n', '"'],
       ["key: \uD800\n", "\uD800"],
       ["text: |++\n  x\n", "++"],

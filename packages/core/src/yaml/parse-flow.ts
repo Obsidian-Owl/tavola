@@ -22,6 +22,7 @@ export function assertNewKey(
   keys: Set<string>,
 ): void {
   if (/[\r\n]/.test(key.source)) throw state.stopParse("a key must be on one line", keyStart);
+  if (key.source === "") throw state.stopParse("a key is missing", keyStart);
   const keyString = buildKeyString(key);
   if (key.style === "plain" && keyString === "<<") {
     throw state.stopFeature("the merge key <<", keyStart, keyStart + 2);
@@ -159,7 +160,9 @@ function parseFlowPair(
     throw state.stopParse("the : of a flow pair must be on the line of its key", state.index);
   }
   const keyString = buildKeyString(key);
+  state.path.push(keyString);
   const value = parseFlowValue(state, parentIndent, "]");
+  state.path.pop();
   state.leaveCollection();
   return {
     kind: "mapping",
