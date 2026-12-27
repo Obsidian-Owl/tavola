@@ -15,7 +15,7 @@ Give the version, the steps or the file that shows the problem, and its effect.
 
 ## What happens next
 
-The security lead acknowledges a report, makes a patch and publishes an advisory. [Pins §13](docs/architecture/pins.md#13-release-rules) gives the times for each step. [Engineering §8](docs/architecture/engineering.md#8-releases) gives the steps.
+The security lead acknowledges a report, and publishes an advisory after the patch is released. [Pins §13](docs/architecture/pins.md#13-release-rules) gives the times for each step. [Engineering §8](docs/architecture/engineering.md#8-releases) gives the steps.
 
 ## Scope
 

@@ -208,7 +208,7 @@ The release managers are the GitHub team that creates release tags and approves 
 | `permissions: {}` at the top; `persist-credentials: false`; no `${{ }}` inside `run:`; no `pull_request_target` or fork `workflow_run`; no cache in `release.yml` and `nightly.yml` | zizmor |
 | Fork pull requests need approval before the first run, and get no secrets and a read-only `GITHUB_TOKEN`. | Repository settings |
 | npm and PyPI use OIDC, and no long-lived publish token exists. | Trusted publisher settings |
-| The secrets for code signatures live only in the environment `release-signing`, with 2 release manager approvals. While one maintainer works alone, it needs 1 (U58). | Environment protection |
+| The secrets for code signatures live only in the environment `release-signing`, with 2 release manager approvals. While one maintainer works alone, a release tag and its `release-signing` jobs need 1, with the controls of U58. | Environment protection |
 | The panel and post jobs of the [review workflow](../factory/README.md#9-reviews) run in the environment `factory-review`, so each job can read every secret of it. Each job names only the secret that it needs. GitHub lists each run of these jobs as a deployment. | Environment secrets; `review.yml` |
 | Network egress is `audit` in M0, then `block` with an allow-list from M1. | harden-runner |
 | A change to `.github/` needs the security lead. | CODEOWNERS |
@@ -249,7 +249,7 @@ These steps meet the 7-day advisory rule of the [pins](pins.md#13-release-rules)
 | 5 to 6 | Merge to `main` and `release/X.Y`; tag the patch; two release managers approve, or one while one maintainer works alone (U58). | Release managers |
 | 7 | Publish the advisory; update the `tavola-csp.json` hashes; list the patch in the release notes. | Security lead |
 
-The [pins](pins.md#13-release-rules) give day 0 and the times for acknowledgement and disclosure. `SECURITY.md` states them, with the scope and the supported versions.
+The [pins](pins.md#13-release-rules) give day 0 and the times for acknowledgement and disclosure. `SECURITY.md` links these times, and states the scope and the supported versions.
 
 ## 9. Provenance and supply chain
 

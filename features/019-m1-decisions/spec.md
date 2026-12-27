@@ -28,7 +28,7 @@ The slice changes records only, so it has no scenario tests. The review panel an
 
 | Id | Rule |
 |---|---|
-| FR-001 | Each answer MUST have one owner decision, U56 to U62, that quotes the item it answers. |
+| FR-001 | Each answer MUST have one owner decision, U56 to U62, that names the item it answers. |
 | FR-002 | O7, O11, O12 and O21 MUST close, each with a link to its decision. |
 | FR-003 | O26 and O27 MUST stay open until O15 sets the domain. Each MUST link the decision that fixes its form. |
 | FR-004 | [Pins §6, §9 and §10](../../docs/architecture/pins.md#6-libraries) MUST name the embedding model and its size limit, and the fuzz rotation and its runner. |

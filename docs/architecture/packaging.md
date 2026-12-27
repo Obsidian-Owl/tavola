@@ -145,7 +145,7 @@ An extension name is `prefix.name` (PKG-10). Themes use the same name rule, but 
 |---|---|
 | Prefix | `[a-z][a-z0-9]{1,15}`, or the private prefix `x` |
 | Name | `[a-z][a-z0-9]*(-[a-z0-9]+)*`; the full name is within the length in [pins](pins.md#10-resource-limits) |
-| Registry | The first valid request gets the prefix. The requester shows control of a domain, by a DNS TXT record, or of a GitHub organisation. The registry is a file in this repository (U57). A request is an issue, and the specification editor merges each entry. CI checks each entry against these rules, and GitHub Pages publishes the file. |
+| Registry | The first valid request gets the prefix. The requester shows control of a domain, by a DNS TXT record, or of a GitHub organisation. The registry is a file in this repository (U57). A request is an issue, and the specification editor merges each entry. CI checks each entry against these rules, and GitHub Pages publishes the file. Each entry names the domain or organisation that the requester proved. |
 | Reserved prefixes | `tavola` (ratified), `ext` (multi-vendor), `x` (private extensions), `test`, `example`. The prefix `x` is the one exception to the prefix grammar, and the registry never assigns it (C47). |
 | Refused prefixes | `asp`, `asn`, `cmake`, `gemfile`, `go`, `html`, `peg`, `pf`, `robotx`, `vb`: they start dotted keys in code language registries |
 | Built-in blocks | No prefix |

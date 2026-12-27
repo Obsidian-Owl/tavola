@@ -46,7 +46,7 @@ The engineering platform adds eight experiments. Each one must pass before its m
 | X-ENG-4 | CI misses the time budget of a pull request. | Measure 50 pull requests. | The 90th percentile meets the "Pull request to `ci-ok`" budget in [pins §9](pins.md#9-time-budgets). If not, shard Playwright or add Turborepo. | 1 day | M2 |
 | X-ENG-5 | Visual tests are not stable. | Run the visual suite 20 times in the pinned container. | The flake rate is less than 0.5%. | 2 days | M3 |
 | X-ENG-6 | Builds differ across runners. | Build the unsigned binary and the release folder on two runners on two days. | The SHA-256 values are the same. | 1 day | M2 |
-| X-ENG-7 | Fuzz minutes exceed the free limit. | Measure one month of the fuzz rotation. | The rotation uses the fuzz minutes in [pins §10](pins.md#10-resource-limits) or fewer (O21). | 1 day | M1 |
+| X-ENG-7 | Fuzz runs cost more than the free runner credit. | Measure one month of the fuzz rotation. | The rotation uses the runner credit in [pins §10](pins.md#10-resource-limits) or less (U59). | 1 day | M1 |
 | X-ENG-8 | The A/B speed test fails at random. | Run the A/B job 100 times on a change that does nothing. | The false failure rate is less than 2%. | 1 day | M1 |
 
 ## 3. Experiments not in this plan
