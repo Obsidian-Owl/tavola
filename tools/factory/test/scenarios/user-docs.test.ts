@@ -16,10 +16,10 @@ const CHART_SCHEMA = {
   required: ["id", "type"],
   properties: {
     id: { $ref: "#/$defs/id" },
-    type: { type: "string", enum: ["bar", "line"], description: "The chart type." },
+    type: { type: "string", enum: ["bar", "line"], default: "bar", description: "The chart type." },
     hints: {
       type: "object",
-      description: "Layout hints.",
+      description: "Layout hints for <viewer> & print.",
       properties: {
         wide: { type: "boolean", default: false, description: "Use the full width." },
       },
@@ -159,11 +159,11 @@ function readTree(folder: string): Map<string, string> {
 }
 
 describe("generated user docs", () => {
-  it("027/S-001 gives each field of a block with an example file, body examples and rules", () => {
+  it("027/S-001 gives each field of a schema with its parser case, body examples and rules", () => {
     const fixture = docsRepo();
     const run = runFactory(fixture, ["user-docs"]);
     assert.equal(run.code, 0, run.output);
-    const page = readPage(fixture, "blocks/chart.md");
+    const page = readPage(fixture, "schemas/chart.md");
 
     assert.match(page, /^# Tavola chart block body, version 1\.0$/m);
     const id = findRow(page, "`id`");
@@ -171,12 +171,15 @@ describe("generated user docs", () => {
     assert.match(id, /The block id\./);
     const type = findRow(page, "`type`");
     assert.match(type, /\| yes \|/);
-    assert.match(type, /`bar`, `line`/);
+    assert.match(type, /`bar`, `line`, default `bar`/);
     assert.match(type, /The chart type\./);
     const wide = findRow(page, "`hints.wide`");
     assert.match(wide, /\| boolean \| no \|/);
     assert.match(wide, /`false`/);
-    assert.match(findRow(page, "`hints`"), /\| object \| no \|/);
+    assert.match(
+      findRow(page, "`hints`"),
+      /\| object \| no \| \| Layout hints for &lt;viewer&gt; &amp; print\. \|/,
+    );
     assert.match(findRow(page, "`x-title`"), /The title of the x axis\./);
 
     assert.ok(
@@ -184,11 +187,12 @@ describe("generated user docs", () => {
       "links the case",
     );
     assert.ok(page.includes(CHART_INPUT), "shows the case input");
+    assert.ok(page.includes("Expected rules: none."), "gives the expected result of the case");
     assert.ok(page.includes("../../../schemas/examples/chart/valid-bar.json"), "links the example");
     assert.ok(page.includes('{ "id": "a", "type": "bar" }'), "shows the valid example");
     assert.ok(!page.includes("pie"), "shows no invalid example");
     assert.ok(
-      page.includes("[`schema.chart-axis`](../rules/schema.md#schemachart-axis)"),
+      page.includes("[`schema.chart-axis`](../rules/schema.chart-axis.md)"),
       `links the rule:\n${page}`,
     );
     assert.ok(!page.includes("syntax.encoding"), "links only rules that name the block");
@@ -206,37 +210,37 @@ describe("generated user docs", () => {
     assert.ok(covered.includes("../../spec/tavola-grammar.md#4-rich-blocks"), covered);
     assert.ok(covered.includes("../../../conformance/cases/syn/syn-rich-chart-001.json"), covered);
     assert.ok(covered.includes(`\`\`\`\`markdown\n${CHART_INPUT}\`\`\`\`\n`), covered);
+    assert.ok(covered.includes("Expected rules: none."), covered);
 
     const gap = sectionOf(rich, "### R-SYN-499");
     assert.ok(gap.includes("A rule with no case MUST wait in the gap list."), gap);
-    assert.ok(gap.includes("No case yet"), gap);
+    assert.ok(gap.includes("Specified, not built: no case yet."), gap);
     assert.ok(!gap.includes("```"), gap);
   });
 
-  it("027/S-003 gives each rule under its own heading, and the index links every page", () => {
+  it("027/S-003 gives each rule its own page, and the index links every page", () => {
     const fixture = docsRepo();
     const run = runFactory(fixture, ["user-docs"]);
     assert.equal(run.code, 0, run.output);
 
-    const syntax = readPage(fixture, "rules/syntax.md");
-    assert.match(syntax, /^# Syntax rules$/m);
-    const encoding = sectionOf(syntax, "### `syntax.encoding`");
+    const encoding = readPage(fixture, "rules/syntax.encoding.md");
+    assert.match(encoding, /^# `syntax\.encoding`$/m);
     assert.match(encoding, /\| error \| Parse \| — \|/);
     assert.ok(encoding.includes("The file is not valid UTF-8."), encoding);
     assert.ok(encoding.includes("../../spec/tavola-grammar.md#2-file-regions"), encoding);
     assert.ok(encoding.includes("syn-encoding-001"), encoding);
 
-    const schema = readPage(fixture, "rules/schema.md");
-    const axis = sectionOf(schema, "### `schema.chart-axis`");
+    const axis = readPage(fixture, "rules/schema.chart-axis.md");
     assert.ok(axis.includes("../../architecture/components.md#4-the-chart-block"), axis);
     assert.ok(!axis.includes("syn-encoding-001"), axis);
+    assert.ok(axis.includes("Specified, not built: no case yet."), axis);
 
     const index = readPage(fixture, "README.md");
     for (const link of [
-      "blocks/chart.md",
+      "schemas/chart.md",
       "requirements/tavola-grammar.md",
-      "rules/syntax.md",
-      "rules/schema.md",
+      "rules/syntax.encoding.md",
+      "rules/schema.chart-axis.md",
     ]) {
       assert.ok(index.includes(`](${link})`), `the index links ${link}:\n${index}`);
     }
@@ -246,13 +250,13 @@ describe("generated user docs", () => {
     const fixture = docsRepo();
     assert.equal(runFactory(fixture, ["user-docs"]).code, 0);
     fixture.write({
-      "docs/user/blocks/chart.md": `${readPage(fixture, "blocks/chart.md")}\nA hand edit.\n`,
+      "docs/user/schemas/chart.md": `${readPage(fixture, "schemas/chart.md")}\nA hand edit.\n`,
       "docs/user/extra.md": "# Extra\n",
     });
 
     const stale = runFactory(fixture, ["check"]);
     assert.notEqual(stale.code, 0, stale.output);
-    assert.match(stale.output, /docs\/user\/blocks\/chart\.md/);
+    assert.match(stale.output, /docs\/user\/schemas\/chart\.md/);
     assert.match(stale.output, /docs\/user\/extra\.md/);
     assert.match(stale.output, /mise run docs:user/);
 
