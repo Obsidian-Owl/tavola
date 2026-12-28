@@ -225,7 +225,7 @@ export function loadUserDocsInputs(root: string): UserDocsInputs {
 /** The GitHub anchor of a heading. */
 function slug(heading: string): string {
   return heading
-    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/!?\[([^[\]]*)\]\([^)]*\)/g, "$1")
     .toLowerCase()
     .replace(/[^\p{L}\p{N} _-]/gu, "")
     .replaceAll(" ", "-");
@@ -233,7 +233,7 @@ function slug(heading: string): string {
 
 /** `text` with each relative link of `from` made relative to the page `to`. */
 function moveLinks(text: string, from: string, to: string): string {
-  return text.replace(/(?<!!)\[([^\]]*)\]\(([^)\s]+)\)/g, (link, label: string, target: string) => {
+  return text.replace(/(?<!!)\[([^[\]]*)\]\(([^)\s]+)\)/g, (link, label: string, target: string) => {
     if (/^[a-z][a-z0-9+.-]*:/i.test(target)) return link;
     const [path = "", anchor] = target.split("#", 2);
     const file = path === "" ? from : posix.join(posix.dirname(from), path);
