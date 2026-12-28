@@ -52,3 +52,10 @@ path = [
 precedence = "aggregate"
 SPDX-FileCopyrightText = ["GitHub, Inc.", "The Tavola authors"]
 SPDX-License-Identifier = "MIT"
+
+# The patch of micromark-util-edit-map changes MIT files of micromark, so it keeps their licence.
+[[annotations]]
+path = "patches/micromark-util-edit-map@1.0.0.patch"
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["Titus Wormer", "The Tavola authors"]
+SPDX-License-Identifier = "MIT"

@@ -17,6 +17,7 @@
 /CODEOWNERS @MacAttak
 /mise.toml @MacAttak
 /pnpm-workspace.yaml @MacAttak
+/patches/** @MacAttak
 /packages/core/** @MacAttak
 /packages/view/** @MacAttak
 /packages/exthost/** @MacAttak
