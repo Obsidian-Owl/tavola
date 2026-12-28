@@ -41,9 +41,9 @@ run = "pnpm exec knip"
 
 [tasks."test:unit"]
 description = "Build, then run the unit tests of the packages with Vitest"
-# Core imports the built @tavola/schemas at run time.
+# Core imports the built @tavola/schemas and @tavola/assets at run time.
 depends = ["types"]
-run = "NO_COLOR=1 pnpm exec vitest run packages/core/test/unit packages/view/test/unit --reporter=verbose"
+run = "NO_COLOR=1 pnpm exec vitest run packages/core/test/unit packages/assets/test/unit packages/view/test/unit packages/cli/test --reporter=verbose"
 
 [tasks."test:mutation"]
 description = "Run Stryker on @tavola/core and print the mutation score; pass --set unit|all, --base REF or --file FILE"
@@ -55,9 +55,15 @@ description = "Build, then run the browser tests with Playwright in Chromium"
 depends = ["types"]
 run = "pnpm exec playwright test"
 
+[tasks."build:binary"]
+description = "Build the native tavola binary for this machine in packages/cli/dist"
+# Core imports the built @tavola/schemas at run time.
+depends = ["types"]
+run = "node packages/cli/scripts/build-binary.ts"
+
 [tasks.conformance]
 description = "Build, then run the conformance suite through the Node adapter, and write its results file"
-# The Node adapter loads core sources, which import the built @tavola/schemas.
+# The Node adapter loads core sources, which import the built @tavola/schemas and @tavola/assets.
 depends = ["types"]
 run = 'node tools/conformance/src/cli.ts run --adapter "node tools/conformance/src/node-adapter.ts"'
 
@@ -66,7 +72,7 @@ description = "Run the factory tool tests with coverage gates"
 # The 004 and 008 scenarios delete and rebuild packages/*/dist, so wait for the tasks that build or read it.
 # One test file at a time, so two of them never build the workspace at once.
 # Node passes its coverage folder to child processes, so keep the package builds that they load out of the gates.
-# The 007 harness test runs the Node adapter, whose core sources import the built @tavola/schemas.
+# The 007 harness test runs the Node adapter, whose core sources import the built @tavola/schemas and @tavola/assets.
 depends = ["types"]
 wait_for = ["knip", "test:browser"]
 dir = "tools/factory"
@@ -75,6 +81,10 @@ run = "node --test --test-concurrency=1 --experimental-test-coverage --test-cove
 [tasks."factory:check"]
 description = "Run the factory gates: trace matrix, skipped tests, CALM, CODEOWNERS; with BASE, the scenario test guard"
 run = 'node tools/factory/src/cli.ts check ${BASE:+--base "$BASE"}'
+
+[tasks."factory:goals"]
+description = "Write the goal tracker page from the goal results, traceability, pins and parser cases"
+run = "node tools/factory/src/cli.ts goals"
 
 [tasks."factory:names"]
 description = "Check names against docs/factory/names.md; pass TERM, --ratchet, --write, --commits --base REF, --plan FILE or --hook"

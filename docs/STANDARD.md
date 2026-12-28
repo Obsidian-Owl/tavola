@@ -74,6 +74,7 @@ In the L3 header, **Owner:** names the role or the topic file that maintains the
 | Decisions and their titles | [Decision register](architecture/decision-register.md) |
 | Conflicts between earlier decisions, and their resolutions | [Conflict log](architecture/conflict-log.md) |
 | Experiments and the milestone of each one | [Experiments](architecture/experiments.md#1-product-experiments) |
+| Measured results and parser case targets | [Goal results](architecture/goal-results.md#1-results) |
 | Open questions | [Open items](architecture/open-items.md) |
 | Rules for names in code, files, format keys and commits | [Names](factory/names.md#2-the-lexicon) |
 | Exit criteria and platform gates | [Roadmap §2](architecture/roadmap.md#2-exit-criteria-and-platform-gates) |

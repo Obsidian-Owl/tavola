@@ -1,0 +1,356 @@
+{
+  "id": "pkg-asset-limit-001",
+  "requirement": "R-PKG-011",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "# Report\n\n![Logo](assets/logo.png)\n\n<!-- tavola-assets\nasset assets/a000.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a001.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a002.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a003.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a004.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a005.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a006.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a007.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a008.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a009.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a010.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a011.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a012.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a013.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a014.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a015.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a016.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a017.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a018.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a019.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a020.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a021.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a022.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a023.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a024.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a025.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a026.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a027.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a028.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a029.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a030.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a031.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a032.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a033.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a034.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a035.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a036.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a037.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a038.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a039.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a040.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a041.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a042.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a043.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a044.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a045.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a046.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a047.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a048.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a049.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a050.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a051.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a052.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a053.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a054.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a055.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a056.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a057.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a058.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a059.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a060.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a061.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a062.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a063.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a064.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a065.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a066.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a067.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a068.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a069.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a070.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a071.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a072.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a073.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a074.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a075.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a076.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a077.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a078.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a079.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a080.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a081.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a082.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a083.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a084.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a085.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a086.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a087.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a088.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a089.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a090.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a091.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a092.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a093.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a094.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a095.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a096.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a097.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a098.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a099.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nasset assets/a100.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n-->\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "children": [
+        {
+          "type": "heading"
+        },
+        {
+          "type": "paragraph"
+        }
+      ],
+      "assets": [
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "status": "ok"
+        },
+        {
+          "path": "assets/a100.txt",
+          "mediaType": "text/plain",
+          "size": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "status": "limit",
+          "position": {
+            "start": {
+              "line": 206,
+              "column": 1,
+              "offset": 10855
+            },
+            "end": {
+              "line": 206,
+              "column": 107,
+              "offset": 10961
+            }
+          }
+        }
+      ]
+    },
+    "diagnostics": [
+      {
+        "rule": "limit.exceeded",
+        "severity": "error",
+        "location": {
+          "startLine": 206,
+          "startColumn": 1
+        }
+      }
+    ]
+  }
+}

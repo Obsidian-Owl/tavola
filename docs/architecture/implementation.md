@@ -36,12 +36,12 @@ All text semantics live once, in `@tavola/core`. Two parsers can read one file i
 | Rule | Detail |
 |---|---|
 | Scope | The core is `@tavola/core` only. It splits and parses the file, builds the Tavola tree, validates, fixes, makes the agent view and writes canonical output. |
-| No I/O | The core is pure [ECMAScript](pins.md#3-standards). It MUST NOT do I/O or generate code at run time. A lint rule checks this ([engineering §3](engineering.md#3-languages-and-tools)). |
+| No I/O | The core and `@tavola/assets` are pure [ECMAScript](pins.md#3-standards). They MUST NOT do I/O or generate code at run time (U65). A lint rule checks this ([engineering §3](engineering.md#3-languages-and-tools)). |
 | Fetches | The renderer fetches declared data, never the core ([data policy §2](data-policy.md#2-who-fetches)). |
 | Trust | The core belongs to trusted viewer code. [Security §1](security.md#1-trust-boundaries) gives the trust zones. |
-| Parser interface | Code calls the parser through `parse(bytes, options)`, which gives the tree and its diagnostics. A faster parser MAY replace micromark if it passes 100% of the Parser cases. |
+| Parser interface | Code calls the parser through `parse(bytes, options)`, which gives the tree, its diagnostics and `assetBytes`. That map holds the verified bytes of each `ok` asset by path (U65). A faster parser MAY replace micromark if it passes 100% of the Parser cases. |
 | Renderer interface | `render(element, source, options)` ([renderer interface §1](../spec/renderer-api.md#1-module-interface)). The browser mode sets the DOM id form. |
-| Hashes | SHA-256 comes from Web Crypto, `crypto.subtle.digest`, in every runtime. |
+| Hashes | `@tavola/assets` holds an in-house SHA-256, so `parse` stays synchronous in every runtime (U65). |
 
 ## 3. Runtimes and packages
 
@@ -69,8 +69,11 @@ The native binary, `tavola`, is a Node single executable application. It holds t
 |---|---|
 | Build | `node --build-sea`, for the six targets in the [pins](pins.md#4-runtimes) |
 | Protocol | `tavola serve --stdio` reads one JSON request on each line and writes one JSON response on each line. |
-| Request | `{"id": 7, "op": "parse", "input": {"text": "…", "fileName": "a.tavola.md"}}`. The operations are `parse`, `validate` and `fix`. |
-| Response | `{"id": 7, "ok": true, "result": {…}}`, with the same `id` |
+| Request | `{"id": 7, "op": "parse", "input": {"text": "…", "fileName": "a.tavola.md"}}`. The operations are `parse`, `validate` and `fix`. In place of `text`, `input` MAY hold `bytes`: the file in base64 (U66). |
+| Response | `{"id": 7, "ok": true, "result": {…}}`, with the same `id`, in request order |
+| Error | `{"id": 7, "ok": false, "error": {"code": "…", "message": "…"}}`. `id` is `null` when the line has no valid `id` (U66). |
+| Error codes | `request.invalid`: a line that is not a request, including an unknown `op`. `request.too-large`: a line over its limit. `op.unsupported`: an operation that this version cannot run yet. `parse.timeout`: a parse past its time limit. `parse.failed`: any other fault. These are not rule ids. |
+| Limits | Each parse runs in a Worker. At the parse time limit of [pins §10](pins.md#10-resource-limits), `serve` ends the Worker and answers `parse.timeout`. Pins §10 also gives the serve request line limit. |
 | Process | A wrapper keeps one binary process open. A request line that is not a valid request gives an error response, and the process stays alive. |
 | Version check | A wrapper requires the same `MAJOR.MINOR` from `tavola version --json` as its own version. |
 

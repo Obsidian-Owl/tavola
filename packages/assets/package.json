@@ -1,0 +1,17 @@
+{
+  "name": "@tavola/assets",
+  "private": true,
+  "license": "Apache-2.0",
+  "version": "0.0.0",
+  "description": "Reads and checks the asset section of a Tavola file",
+  "type": "module",
+  "engines": {
+    "node": "^24.11.0 || >=26.0.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  }
+}

@@ -74,8 +74,7 @@ Homes: [views-and-deck](architecture/views-and-deck.md), [themes-and-pdf](archit
 | Notes | The speaker notes of a slide part ([views-and-deck §3](architecture/views-and-deck.md#3-default-placement)) |
 | Title group | The title slide and the blocks before the first slide heading |
 | Title, section, content, statement, continuation slide | Slide kinds. Title: the file title. Section: a lone heading above level L. Content: a level L heading, or a heading above level L that slide items follow. Statement: one short claim. Continuation: a later slide part of a group. |
-| Layout | One of the eight slide arrangements of [views-and-deck §5](architecture/views-and-deck.md#5-cells-and-layouts) |
-| Layout block | A v1 block of U68 that arranges content in a document, such as a `grid` block. It is not a slide Layout or a slide cell. |
+| Layout, layout block | Layout: one of the eight slide arrangements of [views-and-deck §5](architecture/views-and-deck.md#5-cells-and-layouts). Layout block: a U68 document block, such as `grid`. |
 | View marker | A marker that sets where content shows: `slide`, `slide-only`, `notes-only` or `doc-only` |
 | Presenter window | The second window of the deck view: current and next slide, notes and time ([views-and-deck §8](architecture/views-and-deck.md#8-page-contract-doc-view-and-deck-view)). Not "presenter view". |
 | Marker token | `[!name]` or `[!layout NAME]` at the start of a block quote |
@@ -271,6 +270,8 @@ Homes: [factory](factory/README.md), [guardrails](factory/guardrails.md), [code 
 | Appetite | The target size, in changed lines of code and config, that a brief sets (U36, U52). [Factory §2](factory/README.md#2-lanes) gives the rule. |
 | Forecast | A brief's size of code and config, tests, test data and review fixes, from the closest finished slice. [Slice size](factory/sizing.md#2-forecast-steps) gives the steps. |
 | Size log | The table of each slice's appetite, forecast and size before review ([size log](architecture/size-log.md#1-rows), U52) |
+| Goal result | A measured result against a feature or quality target, with a verdict: `meets`, `partly`, `misses` or `baseline` ([goal results](architecture/goal-results.md#1-results), U67) |
+| Goal tracker | The generated page of each feature and quality target with its latest results, and of parser case counts. Not OpenSSF Scorecard ([goal tracker](architecture/goal-tracker.md#1-features)) |
 | Test data | Cases, examples and fixtures that tests read. [Slice size §1](factory/sizing.md#1-what-each-class-counts) gives the paths. |
 | Non-goal | A thing that a brief or spec says the change does not do |
 | Scenario | A given, when, then case in a spec, with an id such as `S-004` |
@@ -373,13 +374,13 @@ A name in code never uses a word of the first column. It uses the glossary term 
 |---|---|---|
 | K1 to K15 | The 15 key decisions | [overview §2](architecture/README.md#2-the-15-key-decisions) |
 | SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids by area: syntax, blocks, views, security, agents, packaging, PowerPoint, browser, engineering | [decision register](architecture/decision-register.md) |
-| U1 to U45, U48 to U64, U68 to U71 | Owner decisions. They override every other decision. The register gives the reason for each gap. | [decision register](architecture/decision-register.md#owner-decisions-u) |
+| U1 to U45, U48 to U71 | Owner decisions, which override every other decision. The register explains each gap. | [decision register](architecture/decision-register.md#owner-decisions-u) |
 | C01 to C71 | Conflicts between earlier decisions, and their resolutions | [conflict log](architecture/conflict-log.md) |
 | EXP-01 to EXP-22 | Validation experiments | [experiments](architecture/experiments.md#1-product-experiments) |
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |
-| O1 to O46, O49, O50, O54 | Open items, each with an owner role and a due milestone. Work in flight reserves some ids before their rows merge. | [open items](architecture/open-items.md) |
+| O1 to O46, O49, O50, O53, O54 | Open items, each with an owner role and a due milestone. Work in flight reserves some ids before their rows merge. | [open items](architecture/open-items.md) |
 | RK1 to RK7 | Main risks | [roadmap §3](architecture/roadmap.md#3-main-risks) |
-| SL-01 to SL-59, SL-62 to SL-65, SL-67 | Delivery roadmap slices. Work in flight reserves some ids before their rows merge. | [delivery roadmap](architecture/delivery-roadmap.md#2-rules-for-the-slice-graph) |
+| SL-01 to SL-67 | Delivery roadmap slices | [delivery roadmap](architecture/delivery-roadmap.md#2-rules-for-the-slice-graph) |
 | `S-NNN` | Scenario ids, unique within one feature folder | [factory §5](factory/README.md#5-proof-by-tests) |
 | `R-<AREA>-<NNN>` | Requirement ids: one for each BCP 14 requirement of the specification, such as `R-PKG-001` | [implementation §4.3](architecture/implementation.md#43-language-policy) |
 | M0 to M5 | Milestones before v1.0 | [roadmap](architecture/roadmap.md#1-milestones) |

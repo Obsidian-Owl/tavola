@@ -109,7 +109,7 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | `@tavola/index` | `granite-embedding-small-english-r2` from IBM, as the int8 ONNX files `onnx/model_quantized.onnx`, `onnx/model_quantized.onnx_data` and `tokenizer.json` of the Hugging Face repository `onnx-community/granite-embedding-small-english-r2-ONNX` | Commit `1dc7835ba0cb9c76a3618d0bf0c427c97671b3c8`. SHA-256 in the same order: `a3fad524afc3f060216a8ddbb1ac89c9b6498fba8995b5718bde879076a2e9ba`, `1f4cf47e4adec7f7ae09db03d071ba8667e07f9a4203142c7efa8d37fe453597`, `feeb83348dcb033bc6b9d2e1f7906ca9eb2d122845000c9416d894d7c2927149`. The build checks each hash. | The default embedding model: Apache-2.0, 384 dimensions, 8,192 tokens, English. The Hugging Face ONNX community converted it. | AGT-13, U56 |
 | Reference only, not a dependency | `github-slugger` | 2.0.0 | Defines the slug algorithm of GitHub headings, which Tavola follows | SYN-06 |
 
-`@tavola/core` has no other runtime dependency. The four helpers and `@tavola/schemas` add no package to its tree. The Go and Python wrappers have none (ENG-02, ENG-07).
+`@tavola/core` has no other third-party runtime dependency. The four helpers and the first-party `@tavola/schemas` and `@tavola/assets` add no package to its tree (U65). The Go and Python wrappers have none (ENG-02, ENG-07).
 
 ## 7. Tools
 
@@ -297,6 +297,7 @@ Most rows are the safety ceilings for every viewer (SEC-17, C23). A row named "b
 | Response size of an external data source, `max-bytes` | Default 1 MiB; ceiling 5 MiB | SEC-07 |
 | Cache time of an external data source, `cache-minutes` | Default 60; ceiling 10,080 | SEC-08 |
 | Parse time, second check | 2 s, in a Worker or a thread with a deadline | SEC-17 |
+| Serve request line | 48 MiB, which holds a 32 MiB file in base64 and its envelope | SEC-17, U66 |
 | Time to display a block, second check | 3 s for each diagram; 2 s for each chart; 10 s for all blocks | SEC-17 |
 | Skill main files | 4,500 tokens: the `SKILL.md` body 2,000 and `references/vocabulary-card.md` 2,500, counted with the tokenisers of two language model families | AGT-08 |
 | Agent Skill files | 1,500 tokens for each reference; 2,000 for each example; 100 for metadata; 16 KiB for each schema | AGT-08 |
@@ -377,16 +378,16 @@ Diagnostic messages and search use these limits.
 
 | Criterion | Target in v1 | Proof |
 |---|---|---|
-| Safety | No canary request from a Diagram frame, a Scene frame or an image, in each supported browser engine and on each [leak channel](security.md#21-leak-channels) | EXP-03 |
+| Safety | No canary request from a Diagram frame, Scene frame or image, in each supported browser engine and on each [leak channel](security.md#21-leak-channels) | EXP-03 |
 | Markdown compatibility | GitHub, GitLab, VS Code and Obsidian hide id comments and the asset section | EXP-02 |
-| Agent reliability | 95% or more of agent files valid before repair. 99% or more valid after the repair loop. | EXP-01 |
+| Agent reliability | At least 95% of agent files valid before repair; 99% after the repair loop. | EXP-01 |
 | Experience | 80% of slides need no edit | EXP-09 |
-| Implementation cost | One TypeScript core; Go and Python wrap one native binary; the time budgets of section 9 hold | EXP-06 |
+| Implementation cost | One TypeScript core; Go and Python wrap one native binary; section 9 time budgets hold | EXP-06 |
 | Bundle size | First render loads only `view.js`, within its budget | EXP-07 |
 | Accessibility | axe-core finds zero serious or critical issues. Screen reader users answer 8 of 10 data questions correctly. | EXP-11 |
 | Behaviour with JavaScript off | A `static` pre-render shows text, tables and chart data | BRW-08 |
-| Agent and crawler access | Agents get the agent view of the source bytes. Crawlers read all index text in a public pre-render (U69). | EXP-15 |
-| Presentation against HTML | The EXP-22 criterion: fact scores and reader preference against agent HTML | EXP-22 |
+| Agent and crawler access | Agents get the agent view of the source bytes. Crawlers read all index text of a public pre-render. | EXP-15 |
+| Presentation against HTML | EXP-22 criterion | EXP-22 |
 
 ## 12. Quality gates
 

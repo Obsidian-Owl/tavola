@@ -1,0 +1,38 @@
+{
+  "id": "pkg-asset-grammar-004",
+  "requirement": "R-PKG-006",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "# Report\n\n![Logo](assets/logo.png)\n\n<!-- tavola-assets\n-->\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "children": [
+        {
+          "type": "heading"
+        },
+        {
+          "type": "paragraph"
+        },
+        {
+          "type": "html"
+        }
+      ]
+    },
+    "diagnostics": [
+      {
+        "rule": "asset.invalid",
+        "severity": "error",
+        "location": {
+          "startLine": 6,
+          "startColumn": 1
+        }
+      }
+    ]
+  }
+}

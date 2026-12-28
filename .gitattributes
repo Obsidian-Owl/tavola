@@ -1,0 +1,4 @@
+# Every checkout keeps LF line ends, so parser cases and byte offsets match on Windows.
+* text=auto eol=lf
+# Test files that hold exact bytes, such as invalid UTF-8, are never converted.
+*.bin -text
