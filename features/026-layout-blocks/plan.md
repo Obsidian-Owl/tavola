@@ -80,7 +80,7 @@ No new dependency or option. `skipPrefix` is exported inside `@tavola/core`.
 |---|---|
 | Simplicity: no structure for a future need | Pass. No card node and no layout model: views read cards from the children by FR-003. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. The pass reuses the tree, the container attributes and the schema check. |
-| Appetite: forecast of code and config | About 260 of 300 forecast; 166 built. The alert title sits in the same pass. Tests 205 and test data 758 before review; the cases are shorter than forecast. |
+| Appetite: forecast of code and config | About 260 of 300 forecast; 186 built after review. The alert title sits in the same pass. Tests 239 and test data 833; the cases are shorter than forecast. |
 | Regular expressions | Pass. The pass compares attribute values as strings. No pattern repeats a group (FR-012). |
 
 ## 7. Read next
