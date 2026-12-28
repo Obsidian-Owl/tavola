@@ -52,7 +52,6 @@ interface Rule {
 interface RuleCategory {
   readonly name: string;
   readonly heading: string;
-  readonly problems: string;
   readonly rules: readonly Rule[];
 }
 
@@ -162,23 +161,12 @@ function loadSpecs(root: string): SpecFile[] {
 function loadRules(root: string): RuleCategory[] {
   if (!existsSync(join(root, RULES))) throw new Error(`${RULES}: the rule registry is missing`);
   const rows = readTables(readSource(root, RULES).text);
-  const problems = new Map(
-    rows.flatMap(({ cells }) => {
-      const name = /`([a-z0-9]+)`/.exec(cells.get("Category") ?? "")?.[1];
-      return name === undefined ? [] : [[name, cells.get("Problems") ?? ""] as const];
-    }),
-  );
   const categories = new Map<string, RuleCategory & { rules: Rule[] }>();
   for (const { heading, cells } of rows) {
     const id = /^`([a-z0-9]+\.[a-z0-9-]+)`$/.exec(cells.get("Rule id") ?? "")?.[1];
     if (id === undefined || !heading.endsWith(" rules")) continue;
     const name = id.split(".")[0] ?? id;
-    const category = categories.get(name) ?? {
-      name,
-      heading,
-      problems: problems.get(name) ?? "",
-      rules: [],
-    };
+    const category = categories.get(name) ?? { name, heading, rules: [] };
     category.rules.push({ id, cells });
     categories.set(name, category);
   }
@@ -233,13 +221,16 @@ function slug(heading: string): string {
 
 /** `text` with each relative link of `from` made relative to the page `to`. */
 function moveLinks(text: string, from: string, to: string): string {
-  return text.replace(/(?<!!)\[([^[\]]*)\]\(([^)\s]+)\)/g, (link, label: string, target: string) => {
-    if (/^[a-z][a-z0-9+.-]*:/i.test(target)) return link;
-    const [path = "", anchor] = target.split("#", 2);
-    const file = path === "" ? from : posix.join(posix.dirname(from), path);
-    const moved = posix.relative(posix.dirname(to), file);
-    return `[${label}](${moved}${anchor === undefined ? "" : `#${anchor}`})`;
-  });
+  return text.replace(
+    /(?<!!)\[([^[\]]*)\]\(([^)\s]+)\)/g,
+    (link, label: string, target: string) => {
+      if (/^[a-z][a-z0-9+.-]*:/i.test(target)) return link;
+      const [path = "", anchor] = target.split("#", 2);
+      const file = path === "" ? from : posix.join(posix.dirname(from), path);
+      const moved = posix.relative(posix.dirname(to), file);
+      return `[${label}](${moved}${anchor === undefined ? "" : `#${anchor}`})`;
+    },
+  );
 }
 
 /** A link from the page `to` to the repository file `file`. */
@@ -256,10 +247,13 @@ function fence(text: string, language: string): string {
 
 /**
  * Whether `text` holds a character a page would hide: a control other than tab and line feed,
- * a format or direction mark, a line or paragraph separator, or a lone surrogate.
+ * a format, direction or default ignorable mark, a variation selector, a line or paragraph
+ * separator, or a lone surrogate (FR-007).
  */
 function hidesText(text: string): boolean {
-  return /(?![\t\n])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}]/u.test(text);
+  return /(?![\t\n])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}\p{Default_Ignorable_Code_Point}\p{Variation_Selector}]/u.test(
+    text,
+  );
 }
 
 /** A case input that a page can show: no hidden text, and not too long (FR-006). */
@@ -284,13 +278,19 @@ function header(title: string, purpose: string, owner: string): string {
   return `<!-- doc-layer: L3 -->\n# ${title}\n\n${STATUS} **Purpose:** ${purpose.replace(/\.$/, "")}. **Owner:** ${owner}.`;
 }
 
-/** Stops on a description sentence over the limit of the docs standard (FR-009). */
-function checkSentences(text: string, file: string, property: string): void {
+/** Stops on a schema text with a hidden character (FR-007). */
+function checkHidden(text: string, file: string, property: string): void {
+  if (hidesText(text)) throw new Error(`${file}: ${property} holds a hidden character`);
+}
+
+/** Stops on a schema description with a hidden character, or a sentence over the limit (FR-009). */
+function checkText(text: string, file: string, property: string): void {
+  checkHidden(text, file, property);
   for (const sentence of text.split(/(?<=[.!?])\s+/)) {
     const words = sentence.split(/\s+/).filter((word) => word !== "").length;
     if (words > SENTENCE_WORDS) {
       throw new Error(
-        `${file}: the description of ${property} has a sentence of ${words} words, over ${SENTENCE_WORDS}`,
+        `${file}: ${property} has a sentence of ${words} words, over ${SENTENCE_WORDS}`,
       );
     }
   }
@@ -353,15 +353,11 @@ function fieldRows(schema: Schema, schemas: ReadonlyMap<string, Json>): string[]
       const property = node.body;
       const name = `${prefix}${key}`;
       const description = typeof property.description === "string" ? property.description : "";
-      checkSentences(description, schema.path, name);
+      checkText(description, schema.path, `the description of ${name}`);
       const flag = required.has(key) ? "yes" : "no";
-      const cells = [
-        `\`${name}\``,
-        typeOf(node, schemas),
-        flag,
-        valuesOf(property),
-        plain(description),
-      ];
+      const values = valuesOf(property);
+      checkHidden(values, schema.path, `the values of ${name}`);
+      const cells = [`\`${name}\``, typeOf(node, schemas), flag, values, plain(description)];
       rows.push(`|${cells.map((text) => (text === "" ? " " : ` ${cell(text)} `)).join("|")}|`);
       if (prefix === "" && property.properties !== undefined) add(node, `${name}.`);
     }
@@ -385,7 +381,7 @@ function rulesOf(schema: Schema, inputs: UserDocsInputs): Rule[] {
 /** The rule ids that a case expects, as the line under its input (FR-006). */
 function expectedOf(entry: ConformanceCase): string {
   const rules = [...entry.rules].toSorted().map((rule) => code(rule));
-  return `Expected rules: ${rules.length === 0 ? "none" : rules.join(", ")}.`;
+  return `Expected parser rules: ${rules.length === 0 ? "none" : rules.join(", ")}.`;
 }
 
 /** The section with the input of the first case whose rich blocks are all this schema's block, with status `ok`. */
@@ -409,7 +405,11 @@ function bodiesOf(schema: Schema, page: string): string | undefined {
   });
   if (bodies.length === 0 && Array.isArray(schema.body.examples)) {
     bodies.push(
-      ...schema.body.examples.map((example) => fence(JSON.stringify(example, null, 2), "json")),
+      ...schema.body.examples.map((example) => {
+        const text = JSON.stringify(example, null, 2);
+        checkHidden(text, schema.path, "an example");
+        return fence(text, "json");
+      }),
     );
   }
   return bodies.length === 0 ? undefined : `## Body examples\n\n${bodies.join("\n\n")}`;
@@ -419,7 +419,8 @@ function renderSchema(schema: Schema, inputs: UserDocsInputs): string {
   const page = `${USER_DOCS}/schemas/${schema.name}.md`;
   const title = typeof schema.body.title === "string" ? schema.body.title : schema.name;
   const description = typeof schema.body.description === "string" ? schema.body.description : "";
-  checkSentences(description, schema.path, "the schema");
+  checkHidden(title, schema.path, "the title");
+  checkText(description, schema.path, "the description of the schema");
   const [first = "", ...notes] = description.split(/(?<=[.!?])\s+/);
   const schemas = new Map(inputs.schemas.map((entry) => [posix.basename(entry.path), entry.body]));
   const parts = [
@@ -489,7 +490,7 @@ function renderRule(rule: Rule, category: RuleCategory, inputs: UserDocsInputs):
   return `${[
     header(
       `\`${rule.id}\``,
-      category.problems || category.heading,
+      `what \`${rule.id}\` reports, and how to fix it`,
       linkTo("rules.md", RULES, page, slug(category.heading)),
     ),
     `| Severity | Stage | Fix |\n|---|---|---|\n| ${get("Severity")} | ${get("Stage")} | ${get("Fix")} |`,

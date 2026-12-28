@@ -274,7 +274,7 @@ Homes: [factory](factory/README.md), [guardrails](factory/guardrails.md), [code 
 | Size log | The table of each slice's appetite, forecast and size before review ([size log](architecture/size-log.md#1-rows), U52) |
 | Goal result | A measured result against a feature or quality target, with a verdict: `meets`, `partly`, `misses` or `baseline` ([goal results](architecture/goal-results.md#1-results), U67) |
 | Goal tracker | The generated page of results for each feature and quality target, and of parser case counts. Not OpenSSF Scorecard ([goal tracker](architecture/goal-tracker.md#1-features)) |
-| User docs | The generated pages for authors in `docs/user/` (U75) |
+| User docs | The generated pages for authors in [`docs/user/`](user/README.md) (U75) |
 | Test data | Cases, examples and fixtures that tests read. [Slice size §1](factory/sizing.md#1-what-each-class-counts) gives the paths. |
 | Non-goal | A thing that a brief or spec says the change does not do |
 | Scenario | A given, when, then case in a spec, with an id such as `S-004` |

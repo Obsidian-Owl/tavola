@@ -19,7 +19,7 @@ People and AI agents read the docs. Both want the answer from the fewest words. 
 | L3 | The records in `docs/architecture/`, and `docs/spec/` | One table row or one file for each id |
 | L4 | `docs/archive/` | Evidence only |
 
-- Three more kinds of file are outside the layers. `docs/requirements.md` is the project owner's input. `docs/architecture/examples/` holds example files. `docs/user/` holds the generated user docs (U75): they copy facts, so they are never a home.
+- Three more kinds of file are outside the layers. `docs/requirements.md` is the project owner's input. `docs/architecture/examples/` holds example files. [`docs/user/`](user/README.md) holds the generated user docs (U75). They copy facts, so they are never a home, but they use the L3 header and checks.
 - [Section 7](#7-budgets) gives the word budget of each layer.
 - Each layer tells the reader what is in the next layer, and where.
 - A reader stops at the first layer that answers the question.
@@ -42,7 +42,7 @@ Start each doc with the header of its layer, under the title.
 | --- | --- |
 | L0 | Summary box and Status line |
 | L1, L2 | Summary box, then one line with Status and Read next |
-| L3 records and `docs/spec/` files | One line: `**Status:** current. **Purpose:** …. **Owner:** …` |
+| L3 records, `docs/spec/` files and `docs/user/` pages | One line: `**Status:** current. **Purpose:** …. **Owner:** …` |
 | L4 | Status line that starts with "archive" |
 
 The L1 and L2 header looks like this:
@@ -56,7 +56,7 @@ The L1 and L2 header looks like this:
 **Status:** current | superseded by [link]. **Read next:** [link], [link].
 ```
 
-An L0 file uses the same Summary box and a Status line. It MAY add Read next. An L1 or L2 Status line MAY add a label, such as **Based on:**.
+A `docs/user/` page adds the command that generates it to its Status. An L0 file uses the same Summary box and a Status line. It MAY add Read next. An L1 or L2 Status line MAY add a label, such as **Based on:**.
 
 The header check needs the three labels **What:**, **Who:** and **Decision:** in each Summary box. The Decision line has 200 characters or fewer after the **Decision:** label. Link text counts. Link targets and backticks do not count. The header check measures the length.
 

@@ -47,7 +47,7 @@ flowchart LR
 
 | Scenario | Layer | Test file |
 |---|---|---|
-| S-001 | 3 | `tools/factory/test/scenarios/user-docs.test.ts`: a fixture with one schema, its examples, one case and one rule; runs `factory user-docs` and reads the block page |
+| S-001 | 3 | `tools/factory/test/scenarios/user-docs.test.ts`: a fixture with one schema, its examples, one case and one rule; runs `factory user-docs` and reads the schema page |
 | S-002 | 3 | The same file: two requirement rows, a case with a fence in its input and a gap list; reads the requirement page |
 | S-003 | 3 | The same file: two rule categories and a case that expects a rule; reads the rule pages and the index |
 | S-004 | 3 | The same file: changes a page and adds a file, runs `factory check`, then runs the command and `factory check` again |
@@ -69,7 +69,7 @@ flowchart LR
 |---|---|---|
 | `factory user-docs`, `docs:user` (command and task) | User docs | `factory:goals`, `docs:check`: the `area:name` form |
 | `docs/user/`, `user-docs.ts`, `user-docs.test.ts` | User docs | "Guide" names no file. "Reference" means a skill reference file of SL-29. |
-| Block page, requirement page, rule page | User docs | "Rule page" is the page that the [diagnostic](../../docs/spec/diagnostic.md) `url` names |
+| Schema page, requirement page, rule page | User docs | "Rule page" is the page that the [diagnostic](../../docs/spec/diagnostic.md) `url` names |
 
 ## 6. Gates
 

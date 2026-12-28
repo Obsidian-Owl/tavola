@@ -63,7 +63,7 @@ tavola: 1
 Text.
 ```
 
-Expected rules: none.
+Expected parser rules: none.
 
 ### R-SYN-303
 
@@ -78,7 +78,7 @@ Cases: [syn-front-matter-unclosed-001](../../../conformance/cases/syn/syn-front-
 title: x
 ```
 
-Expected rules: none.
+Expected parser rules: none.
 
 ### R-SYN-304
 
@@ -97,7 +97,7 @@ title: Q4 review
 # Q4 review
 ```
 
-Expected rules: none.
+Expected parser rules: none.
 
 ### R-SYN-305
 
@@ -142,7 +142,7 @@ acme.review-state: draft
 # Q4 review
 ```
 
-Expected rules: none.
+Expected parser rules: none.
 
 ### R-SYN-306
 
@@ -160,7 +160,7 @@ title = "x"
 Text.
 ```
 
-Expected rules: none.
+Expected parser rules: none.
 
 ### R-SYN-307
 
@@ -179,7 +179,7 @@ tavola: "1.0"
 Text.
 ```
 
-Expected rules: none.
+Expected parser rules: none.
 
 ### R-SYN-308
 
@@ -215,7 +215,7 @@ tavola: "1.2"
 Text.
 ```
 
-Expected rules: none.
+Expected parser rules: none.
 
 ### R-SYN-311
 
@@ -237,7 +237,7 @@ Cases: [syn-mode-plain-001](../../../conformance/cases/syn/syn-mode-plain-001.js
 # Note
 ```
 
-Expected rules: none.
+Expected parser rules: none.
 
 ### R-SYN-313
 
@@ -255,7 +255,7 @@ tavola: "2.0"
 Text.
 ```
 
-Expected rules: `meta.version-unsupported`.
+Expected parser rules: `meta.version-unsupported`.
 
 ## 4. Rich blocks
 
@@ -296,7 +296,7 @@ y: revenue
 ~~~
 ````
 
-Expected rules: none.
+Expected parser rules: none.
 
 ### R-SYN-402
 
@@ -334,7 +334,7 @@ id: x
 ```
 ````
 
-Expected rules: none.
+Expected parser rules: none.
 
 ### R-SYN-403
 
@@ -385,7 +385,7 @@ id: d
     ```
 ````
 
-Expected rules: none.
+Expected parser rules: none.
 
 ### R-SYN-404
 
@@ -420,7 +420,7 @@ flowchart LR
 ~~~
 ````
 
-Expected rules: `fence.info-params`.
+Expected parser rules: `fence.info-params`.
 
 ### R-SYN-406
 
@@ -464,7 +464,7 @@ date: 2026-12-11
 ```
 ````
 
-Expected rules: none.
+Expected parser rules: none.
 
 ### R-SYN-408
 
@@ -514,7 +514,7 @@ flowchart LR
 ```
 ````
 
-Expected rules: none.
+Expected parser rules: none.
 
 ### R-SYN-409
 
@@ -560,7 +560,7 @@ hints:
 ```
 ````
 
-Expected rules: none.
+Expected parser rules: none.
 
 ### R-SYN-411
 
@@ -613,7 +613,7 @@ id:
 ```
 ````
 
-Expected rules: none.
+Expected parser rules: none.
 
 ### R-SYN-412
 
@@ -663,7 +663,7 @@ date: 2026-12-11
 > ```
 ````
 
-Expected rules: none.
+Expected parser rules: none.
 
 ### R-SYN-415
 
@@ -691,7 +691,7 @@ id: tail
 title: Tail
 ````
 
-Expected rules: none.
+Expected parser rules: none.
 
 ## 5. Ids
 
@@ -713,7 +713,7 @@ Cases: [syn-id-explicit-001](../../../conformance/cases/syn/syn-id-explicit-001.
 ### Closed<!-- id: closed --> ###
 ```
 
-Expected rules: none.
+Expected parser rules: none.
 
 ### R-SYN-502
 
@@ -751,7 +751,7 @@ Cases: [syn-id-slug-001](../../../conformance/cases/syn/syn-id-slug-001.json), [
 ## Unclosed <x tag
 ```
 
-Expected rules: none.
+Expected parser rules: none.
 
 ### R-SYN-503
 
@@ -775,7 +775,7 @@ Cases: [syn-id-namespace-001](../../../conformance/cases/syn/syn-id-namespace-00
 #
 ```
 
-Expected rules: none.
+Expected parser rules: none.
 
 ## 6. Reserved containers
 
@@ -817,7 +817,7 @@ Short.
 After.
 ```
 
-Expected rules: none.
+Expected parser rules: none.
 
 ### R-SYN-604
 
@@ -838,7 +838,7 @@ In.
 :::
 ````
 
-Expected rules: none.
+Expected parser rules: none.
 
 ### R-SYN-605
 
@@ -863,7 +863,7 @@ an :inline[x] word
 last
 ````
 
-Expected rules: none.
+Expected parser rules: none.
 
 ### R-SYN-606
 
@@ -885,7 +885,7 @@ Cases: [syn-container-002](../../../conformance/cases/syn/syn-container-002.json
 > :::
 ```
 
-Expected rules: none.
+Expected parser rules: none.
 
 ## 7. Common rules
 
@@ -911,7 +911,7 @@ Cases: [syn-base-multibyte-001](../../../conformance/cases/syn/syn-base-multibyt
 Naïve café, 𝔘𝔫𝔦.
 ```
 
-Expected rules: none.
+Expected parser rules: none.
 
 ### R-SYN-703
 
@@ -957,7 +957,7 @@ a<br>b<br/>c<br />d
 e<BR>f<br class="x">g
 ```
 
-Expected rules: none.
+Expected parser rules: none.
 
 ### R-SYN-707
 
@@ -977,7 +977,7 @@ H<sub>2</sub>O and x<sup>2</sup> and <kbd>Ctrl</kbd>+<kbd>C</kbd>
 | <kbd>Esc</kbd> |
 ```
 
-Expected rules: none.
+Expected parser rules: none.
 
 ### R-SYN-708
 
@@ -993,7 +993,7 @@ Cases: [syn-html-unpaired-001](../../../conformance/cases/syn/syn-html-unpaired-
 d</sub> *e<sub>f*</sub> <sub>g</sup>
 ```
 
-Expected rules: none.
+Expected parser rules: none.
 
 ### R-SYN-709
 
@@ -1014,7 +1014,7 @@ comment -->
 # Title <!-- id: intro -->
 ```
 
-Expected rules: none.
+Expected parser rules: none.
 
 ### R-SYN-710
 
@@ -1038,7 +1038,7 @@ Cases: [syn-html-raw-001](../../../conformance/cases/syn/syn-html-raw-001.json).
 Inline <b>bold</b> and <a href="x">link</a>.
 ```
 
-Expected rules: none.
+Expected parser rules: none.
 
 ## 8. Tavola YAML
 
@@ -1149,7 +1149,7 @@ __proto__: kept
 ---
 ```
 
-Expected rules: none.
+Expected parser rules: none.
 
 ### R-SYN-812
 
@@ -1207,7 +1207,7 @@ raw
 [ref]: https://example.com "Title"
 ````
 
-Expected rules: none.
+Expected parser rules: none.
 
 ### R-SYN-102
 
@@ -1228,7 +1228,7 @@ Cases: [syn-base-gfm-001](../../../conformance/cases/syn/syn-base-gfm-001.json).
 ~~gone~~ and www.example.com and https://example.org.
 ```
 
-Expected rules: none.
+Expected parser rules: none.
 
 ### R-SYN-103
 
@@ -1268,7 +1268,7 @@ Revenue rose.[^q4]
 [^q4]: Unaudited figures.
 ```
 
-Expected rules: none.
+Expected parser rules: none.
 
 ### R-SYN-107
 
@@ -1295,7 +1295,7 @@ Cases: [syn-alert-001](../../../conformance/cases/syn/syn-alert-001.json).
 > Body of caution.
 ```
 
-Expected rules: none.
+Expected parser rules: none.
 
 ### R-SYN-108
 
@@ -1317,7 +1317,7 @@ Cases: [syn-alert-not-001](../../../conformance/cases/syn/syn-alert-not-001.json
 > A view marker.
 ```
 
-Expected rules: none.
+Expected parser rules: none.
 
 ### R-SYN-109
 

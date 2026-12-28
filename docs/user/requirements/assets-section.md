@@ -26,7 +26,7 @@ CTHQV8N/HIDaGkh2EkV+oI0G+vqB2vEwOBIfAEd6NUB0xZbwAAAAAElFTkSuQmCC
 Text after the section.
 ```
 
-Expected rules: `asset.invalid`.
+Expected parser rules: `asset.invalid`.
 
 ### R-PKG-002
 
@@ -55,7 +55,7 @@ QR==
 -->
 ```
 
-Expected rules: `asset.invalid`.
+Expected parser rules: `asset.invalid`.
 
 ### R-PKG-004
 
@@ -81,7 +81,7 @@ CTHQV8N/HIDaGkh2EkV+oI0G+vqB2vEwOBIfAEd6NUB0xZbwAAAAAElFTkSuQmCC
 -->
 ```
 
-Expected rules: `asset.invalid`.
+Expected parser rules: `asset.invalid`.
 
 ### R-PKG-005
 
@@ -103,7 +103,7 @@ CTHQV8N/HIDaGkh2EkV+oI0G+vqB2vEwOBIfAEd6NUB0xZbwAAAAAElFTkSuQmCC
 -->
 ```
 
-Expected rules: `asset.invalid`.
+Expected parser rules: `asset.invalid`.
 
 ### R-PKG-006
 
@@ -126,7 +126,7 @@ CTHQV8N/HIDaGkh2EkV+oI0G+vqB2vEwOBIfAEd6NUB0xZbwAAAAAElFTkSuQmCC
 -->
 ```
 
-Expected rules: `asset.invalid`.
+Expected parser rules: `asset.invalid`.
 
 ### R-PKG-007
 
@@ -154,7 +154,7 @@ cmVnaW9uLHVuaXRzCkFQQUMsMTIKRU1FQSw5Cg==
 -->
 ```
 
-Expected rules: `asset.mismatch`.
+Expected parser rules: `asset.mismatch`.
 
 ### R-PKG-008
 
@@ -195,7 +195,7 @@ cmVnaW9uLHVuaXRzCkFQQUMsMTIKRU1FQSw5Cg==
 -->
 ```
 
-Expected rules: `asset.mismatch`.
+Expected parser rules: `asset.mismatch`.
 
 ### R-PKG-011
 

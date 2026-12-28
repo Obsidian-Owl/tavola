@@ -202,7 +202,7 @@ flowchart LR
 | SL-68 | Body cases: base syntax, alerts, footnotes, raw HTML and reserved containers | SL-66 | Their examples and cases | Each of these areas meets its [case target](goal-results.md#2-case-targets) | Ready |
 | SL-69 | Front matter and YAML cases: encoding, mode, front matter, version line and Tavola YAML | SL-66 | Their examples and cases | Each of these areas meets its case target | Ready |
 | SL-70 | Rich block, asset and limit cases | SL-66 | Their examples and cases | Each of these areas meets its case target. The gap list holds only rules that need the validator. | Ready |
-| SL-71 | Generated user docs: `mise run docs:user` writes the user docs of the format from the schemas, the rule registry, the requirement tables and the cases | SL-66 | `tools/factory/`, `mise.toml`, `docs/user/` | `factory:check` fails on a stale page, and each example on a page is a passing case or schema example | Done: [027-generated-user-docs](../../features/027-generated-user-docs/brief.md#1-problem) |
+| SL-71 | Generated user docs: `mise run docs:user` writes the user docs of the format from the schemas, the rule registry, the requirement tables and the cases | SL-66 | `tools/factory/`, `mise.toml`, `docs/user/` | `factory:check` fails on a stale page, and each example on a page is a conformance case input, with its expected rules, or a schema example | Done: [027-generated-user-docs](../../features/027-generated-user-docs/brief.md#1-problem) |
 
 ## 6. M2: renderer and validator
 

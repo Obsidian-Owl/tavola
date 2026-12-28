@@ -78,6 +78,20 @@ describe("renderUserDocs", () => {
     assert.match(page, /## Body examples\n\n```json\n\{\n {2}"name": "plain"\n\}\n```/);
   });
 
+  it("stops on a schema text with a hidden character, and names the file and property", () => {
+    for (const [body, property] of [
+      [{ title: "A\u202eB" }, "the title"],
+      [{ properties: { name: { description: "A\u200bB." } } }, "the description of name"],
+      [{ properties: { kind: { enum: ["a\u3164"] } } }, "the values of kind"],
+      [{ examples: [{ name: "a\u{e0100}" }] }, "an example"],
+    ] as const) {
+      assert.throws(
+        () => renderUserDocs(inputsOf({ schemas: [schemaOf("theme", body)] })),
+        new RegExp(`docs/spec/schemas/theme\\.schema\\.json: ${property} holds a hidden character`),
+      );
+    }
+  });
+
   it("shows no case input with hidden characters, or over 1,000 characters", () => {
     const spec = {
       path: "docs/spec/grammar.md",
@@ -91,6 +105,7 @@ describe("renderUserDocs", () => {
         { id: "R-SYN-002", text: "Long.", heading: "1. `Ids`" },
         { id: "R-SYN-003", text: "Mark.", heading: "1. `Ids`" },
         { id: "R-SYN-004", text: "Control.", heading: "1. `Ids`" },
+        { id: "R-SYN-005", text: "Ignorable.", heading: "1. `Ids`" },
       ],
     };
     const page =
@@ -102,6 +117,7 @@ describe("renderUserDocs", () => {
             caseOf("syn-b-001", "R-SYN-002", "x".repeat(1001)),
             caseOf("syn-c-001", "R-SYN-003", "a\u061cb\n"),
             caseOf("syn-d-001", "R-SYN-004", "a\u0085b\u2028\n"),
+            caseOf("syn-e-001", "R-SYN-005", "a\u{e0100}b\u3164\n"),
           ],
         }),
       ).get("docs/user/requirements/grammar.md") ?? "";
@@ -191,7 +207,6 @@ describe("schema pages", () => {
       {
         name: "theme",
         heading: "Theme rules",
-        problems: "Theme names",
         rules: [
           rule("theme.unknown", "A theme name is unknown.", "[x](x.md)"),
           rule("theme.block", "A body is wrong.", "[c](c.md#9-the-theme-block)"),
@@ -211,5 +226,7 @@ describe("schema pages", () => {
     const plain = pages.get("docs/user/schemas/bare.md") ?? "";
     assert.match(plain, /\*\*Purpose:\*\* bare\. /);
     assert.ok(plain.includes("Specified, not built: no case yet."), plain);
+    const rulePage = pages.get("docs/user/rules/theme.unknown.md") ?? "";
+    assert.match(rulePage, /\*\*Purpose:\*\* what `theme\.unknown` reports, and how to fix it\. /);
   });
 });

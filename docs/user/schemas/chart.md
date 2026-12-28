@@ -31,7 +31,7 @@
 
 ## Parser case
 
-From [syn-rich-chart-001](../../../conformance/cases/syn/syn-rich-chart-001.json). Expected rules: none.
+From [syn-rich-chart-001](../../../conformance/cases/syn/syn-rich-chart-001.json). Expected parser rules: none.
 
 ````markdown
 ---

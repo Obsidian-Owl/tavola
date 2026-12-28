@@ -18,7 +18,7 @@
 
 ## Parser case
 
-From [syn-rich-dataset-001](../../../conformance/cases/syn/syn-rich-dataset-001.json). Expected rules: none.
+From [syn-rich-dataset-001](../../../conformance/cases/syn/syn-rich-dataset-001.json). Expected parser rules: none.
 
 ```markdown
 ---
