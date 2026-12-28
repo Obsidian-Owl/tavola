@@ -56,3 +56,38 @@ test("a long line that fails the grammar takes linear time", () => {
   ).toBeUndefined();
   expect(performance.now() - started).toBeLessThan(2_000);
 });
+
+test("an opener as long as the 512 KiB body reads each repeated group in full", () => {
+  const units = (512 * 1024) / 4;
+  const started = performance.now();
+  // Each line repeats one group of the grammar up to the body limit, with no stack overflow.
+  expect(parseContainerFence(`:::a[${"\\]".repeat(units * 2 - 4)}]`)?.label).toBe(
+    "]".repeat(units * 2 - 4),
+  );
+  expect(parseContainerFence(`:::a{key="${'\\"'.repeat(units * 2 - 8)}"}`)?.attributes).toEqual({
+    key: '"'.repeat(units * 2 - 8),
+  });
+  // One-character units give the most repeats of each group, and the shortest attribute is "#a".
+  expect(parseContainerFence(`:::a[${"x".repeat(units * 4 - 8)}]`)?.label).toBe(
+    "x".repeat(units * 4 - 8),
+  );
+  expect(parseContainerFence(`:::a{key="${"x".repeat(units * 4 - 16)}"}`)?.attributes).toEqual({
+    key: "x".repeat(units * 4 - 16),
+  });
+  expect(parseContainerFence(`:::a{${"#a ".repeat(Math.floor((units * 4) / 3) - 4)}#b}`)?.id).toBe(
+    "b",
+  );
+  // The last value at the size limit wins. Lint, not this test, guards the sticky flag.
+  expect(
+    parseContainerFence(`:::a{${"to=1 ".repeat(Math.floor((units * 4) / 5) - 4)}to=2}`)?.attributes,
+  ).toEqual({
+    to: "2",
+  });
+  expect(parseContainerFence(`:::a${"-b".repeat(units * 2 - 4)}`)).toBeUndefined();
+  // The word hyphen group in each place it can sit: the name, an id, a class and a key.
+  for (const lead of ["#a", ".a", "a"]) {
+    const tail = lead === "a" ? "=b}" : "}";
+    expect(parseContainerFence(`:::a{${lead}${"-b".repeat(units * 2 - 8)}${tail}`)).toBeUndefined();
+  }
+  expect(performance.now() - started).toBeLessThan(2_000);
+});

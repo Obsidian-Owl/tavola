@@ -213,7 +213,8 @@
           "ENG-02",
           "U50",
           "U55",
-          "U65"
+          "U65",
+          "SEC-17"
         ]
       },
       "controls": {
@@ -246,6 +247,21 @@
               }
             }
           ]
+        },
+        "linear-regex": {
+          "description": "The core's regexes run in linear time on hostile input. Lint bans quadratic regexes, and review bans repeated groups on large input.",
+          "requirements": [
+            {
+              "requirement-url": "https://obsidian-owl.github.io/tavola/calm/controls/decision.requirement.json",
+              "config": {
+                "control-id": "linear-regex",
+                "name": "Linear regex",
+                "description": "The core's regexes run in linear time on hostile input. Lint bans quadratic regexes, and review bans repeated groups on large input.",
+                "decision": "SEC-17",
+                "home": "docs/architecture/engineering.md#3-languages-and-tools"
+              }
+            }
+          ]
         }
       }
     },
@@ -262,7 +278,8 @@
         "decisions": [
           "SEC-01",
           "SEC-07",
-          "U65"
+          "U65",
+          "SEC-17"
         ]
       },
       "controls": {
@@ -292,6 +309,21 @@
                 "description": "The asset reader generates no code at run time: no eval and no new Function.",
                 "decision": "SEC-01",
                 "home": "docs/architecture/implementation.md#2-one-core"
+              }
+            }
+          ]
+        },
+        "linear-regex": {
+          "description": "The asset reader's regexes run in linear time on hostile input. Lint bans quadratic regexes, and review bans repeated groups on large input.",
+          "requirements": [
+            {
+              "requirement-url": "https://obsidian-owl.github.io/tavola/calm/controls/decision.requirement.json",
+              "config": {
+                "control-id": "linear-regex",
+                "name": "Linear regex",
+                "description": "The asset reader's regexes run in linear time on hostile input. Lint bans quadratic regexes, and review bans repeated groups on large input.",
+                "decision": "SEC-17",
+                "home": "docs/architecture/engineering.md#3-languages-and-tools"
               }
             }
           ]
@@ -482,6 +514,21 @@
                 "description": "serve parses each untrusted file in a Worker and ends it at the parse time limit, then answers the next request.",
                 "decision": "SEC-17",
                 "home": "docs/architecture/implementation.md#32-the-binary"
+              }
+            }
+          ]
+        },
+        "linear-regex": {
+          "description": "The binary's regexes run in linear time on hostile input. Lint bans quadratic regexes, and review bans repeated groups on large input.",
+          "requirements": [
+            {
+              "requirement-url": "https://obsidian-owl.github.io/tavola/calm/controls/decision.requirement.json",
+              "config": {
+                "control-id": "linear-regex",
+                "name": "Linear regex",
+                "description": "The binary's regexes run in linear time on hostile input. Lint bans quadratic regexes, and review bans repeated groups on large input.",
+                "decision": "SEC-17",
+                "home": "docs/architecture/engineering.md#3-languages-and-tools"
               }
             }
           ]

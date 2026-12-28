@@ -7,7 +7,7 @@
       "ignoreDependencies": ["commonmark-spec"]
     },
     "packages/core": {
-      "entry": ["test/**/*.test.ts", "test/**/*.spec.ts"],
+      "entry": ["test/**/*.test.ts", "test/**/*.spec.ts", "test/lint/fixtures/*.ts"],
       "project": ["src/**/*.ts", "test/**/*.ts"]
     },
     "packages/assets": {
