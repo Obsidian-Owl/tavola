@@ -60,7 +60,7 @@ describe("layout block rules", () => {
   });
 
   it("026/S-004 kpi fences are mapping rich blocks with string tile values", () => {
-    assertCasesPass(["lay-kpi-"], "lay");
+    assertCasesPass(["lay-kpi-001", "lay-kpi-002", "lay-kpi-003"], "lay");
   });
 
   it("026/S-005 an alert with an all-bold first line gets a title, and no other alert does", async () => {
@@ -96,7 +96,7 @@ describe("layout block rules", () => {
   });
 
   it("026/S-006 plain mode, unknown names and broken rules give no status or an invalid one", async () => {
-    assertCasesPass(["lay-mode-"], "lay");
+    assertCasesPass(["lay-mode-", "lay-kpi-004"], "lay");
     const parse = await loadParse();
     const text =
       ":::grid\n\nA.\n\n:::\n\n:::details\n\nB.\n\n:::\n\n:::toc\n:::\n\n:::card[X]\n\nC.\n\n:::\n";
