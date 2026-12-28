@@ -167,7 +167,10 @@ describe("requirement coverage", () => {
 
     // An id whose table row is new may join the gap list in the same change.
     writeCase(root, "syn-two-001", "R-SYN-102");
-    writeFileSync(join(root, "docs/spec/rules.md"), `${TABLE}| R-SYN-105 | A parser MUST read five. |\n`);
+    writeFileSync(
+      join(root, "docs/spec/rules.md"),
+      `${TABLE}| R-SYN-105 | A parser MUST read five. |\n`,
+    );
     writeGaps(root, ["R-SYN-103", "R-SYN-104", "R-SYN-105"]);
     const added = runTool([HARNESS, "coverage", "--root", root, "--base", "HEAD"]);
     assert.equal(added.status, 0, added.output);
