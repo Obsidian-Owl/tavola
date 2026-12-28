@@ -5,7 +5,7 @@
 > - **Who:** each author, agent and CI job that checks a Tavola file, and the sessions of SL-28, SL-29 and SL-74 to SL-76. The project lead reviews this spec.
 > - **Decision:** one validator for every tool, with full locations and the 32 rules of FR-006. No fixes, and no stage 6 to 8 rules.
 
-**Status:** draft. **Read next:** [brief](brief.md#2-lane-and-appetite), [plan](plan.md), [validator](../../docs/architecture/validator.md#1-stages), [rule registry](../../docs/spec/rules.md#registry).
+**Status:** current. **Read next:** [brief](brief.md#2-lane-and-appetite), [plan](plan.md), [validator](../../docs/architecture/validator.md#1-stages), [rule registry](../../docs/spec/rules.md#registry).
 
 ## 1. Journey
 

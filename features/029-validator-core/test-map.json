@@ -1,0 +1,49 @@
+{
+  "tests": [
+    {
+      "scenario": "S-001",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/core-validate.test.ts"
+    },
+    {
+      "scenario": "S-002",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/core-validate.test.ts"
+    },
+    {
+      "scenario": "S-003",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/core-validate.test.ts"
+    },
+    {
+      "scenario": "S-004",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/core-validate.test.ts"
+    },
+    {
+      "scenario": "S-005",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/cli-check.test.ts"
+    },
+    {
+      "scenario": "S-006",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/cli-check.test.ts"
+    },
+    {
+      "scenario": "S-007",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/cli-check.test.ts"
+    },
+    {
+      "scenario": "S-008",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/cli-check.test.ts"
+    },
+    {
+      "scenario": "S-009",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/cli-check-limits.test.ts"
+    }
+  ]
+}
