@@ -1,0 +1,123 @@
+{
+  "id": "pkg-asset-valid-002",
+  "requirement": "R-PKG-005",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "# Report\r\n\r\n![Logo](assets/logo.png)\r\n\r\n<!-- tavola-assets\r\nasset assets/z.webp image/webp 24 sha256:8b3e98e78054f6f46c606bb2278bb6ed88ca21595d79b6da04e758040b75ddf8\r\nUklGRhQAAABXRUJQVlA4TAEBAQEBAQEB\r\n\r\n\r\nasset assets/a.jpg image/jpeg 11 sha256:23e5c96c789570b1a740a7463526bb846d97506642e12a6a5e6b9b3b7a90cd5f\r\n/9j/4AAQSkZJRgA=\r\n\r\n\r\nasset assets/empty.txt text/plain 0 sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\r\n\r\n\r\nasset assets/m.gif image/gif 14 sha256:6cd593f7c7c6af86a8b400a992d0b29af6c8040c03f94853e74eedf6fbbf6c88\r\nR0lGODdhAQABAAAAADs=\r\n\r\n\r\nasset assets/p.avif image/avif 28 sha256:d7be7b8cec8fd9f0844ee1c91ca108339142810e6c2a92cb71f54d908e1e7a3a\r\nAAAAHGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZg==\r\n-->\r\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "children": [
+        {
+          "type": "heading"
+        },
+        {
+          "type": "paragraph"
+        }
+      ],
+      "assets": [
+        {
+          "path": "assets/z.webp",
+          "mediaType": "image/webp",
+          "size": 24,
+          "sha256": "8b3e98e78054f6f46c606bb2278bb6ed88ca21595d79b6da04e758040b75ddf8",
+          "status": "ok",
+          "position": {
+            "start": {
+              "line": 6,
+              "column": 1,
+              "offset": 60
+            },
+            "end": {
+              "line": 7,
+              "column": 33,
+              "offset": 199
+            }
+          }
+        },
+        {
+          "path": "assets/a.jpg",
+          "mediaType": "image/jpeg",
+          "size": 11,
+          "sha256": "23e5c96c789570b1a740a7463526bb846d97506642e12a6a5e6b9b3b7a90cd5f",
+          "status": "ok",
+          "position": {
+            "start": {
+              "line": 10,
+              "column": 1,
+              "offset": 205
+            },
+            "end": {
+              "line": 11,
+              "column": 17,
+              "offset": 327
+            }
+          }
+        },
+        {
+          "path": "assets/empty.txt",
+          "mediaType": "text/plain",
+          "size": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "status": "ok",
+          "position": {
+            "start": {
+              "line": 14,
+              "column": 1,
+              "offset": 333
+            },
+            "end": {
+              "line": 14,
+              "column": 108,
+              "offset": 440
+            }
+          }
+        },
+        {
+          "path": "assets/m.gif",
+          "mediaType": "image/gif",
+          "size": 14,
+          "sha256": "6cd593f7c7c6af86a8b400a992d0b29af6c8040c03f94853e74eedf6fbbf6c88",
+          "status": "ok",
+          "position": {
+            "start": {
+              "line": 17,
+              "column": 1,
+              "offset": 446
+            },
+            "end": {
+              "line": 18,
+              "column": 21,
+              "offset": 571
+            }
+          }
+        },
+        {
+          "path": "assets/p.avif",
+          "mediaType": "image/avif",
+          "size": 28,
+          "sha256": "d7be7b8cec8fd9f0844ee1c91ca108339142810e6c2a92cb71f54d908e1e7a3a",
+          "status": "ok",
+          "position": {
+            "start": {
+              "line": 21,
+              "column": 1,
+              "offset": 577
+            },
+            "end": {
+              "line": 22,
+              "column": 41,
+              "offset": 724
+            }
+          }
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}

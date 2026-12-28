@@ -1,0 +1,38 @@
+{
+  "id": "pkg-asset-rule-002",
+  "requirement": "R-PKG-003",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "# Report\n\n![Logo](assets/logo.png)\n\n<!-- tavola-assets\nasset assets/a.txt text/plain 1 sha256:559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd\nQQ\n-->\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "children": [
+        {
+          "type": "heading"
+        },
+        {
+          "type": "paragraph"
+        },
+        {
+          "type": "html"
+        }
+      ]
+    },
+    "diagnostics": [
+      {
+        "rule": "asset.invalid",
+        "severity": "error",
+        "location": {
+          "startLine": 6,
+          "startColumn": 1
+        }
+      }
+    ]
+  }
+}

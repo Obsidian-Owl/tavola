@@ -1,0 +1,148 @@
+{
+  "id": "pkg-asset-magic-002",
+  "requirement": "R-PKG-007",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "# Report\n\n![Logo](assets/logo.png)\n\n<!-- tavola-assets\nasset assets/a.gif image/gif 10 sha256:1a3c8ddd54e6020cec8cea8a69fc3a7947288c837d9e498a8d5463964cf578f5\nR0lGODhhLi4uLg==\n\nasset assets/b.webp image/webp 12 sha256:56ddf20bae94693a26732a7629d110957d63d8afd31c95f098b32b0d9ec5b387\nUklGRgAAAABXQVZF\n\nasset assets/c.avif image/avif 20 sha256:6251baee9f561b9856b5484384dbd90ea6903bf77cdf8416ee352319e599b6de\nAAAAFGZ0eXBtaWYxAAAAAAAAAAA=\n\nasset assets/d.avif image/avif 20 sha256:6a1744ba4df82432273708ace0eb513ef88ebb1fbc558a914890b3d79e3524e7\nAAAAFGZ0eXBhdmlzAAAAAAAAAAA=\n\nasset assets/e.txt text/plain 6 sha256:70a09e66434581ba3bf1a823fd55c95df298eb2567c422131ef8d46c6afd69ca\nR0lGODhh\n-->\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "children": [
+        {
+          "type": "heading"
+        },
+        {
+          "type": "paragraph"
+        }
+      ],
+      "assets": [
+        {
+          "path": "assets/a.gif",
+          "mediaType": "image/gif",
+          "size": 10,
+          "sha256": "1a3c8ddd54e6020cec8cea8a69fc3a7947288c837d9e498a8d5463964cf578f5",
+          "status": "mismatch",
+          "position": {
+            "start": {
+              "line": 6,
+              "column": 1,
+              "offset": 55
+            },
+            "end": {
+              "line": 7,
+              "column": 17,
+              "offset": 175
+            }
+          }
+        },
+        {
+          "path": "assets/b.webp",
+          "mediaType": "image/webp",
+          "size": 12,
+          "sha256": "56ddf20bae94693a26732a7629d110957d63d8afd31c95f098b32b0d9ec5b387",
+          "status": "mismatch",
+          "position": {
+            "start": {
+              "line": 9,
+              "column": 1,
+              "offset": 177
+            },
+            "end": {
+              "line": 10,
+              "column": 17,
+              "offset": 299
+            }
+          }
+        },
+        {
+          "path": "assets/c.avif",
+          "mediaType": "image/avif",
+          "size": 20,
+          "sha256": "6251baee9f561b9856b5484384dbd90ea6903bf77cdf8416ee352319e599b6de",
+          "status": "mismatch",
+          "position": {
+            "start": {
+              "line": 12,
+              "column": 1,
+              "offset": 301
+            },
+            "end": {
+              "line": 13,
+              "column": 29,
+              "offset": 435
+            }
+          }
+        },
+        {
+          "path": "assets/d.avif",
+          "mediaType": "image/avif",
+          "size": 20,
+          "sha256": "6a1744ba4df82432273708ace0eb513ef88ebb1fbc558a914890b3d79e3524e7",
+          "status": "ok",
+          "position": {
+            "start": {
+              "line": 15,
+              "column": 1,
+              "offset": 437
+            },
+            "end": {
+              "line": 16,
+              "column": 29,
+              "offset": 571
+            }
+          }
+        },
+        {
+          "path": "assets/e.txt",
+          "mediaType": "text/plain",
+          "size": 6,
+          "sha256": "70a09e66434581ba3bf1a823fd55c95df298eb2567c422131ef8d46c6afd69ca",
+          "status": "ok",
+          "position": {
+            "start": {
+              "line": 18,
+              "column": 1,
+              "offset": 573
+            },
+            "end": {
+              "line": 19,
+              "column": 9,
+              "offset": 685
+            }
+          }
+        }
+      ]
+    },
+    "diagnostics": [
+      {
+        "rule": "asset.mismatch",
+        "severity": "error",
+        "location": {
+          "startLine": 6,
+          "startColumn": 1
+        }
+      },
+      {
+        "rule": "asset.mismatch",
+        "severity": "error",
+        "location": {
+          "startLine": 9,
+          "startColumn": 1
+        }
+      },
+      {
+        "rule": "asset.mismatch",
+        "severity": "error",
+        "location": {
+          "startLine": 12,
+          "startColumn": 1
+        }
+      }
+    ]
+  }
+}

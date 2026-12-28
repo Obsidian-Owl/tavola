@@ -109,7 +109,7 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | `@tavola/index` | `granite-embedding-small-english-r2` from IBM, as the int8 ONNX files `onnx/model_quantized.onnx`, `onnx/model_quantized.onnx_data` and `tokenizer.json` of the Hugging Face repository `onnx-community/granite-embedding-small-english-r2-ONNX` | Commit `1dc7835ba0cb9c76a3618d0bf0c427c97671b3c8`. SHA-256 in the same order: `a3fad524afc3f060216a8ddbb1ac89c9b6498fba8995b5718bde879076a2e9ba`, `1f4cf47e4adec7f7ae09db03d071ba8667e07f9a4203142c7efa8d37fe453597`, `feeb83348dcb033bc6b9d2e1f7906ca9eb2d122845000c9416d894d7c2927149`. The build checks each hash. | The default embedding model: Apache-2.0, 384 dimensions, 8,192 tokens, English. The Hugging Face ONNX community converted it. | AGT-13, U56 |
 | Reference only, not a dependency | `github-slugger` | 2.0.0 | Defines the slug algorithm of GitHub headings, which Tavola follows | SYN-06 |
 
-`@tavola/core` has no other runtime dependency. The four helpers and `@tavola/schemas` add no package to its tree. The Go and Python wrappers have none (ENG-02, ENG-07).
+`@tavola/core` has no other third-party runtime dependency. The four helpers and the first-party `@tavola/schemas` and `@tavola/assets` add no package to its tree (U65). The Go and Python wrappers have none (ENG-02, ENG-07).
 
 ## 7. Tools
 
@@ -297,6 +297,7 @@ Most rows are the safety ceilings for every viewer (SEC-17, C23). A row named "b
 | Response size of an external data source, `max-bytes` | Default 1 MiB; ceiling 5 MiB | SEC-07 |
 | Cache time of an external data source, `cache-minutes` | Default 60; ceiling 10,080 | SEC-08 |
 | Parse time, second check | 2 s, in a Worker or a thread with a deadline | SEC-17 |
+| Serve request line | 48 MiB, which holds a 32 MiB file in base64 and its envelope | SEC-17, U66 |
 | Time to display a block, second check | 3 s for each diagram; 2 s for each chart; 10 s for all blocks | SEC-17 |
 | Skill main files | 4,500 tokens: the `SKILL.md` body 2,000 and `references/vocabulary-card.md` 2,500, counted with the tokenisers of two language model families | AGT-08 |
 | Agent Skill files | 1,500 tokens for each reference; 2,000 for each example; 100 for metadata; 16 KiB for each schema | AGT-08 |

@@ -79,7 +79,7 @@ One `mise.toml` pins every tool and defines every task. CI runs the same tasks t
 | Node runtimes | `vscode-languageserver`, `@modelcontextprotocol/server`, `node:sqlite` with FTS5, `puppeteer-core` with Chrome for Testing `chrome-headless-shell` |
 | Wrappers and binary | The Go and Python wrappers have zero runtime dependencies. The binary holds no native addon. |
 
-The lint rules of `@tavola/core` ban I/O imports (`node:*`, `fs`, `path`, `child_process`) and network globals such as `fetch`. They also ban `eval`, `new Function`, HTML sinks (`innerHTML`, `outerHTML`, `srcdoc`) and floating promises. `packages/view` uses the same rules, except `fetch`. Only `src/frames/trusted-types.ts` can set `srcdoc`, and the security lead maintains it.
+The lint rules of `@tavola/core` and `@tavola/assets` ban I/O imports (`node:*`, `fs`, `path`, `child_process`) and network globals such as `fetch`. They also ban `eval`, `new Function`, HTML sinks (`innerHTML`, `outerHTML`, `srcdoc`) and floating promises. `packages/view` uses the same rules, except `fetch`. Only `src/frames/trusted-types.ts` can set `srcdoc`, and the security lead maintains it.
 
 ## 4. Dependencies
 
@@ -210,7 +210,7 @@ The release managers are the GitHub team that creates release tags and approves 
 | npm and PyPI use OIDC, and no long-lived publish token exists. | Trusted publisher settings |
 | The secrets for code signatures live only in the environment `release-signing`, with 2 release manager approvals. While one maintainer works alone, a release tag and its `release-signing` jobs need 1, with the controls of U58. | Environment protection |
 | The panel and post jobs of the [review workflow](../factory/README.md#9-reviews) run in the environment `factory-review`, so each job can read every secret of it. Each job names only the secret that it needs. GitHub lists each run of these jobs as a deployment. | Environment secrets; `review.yml` |
-| Network egress is `audit` in M0, then `block` with an allow-list from M1. | harden-runner |
+| Network egress is `audit` in M0, then `block` with an allow-list from M1. On macOS and Windows runners, the free tier of harden-runner has audit mode only. The binary jobs there hold no secret, read the repository only and keep no credentials (U66). | harden-runner |
 | A change to `.github/` needs the security lead. | CODEOWNERS |
 
 The [pins](pins.md#9-time-budgets) give the CI time targets.
