@@ -157,15 +157,15 @@ Ids let tools, links and citations find a heading or a block (SYN-06).
 
 | Target | Form | Rule |
 |---|---|---|
-| Heading | `## Revenue <!-- id: revenue -->` | The comment is the last element of an ATX heading line, after at least one space. Setext headings get no explicit id. |
+| Heading | `## Revenue<!-- id: revenue -->` | The comment is the last element of an ATX heading line. A writer puts no space before it (U72). A reader also takes it after spaces or tabs (grammar §5). Setext headings get no explicit id. |
 | Heading, legacy input | `## Revenue {#revenue}` | An explicit id. The validator reports `id.heading-legacy`, with a fix to the comment form. |
 | Rich block | `id:` key in the body, or in the `mermaid` header | Required. An absent id gives `id.missing`; the fix takes the slug of `title`, or `NAME-N`. |
-| Heading slug | Tavola applies the GitHub algorithm (github-slugger, version in [pins](pins.md#6-libraries)) to the trimmed heading text, with no HTML or comments. [EXP-02](experiments.md#1-product-experiments) checks the GitHub slug of a heading with an id comment. | Every heading has one. It is an alias when an explicit id exists. |
+| Heading slug | GitHub's slug of the heading text, by the steps of [heading slugs](../spec/fragment.md#heading-slugs). A space before the id comment stays, so it adds a `-` (U72). | Every heading has one. It is an alias when an explicit id exists. |
 | Paragraph, list item, table row, footnote | None in v1 | Cite with the nearest id and a quote ([search and citations §4](search-and-citations.md#4-citations)) |
 
 **Grammar.** An id is a lowercase ASCII letter, then letters, digits and single hyphens, within the length in [pins](pins.md#10-resource-limits). The words `y`, `n`, `yes`, `no`, `on`, `off`, `true`, `false` and `null` are not ids. An id that breaks this grammar gives `id.invalid`. An unquoted YAML word, such as `id: no`, gives `syntax.yaml-implicit-type` in its place.
 
-**Namespace.** Explicit ids of headings, rich blocks and reserved containers share one namespace in each document. A duplicate gives `id.duplicate`, and the first one wins. Slugs come next, in document order. A slug that equals the explicit id of another node, or an earlier slug, takes the next free `-N` suffix. Thus `## Revenue <!-- id: revenue -->` keeps the slug `revenue`.
+**Namespace.** Explicit ids of headings, rich blocks and reserved containers share one namespace in each document. A duplicate gives `id.duplicate`, and the first one wins. Slugs come next, in document order. A slug that equals the explicit id of another node, or an earlier slug, takes the next free `-N` suffix. Thus `## Revenue<!-- id: revenue -->` keeps the slug `revenue`, as on GitHub. GitHub knows no explicit ids, so a slug that moves to a suffix works only in Tavola.
 
 **Fragments.** The fragment `#x` resolves to the node whose id or slug is `x`. An internal link that names no id or slug gives the warning `ref.anchor-unknown`.
 
@@ -234,7 +234,7 @@ Parsers accept all of CommonMark. Writers follow W01 to W21 (SYN-11), so that ag
 | W15 | GFM tables with outer pipes and a delimiter row. `\|` for a pipe in a table cell. `<br>` for a line break in a table cell. | Broken rows |
 | W16 | A hard line break as a backslash at the line end | Hidden two-space breaks |
 | W17 | No raw HTML except the four mapped tags. No HTML comments except the heading id comment and the asset section. | Hidden or dropped content |
-| W18 | Explicit heading ids as `<!-- id: x -->` at the end of the heading line | Visible id markup |
+| W18 | Explicit heading ids as `<!-- id: x -->` at the end of the heading line, with no space before it (U72) | Visible id markup |
 | W19 | Footnote labels with lowercase letters, digits and hyphens. Definitions at the end of the body, in reference order. | Lost definitions |
 | W20 | No `:::` containers in v1, except `grid`, `details` and `toc`. A blank line after the opening fence line and before the closing one. A callout title alone on the alert's second line. | Reserved syntax; content that other tools join to a fence line |
 | W21 | No flow mappings, and no flow sequences of mappings, in block bodies and headers. Write block style. | Agent errors in flow syntax |
@@ -278,7 +278,7 @@ The [decision register](decision-register.md#01-syntax-and-document-model-syn) h
 ## Why this design
 
 - **A name-only fence line.** CommonMark leaves the info string to each tool, and at least three parsers keep only its first word (SYN-02). Each parameter thus has one typed place, the body. GitHub shows a `chart` block as readable YAML and draws a `mermaid` block.
-- **Comment ids.** In the 7 parser set-ups of SYN-06, `{#id}` shows as text in all 7, and the comment form shows as text in only 2. Slugs stay as aliases, so current GitHub links still work.
+- **Comment ids.** In the 7 parser set-ups of SYN-06, `{#id}` shows as text in all 7, and the comment form shows as text in only 2. Slugs stay as aliases. With no space before the comment, a slug matches GitHub's link.
 - **Types from the schema.** Four YAML parsers disagree on `NO`, `yes`, `01234` and `12:30` (SYN-05). When the schema sets each type, every runtime gets the same values.
 - **Writer rules.** Parsers must accept all of CommonMark, but a writer can avoid each hazard. One canonical form also keeps each diff to the lines that changed.
 

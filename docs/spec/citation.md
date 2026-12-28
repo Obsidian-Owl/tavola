@@ -68,7 +68,7 @@ One anchor can have several search chunks, such as a long section, or a section 
 | `tavola.documentUpdated` | The `updated` front matter field, else the file time |
 | `tavola.moduleDigest` | Only for an extension block target: `sha256:` and the 64 hex digits of the module that made the index text ([search and citations](../architecture/search-and-citations.md#23-index-text-of-an-extension-block)) |
 
-A citation MUST carry both the id and the slug when both exist. A URL holds one fragment, so each link uses one of them. A link with a slug that matches no explicit id works on GitHub ([fragment grammar](fragment.md#fragment-resolution)). A link with an explicit id works in the viewer and in a pre-rendered page.
+A citation MUST carry both the id and the slug when both exist. A URL holds one fragment, so each link uses one of them. A link with a slug that matches no explicit id works on GitHub ([format §7](../architecture/format.md#7-ids)). A link with an explicit id works in the viewer and in a pre-rendered page.
 
 ## Selector rules
 

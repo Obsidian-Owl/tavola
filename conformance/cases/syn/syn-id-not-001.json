@@ -1,0 +1,139 @@
+{
+  "id": "syn-id-not-001",
+  "requirement": "R-SYN-501",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "Setext<!-- id: setext -->\n---\n\n## Middle <!-- id: middle --> text\n\n## Two<!-- a --><!-- id: two -->\n\n## Bad<!-- id: Yes -->\n\n## Upper<!-- id: Upper -->\n\n## Note<!-- note -->\n\nPara <!-- id: para -->\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "children": [
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "setext",
+          "slug": "setext",
+          "idSource": "slug",
+          "children": [
+            {
+              "type": "text",
+              "value": "Setext"
+            },
+            {
+              "type": "comment",
+              "value": " id: setext "
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "middle--text",
+          "slug": "middle--text",
+          "idSource": "slug",
+          "children": [
+            {
+              "type": "text",
+              "value": "Middle "
+            },
+            {
+              "type": "comment",
+              "value": " id: middle "
+            },
+            {
+              "type": "text",
+              "value": " text"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "two",
+          "slug": "two",
+          "idSource": "explicit",
+          "children": [
+            {
+              "type": "text",
+              "value": "Two"
+            },
+            {
+              "type": "comment",
+              "value": " a "
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "bad",
+          "slug": "bad",
+          "idSource": "slug",
+          "children": [
+            {
+              "type": "text",
+              "value": "Bad"
+            },
+            {
+              "type": "comment",
+              "value": " id: Yes "
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "upper",
+          "slug": "upper",
+          "idSource": "slug",
+          "children": [
+            {
+              "type": "text",
+              "value": "Upper"
+            },
+            {
+              "type": "comment",
+              "value": " id: Upper "
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "note",
+          "slug": "note",
+          "idSource": "slug",
+          "children": [
+            {
+              "type": "text",
+              "value": "Note"
+            },
+            {
+              "type": "comment",
+              "value": " note "
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "value": "Para "
+            },
+            {
+              "type": "comment",
+              "value": " id: para "
+            }
+          ]
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}

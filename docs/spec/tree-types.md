@@ -47,7 +47,7 @@ interface FrontMatter extends Node {
 interface Heading extends Parent {
   type: "heading"; depth: 1 | 2 | 3 | 4 | 5 | 6;
   id: string;                          // explicit id, else the slug
-  slug: string;                        // GitHub slug; always resolvable
+  slug: string;                        // the heading slug, with any format §7 suffix; can be ""
   idSource: "explicit" | "legacy" | "slug";
 }
 interface RichBlock extends Node {
@@ -84,11 +84,11 @@ interface Keyboard extends Parent { type: "keyboard" }
 // image, linkReference, imageReference.
 ```
 
-The asset section and the signature line do not become `comment` nodes. From SL-59 on, the heading id comment sets `Heading.id` and does not become one either. Until then, it is a `comment` node ([U54](../architecture/decision-register.md#owner-decisions-u)). `@tavola/core` reads a valid asset section into `Root.assets`. An invalid section ([asset section §3](assets-section.md#3-asset-section-rules)) becomes one `html` node at the end of the root, which a viewer shows as literal text. [Security §9](../architecture/security.md#9-signature) is the home of the signature line.
+The asset section and the signature line do not become `comment` nodes. The heading id comment sets `Heading.id` and does not become one either ([U72](../architecture/decision-register.md#owner-decisions-u)). `@tavola/core` reads a valid asset section into `Root.assets`. An invalid section ([asset section §3](assets-section.md#3-asset-section-rules)) becomes one `html` node at the end of the root, which a viewer shows as literal text. [Security §9](../architecture/security.md#9-signature) is the home of the signature line.
 
 ## 3. JSON example
 
-This input is 286 bytes long. It shows the tree only. It is not a complete valid file: the chart names the `sales-2026` dataset, which the input does not hold (`ref.dataset-unknown`). The chart body matches its schema, so its `status` is `ok`.
+This input is 285 bytes long. It shows the tree only. It is not a complete valid file: the chart names the `sales-2026` dataset, which the input does not hold (`ref.dataset-unknown`). The chart body matches its schema, so its `status` is `ok`.
 
 ````markdown
 ---
@@ -98,7 +98,7 @@ description: Revenue for Q4 2026.
 date: 2026-12-11
 ---
 
-## Revenue <!-- id: revenue -->
+## Revenue<!-- id: revenue -->
 
 ```chart
 id: revenue-2026
@@ -116,7 +116,7 @@ For ASCII input, line and column values equal byte values.
 ```json
 {
   "type": "root", "mode": "tavola", "version": "1.0",
-  "position": { "start": { "line": 1, "column": 1, "offset": 0 }, "end": { "line": 19, "column": 1, "offset": 286 } },
+  "position": { "start": { "line": 1, "column": 1, "offset": 0 }, "end": { "line": 19, "column": 1, "offset": 285 } },
   "children": [
     {
       "type": "frontmatter", "format": "yaml",
@@ -126,7 +126,7 @@ For ASCII input, line and column values equal byte values.
     },
     {
       "type": "heading", "depth": 2, "id": "revenue", "slug": "revenue", "idSource": "explicit",
-      "position": { "start": { "line": 8, "column": 1, "offset": 91 }, "end": { "line": 8, "column": 32, "offset": 122 } },
+      "position": { "start": { "line": 8, "column": 1, "offset": 91 }, "end": { "line": 8, "column": 31, "offset": 121 } },
       "children": [
         { "type": "text", "value": "Revenue",
           "position": { "start": { "line": 8, "column": 4, "offset": 94 }, "end": { "line": 8, "column": 11, "offset": 101 } } }
@@ -140,8 +140,8 @@ For ASCII input, line and column values equal byte values.
         "description": "Revenue rose in each quarter of 2026.", "data": "sales-2026", "x": "quarter", "y": "revenue"
       },
       "fence": { "char": "`", "length": 3 },
-      "bodyPosition": { "start": { "line": 11, "column": 1, "offset": 133 }, "end": { "line": 17, "column": 11, "offset": 281 } },
-      "position": { "start": { "line": 10, "column": 1, "offset": 124 }, "end": { "line": 18, "column": 4, "offset": 285 } }
+      "bodyPosition": { "start": { "line": 11, "column": 1, "offset": 132 }, "end": { "line": 17, "column": 11, "offset": 280 } },
+      "position": { "start": { "line": 10, "column": 1, "offset": 123 }, "end": { "line": 18, "column": 4, "offset": 284 } }
     }
   ]
 }

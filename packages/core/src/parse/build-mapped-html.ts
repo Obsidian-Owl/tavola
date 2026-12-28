@@ -16,7 +16,6 @@ const COMMENT_OPEN = "<!--";
 const COMMENT_CLOSE = "-->";
 /** The close that browsers also accept, so a comment that holds it reads differently there. */
 const BROWSER_CLOSE = "--!>";
-const TRAILING_BLANKS = /[ \t]+$/;
 
 /** Parents whose `html` children are HTML blocks, not inline HTML. */
 const FLOW_PARENTS = new Set([
@@ -38,7 +37,10 @@ const INLINE_ROOTS = new Set(["heading", "paragraph", "tableCell"]);
  * comment that holds `--!>` stays HTML, because a browser ends it there and shows the rest.
  */
 function findCommentText(raw: string): string | undefined {
-  const value = raw.replace(TRAILING_BLANKS, "");
+  // A loop, not a regex: `/[ \t]+$/` is quadratic on a long blank run that a non-blank ends.
+  let cut = raw.length;
+  while (cut > 0 && (raw[cut - 1] === " " || raw[cut - 1] === "\t")) cut -= 1;
+  const value = raw.slice(0, cut);
   if (!value.startsWith(COMMENT_OPEN)) return undefined;
   // `<!-->` and `<!--->` are whole comments too, so the search starts inside the opener.
   const end = value.indexOf(COMMENT_CLOSE, 2);

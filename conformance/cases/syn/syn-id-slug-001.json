@@ -1,0 +1,111 @@
+{
+  "id": "syn-id-slug-001",
+  "requirement": "R-SYN-502",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "## A *b* **c** ~~d~~ `e` [f](https://x.y)\n\n## Img ![alt text](https://x.y/a.png) end\n\n## Raw <b>bold</b> and <span>span</span>\n\n## Attr <b class=\"k\">w</b> end\n\n## Sub <sub>2</sub> sup <sup>3</sup> kbd <kbd>K</kbd>\n\n## Br<br>after\n\n## Pi <?php x ?> end\n\n## Cdata <![CDATA[y]]> end\n\n## Decl <!DOCTYPE z> end\n\n## Script <script>x</script> tail\n\n## Upper <SCRIPT>q</SCRIPT> end\n\n## Title <title>t</title> end\n\n## Unclosed <x tag\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "children": [
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "a-b-c-d-e-f",
+          "slug": "a-b-c-d-e-f",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "img--end",
+          "slug": "img--end",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "raw-bold-and-span",
+          "slug": "raw-bold-and-span",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "attr-w-end",
+          "slug": "attr-w-end",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "sub-2-sup-3-kbd-k",
+          "slug": "sub-2-sup-3-kbd-k",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "brafter",
+          "slug": "brafter",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "pi--end",
+          "slug": "pi--end",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "cdata--end",
+          "slug": "cdata--end",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "decl--end",
+          "slug": "decl--end",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "script-scriptxscript-tail",
+          "slug": "script-scriptxscript-tail",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "upper-scriptqscript-end",
+          "slug": "upper-scriptqscript-end",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "title-titlettitle-end",
+          "slug": "title-titlettitle-end",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "unclosed-x-tag",
+          "slug": "unclosed-x-tag",
+          "idSource": "slug"
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}
