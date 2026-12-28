@@ -13,8 +13,10 @@ const GIT_OUTPUT_LIMIT = 64 * 1024 * 1024;
 
 /**
  * No transport may run: a promisor remote in the tree's config could otherwise fetch a missing
- * object and start a credential helper or an ssh command.
+ * object and start a credential helper or an ssh command. A `protocol.<name>.allow` key in the
+ * tree's config beats `protocol.allow`, so each transport is also set here, where `-c` wins.
  */
+const TRANSPORTS = ["ssh", "http", "https", "git", "file", "ext"];
 const GIT_SETTINGS = [
   "-c",
   "safe.bareRepository=explicit",
@@ -22,6 +24,7 @@ const GIT_SETTINGS = [
   "core.fsmonitor=false",
   "-c",
   "protocol.allow=never",
+  ...TRANSPORTS.flatMap((name) => ["-c", `protocol.${name}.allow=never`]),
 ];
 
 /** The absolute path of git in an absolute PATH entry. */
@@ -39,8 +42,9 @@ function runGit(folder: string, args: string[]): Buffer {
   return execFileSync(findGit(), [...GIT_SETTINGS, "-C", folder, ...args], {
     stdio: ["ignore", "pipe", "pipe"],
     maxBuffer: GIT_OUTPUT_LIMIT,
-    // Git 2.44 and later also refuse every lazy fetch with this.
-    env: { ...process.env, GIT_NO_LAZY_FETCH: "1" },
+    // An allow list that names no transport beats every protocol key, from git 2.12 on.
+    // Git 2.45.1 and its May 2024 backports also refuse every lazy fetch.
+    env: { ...process.env, GIT_ALLOW_PROTOCOL: "none", GIT_NO_LAZY_FETCH: "1" },
   });
 }
 

@@ -36,8 +36,21 @@ describe("readBase", () => {
     git(folder, "config", "remote.origin.promisor", "true");
     git(folder, "config", "remote.origin.url", "ssh://127.0.0.1/r");
     git(folder, "config", "core.sshCommand", `touch '${marker}'; false`);
+    git(folder, "config", "protocol.ssh.allow", "always");
     expect(readBase(join(folder, "a.tavola.md"), "HEAD")).toBeUndefined();
     expect(existsSync(marker)).toBe(false);
+  });
+
+  it("refuses a bare repository that the tree holds", () => {
+    const folder = mkdtempSync(join(tmpdir(), "tavola-bare-"));
+    const work = join(folder, "work");
+    const bare = join(folder, "bare.git");
+    git(folder, "init", "-q", work);
+    writeFileSync(join(work, "a.tavola.md"), "# Base\n");
+    git(work, "add", "a.tavola.md");
+    git(work, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", "base");
+    execFileSync("git", ["clone", "-q", "--bare", work, bare]);
+    expect(() => readBase(join(bare, "a.tavola.md"), "HEAD")).toThrow("not a Git revision");
   });
 
   it.skipIf(process.platform === "win32")("never runs a git from a relative PATH entry", () => {

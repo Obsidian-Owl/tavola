@@ -12,6 +12,8 @@ const STDIN = "-";
 const CHUNK = 1024 * 1024;
 /** Windows has no O_NOFOLLOW; there the walk skips links, and the open follows none it made. */
 const NO_FOLLOW: number = constants.O_NOFOLLOW ?? 0;
+/** A FIFO then opens at once and fails the file check, rather than block the open. */
+const NO_BLOCK: number = constants.O_NONBLOCK ?? 0;
 
 export interface Input {
   /** At most one byte past the file limit, which is enough for `limit.exceeded`. */
@@ -48,7 +50,7 @@ function readFile(file: string, isWalked: boolean): Input {
   const buffer = new Uint8Array(CHUNK);
   let handle: number | undefined;
   try {
-    handle = openSync(file, constants.O_RDONLY | (isWalked ? NO_FOLLOW : 0));
+    handle = openSync(file, constants.O_RDONLY | NO_BLOCK | (isWalked ? NO_FOLLOW : 0));
     if (!fstatSync(handle).isFile()) throw new UsageError(`${file} is not a file`);
     for (let read = readSync(handle, buffer); read > 0; read = readSync(handle, buffer)) {
       reader.add(buffer.slice(0, read));

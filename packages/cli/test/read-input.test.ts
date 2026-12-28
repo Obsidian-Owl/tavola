@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -50,5 +51,12 @@ describe("the folder walk", () => {
     await expect(readInput(swapped, Readable.from([]), false)).resolves.toMatchObject({
       bytes: new TextEncoder().encode("target\n"),
     });
+  });
+
+  it.skipIf(process.platform === "win32")("refuses a FIFO at once, rather than wait", async () => {
+    const top = mkdtempSync(join(tmpdir(), "tavola-fifo-"));
+    const fifo = join(top, "fifo.tavola.md");
+    execFileSync("mkfifo", [fifo]);
+    await expect(readInput(fifo, Readable.from([]), true)).rejects.toThrow("cannot read");
   });
 });
