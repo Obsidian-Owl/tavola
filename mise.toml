@@ -100,6 +100,10 @@ run = 'node tools/factory/src/cli.ts check ${BASE:+--base "$BASE"}'
 description = "Write the goal tracker page from the goal results, traceability, pins and parser cases"
 run = "node tools/factory/src/cli.ts goals"
 
+[tasks."docs:user"]
+description = "Write the user docs to docs/user from the schemas, the rule registry, the requirement tables and the cases"
+run = "node tools/factory/src/cli.ts user-docs"
+
 [tasks."factory:names"]
 description = "Check names against docs/factory/names.md; pass TERM, --ratchet, --write, --commits --base REF, --plan FILE or --hook"
 run = "node tools/factory/src/cli.ts names"
