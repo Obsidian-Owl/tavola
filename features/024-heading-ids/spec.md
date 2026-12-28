@@ -5,7 +5,7 @@
 > - **Who:** the sessions that build SL-21, SL-27 and SL-39 on the tree, and the project lead, who reviews this spec.
 > - **Decision:** the slug reads the heading text as GitHub does, and explicit ids keep the suffix step ([U72](../../docs/architecture/decision-register.md#owner-decisions-u)).
 
-**Status:** draft. **Read next:** [brief](brief.md#1-problem), [format §7](../../docs/architecture/format.md#7-ids), [research](research.md#1-github-probes).
+**Status:** current. **Read next:** [brief](brief.md#1-problem), [format §7](../../docs/architecture/format.md#7-ids), [research](research.md#1-github-probes).
 
 ## 1. Scenarios
 

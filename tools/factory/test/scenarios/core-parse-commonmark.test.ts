@@ -38,6 +38,19 @@ function hasMappedHtml(node: TreeNode): boolean {
   return children.some(hasMappedHtml);
 }
 
+/** A copy of a Tavola tree without the heading id fields, which mdast lacks (SL-59). */
+function dropHeadingIds(node: TreeNode): TreeNode {
+  const copy: TreeNode = { ...node };
+  if (node.type === "heading") {
+    delete copy.id;
+    delete copy.slug;
+    delete copy.idSource;
+  }
+  if (Array.isArray(node.children))
+    copy.children = node.children.filter(isNode).map(dropHeadingIds);
+  return copy;
+}
+
 interface Point {
   line: number;
   column: number;
@@ -169,7 +182,7 @@ describe("core parse: base syntax", () => {
       const reference = buildReferenceTree(example.markdown);
       if (hasMappedHtml(reference)) continue;
       try {
-        assert.deepEqual(tree.children, reference.children);
+        assert.deepEqual(dropHeadingIds(tree).children, reference.children);
         assert.deepEqual(tree.position, reference.position);
       } catch {
         mismatches.push(example.number);
