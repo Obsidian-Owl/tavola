@@ -24,7 +24,7 @@ Each task gives its id, its scenario ids and the files that it changes. `[P]` ma
 - [X] T005 [P] Write the SHA-256, the base64 decoder and the magic bytes, with unit tests. Files: `packages/assets/src/hash-sha256.ts`, `from-base64.ts`, `has-magic-bytes.ts`, `packages/assets/test/unit/*.test.ts`
 - [X] T006 [S-001 to S-006] Write the header line parser and the section reader. Files: `packages/assets/src/parse-header-line.ts`, `parse-asset-section.ts`, `index.ts`
 - [X] T007 [S-001 to S-008] Call the reader from `parse`, and add `ParseResult.assetBytes`. Files: `packages/core/src/parse/parse.ts`, `report.ts`, `packages/core/package.json`, `packages/core/tsconfig.json`
-- [X] T008 Record U65, the status `limit` and the Hashes row. Files: `docs/architecture/decision-register.md`, `docs/glossary.md`, `docs/spec/tree-types.md`, `docs/spec/assets-section.md`, `docs/architecture/implementation.md`, `docs/architecture/pins.md`, `calm/tavola.arch.json`, `.oxlintrc.json`
+- [X] T008 Record U65, the status `limit` and the Hashes row. Files: `docs/architecture/decision-register.md`, `docs/glossary.md`, `docs/spec/tree-types.md`, `docs/spec/assets-section.md`, `docs/architecture/implementation.md`, `docs/architecture/pins.md`, `calm/tavola.arch.json`, `.oxlintrc.json`, `docs/architecture/engineering.md`
 
 ## Phase 3: checks (verifier)
 
