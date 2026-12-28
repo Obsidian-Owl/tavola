@@ -19,7 +19,7 @@ The [requirements](../requirements.md#v1-scope) set the v1 scope:
 |---|---|
 | In v1 | Markdown-compatible text, charts, data tables and diagrams; layout blocks (U68); doc and deck views; no network access by default; sandboxed extensions; optional signatures; PDF export only. |
 | Out of scope | PowerPoint and Word export (U2). No office suite shapes the format. |
-| Later | Tabs and the other reserved blocks that U68 leaves out. |
+| Later | Tabs. |
 
 ## 2. The 15 key decisions
 
