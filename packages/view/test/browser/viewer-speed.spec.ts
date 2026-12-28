@@ -64,7 +64,7 @@ test("028/S-012 a text-only file starts no frame and one Worker, and each chunk 
   expect(await page.locator("iframe").count()).toBe(0);
   expect(workers).toHaveLength(1);
   const html = readFileSync(VIEWER_PATH, "utf8");
-  const script = /<script[^>]*>([\s\S]*?)<\/script>/.exec(html)?.[1] ?? "";
+  const script = /<script[^>]*>([\s\S]*?)<\/script\s*>/i.exec(html)?.[1] ?? "";
   expect(script.length).toBeGreaterThan(0);
   expect(gzipSync(script).length).toBeLessThanOrEqual(VIEW_BUDGET);
   expect(gzipSync(html).length).toBeLessThanOrEqual(VIEWER_BUDGET);
