@@ -20,6 +20,7 @@
       "CODEOWNERS",
       "mise.toml",
       "pnpm-workspace.yaml",
+      "patches/**",
       "packages/core/**",
       "packages/view/**",
       "packages/exthost/**",

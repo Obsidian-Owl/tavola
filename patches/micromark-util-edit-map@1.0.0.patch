@@ -1,0 +1,30 @@
+diff --git a/dev/index.js b/dev/index.js
+index ea19c4844ace45a23c45c25b9a3794230538383d..8b59e6bf065db2b11b1e6710f0621d14844e2e9b 100644
+--- a/dev/index.js
++++ b/dev/index.js
+@@ -129,8 +129,8 @@ export class EditMap {
+       events.length = this.map[index][0]
+     }
+ 
+-    vecs.push(events.slice())
+-    events.length = 0
++    // Tavola patch: keep the events before the first edit in place.
++    // Copying them on each call made sibling containers quadratic.
+ 
+     let slice = vecs.pop()
+ 
+diff --git a/index.js b/index.js
+index 5ddf22c742d46cb5a8c2642320bf917632e56ab7..d684d6665f4da137e8088effb0129ae3a5b7d27c 100644
+--- a/index.js
++++ b/index.js
+@@ -124,8 +124,8 @@ export class EditMap {
+       // Truncate rest.
+       events.length = this.map[index][0];
+     }
+-    vecs.push(events.slice());
+-    events.length = 0;
++    // Tavola patch: keep the events before the first edit in place.
++    // Copying them on each call made sibling containers quadratic.
+     let slice = vecs.pop();
+     while (slice) {
+       for (const element of slice) {
