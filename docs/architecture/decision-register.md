@@ -4,7 +4,7 @@
 
 This register lists every decision id from the nine analyses, with its final status. It also lists the owner decisions U1 to U45, U48 to U75 and U77. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C71) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
 
-The owner decision id after U45 is reserved for SL-05, and the next one stays a gap. Pull request 53 holds U76. If it closes unmerged, U76 stays a gap and is never reused.
+The owner decision id after U45 is reserved for SL-05, and the next one stays a gap. Pull request 53 holds the id after U75. If it closes unmerged, that id stays a gap and is never reused.
 
 To find one row, search for `^| SEC-07 |`.
 
