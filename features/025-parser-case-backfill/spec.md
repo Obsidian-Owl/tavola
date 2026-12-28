@@ -5,7 +5,7 @@
 > - **Who:** each implementation that runs the suite, the case slices SL-68 to SL-70, and the project lead, who reviews this spec.
 > - **Decision:** a rule with no case fails CI unless the gap list holds it. The gap list can only shrink. Extracted cases are written files that CI keeps current (U73).
 
-**Status:** draft. **Read next:** [brief](brief.md#1-problem), [conformance case format](../../docs/spec/conformance.md#1-specification-example), [goal results §2](../../docs/architecture/goal-results.md#2-case-targets).
+**Status:** current. **Read next:** [brief](brief.md#1-problem), [conformance case format](../../docs/spec/conformance.md#1-specification-example), [goal results §2](../../docs/architecture/goal-results.md#2-case-targets).
 
 ## 1. Journey
 
