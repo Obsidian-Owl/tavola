@@ -78,7 +78,8 @@ body {
 }
 
 @media (width >= 1200px) {
-  .tav-layout {
+  /* Two columns only when the contents panel shows; else the main column takes the width. */
+  .tav-layout:has(> .tav-contents-panel:not([hidden])) {
     grid-template-columns: var(--tav-panel) minmax(0, 1fr);
   }
 

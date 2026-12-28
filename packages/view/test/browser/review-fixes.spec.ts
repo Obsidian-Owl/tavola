@@ -151,3 +151,14 @@ test("each table body row takes the header's width, as GFM gives", async ({ page
   await expect(rows.nth(0).locator("td")).toHaveText(["A", "1"]);
   await expect(rows.nth(1).locator("td")).toHaveText(["B", ""]);
 });
+
+test("a file with no contents entries uses the full width on a wide screen", async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await openViewer(page);
+  const text = `${buildFrontMatter("Plain")}\nOnly a paragraph, with no heading.\n`;
+  await pickFile(page, toFile("plain.tavola.md", text));
+  await waitForDocument(page);
+  await expect(page.locator(".tav-contents-panel")).toBeHidden();
+  const width = await page.locator(".tav-main").evaluate((element) => element.clientWidth);
+  expect(width).toBeGreaterThan(1000);
+});
