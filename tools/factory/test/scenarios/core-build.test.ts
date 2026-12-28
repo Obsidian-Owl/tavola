@@ -3,18 +3,10 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
+import { childEnvironment } from "./child-environment.ts";
 import { REPO_ROOT } from "./names-fixture.ts";
 
 const CORE_DIR = join(REPO_ROOT, "packages/core");
-
-/**
- * The environment of a child process with coverage off, so the gates of factory:test stay the same
- * and the time limits of the unit tests hold. Node puts a deleted NODE_V8_COVERAGE back into a
- * child's environment, but an empty value turns coverage off.
- */
-function childEnvironment(): NodeJS.ProcessEnv {
-  return { ...process.env, NODE_V8_COVERAGE: "" };
-}
 
 function readRepositoryText(path: string): string {
   return readFileSync(join(REPO_ROOT, path), "utf8");

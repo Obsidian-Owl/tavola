@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { childEnvironment } from "./child-environment.ts";
 import { REPO_ROOT } from "./names-fixture.ts";
 
 const HARNESS = join(REPO_ROOT, "tools/conformance/src/cli.ts");
@@ -17,15 +18,6 @@ interface CaseResult {
   id: string;
   outcome: string;
   differences: string[];
-}
-
-/**
- * The environment of a child process with coverage off, so the gates of factory:test stay the same.
- * Node puts a deleted NODE_V8_COVERAGE back into a child's environment, but an empty value turns
- * coverage off.
- */
-function childEnvironment(): NodeJS.ProcessEnv {
-  return { ...process.env, NODE_V8_COVERAGE: "" };
 }
 
 /**

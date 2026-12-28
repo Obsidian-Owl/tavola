@@ -6,7 +6,10 @@ import { type ChildProcessWithoutNullStreams, spawn, spawnSync } from "node:chil
 import { once } from "node:events";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { childEnvironment } from "./child-environment.ts";
 import { REPO_ROOT } from "./names-fixture.ts";
+
+export { childEnvironment };
 
 const SOURCE_CLI = join(REPO_ROOT, "packages/cli/src/cli.ts");
 const CORE_ENTRY = pathToFileURL(join(REPO_ROOT, "packages/core/src/index.ts")).href;
@@ -17,15 +20,6 @@ type ParseFunction = (bytes: Uint8Array, options: { fileName?: string }) => unkn
 function cliCommand(): [string, ...string[]] {
   const binary = process.env.TAVOLA_BIN;
   return binary === undefined || binary === "" ? [process.execPath, SOURCE_CLI] : [binary];
-}
-
-/**
- * The environment of a child process with coverage off, so the gates of factory:test stay the same.
- * Node puts a deleted NODE_V8_COVERAGE back into a child's environment, but an empty value turns
- * coverage off.
- */
-export function childEnvironment(): NodeJS.ProcessEnv {
-  return { ...process.env, NODE_V8_COVERAGE: "" };
 }
 
 export interface CliRun {
