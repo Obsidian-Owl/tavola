@@ -11,4 +11,4 @@ A `card` container is in the body. In v1 a heading inside a `grid` makes a card.
 
 Home: [layout blocks](../../spec/layout-blocks.md#2-grid-and-cards).
 
-Specified, not built: no case yet.
+Cases: [val-syntax-card-container-001](../../../conformance/cases/val/val-syntax-card-container-001.json).

@@ -11,4 +11,4 @@ A file, body, block, row, asset, data source, YAML depth or diagram count is ove
 
 Home: [security](../../architecture/security.md#7-resource-limits).
 
-Cases: [pkg-asset-limit-001](../../../conformance/cases/pkg/pkg-asset-limit-001.json), [pkg-asset-limit-002](../../../conformance/cases/pkg/pkg-asset-limit-002.json), [val-limit-exceeded-001](../../../conformance/cases/val/val-limit-exceeded-001.json).
+Cases: [pkg-asset-limit-001](../../../conformance/cases/pkg/pkg-asset-limit-001.json), [pkg-asset-limit-002](../../../conformance/cases/pkg/pkg-asset-limit-002.json), [val-limit-exceeded-001](../../../conformance/cases/val/val-limit-exceeded-001.json), [val-limit-exceeded-002](../../../conformance/cases/val/val-limit-exceeded-002.json).
