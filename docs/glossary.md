@@ -45,7 +45,7 @@ Homes: [format](architecture/format.md), [packaging](architecture/packaging.md).
 | Explicit id | An id that the author writes: a heading id comment or a block `id` key |
 | Heading id | An explicit id in a final `<!-- id: x -->` comment on an ATX heading line |
 | Slug | The GitHub id of a heading. It is an alias when an explicit id exists. |
-| GitHub alert | One of the five callouts `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` and `[!CAUTION]` |
+| GitHub alert | One of the five alert types `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` and `[!CAUTION]` |
 | Asset | A raster image or data file, embedded as base64 with its size and SHA-256 |
 | Asset section | The final HTML comment `<!-- tavola-assets … -->` that holds every asset |
 | Folder form | A file that reads assets from sibling files. v1 does not support it. |

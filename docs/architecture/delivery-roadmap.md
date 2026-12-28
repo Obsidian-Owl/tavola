@@ -229,9 +229,9 @@ flowchart LR
 | SL-28 | LSP | SL-27 | `packages/lsp/` | The LSP speed budget of [pins §9](pins.md#9-time-budgets) holds | Not ready |
 | SL-29 | Agent Skill and agent view | SL-27 | `skill/tavola/` | The [Agent Skill](validator.md#7-agent-skill) and the [agent view](validator.md#8-agent-view) cases pass | Not ready |
 | SL-30 | Policy and consent: the policy gate, the decision report and the data prompt | SL-21 | Policy code in `packages/view/` | The [policy rules](data-policy.md#6-organisation-policy) show their decision report (U11). EXP-04 reports. | Not ready |
-| SL-62 | Layout block rules: syntax, rules, schemas, fallback and cases for `grid`, `card`, `kpi`, titled `callout`, collapsible sections and `toc` (U68) | SL-55 | `docs/spec/tavola-grammar.md`, `docs/spec/rules.md`, `docs/spec/schemas/`, `conformance/cases/`, security §8, container code in `packages/core/` | Each layout block has rules, a schema, a fallback and passing parser cases. The rules separate the `grid` block from the `grid` slide layout. Security §8 says whether a closed section hides content, and EXP-14 covers it. A callout title or tone cannot look like a viewer notice. | Ready |
-| SL-63 | Layout blocks in the doc view | SL-21, SL-22, SL-62 | Layout code in `packages/view/` | The layout block cases pass in the doc view, with the axe-core gate | Not ready |
-| SL-67 | HTML comparison pilot: EXP-22 on 4 doc-view briefs (U70) | SL-63 | A branch | The pilot report checks the EXP-22 method and gives first scores | Not ready |
+| SL-62 | Layout block rules: syntax, rules, schemas, fallback and cases for `grid`, `card`, `kpi`, titled `callout`, collapsible sections and `toc` (U68) | SL-55 | `docs/spec/tavola-grammar.md`, `docs/spec/rules.md`, `docs/spec/schemas/`, `conformance/cases/`, `docs/architecture/security.md` (§8), container code in `packages/core/` | Each layout block has rules, a schema, a fallback and passing parser cases. The rules separate the `grid` block from the `grid` slide layout. Security §8 says whether a closed section hides content, and EXP-14 covers it. No layout block title, summary, label or tone can look like a viewer notice or disclosure. The rules say how the `callout` block differs from a GitHub alert. | Ready |
+| SL-63 | Layout blocks in the doc view | SL-21, SL-22, SL-62 | Layout code in `packages/view/` | The layout block cases pass in the doc view, with the axe-core gate. The viewer shows a closed section as security §8 says. | Not ready |
+| SL-67 | HTML comparison pilot: EXP-22 on doc-view briefs (U70) | SL-63 | A branch | The pilot report checks the EXP-22 method and gives first scores | Not ready |
 | SL-37 | Viewer web app, straight after the doc view (U71) | SL-26 | The web app folder that its plan names | The Browser Viewer class passes for the app. O6 closes. | Not ready |
 | SL-31 | Release 0.5.0: the M2 platform gate | SL-21, SL-22, SL-23, SL-24, SL-25, SL-26, SL-27, SL-28, SL-29, SL-30, SL-37, SL-63 | `.github/` | The M2 rows of the [platform gate](roadmap.md#22-platform-gates) hold | Not ready |
 | SL-32 | VS Code client | SL-28 | `packages/vscode/` | O31 closes "yes", and the client ships. Else Dropped. | Not ready |
@@ -270,7 +270,7 @@ The indexer and the signature need only core parse. A session MAY start them bef
 ```mermaid
 flowchart LR
   accTitle: M4 to v1.1 slices
-  accDescr: The indexer leads to the MCP server. The extension host needs the extension runtime experiment and the doc view. The signature verifier needs core parse. The security review needs the 0.9.0 release, the hidden content check and the earlier releases, then the release candidate and the public review follow. The managed viewer build needs the policy slice and leads to the policy profile.
+  accDescr: The indexer leads to the MCP server. The extension host needs the extension runtime experiment and the doc view. The signature verifier needs core parse. The hidden content check needs the layout blocks. The security review needs the 0.9.0 release, the hidden content check and the earlier releases, then the release candidate and the public review follow. The managed viewer build needs the policy slice and leads to the policy profile.
   S39["SL-39 Indexer and citations"] --> S40["SL-40 MCP server"]
   S17(["SL-17 Extension runtime"]) --> S41["SL-41 Extension host"]
   S42["SL-42 Signature verifier"]
@@ -278,7 +278,8 @@ flowchart LR
   S41 --> S43
   S42 --> S43
   S43 --> S45["SL-45 Security review"]
-  S44["SL-44 Hidden content check"] --> S45
+  S63["SL-63 Layout blocks"] --> S44["SL-44 Hidden content check"]
+  S44 --> S45
   S45 --> S46["SL-46 Release candidate"]
   S46 --> S47["SL-47 Public review, 1.0.0"]
   S30["SL-30 Policy and consent"] --> S48["SL-48 Managed viewer build"]
@@ -292,7 +293,7 @@ flowchart LR
 | SL-41 | Extension host, local install and two sample extensions | SL-17, SL-21 | `packages/exthost/`, `extensions/` | Both sample extensions pass the Viewer class with the extension host. O28 closes. | Not ready |
 | SL-42 | Signature verifier | SL-09 | Signature code in `packages/core/` | The [signature line](../spec/signature-line.md) cases pass. EXP-13 passes. | Not ready |
 | SL-43 | Release 0.9.0: the M4 platform gate | SL-39, SL-40, SL-41, SL-42 | `.github/`, `tools/fuzz/` | The M4 rows of the platform gate hold. Specification 0.9 freezes. | Not ready |
-| SL-44 | Hidden content check: EXP-14 on real multilingual text | SL-21, SL-29 | A branch | EXP-14 passes | Not ready |
+| SL-44 | Hidden content check: EXP-14 on real multilingual text | SL-21, SL-29, SL-63 | A branch | EXP-14 passes | Not ready |
 | SL-45 | Security review, with each finding closed or fixed | SL-19, SL-31, SL-38, SL-43, SL-44 | Fix lane changes only | No HIGH finding is open (M5 exit) | Not ready |
 | SL-46 | Release candidate: governance texts, an outside run of the suite and `1.0.0-rc.1` | SL-45 | `governance/`, `.github/` | The M5 rows of [roadmap §2](roadmap.md#2-exit-criteria-and-platform-gates) hold. | Not ready |
 | SL-47 | Public review and `1.0.0` | SL-46 | Fix lane changes only | The v1.0 platform gate holds | Not ready |

@@ -24,7 +24,7 @@ The requirements list 18 features in five groups.
 | "Safety" | "Safe to open from anyone" | [security](security.md), [browser](browser.md) | SEC-01 to SEC-06, SEC-16, SEC-19, BRW-02 | EXP-03 (18 channels) | Designed (EXP-03) |
 | "Safety" | "Self-contained by default" | [security](security.md), [data-policy](data-policy.md), [packaging](packaging.md) | SEC-07, SEC-08, PKG-01, PKG-03, BRW-04; C39, C49, U13 | EXP-03, EXP-04 | Designed (EXP-03, EXP-04). A remote image also needs a `sources` entry (C49). In v1, only embedded mode fetches an approved data source. The public standalone viewer never fetches (C39, U13). |
 | "Safety" | "Organisation control" | [data-policy](data-policy.md) | SEC-08, U11, U13 | v1: the M2 test of the decision report. v1.1: EXP-21. | Designed (EXP-21). v1 ships decision reports, and v1.1 ships enforcement. |
-| "Safety" | "Your host, your access" | [browser §4.6](browser.md#46-pre-rendered-mode), [security](security.md) | U69, SEC-14, SEC-19 | EXP-15 | Designed (EXP-15). O54 asks about an encrypted file after v1. |
+| "Safety" | "Your host, your access" | [browser §4.6](browser.md#46-pre-rendered-mode), [security](security.md) | U69, SEC-14, SEC-19 | EXP-13, EXP-15 | Designed (EXP-13, EXP-15). O54 asks about an encrypted file after v1. |
 | "Safety" | "Share like a document, not a website" | [browser §4.1](browser.md#41-five-ways-in) | U71 | EXP-16 | Designed (EXP-16) |
 | "Extending" | "New components, same safety" | [components](components.md), [security](security.md) | CMP-14, CMP-15, SEC-09 to SEC-11, PKG-10 to PKG-12 | EXP-12 | Designed (EXP-12) |
 | "Extending" | "Graceful fallback" | [packaging](packaging.md), [components](components.md) | CMP-16, PKG-08, PKG-09 | EXP-11 | Designed (EXP-11) |
