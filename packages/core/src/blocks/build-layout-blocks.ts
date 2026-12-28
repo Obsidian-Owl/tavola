@@ -27,8 +27,9 @@ function findRest(text: string, inline: BuildNode[]): BuildNode[] | undefined {
   if (next === undefined) return [];
   if (next.type === "break") return inline.slice(2);
   if (next.type !== "text" || typeof next.value !== "string") return undefined;
-  const lineEnd = findLineEnd(next.value);
-  if (lineEnd === 0) return undefined;
+  // A character reference such as `&#10;` decodes to a line end that the source does not hold.
+  const lineEnd = findLineEnd(text.slice(next.startUnit, next.startUnit + 2));
+  if (lineEnd === 0 || findLineEnd(next.value) !== lineEnd) return undefined;
   const value = next.value.slice(lineEnd);
   if (value === "") return inline.slice(2);
   next.value = value;

@@ -79,3 +79,8 @@ test("a footnote first cited in an alert title keeps its GitHub number in later 
   const tree = parseTavola("> [!NOTE]\n> **Title [^a]**\n\n## Heading [^b]\n\n[^a]: x\n[^b]: y\n");
   expect(tree.children[1]).toMatchObject({ type: "heading", id: "heading-2" });
 });
+
+test("a character reference that decodes to a line end after the bold text gives no title", () => {
+  const tree = parseTavola("> [!NOTE]\n> **Title**&#10;Body\n");
+  expect(tree.children[0]).not.toHaveProperty("title");
+});
