@@ -116,3 +116,15 @@ test("the contents list holds a heading inside a quote, and marks it current", a
     "true",
   );
 });
+
+test("footnote ids never collide with a heading id such as fn-1", async ({ page }) => {
+  await openViewer(page);
+  const text = `${buildFrontMatter("Notes")}\n# Notes\n\n## fn-1\n\n## fnref-1\n\nA claim.[^a]\n\n[^a]: The source.\n`;
+  await pickFile(page, toFile("notes.tavola.md", text));
+  await waitForDocument(page);
+  await page.locator("sup.tav-footnote-ref a").click();
+  await expect(page).toHaveURL(/#tav:fn-1$/);
+  await expect(page.locator("section.tav-footnotes li")).toBeInViewport();
+  await page.locator("a.tav-footnote-back").click();
+  await expect(page).toHaveURL(/#tav:fnref-1$/);
+});

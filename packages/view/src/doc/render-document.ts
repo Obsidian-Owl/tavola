@@ -60,10 +60,10 @@ function buildFootnotes(builder: BlockBuilder, context: BuildContext): HTMLEleme
     const label = context.footnoteLabels[number - 1] ?? "";
     const definition = context.footnoteDefinitions.get(label);
     const note = makeElement("li");
-    note.id = `fn-${number}`;
+    note.id = `tav:fn-${number}`;
     if (definition !== undefined) note.append(...builder.buildBlocks(definition));
     const back = makeElement("a", "tav-footnote-back", "↩");
-    back.href = `#fnref-${number}`;
+    back.href = `#tav:fnref-${number}`;
     back.ariaLabel = `Back to the reference of note ${number}`;
     note.append(back);
     list.append(note);

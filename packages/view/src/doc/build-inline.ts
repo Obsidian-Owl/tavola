@@ -39,10 +39,11 @@ function buildFootnoteReference(node: Node, context: BuildContext): globalThis.N
     context.footnoteNumbers.set(label, number);
     context.footnoteLabels.push(label);
     // Only the first reference takes the id, so ids stay unique and the back link goes to it.
-    link.id = `fnref-${number}`;
+    // A file id is a lowercase word, so no heading, slug or block id can hold the `:` (grammar §5).
+    link.id = `tav:fnref-${number}`;
   }
   link.textContent = String(number);
-  link.href = `#fn-${number}`;
+  link.href = `#tav:fn-${number}`;
   link.ariaLabel = `Note ${number}`;
   reference.append(link);
   return [reference];
