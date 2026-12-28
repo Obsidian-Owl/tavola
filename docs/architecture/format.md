@@ -45,7 +45,7 @@ A parser reads any Markdown file as a [Tavola document](../glossary.md#3-words-w
 | Heading attributes `{#id}` | Input only | Section 7 |
 | Wikilinks, emoji shortcodes, definition lists | No | They stay text |
 
-Titled callouts with tones are one of the v1 [layout blocks of U68](decision-register.md#owner-decisions-u). SL-62 specifies them. No specification defines footnotes or alerts, so the Tavola test suite defines them. A footnote has a reference and a definition, which W19 (section 11) puts at the end of the body. An alert is a block quote whose first line is the alert name:
+An alert whose first content line, after the `[!KIND]` marker, is all bold is a titled callout, one of the [layout blocks](../spec/layout-blocks.md#6-titled-callouts) of U68. No specification defines footnotes or alerts, so the Tavola test suite defines them. A footnote has a reference and a definition, which W19 (section 11) puts at the end of the body. An alert is a block quote whose first line is the alert name:
 
 ```markdown
 Revenue rose 12% in Q4.[^q4]
@@ -92,7 +92,7 @@ y: revenue
 |---|---|
 | Fence | 3 or more backticks or tildes, with 0 to 3 spaces of indent ([R-SYN-404](../spec/tavola-grammar.md#4-rich-blocks)) |
 | Info string | A writer SHOULD put only the block name in the info string. [R-SYN-405](../spec/tavola-grammar.md#4-rich-blocks) gives the parser rule, and `fence.info-params` is a warning. |
-| Built-in name | An undotted `name-word`, within the length in [pins](pins.md#10-resource-limits). The v1 built-in names are `chart`, `dataset` and `mermaid` ([components §1](components.md#1-how-a-block-becomes-a-view)). |
+| Built-in name | An undotted `name-word`, within the length in [pins](pins.md#10-resource-limits). [Components §1](components.md#1-how-a-block-becomes-a-view) lists the v1 built-in names. |
 | Extension name | `prefix.name`, listed in the front matter key `extensions` ([packaging §6.1](packaging.md#61-names)) |
 | Mapping body | One Tavola YAML mapping. If the first non-space character is `{`, one JSON object (RFC 8259). It MUST NOT start with a `---` line. |
 | Payload body | An optional header between two `---` lines, then the payload, byte for byte. The header holds one Tavola YAML mapping or JSON object. The `mermaid` header has one narrower form ([Mermaid subset §1](../spec/mermaid-subset.md#1-accepted-constructs)). |
@@ -104,7 +104,7 @@ In Tavola mode, a fence is a rich block in two cases. Its name is a built-in nam
 
 A dotted name that `extensions` does not list gives the note `syntax.extension-undeclared`. A `chart` or `dataset` fence in a plain-mode file gives the warning `syntax.mode-undeclared`, with a fix that adds the version line.
 
-**Reserved names.** Tavola reserves these names for built-in blocks: `math`, `map`, `kpi`, `card`, `grid`, `tabs`, `callout`, `figure`, `embed` and `toc`. U68 makes `kpi`, `card`, `grid`, `callout` and `toc` v1 layout blocks; the others stay later. A new built-in name MUST NOT be a name or alias in Linguist, Shiki, Prism or highlight.js, unless the body is that language.
+**Reserved names.** Tavola reserves these names for built-in blocks: `math`, `map`, `kpi`, `card`, `grid`, `tabs`, `callout`, `figure`, `embed` and `toc`. `kpi` is a v1 built-in name. The other v1 [layout blocks](../spec/layout-blocks.md) use other forms (U74), so `card`, `grid`, `callout` and `toc` stay reserved as fence names. A new built-in name MUST NOT be a name or alias in Linguist, Shiki, Prism or highlight.js, unless the body is that language.
 
 ## 5. Tavola YAML
 
@@ -205,7 +205,7 @@ Tavola reserves the form `:::name[label]{attrs}` for reserved containers (SYN-09
 - A v1 validator reports `syntax.container-reserved` as a warning.
 - A v1 writer MUST NOT write reserved containers (W20).
 
-These rules hold for every name until SL-62 merges. SL-62 then replaces them for the layout blocks of U68.
+These rules hold for every name except `grid`, `details` and `toc` in Tavola mode. Those three are [layout blocks](../spec/layout-blocks.md#1-layout-containers) (U68, U74).
 
 ## 10. The Tavola tree
 
@@ -236,7 +236,7 @@ Parsers accept all of CommonMark. Writers follow W01 to W21 (SYN-11), so that ag
 | W17 | No raw HTML except the four mapped tags. No HTML comments except the heading id comment and the asset section. | Hidden or dropped content |
 | W18 | Explicit heading ids as `<!-- id: x -->` at the end of the heading line, with no space before it (U72) | Visible id markup |
 | W19 | Footnote labels with lowercase letters, digits and hyphens. Definitions at the end of the body, in reference order. | Lost definitions |
-| W20 | No `:::` reserved containers in v1 | Reserved syntax |
+| W20 | No `:::` containers in v1, except `grid`, `details` and `toc`. A blank line after the opening fence line and before the closing one. A callout title alone on the alert's second line. | Reserved syntax; content that other tools join to a fence line |
 | W21 | No flow mappings, and no flow sequences of mappings, in block bodies and headers. Write block style. | Agent errors in flow syntax |
 
 A setext heading gives the warning `syntax.setext-heading`, and indented code gives the note `syntax.indented-code`.
@@ -285,6 +285,6 @@ The [decision register](decision-register.md#01-syntax-and-document-model-syn) h
 ## Read next
 
 - [Packaging](packaging.md): the file, versions, assets, fallback and extensions.
-- [Components](components.md): the `chart`, `dataset` and `mermaid` bodies.
+- [Components](components.md): the `chart`, `dataset`, `kpi` and `mermaid` bodies.
 - [Validator](validator.md): stages, diagnostics and fence repair.
 - [Tavola grammar](../spec/tavola-grammar.md), [front matter schema](../spec/schemas/front-matter.schema.json), [tree types](../spec/tree-types.md).

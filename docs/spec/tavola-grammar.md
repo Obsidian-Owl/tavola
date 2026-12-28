@@ -144,7 +144,7 @@ legacy-id       = 1*WSP "{#" id "}"                   ; ends an ATX heading line
 
 ## 6. Reserved containers
 
-v1 parses this form and shows its content in place. A v1 writer MUST NOT write it.
+v1 parses this form and shows its content in place. A v1 writer MUST NOT write it, except the `grid`, `details` and `toc` [layout containers](layout-blocks.md#1-layout-containers).
 
 ```abnf
 container-open  = indent 3*":" *WSP name-word [ label ] [ attributes ] *WSP EOL

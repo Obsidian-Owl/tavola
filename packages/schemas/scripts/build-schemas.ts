@@ -131,7 +131,7 @@ const UNREAD_KEYWORDS = new Set([
   "then",
 ]);
 /** The schemas that `@tavola/core` types values by. The others ship only as checks. */
-const TYPED_SCHEMAS = new Set(["chart", "dataset", "front-matter"]);
+const TYPED_SCHEMAS = new Set(["chart", "dataset", "front-matter", "kpi"]);
 /** The keywords whose value maps names to schemas, so every name stays. */
 const NAMED_SCHEMAS = new Set(["$defs", "properties"]);
 

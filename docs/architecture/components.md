@@ -1,9 +1,9 @@
-# Blocks: chart, dataset, mermaid and extensions
+# Blocks: chart, dataset, kpi, mermaid and extensions
 
 > **Summary**
-> - **What:** the three built-in rich blocks and the contract for extension blocks. This file also gives the fallback, accessibility and index text rules.
+> - **What:** the four built-in rich blocks and the contract for extension blocks. This file also gives the fallback, accessibility and index text rules.
 > - **Who:** authors and agents who write blocks. People who build the renderer, the validator or an extension.
-> - **Decision:** v1 has three typed built-in blocks: `dataset`, `chart` and `mermaid`. Each drawing engine and extension returns an inert scene, or diagram PNG bytes (§5), which the renderer checks and draws.
+> - **Decision:** v1 has four typed built-in blocks: `dataset`, `chart`, `kpi` and `mermaid`. Each drawing engine and extension returns an inert scene, or diagram PNG bytes (§5), which the renderer checks and draws.
 
 **Status:** current. **Read next:** [format](format.md) for the fence and the YAML rules, [browser](browser.md) for the frames, [spec](../spec/README.md) for the schemas and grammars.
 
@@ -11,14 +11,17 @@
 
 Only the renderer draws to the page, and only from a checked scene, checked PNG bytes of a diagram or a typed table.
 
+The v1 built-in names are `chart`, `dataset`, `kpi` and `mermaid`. A `kpi` block is a row of tiles ([layout blocks §5](../spec/layout-blocks.md#5-kpi-tiles)), and [kpi.schema.json](../spec/schemas/kpi.schema.json) checks its body.
+
 ```mermaid
 flowchart LR
   accTitle: How a block becomes a view
-  accDescr: The renderer parses a rich block, resolves its data, and sends charts, diagrams and extensions to sandboxed frames. Each frame returns a scene, or the Diagram frame returns PNG bytes in the case of section 5. The renderer checks and draws the result.
+  accDescr: The renderer parses a rich block, resolves its data, builds tables and KPI tiles with DOM calls, and sends charts, diagrams and extensions to sandboxed frames. Each frame returns a scene, or the Diagram frame returns PNG bytes in the case of section 5. The renderer checks and draws the result.
   B["Rich block source"] --> P["Parse; check against the catalogue entry"]
   P -->|"error"| F["Placeholder"]
   P --> R["Resolve datasets to typed tables"]
   R --> T["Table built with DOM calls"]
+  P --> K["KPI tiles built with DOM calls"]
   R --> C["Chart compiler: locked Vega-Lite spec"]
   C --> V["Scene frame: Vega Worker"]
   R --> X["Scene frame: extension Worker"]
@@ -184,7 +187,7 @@ Each block type has one render path. The page holds no code of the chart engine 
 
 | Block type | Where the code runs | What the renderer gets |
 |---|---|---|
-| `dataset`, placeholder | Trusted viewer code in the page | A typed table, DOM text and a `<pre>`. The viewer code makes them with `createElement` and `textContent`. |
+| `dataset`, `kpi`, placeholder | Trusted viewer code in the page | A typed table, tiles, DOM text and a `<pre>`. The viewer code makes them with `createElement` and `textContent`. |
 | `chart` | Vega in a Worker in the Scene frame | A scene |
 | `mermaid` | Mermaid in the Diagram frame | A scene, or PNG bytes |
 | Extension | A Wasm core module in a Worker in the Scene frame | A scene and an `accessible` output |
@@ -282,7 +285,7 @@ The [decision register](decision-register.md#02-components-cmp) holds each recor
 
 ## Why this design
 
-- **A checked vocabulary of three blocks.** The main agent risk is wrong data, not broken syntax. A typed block lets the validator check each column name and type.
+- **A checked vocabulary of four blocks.** The main agent risk is wrong data, not broken syntax. A typed block lets the validator check each column name and type.
 - **Errors, not silent guesses.** A viewer that ignores an unknown data field can draw wrong data with no sign. A placeholder shows the title, the description and the data instead.
 - **Data, never markup.** Charts, diagrams and extensions all return a scene. One check then protects the page, the pre-render and the PDF.
 - **A Mermaid subset.** GitHub still draws each valid diagram, and the subset removes the Mermaid features that published security advisories name.

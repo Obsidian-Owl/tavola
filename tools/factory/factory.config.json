@@ -128,6 +128,7 @@
       "docs/spec/schemas/front-matter.schema.json": "kebab-case",
       "docs/spec/schemas/chart.schema.json": "kebab-case",
       "docs/spec/schemas/dataset.schema.json": "kebab-case",
+      "docs/spec/schemas/kpi.schema.json": "kebab-case",
       "docs/spec/schemas/policy.schema.json": "kebab-case",
       "docs/spec/schemas/theme.schema.json": "kebab-case",
       "docs/spec/schemas/diagnostic.schema.json": "camelCase",

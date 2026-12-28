@@ -184,7 +184,15 @@ The core chooses the layout with this table. The first row that matches wins.
 
 In a text-and-visual `split`, the text cell takes `left` and the visual takes `right`, whatever the source order. The order for screen readers follows the source order, not the region order. A slide that shows only its title, because all its prose went to the notes, gives `deck.statement-slide`.
 
-**Layout override (U12).** The automatic layout is the default. `> [!layout NAME]` chooses one of the eight layouts above, and adds no grid block. Another name gives `deck.layout-unknown`. The override SHOULD be the first block after the slide heading (§4, rule 7). If the layout cannot hold the cells, the slide keeps its automatic layout, and `deck.layout-mismatch` reports it.
+**Layout override (U12).** The automatic layout is the default. `> [!layout NAME]` chooses one of the eight layouts above. Another name gives `deck.layout-unknown`. The override SHOULD be the first block after the slide heading (§4, rule 7). If the layout cannot hold the cells, the slide keeps its automatic layout, and `deck.layout-mismatch` reports it.
+
+**Layout blocks (U68).** Each [layout block](../spec/layout-blocks.md) forms cells in one way:
+
+- A `grid` forms its own slide part. Each card or grid cell becomes one slide cell, and rows 6 to 10 choose the layout by the slide cell count. The `grid` layout is only the layout for four cells. The `grid` block does not imply it.
+- A `kpi` block is one visual cell.
+- A titled callout is a text cell, as any alert is.
+- A `details` section shows open, with its label as a bold first line.
+- The deck leaves out a `toc`.
 
 ## 6. Canvas and overflow
 

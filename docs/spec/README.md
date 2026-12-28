@@ -10,6 +10,7 @@ This folder holds the normative reference: grammars, types, schemas and registri
 |---|---|---|
 | [tavola-grammar.md](tavola-grammar.md) | Grammar of the Tavola layer and of Tavola YAML | [format](../architecture/format.md) |
 | [tree-types.md](tree-types.md) | TypeScript types of the Tavola tree, with a JSON example | [format](../architecture/format.md) |
+| [layout-blocks.md](layout-blocks.md) | Syntax, tree, fallback and requirements of the six layout blocks | [format](../architecture/format.md) |
 | [assets-section.md](assets-section.md) | Layout of the asset section at the end of a file | [packaging](../architecture/packaging.md) |
 | [dataset-csv.md](dataset-csv.md) | CSV dialect of the `csv` key, and the lexical form of each field type | [components](../architecture/components.md) |
 | [mermaid-subset.md](mermaid-subset.md) | Tavola subset of Mermaid for the `mermaid` block | [components](../architecture/components.md) |
@@ -33,6 +34,7 @@ This folder holds the normative reference: grammars, types, schemas and registri
 | [extension-manifest.schema.json](schemas/extension-manifest.schema.json) | Extension manifest | [packaging](../architecture/packaging.md) |
 | [chart.schema.json](schemas/chart.schema.json) | Body of a `chart` block | [components](../architecture/components.md) |
 | [dataset.schema.json](schemas/dataset.schema.json) | Body of a `dataset` block | [components](../architecture/components.md) |
+| [kpi.schema.json](schemas/kpi.schema.json) | Body of a `kpi` block | [components](../architecture/components.md) |
 | [theme.schema.json](schemas/theme.schema.json) | Theme file, one DTCG resolver file | [themes-and-pdf](../architecture/themes-and-pdf.md) |
 | [policy.schema.json](schemas/policy.schema.json) | Organisation policy, a viewer configuration | [data-policy](../architecture/data-policy.md) |
 | [diagnostic.schema.json](schemas/diagnostic.schema.json) | One validator diagnostic | [validator](../architecture/validator.md) |

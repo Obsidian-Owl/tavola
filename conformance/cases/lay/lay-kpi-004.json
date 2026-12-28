@@ -1,0 +1,16 @@
+{
+  "id": "lay-kpi-004",
+  "requirement": "R-LAY-504",
+  "classes": ["parser"],
+  "since": "1.0",
+  "source": "docs/spec/layout-blocks.md",
+  "input": {
+    "text": "```kpi\nid: q4\ntiles:\n  - label: Revenue\n    value: $4.2M\n```\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": { "type": "root", "mode": "plain", "children": [{ "type": "code", "lang": "kpi" }] },
+    "diagnostics": []
+  }
+}
