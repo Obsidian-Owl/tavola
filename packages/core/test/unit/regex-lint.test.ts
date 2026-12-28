@@ -129,13 +129,15 @@ test("a string that holds a comment start hides no disable", () => {
   expect(findRegexDisables(source)).toHaveLength(1);
 });
 
-test("no folder below the root holds its own lint config, which could turn the rules off", () => {
+test("no lint config but the root .oxlintrc.json exists, since one could turn the rules off", () => {
   const skipped = /(?:^|\/)(?:node_modules|\.git|dist|\.stryker-tmp)(?:\/|$)/u;
   const listed = readdirSync(ROOT, { recursive: true, encoding: "utf8" }).filter(
     (file) => !skipped.test(file),
   );
-  const nested = listed.filter((file) =>
-    /\/(?:\.?oxlintrc\.json|\.eslintrc(?:\.\w+)?|eslint\.config\.\w+)$/u.test(file),
+  const nested = listed.filter(
+    (file) =>
+      file !== ".oxlintrc.json" &&
+      /(?:^|\/)\.?(?:oxlint|eslint)(?:rc|\.config)(?:\.\w+)*$/u.test(file),
   );
   expect(listed.length).toBeGreaterThan(100);
   expect(nested).toEqual([]);
