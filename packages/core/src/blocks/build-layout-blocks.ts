@@ -40,7 +40,7 @@ function findRest(text: string, inline: BuildNode[]): BuildNode[] | undefined {
 }
 
 /** Set `title` on an alert whose first line is one `strong` node (R-LAY-601 to R-LAY-603). */
-function buildAlertTitle(text: string, alert: BuildNode): void {
+function setAlertTitle(text: string, alert: BuildNode): void {
   const paragraph = alert.children?.[0];
   if (paragraph?.type !== "paragraph") return;
   const inline = paragraph.children ?? [];
@@ -152,6 +152,6 @@ function setStatuses(children: BuildNode[]): void {
 /** Set alert titles, then the status of each layout container in Tavola mode. */
 export function buildLayoutBlocks(text: string, children: BuildNode[], isTavola: boolean): void {
   // Alerts stand only at the root (format §2).
-  for (const node of children) if (node.type === "alert") buildAlertTitle(text, node);
+  for (const node of children) if (node.type === "alert") setAlertTitle(text, node);
   if (isTavola) setStatuses(children);
 }
