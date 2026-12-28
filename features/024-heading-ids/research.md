@@ -9,7 +9,7 @@
 
 ## 1. GitHub probes
 
-On 28 December 2026, two probe files went to this branch, in commits `107d99f` and `8bc846d`. The contents API with the `application/vnd.github.html` media type gave the rendered HTML. Each heading anchor has the id `user-content-` and the slug. Later commits removed the probes.
+On 28 December 2026, three probe files went to this branch, in commits `107d99f`, `8bc846d` and `726b7f6`. The contents API with the `application/vnd.github.html` media type gave the rendered HTML. Each heading anchor has the id `user-content-` and the slug. Later commits removed the probes.
 
 | Heading source | GitHub id |
 |---|---|
@@ -36,12 +36,20 @@ On 28 December 2026, two probe files went to this branch, in commits `107d99f` a
 | `## Digits 123 ٣ ½ ²` | `digits-123-٣--` |
 | `## Script <script>x</script> tail` | `script-scriptxscript-tail` |
 | `## Dup`, `## Dup`, `## Dup-1`, `## Dup` | `dup`, `dup-1`, `dup-1-1`, `dup-2` |
+| `## Pi <?php x ?> end`, and the same with CDATA and a declaration | `pi--end`, `cdata--end`, `decl--end` |
+| `## Upper <SCRIPT>q</SCRIPT> end` | `upper-scriptqscript-end` |
+| `## Attr <b class="k">w</b> end` | `attr-w-end` |
+| `## Title <title>t</title> end` | `title-titlettitle-end` |
+| `#` | No anchor |
+| `## Bad<!-- id: Yes -->` | `bad` |
+| `> ## Quoted` and `- ## Listed` | `quoted` and `listed` |
+| `## Named[^note] ref and [^1] again` | `named1-ref-and-2-again` |
 
 Three findings shape the spec:
 
 - With no space before the id comment, GitHub gives the clean slug. A tab there gives no `-`, because the slug drops the tab.
 - GitHub reads the rendered text. Raw HTML tags add nothing, and a `<script>` tag that the GFM tag filter escapes adds its text. An image adds nothing.
-- GitHub reads a legacy `{#id}` ending as text, and a footnote reference as its number.
+- GitHub reads a legacy `{#id}` ending as text, and a footnote reference as its number in reference order. An empty heading gets no anchor.
 
 ## 2. The kept characters
 

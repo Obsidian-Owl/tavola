@@ -39,8 +39,7 @@ The probes show the text that GitHub reads. Each node adds its text, in order:
 | `text`, `inlineCode` | Its value, with entities and escapes decoded |
 | `emphasis`, `strong`, `delete`, `link`, `linkReference`, `subscript`, `superscript`, `keyboard` | The text of its children |
 | `image`, `imageReference`, `break`, `comment` | Nothing |
-| Inline `html` that is one tag | Nothing, unless the tag name is one of the nine of the GFM tag filter. Then its value. |
-| Other inline `html` | Its value |
+| Inline `html` | Nothing, unless it is a tag whose name, in any case, is one of the nine of the GFM tag filter. Then its value. |
 | `footnoteReference` | Its number on GitHub: the order of the first reference to its label |
 
 ## 4. Non-goals
@@ -53,7 +52,7 @@ The probes show the text that GitHub reads. Each node adds its text, in order:
 
 - Two comments end a heading: only the last can be the id. The other stays a comment.
 - An id comment with an invalid id, such as `<!-- id: Yes -->`, stays a comment. SL-27 reports `id.invalid` from it.
-- A heading with no text, such as `#`, has the slug `""`. A second one has the slug `-1`, by FR-006.
+- A heading with no slug text, such as `#`, has the slug `""`. GitHub gives it no anchor, so it takes no suffix and adds no count.
 - A legacy ending with no space before it, such as `## A{#a}`, stays text.
 
 ## 6. Open questions
