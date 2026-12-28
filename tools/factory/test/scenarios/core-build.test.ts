@@ -62,11 +62,15 @@ describe("end-to-end skeleton", () => {
     assert.ok(task !== undefined, "mise.toml has no task test:unit");
     const run = /^run = "(.+)"$/m.exec(task)?.[1];
     assert.ok(run?.includes("vitest") === true, "test:unit does not run Vitest");
-    const probe = spawnSync(process.execPath, ["-p", "process.env.NODE_V8_COVERAGE ?? ''"], {
-      encoding: "utf8",
-      env: childEnvironment(),
-    });
-    assert.equal(probe.stdout.trim(), "", "the child run takes coverage from factory:test");
+    const probe = spawnSync(
+      process.execPath,
+      ["-p", "JSON.stringify(process.env.NODE_V8_COVERAGE)"],
+      {
+        encoding: "utf8",
+        env: childEnvironment(),
+      },
+    );
+    assert.equal(probe.stdout.trim(), '""', "the child run takes coverage from factory:test");
     const result = spawnSync("sh", ["-c", run], {
       cwd: REPO_ROOT,
       encoding: "utf8",
