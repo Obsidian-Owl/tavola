@@ -247,11 +247,12 @@ function fence(text: string, language: string): string {
 
 /**
  * Whether `text` holds a character a page would hide: a control other than tab and line feed,
- * a format, direction or default ignorable mark, a variation selector, a line or paragraph
- * separator, or a lone surrogate (FR-007).
+ * a format, direction or default ignorable mark (which covers the variation selectors), a line
+ * or paragraph separator, a lone surrogate, a private use or unassigned code point, or the
+ * braille blank (FR-007).
  */
 function hidesText(text: string): boolean {
-  return /(?![\t\n])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}\p{Default_Ignorable_Code_Point}\p{Variation_Selector}]/u.test(
+  return /(?![\t\n])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}\p{Co}\p{Cn}\p{Default_Ignorable_Code_Point}\u2800]/u.test(
     text,
   );
 }
@@ -545,6 +546,10 @@ export function renderUserDocs(inputs: UserDocsInputs): Map<string, string> {
   for (const category of inputs.categories)
     for (const rule of category.rules)
       pages.set(`${USER_DOCS}/rules/${rule.id}.md`, renderRule(rule, category, inputs));
+  for (const [path, text] of pages) {
+    const line = text.split("\n").findIndex((row) => hidesText(row));
+    if (line !== -1) throw new Error(`${path}:${line + 1}: a source text holds a hidden character`);
+  }
   return pages;
 }
 

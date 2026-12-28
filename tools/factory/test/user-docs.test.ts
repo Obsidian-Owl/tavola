@@ -78,6 +78,65 @@ describe("renderUserDocs", () => {
     assert.match(page, /## Body examples\n\n```json\n\{\n {2}"name": "plain"\n\}\n```/);
   });
 
+  it("links, never shows, an input with any one hidden character", () => {
+    const samples = [
+      "\u2028",
+      "\u2029",
+      "\ud800",
+      "\r",
+      "\ue000",
+      "\u{f0000}",
+      "\u0378",
+      "\u2800",
+      "\ufe0f",
+    ];
+    for (const sample of samples) {
+      const spec = {
+        path: "docs/spec/grammar.md",
+        title: "Grammar",
+        requirements: [{ id: "R-SYN-001", text: "One.", heading: "1. Ids" }],
+      };
+      const cases = [caseOf("syn-a-001", "R-SYN-001", `a${sample}b\n`)];
+      const page =
+        renderUserDocs(inputsOf({ specs: [spec], cases })).get(
+          "docs/user/requirements/grammar.md",
+        ) ?? "";
+      assert.ok(page.includes("syn-a-001"), page);
+      assert.ok(!page.includes("```"), `shows ${JSON.stringify(sample)}`);
+    }
+  });
+
+  it("fences an input with a fence one longer than its longest run of backticks", () => {
+    const spec = {
+      path: "docs/spec/grammar.md",
+      title: "Grammar",
+      requirements: [{ id: "R-SYN-001", text: "One.", heading: "1. Ids" }],
+    };
+    const cases = [caseOf("syn-a-001", "R-SYN-001", "`````md\nx\n`````\n")];
+    const page =
+      renderUserDocs(inputsOf({ specs: [spec], cases })).get("docs/user/requirements/grammar.md") ??
+      "";
+    assert.ok(page.includes("``````markdown\n`````md\nx\n`````\n``````\n"), page);
+    assert.ok(!page.includes("```````"), page);
+  });
+
+  it("stops on any source text with a hidden character, and names the page and line", () => {
+    const spec = {
+      path: "docs/spec/grammar.md",
+      title: "Grammar",
+      requirements: [{ id: "R-SYN-001", text: "A\u202eB.", heading: "1. Ids" }],
+    };
+    assert.throws(
+      () => renderUserDocs(inputsOf({ specs: [spec] })),
+      /docs\/user\/requirements\/grammar\.md:\d+: a source text holds a hidden character/,
+    );
+    const key = schemaOf("theme", { properties: { "a\u202eb": { type: "string" } } });
+    assert.throws(
+      () => renderUserDocs(inputsOf({ schemas: [key] })),
+      /docs\/user\/README\.md:\d+|docs\/user\/schemas\/theme\.md:\d+/,
+    );
+  });
+
   it("stops on a schema text with a hidden character, and names the file and property", () => {
     for (const [body, property] of [
       [{ title: "A\u202eB" }, "the title"],
@@ -116,7 +175,7 @@ describe("renderUserDocs", () => {
             caseOf("syn-a-001", "R-SYN-001", "a\u202eb\n"),
             caseOf("syn-b-001", "R-SYN-002", "x".repeat(1001)),
             caseOf("syn-c-001", "R-SYN-003", "a\u061cb\n"),
-            caseOf("syn-d-001", "R-SYN-004", "a\u0085b\u2028\n"),
+            caseOf("syn-d-001", "R-SYN-004", "a\u0085b\n"),
             caseOf("syn-e-001", "R-SYN-005", "a\u{e0100}b\u3164\n"),
           ],
         }),
