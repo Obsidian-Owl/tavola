@@ -1,0 +1,24 @@
+{
+  "id": "lay-mode-002",
+  "requirement": "R-LAY-102",
+  "classes": ["parser"],
+  "since": "1.0",
+  "source": "docs/spec/layout-blocks.md",
+  "input": { "text": ":::grid{columns=9}\n\nText.\n\n:::\n", "fileName": "case.md" },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "children": [
+        {
+          "type": "container",
+          "name": "grid",
+          "attributes": { "columns": "9" },
+          "children": [{ "type": "paragraph" }]
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}

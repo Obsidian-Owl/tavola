@@ -1,0 +1,24 @@
+{
+  "id": "lay-grid-003",
+  "requirement": "R-LAY-202",
+  "classes": ["parser"],
+  "since": "1.0",
+  "source": "docs/spec/layout-blocks.md",
+  "input": {
+    "text": ":::grid{columns=0}\n\nA.\n\n:::\n\n:::grid{columns=5}\n\nB.\n\n:::\n\n:::grid{columns=two}\n\nC.\n\n:::\n\n:::grid{columns=\"03\"}\n\nD.\n\n:::\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "children": [
+        { "type": "container", "name": "grid", "status": "invalid" },
+        { "type": "container", "name": "grid", "status": "invalid" },
+        { "type": "container", "name": "grid", "status": "invalid" },
+        { "type": "container", "name": "grid", "status": "invalid" }
+      ]
+    },
+    "diagnostics": []
+  }
+}

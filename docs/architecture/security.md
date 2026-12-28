@@ -179,6 +179,7 @@ Trusted viewer code applies fixed limits, with a fallback for each limit (SEC-17
 | CSV dataset: bytes, rows, columns, cells, characters in a table cell | The block shows its source as code. |
 | CSV cells for each file | Extra datasets show their source as code. |
 | Chart: marks, series | The block shows its source as code. |
+| Layout blocks: cards in a `grid`, `toc` blocks for each file | The block shows by its fallback ([R-LAY-103](../spec/layout-blocks.md#1-layout-containers)). |
 | Diagram: characters, nodes, edges | The block shows its source as code. |
 | Extension: module size, memory, time | Placeholder with the reason |
 | Scene: bytes, nodes, depth | Placeholder |
@@ -213,6 +214,8 @@ The agent view shows the text of the doc view (SEC-16). For each hidden carrier,
 | Stray line in the asset section, or a size or SHA-256 mismatch | [`asset.invalid`](../spec/rules.md#asset-rules), [`asset.mismatch`](../spec/rules.md#asset-rules) | The asset section as text | The asset section as text |
 
 The [rule registry](../spec/rules.md#registry) gives the trigger, the severity and the fix of each rule. [Pins §10](pins.md#10-resource-limits) gives the HTML comment limit, the comment limit and the alt text limit. Each carrier uses the character properties of the [pinned Unicode version](pins.md#3-standards). No `safety` rule reports a code point of an RGI emoji sequence (UTS #51), and the viewer shows the emoji. The heading id comment and the asset section are structure, not hidden comments. The signature line on line 2 is a YAML comment ([§9](#9-signature)).
+
+**Layout blocks.** A closed [`details` section](../spec/layout-blocks.md#3-collapsible-sections) is not a hidden carrier. Its summary line always shows. Find in page opens it, and print, the PDF export, the deck, the indexer and the agent view show its content. Notices about the whole document, such as the signature state, stand only in viewer chrome, outside every layout block. The markers above stay in place inside every layout block, and in an alert's `title` ([tree rules](../spec/tree-types.md#1-tree-rules)). A title, label, summary or tile in a layout block is document text, in the document's own type.
 
 **Marker form.** A marker names the hidden code point as `⟦U+XXXX⟧`, for example `⟦U+E0041⟧`. The viewer and the agent view use this one form. This section is its home.
 

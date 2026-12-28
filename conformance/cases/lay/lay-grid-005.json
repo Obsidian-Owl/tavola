@@ -1,0 +1,29 @@
+{
+  "id": "lay-grid-005",
+  "requirement": "R-LAY-204",
+  "classes": ["parser"],
+  "since": "1.0",
+  "source": "docs/spec/layout-blocks.md",
+  "input": {
+    "text": "::::grid\n\n### Outer card\n\n:::grid\n\nInner.\n\n:::\n\n::::\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "children": [
+        {
+          "type": "container",
+          "name": "grid",
+          "status": "ok",
+          "children": [
+            { "type": "heading" },
+            { "type": "container", "name": "grid", "status": "invalid" }
+          ]
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}

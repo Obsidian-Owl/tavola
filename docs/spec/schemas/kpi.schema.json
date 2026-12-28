@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://obsidian-owl.github.io/tavola/schemas/1.0/kpi.schema.json",
+  "$comment": "Draft address until the M0 exit sets the project domain (U10, ENG-19). Owner: docs/architecture/format.md.",
+  "title": "Tavola kpi block body, version 1.0",
+  "description": "Body of a kpi block: one row of KPI tiles (U68, U74). Every tile value is a string, so a plain scalar such as 4.20 keeps its source text. The schema uses anyOf only, never oneOf, not or if. The tile limit equals a resource limit in pins (docs/architecture/pins.md section 10), so a longer list gives limit.exceeded only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "tiles"],
+  "properties": {
+    "id": { "$ref": "dataset.schema.json#/$defs/id" },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "Visible title of the row and its accessible name."
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
+      "description": "Visible caption and accessible description of the row."
+    },
+    "tiles": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": { "$ref": "#/$defs/tile" },
+      "description": "The tiles, in reading order."
+    }
+  },
+  "$defs": {
+    "tile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "value"],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "What the value measures, such as Revenue."
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "description": "The large figure, as the reader sees it, such as $4.2M."
+        },
+        "change": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "The change and its base, such as +12% on Q3. The text carries the direction, never the colour alone."
+        },
+        "tone": {
+          "enum": ["good", "bad", "neutral"],
+          "description": "Whether the change is good or bad news. It sets a colour beside the change text."
+        }
+      }
+    }
+  }
+}

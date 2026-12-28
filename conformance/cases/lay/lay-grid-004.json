@@ -1,0 +1,16 @@
+{
+  "id": "lay-grid-004",
+  "requirement": "R-LAY-203",
+  "classes": ["parser"],
+  "since": "1.0",
+  "source": "docs/spec/layout-blocks.md",
+  "input": { "text": ":::grid\n:::\n", "fileName": "case.tavola.md" },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "children": [{ "type": "container", "name": "grid", "status": "invalid", "children": [] }]
+    },
+    "diagnostics": []
+  }
+}

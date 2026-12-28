@@ -12,6 +12,7 @@
 | [Tavola diagnostic](schemas/diagnostic.md) | 19 |
 | [Tavola 1.0 extension manifest](schemas/extension-manifest.md) | 23 |
 | [Tavola 1.0 front matter (Tavola mode)](schemas/front-matter.md) | 16 |
+| [Tavola kpi block body, version 1.0](schemas/kpi.md) | 4 |
 | [Tavola organisation policy](schemas/policy.md) | 8 |
 | [Tavola theme file](schemas/theme.md) | 8 |
 
@@ -20,6 +21,7 @@
 | Page | Requirements | With a case |
 |---|---|---|
 | [Asset section](requirements/assets-section.md) | 11 | 9 |
+| [Layout blocks](requirements/layout-blocks.md) | 26 | 26 |
 | [Tavola grammar](requirements/tavola-grammar.md) | 83 | 42 |
 
 ## Rules
@@ -37,6 +39,8 @@
 | [`syntax.block-unknown-newer`](rules/syntax.block-unknown-newer.md) | note | Structure |
 | [`syntax.raw-html`](rules/syntax.raw-html.md) | warning | Structure |
 | [`syntax.container-reserved`](rules/syntax.container-reserved.md) | warning | Structure |
+| [`syntax.layout-invalid`](rules/syntax.layout-invalid.md) | warning | Structure |
+| [`syntax.card-container`](rules/syntax.card-container.md) | warning | Structure |
 | [`syntax.setext-heading`](rules/syntax.setext-heading.md) | warning | Structure |
 | [`syntax.indented-code`](rules/syntax.indented-code.md) | note | Structure |
 

@@ -1,0 +1,9 @@
+{
+  "id": "q4-headlines",
+  "title": "Q4 at a glance",
+  "tiles": [
+    { "label": "Revenue", "value": "$4.2M", "change": "+12% on Q3", "tone": "good" },
+    { "label": "Churn", "value": "2.1%", "change": "+0.4 points on Q3", "tone": "bad" },
+    { "label": "Customers", "value": "1,240" }
+  ]
+}

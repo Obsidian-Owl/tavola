@@ -152,7 +152,7 @@ describe("schemas and tree types", () => {
     const schemaNames = readdirSync(SPEC_SCHEMA_DIR)
       .filter((fileName) => fileName.endsWith(SCHEMA_SUFFIX))
       .map((fileName) => fileName.slice(0, -SCHEMA_SUFFIX.length));
-    assert.equal(schemaNames.length, 7, "docs/spec/schemas does not hold seven schemas");
+    assert.equal(schemaNames.length, 8, "docs/spec/schemas does not hold eight schemas");
     assert.deepEqual(
       readdirSync(EXAMPLE_DIR).toSorted(),
       schemaNames.toSorted(),

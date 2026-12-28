@@ -18,6 +18,7 @@ import {
 const BUILT_IN_KINDS: ReadonlyMap<string, BlockKind> = new Map([
   ["chart", "mapping"],
   ["dataset", "mapping"],
+  ["kpi", "mapping"],
   ["mermaid", "payload"],
 ]);
 const SPACE = /[ \t]/;
