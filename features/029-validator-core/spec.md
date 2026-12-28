@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** `validate` in `@tavola/core` runs the validator stages and gives the Parse, Structure and Schema diagnostics. `tavola check` prints them in five formats.
 > - **Who:** each author, agent and CI job that checks a Tavola file, and the sessions of SL-28, SL-29 and SL-74 to SL-76. The project lead reviews this spec.
-> - **Decision:** one validator for every tool, with full locations and the 32 rules of FR-006. No fixes, and no stage 6 to 8 rules.
+> - **Decision:** one validator for every tool, with full locations and the 34 rules of FR-006. No fixes, and no stage 6 to 8 rules.
 
 **Status:** current. **Read next:** [brief](brief.md#2-lane-and-appetite), [plan](plan.md), [validator](../../docs/architecture/validator.md#1-stages), [rule registry](../../docs/spec/rules.md#registry).
 
@@ -48,7 +48,7 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/`. A Validator
 | FR-003 | The validator MUST sort the list by `byteStart`, then by rule id, and keep the order of equal pairs. A rule reports one problem once. |
 | FR-004 | Each location MUST hold the byte range, 1-based lines and columns in code points, and `snippet`. A diagnostic in a rich block holds `block`, and one in a body holds `pointer`. Each diagnostic holds `url` and `fingerprint`, as [diagnostic](../../docs/spec/diagnostic.md#field-rules) defines them. |
 | FR-005 | No diagnostic of this slice MUST hold `fixes`. SL-74 adds them. |
-| FR-006 | The validator MUST report 32 rules by their registry rows. They are every `meta`, `id` and `asset` rule, and `limit.exceeded`. They also hold every `syntax` and `schema` rule except `syntax.block-unknown-newer` and `schema.diagram-subset`. |
+| FR-006 | The validator MUST report 34 rules by their registry rows. They are every `meta`, `id` and `asset` rule, and `limit.exceeded`. They also hold every `syntax` and `schema` rule except `syntax.block-unknown-newer` and `schema.diagram-subset`. |
 | FR-007 | Each rule of FR-006 MUST have a Validator class case that reports it. It also needs a case of a near miss with no diagnostic. A case of a rule outside `parse` lists only the `validator` class. Each case cites a requirement id of FR-015. `id.removed` needs a Git base, so S-007 proves it in place of a case. |
 | FR-008 | `tavola-check.json` holds one member, `rules`, an object of rule id to `error`, `warning`, `note` or `off`. It MAY raise a rule, or set a `warning` or `note` to `off`. A change that lowers or turns off a rule of the conformance set MUST stop the run with exit code 2. So MUST an unknown member or rule id. |
 | FR-009 | `text` gives one line per diagnostic, in the form `file:line:column: severity rule message`, then a summary. `agent` follows [validator §5](../../docs/architecture/validator.md#5-messages). `json` and `jsonl` follow [diagnostic](../../docs/spec/diagnostic.md#field-rules). `sarif` is a SARIF 2.1.0 log with the [mappings](../../docs/spec/diagnostic.md#mappings). |

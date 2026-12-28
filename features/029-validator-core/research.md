@@ -18,7 +18,7 @@
 | Does the YAML parser give spans for a JSON Pointer? | Yes. Each `YamlScalar`, mapping and sequence has `byteStart` and `byteEnd`. | `packages/core/src/yaml/types.ts` |
 | Can `check` stop a slow file? | Only off the main thread. micromark takes 21 s on 16,000 `*` pairs (O46), and a timer cannot stop a synchronous parse. | [SL-13 research](../021-binary-serve-protocol/research.md#1-decisions) |
 | Does the build already read `docs/spec/`? | Yes. `build-schemas.ts` writes the schema checks and the tree types into `generated/`. | `packages/schemas/scripts/build-schemas.ts` |
-| Rows in the registry | 127 rule ids before SL-62. SL-27 builds 32 of them (FR-006). | `docs/spec/rules.md` |
+| Rows in the registry | 109 rule ids before SL-62. The approved brief says 127, which also counted the alias rows. SL-27 builds 34 of them (FR-006), with the 2 layout rules of SL-62. | `docs/spec/rules.md` |
 
 ## 2. Read next
 
