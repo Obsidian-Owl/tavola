@@ -181,7 +181,8 @@ describe("asset section", () => {
       { path: "assets/past.txt", mediaType: "text/plain", bytes: randomBytes(23 * MIB) },
     ]);
     assert.ok(Buffer.byteLength(past) <= 32 * MIB, "the file is within the file limit");
-    const { result } = timeParse(parse, past);
+    const { result, millis } = timeParse(parse, past);
+    assert.ok(millis < 30_000, `the file past the limits took ${millis} ms, over 30 s`);
     assert.deepEqual(getStatuses(result), ["limit"]);
     assert.deepEqual(
       result.diagnostics.map((diagnostic) => diagnostic.rule),
