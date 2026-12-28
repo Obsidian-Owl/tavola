@@ -1,0 +1,20 @@
+---
+tavola: "1.0"
+title: Links
+description: One link of each kind.
+date: 2026-12-28
+---
+
+# Links
+
+## Target<!-- id: target -->
+
+- [anchor](#target)
+- [web](https://example.com/page)
+- [plain web](http://example.com/plain)
+- [mail](mailto:team@example.com)
+- [library](other.tavola.md)
+- [script](javascript:alert(1))
+- [data](data:text/html,hi)
+- [file](file:///etc/passwd)
+- [userinfo](https://user:pass@example.com/)

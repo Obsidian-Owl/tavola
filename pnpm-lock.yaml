@@ -404,7 +404,24 @@ importers:
         specifier: 'catalog:'
         version: 16.0.0
 
-  packages/view: {}
+  packages/view:
+    dependencies:
+      '@tavola/assets':
+        specifier: workspace:*
+        version: link:../assets
+      '@tavola/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+    devDependencies:
+      '@tavola/core':
+        specifier: workspace:*
+        version: link:../core
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      esbuild:
+        specifier: 'catalog:'
+        version: 0.28.2
 
   tools/conformance:
     devDependencies:

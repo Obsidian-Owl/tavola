@@ -11,5 +11,20 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"] },
     },
     { name: "conformance", testDir: "conformance/browser", use: { ...devices["Desktop Chrome"] } },
+    {
+      name: "view",
+      testDir: "packages/view/test/browser",
+      testIgnore: ["viewer-speed.spec.ts", "footnote-timing.spec.ts"],
+      use: { ...devices["Desktop Chrome"] },
+    },
+    // The timing tests run alone, after the rest, so other tests do not share their CPU.
+    {
+      name: "view-speed",
+      testDir: "packages/view/test/browser",
+      testMatch: ["viewer-speed.spec.ts", "footnote-timing.spec.ts"],
+      dependencies: ["chromium", "conformance", "view"],
+      workers: 1,
+      use: { ...devices["Desktop Chrome"] },
+    },
   ],
 });

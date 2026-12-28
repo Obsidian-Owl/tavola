@@ -19,8 +19,14 @@
       "project": ["src/**/*.ts", "scripts/**/*.ts", "test/**/*.ts"]
     },
     "packages/view": {
-      "entry": ["test/**/*.test.ts", "test/lint/fixtures/*.ts"],
-      "project": ["src/**/*.ts", "test/**/*.ts"]
+      "entry": [
+        "test/**/*.test.ts",
+        "test/**/*.spec.ts",
+        "test/lint/fixtures/*.ts",
+        "src/viewer/viewer.ts",
+        "src/viewer/parse-worker.ts"
+      ],
+      "project": ["src/**/*.ts", "scripts/**/*.ts", "test/**/*.ts"]
     },
     "tools/conformance": {
       "entry": ["src/node-adapter.ts", "src/binary-adapter.ts"],
