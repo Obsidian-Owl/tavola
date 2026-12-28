@@ -209,7 +209,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   accTitle: M2 slices
-  accDescr: The doc view needs rich blocks and the frame sandbox. Theme, chart, Mermaid, placeholder, browser modes and policy slices build on the doc view. The validator needs rich blocks and the binary, and the LSP and Agent Skill build on it. Layout blocks build on the doc view, the theme and their specification contract. The HTML comparison pilot follows the layout blocks. The viewer web app needs the browser modes. The 0.5.0 release follows the renderer slices and the LSP.
+  accDescr: The doc view needs rich blocks and the frame sandbox. Theme, chart, Mermaid, placeholder, browser modes and policy slices build on the doc view. The validator needs rich blocks and the binary, and the LSP and Agent Skill build on it. Layout blocks build on the doc view, the theme and their specification contract. The HTML comparison pilot follows the layout blocks. The visual ceiling test needs no slice. The viewer web app needs the browser modes. The 0.5.0 release follows the renderer slices and the LSP.
   S10["SL-10 Rich blocks"] --> S21["SL-21 Doc view"]
   S16["SL-16 Frame sandbox"] --> S21
   S21 --> S22["SL-22 Theme file"]
@@ -221,6 +221,7 @@ flowchart LR
   S55["SL-55 HTML mapper"] --> S62{{"SL-62 Layout block rules"}}
   S22 & S62 --> S63["SL-63 Layout blocks"]
   S63 --> S67(["SL-67 HTML comparison pilot"])
+  S77(["SL-77 Visual ceiling"])
   S26 --> S37["SL-37 Viewer web app"]
   S26 & S25 & S30 & S37 & S63 --> S31[["SL-31 Release 0.5.0"]]
   S28 --> S31
@@ -246,6 +247,7 @@ flowchart LR
 | SL-62 | Layout block rules: syntax, rules, schemas, fallback and cases for `grid`, `card`, `kpi`, titled `callout`, collapsible sections and `toc` (U68) | SL-55 | `docs/spec/tavola-grammar.md`, `docs/spec/rules.md`, `docs/spec/schemas/`, `conformance/cases/`, `docs/architecture/security.md` (§8), `docs/architecture/views-and-deck.md` (§5), container code in `packages/core/` | Each layout block has rules, a schema, a fallback and passing parser cases. The rules separate the `grid` block from the `grid` slide layout. Security §8 says whether a closed section hides content, and EXP-14 covers it. No layout block title, summary, label or tone can look like a viewer notice or disclosure. The rules say how the `callout` block differs from a GitHub alert. Views-and-deck §5 says how each layout block forms slide cells. | Done |
 | SL-63 | Layout blocks in the doc view | SL-21, SL-22, SL-62 | Layout code in `packages/view/` | The layout block cases pass in the doc view, with the axe-core gate. The viewer shows a closed section as security §8 says. | Not ready |
 | SL-67 | HTML comparison pilot: EXP-22 on doc-view briefs (U70) | SL-63 | A branch | The pilot report checks the EXP-22 method and gives first scores | Not ready |
+| SL-77 | Visual ceiling: EXP-23 ranks Tavola against the best HTML and React builds of the same briefs | None | A branch | EXP-23 reports, and reports again after SL-63 | In flight: [030-visual-ceiling](../../features/030-visual-ceiling/brief.md#1-problem) |
 | SL-37 | Viewer web app, straight after the doc view (U71) | SL-26 | The web app folder that its plan names | The Browser Viewer class passes for the app. O6 closes. | Not ready |
 | SL-31 | Release 0.5.0: the M2 platform gate | SL-21, SL-22, SL-23, SL-24, SL-25, SL-26, SL-27, SL-28, SL-29, SL-30, SL-37, SL-63 | `.github/` | The M2 rows of the [platform gate](roadmap.md#22-platform-gates) hold | Not ready |
 | SL-32 | VS Code client | SL-28 | `packages/vscode/` | O31 closes "yes", and the client ships. Else Dropped. | Not ready |

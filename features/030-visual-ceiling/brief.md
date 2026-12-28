@@ -5,7 +5,7 @@
 > - **Who:** the project lead, who approves this brief, and the sessions that plan the theme, chart, layout and extension slices.
 > - **Decision:** the Experiment lane, six days of effort, and no code or config on `main`. Slice SL-77, experiment EXP-23.
 
-**Status:** draft. **Read next:** [EXP-22](../../docs/architecture/experiments.md#1-product-experiments), [components](../../docs/architecture/components.md#4-the-chart-block), [theme file](../../docs/architecture/themes-and-pdf.md#2-theme-file).
+**Status:** current. **Read next:** [EXP-22](../../docs/architecture/experiments.md#1-product-experiments), [components](../../docs/architecture/components.md#4-the-chart-block), [theme file](../../docs/architecture/themes-and-pdf.md#2-theme-file).
 
 ## 1. Problem
 
