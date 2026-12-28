@@ -1,0 +1,23 @@
+{
+  "id": "lay-kpi-003",
+  "requirement": "R-LAY-503",
+  "classes": ["parser"],
+  "since": "1.0",
+  "source": "docs/spec/layout-blocks.md",
+  "input": {
+    "text": "```kpi\nid: empty\n```\n\n```kpi\nid: many\ntiles:\n  - {label: a, value: \"1\"}\n  - {label: b, value: \"2\"}\n  - {label: c, value: \"3\"}\n  - {label: d, value: \"4\"}\n  - {label: e, value: \"5\"}\n  - {label: f, value: \"6\"}\n  - {label: g, value: \"7\"}\n  - {label: h, value: \"8\"}\n  - {label: i, value: \"9\"}\n```\n\n```kpi\nid: toned\ntiles:\n  - label: Revenue\n    value: $4.2M\n    tone: up\n```\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "children": [
+        { "type": "richBlock", "name": "kpi", "kind": "mapping", "status": "invalid" },
+        { "type": "richBlock", "name": "kpi", "kind": "mapping", "status": "invalid" },
+        { "type": "richBlock", "name": "kpi", "kind": "mapping", "status": "invalid" }
+      ]
+    },
+    "diagnostics": []
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "lay-mode-001",
+  "requirement": "R-LAY-101",
+  "classes": ["parser"],
+  "since": "1.0",
+  "source": "docs/spec/layout-blocks.md",
+  "input": {
+    "text": ":::grid\n\nLead.\n\n:::\n\n:::details[More]\n\nBody.\n\n:::\n\n:::toc\n:::\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "tavola",
+      "children": [
+        {
+          "type": "container",
+          "name": "grid",
+          "status": "ok",
+          "children": [{ "type": "paragraph" }]
+        },
+        {
+          "type": "container",
+          "name": "details",
+          "label": "More",
+          "status": "ok",
+          "children": [{ "type": "paragraph" }]
+        },
+        { "type": "container", "name": "toc", "status": "ok", "children": [] }
+      ]
+    },
+    "diagnostics": []
+  }
+}

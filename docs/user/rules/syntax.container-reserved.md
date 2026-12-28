@@ -7,7 +7,7 @@
 |---|---|---|
 | warning | Structure | — |
 
-A `:::` container line is in the body. It has no function in v1.
+A `:::` container line is in the body. It has no function in v1. A layout container in Tavola mode and a `card` container give other rules.
 
 Home: [format](../../architecture/format.md#9-reserved-containers).
 

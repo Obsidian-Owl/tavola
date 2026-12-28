@@ -2,9 +2,9 @@
 
 **Status:** current. **Purpose:** the status and title of the 144 decision ids and of the owner decisions (U ids). **Owner:** specification editor.
 
-This register lists every decision id from the nine analyses, with its final status. It also lists the owner decisions U1 to U45, U48 to U73, U75, U76 and U77. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C71) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
+This register lists every decision id from the nine analyses, with its final status. It also lists the owner decisions U1 to U45 and U48 to U77. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C71) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
 
-The owner decision id after U45 is reserved for SL-05, and the next one stays a gap. Pull request 48 holds the other id after U73. If it closes unmerged, its id stays a gap and is never reused.
+The owner decision id after U45 is reserved for SL-05, and the next one stays a gap.
 
 To find one row, search for `^| SEC-07 |`.
 
@@ -21,7 +21,7 @@ To find one row, search for `^| SEC-07 |`.
 
 | Analysis | Decisions | Accepted | Changed by integration | Changed by review | Superseded | Rejected |
 |---|---|---|---|---|---|---|
-| 01 SYN | 12 | 7 | 1 | 3 | 1 | 0 |
+| 01 SYN | 12 | 6 | 1 | 4 | 1 | 0 |
 | 02 CMP | 19 | 9 | 2 | 8 | 0 | 0 |
 | 03 VIE | 15 | 8 | 2 | 5 | 0 | 0 |
 | 04 SEC | 19 | 3 | 2 | 14 | 0 | 0 |
@@ -30,7 +30,7 @@ To find one row, search for `^| SEC-07 |`.
 | 07 PPT | 6 | 6 | 0 | 0 | 0 | 0 |
 | 08 BRW | 8 | 5 | 0 | 3 | 0 | 0 |
 | 09 ENG | 31 | 29 | 0 | 2 | 0 | 0 |
-| **Total** | **144** | **79** | **12** | **52** | **1** | **0** |
+| **Total** | **144** | **78** | **12** | **53** | **1** | **0** |
 
 v1 drops eleven parts of decisions: it withdraws them, another decision supersedes them, or they wait for an open item. v1 defers nine to 1.x. The end of this register lists them, after the owner decisions.
 
@@ -46,7 +46,7 @@ v1 drops eleven parts of decisions: it withdraws them, another decision supersed
 | SYN-06 | Heading id comments; GitHub slugs as aliases | Accepted | Write heading ids as a final `<!-- id: x -->` comment; keep GitHub slugs as aliases; give paragraphs no ids in v1. |
 | SYN-07 | YAML front matter with four required fields | Changed by review | Use `---` YAML front matter at byte 0 with 15 fields. Add `deck` and `requires`, and drop `signature`. Take the `sources` and `extensions` shapes from SEC-07 and PKG-11 (C10, C14, C29). Require `tavola`, `title`, `description` and `date`. Warn with `meta.self-describing` when `topics` or `audience` is absent. Show `description` under the H1 and every other field in "Document info" (REV-10, REV-15). |
 | SYN-08 | Raw HTML shows as text | Changed by integration | Show raw HTML as text and map four inline tags. Show HTML comments, other than the three structural forms, as "Hidden comment" markers (C13). Two of the forms are HTML comments; the line-2 signature is a YAML comment. |
-| SYN-09 | Reserved `:::` containers | Accepted | Reserve `:::name[label]{attrs}` containers; v1 shows their content in place. |
+| SYN-09 | Reserved `:::` containers | Changed by review | Reserve `:::name[label]{attrs}` containers; v1 shows their content in place. U74 makes valid `grid`, `details` and `toc` containers layout blocks. |
 | SYN-10 | The Tavola tree | Accepted | Define the Tavola tree as an mdast profile with UTF-8 byte positions and one JSON form. |
 | SYN-11 | Writer rules W01 to W21 | Changed by review | Follow canonical writer rules W01 to W21 ([format §11](format.md#11-canonical-writer-rules)). W21 forbids flow mappings in block bodies (REV-14). W12 writes each list of scalars in block style (C59). W17 allows the heading id comment and the asset section (C47). |
 | SYN-12 | Fence repair rules, replaced by AGT-06 | Superseded | AGT-06 replaces it with six fence repair steps. The SYN-R5 re-parse check stays as the final gate (C18). |
@@ -304,6 +304,7 @@ These decisions override every analysis. "Question" names the question that each
 | U71 | Viewer web app in M2, email test in M3 | The viewer web app (SL-37) moves to M2, straight after the doc view, because it is the one route with no install. EXP-16 moves from M5 to M3. It tests Outlook, Teams, Gmail, Slack, an iPhone and an Android phone. | The HTML research report and its cards; owner answers of 27 December 2026 | [roadmap §1](roadmap.md#1-milestones); [browser §4.1](browser.md#41-five-ways-in) |
 | U72 | Heading slugs follow GitHub's text | The slug reads the heading text as GitHub does, with no trim before an id comment. A writer puts no space before the id comment, so `Revenue` keeps the slug `revenue` on GitHub and GitLab. An explicit id still moves an equal slug to a `-N` suffix. Slugs keep the word characters of UTS #18, as GitHub does, so `@tavola/core` needs no slug library. It closes O35. | EXP-02 found that GitHub keeps the space before the comment; owner answer of 28 December 2026: "GitHub text, no space, keep suffix step" | [format §7](format.md#7-ids); [SL-59 research](../../features/024-heading-ids/research.md#1-github-probes) |
 | U73 | Parser case back-fill in four slices, with generated inputs | SL-66 adds the `R-SYN` ids, `tools/spec-extract` and the requirement coverage run. SL-68, SL-69 and SL-70 then write the cases of their areas. A case MAY give its input as text that the harness repeats, so a limit case needs no large file. Adapters still get plain text. | Owner answers of 28 December 2026: "Approve as drafted (4 slices)" and "Generated input in the case format" | [goal results §2](goal-results.md#2-case-targets); [conformance case format](../spec/conformance.md#2-conformance-case) |
+| U74 | Forms of the layout blocks | Headings inside a `:::grid` make its cards. One `kpi` fence holds a row of tiles. A titled callout is an alert whose first content line, after the `[!KIND]` marker, is all bold. A `:::details` section starts closed. A `:::toc` container asks for a contents list, because Linguist reads a `toc` fence as TeX. It changes SYN-09. | SL-62 brief cards; owner answers of 28 December 2026 | [layout blocks](../spec/layout-blocks.md); U68 |
 | U75 | User docs come only from the repository | `mise run docs:user` writes the user docs of the format to `docs/user/`, with one rule page for each rule id. Each word comes from a file in the repository, never from a hand edit or a model. `factory:check` fails when a page is stale. The glossary budget rises to 6,700 words for the new term (amends U20). | Owner answers of 28 December 2026: "Repo text only" and "Approve as drafted (Feature)" | [user docs](../user/README.md); [SL-71 brief](../../features/027-generated-user-docs/brief.md#1-problem) |
 | U76 | The viewer parses each file in a Worker, and its CSP answers O40 | The standalone viewer parses every file in a `blob:` Worker, whatever its size. At the parse time limit of pins §10, it ends the Worker and shows a message. The viewer `<meta>` CSP requires Trusted Types and has no `'unsafe-inline'`, so the browser blocks the HTML sinks that lint cannot name. That answers O40 for the standalone viewer. Embedded host pages move to SL-26. SL-72 and SL-73 take the link status line and the hidden content markers from SL-21. | SL-21 brief cards; owner answers of 28 December 2026: "Every file, in a Worker", "Close it for the viewer, rest to SL-26" and "Approve as drafted (Feature)" | [pins §10](pins.md#10-resource-limits); [open items](open-items.md) O40, O46 |
 | U77 | Patch micromark's edit map | `@tavola/core` uses `micromark-util-edit-map` 1.0.0 with `patches/micromark-util-edit-map@1.0.0.patch`. The patch keeps the events before the first edit in place, so sibling block quotes and containers parse in linear time. The security lead owns it. It goes when a micromark release has the fix ([micromark PR 249](https://github.com/micromark/micromark/pull/249)). A version bump keeps the patch or takes that release. An npm release of `@tavola/core` bundles micromark with the patched package, or depends on that release. SL-19 checks it. | Issue 54; owner answer of 28 December 2026: "Proceed as recommended" (patch it and draft an upstream fix) | [pins §6](pins.md#6-libraries); [open items](open-items.md) O46 |

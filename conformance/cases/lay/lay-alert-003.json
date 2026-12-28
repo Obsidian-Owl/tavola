@@ -1,0 +1,41 @@
+{
+  "id": "lay-alert-003",
+  "requirement": "R-LAY-603",
+  "classes": ["parser"],
+  "since": "1.0",
+  "source": "docs/spec/layout-blocks.md",
+  "input": {
+    "text": "> [!NOTE]\n> **Scope** for Q1.\n\n> [!NOTE]\n> **Scope** **again**\n\n> [!CAUTION]\n> - **Not a title**\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "children": [
+        {
+          "type": "alert",
+          "kind": "note",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [{ "type": "strong" }, { "type": "text", "value": " for Q1." }]
+            }
+          ]
+        },
+        {
+          "type": "alert",
+          "kind": "note",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [{ "type": "strong" }, { "type": "text" }, { "type": "strong" }]
+            }
+          ]
+        },
+        { "type": "alert", "kind": "caution", "children": [{ "type": "list" }] }
+      ]
+    },
+    "diagnostics": []
+  }
+}

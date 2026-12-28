@@ -30,7 +30,7 @@ Each scenario has a layer 3 test of a repository fact ([U38](../../docs/architec
 
 | Id | Given | When | Then | Test |
 |---|---|---|---|---|
-| S-001 | The seven schemas of `docs/spec/schemas/`, their `examples` keywords, and the folders of `schemas/examples/` | A user builds the workspace and checks each example against its schema | Each schema has at least one valid and one invalid example. It accepts each valid example. It rejects each invalid example, and the mismatches name the keyword that the example states. | 3, from the plan |
+| S-001 | The eight schemas of `docs/spec/schemas/` (seven, then `kpi` by U74), their `examples` keywords, and the folders of `schemas/examples/` | A user builds the workspace and checks each example against its schema | Each schema has at least one valid and one invalid example. It accepts each valid example. It rejects each invalid example, and the mismatches name the keyword that the example states. | 3, from the plan |
 | S-002 | A clean build of `@tavola/schemas` | Node imports the package by its name and checks one value | The import and the check succeed. A name that is not a schema, such as `constructor`, throws a `RangeError`. The built files import no other module, and the package declares no runtime dependency. | 3, from the plan |
 | S-003 | A clean build of `@tavola/schemas` | `tsc` compiles the JSON examples of [tree types §3](../../docs/spec/tree-types.md#3-json-example) and of the [diagnostic object](../../docs/spec/diagnostic.md#example) against the exported types | Both compile under `strict`, and a wrong field fails. The built `tree.ts` holds the `ts` block of tree types §2, and Git ignores it, so the package holds no copy. | 3, from the plan |
 

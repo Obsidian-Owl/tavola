@@ -40,7 +40,7 @@ Homes: [format](architecture/format.md), [packaging](architecture/packaging.md).
 | Mapping body | A rich block body that is one Tavola YAML mapping or one JSON object |
 | Payload body | A rich block body with an optional payload header, then the payload byte for byte |
 | Payload header | The Tavola YAML mapping between two `---` lines at the start of a payload body |
-| Built-in block | `chart`, `dataset` or `mermaid`. Not "core block". |
+| Built-in block | `chart`, `dataset`, `kpi` or `mermaid`. Not "core block". |
 | Extension block | A rich block with a dotted name, such as `acme.waterfall` |
 | Explicit id | An id that the author writes: a heading id comment or a block `id` key |
 | Heading id | An explicit id in a final `<!-- id: x -->` comment on an ATX heading line |
@@ -74,7 +74,10 @@ Homes: [views-and-deck](architecture/views-and-deck.md), [themes-and-pdf](archit
 | Notes | The speaker notes of a slide part ([views-and-deck §3](architecture/views-and-deck.md#3-default-placement)) |
 | Title group | The title slide and the blocks before the first slide heading |
 | Title, section, content, statement, continuation slide | Slide kinds. Title: the file title. Section: a lone heading above level L. Content: a level L heading, or a heading above level L that slide items follow. Statement: one short claim. Continuation: a later slide part of a group. |
-| Layout, layout block | Layout: one of the eight slide arrangements of [views-and-deck §5](architecture/views-and-deck.md#5-cells-and-layouts). Layout block: a U68 document block, such as `grid`. |
+| Layout, layout block | Layout: one of the eight slide arrangements of [views-and-deck §5](architecture/views-and-deck.md#5-cells-and-layouts). Layout block: a [U68 block](spec/layout-blocks.md), such as `grid`. |
+| Card, lead | Card: a heading at the card heading level of a `grid`, with the blocks up to the next one. Lead: the content before the first card ([layout blocks §2](spec/layout-blocks.md#2-grid-and-cards)). |
+| Tile, tone | Tile: one KPI of a `kpi` block. Tone: a tile's `good`, `bad` or `neutral` colour ([layout blocks §5](spec/layout-blocks.md#5-kpi-tiles)). |
+| Titled callout | An alert whose first content line is all bold ([layout blocks §6](spec/layout-blocks.md#6-titled-callouts)) |
 | View marker | A marker that sets where content shows: `slide`, `slide-only`, `notes-only` or `doc-only` |
 | Presenter window | The second window of the deck view: current and next slide, notes and time ([views-and-deck §8](architecture/views-and-deck.md#8-page-contract-doc-view-and-deck-view)). Not "presenter view". |
 | Marker token | `[!name]` or `[!layout NAME]` at the start of a block quote |
@@ -347,7 +350,7 @@ Homes: [factory](factory/README.md), [guardrails](factory/guardrails.md), [code 
 | fix | A diagnostic fix: the edits that the validator offers for one diagnostic | "fix" for "set" or "decide"; "fix" for a security "patch" |
 | layer | Use only with a qualifier: "documentation layer", "format layer", "policy layer", "test layer" or "Tavola layer". In L0 files and STANDARD, "layer" alone means documentation layer. | "layer" alone elsewhere |
 | mode | Use only with a qualifier: "parse mode", "browser mode", "restricted mode" or "Vitest browser mode" | "mode" alone; "light mode" for a colour scheme |
-| level | Use only with a qualifier. The qualifiers are "heading level", "slide level", "fix level", "fallback level", "nesting level", "trust level", "SLSA level", "WCAG conformance level" or "top level" | "level" alone, or for a severity |
+| level | Use only with a qualifier. The qualifiers are "heading level", "card heading level", "slide level", "fix level", "fallback level", "nesting level", "trust level", "SLSA level", "WCAG conformance level" or "top level" | "level" alone, or for a severity |
 | part, item | Use only with a qualifier: "slide part", "slide item", "text item", "list item" or "open item". A generic table column is "Section" or "Entry". | "part" or "item" alone |
 | component | A WebAssembly component, which v1 does not allow | "component" for a "block type" |
 | origin | A web origin: scheme, host and port. The decision report field `origin` is the policy source. | "origin" for who decided |
@@ -377,7 +380,7 @@ A name in code never uses a word of the first column. It uses the glossary term 
 |---|---|---|
 | K1 to K15 | The 15 key decisions | [overview §2](architecture/README.md#2-the-15-key-decisions) |
 | SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids by area: syntax, blocks, views, security, agents, packaging, PowerPoint, browser, engineering | [decision register](architecture/decision-register.md) |
-| U1 to U45, U48 to U73, U75, U76, U77 | Owner decisions, which override every other decision. The register explains each gap. | [decision register](architecture/decision-register.md#owner-decisions-u) |
+| U1 to U45, U48 to U77 | Owner decisions, which override every other decision. The register explains each gap. | [decision register](architecture/decision-register.md#owner-decisions-u) |
 | C01 to C71 | Conflicts between earlier decisions, and their resolutions | [conflict log](architecture/conflict-log.md) |
 | EXP-01 to EXP-22 | Validation experiments | [experiments](architecture/experiments.md#1-product-experiments) |
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |

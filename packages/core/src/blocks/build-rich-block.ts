@@ -12,9 +12,12 @@ import { toCommonValue, toTypedValue } from "./type-by-schema.ts";
 /** The body kind of a block: the catalogue gives it for a built-in name. */
 export type BlockKind = "mapping" | "payload" | "unknown";
 
+/** A built-in block name with its own block schema. */
+type BlockSchema = "chart" | "dataset" | "kpi";
+
 /** The block schema of a built-in name, or undefined for a block with none. */
-function findBlockSchema(name: string): "chart" | "dataset" | undefined {
-  return name === "chart" || name === "dataset" ? name : undefined;
+function findBlockSchema(name: string): BlockSchema | undefined {
+  return name === "chart" || name === "dataset" || name === "kpi" ? name : undefined;
 }
 const LINE_END = /\r\n|\r|\n/;
 
@@ -67,10 +70,7 @@ function findBodyRange(text: string, node: BuildNode, fence: FenceLine): [number
 }
 
 /** A body or header as typed parameters, or undefined when it does not parse as one mapping. */
-function parseParams(
-  text: string,
-  schema?: "chart" | "dataset",
-): Record<string, JsonValue> | undefined {
+function parseParams(text: string, schema?: BlockSchema): Record<string, JsonValue> | undefined {
   const { root } = parseTavolaYaml(text, { json: true });
   if (root?.kind !== "mapping") return undefined;
   // JSON values keep their RFC 8259 types: schema typing reads only YAML plain scalars.

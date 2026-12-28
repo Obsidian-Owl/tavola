@@ -285,7 +285,7 @@ Most rows are the safety ceilings for every viewer (SEC-17, C23). A row named "b
 | CSV dataset | 4 MiB; 100,000 rows; 200 columns; 1,000,000 cells; 10,000 characters in a table cell | SEC-17 |
 | CSV cells for each file | 2,000,000 | SEC-17 |
 | Dataset, `dataset` block schema | 512 KiB of CSV text; 10,000 records; 64 columns; 2,000 characters in a field | CMP-06, CMP-07, C23 |
-| Chart | 10,000 marks; 50 series. The [one-id table](../spec/rules.md#rule-ids) gives the rule for too many series. | SEC-17 |
+| Chart | 10,000 marks; 50 series | SEC-17 |
 | Diagram, ceiling | 20,000 characters; 300 nodes; 500 edges | SEC-17, C23 |
 | Diagram, `mermaid` block schema | 20,000 characters; 150 nodes; 300 edges; 30 groups, nested 3 deep; 20 participants; 300 messages; 200 characters in a label | CMP-11, C23 |
 | Diagram, locked Mermaid configuration | `maxTextSize: 20000`; `maxEdges: 300` | CMP-12, C23 |
@@ -293,6 +293,7 @@ Most rows are the safety ceilings for every viewer (SEC-17, C23). A row named "b
 | Extension call | 2 s; 64 MiB of memory; a new instance; at most 1 MiB of JSON output | SEC-09, C33 |
 | Scene | 1 MiB; 10,000 nodes; depth 32; 200,000 path commands; 100,000 text characters | CMP-15, SEC-17 |
 | Index text | 64 KiB for each block | CMP-18 |
+| Layout blocks, block schema | 24 `grid` cards or cells; 8 `kpi` tiles; 4 `toc` blocks per file | U74 |
 | Organisation policy file | 1,000 rules in each of `external-data` and `extensions`. A data `match` has at most 2,048 characters, and an extension `match` 71. The `id` has at most 64. A decision report lists at most 32 ignored keys, each 256 characters or fewer. | SEC-08 |
 | Blocks that draw at the same time | 4 | CMP-19 |
 | External data sources | 10 for each file; fetch timeout 10 s | SEC-07, SEC-17 |
@@ -340,6 +341,7 @@ Field lengths are schema limits, not safety ceilings. A field length counts char
 | Column `title` | 1 to 80 | `schema.value` | CMP-07 |
 | Column `description` | 1 to 300 | `schema.value` | CMP-07 |
 | Column `categories` | At most 100 values, each 1 to 200 | `schema.value` | CMP-07 |
+| KPI `title`, `description`; tile `label`, `value`, `change` | 1 to 120; 1 to 500; 1 to 60; 1 to 24; 1 to 60 | `schema.value` | U74 |
 | Data source `url` | At most 2,048 | `schema.value` | SEC-07 |
 | Data source `purpose` | 10 to 200 | `schema.value` | SEC-07 |
 
@@ -516,7 +518,7 @@ A theme sets its `size.*` design tokens in px within these ranges ([themes and P
 
 ## Why this design
 
-Each value has one home, so two files cannot give two values. Exact pins make each display and each build reproducible. The 7-day wait lets the public find a malicious release before Tavola takes it. A security patch skips the wait, so the safety claim holds. Budgets are byte-exact and checked in each pull request, so a regression fails the change that causes it. Time limits are only a second check, because speed depends on the device and counts do not.
+Exact pins make displays and builds reproducible. The 7-day wait lets the public find a malicious release before Tavola takes it. A security patch skips the wait, so the safety claim holds. Time limits are only a second check, because speed depends on the device and counts do not.
 
 ## Read next
 
