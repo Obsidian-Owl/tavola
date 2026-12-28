@@ -21,8 +21,8 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 
 - [X] T006 [S-001 to S-003] Add `tools/spec-extract` and the `spec:extract` task. Like `tools/conformance`, its scenario tests are its tests. Files: `tools/spec-extract/**`, `mise.toml`, `pnpm-workspace.yaml`, `tsconfig.json`, `knip.json`
 - [X] T007 [S-004, S-005] Add the `parts` input, the `coverage` command and the `conformance:coverage` task. Files: `tools/conformance/src/case.ts`, `tools/conformance/src/coverage.ts`, `tools/conformance/src/cli.ts`, `mise.toml`
-- [X] T008 [S-006] Add the `cases` set and the `tavola-source` condition. Files: `tools/factory/src/mutation.ts`, `stryker.cases.config.json`, `packages/assets/package.json`
-- [X] T009 [S-007] Write the requirement tables, link them from format, update the conformance case format, move the 49 `syn` cases to the new ids, and write the gap list. Files: `docs/spec/tavola-grammar.md`, `docs/architecture/format.md`, `docs/spec/conformance.md`, `conformance/cases/syn/*.json`, `conformance/requirement-gaps.json`
+- [X] T008 [S-006] Add the `cases` set and the `tavola-source` condition. Files: `tools/factory/src/mutation.ts`, `tools/factory/src/cli.ts`, `stryker.cases.config.json`, `packages/assets/package.json`
+- [X] T009 [S-007] Write the requirement tables, link them from format, update the conformance case format, move the 49 `syn` cases to the new ids, and write the gap list. Files: `docs/spec/tavola-grammar.md`, `docs/architecture/format.md`, `docs/architecture/security.md`, `docs/architecture/implementation.md`, `docs/architecture/decision-register.md`, `docs/spec/conformance.md`, `conformance/cases/syn/*.json`, `conformance/requirement-gaps.json`
 - [X] T010 [S-007] Run `spec-extract --check` and the coverage run in the conformance CI job. Files: `.github/workflows/ci.yml`
 
 ## Phase 3: records and proof

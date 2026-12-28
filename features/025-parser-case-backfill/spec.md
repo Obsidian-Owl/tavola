@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** each normative parser rule gets an `R-SYN` id. `tools/spec-extract` writes each specification example as a case. A coverage run checks that each rule has a case. A case can give a large input as repeated text.
 > - **Who:** each implementation that runs the suite, the case slices SL-68 to SL-70, and the project lead, who reviews this spec.
-> - **Decision:** a rule with no case fails CI unless the gap list holds it. The gap list can only shrink. Extracted cases are written files that CI keeps current (U73).
+> - **Decision:** a rule with no case fails CI unless the gap list holds it. An id joins the gap list only in the change that adds its table row. Extracted cases are written files that CI keeps current (U73).
 
 **Status:** current. **Read next:** [brief](brief.md#1-problem), [conformance case format](../../docs/spec/conformance.md#1-specification-example), [goal results §2](../../docs/architecture/goal-results.md#2-case-targets).
 
@@ -50,7 +50,7 @@ Each scenario has a layer 3 test of a repository fact ([U38](../../docs/architec
 | FR-006 | In the input of an example, `→` MUST stand for a tab. Each input line MUST end with an LF. |
 | FR-007 | `spec-extract` MUST write `conformance/cases/<AREA>/<ID>.json`, where the area is the first part of the id. Each written case MUST hold a `source` member with the spec file path. It MUST remove a case with a `source` that no example writes. |
 | FR-008 | `spec-extract --check` MUST fail on a written case that differs from its example, or that no example writes, and MUST name `mise run spec:extract`. |
-| FR-009 | The coverage run MUST fail on four faults. An id has no case and the gap list lacks it. A gap id has a case. A gap id has no table row. A case names an id with no table row. With a base, it MUST also fail when an id that the base defined joins the gap list. |
+| FR-009 | The coverage run MUST fail on four faults. An id has no case and the gap list lacks it. A gap id has a case. A gap id has no table row. A case names an id with no table row. With a base, it MUST also fail when an id that the base defined joins the gap list. The change that first adds the gap list MAY list such ids. |
 | FR-010 | A case input MAY be `{"parts", "fileName"}`. Each part holds `text` and an optional whole `times` of 1 or more. The harness MUST send the parts in order as one byte string. A total over 40 MiB MUST stop the run. |
 | FR-011 | `factory mutation --set cases` MUST mutate the sources of `@tavola/core` and `@tavola/assets`, and MUST run only the conformance suite. It mutates the source in place, so it MUST refuse to start or end with a change in the repository. |
 | FR-012 | CI MUST run `spec-extract --check` and the coverage run in each pull request. |

@@ -98,9 +98,9 @@ y: revenue
 | Payload body | An optional header between two `---` lines, then the payload, byte for byte. The header holds one Tavola YAML mapping or JSON object. The `mermaid` header has one narrower form ([Mermaid subset §1](../spec/mermaid-subset.md#1-accepted-constructs)). |
 | Id | The body or header MUST hold `id` (section 7). |
 | Shared keys | `id`, `title` and `description` mean the same in every block. The block schema defines all other keys. |
-| Place | A rich block can stand in any block container. The canonical writer puts it outside any container. |
+| Place | A rich block can stand in any block container ([R-SYN-414](../spec/tavola-grammar.md#4-rich-blocks)). The canonical writer puts it outside any container. |
 
-In Tavola mode, a fence is a rich block in two cases. Its name is a built-in name of the declared version, or its name is a dotted name in `extensions`. Every other fence is a code block. The one exception is an undotted name in a file of a newer minor version. [Packaging §5](packaging.md#5-unknown-content-and-fallback) gives its rule and what the block shows.
+In Tavola mode, a fence is a rich block in two cases. Its name is a built-in name of the declared version, or its name is a dotted name in `extensions`. Every other fence is a code block ([R-SYN-401 to R-SYN-403](../spec/tavola-grammar.md#4-rich-blocks)). The one exception is an undotted name in a file of a newer minor version. [Packaging §5](packaging.md#5-unknown-content-and-fallback) gives its rule and what the block shows.
 
 A dotted name that `extensions` does not list gives the note `syntax.extension-undeclared`. A `chart` or `dataset` fence in a plain-mode file gives the warning `syntax.mode-undeclared`, with a fix that adds the version line.
 

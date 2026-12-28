@@ -288,7 +288,11 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
     );
     if (before !== undefined) return before;
     const strykerReport = runStryker(root, set, files);
-    const after = guardInPlace(root, set, "Stryker left these changes: restore them with git checkout");
+    const after = guardInPlace(
+      root,
+      set,
+      "Stryker left these changes: restore them with git checkout",
+    );
     if (after !== undefined) return after;
     if (strykerReport === undefined) {
       return { code: 1, stdout: "", stderr: "mutation: Stryker failed\n" };

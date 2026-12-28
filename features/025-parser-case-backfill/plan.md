@@ -79,7 +79,7 @@ Each test copies a fixture into a temporary folder and runs the command as a pro
 | Gate | Result |
 |---|---|
 | Simplicity: no structure for a future need | pass: the area folder comes from the id, with no config |
-| Anti-abstraction: the framework directly, one model for each concept | pass: one case model, in `case.ts` |
+| Anti-abstraction: the framework directly, one model for each concept | pass: one case model, in `case.ts`. `spec-extract` writes the same shape, and the harness loads each written case through `case.ts` in CI. |
 | Appetite: forecast of code and config | Forecast 350 of 350. Built: 570 (1.6 times) before review, because the fence scanner, the formatter call and the problem reports of `spec-extract` took 337. The simplest cut considered was examples with no nested fences and no biome call. It was not taken: grammar examples hold fences, and biome would flag every written case. Tests 472, test data 303 (requirement rows and case ids). |
 | Cases-only mutation score, 28 December 2026 | 56.6% of 4,574 mutants: `@tavola/core` 53.2% of 4,038, `@tavola/assets` 82.1% of 536. The YAML files score 27% to 44%. SL-68 to SL-70 report against this baseline. |
 

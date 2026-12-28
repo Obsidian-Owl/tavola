@@ -12,6 +12,7 @@ import {
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { describe, it } from "node:test";
+import { listMutationFiles } from "../../src/mutation.ts";
 import { REPO_ROOT } from "./names-fixture.ts";
 
 const CONFIG = "stryker.cases.config.json";
@@ -108,6 +109,18 @@ describe("cases mutation set", () => {
     assert.ok(mutate.includes("packages/core/src/**/*.ts"), "the set mutates the core source");
     assert.ok(mutate.includes("packages/assets/src/**/*.ts"), "the set mutates the asset source");
 
+    // With no --file, the set takes every source file of both packages.
+    const files = listMutationFiles(REPO_ROOT, {}, "cases");
+    assert.ok(files.includes(MAGIC_FILE), "the cases set mutates the asset source");
+    assert.ok(
+      files.includes("packages/core/src/index.ts"),
+      "the cases set mutates the core source",
+    );
+    assert.ok(
+      files.some((file) => file.startsWith("packages/core/src/yaml/")),
+      "and the core YAML code",
+    );
+
     const sandbox = buildSandbox();
     const source = readFileSync(join(sandbox, MAGIC_FILE), "utf8").split("\n");
     const first = source.findIndex((line) => line.includes('case "image/png":')) + 1;
@@ -129,7 +142,10 @@ describe("cases mutation set", () => {
       `#!/bin/sh\nprintf '\\n' >> '${join(sandbox, "tools/factory/package.json")}'\n`,
       { mode: 0o755 },
     );
-    const environment = { ...childEnvironment(), PATH: `${bin}${delimiter}${process.env.PATH ?? ""}` };
+    const environment = {
+      ...childEnvironment(),
+      PATH: `${bin}${delimiter}${process.env.PATH ?? ""}`,
+    };
     const left = runCasesSet(sandbox, `${MAGIC_FILE}:${first}-${first + 3}`, environment);
     assert.equal(left.status, 1, left.output);
     assert.match(left.output, /Stryker left these changes.*tools\/factory\/package\.json/);

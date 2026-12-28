@@ -31,7 +31,7 @@ The work is too large for one reviewable pull request, so this brief splits it i
 
 | Slice | Content | Cases |
 |---|---|---|
-| SL-66 | One `R-SYN` id for each normative rule, in requirement tables in `docs/spec/`, numbered by grammar section from `R-SYN-100` (SL-59 takes `R-SYN-5NN`). The undefined ids `R-SYN-001` to `R-SYN-009` stay unused. The 49 `syn` cases move to the new ids. `tools/spec-extract` writes each `example` fence as a case, and CI fails when a written case is stale. The coverage run fails when a case names an unknown id, or a rule with no case is missing from a gap list. The gap list can only shrink. A cases-only mutation set joins `factory mutation`. | 0 new |
+| SL-66 | One `R-SYN` id for each normative rule, in requirement tables in `docs/spec/`, numbered by grammar section from `R-SYN-100` (SL-59 takes `R-SYN-5NN`). The undefined ids `R-SYN-001` to `R-SYN-009` stay unused. The 49 `syn` cases move to the new ids. `tools/spec-extract` writes each `example` fence as a case, and CI fails when a written case is stale. The coverage run fails when a case names an unknown id, or a rule with no case is missing from a gap list. An id joins the gap list only in the change that adds its table row. A cases-only mutation set joins `factory mutation`. | 0 new |
 | SL-68 | Body: base syntax, alerts, footnotes, raw HTML and reserved containers | about 98 |
 | SL-69 | Encoding, mode, front matter, version line and Tavola YAML | about 106 |
 | SL-70 | Rich blocks, assets and limits. The gap list ends with only the rules that need the validator. | about 80 |

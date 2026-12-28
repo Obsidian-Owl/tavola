@@ -68,7 +68,7 @@ An input with a line of one `.`, a `→`, a CR, no final line end or invalid UTF
 | `input.parts` | A list of parts, each `{"text", "times"}`. `times` is a whole number of 1 or more, 1 by default. The harness sends the text of each part `times` times, in order, so a limit case needs no large file. The total MUST NOT be over 40 MiB. |
 | `source` | Only in a case that `tools/spec-extract` writes: the spec file that holds its example. Do not edit such a case by hand. |
 | `expect.treeMatch` | `subset`: each member of the expected tree MUST be in the actual tree, with the same value. |
-| `requirement` coverage | Each requirement id in a table of `docs/spec/` MUST have a case, or a row in `conformance/requirement-gaps.json`. An id joins the gap list only in the change that adds its table row. `mise run conformance:coverage` checks both, against the base of a pull request. |
+| `requirement` coverage | Each requirement id in a table of `docs/spec/` MUST have a case, or a row in `conformance/requirement-gaps.json`. An id joins the gap list only in the change that adds its table row, or in the change that first adds the gap list. `mise run conformance:coverage` checks both, against the base of a pull request. |
 | `expect.diagnostics` | The full list of expected diagnostics. Each one holds `rule`, `severity`, `location.startLine` and `location.startColumn` of the diagnostic object. The harness matches on these four members only. |
 
 The [diagnostic object](diagnostic.md) gives the diagnostic fields, and the [tree types](tree-types.md) give the Tavola tree.
