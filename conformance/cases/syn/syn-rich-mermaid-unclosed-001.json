@@ -1,6 +1,6 @@
 {
   "id": "syn-rich-mermaid-unclosed-001",
-  "requirement": "R-SYN-004",
+  "requirement": "R-SYN-408",
   "classes": ["parser"],
   "since": "1.0",
   "input": {

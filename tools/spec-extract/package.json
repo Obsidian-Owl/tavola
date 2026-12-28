@@ -1,0 +1,13 @@
+{
+  "name": "@tavola/spec-extract",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Writes each example of the specification as a conformance case",
+  "type": "module",
+  "engines": {
+    "node": "^24.11.0 || >=26.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:"
+  }
+}

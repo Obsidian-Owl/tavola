@@ -1,6 +1,6 @@
 {
   "id": "syn-base-nul-001",
-  "requirement": "R-SYN-001",
+  "requirement": "R-SYN-703",
   "classes": ["parser"],
   "since": "1.0",
   "input": {

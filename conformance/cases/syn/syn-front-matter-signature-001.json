@@ -1,6 +1,6 @@
 {
   "id": "syn-front-matter-signature-001",
-  "requirement": "R-SYN-007",
+  "requirement": "R-SYN-307",
   "classes": ["parser"],
   "since": "1.0",
   "input": {

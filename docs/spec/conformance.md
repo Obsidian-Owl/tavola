@@ -9,7 +9,7 @@ The [implementation](../architecture/implementation.md#4-conformance) file gives
 The specification source writes each executable example in an `example` fence. A line with one `.` separates the three sections of the example: the input, the expected Tavola tree and the expected diagnostics.
 
 `````text
-````example
+````example id=syn-meta-self-describing-001 requirement=R-SYN-NNN classes=parser,validator
 ---
 tavola: "1.0"
 title: Short note
@@ -25,9 +25,18 @@ date: 2026-12-11
 ````
 `````
 
+| Part | Rule |
+|---|---|
+| Info string | `example`, then `key=value` members. `id=` and `requirement=` are required. `classes=` is a comma list, `parser` by default. `file=` is the file name, `case.tavola.md` by default. |
+| Input | The lines before the first `.` line, each with an LF. `→` stands for a tab. |
+| Tree and diagnostics | One JSON object, then one JSON array |
+| Place | An example sits beside the rule that it tests. A fence inside another fence is text, as in this section. |
+
+An input with a line of one `.`, a `→`, a CR, no final line end or invalid UTF-8 is a hand-written case.
+
 ## 2. Conformance case
 
-`tools/spec-extract` writes each example to `conformance/cases/<AREA>/<ID>.json`. Hand-written cases use the same form. They add exact bytes, assets and attacks.
+`tools/spec-extract` writes each example to `conformance/cases/<AREA>/<ID>.json`, where the area is the first part of the id. `mise run spec:extract` writes them, and CI fails when a written case is stale. Hand-written cases use the same form. They add exact bytes, assets, limits and attacks.
 
 ```json
 {
@@ -55,8 +64,11 @@ date: 2026-12-11
 | `requirement` | The id of the normative requirement that the case tests, in the form `R-<AREA>-<NNN>` |
 | `classes` | The conformance classes that MUST pass the case |
 | `since` | The first format version that the case applies to |
-| `input` | One of two forms. `{"text", "fileName"}` gives the file text and its file name. `{"path"}` gives the full path of a file under `conformance/files/`, for exact bytes and assets. |
+| `input` | One of three forms. `{"text", "fileName"}` gives the file text and its file name. `{"parts", "fileName"}` gives the text as parts (U73). `{"path"}` gives the full path of a file under `conformance/files/`, for exact bytes and assets. |
+| `input.parts` | A list of parts, each `{"text", "times"}`. `times` is a whole number of 1 or more, 1 by default. The harness sends the text of each part `times` times, in order, so a limit case needs no large file. The total MUST NOT be over 40 MiB. |
+| `source` | Only in a case that `tools/spec-extract` writes: the spec file that holds its example. Do not edit such a case by hand. |
 | `expect.treeMatch` | `subset`: each member of the expected tree MUST be in the actual tree, with the same value. |
+| `requirement` coverage | Each requirement id in a table of `docs/spec/` MUST have a case, or a row in `conformance/requirement-gaps.json`. An id joins the gap list only in the change that adds its table row, or in the change that first adds the gap list. `mise run conformance:coverage` checks both, against the base of a pull request. |
 | `expect.diagnostics` | The full list of expected diagnostics. Each one holds `rule`, `severity`, `location.startLine` and `location.startColumn` of the diagnostic object. The harness matches on these four members only. |
 
 The [diagnostic object](diagnostic.md) gives the diagnostic fields, and the [tree types](tree-types.md) give the Tavola tree.

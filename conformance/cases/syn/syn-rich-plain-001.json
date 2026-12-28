@@ -1,6 +1,6 @@
 {
   "id": "syn-rich-plain-001",
-  "requirement": "R-SYN-003",
+  "requirement": "R-SYN-403",
   "classes": ["parser"],
   "since": "1.0",
   "input": {

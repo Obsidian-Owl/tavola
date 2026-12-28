@@ -124,12 +124,16 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+    env:
+      # The coverage run checks that no rule of the base joined the gap list (conformance §2).
+      BASE: ${{ github.event.pull_request.base.sha }}
     steps:
       - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
@@ -137,6 +141,7 @@ jobs:
           install_args: node pnpm
       - run: mise run install
       - run: mise run conformance
+      - run: mise run conformance:coverage
 
   factory:
     name: factory gates

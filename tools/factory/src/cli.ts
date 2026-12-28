@@ -28,7 +28,10 @@ import { changedFiles } from "./git.ts";
 import {
   fitMutationSet,
   isMutationSet,
+  type MutationSet,
+  findTreeChanges,
   listMutationFiles,
+  MUTATION_SETS,
   renderScoreTable,
   runStryker,
 } from "./mutation.ts";
@@ -128,9 +131,10 @@ Commands:
                             With --request-run, first check that the request job of that
                             workflow run passed. Needs GITHUB_REPOSITORY and GH_TOKEN.
   review-scan --file FILE   Fail when the review output matches a secret pattern
-  mutation [--set unit|all] [--cap N] [--base REF | --file FILE]
-                            Run Stryker on @tavola/core with a test set (default unit), on
-                            the core source files changed from REF, one FILE or all files.
+  mutation [--set unit|all|cases] [--cap N] [--base REF | --file FILE]
+                            Run Stryker with a test set (default unit), on the source files of
+                            the set changed from REF, one FILE or all files. The cases set
+                            mutates core and assets, and runs only the conformance cases.
                             With --cap, the all set over N mutants runs the unit set instead.
                             Print the score table. Exit 0 for any score.
   review-post --bundle DIR --file FILE [--dry-run]
@@ -261,12 +265,14 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
   },
   mutation(root, _config, options) {
     const asked = options.set ?? "unit";
-    if (!isMutationSet(asked)) throw new UsageError(`unknown set "${asked}": use unit or all`);
+    if (!isMutationSet(asked))
+      throw new UsageError(`unknown set "${asked}": use unit, all or cases`);
     const cap = options.cap === undefined ? undefined : Number(options.cap);
     if (cap !== undefined && !(Number.isInteger(cap) && cap > 0)) {
       throw new UsageError(`--cap needs a positive whole number, not "${options.cap}"`);
     }
-    const files = listMutationFiles(root, options);
+    const files = listFilesWithGit(root, options, asked);
+    if (!Array.isArray(files)) return files;
     if (files.length === 0) {
       return {
         code: 0,
@@ -276,13 +282,55 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
       };
     }
     const { set, note } = fitMutationSet(root, asked, cap, files);
+    const before = guardInPlace(
+      root,
+      set,
+      "commit or stash these changes first, or restore a mutant that a stopped run left with git checkout",
+    );
+    if (before !== undefined) return before;
     const strykerReport = runStryker(root, set, files);
+    const after = guardInPlace(
+      root,
+      set,
+      "Stryker left these changes: restore them with git checkout",
+    );
+    if (after !== undefined) return after;
     if (strykerReport === undefined) {
       return { code: 1, stdout: "", stderr: "mutation: Stryker failed\n" };
     }
     return { code: 0, stdout: `${note}${renderScoreTable(strykerReport, set)}`, stderr: "" };
   },
 };
+
+/** The files to mutate, or a plain message when git cannot list them. */
+function listFilesWithGit(
+  root: string,
+  options: { readonly base?: string | undefined; readonly file?: string | undefined },
+  set: MutationSet,
+): string[] | RunResult {
+  try {
+    return listMutationFiles(root, options, set);
+  } catch {
+    return { code: 1, stdout: "", stderr: "mutation: git could not list the files to mutate\n" };
+  }
+}
+
+/** A set that mutates the source in place stops on a change to the tree before or after the run. */
+function guardInPlace(root: string, set: MutationSet, action: string): RunResult | undefined {
+  if (!MUTATION_SETS[set].inPlace) return undefined;
+  let paths: string[];
+  try {
+    paths = findTreeChanges(root);
+  } catch {
+    return { code: 1, stdout: "", stderr: `mutation: the ${set} set needs git status to run\n` };
+  }
+  if (paths.length === 0) return undefined;
+  return {
+    code: 1,
+    stdout: "",
+    stderr: `mutation: the ${set} set mutates the source in place, so ${action}: ${paths.join(", ")}\n`,
+  };
+}
 
 /** Runs one factory command in the repository at `root`. */
 export function run(argv: readonly string[], root: string, input: RunInput = {}): RunResult {

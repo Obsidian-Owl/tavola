@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "command",
+  "commandRunner": {
+    "command": "node --conditions=tavola-source tools/conformance/src/cli.ts run --adapter \"node --conditions=tavola-source tools/conformance/src/node-adapter.ts\""
+  },
+  "mutate": ["packages/core/src/**/*.ts", "packages/assets/src/**/*.ts"],
+  "reporters": ["json", "progress"],
+  "jsonReporter": { "fileName": "reports/mutation/cases.json" },
+  "inPlace": true,
+  "disableTypeChecks": false,
+  "tempDirName": ".stryker-tmp",
+  "cleanTempDir": true,
+  "timeoutMS": 30000
+}
