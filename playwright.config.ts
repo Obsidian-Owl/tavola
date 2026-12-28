@@ -14,16 +14,16 @@ export default defineConfig({
     {
       name: "view",
       testDir: "packages/view/test/browser",
-      testIgnore: "viewer-speed.spec.ts",
+      testIgnore: ["viewer-speed.spec.ts", "footnote-timing.spec.ts"],
       use: { ...devices["Desktop Chrome"] },
     },
-    // The speed tests time the first screen at a CPU throttle, so they run alone, after the rest.
+    // The timing tests run alone, after the rest, so other tests do not share their CPU.
     {
       name: "view-speed",
       testDir: "packages/view/test/browser",
-      testMatch: "viewer-speed.spec.ts",
+      testMatch: ["viewer-speed.spec.ts", "footnote-timing.spec.ts"],
       dependencies: ["chromium", "conformance", "view"],
-      fullyParallel: false,
+      workers: 1,
       use: { ...devices["Desktop Chrome"] },
     },
   ],

@@ -2,13 +2,11 @@
  * The standalone viewer page (browser §4.5). It opens a picked or dropped file, parses it in a
  * Worker with the parse time limit (U76), and shows the doc view. It never makes a request.
  */
-import { hasMagicBytes } from "@tavola/assets";
 import type { Diagnostic, Root } from "@tavola/schemas";
 import { isRasterAsset } from "../doc/build-link.ts";
 import { makeElement } from "../doc/read-node.ts";
 import { type RenderedDocument, renderDocument } from "../doc/render-document.ts";
 import { startWorker } from "../frames/trusted-types.ts";
-import { isWithinPixelLimit } from "./read-image-size.ts";
 
 /** The parse Worker bundle. The viewer build defines it. */
 declare const TAVOLA_WORKER_SOURCE: string;
@@ -22,6 +20,7 @@ const TIMEOUT_MESSAGE = "This file took too long to read, so the viewer stopped.
 interface ParseReply {
   tree: Root;
   diagnostics: Diagnostic[];
+  /** The bytes of each image that passed the checks of the parse Worker, by its path. */
   assets: [string, Uint8Array][];
 }
 
@@ -98,16 +97,13 @@ function parseInWorker(bytes: Uint8Array, name: string): Promise<ParseReply> {
   });
 }
 
-/** A `blob:` URL for each asset that may show as an image (FR-008, security §4). */
+/** A `blob:` URL for each image that the parse Worker checked (FR-008, security §4). */
 function makeImageUrls(reply: ParseReply): Map<string, string> {
   const bytesByPath = new Map(reply.assets);
   const urls = new Map<string, string>();
   for (const asset of reply.tree.assets ?? []) {
     const bytes = bytesByPath.get(asset.path);
     if (bytes === undefined || !isRasterAsset(asset.mediaType, asset.status)) continue;
-    if (!hasMagicBytes(asset.mediaType, bytes)) continue;
-    // Over the raster limit of pins §10, the image shows its alt text (SEC-06).
-    if (!isWithinPixelLimit(asset.mediaType, bytes)) continue;
     urls.set(
       asset.path,
       URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: asset.mediaType })),

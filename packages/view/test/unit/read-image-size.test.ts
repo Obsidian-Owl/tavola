@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { isWithinPixelLimit, readImageSize } from "../../src/viewer/read-image-size.ts";
+import { isWithinPixelLimit, readImageSizes } from "../../src/viewer/read-image-size.ts";
 
 function ascii(text: string): number[] {
   return [...Buffer.from(text, "latin1")];
@@ -115,23 +115,27 @@ function buildAvif(sizes: [number, number][]): Uint8Array {
   return Uint8Array.from([...head, ...boxes]);
 }
 
-test("readImageSize reads the declared size of each raster type", () => {
-  expect(readImageSize("image/png", buildPng(640, 480))).toEqual({ width: 640, height: 480 });
-  expect(readImageSize("image/gif", buildGif(300, 200))).toEqual({ width: 300, height: 200 });
-  expect(readImageSize("image/jpeg", buildJpeg(1024, 768))).toEqual({ width: 1024, height: 768 });
-  expect(readImageSize("image/webp", buildWebpExtended(5000, 4000))).toEqual({
-    width: 5000,
-    height: 4000,
-  });
+test("readImageSizes reads the declared size of each raster type", () => {
+  expect(readImageSizes("image/png", buildPng(640, 480))).toEqual([{ width: 640, height: 480 }]);
+  expect(readImageSizes("image/gif", buildGif(300, 200))).toEqual([{ width: 300, height: 200 }]);
+  expect(readImageSizes("image/jpeg", buildJpeg(1024, 768))).toEqual([
+    { width: 1024, height: 768 },
+  ]);
+  expect(readImageSizes("image/webp", buildWebpExtended(5000, 4000))).toEqual([
+    { width: 5000, height: 4000 },
+  ]);
   expect(
-    readImageSize(
+    readImageSizes(
       "image/avif",
       buildAvif([
         [64, 64],
         [8000, 6000],
       ]),
     ),
-  ).toEqual({ width: 8000, height: 6000 });
+  ).toEqual([
+    { width: 64, height: 64 },
+    { width: 8000, height: 6000 },
+  ]);
 });
 
 test("isWithinPixelLimit holds 16,384 px on each side and 40 megapixels (pins §10)", () => {
@@ -142,6 +146,25 @@ test("isWithinPixelLimit holds 16,384 px on each side and 40 megapixels (pins §
   expect(isWithinPixelLimit("image/jpeg", buildJpeg(20_000, 100))).toBe(false);
   expect(isWithinPixelLimit("image/webp", buildWebpExtended(16_384, 16_384))).toBe(false);
   expect(isWithinPixelLimit("image/avif", buildAvif([[100_000, 100_000]]))).toBe(false);
+  // Each AVIF item counts: a long thin item fails the side limit beside a small one.
+  expect(
+    isWithinPixelLimit(
+      "image/avif",
+      buildAvif([
+        [20_000, 1],
+        [200, 200],
+      ]),
+    ),
+  ).toBe(false);
+  expect(
+    isWithinPixelLimit(
+      "image/avif",
+      buildAvif([
+        [200, 200],
+        [100, 100],
+      ]),
+    ),
+  ).toBe(true);
 });
 
 test("isWithinPixelLimit refuses an image whose header gives no size", () => {
@@ -153,4 +176,34 @@ test("isWithinPixelLimit refuses an image whose header gives no size", () => {
   ).toBe(false);
   expect(isWithinPixelLimit("image/avif", buildAvif([]))).toBe(false);
   expect(isWithinPixelLimit("image/svg+xml", buildPng(10, 10))).toBe(false);
+});
+
+test("the AVIF scan reads an 8 MiB asset in well under a second", () => {
+  const bytes = new Uint8Array(8 * 1024 * 1024);
+  bytes.set(buildAvif([[100, 100]]));
+  const start = performance.now();
+  expect(isWithinPixelLimit("image/avif", bytes)).toBe(true);
+  expect(performance.now() - start).toBeLessThan(500);
+});
+
+test("a GIF frame larger than its screen counts against the limit", () => {
+  const frame = [0x2c, 0, 0, 0, 0, 0x20, 0x4e, 0x20, 0x4e, 0, 2, 1, 0, 0x3b];
+  const gif = Uint8Array.from([...buildGif(1, 1), ...frame]);
+  expect(readImageSizes("image/gif", gif)).toEqual([
+    { width: 1, height: 1 },
+    { width: 20_000, height: 20_000 },
+  ]);
+  expect(isWithinPixelLimit("image/gif", gif)).toBe(false);
+  // An unknown block refuses the image.
+  expect(isWithinPixelLimit("image/gif", Uint8Array.from([...buildGif(1, 1), 0x99]))).toBe(false);
+});
+
+test("JPEG markers are found as libjpeg finds them, past fill bytes and comments", () => {
+  // A comment that holds a fake 8 x 8 frame header, then fill bytes, then the real frame.
+  const fake = [0xff, 0xc0, 0, 17, 8, 0, 8, 0, 8, 3];
+  const comment = [0xff, 0xfe, 0, 2 + fake.length, ...fake];
+  const real = [0xff, 0xff, 0xff, 0xc0, 0, 17, 8, 0x1b, 0x58, 0x1b, 0x58, 3];
+  const jpeg = Uint8Array.from([0xff, 0xd8, ...comment, ...real]);
+  expect(readImageSizes("image/jpeg", jpeg)).toEqual([{ width: 7000, height: 7000 }]);
+  expect(isWithinPixelLimit("image/jpeg", jpeg)).toBe(false);
 });
