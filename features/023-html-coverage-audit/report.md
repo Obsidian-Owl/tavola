@@ -9,7 +9,7 @@
 
 ## 1. Sample
 
-S-001. The harness is in `bench/html-coverage/` on the branch `claude/sl-64-harness`, at commit `c672fe3`. It never merges. The seed is 64.
+S-001. The harness is in `bench/html-coverage/` on the branch `claude/sl-64-harness`, at commit `dd3069b`. It never merges. The seed is 64.
 
 | Group | Pool | Draw | Pages |
 |---|---|---|---|
@@ -33,7 +33,9 @@ The 40 queries are 10 agent markers, each in 4 file size bands, with `extension:
 
 The search ran on 28 December 2026, and `pool.json` keeps every hit at its commit. A second run of the draw on the saved pool gave the same 30 pages. GitHub's index changes, so a new search can give another pool.
 
-The screen read 151 GitHub pages to find 20 that pass FR-003. It rejected 131, each with one reason in `judgements.json`. The screen log is `candidates.json`. For the page with personal data, it keeps only the hash, the size and the reason.
+The screen read 151 GitHub pages to find 20 that pass FR-003. It rejected 131, each with one reason in `judgements.json`. The screen log is `candidates.json`.
+
+For the page with personal data, the tip of the branch keeps no repository or path. `candidates.json` keeps its hash, size and reason. `pool.json` keeps a placeholder with its two seed ranks, so the draw stays the same. Commits before `dd3069b` still name it.
 
 | Reason | Pages |
 |---|---|
@@ -46,7 +48,9 @@ The screen read 151 GitHub pages to find 20 that pass FR-003. It rejected 131, e
 | Personal data of a private person | 1 |
 | A saved copy of a page from elsewhere | 1 |
 
-The 20 pages name Claude 16 times, Codex twice, and Gemini and ChatGPT once each. They are reports, plans, specs, reviews, guides, dashboards, a talk outline, a gallery and one tool. Five have an MIT licence, so the branch keeps a copy of those five (FR-005). The other 15 are on the branch only as repository, path, commit and SHA-256.
+The 20 pages name Claude 16 times, Codex twice, and Gemini and ChatGPT once each. They are reports, plans, specs, reviews, guides, dashboards, a talk outline, a gallery and one tool. Five have an MIT licence, so the branch keeps a copy of those five (FR-005).
+
+`pages/licences/` holds the licence text of each copied page's repository. The gallery copies are G01 to G09. The branch does not copy G10: its README grants MIT, but its repository has no licence file with a copyright notice. The other 15 are on the branch only as repository, path, commit and SHA-256.
 
 ## 2. Coverage
 
@@ -137,7 +141,7 @@ S-003. A second session coded the 30 pages from the catalogue and the bin rule a
 | Same bin | 24 of 27 (88.9%) | 27 of 30 (90.0%) |
 | Cohen's kappa | 0.83 | 0.85 |
 
-The 27 independent pages leave out H15, H16 and H19, for the reason at the end of this section. The 27-page figures are the measure of the rule.
+The 27 independent pages leave out H15, H16 and H19, for the reason at the end of this section. The 27-page figures measure FR-008 as both coders used it, before review round 2 added the main use tie-break. The tie-break has had no blind test.
 
 | Page | First coder | Second coder | How it closed |
 |---|---|---|---|
@@ -147,7 +151,9 @@ The 27 independent pages leave out H15, H16 and H19, for the reason at the end o
 
 The coders also differed on colour in diagrams: the second coder counted X01 on four pages, and the first on one. No bin turned on it. Most pattern differences were about small parts, such as whether a box has a title. The first sheet gained L03 on H09 from this step.
 
-The second coder's summary reached the first coder after the gallery codes but before the GitHub codes. The first coder read its notes on H15, H16 and H19. Those three bins match the second sheet, but they are not independent codes. So the agreement measure above leaves them out.
+The second coder's summary reached the first coder after the gallery codes but before the GitHub codes. The first coder read its notes on H15, H16 and H19.
+
+This session no longer holds the summary's full text. If it named other GitHub bins, the 27-page figures are too high. H09 and H17 still differ between the sheets, so the first coder did not copy the GitHub codes. Those three bins match the second sheet, but they are not independent codes. So the agreement measure above leaves them out.
 
 ## 5. Parse check
 
@@ -166,7 +172,7 @@ The layout blocks have no parser yet; SL-62 adds them. So this check cannot test
 - Most agent pages stay private, in chats and hosted Artifacts. No public sample gives their real mix.
 - GitHub pages lean to developers and to people who commit their pages. Claude markers are 52% of the pool and 80% of the 20.
 - A marker is the only proof that an agent wrote a page. Unmarked pages are absent.
-- Both coders were agent sessions in a cloud container, and their only key was a GitHub token for the Tavola repository. They read page source as data. A search of the pages for text aimed at an agent found only text about prompts, such as one quoted attack in a threat model.
+- The screen and both coders ran as agent sessions in a cloud container. Their only key was a GitHub token. It can read GitHub, and it can write only to the Tavola repository, such as a push or a comment. They read page source as data. A search of all 170 fetched pages for text aimed at an agent found only text about prompts. One page quotes an attack in a threat model.
 - Four GitHub pages load scripts from a CDN, such as Plotly or Chart.js. The coders read their source where the page could not draw offline.
 - "Covered" means expressible. No Tavola viewer exists yet, so no one has seen these pages drawn.
 - Thirty pages give wide intervals: the documents' share with layout blocks is between 29% and 65%.
