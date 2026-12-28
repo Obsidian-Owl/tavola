@@ -75,7 +75,7 @@ No new dependency, package or config option.
 |---|---|
 | Simplicity: no structure for a future need | Pass. One module, one command, no new CI job. |
 | Anti-abstraction: the framework directly | Pass. It reuses `cellsOf` from `lexicon.ts`. |
-| Appetite: forecast of code and config | Warning: 420 of 300, or 1.4 times the appetite. `goals.ts` is 401 lines after formatting, because each table needs a reader with errors that name the row (FR-009). The simplest cut considered was to drop §4 of the page, "Other results", which saves about 15 lines and hides the ENG-10 score. Tests are 402 lines. |
+| Appetite: forecast of code and config | Warning: 420 of 300, or 1.4 times the appetite. `goals.ts` is 404 lines after formatting, because each table needs a reader with errors that name the row (FR-009). The simplest cut considered was to drop §4 of the page, "Other results", which saves about 15 lines and hides the ENG-10 score. Tests are 402 lines. |
 
 ## 7. Read next
 
