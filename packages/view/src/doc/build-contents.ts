@@ -8,12 +8,17 @@ interface ContentsEntry {
   text: string;
 }
 
-/** The contents entries of a tree. */
+/**
+ * The contents entries of a tree: each heading in document order, also inside a quote, an alert
+ * or a container. Footnote definitions show at the end, so their headings stay out.
+ */
 export function findContentsEntries(root: Node): ContentsEntry[] {
-  return readChildren(root).flatMap((node) => {
+  return readChildren(root).flatMap((node): ContentsEntry[] => {
+    if (node.type === "footnoteDefinition") return [];
+    if (node.type !== "heading") return findContentsEntries(node);
     const depth = readNumber(node, "depth") ?? 0;
     const id = readText(node, "id") ?? "";
-    if (node.type !== "heading" || depth > 3 || id === "") return [];
+    if (depth > 3 || id === "") return [];
     return [{ id, depth, text: readPlainText(node) }];
   });
 }

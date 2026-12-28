@@ -100,3 +100,19 @@ test("an image over the raster limit of pins §10 shows its alt text, with no bl
   await expect(page.locator("article.tav-doc img")).toHaveAttribute("alt", "Small");
   await expect(page.locator("article.tav-doc span.tav-image-missing")).toHaveText("Huge");
 });
+
+test("the contents list holds a heading inside a quote, and marks it current", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 600 });
+  await openViewer(page);
+  const filler = "Text.\n\n".repeat(40);
+  const text = `${buildFrontMatter("Nested")}\n# Nested\n\n${filler}> ## Quoted part\n>\n> Inside.\n\n${filler}`;
+  await pickFile(page, toFile("nested.tavola.md", text));
+  await waitForDocument(page);
+  const panel = page.locator("nav.tav-contents-panel");
+  await expect(panel.getByRole("link", { name: "Quoted part" })).toBeAttached();
+  await page.locator("blockquote h2").evaluate((heading) => heading.scrollIntoView());
+  await expect(panel.getByRole("link", { name: "Quoted part" })).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+});
