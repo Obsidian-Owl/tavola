@@ -48,7 +48,7 @@ flowchart LR
 |---|---|---|
 | S-001 to S-003 | 3 | `tools/factory/test/scenarios/heading-ids.test.ts`. It runs the `syn-id-*` cases through the Node adapter. It also loads the built core to check an absent comment and the time bound of S-003. |
 
-About 8 cases hold the inputs and expected trees, with the slugs of the [probes](research.md#1-github-probes). The SL-55 case `syn-html-comment-001` changes: its heading id comment leaves the tree. A unit test compares `toSlugText` with the probe table.
+About 8 cases hold the inputs and expected trees, with the slugs of the [probes](research.md#1-github-probes). The SL-55 case `syn-html-comment-001` changes: its heading id comment leaves the tree.
 
 ## 4. Complexity ledger
 

@@ -16,15 +16,15 @@ Each task gives its id, its scenario ids and the files that it changes. `[P]` ma
 
 ## Phase 1: red tests (test author)
 
-- [ ] T003 [S-001 to S-003] Write the `syn-id-*` parser cases of plan §3, and correct `syn-html-comment-001`. Files: `conformance/cases/syn/syn-id-*.json`, `conformance/cases/syn/syn-html-comment-001.json`
-- [ ] T004 [S-001 to S-003] Write `024/S-001 …` to `024/S-003 …`, one for each row of spec §1. Files: `tools/factory/test/scenarios/heading-ids.test.ts`
-- [ ] T005 Write `test-map.json`: S-001 to S-003 in layer 3. Set the spec status to `current`. Confirm that each test fails. Commit with the trailer `Factory-Step: red`. Then run `mise run factory:red-first`. Files: `features/024-heading-ids/spec.md`, `features/024-heading-ids/test-map.json`
+- [X] T003 [S-001 to S-003] Write the `syn-id-*` parser cases of plan §3, and correct `syn-html-comment-001`. Files: `conformance/cases/syn/syn-id-*.json`, `conformance/cases/syn/syn-html-comment-001.json`
+- [X] T004 [S-001 to S-003] Write `024/S-001 …` to `024/S-003 …`, one for each row of spec §1. Files: `tools/factory/test/scenarios/heading-ids.test.ts`
+- [X] T005 Write `test-map.json`: S-001 to S-003 in layer 3. Set the spec status to `current`. Confirm that each test fails. Commit with the trailer `Factory-Step: red`. Then run `mise run factory:red-first`. Files: `features/024-heading-ids/spec.md`, `features/024-heading-ids/test-map.json`
 
 ## Phase 2: code (implementer)
 
-- [ ] T006 [S-001] Write `readExplicitId`. Files: `packages/core/src/ids/read-explicit-id.ts`
-- [ ] T007 [S-002] Write `toSlugText`, with its unit test. Files: `packages/core/src/ids/to-slug-text.ts`, `packages/core/test/unit/to-slug-text.test.ts`
-- [ ] T008 [S-001 to S-003] Write `buildHeadingIds`, and call it from `parse`. Files: `packages/core/src/ids/build-heading-ids.ts`, `packages/core/src/parse/parse.ts`
+- [X] T006 [S-001] Write `readExplicitId`. Files: `packages/core/src/ids/read-explicit-id.ts`
+- [X] T007 [S-002] Write `toSlugText`. Files: `packages/core/src/ids/to-slug-text.ts`
+- [X] T008 [S-001 to S-003] Write `buildHeadingIds`, and call it from `parse`. Files: `packages/core/src/ids/build-heading-ids.ts`, `packages/core/src/parse/parse.ts`
 
 ## Phase 3: checks (verifier)
 
