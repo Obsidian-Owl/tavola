@@ -9,7 +9,7 @@ v1 has six layout blocks (U68): `grid`, cards inside a `grid`, `kpi` tiles, titl
 | Grid | `:::grid` container | `container` with `name: "grid"` and `status` |
 | Card | A heading inside a `grid` | The heading and the blocks after it, read by §2 |
 | KPI tiles | `kpi` fence | `richBlock` with `name: "kpi"` |
-| Titled callout | An alert whose first line is all bold | `alert` with `title` |
+| Titled callout | An alert whose first content line is all bold | `alert` with `title` |
 | Collapsible section | `:::details[Summary]` container | `container` with `name: "details"` and `status` |
 | Contents list | `:::toc` container | `container` with `name: "toc"` and `status` |
 
@@ -115,7 +115,7 @@ Body.
 
 ## 2. Grid and cards
 
-A `grid` sets its content side by side. The card level is the shallowest heading level among the grid's direct children. Each heading at that level starts a card, which holds the heading and the blocks up to the next such heading. Content before the first card is the grid's lead, which spans the full width. With no direct child heading, each direct child is one cell.
+A `grid` sets its content side by side. The card heading level is the shallowest heading level among the grid's direct children. Each heading at that level starts a card, which holds the heading and the blocks up to the next such heading. Content before the first card is the grid's lead, which spans the full width. With no direct child heading, each direct child is one cell.
 
 A `card` container is not a form, so the validator reports it as `syntax.card-container`. The `columns` attribute asks for a column count. With no `columns`, the viewer picks one from the card count and the width. The [pins §10](../architecture/pins.md#10-resource-limits) row "Layout blocks" gives the most cards or cells in one grid.
 
@@ -125,7 +125,7 @@ A `card` container is not a form, so the validator reports it as `syntax.card-co
 | R-LAY-202 | A `grid` whose `columns` is `1`, `2`, `3` or `4` MUST have `status` `ok`. Any other `columns` value MUST give `status` `invalid`. |
 | R-LAY-203 | A `grid` with no children MUST have `status` `invalid`. |
 | R-LAY-204 | A `grid` inside another `grid` MUST have `status` `invalid`. The outer `grid` keeps its own status. |
-| R-LAY-205 | A `grid` with more cards or cells than the pins limit MUST have `status` `invalid`. Headings below the card level do not count. |
+| R-LAY-205 | A `grid` with more cards or cells than the pins limit MUST have `status` `invalid`. Headings below the card heading level do not count. |
 | R-LAY-206 | A `grid` MAY stand in a list item, a block quote, an alert or a `details` section. |
 
 ````example id=lay-grid-001 requirement=R-LAY-201
@@ -643,7 +643,7 @@ tiles:
 
 ## 6. Titled callouts
 
-A titled callout is a GitHub alert whose first line is all bold. The five alert kinds are its tones. An untitled alert stays an alert, as [format §2](../architecture/format.md#2-base-syntax) states. GitHub draws both forms as alerts. A title on the marker line, such as `> [!WARNING] Risk`, breaks the alert on GitHub, so it is not a form.
+A titled callout is a GitHub alert whose first content line, after the `[!KIND]` marker, is all bold. The five alert kinds are its tones. An untitled alert stays an alert, as [format §2](../architecture/format.md#2-base-syntax) states. GitHub draws both forms as alerts. A title on the marker line, such as `> [!WARNING] Risk`, breaks the alert on GitHub, so it is not a form.
 
 ```markdown
 > [!WARNING]
@@ -655,7 +655,7 @@ A titled callout is a GitHub alert whose first line is all bold. The five alert 
 |---|---|
 | R-LAY-601 | An alert MUST get `title` when the first line of its first child paragraph holds one `strong` node and nothing else. `title` holds that node's children. |
 | R-LAY-602 | The paragraph MUST then lose the `strong` node and the line end after it, a soft or a hard break. An empty paragraph MUST go. |
-| R-LAY-603 | An alert MUST get no `title` when its first line holds other text or a second `strong` node. It MUST get none when its first child is not a paragraph. |
+| R-LAY-603 | An alert MUST get no `title` when the first line of its first child paragraph holds other text, a second `strong` node or a line end inside the `strong` node. It MUST get none when its first child is not a paragraph. |
 | R-LAY-604 | The title rule MUST apply in both modes. |
 
 ````example id=lay-alert-001 requirement=R-LAY-601
@@ -736,13 +736,13 @@ A titled callout is a GitHub alert whose first line is all bold. The five alert 
 []
 ````
 
-The scenario tests of SL-62 also check that no `title` key exists on the alerts of `lay-alert-003`, and that no `status` key exists in `lay-mode-002`. A subset match cannot check an absent key.
+The scenario tests of SL-62 also check that no `title` key exists on the alerts of `lay-alert-003`, and that plain-mode layout containers, as in `lay-mode-002`, have no `status` key. A subset match cannot check an absent key.
 
 ## 7. Viewer rules
 
 These rules bind SL-63, SL-33 and each viewer. No parser case tests them.
 
 - **Fallback.** A layout block with `status` `invalid` shows by R-LAY-103. A `kpi` block with `status` `invalid` shows by [packaging §5](../architecture/packaging.md#5-unknown-content-and-fallback).
-- **Document text.** A title, label, summary or tile text is document text, in the document's type. [Security §8](../architecture/security.md#8-hidden-content-and-agent-input) keeps viewer notices out of layout blocks.
+- **Document text.** A title, label, summary or tile text is document text, in the document's type. [Security §8](../architecture/security.md#8-hidden-content-and-agent-input) keeps notices about the whole document out of layout blocks, and keeps its hidden-carrier markers in place inside them.
 - **Deck.** [Views-and-deck §5](../architecture/views-and-deck.md#5-cells-and-layouts) says how each layout block forms slide cells.
 - **Colour.** A `tone` never carries meaning alone. The `change` text, the alert kind name or the title states it.

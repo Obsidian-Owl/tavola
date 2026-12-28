@@ -13,6 +13,7 @@ The Tavola tree is the tree that `@tavola/core` gives for one file (SYN-10). It 
 | LSP | Tools convert byte positions to the position encoding that the LSP client negotiates ([diagnostic mappings](diagnostic.md#mappings)). |
 | Tavola values | Do not use the unist `data` field. Block parameters go in `params`, and front matter values go in `fields`. |
 | JSON form | UTF-8 JSON. Writers omit absent optional fields. Tests compare values, not key order. |
+| Walkers | A tool that walks the tree MUST visit an alert's `title` before its `children`, as it visits any inline node ([layout blocks §6](layout-blocks.md#6-titled-callouts)). |
 | View markers | A `> [!slide]`-style marker stays a `blockquote` node. The deck model reads it ([views and deck](../architecture/views-and-deck.md)). |
 
 ## 2. Types
@@ -66,7 +67,7 @@ interface RichBlock extends Node {
 interface Code extends Node { type: "code"; lang?: string; meta?: string; value: string }
 interface Alert extends Parent {
   type: "alert"; kind: "note" | "tip" | "important" | "warning" | "caution";
-  title?: Node[];                      // inline nodes of an all-bold first line (layout-blocks.md §6)
+  title?: Node[];                      // inline nodes of an all-bold first content line (layout-blocks.md §6)
 }
 interface Container extends Parent {
   type: "container"; name: string; label?: string; id?: string;

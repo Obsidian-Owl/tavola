@@ -188,7 +188,7 @@ In a text-and-visual `split`, the text cell takes `left` and the visual takes `r
 
 **Layout blocks (U68).** Each [layout block](../spec/layout-blocks.md) forms cells in one way:
 
-- A `grid` forms its own slide part. Each card or cell of the grid becomes one cell, and rows 6 to 10 choose the layout by the cell count. The `grid` layout is only the layout for four cells. The `grid` block does not imply it.
+- A `grid` forms its own slide part. Each card or grid cell becomes one slide cell, and rows 6 to 10 choose the layout by the slide cell count. The `grid` layout is only the layout for four cells. The `grid` block does not imply it.
 - A `kpi` block is one visual cell.
 - A titled callout is a text cell, as any alert is.
 - A `details` section shows open, with its label as a bold first line.

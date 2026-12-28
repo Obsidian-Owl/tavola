@@ -24,9 +24,9 @@ Each task gives its id, its scenario ids and the files that it changes. `[P]` ma
 
 ## Phase 2: code (implementer)
 
-- [X] T008 [S-004] Add `kpi` to the built-in names, with `kind` `mapping` and its schema. Files: `packages/core/src/blocks/build-rich-blocks.ts`, `packages/core/src/blocks/build-rich-block.ts`
+- [X] T008 [S-004] Add `kpi` to the built-in names, with `kind` `mapping` and its schema. Files: `packages/core/src/blocks/build-rich-blocks.ts`, `packages/core/src/blocks/build-rich-block.ts`, `packages/schemas/scripts/build-schemas.ts`, `tools/factory/factory.config.json`, `tools/factory/test/scenarios/schemas-build.test.ts`
 - [X] T009 [S-001 to S-003, S-006, S-007] Write `buildLayoutBlocks`: container status by FR-001 to FR-005. Files: `packages/core/src/blocks/build-layout-blocks.ts`, `packages/core/test/unit/build-layout-blocks.test.ts`
-- [X] T010 [S-005, S-007] Add the alert title of FR-007 and FR-008 to the pass, and call it from `parse`. Files: `packages/core/src/blocks/build-layout-blocks.ts`, `packages/core/src/parse/parse.ts`
+- [X] T010 [S-005, S-007] Add the alert title of FR-007 and FR-008 to the pass, and call it from `parse`. Files: `packages/core/src/blocks/build-layout-blocks.ts`, `packages/core/src/parse/parse.ts`, `packages/core/src/parse/find-alerts.ts`
 
 ## Phase 3: checks (verifier)
 

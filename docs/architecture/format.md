@@ -45,7 +45,7 @@ A parser reads any Markdown file as a [Tavola document](../glossary.md#3-words-w
 | Heading attributes `{#id}` | Input only | Section 7 |
 | Wikilinks, emoji shortcodes, definition lists | No | They stay text |
 
-An alert whose first line is all bold is a titled callout, one of the [layout blocks](../spec/layout-blocks.md#6-titled-callouts) of U68. No specification defines footnotes or alerts, so the Tavola test suite defines them. A footnote has a reference and a definition, which W19 (section 11) puts at the end of the body. An alert is a block quote whose first line is the alert name:
+An alert whose first content line, after the `[!KIND]` marker, is all bold is a titled callout, one of the [layout blocks](../spec/layout-blocks.md#6-titled-callouts) of U68. No specification defines footnotes or alerts, so the Tavola test suite defines them. A footnote has a reference and a definition, which W19 (section 11) puts at the end of the body. An alert is a block quote whose first line is the alert name:
 
 ```markdown
 Revenue rose 12% in Q4.[^q4]
@@ -92,7 +92,7 @@ y: revenue
 |---|---|
 | Fence | 3 or more backticks or tildes, with 0 to 3 spaces of indent ([R-SYN-404](../spec/tavola-grammar.md#4-rich-blocks)) |
 | Info string | A writer SHOULD put only the block name in the info string. [R-SYN-405](../spec/tavola-grammar.md#4-rich-blocks) gives the parser rule, and `fence.info-params` is a warning. |
-| Built-in name | An undotted `name-word`, within the length in [pins](pins.md#10-resource-limits). The v1 built-in names are `chart`, `dataset`, `kpi` and `mermaid` ([components §1](components.md#1-how-a-block-becomes-a-view)). |
+| Built-in name | An undotted `name-word`, within the length in [pins](pins.md#10-resource-limits). [Components §1](components.md#1-how-a-block-becomes-a-view) lists the v1 built-in names. |
 | Extension name | `prefix.name`, listed in the front matter key `extensions` ([packaging §6.1](packaging.md#61-names)) |
 | Mapping body | One Tavola YAML mapping. If the first non-space character is `{`, one JSON object (RFC 8259). It MUST NOT start with a `---` line. |
 | Payload body | An optional header between two `---` lines, then the payload, byte for byte. The header holds one Tavola YAML mapping or JSON object. The `mermaid` header has one narrower form ([Mermaid subset §1](../spec/mermaid-subset.md#1-accepted-constructs)). |

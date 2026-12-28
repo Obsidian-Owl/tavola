@@ -340,6 +340,7 @@ Field lengths are schema limits, not safety ceilings. A field length counts char
 | Column `title` | 1 to 80 | `schema.value` | CMP-07 |
 | Column `description` | 1 to 300 | `schema.value` | CMP-07 |
 | Column `categories` | At most 100 values, each 1 to 200 | `schema.value` | CMP-07 |
+| KPI `title`, `description`; tile `label`, `value`, `change` | 1 to 120; 1 to 500; 1 to 60; 1 to 24; 1 to 60 | `schema.value` | U74 |
 | Data source `url` | At most 2,048 | `schema.value` | SEC-07 |
 | Data source `purpose` | 10 to 200 | `schema.value` | SEC-07 |
 
@@ -516,7 +517,7 @@ A theme sets its `size.*` design tokens in px within these ranges ([themes and P
 
 ## Why this design
 
-Each value has one home, so two files cannot give two values. Exact pins make displays and builds reproducible. The 7-day wait lets the public find a malicious release before Tavola takes it. A security patch skips the wait, so the safety claim holds. Each pull request checks the byte-exact budgets, so a regression fails its own change. Time limits are only a second check, because speed depends on the device and counts do not.
+Exact pins make displays and builds reproducible. The 7-day wait lets the public find a malicious release before Tavola takes it. A security patch skips the wait, so the safety claim holds. Time limits are only a second check, because speed depends on the device and counts do not.
 
 ## Read next
 

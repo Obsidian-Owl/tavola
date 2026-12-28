@@ -9,7 +9,7 @@
 
 ## 1. Approach
 
-SL-55 already parses every `:::` container, and SL-10 every rich block. A new pass, `buildLayoutBlocks`, runs after `buildRichBlocks` in `parse.ts`. It walks the tree once with an explicit stack, as the rich block pass does. In Tavola mode it sets `status` on each `grid`, `details` and `toc` container. In both modes it moves an alert's bold first line into `title`. `kpi` gets a JSON Schema, so the SL-10 schema check sets its status with no new code path.
+SL-55 already parses every `:::` container, and SL-10 every rich block. A new pass, `buildLayoutBlocks`, runs after `buildRichBlocks` and `buildHeadingIds` in `parse.ts`, so footnotes in a title keep their GitHub numbers. It walks the tree once with an explicit stack, as the rich block pass does. In Tavola mode it sets `status` on each `grid`, `details` and `toc` container. In both modes it moves an alert's bold first line into `title`. `kpi` gets a JSON Schema, so the SL-10 schema check sets its status with no new code path.
 
 ## 2. Architecture
 
@@ -33,7 +33,7 @@ flowchart LR
 
 | File | Change |
 |---|---|
-| `docs/architecture/format.md` | §9 names the three layout containers and links the new file. §2 names the titled callout. W20 changes, and a new writer rule covers the callout title. |
+| `docs/architecture/format.md` | §9 names the three layout containers and links the new file. §2 names the titled callout. W20 changes, and also puts a callout title alone on the alert's second line. |
 | `docs/spec/tree-types.md` | `Container.status` and `Alert.title` |
 | `docs/spec/schemas/kpi.schema.json` | New, with examples in `schemas/examples/kpi/` |
 | `docs/spec/rules.md` | Two `syntax` rows for SL-27: a layout block that breaks its rules, and a stray `:::card` |
@@ -64,7 +64,7 @@ Unit tests in `packages/core/test/unit/build-layout-blocks.test.ts` cover the at
 | `Alert.title` | S-005 | Leave the bold line in the paragraph: each view would then find and hide it in its own way |
 | `kpi.schema.json` | S-004 | Hand-written checks: the SL-10 schema path already gives status and typing |
 
-No new dependency, export or option.
+No new dependency or option. `skipPrefix` is exported inside `@tavola/core`.
 
 ## 5. Names
 
