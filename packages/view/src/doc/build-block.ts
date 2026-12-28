@@ -113,11 +113,26 @@ export class BlockBuilder {
     const kind = readText(node, "kind") ?? "note";
     const aside = makeElement("aside", `tav-alert tav-alert-${kind}`);
     aside.role = "note";
-    aside.append(
-      makeElement("p", "tav-alert-label", ALERT_LABELS[kind] ?? "Note"),
-      ...this.buildBlocks(node),
-    );
+    aside.append(makeElement("p", "tav-alert-label", ALERT_LABELS[kind] ?? "Note"));
+    // A titled callout shows its title under the kind (layout blocks §6).
+    const title = readChildren(node, "title");
+    if (title.length > 0) {
+      const titleElement = makeElement("p", "tav-alert-title");
+      titleElement.append(...title.flatMap((child) => buildInline(child, this.#context)));
+      aside.append(titleElement);
+    }
+    aside.append(...this.buildBlocks(node));
     return aside;
+  }
+
+  /** A container shows its label as a paragraph, then its children in place (format §9). */
+  #buildContainer(node: Node): HTMLElement {
+    const element = makeElement("div", "tav-container");
+    const label = readText(node, "label");
+    if (label !== undefined && label !== "")
+      element.append(makeElement("p", "tav-container-label", label));
+    element.append(...this.buildBlocks(node));
+    return element;
   }
 
   #buildRichBlock(node: Node): HTMLElement {
@@ -166,7 +181,7 @@ export class BlockBuilder {
       return [buildTable(node, this.#context, this.#tables)];
     },
     alert: (node) => [this.#buildAlert(node)],
-    container: (node) => [this.#wrap("div", node, "tav-container")],
+    container: (node) => [this.#buildContainer(node)],
     richBlock: (node) => [this.#buildRichBlock(node)],
     html: (node) => [makeElement("pre", "tav-html", readText(node, "value") ?? "")],
     comment: (node) => [buildComment(node)],

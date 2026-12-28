@@ -49,3 +49,19 @@ test("a slow read of an older file never replaces a newer file", async ({ page }
   await expect(page.locator("article.tav-doc h1")).toHaveText("New");
   await expect(page).toHaveTitle("New · Tavola");
 });
+
+test("a titled callout shows its title, and a layout container shows its label then its children", async ({
+  page,
+}) => {
+  await openViewer(page);
+  const text = `${buildFrontMatter("Layout")}\n# Layout\n\n> [!WARNING]\n> **Migration risk**\n> The cut-over needs a weekend.\n\n:::grid[Regions]\n### APAC\nGrew fastest.\n### EMEA\nFlat.\n:::\n`;
+  await pickFile(page, toFile("layout.tavola.md", text));
+  await waitForDocument(page);
+  const alert = page.locator("aside.tav-alert-warning");
+  await expect(alert.locator("p.tav-alert-label")).toHaveText("Warning");
+  await expect(alert.locator("p.tav-alert-title")).toHaveText("Migration risk");
+  await expect(alert.locator("p").last()).toHaveText("The cut-over needs a weekend.");
+  const grid = page.locator("div.tav-container");
+  await expect(grid.locator("p.tav-container-label")).toHaveText("Regions");
+  await expect(grid.locator("h3")).toHaveText(["APAC", "EMEA"]);
+});

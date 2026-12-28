@@ -12,9 +12,9 @@ export function readNumber(node: Node, field: string): number | undefined {
   return typeof value === "number" ? value : undefined;
 }
 
-/** The children of a tree node, or none. */
-export function readChildren(node: Node): Node[] {
-  const value: unknown = Reflect.get(node, "children");
+/** The child nodes of a tree node in `field`, or none. An alert keeps its title nodes in `title`. */
+export function readChildren(node: Node, field = "children"): Node[] {
+  const value: unknown = Reflect.get(node, field);
   return Array.isArray(value) ? value : [];
 }
 

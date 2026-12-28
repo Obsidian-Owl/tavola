@@ -438,6 +438,15 @@ th[aria-sort="descending"] .tav-sort::after {
   --tav-alert-colour: var(--tav-caution);
 }
 
+.tav-alert-title {
+  font-weight: 700;
+  margin-bottom: 0.4em;
+}
+
+.tav-container-label {
+  font-weight: 600;
+}
+
 .tav-container {
   margin-bottom: 1em;
 }
