@@ -207,7 +207,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   accTitle: M2 slices
-  accDescr: The doc view needs rich blocks and the frame sandbox. Theme, chart, Mermaid, placeholder, browser modes and policy slices build on the doc view. The validator needs rich blocks and the binary, and the LSP and Agent Skill build on it. Layout blocks build on the doc view, the theme and their specification contract. The HTML comparison pilot follows the layout blocks. The viewer web app needs the browser modes. The 0.5.0 release follows the renderer slices and the LSP.
+  accDescr: The doc view needs rich blocks and the frame sandbox. Theme, chart, Mermaid, placeholder, browser modes, policy, link check and hidden content slices build on the doc view. The validator needs rich blocks and the binary, and the LSP and Agent Skill build on it. Layout blocks build on the doc view, the theme and their specification contract. The HTML comparison pilot follows the layout blocks. The viewer web app needs the browser modes. The 0.5.0 release follows the renderer slices and the LSP.
   S10["SL-10 Rich blocks"] --> S21["SL-21 Doc view"]
   S16["SL-16 Frame sandbox"] --> S21
   S21 --> S22["SL-22 Theme file"]
@@ -216,11 +216,13 @@ flowchart LR
   S21 --> S25["SL-25 Placeholder and access"]
   S21 --> S26["SL-26 Browser modes"]
   S21 --> S30["SL-30 Policy and consent"]
+  S21 --> S72["SL-72 Link checks"]
+  S21 --> S73["SL-73 Hidden content"]
   S55["SL-55 HTML mapper"] --> S62{{"SL-62 Layout block rules"}}
   S22 & S62 --> S63["SL-63 Layout blocks"]
   S63 --> S67(["SL-67 HTML comparison pilot"])
   S26 --> S37["SL-37 Viewer web app"]
-  S26 & S25 & S30 & S37 & S63 --> S31[["SL-31 Release 0.5.0"]]
+  S26 & S25 & S30 & S37 & S63 & S72 & S73 --> S31[["SL-31 Release 0.5.0"]]
   S28 --> S31
   S10 --> S27["SL-27 Validator"]
   S13{{"SL-13 Binary"}} --> S27
@@ -231,7 +233,7 @@ flowchart LR
 
 | Id | Slice: the outcome | Needs | Owns | Done when | Status |
 |---|---|---|---|---|---|
-| SL-21 | Doc view: `@tavola/view` shows a file in the standalone viewer | SL-10, SL-16, SL-55, SL-59 | `packages/view/` | The [doc view contract](views-and-deck.md#8-page-contract-doc-view-and-deck-view) holds in Chromium. EXP-07 reports. The EXP-03 image channels LC17 and LC18 pass in Chromium. | Ready |
+| SL-21 | Doc view: `@tavola/view` shows a file in the standalone viewer | SL-10, SL-16, SL-55, SL-59 | `packages/view/` | The [doc view contract](views-and-deck.md#8-page-contract-doc-view-and-deck-view) holds in Chromium. EXP-07 reports. The EXP-03 image channels LC17 and LC18 pass in Chromium. | In flight: [028-standalone-doc-view](../../features/028-standalone-doc-view/brief.md#1-problem) |
 | SL-22 | Theme file: a DTCG theme styles every page | SL-21 | `packages/view/` theme code | The theme cases for the [theme rules](themes-and-pdf.md#2-theme-file) pass, with the contrast gate | Not ready |
 | SL-23 | Dataset and chart blocks | SL-21 | `packages/chart/` | The [chart](components.md#4-the-chart-block) and [dataset](components.md#3-the-dataset-block) cases pass | Not ready |
 | SL-24 | Mermaid block | SL-21, SL-07 | `packages/diagram/` | The [Mermaid block](components.md#5-the-mermaid-block) cases pass within its chunk budget, O41 is closed, and the elkjs notice of U49 ships | Not ready |
@@ -241,11 +243,13 @@ flowchart LR
 | SL-28 | LSP | SL-27 | `packages/lsp/` | The LSP speed budget of [pins §9](pins.md#9-time-budgets) holds | Not ready |
 | SL-29 | Agent Skill and agent view | SL-27 | `skill/tavola/` | The [Agent Skill](validator.md#7-agent-skill) and the [agent view](validator.md#8-agent-view) cases pass | Not ready |
 | SL-30 | Policy and consent: the policy gate, the decision report and the data prompt | SL-21 | Policy code in `packages/view/` | The [policy rules](data-policy.md#6-organisation-policy) show their decision report (U11). EXP-04 reports. | Not ready |
+| SL-72 | Link checks in the viewer: the status line, the UTS #39 check and the ask on click of [security §3](security.md#3-links) | SL-21 | Link code in `packages/view/` | Each viewer action of security §3 holds in Chromium | Not ready |
+| SL-73 | Hidden content in the viewer: markers, the "Show hidden content" switch and "Document info" | SL-21 | Hidden content code in `packages/view/` | The viewer shows each carrier of [security §8](security.md#8-hidden-content-and-agent-input) as its table says | Not ready |
 | SL-62 | Layout block rules: syntax, rules, schemas, fallback and cases for `grid`, `card`, `kpi`, titled `callout`, collapsible sections and `toc` (U68) | SL-55 | `docs/spec/tavola-grammar.md`, `docs/spec/rules.md`, `docs/spec/schemas/`, `conformance/cases/`, `docs/architecture/security.md` (§8), `docs/architecture/views-and-deck.md` (§5), container code in `packages/core/` | Each layout block has rules, a schema, a fallback and passing parser cases. The rules separate the `grid` block from the `grid` slide layout. Security §8 says whether a closed section hides content, and EXP-14 covers it. No layout block title, summary, label or tone can look like a viewer notice or disclosure. The rules say how the `callout` block differs from a GitHub alert. Views-and-deck §5 says how each layout block forms slide cells. | Ready |
 | SL-63 | Layout blocks in the doc view | SL-21, SL-22, SL-62 | Layout code in `packages/view/` | The layout block cases pass in the doc view, with the axe-core gate. The viewer shows a closed section as security §8 says. | Not ready |
 | SL-67 | HTML comparison pilot: EXP-22 on doc-view briefs (U70) | SL-63 | A branch | The pilot report checks the EXP-22 method and gives first scores | Not ready |
 | SL-37 | Viewer web app, straight after the doc view (U71) | SL-26 | The web app folder that its plan names | The Browser Viewer class passes for the app. O6 closes. | Not ready |
-| SL-31 | Release 0.5.0: the M2 platform gate | SL-21, SL-22, SL-23, SL-24, SL-25, SL-26, SL-27, SL-28, SL-29, SL-30, SL-37, SL-63 | `.github/` | The M2 rows of the [platform gate](roadmap.md#22-platform-gates) hold | Not ready |
+| SL-31 | Release 0.5.0: the M2 platform gate | SL-21 to SL-30, SL-37, SL-63, SL-72, SL-73 | `.github/` | The M2 rows of the [platform gate](roadmap.md#22-platform-gates) hold | Not ready |
 | SL-32 | VS Code client | SL-28 | `packages/vscode/` | O31 closes "yes", and the client ships. Else Dropped. | Not ready |
 
 ## 7. M3: deck, PDF and pre-rendered mode

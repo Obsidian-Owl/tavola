@@ -5,7 +5,7 @@
 > - **Who:** readers who get a `.tavola.md` file, the sessions that build SL-22 to SL-26, and the project lead, who approves this brief.
 > - **Decision:** Feature lane, with an appetite of 1,250 lines of code and config. The link status line and the hidden content markers move to two new slices, SL-72 and SL-73.
 
-**Status:** draft. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [views and deck §8](../../docs/architecture/views-and-deck.md#8-page-contract-doc-view-and-deck-view), [browser §4.5](../../docs/architecture/browser.md#45-standalone-mode), [open items O40 and O46](../../docs/architecture/open-items.md).
+**Status:** approved by the project lead on 28 December 2026. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [views and deck §8](../../docs/architecture/views-and-deck.md#8-page-contract-doc-view-and-deck-view), [browser §4.5](../../docs/architecture/browser.md#45-standalone-mode), [open items O40 and O46](../../docs/architecture/open-items.md).
 
 ## 1. Problem
 
@@ -46,6 +46,6 @@ The slice has three parts:
 | No reference phone exists yet (O20) | EXP-07 cannot give a final pass | The report measures in Chromium with a 4 times CPU throttle, provisional until O20 closes |
 | The diff exceeds the appetite | The review takes too long | Over twice the appetite, go back to the project lead (U36) |
 
-## 5. Next step
+## 5. Approval
 
-The project lead approves the lane, the appetite and the SL-72 and SL-73 split. Then run `/speckit-specify`.
+The project lead approved the brief as drafted, in the Feature lane, with the SL-72 and SL-73 split, on 28 December 2026. They chose a Worker for every parse (O46) and the viewer CSP answer to O40. Both go in U76. Next: `/speckit-specify`.
