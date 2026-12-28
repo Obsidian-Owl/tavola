@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** each normative parser rule gets an `R-SYN` id. `tools/spec-extract` writes each specification example as a case. A coverage run checks that each rule has a case. A case can give a large input as repeated text.
 > - **Who:** each implementation that runs the suite, the case slices SL-68 to SL-70, and the project lead, who reviews this spec.
-> - **Decision:** a rule with no case fails CI unless the gap list holds it. An id joins the gap list only in the change that adds its table row. Extracted cases are written files that CI keeps current (U73).
+> - **Decision:** a rule with no case fails CI unless the gap list holds it. An id joins the gap list only as [conformance §2](../../docs/spec/conformance.md#2-conformance-case) allows. Extracted cases are written files that CI keeps current (U73).
 
 **Status:** current. **Read next:** [brief](brief.md#1-problem), [conformance case format](../../docs/spec/conformance.md#1-specification-example), [goal results §2](../../docs/architecture/goal-results.md#2-case-targets).
 

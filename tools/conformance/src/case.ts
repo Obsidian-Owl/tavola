@@ -31,7 +31,8 @@ export interface ConformanceCase {
   diagnostics: ExpectedDiagnostic[];
 }
 
-const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/** A case id: groups of lowercase letters and digits, joined by single hyphens. */
+export const CASE_ID: RegExp = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** A requirement id, such as `R-SYN-101`. */
 export const REQUIREMENT: RegExp = /^R-[A-Z]+-[0-9]{3}$/;
 const VERSION = /^[0-9]+\.[0-9]+$/;
@@ -158,7 +159,7 @@ function loadCase(suite: string, file: string): ConformanceCase {
   assertRule(isRecord(value), file, "the case must be a JSON object");
   const { id, requirement, classes, since, input, expect } = value;
   assertRule(
-    typeof id === "string" && ID.test(id),
+    typeof id === "string" && CASE_ID.test(id),
     file,
     "id must hold lowercase letters, digits and hyphens",
   );

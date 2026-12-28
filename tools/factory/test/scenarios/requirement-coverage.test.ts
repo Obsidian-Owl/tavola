@@ -164,6 +164,20 @@ describe("requirement coverage", () => {
     assert.equal(moved.status, 1, moved.output);
     assert.match(moved.output, /R-SYN-102 joined the gap list/);
     assert.equal(runTool([HARNESS, "coverage", "--root", root]).status, 0);
+
+    // An id whose table row is new may join the gap list in the same change.
+    writeCase(root, "syn-two-001", "R-SYN-102");
+    writeFileSync(join(root, "docs/spec/rules.md"), `${TABLE}| R-SYN-105 | A parser MUST read five. |\n`);
+    writeGaps(root, ["R-SYN-103", "R-SYN-104", "R-SYN-105"]);
+    const added = runTool([HARNESS, "coverage", "--root", root, "--base", "HEAD"]);
+    assert.equal(added.status, 0, added.output);
+
+    // The change that first adds the gap list may name ids that its base defined.
+    git(["rm", "-q", "-f", "conformance/requirement-gaps.json"]);
+    git(["commit", "-q", "-m", "no gap list"]);
+    writeGaps(root, ["R-SYN-103", "R-SYN-104", "R-SYN-105"]);
+    const first = runTool([HARNESS, "coverage", "--root", root, "--base", "HEAD"]);
+    assert.equal(first.status, 0, first.output);
   });
 
   it("025/S-007 the repository passes the coverage run and the extract check, with R-SYN ids in their ranges", () => {

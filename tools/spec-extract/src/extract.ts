@@ -1,4 +1,5 @@
 /** Find the `example` fences of the specification and build a conformance case from each (conformance §1). */
+import { CASE_ID, CLASSES, isRecord, REQUIREMENT } from "../../conformance/src/case.ts";
 
 export interface SpecExample {
   /** The spec file path, relative to the root, such as `docs/spec/examples/body.md`. */
@@ -21,9 +22,6 @@ export interface ExampleProblem {
 }
 
 const FENCE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
-const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const REQUIREMENT = /^R-[A-Z]+-[0-9]{3}$/;
-const CLASS_LIST = /^[a-z-]+(?:,[a-z-]+)*$/;
 const MEMBER_KEYS = new Set(["id", "requirement", "classes", "file"]);
 const TAB_MARKER = "→";
 
@@ -33,10 +31,6 @@ interface OpenFence {
   isExample: boolean;
   members: string;
   body: string[];
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 /** The fence that a line opens, or `undefined`. A backtick fence has no backtick in its info string. */
@@ -77,11 +71,11 @@ function parseMembers(text: string): Map<string, string> | string {
     members.set(key, token.slice(equals + 1));
   }
   const id = members.get("id") ?? "";
-  if (!ID.test(id)) return "id= must hold lowercase letters, digits and hyphens";
+  if (!CASE_ID.test(id)) return "id= must hold lowercase letters, digits and hyphens";
   if (!REQUIREMENT.test(members.get("requirement") ?? "")) {
     return "requirement= must be R-<AREA>-<NNN>";
   }
-  if (!CLASS_LIST.test(members.get("classes") ?? "parser")) {
+  if (!(members.get("classes") ?? "parser").split(",").every((name) => CLASSES.includes(name))) {
     return "classes= must be a comma list of class names";
   }
   return members;
