@@ -8,6 +8,8 @@ import type { BuildNode } from "../parse/tree-node.ts";
 
 /** The most cards or cells in one `grid` (pins §10, "Layout blocks"). */
 const GRID_CARD_LIMIT = 24;
+/** The most `toc` blocks in one file (pins §10, "Layout blocks"). */
+const TOC_LIMIT = 4;
 const COLUMNS = new Set(["1", "2", "3", "4"]);
 const OPEN = new Set(["true", "false"]);
 const DEPTHS = new Set(["2", "3", "4", "5", "6"]);
@@ -91,36 +93,43 @@ function isGridValid(node: BuildNode, isInGrid: boolean): boolean {
   );
 }
 
-/** R-LAY-301 to R-LAY-303. */
+/** R-LAY-301 to R-LAY-303. A label of only white space is empty. */
 function isDetailsValid(node: BuildNode): boolean {
-  return typeof node.label === "string" && node.label !== "" && isAllowed(node, "open", OPEN);
+  return (
+    typeof node.label === "string" && node.label.trim() !== "" && isAllowed(node, "open", OPEN)
+  );
 }
 
-/** R-LAY-401 to R-LAY-403. */
-function isTocValid(node: BuildNode): boolean {
-  return (node.children ?? []).length === 0 && isAllowed(node, "depth", DEPTHS);
+/** R-LAY-401 to R-LAY-404. `count` is the number of this `toc` in the file, from 1. */
+function isTocValid(node: BuildNode, count: number): boolean {
+  return (
+    (node.children ?? []).length === 0 && isAllowed(node, "depth", DEPTHS) && count <= TOC_LIMIT
+  );
 }
 
 /** The status of a layout container, or undefined for any other node (R-LAY-101, R-LAY-102). */
-function findStatus(node: BuildNode, isInGrid: boolean): "ok" | "invalid" | undefined {
+function findStatus(
+  node: BuildNode,
+  isInGrid: boolean,
+  tocCount: number,
+): "ok" | "invalid" | undefined {
   if (node.type !== "container") return undefined;
   let isValid: boolean;
   if (node.name === "grid") isValid = isGridValid(node, isInGrid);
   else if (node.name === "details") isValid = isDetailsValid(node);
-  else if (node.name === "toc") isValid = isTocValid(node);
+  else if (node.name === "toc") isValid = isTocValid(node, tocCount);
   else return undefined;
   return isValid ? "ok" : "invalid";
 }
 
-/** Set alert titles, then the status of each layout container in Tavola mode. */
-export function buildLayoutBlocks(text: string, children: BuildNode[], isTavola: boolean): void {
-  // Alerts stand only at the root (format §2).
-  for (const node of children) if (node.type === "alert") buildAlertTitle(text, node);
-  if (!isTavola) return;
+/** Set the status of each layout container (R-LAY-101). */
+function setStatuses(children: BuildNode[]): void {
   // An explicit stack, so deep containers never meet the call stack limit.
   const stack: { list: BuildNode[]; index: number; isInGrid: boolean }[] = [
     { list: children, index: 0, isInGrid: false },
   ];
+  // The stack visits nodes in document order, so this counts each `toc` in that order.
+  let tocCount = 0;
   while (stack.length > 0) {
     const frame = stack.at(-1);
     if (frame === undefined) break;
@@ -130,11 +139,19 @@ export function buildLayoutBlocks(text: string, children: BuildNode[], isTavola:
       continue;
     }
     frame.index += 1;
-    const status = findStatus(node, frame.isInGrid);
+    if (node.type === "container" && node.name === "toc") tocCount += 1;
+    const status = findStatus(node, frame.isInGrid, tocCount);
     if (status !== undefined) node.status = status;
     if (node.children !== undefined) {
       const isInGrid = frame.isInGrid || (node.type === "container" && node.name === "grid");
       stack.push({ list: node.children, index: 0, isInGrid });
     }
   }
+}
+
+/** Set alert titles, then the status of each layout container in Tavola mode. */
+export function buildLayoutBlocks(text: string, children: BuildNode[], isTavola: boolean): void {
+  // Alerts stand only at the root (format §2).
+  for (const node of children) if (node.type === "alert") buildAlertTitle(text, node);
+  if (isTavola) setStatuses(children);
 }
