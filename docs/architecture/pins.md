@@ -125,10 +125,11 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | Bundles | esbuild | 0.28.2 | JavaScript bundler | ENG-06 |
 | Code generators | json-schema-to-typescript | 16.0.0 | Makes the `Diagnostic` type of `@tavola/schemas` from its schema at build time | U44 |
 | Differential tests | `mdast-util-from-markdown` and `mdast-util-gfm` | 2.1.0 and 3.1.0 | The reference tree for the tree test of `@tavola/core` | U50 |
-| Differential tests | `commonmark-spec` | 0.31.2 | The examples of the pinned CommonMark specification | U50 |
+| Differential tests | `commonmark-spec` | 0.31.2 | Examples of the pinned CommonMark specification | U50 |
 | Lint | oxlint | 1.96.0 | JavaScript and TypeScript linter | ENG-06 |
 | Lint | oxlint-tsgolint | 7.0.2009 | Type-aware rules for oxlint | ENG-06 |
 | Lint | `eslint-plugin-no-unsanitized` | 4.1.5 | Bans unsafe writes to DOM HTML sinks | ENG-06 |
+| Lint | `eslint-plugin-regexp` | 3.3.3 | Finds slow regexes | ENG-06 |
 | Format | Biome | 2.6.10, formatter only | Code formatter | ENG-06 |
 | Package checks | publint | 0.3.25 | Checks the files and exports of each npm package | ENG-06 |
 | Package checks | `@arethetypeswrong/cli` | 0.18.5 | Checks the TypeScript types of each package export | ENG-06 |
@@ -137,7 +138,7 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | Package checks | reuse | 6.3.0 | Checks the REUSE 3.3 licence data of each file | ENG-06 |
 | Changelog | Changesets (`@changesets/cli`) | 3.2.0 | Records package changes and writes the changelog | ENG-16 |
 | Unit tests | Vitest | 5.1.2 | TypeScript unit test runner | ENG-10 |
-| Unit tests | Vite | 8.4.4 | Build tool that Vitest needs as a peer dependency | ENG-10 |
+| Unit tests | Vite | 8.4.4 | Vitest peer dependency | ENG-10 |
 | Unit tests | `go test` | Go toolchain (§4) | Go unit tests and fuzz tests | ENG-10, ENG-11 |
 | Unit tests | pytest, pytest-cov, coverage | 9.2.0, 7.1.0, 7.18.0 | Python test runner, its coverage plugin and coverage tool | ENG-10 |
 | Browser tests | Playwright Test | 1.66.0 | Browser tests in Chromium, Firefox and WebKit | ENG-10 |
