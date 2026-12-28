@@ -148,7 +148,7 @@ The repository part of the M0 [platform gate](roadmap.md#22-platform-gates) exis
 ```mermaid
 flowchart LR
   accTitle: M1 slices
-  accDescr: Core parse leads to rich blocks, assets, the HTML mapper and the native binary. Tavola YAML also leads to rich blocks. Rich blocks and the mapper lead to heading ids. Rich blocks and assets lead to the canonical writer. The binary leads to the Go and Python wrappers, and to the binary experiments, which lead to the 0.1.0 release. Core parse and Tavola YAML lead to fuzz and coverage. The frame sandbox leads to the extension runtime experiment. Mutation runs for each package follow the mutation trial and assets. The conformance harness leads to the goal tracker, and the tracker leads to the parser case back-fill. The back-fill leads to three case slices.
+  accDescr: Core parse leads to rich blocks, assets, the HTML mapper and the native binary. Tavola YAML also leads to rich blocks. Rich blocks and the mapper lead to heading ids. Rich blocks and assets lead to the canonical writer. The binary leads to the Go and Python wrappers, and to the binary experiments, which lead to the 0.1.0 release. Core parse and Tavola YAML lead to fuzz and coverage. The frame sandbox leads to the extension runtime experiment. Mutation runs for each package follow the mutation trial and assets. The conformance harness leads to the goal tracker, and the tracker leads to the parser case back-fill. The back-fill leads to three case slices and the generated user docs.
   S09["SL-09 Core parse"] --> S10["SL-10 Rich blocks and fields"]
   S09 --> S11["SL-11 Assets"]
   S54["SL-54 Tavola YAML"] --> S10
@@ -173,6 +173,7 @@ flowchart LR
   S66 --> S68["SL-68 Body cases"]
   S66 --> S69["SL-69 Front matter and YAML cases"]
   S66 --> S70["SL-70 Rich block, asset and limit cases"]
+  S66 --> S71["SL-71 Generated user docs"]
   S02["SL-02 Conformance harness"] --> S61
 ```
 
@@ -201,6 +202,7 @@ flowchart LR
 | SL-68 | Body cases: base syntax, alerts, footnotes, raw HTML and reserved containers | SL-66 | Their examples and cases | Each of these areas meets its [case target](goal-results.md#2-case-targets) | Ready |
 | SL-69 | Front matter and YAML cases: encoding, mode, front matter, version line and Tavola YAML | SL-66 | Their examples and cases | Each of these areas meets its case target | Ready |
 | SL-70 | Rich block, asset and limit cases | SL-66 | Their examples and cases | Each of these areas meets its case target. The gap list holds only rules that need the validator. | Ready |
+| SL-71 | Generated user docs: `mise run docs:user` writes the user docs of the format from the schemas, the rule registry, the requirement tables and the cases | SL-66 | `tools/factory/`, `mise.toml`, `docs/user/` | `factory:check` fails on a stale page, and each example on a page is a passing case or schema example | In flight: [027-generated-user-docs](../../features/027-generated-user-docs/brief.md#1-problem) |
 
 ## 6. M2: renderer and validator
 
