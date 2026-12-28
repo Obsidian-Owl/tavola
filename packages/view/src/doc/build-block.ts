@@ -1,0 +1,175 @@
+import type { Node } from "@tavola/schemas";
+import type { BuildContext } from "./build-context.ts";
+import { buildComment, buildInline, buildInlines } from "./build-inline.ts";
+import { buildTable } from "./build-table.ts";
+import { makeElement, readChildren, readNumber, readText } from "./read-node.ts";
+
+const ALERT_LABELS: Record<string, string> = {
+  note: "Note",
+  tip: "Tip",
+  important: "Important",
+  warning: "Warning",
+  caution: "Caution",
+};
+
+const RICH_BLOCK_NOTES: Record<string, string> = {
+  ok: "This viewer does not draw this block yet.",
+  invalid: "The viewer cannot show this block, because its body does not match its schema.",
+  unsupported: "The viewer cannot show this block, because it does not know its type.",
+};
+
+/** One builder run: it numbers the tables, for their labels. */
+export class BlockBuilder {
+  #tables = 0;
+  readonly #context: BuildContext;
+
+  constructor(context: BuildContext) {
+    this.#context = context;
+  }
+
+  /** Build the children of a node as block elements. */
+  buildBlocks(node: Node): globalThis.Node[] {
+    return readChildren(node).flatMap((child) => this.buildBlock(child));
+  }
+
+  #wrap(tag: keyof HTMLElementTagNameMap, node: Node, className?: string): HTMLElement {
+    const element = makeElement(tag, className);
+    element.append(...this.buildBlocks(node));
+    return element;
+  }
+
+  #buildHeading(node: Node): HTMLElement {
+    const depth = Math.min(Math.max(readNumber(node, "depth") ?? 1, 1), 6);
+    const tag = `h${depth}`;
+    if (
+      tag !== "h1" &&
+      tag !== "h2" &&
+      tag !== "h3" &&
+      tag !== "h4" &&
+      tag !== "h5" &&
+      tag !== "h6"
+    )
+      throw new RangeError(tag);
+    const heading = makeElement(tag);
+    const id = readText(node, "id");
+    if (id !== undefined && id !== "") heading.id = id;
+    // The heading id comment is structure, not a hidden comment (security §8).
+    const children = readChildren(node).filter((child) => child.type !== "comment");
+    heading.append(...children.flatMap((child) => buildInline(child, this.#context)));
+    return heading;
+  }
+
+  #buildList(node: Node): HTMLElement {
+    const ordered = Reflect.get(node, "ordered") === true;
+    const list = makeElement(ordered ? "ol" : "ul");
+    const start = readNumber(node, "start");
+    if (list instanceof HTMLOListElement && start !== undefined && start !== 1) list.start = start;
+    for (const listItem of readChildren(node)) {
+      const element = makeElement("li");
+      const checked: unknown = Reflect.get(listItem, "checked");
+      if (typeof checked === "boolean") {
+        element.className = "tav-task";
+        const box = makeElement("input");
+        box.type = "checkbox";
+        box.checked = checked;
+        box.disabled = true;
+        element.append(box);
+      }
+      // A tight list item shows its paragraphs as inline text (CommonMark §5.3).
+      const tight =
+        Reflect.get(node, "spread") !== true && Reflect.get(listItem, "spread") !== true;
+      for (const child of readChildren(listItem)) {
+        if (tight && child.type === "paragraph")
+          element.append(...buildInlines(child, this.#context));
+        else element.append(...this.buildBlock(child));
+      }
+      list.append(element);
+    }
+    return list;
+  }
+
+  #buildCode(node: Node): HTMLElement {
+    const figure = makeElement("div", "tav-code");
+    const lang = readText(node, "lang");
+    if (lang !== undefined) figure.append(makeElement("span", "tav-code-lang", lang));
+    const pre = makeElement("pre");
+    pre.tabIndex = 0;
+    pre.append(makeElement("code", undefined, readText(node, "value") ?? ""));
+    figure.append(pre);
+    return figure;
+  }
+
+  #buildAlert(node: Node): HTMLElement {
+    const kind = readText(node, "kind") ?? "note";
+    const aside = makeElement("aside", `tav-alert tav-alert-${kind}`);
+    aside.role = "note";
+    aside.append(
+      makeElement("p", "tav-alert-label", ALERT_LABELS[kind] ?? "Note"),
+      ...this.buildBlocks(node),
+    );
+    return aside;
+  }
+
+  #buildRichBlock(node: Node): HTMLElement {
+    const figure = makeElement("figure", "tav-rich-block");
+    const name = readText(node, "name") ?? "block";
+    const params: unknown = Reflect.get(node, "params");
+    const title =
+      typeof params === "object" && params !== null ? Reflect.get(params, "title") : undefined;
+    const description =
+      typeof params === "object" && params !== null
+        ? Reflect.get(params, "description")
+        : undefined;
+    const caption = makeElement("figcaption");
+    caption.append(
+      makeElement("span", "tav-rich-block-title", typeof title === "string" ? title : name),
+    );
+    if (typeof description === "string")
+      caption.append(makeElement("span", "tav-rich-block-description", description));
+    const status = readText(node, "status") ?? "unsupported";
+    const note = makeElement(
+      "p",
+      "tav-rich-block-note",
+      RICH_BLOCK_NOTES[status] ?? RICH_BLOCK_NOTES.unsupported,
+    );
+    const source = makeElement("details", "tav-rich-block-source");
+    const pre = makeElement("pre");
+    pre.append(makeElement("code", undefined, readText(node, "value") ?? ""));
+    source.append(makeElement("summary", undefined, `Show source (${name})`), pre);
+    figure.append(caption, note, source);
+    return figure;
+  }
+
+  readonly #builders: Record<string, (node: Node) => globalThis.Node[]> = {
+    heading: (node) => [this.#buildHeading(node)],
+    paragraph: (node) => {
+      const paragraph = makeElement("p");
+      paragraph.append(...buildInlines(node, this.#context));
+      return [paragraph];
+    },
+    blockquote: (node) => [this.#wrap("blockquote", node)],
+    thematicBreak: () => [makeElement("hr")],
+    list: (node) => [this.#buildList(node)],
+    code: (node) => [this.#buildCode(node)],
+    table: (node) => {
+      this.#tables += 1;
+      return [buildTable(node, this.#context, this.#tables)];
+    },
+    alert: (node) => [this.#buildAlert(node)],
+    container: (node) => [this.#wrap("div", node, "tav-container")],
+    richBlock: (node) => [this.#buildRichBlock(node)],
+    html: (node) => [makeElement("pre", "tav-html", readText(node, "value") ?? "")],
+    comment: (node) => [buildComment(node)],
+    frontmatter: () => [],
+    definition: () => [],
+    footnoteDefinition: () => [],
+  };
+
+  /** Build one block node (FR-004). An unknown node shows its inline content (packaging §5). */
+  buildBlock(node: Node): globalThis.Node[] {
+    const builder = Object.hasOwn(this.#builders, node.type)
+      ? this.#builders[node.type]
+      : undefined;
+    return builder === undefined ? buildInlines(node, this.#context) : builder(node);
+  }
+}

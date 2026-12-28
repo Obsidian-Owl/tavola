@@ -1,0 +1,74 @@
+import type { Node } from "@tavola/schemas";
+import { makeElement, readChildren, readNumber, readPlainText, readText } from "./read-node.ts";
+
+/** One contents entry: a heading at level 1 to 3 with an id (views and deck §8). */
+interface ContentsEntry {
+  id: string;
+  depth: number;
+  text: string;
+}
+
+/** The contents entries of a tree. */
+export function findContentsEntries(root: Node): ContentsEntry[] {
+  return readChildren(root).flatMap((node) => {
+    const depth = readNumber(node, "depth") ?? 0;
+    const id = readText(node, "id") ?? "";
+    if (node.type !== "heading" || depth > 3 || id === "") return [];
+    return [{ id, depth, text: readPlainText(node) }];
+  });
+}
+
+/** A contents list: one link for each entry, labelled "Contents". */
+export function buildContents(entries: ContentsEntry[], className: string): HTMLElement {
+  const nav = makeElement("nav", className);
+  nav.ariaLabel = "Contents";
+  const list = makeElement("ol");
+  for (const entry of entries) {
+    const entryElement = makeElement("li", `tav-contents-level-${entry.depth}`);
+    const link = makeElement("a", undefined, entry.text);
+    link.href = `#${entry.id}`;
+    entryElement.append(link);
+    list.append(entryElement);
+  }
+  nav.append(list);
+  return nav;
+}
+
+/**
+ * Mark the current section in each contents list with `aria-current`. The current section is the
+ * last heading whose top is above a line near the top of the viewport.
+ */
+export function watchCurrentSection(article: HTMLElement, lists: HTMLElement[]): () => void {
+  const headings = [...article.querySelectorAll<HTMLElement>("h1[id], h2[id], h3[id]")];
+  let current: string | undefined;
+  const update = (): void => {
+    const line = Math.min(120, window.innerHeight / 4);
+    let found = headings[0]?.id;
+    for (const heading of headings) {
+      if (heading.getBoundingClientRect().top <= line) found = heading.id;
+      else break;
+    }
+    if (found === current) return;
+    current = found;
+    for (const list of lists) {
+      for (const link of list.querySelectorAll("a")) {
+        if (found !== undefined && link.getAttribute("href") === `#${found}`)
+          link.ariaCurrent = "true";
+        else link.ariaCurrent = null;
+      }
+    }
+  };
+  let frame = 0;
+  const onScroll = (): void => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(update);
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll, { passive: true });
+  update();
+  return () => {
+    window.removeEventListener("scroll", onScroll);
+    window.removeEventListener("resize", onScroll);
+    cancelAnimationFrame(frame);
+  };
+}

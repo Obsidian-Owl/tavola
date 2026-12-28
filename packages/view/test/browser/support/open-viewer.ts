@@ -6,7 +6,7 @@ import { expect, type Page } from "@playwright/test";
 
 /** The built standalone viewer (FR-009). `mise run build:viewer` writes it. */
 export const VIEWER_PATH: string = join(import.meta.dirname, "../../../dist/tavola-viewer.html");
-export const FIXTURES: string = join(import.meta.dirname, "../fixtures");
+const FIXTURES: string = join(import.meta.dirname, "../fixtures");
 export const EXAMPLE_PATH: string = join(
   import.meta.dirname,
   "../../../../../docs/architecture/examples/quarterly-review.tavola.md",

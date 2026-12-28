@@ -132,11 +132,12 @@ test("028/S-007 print uses light colours, hides the contents and controls, and p
   const channels = (text.match(/\d+/g) ?? []).slice(0, 3).map(Number);
   expect(Math.max(...channels)).toBeLessThan(100);
   const after = await page
-    .getByRole("link", { name: "web", exact: true })
+    // The printed address joins the accessible name, so the test finds the link by its target.
+    .locator('article.tav-doc a[href="https://example.com/page"]')
     .evaluate((element) => getComputedStyle(element, "::after").content);
   expect(after).toContain("https://example.com/page");
   const anchorAfter = await page
-    .getByRole("link", { name: "anchor" })
+    .locator('article.tav-doc a[href="#target"]')
     .evaluate((element) => getComputedStyle(element, "::after").content);
   expect(anchorAfter).not.toContain("#target");
   const headingBreak = await page

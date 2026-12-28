@@ -3,17 +3,18 @@ import { isBuiltFramePage } from "./frame-page.ts";
 // The security lead maintains this file. It is the only place that sets `srcdoc` (engineering §3).
 
 // The DOM library of TypeScript has no Trusted Types yet, so this file names the parts that it uses.
-// The platform spells the method `createHTML`, so a constant key holds that name.
+// The platform spells the methods `createHTML` and `createScriptURL`, so constant keys hold those names.
 const CREATE_HTML = "createHTML";
-type HtmlPolicy = Record<typeof CREATE_HTML, (html: string) => unknown>;
+const CREATE_SCRIPT_URL = "createScriptURL";
+type PolicyRules = Record<typeof CREATE_HTML | typeof CREATE_SCRIPT_URL, (value: string) => string>;
+type HtmlPolicy = Record<typeof CREATE_HTML | typeof CREATE_SCRIPT_URL, (value: string) => unknown>;
 interface TrustedTypesFactory {
-  createPolicy(
-    name: string,
-    rules: Record<typeof CREATE_HTML, (html: string) => string>,
-  ): HtmlPolicy;
+  createPolicy(name: string, rules: PolicyRules): HtmlPolicy;
 }
 
 let policy: HtmlPolicy | undefined;
+// The `blob:` URLs that `startWorker` made from a Worker bundle of the viewer build (SL-21 FR-010).
+const workerUrls = new Set<string>();
 
 function getPolicy(): HtmlPolicy | undefined {
   const factory: TrustedTypesFactory | undefined = Reflect.get(globalThis, "trustedTypes");
@@ -23,9 +24,29 @@ function getPolicy(): HtmlPolicy | undefined {
         if (!isBuiltFramePage(html)) throw new TypeError("tavola-frame accepts only a frame page");
         return html;
       },
+      [CREATE_SCRIPT_URL]: (url: string) => {
+        if (!workerUrls.has(url))
+          throw new TypeError("tavola-frame accepts only a viewer Worker URL");
+        return url;
+      },
     });
   }
   return policy;
+}
+
+/**
+ * Start a Worker from a bundle that the build made, through a `blob:` URL. With Trusted Types,
+ * the URL goes in through the policy `tavola-frame`, which accepts only URLs made here.
+ */
+export function startWorker(bundle: string): Worker {
+  const url = URL.createObjectURL(new Blob([bundle], { type: "text/javascript" }));
+  workerUrls.add(url);
+  const trusted = getPolicy();
+  const source: unknown = trusted === undefined ? url : trusted[CREATE_SCRIPT_URL](url);
+  // The DOM library types the URL as a string, so the trusted value goes in through `Reflect`.
+  const worker: unknown = Reflect.construct(Worker, [source]);
+  if (!(worker instanceof Worker)) throw new TypeError("no Worker");
+  return worker;
 }
 
 /** Set the `srcdoc` of a frame to a frame page, through the Trusted Types policy `tavola-frame`. */

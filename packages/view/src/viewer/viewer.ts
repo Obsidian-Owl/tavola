@@ -1,0 +1,159 @@
+/**
+ * The standalone viewer page (browser §4.5). It opens a picked or dropped file, parses it in a
+ * Worker with the parse time limit (U76), and shows the doc view. It never makes a request.
+ */
+import { hasMagicBytes } from "@tavola/assets";
+import type { Diagnostic, Root } from "@tavola/schemas";
+import { isRasterAsset } from "../doc/build-link.ts";
+import { makeElement } from "../doc/read-node.ts";
+import { type RenderedDocument, renderDocument } from "../doc/render-document.ts";
+import { startWorker } from "../frames/trusted-types.ts";
+
+/** The parse Worker bundle. The viewer build defines it. */
+declare const TAVOLA_WORKER_SOURCE: string;
+// One name for the bundle, so the build writes its text once.
+const WORKER_BUNDLE: string = TAVOLA_WORKER_SOURCE;
+
+/** The parse time limit of pins §10. */
+const PARSE_TIME_LIMIT = 2_000;
+const TIMEOUT_MESSAGE = "This file took too long to read, so the viewer stopped.";
+
+interface ParseReply {
+  tree: Root;
+  diagnostics: Diagnostic[];
+  assets: [string, Uint8Array][];
+}
+
+const toolbar = makeElement("header", "tav-toolbar");
+const fileName = makeElement("span", "tav-file-name");
+const opener = makeElement("label", "tav-open", "Open a file");
+const input = makeElement("input");
+input.type = "file";
+input.accept = ".md,text/markdown";
+opener.append(input);
+toolbar.append(makeElement("span", "tav-brand", "Tavola"), fileName, opener);
+const status = makeElement("p", "tav-status");
+status.role = "status";
+const view = makeElement("main", "tav-view");
+const empty = makeElement("div", "tav-empty");
+empty.append(
+  makeElement("h1", undefined, "Open a Tavola file"),
+  makeElement(
+    "p",
+    undefined,
+    "Drop a .tavola.md file anywhere on this page, or use Open a file. The file stays on this device.",
+  ),
+);
+view.append(empty);
+document.body.append(toolbar, status, view);
+
+let worker = startWorker(WORKER_BUNDLE);
+let shown: RenderedDocument | undefined;
+let imageUrls: string[] = [];
+let pending: { reject: (reason: Error) => void } | undefined;
+
+/** End the Worker and start a fresh one, so the next file does not wait for a slow parse. */
+function restartWorker(): void {
+  worker.terminate();
+  worker = startWorker(WORKER_BUNDLE);
+}
+
+/** Parse bytes in the Worker. The promise fails at the parse time limit (FR-010). */
+function parseInWorker(bytes: Uint8Array, name: string): Promise<ParseReply> {
+  if (pending !== undefined) {
+    pending.reject(new Error("replaced"));
+    restartWorker();
+  }
+  return new Promise((resolve, reject) => {
+    const finish = (): void => {
+      clearTimeout(timer);
+      worker.removeEventListener("message", onMessage);
+      worker.removeEventListener("error", onError);
+      pending = undefined;
+    };
+    const onMessage = (event: MessageEvent<ParseReply>): void => {
+      finish();
+      resolve(event.data);
+    };
+    const onError = (): void => {
+      finish();
+      restartWorker();
+      reject(new Error("The viewer could not read this file."));
+    };
+    const timer = setTimeout(() => {
+      finish();
+      restartWorker();
+      reject(new Error(TIMEOUT_MESSAGE));
+    }, PARSE_TIME_LIMIT);
+    pending = {
+      reject: (reason) => {
+        finish();
+        reject(reason);
+      },
+    };
+    worker.addEventListener("message", onMessage);
+    worker.addEventListener("error", onError);
+    worker.postMessage({ bytes, fileName: name }, [bytes.buffer]);
+  });
+}
+
+/** A `blob:` URL for each asset that may show as an image (FR-008, security §4). */
+function makeImageUrls(reply: ParseReply): Map<string, string> {
+  const bytesByPath = new Map(reply.assets);
+  const urls = new Map<string, string>();
+  for (const asset of reply.tree.assets ?? []) {
+    const bytes = bytesByPath.get(asset.path);
+    if (bytes === undefined || !isRasterAsset(asset.mediaType, asset.status)) continue;
+    if (!hasMagicBytes(asset.mediaType, bytes)) continue;
+    urls.set(
+      asset.path,
+      URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: asset.mediaType })),
+    );
+  }
+  return urls;
+}
+
+function clearDocument(): void {
+  shown?.destroy();
+  shown = undefined;
+  for (const url of imageUrls) URL.revokeObjectURL(url);
+  imageUrls = [];
+}
+
+async function openFile(file: File): Promise<void> {
+  fileName.textContent = file.name;
+  status.textContent = `Reading ${file.name}…`;
+  let reply: ParseReply;
+  try {
+    reply = await parseInWorker(new Uint8Array(await file.arrayBuffer()), file.name);
+  } catch (error) {
+    if (error instanceof Error && error.message === "replaced") return;
+    clearDocument();
+    view.replaceChildren();
+    status.textContent = error instanceof Error ? error.message : String(error);
+    return;
+  }
+  clearDocument();
+  const urls = makeImageUrls(reply);
+  imageUrls = [...urls.values()];
+  shown = renderDocument(view, { tree: reply.tree, imageUrls: urls });
+  document.title = shown.title === "" ? `${file.name} · Tavola` : `${shown.title} · Tavola`;
+  const limit = reply.diagnostics.find((diagnostic) => diagnostic.rule === "limit.exceeded");
+  status.textContent = limit === undefined ? "" : limit.message;
+  window.scrollTo(0, 0);
+}
+
+input.addEventListener("change", () => {
+  const file = input.files?.[0];
+  input.value = "";
+  if (file !== undefined) void openFile(file);
+});
+document.addEventListener("dragover", (event) => {
+  event.preventDefault();
+  if (event.dataTransfer !== null) event.dataTransfer.dropEffect = "copy";
+});
+document.addEventListener("drop", (event) => {
+  event.preventDefault();
+  const file = event.dataTransfer?.files[0];
+  if (file !== undefined) void openFile(file);
+});

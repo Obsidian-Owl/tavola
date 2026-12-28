@@ -1,6 +1,7 @@
 /* oxlint-disable no-await-in-loop -- browser steps run in order, one after another */
-import { deflateSync } from "node:zlib";
+import { mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { deflateSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
 import {
   buildAssetFile,
@@ -75,6 +76,7 @@ test("028/S-011 only checked raster bytes get a blob URL, and no image reaches t
   playwright,
 }, testInfo) => {
   const png = buildPng();
+  mkdirSync(testInfo.outputDir, { recursive: true });
   const netLogPath = join(testInfo.outputDir, "image-leak.netlog.json");
   const browser = await playwright.chromium.launch({ args: buildLaunchArguments(netLogPath) });
   const made: { type: string; size: number }[][] = [];

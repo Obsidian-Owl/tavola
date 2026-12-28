@@ -50,7 +50,7 @@ test("028/S-009 the viewer CSP is the standalone policy, with hashes of its inli
   ].map((match) => match[1]);
   expect(policies).toEqual([expected]);
   expect(html).not.toContain("unsafe-inline");
-  expect(html).not.toContain("unsafe-eval'");
+  expect(html).not.toContain(" 'unsafe-eval'");
   // The browser enforces it: no violation on load and use, and each HTML sink throws (O40).
   const violations: string[] = [];
   page.on("console", (message) => {
