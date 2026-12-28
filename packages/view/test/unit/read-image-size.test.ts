@@ -207,3 +207,25 @@ test("JPEG markers are found as libjpeg finds them, past fill bytes and comments
   expect(readImageSizes("image/jpeg", jpeg)).toEqual([{ width: 7000, height: 7000 }]);
   expect(isWithinPixelLimit("image/jpeg", jpeg)).toBe(false);
 });
+
+test("a GIF frame counts with its offset, as Chromium grows the canvas to hold it", () => {
+  // A 1 x 1 screen with a 1,000 x 1,000 frame at left 16,000 decodes as 17,000 x 1,000.
+  const frame = [0x2c, 0x80, 0x3e, 0, 0, 0xe8, 0x03, 0xe8, 0x03, 0, 2, 1, 0, 0x3b];
+  const gif = Uint8Array.from([...buildGif(1, 1), ...frame]);
+  expect(readImageSizes("image/gif", gif)).toContainEqual({ width: 17_000, height: 1000 });
+  expect(isWithinPixelLimit("image/gif", gif)).toBe(false);
+});
+
+test("JPEG markers with no length, such as RST0 and TEM, take no length bytes", () => {
+  // A stray RST0 and TEM before a 7,000 x 7,000 frame: reading a length after either would
+  // skip into the frame header and miss it.
+  const frame = [0xff, 0xc0, 0, 17, 8, 0x1b, 0x58, 0x1b, 0x58, 3];
+  for (const stray of [
+    [0xff, 0xd0],
+    [0xff, 0x01],
+  ]) {
+    const jpeg = Uint8Array.from([0xff, 0xd8, ...stray, ...frame]);
+    expect(readImageSizes("image/jpeg", jpeg)).toEqual([{ width: 7000, height: 7000 }]);
+    expect(isWithinPixelLimit("image/jpeg", jpeg)).toBe(false);
+  }
+});
