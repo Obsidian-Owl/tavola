@@ -229,3 +229,81 @@ test("JPEG markers with no length, such as RST0 and TEM, take no length bytes", 
     expect(isWithinPixelLimit("image/jpeg", jpeg)).toBe(false);
   }
 });
+
+test("JPEG FF 00 is a stuffed byte, so the marker scan goes on past it", () => {
+  // libjpeg skips FF 00 and finds the 7,000 x 7,000 frame after it; a length read there would
+  // jump past the frame.
+  const frame = [0xff, 0xc0, 0, 17, 8, 0x1b, 0x58, 0x1b, 0x58, 3];
+  const jpeg = Uint8Array.from([0xff, 0xd8, 0xff, 0x00, 0x00, 0x20, ...frame]);
+  expect(readImageSizes("image/jpeg", jpeg)).toEqual([{ width: 7000, height: 7000 }]);
+  expect(isWithinPixelLimit("image/jpeg", jpeg)).toBe(false);
+});
+
+test("an AVIF image sequence is refused, since its track size is not in an ispe box", () => {
+  const still = buildAvif([[200, 200]]);
+  const withTrack = Uint8Array.from([...still, 0, 0, 0, 8, ...ascii("moov")]);
+  expect(isWithinPixelLimit("image/avif", withTrack)).toBe(false);
+  const avisBrand = Uint8Array.from(still);
+  avisBrand.set(ascii("avis"), 8);
+  expect(isWithinPixelLimit("image/avif", avisBrand)).toBe(false);
+  expect(isWithinPixelLimit("image/avif", still)).toBe(true);
+});
+
+function buildWebpLossy(width: number, height: number): Uint8Array {
+  // RIFF header, VP8 chunk header, frame tag, start code, then 14-bit width and height.
+  const frame = [0, 0, 0, 0x9d, 0x01, 0x2a, width & 255, width >> 8, height & 255, height >> 8];
+  return Uint8Array.from([
+    ...ascii("RIFF"),
+    0,
+    0,
+    0,
+    0,
+    ...ascii("WEBPVP8 "),
+    10,
+    0,
+    0,
+    0,
+    ...frame,
+  ]);
+}
+
+function buildWebpLossless(width: number, height: number): Uint8Array {
+  // After the 0x2F signature: width - 1 in 14 bits, then height - 1 in 14 bits, little endian.
+  const bits = width - 1 + (height - 1) * 16_384;
+  const packed = [bits & 255, (bits >>> 8) & 255, (bits >>> 16) & 255, (bits >>> 24) & 255];
+  return Uint8Array.from([
+    ...ascii("RIFF"),
+    0,
+    0,
+    0,
+    0,
+    ...ascii("WEBPVP8L"),
+    5,
+    0,
+    0,
+    0,
+    0x2f,
+    ...packed,
+    0,
+    0,
+    0,
+    0,
+    0,
+  ]);
+}
+
+test("lossy and lossless WebP give their frame size, and the area limit applies", () => {
+  expect(readImageSizes("image/webp", buildWebpLossy(5000, 4000))).toEqual([
+    { width: 5000, height: 4000 },
+  ]);
+  expect(readImageSizes("image/webp", buildWebpLossless(5000, 4000))).toEqual([
+    { width: 5000, height: 4000 },
+  ]);
+  expect(readImageSizes("image/webp", buildWebpLossy(16_383, 16_383))).toEqual([
+    { width: 16_383, height: 16_383 },
+  ]);
+  expect(isWithinPixelLimit("image/webp", buildWebpLossy(8000, 6000))).toBe(false);
+  expect(isWithinPixelLimit("image/webp", buildWebpLossless(8000, 6000))).toBe(false);
+  expect(isWithinPixelLimit("image/webp", buildWebpLossy(6000, 6000))).toBe(true);
+  expect(isWithinPixelLimit("image/webp", buildWebpLossless(6000, 6000))).toBe(true);
+});

@@ -132,6 +132,7 @@ async function openFile(file: File): Promise<void> {
     const bytes = new Uint8Array(await file.arrayBuffer());
     if (openNumber !== latestOpen) return;
     reply = await parseInWorker(bytes, file.name);
+    if (openNumber !== latestOpen) return;
   } catch (error) {
     if (openNumber !== latestOpen) return;
     if (error instanceof Error && error.message === "replaced") return;

@@ -3,6 +3,11 @@ import { buildFrontMatter, openViewer, pickFile } from "./support/open-viewer.ts
 
 // A timing test, so it runs alone in the view-speed project.
 
+// Each browser test saves a screenshot (factory README §5 rule 5).
+test.afterEach(async ({ page }, testInfo) => {
+  await page.screenshot({ path: testInfo.outputPath(`028-review-${testInfo.testId}.png`) });
+});
+
 function toFile(name: string, text: string): { name: string; bytes: Buffer } {
   return { name, bytes: Buffer.from(text, "utf8") };
 }

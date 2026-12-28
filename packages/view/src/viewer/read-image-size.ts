@@ -99,13 +99,19 @@ function isStandaloneMarker(marker: number): boolean {
 
 /**
  * The offset of the next JPEG marker byte after `start`, as libjpeg finds it: skip any bytes that
- * are not 0xFF, then each 0xFF fill byte. Undefined when the file ends first.
+ * are not 0xFF, then each 0xFF fill byte. FF 00 is a stuffed data byte, not a marker, so the
+ * scan goes on past it. Undefined when the file ends first.
  */
 function findJpegMarker(bytes: Uint8Array, start: number): number | undefined {
   let offset = start;
-  while (offset < bytes.length && bytes[offset] !== 0xff) offset++;
-  while (offset < bytes.length && bytes[offset] === 0xff) offset++;
-  return offset < bytes.length ? offset : undefined;
+  while (offset < bytes.length) {
+    while (offset < bytes.length && bytes[offset] !== 0xff) offset++;
+    while (offset < bytes.length && bytes[offset] === 0xff) offset++;
+    if (offset >= bytes.length) return undefined;
+    if (bytes[offset] !== 0) return offset;
+    offset++;
+  }
+  return undefined;
 }
 
 /** JPEG: the first start of frame segment before the scan, found as libjpeg finds markers. */
@@ -159,20 +165,29 @@ function readWebpSize(bytes: Uint8Array): ImageSize | undefined {
 
 /** The bytes of the AVIF box type `ispe`, which holds the size of one image item. */
 const ISPE = [0x69, 0x73, 0x70, 0x65];
+/** The `moov` box and the `avis` brand mark an image sequence, whose track size `ispe` omits. */
+const MOOV = [0x6d, 0x6f, 0x6f, 0x76];
+const AVIS = [0x61, 0x76, 0x69, 0x73];
 
-function isIspeAt(bytes: Uint8Array, offset: number): boolean {
-  return ISPE.every((byte, index) => bytes[offset + index] === byte);
+function isAsciiAt(bytes: Uint8Array, offset: number, name: readonly number[]): boolean {
+  return name.every((byte, index) => bytes[offset + index] === byte);
+}
+
+function isSequenceAt(bytes: Uint8Array, offset: number): boolean {
+  return isAsciiAt(bytes, offset, MOOV) || isAsciiAt(bytes, offset, AVIS);
 }
 
 /**
- * AVIF: every `ispe` box, since a grid, a thumbnail or an alpha item each has its own size. The
- * scan reads raw bytes with no allocation, so an 8 MiB asset takes milliseconds. A false match in
- * the image data can only refuse an image, never let one through.
+ * AVIF: every `ispe` box, since a grid, a thumbnail or an alpha item each has its own size. An
+ * image sequence gives no sizes, so it is refused: decoders may draw its track instead. The scan
+ * reads raw bytes with no allocation, so an 8 MiB asset takes milliseconds. A false match in the
+ * image data can only refuse an image, never let one through.
  */
 function readAvifSizes(bytes: Uint8Array): ImageSize[] {
   const sizes: ImageSize[] = [];
-  for (let offset = 4; offset + 16 <= bytes.length; offset++) {
-    if (bytes[offset] !== 0x69 || !isIspeAt(bytes, offset)) continue;
+  for (let offset = 4; offset + 4 <= bytes.length; offset++) {
+    if (isSequenceAt(bytes, offset)) return [];
+    if (offset + 16 > bytes.length || !isAsciiAt(bytes, offset, ISPE)) continue;
     sizes.push({
       width: readUint32BigEndian(bytes, offset + 8),
       height: readUint32BigEndian(bytes, offset + 12),

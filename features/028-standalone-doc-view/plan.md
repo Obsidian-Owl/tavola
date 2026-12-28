@@ -9,7 +9,7 @@
 
 ## 1. Approach
 
-`packages/view/src/doc/` holds the doc view. `render-document.ts` exports `renderDocument(element, result)`. It builds a header, the contents list and the body, and returns nothing. Block nodes, inline nodes, tables, links and images each have one small module. Each builder takes a node and gives a DOM node. No builder reads an attribute value from file text, other than through FR-007 and FR-008.
+`packages/view/src/doc/` holds the doc view. `render-document.ts` exports `renderDocument(element, result)`. It builds a header, the contents list and the body, and returns nothing. Block nodes, inline nodes, tables, links and images each have one small module. Each builder takes a node and gives a DOM node. No builder reads an attribute value from file text, other than through FR-002, FR-003, FR-007 and FR-008.
 
 `packages/view/src/viewer/` holds the standalone viewer. `viewer.ts` runs in the page. It reads a picked or dropped `File` as bytes and posts them to the parse Worker. It starts a timer for the parse time limit of [pins §10](../../docs/architecture/pins.md#10-resource-limits). At the deadline, it ends the Worker and shows the FR-010 message. The next file gets a new Worker. `parse-worker.ts` calls `parse` of `@tavola/core` and posts back the result, with copies of the asset bytes.
 
@@ -30,7 +30,7 @@ The viewer makes the Worker URL with `URL.createObjectURL`. Trusted Types makes 
 | `footnoteReference`, `footnoteDefinition` | `sup` with a link; an ordered list in a `section` at the end, each with a back link |
 | `alert` | `aside` with a label, such as "Warning", and a class for its kind |
 | `container` | `div` with its children |
-| `richBlock` | `figure` with the title, a status line and a closed `details` "Show source" |
+| `richBlock` | `figure` with the title, a note that a later slice draws it, and a closed `details` "Show source" |
 | `html`, `comment` | `code` with the text; a closed `details` "Hidden comment" |
 | `frontmatter`, `definition` | Nothing in the body. FR-002 uses the front matter. |
 
@@ -76,6 +76,7 @@ Layer 1 unit tests in `packages/view/test/unit/` cover the link kinds, the sort 
 | `createScriptURL` in `tavola-frame` | S-009 | A second policy name would widen the CSP `trusted-types` list. |
 | A build script with CSP hashes and budgets | S-009, S-012 | A hand-written CSP breaks at each code change. |
 | A Playwright project for `packages/view/test/browser` | S-001 to S-012 | The `chromium` project tests core only. |
+| A `view-speed` Playwright project, run alone after the others | S-012, R1-SEC-02 | Timing tests that share the CPU with other tests fail at random. |
 
 No new dependency. esbuild is already a root dev dependency.
 
@@ -85,7 +86,7 @@ No new dependency. esbuild is already a root dev dependency.
 |---|---|---|
 | `renderDocument` | Doc view | `render` in the [renderer interface](../../docs/spec/renderer-api.md#1-module-interface), kept for SL-26 |
 | `tavola-viewer.html` | Standalone viewer | none |
-| `viewer-time-limit` | Worker, ended at the parse time of pins §10 | `serve-time-limit` |
+| `viewer-time-limit` | Safety ceiling | `serve-time-limit` |
 
 ## 6. Gates
 
