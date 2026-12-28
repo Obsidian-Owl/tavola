@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** the v1 milestones M0 to M5, the release steps v1.0 and v1.1, the exit criteria for each step, and the main risks.
 > - **Who:** the project owner, the specification editor, the four leads, reviewers and implementers who plan work.
-> - **Decision:** the plan tests the format first, because the format is the hardest thing to change after release. v1.0 ships after 48 weeks. Policy enforcement follows in v1.1.
+> - **Decision:** the plan tests the format first, because the format is the hardest thing to change after release. v1.0 ships after 51 weeks. Policy enforcement follows in v1.1.
 
 **Status:** current. **Read next:** [delivery roadmap](delivery-roadmap.md#1-how-to-use-this-roadmap), [pins](pins.md#12-quality-gates), [experiments](experiments.md), [open-items](open-items.md), [glossary](../glossary.md).
 
@@ -14,13 +14,15 @@ The steps run in order. The diagram shows the experiments whose results an exit 
 ```mermaid
 flowchart LR
   accTitle: Experiments that gate a step
-  accDescr: The steps run in order, from M0 to v1.1. An experiment points to each step whose exit criteria need its result. EXP-06 and EXP-19 gate M0. EXP-03 gates M1 in Chromium and M2 in Firefox and WebKit. EXP-10 gates M3, and EXP-21 gates v1.1.
+  accDescr: The steps run in order, from M0 to v1.1. An experiment points to each step whose exit criteria need its result. EXP-06 and EXP-19 gate M0. EXP-03 gates M1 in Chromium and M2 in Firefox and WebKit. EXP-10, EXP-16 and EXP-22 gate M3, and EXP-21 gates v1.1.
   M0["M0"] --> M1["M1"] --> M2["M2"] --> M3["M3"] --> M4["M4"] --> M5["M5"] --> V10["v1.0"] --> V11["v1.1"]
   E06["EXP-06: parse speed"] -.-> M0
   E19["EXP-19: name search"] -.-> M0
   E03C["EXP-03: leak test, Chromium"] -.-> M1
   E03F["EXP-03: leak test, Firefox and WebKit"] -.-> M2
   E10["EXP-10: PDF checks"] -.-> M3
+  E16["EXP-16: open by email"] -.-> M3
+  E22["EXP-22: against HTML"] -.-> M3
   E21["EXP-21: managed viewer build"] -.-> V11
 ```
 
@@ -28,12 +30,12 @@ flowchart LR
 |---|---|---|
 | M0 Experiments, draft 0.1 | 8 (8) | Run EXP-01. Decide O10. Reserve the npm and PyPI names. |
 | M1 Core and suite | 8 (16) | `@tavola/core`, the conformance harness and the native binary with Go and Python wrappers. Choose the default embedding model. |
-| M2 Renderer and validator | 10 (26) | `@tavola/view` doc view, frames, standalone viewer and entry points. Validator, LSP and Agent Skill. Policy schema, policy gate and decision report (U11). |
-| M3 Deck, PDF, pre-rendered mode | 7 (33) | Deck view and presenter window. PDF export. Pre-rendered mode output and the publish action. The viewer web app. |
-| M4 Search, extensions, signature | 5 (38) | The indexer and the MCP server. Local extension install. The signature verifier. |
-| M5 Release candidate | 6 (44) | Security review, governance texts and `1.0.0-rc` |
-| v1.0 Public review | 4 (48) | Public review of the specification and the release candidate |
-| v1.1 Policy enforcement | 6 (54) | The managed viewer build, the `enforced` status and the policy profile |
+| M2 Renderer and validator | 13 (29) | `@tavola/view` doc view, layout blocks, frames, standalone viewer, viewer web app and entry points. Validator, LSP and Agent Skill. Policy schema, policy gate and decision report (U11). |
+| M3 Deck, PDF, pre-rendered mode | 7 (36) | Deck view and presenter window. PDF export. Pre-rendered mode output and the publish action. The email test (EXP-16) and the test against HTML (EXP-22). |
+| M4 Search, extensions, signature | 5 (41) | The indexer and the MCP server. Local extension install. The signature verifier. |
+| M5 Release candidate | 6 (47) | Security review, governance texts and `1.0.0-rc` |
+| v1.0 Public review | 4 (51) | Public review of the specification and the release candidate |
+| v1.1 Policy enforcement | 6 (57) | The managed viewer build, the `enforced` status and the policy profile |
 
 ## 2. Exit criteria and platform gates
 
@@ -53,7 +55,7 @@ This section is the one home of the exit criteria and the platform gates. Other 
 | M2 | Browser tests pass 100% in three browser engines. The budgets in [pins §8](pins.md#8-bundle-chunk-budgets) and [pins §9](pins.md#9-time-budgets) hold. |
 | M2 | Each browser engine has the safety claim or uses [restricted mode](browser.md#44-restricted-mode). |
 | M2 | Specification 0.5 is out. |
-| M3 | The Viewer, Browser Viewer and Exporter classes pass in CI. |
+| M3 | The Viewer, Browser Viewer and Exporter classes pass in CI. EXP-16 passes, and EXP-22 meets its target. |
 | M4 | Two sample extensions work. The editors freeze specification 0.9. |
 | M5 | No [HIGH finding](../glossary.md#25-code-and-process) is open, from the security review or from anywhere else. |
 | v1.1 | Locked rules hold in the managed viewer build, in a browser that the organisation manages. The decision reports show `enforced`. |
@@ -112,7 +114,7 @@ The [decision register](decision-register.md) and the [conflict log](conflict-lo
 
 ## Why this design
 
-The format is the hardest thing to change after release. So M0 tests parse speed, agent output and plain-tool display before draft 0.1 sets the rules. Every other package depends on `@tavola/core` and its suite, so they come next. The renderer and validator then let the first users write, check and view files before the deck view, PDF, search and extensions exist. A four-week public review finds specification faults before 1.0 is final. Enforcement needs a managed viewer build, so v1.1 adds it, and v1.0 stays inside 48 weeks.
+The format is the hardest thing to change after release. So M0 tests parse speed, agent output and plain-tool display before draft 0.1 sets the rules. Every other package depends on `@tavola/core` and its suite, so they come next. The renderer and validator then let the first users write, check and view files before the deck view, PDF, search and extensions exist. A four-week public review finds specification faults before 1.0 is final. Enforcement needs a managed viewer build, so v1.1 adds it, and v1.0 stays inside 51 weeks.
 
 ## Read next
 

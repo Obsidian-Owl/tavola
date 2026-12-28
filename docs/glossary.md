@@ -45,7 +45,7 @@ Homes: [format](architecture/format.md), [packaging](architecture/packaging.md).
 | Explicit id | An id that the author writes: a heading id comment or a block `id` key |
 | Heading id | An explicit id in a final `<!-- id: x -->` comment on an ATX heading line |
 | Slug | The GitHub id of a heading. It is an alias when an explicit id exists. |
-| GitHub alert | One of the five callouts `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` and `[!CAUTION]` |
+| GitHub alert | One of the five alert types `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` and `[!CAUTION]` |
 | Asset | A raster image or data file, embedded as base64 with its size and SHA-256 |
 | Asset section | The final HTML comment `<!-- tavola-assets … -->` that holds every asset |
 | Folder form | A file that reads assets from sibling files. v1 does not support it. |
@@ -74,7 +74,7 @@ Homes: [views-and-deck](architecture/views-and-deck.md), [themes-and-pdf](archit
 | Notes | The speaker notes of a slide part ([views-and-deck §3](architecture/views-and-deck.md#3-default-placement)) |
 | Title group | The title slide and the blocks before the first slide heading |
 | Title, section, content, statement, continuation slide | Slide kinds. Title: the file title. Section: a lone heading above level L. Content: a level L heading, or a heading above level L that slide items follow. Statement: one short claim. Continuation: a later slide part of a group. |
-| Layout | One of the eight slide arrangements of [views-and-deck §5](architecture/views-and-deck.md#5-cells-and-layouts) |
+| Layout, layout block | Layout: one of the eight slide arrangements of [views-and-deck §5](architecture/views-and-deck.md#5-cells-and-layouts). Layout block: a U68 document block, such as `grid`. |
 | View marker | A marker that sets where content shows: `slide`, `slide-only`, `notes-only` or `doc-only` |
 | Presenter window | The second window of the deck view: current and next slide, notes and time ([views-and-deck §8](architecture/views-and-deck.md#8-page-contract-doc-view-and-deck-view)). Not "presenter view". |
 | Marker token | `[!name]` or `[!layout NAME]` at the start of a block quote |
@@ -374,13 +374,13 @@ A name in code never uses a word of the first column. It uses the glossary term 
 |---|---|---|
 | K1 to K15 | The 15 key decisions | [overview §2](architecture/README.md#2-the-15-key-decisions) |
 | SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids by area: syntax, blocks, views, security, agents, packaging, PowerPoint, browser, engineering | [decision register](architecture/decision-register.md) |
-| U1 to U45, U48 to U67 | Owner decisions. They override every other decision. The register gives the reason for each gap. | [decision register](architecture/decision-register.md#owner-decisions-u) |
+| U1 to U45, U48 to U71 | Owner decisions, which override every other decision. The register explains each gap. | [decision register](architecture/decision-register.md#owner-decisions-u) |
 | C01 to C71 | Conflicts between earlier decisions, and their resolutions | [conflict log](architecture/conflict-log.md) |
-| EXP-01 to EXP-21 | Validation experiments | [experiments](architecture/experiments.md#1-product-experiments) |
+| EXP-01 to EXP-22 | Validation experiments | [experiments](architecture/experiments.md#1-product-experiments) |
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |
-| O1 to O46, O49, O50, O53 | Open items, each with an owner role and a due milestone. Work in flight reserves some ids before their rows merge. | [open items](architecture/open-items.md) |
+| O1 to O46, O49, O50, O53, O54 | Open items, each with an owner role and a due milestone. Work in flight reserves some ids before their rows merge. | [open items](architecture/open-items.md) |
 | RK1 to RK7 | Main risks | [roadmap §3](architecture/roadmap.md#3-main-risks) |
-| SL-01 to SL-61, SL-66 | Delivery roadmap slices. Work in flight reserves some ids before their rows merge. | [delivery roadmap](architecture/delivery-roadmap.md#2-rules-for-the-slice-graph) |
+| SL-01 to SL-67 | Delivery roadmap slices | [delivery roadmap](architecture/delivery-roadmap.md#2-rules-for-the-slice-graph) |
 | `S-NNN` | Scenario ids, unique within one feature folder | [factory §5](factory/README.md#5-proof-by-tests) |
 | `R-<AREA>-<NNN>` | Requirement ids: one for each BCP 14 requirement of the specification, such as `R-PKG-001` | [implementation §4.3](architecture/implementation.md#43-language-policy) |
 | M0 to M5 | Milestones before v1.0 | [roadmap](architecture/roadmap.md#1-milestones) |

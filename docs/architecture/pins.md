@@ -378,15 +378,16 @@ Diagnostic messages and search use these limits.
 
 | Criterion | Target in v1 | Proof |
 |---|---|---|
-| Safety | No canary request from a Diagram frame, a Scene frame or an image, in each supported browser engine and on each [leak channel](security.md#21-leak-channels) | EXP-03 |
+| Safety | No canary request from a Diagram frame, Scene frame or image, in each supported browser engine and on each [leak channel](security.md#21-leak-channels) | EXP-03 |
 | Markdown compatibility | GitHub, GitLab, VS Code and Obsidian hide id comments and the asset section | EXP-02 |
-| Agent reliability | 95% or more of agent files valid before repair. 99% or more valid after the repair loop. | EXP-01 |
+| Agent reliability | At least 95% of agent files valid before repair; 99% after the repair loop. | EXP-01 |
 | Experience | 80% of slides need no edit | EXP-09 |
-| Implementation cost | One TypeScript core; Go and Python wrap one native binary; the time budgets of section 9 hold | EXP-06 |
+| Implementation cost | One TypeScript core; Go and Python wrap one native binary; section 9 time budgets hold | EXP-06 |
 | Bundle size | First render loads only `view.js`, within its budget | EXP-07 |
 | Accessibility | axe-core finds zero serious or critical issues. Screen reader users answer 8 of 10 data questions correctly. | EXP-11 |
 | Behaviour with JavaScript off | A `static` pre-render shows text, tables and chart data | BRW-08 |
-| Agent and crawler access | Agents get the agent view of the source bytes. Crawlers read all index text in a pre-render. | EXP-15 |
+| Agent and crawler access | Agents get the agent view of the source bytes. Crawlers read all index text of a public pre-render. | EXP-15 |
+| Presentation against HTML | EXP-22 criterion | EXP-22 |
 
 ## 12. Quality gates
 

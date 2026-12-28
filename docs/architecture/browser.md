@@ -79,7 +79,7 @@ Each way in is one step, with no bundler or compile step for the site that embed
 | npm: `npm install @tavola/view`, then `render(element, source, options)` ([renderer interface](../spec/renderer-api.md#1-module-interface)) | Embedded mode |
 | Standalone viewer file `tavola-viewer.html`: open a file with the file picker or by drag and drop | Standalone mode |
 | Viewer web app: an installable web app on GitHub Pages, with a file handler for `.md` files | Standalone mode |
-| Publish action `Obsidian-Owl/tavola/publish-action`, or `tavola build` ([command table](implementation.md#32-the-binary)). It validates a folder, pre-renders each file, copies the sources and the renderer, and writes an index and sitemap. | Pre-rendered mode |
+| Publish action `Obsidian-Owl/tavola/publish-action`, or `tavola build` ([command table](implementation.md#32-the-binary)). It validates a folder, pre-renders each file, copies the sources and the renderer, and writes an index. [§4.6](#46-pre-rendered-mode) sets indexing. | Pre-rendered mode |
 
 `@tavola/view` runs only in a browser. A Node.js server cannot render HTML. Use `tavola build` for static pages, or call `render` in the client.
 
@@ -141,6 +141,7 @@ v1 has one pre-render profile, `static`. It writes no script.
 | No network at build | The build runs with request interception. It aborts every request except `data:`, `blob:` and the renderer files. It never fetches declared data sources or remote images. |
 | No secrets | The publish action MUST NOT run on `pull_request_target` events. It gets no secrets. |
 | Page content | Text and tables come from the typed DOM of the renderer. The build writes that DOM as HTML and escapes all file text. Charts, diagrams and extension output become inline SVG from the checked scene. |
+| Not indexed by default | Each page and the index MUST carry `<meta name="robots" content="noindex">`. No sitemap; a `robots.txt` disallows the sources. Crawlers obey it only at a host root and may still list a source URL. The build warns when the publish action's site URL has a path. `--public` or the action's `public` input lifts these. Anyone with the URL reads the page: this is not access control (U69). |
 | No signature badge | The page shows no "signed" badge, because any HTML page can copy a badge. Readers check a signature on the source. |
 
 ## 5. Content security policies
@@ -271,7 +272,7 @@ The Browser Viewer class has three Browser Viewer profiles, one for each browser
 |---|---|
 | Embedded | Display plan and DOM snapshot. The EXP-03 leak matrix. No Trusted Types violation. The `tav-` id prefix. |
 | Standalone | As Embedded, except the id test: author ids, not the `tav-` prefix. From `https:` and from `file:`, with zero requests of any kind. |
-| Pre-render | No script. The `<meta>` CSP, source link and SHA-256. The HTML passes the Nu validator. Display with JavaScript off, a crawler text check, zero requests. |
+| Pre-render | No script. The `<meta>` CSP, source link and SHA-256. The HTML passes the Nu validator. Display with JavaScript off, a crawler text check, zero requests. §4.6 indexing, default and public. |
 
 The leak matrix uses three host page CSPs: "none", "lax" (`default-src * data: blob: 'unsafe-inline' 'unsafe-eval'`) and "strict" (`tavola-csp.json`). A `srcdoc` frame inherits the host page CSP, so `default-src *` alone would block the boot script and prove nothing.
 

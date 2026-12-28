@@ -27,6 +27,8 @@ Each row is a feature of the [requirements](../requirements.md#key-features). [T
 | "Safety" | "Safe to open from anyone" | [experiments §1](experiments.md#1-product-experiments) | EXP-03 | partly | EXP-03 Leak channels with no canary request: 16 of 18 channels in Chromium only (partly, 2026-12-27, [SL-16 spec §2](../../features/009-frame-sandbox/spec.md#2-scenarios)). | first |
 | "Safety" | "Self-contained by default" | [experiments §1](experiments.md#1-product-experiments) | EXP-03, EXP-04 | partly | EXP-03 Leak channels with no canary request: 16 of 18 channels in Chromium only (partly, 2026-12-27, [SL-16 spec §2](../../features/009-frame-sandbox/spec.md#2-scenarios)). Not tested: EXP-04 in M2. | first |
 | "Safety" | "Organisation control" | [experiments §1](experiments.md#1-product-experiments) | EXP-21 | Not tested | EXP-21 in v1.1 | none |
+| "Safety" | "Your host, your access" | [experiments §1](experiments.md#1-product-experiments) | EXP-13, EXP-15 | Not tested | EXP-13 in M4, EXP-15 in M3 | none |
+| "Safety" | "Share like a document, not a website" | [experiments §1](experiments.md#1-product-experiments) | EXP-16 | Not tested | EXP-16 in M3 | none |
 | "Extending" | "New components, same safety" | [experiments §1](experiments.md#1-product-experiments) | EXP-12 | Not tested | EXP-12 in M1 | none |
 | "Extending" | "Graceful fallback" | [experiments §1](experiments.md#1-product-experiments) | EXP-11 | Not tested | EXP-11 in M2 | none |
 
@@ -45,6 +47,7 @@ Each row is a criterion of [pins §11](pins.md#11-quality-targets-for-v1), which
 | Accessibility | [pins §11](pins.md#11-quality-targets-for-v1) | EXP-11 | Not tested | EXP-11 in M2 | none |
 | Behaviour with JavaScript off | [pins §11](pins.md#11-quality-targets-for-v1) | BRW-08 | Not tested | BRW-08 | none |
 | Agent and crawler access | [pins §11](pins.md#11-quality-targets-for-v1) | EXP-15 | Not tested | EXP-15 in M3 | none |
+| Presentation against HTML | [pins §11](pins.md#11-quality-targets-for-v1) | EXP-22 | Not tested | EXP-22 in M2, M3 | none |
 
 ## 3. Parser cases
 
