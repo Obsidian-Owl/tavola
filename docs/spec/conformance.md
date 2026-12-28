@@ -9,7 +9,7 @@ The [implementation](../architecture/implementation.md#4-conformance) file gives
 The specification source writes each executable example in an `example` fence. A line with one `.` separates the three sections of the example: the input, the expected Tavola tree and the expected diagnostics.
 
 `````text
-````example id=syn-meta-self-describing-001 requirement=R-SYN-NNN classes=parser,validator
+````example id=val-meta-self-describing-001 requirement=R-VAL-NNN classes=validator
 ---
 tavola: "1.0"
 title: Short note
@@ -40,9 +40,9 @@ An input with a line of one `.`, a `→`, a CR, no final line end or invalid UTF
 
 ```json
 {
-  "id": "syn-meta-self-describing-001",
-  "requirement": "R-SYN-NNN",
-  "classes": ["parser", "validator"],
+  "id": "val-meta-self-describing-001",
+  "requirement": "R-VAL-NNN",
+  "classes": ["validator"],
   "since": "1.0",
   "input": {
     "text": "---\ntavola: \"1.0\"\ntitle: Short note\ndescription: A note with no topics and no audience.\ndate: 2026-12-11\n---\n\n# Short note\n",
@@ -81,7 +81,7 @@ This case checks the rules for a file that declares a newer minor version ([rule
 {
   "id": "pkg-newer-minor-001",
   "requirement": "R-PKG-NNN",
-  "classes": ["parser", "validator"],
+  "classes": ["validator"],
   "since": "1.0",
   "input": {
     "text": "---\ntavola: \"1.9\"\ntitle: Newer note\ndescription: A note with a block name and a chart type from a later minor version.\ndate: 2026-12-11\ntopics: [notes]\naudience: [staff]\n---\n\n# Newer note\n\n```timeline\nstart: 2026-01-01\n```\n\n```chart\nid: units-by-region\ntype: bars\ntitle: Units by region\ndescription: APAC sold 12 units and EMEA sold 9 units.\ndata:\n  fields:\n    region: string\n    units: integer\n  csv: |\n    region,units\n    APAC,12\n    EMEA,9\nx: region\ny: units\n```\n",
@@ -161,8 +161,8 @@ The first exchange is the handshake. Then the harness sends one case request for
 ```json
 {"protocol": 1, "type": "hello"}
 {"protocol": 1, "implementation": "tavola-core", "version": "1.0.0", "classes": ["parser", "validator"]}
-{"type": "case", "id": "syn-meta-self-describing-001", "class": "parser", "fileName": "case.tavola.md", "bytes": "LS0tCnRhdm9sYTogIjEuMCIK"}
-{"id": "syn-meta-self-describing-001", "tree": {"type": "root", "mode": "tavola"}, "diagnostics": []}
+{"type": "case", "id": "val-meta-self-describing-001", "class": "validator", "fileName": "case.tavola.md", "bytes": "LS0tCnRhdm9sYTogIjEuMCIK"}
+{"id": "val-meta-self-describing-001", "tree": {"type": "root", "mode": "tavola"}, "diagnostics": []}
 ```
 
 | Member | Rule |
@@ -183,12 +183,12 @@ The harness stops the run when the adapter exits early or does not answer in tim
   "protocol": 1,
   "implementation": "tavola-core",
   "version": "1.0.0",
-  "classes": ["parser"],
+  "classes": ["validator"],
   "passed": 1,
   "failed": 1,
   "cases": [
-    {"id": "syn-meta-self-describing-001", "class": "parser", "outcome": "pass", "differences": []},
-    {"id": "pkg-newer-minor-001", "class": "parser", "outcome": "fail", "differences": ["diagnostics[1].location.startColumn: expected 7, got 8"]}
+    {"id": "val-meta-self-describing-001", "class": "validator", "outcome": "pass", "differences": []},
+    {"id": "pkg-newer-minor-001", "class": "validator", "outcome": "fail", "differences": ["diagnostics[1].location.startColumn: expected 7, got 8"]}
   ]
 }
 ```

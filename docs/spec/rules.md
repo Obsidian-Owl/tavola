@@ -64,6 +64,18 @@ A file declares a newer minor version when its version line has the major versio
 
 The declared version is part of the file, not configuration. So this rule does not lower the conformance set. The conformance suite tests each of these rules in both kinds of file.
 
+## Validator requirements
+
+A validator of the Validator class ([implementation §4.1](../architecture/implementation.md#41-classes)) meets these requirements. The conformance cases of the `val` area cite them.
+
+| Id | Requirement |
+|---|---|
+| R-VAL-001 | A validator MUST run the stages in the order of [validator §1](../architecture/validator.md#1-stages), and MUST apply its skip rules. |
+| R-VAL-002 | A validator MUST report one problem with the one rule id that the [one problem, one id](#rule-ids) table gives. |
+| R-VAL-003 | A validator MUST report a rule when its registry trigger holds, with the severity of its row, and MUST NOT report it otherwise. |
+| R-VAL-004 | In a file of a newer minor version, a validator MUST use the severities of [that section](#files-of-a-newer-minor-version). |
+| R-VAL-005 | A diagnostic MUST start at the first byte of the text that its trigger names. That text is a key, a value, a fence line, a node or a tag. A diagnostic about the whole file or the whole front matter starts at line 1, column 1. |
+
 ## Registry
 
 Severity is `error`, `warning` or `note`; the [validator](../architecture/validator.md#3-diagnostics) gives their meanings. Stage is one of the eight [validator stages](../architecture/validator.md#1-stages). `Any` and `Export` are the two exceptions that the validator names. Fix gives the [fix level](../architecture/validator.md#4-fixes) and what the fix does. — is no fix. Home is the section that states the rule that the check applies. A link to [pins](../architecture/pins.md#10-resource-limits) gives each threshold.

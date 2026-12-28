@@ -43,13 +43,13 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/`. A Validator
 
 | Id | Rule |
 |---|---|
-| FR-001 | `validate(bytes, options)` MUST call `parse` once, then run stages 1 to 5 in order on its result, with the skip rules of [validator §1](../../docs/architecture/validator.md#1-stages). It returns the tree and one list of diagnostics, with the `parse` diagnostics first. |
+| FR-001 | `validate(bytes, options)` MUST call `parse` once, then run stages 1 to 5 in order on its result, with the skip rules of [validator §1](../../docs/architecture/validator.md#1-stages). It returns the tree and one list that holds the `parse` diagnostics and its own. |
 | FR-002 | Each diagnostic MUST keep the severity of its registry row, except the newer minor version rows of [rules](../../docs/spec/rules.md#files-of-a-newer-minor-version). |
-| FR-003 | The validator MUST sort the list by `byteStart`, then by rule id. A rule reports one problem once. |
+| FR-003 | The validator MUST sort the list by `byteStart`, then by rule id, and keep the order of equal pairs. A rule reports one problem once. |
 | FR-004 | Each location MUST hold the byte range, 1-based lines and columns in code points, and `snippet`. A diagnostic in a rich block holds `block`, and one in a body holds `pointer`. Each diagnostic holds `url` and `fingerprint`, as [diagnostic](../../docs/spec/diagnostic.md#field-rules) defines them. |
 | FR-005 | No diagnostic of this slice MUST hold `fixes`. SL-74 adds them. |
 | FR-006 | The validator MUST report 32 rules by their registry rows. They are every `meta`, `id` and `asset` rule, and `limit.exceeded`. They also hold every `syntax` and `schema` rule except `syntax.block-unknown-newer` and `schema.diagram-subset`. |
-| FR-007 | Each rule of FR-006 MUST have a Validator class case that reports it. It also needs a case of a near miss with no diagnostic. A case of a rule outside `parse` lists only the `validator` class. Each case cites a requirement id of FR-015. |
+| FR-007 | Each rule of FR-006 MUST have a Validator class case that reports it. It also needs a case of a near miss with no diagnostic. A case of a rule outside `parse` lists only the `validator` class. Each case cites a requirement id of FR-015. `id.removed` needs a Git base, so S-007 proves it in place of a case. |
 | FR-008 | Configuration MAY set a rule to a higher severity, or set a `warning` or `note` to `off`. A change that lowers or turns off a rule of the conformance set MUST stop the run with exit code 2. |
 | FR-009 | `text` gives one line per diagnostic, in the form `file:line:column: severity rule message`, then a summary. `agent` follows [validator §5](../../docs/architecture/validator.md#5-messages). `json` and `jsonl` follow [diagnostic](../../docs/spec/diagnostic.md#field-rules). `sarif` is a SARIF 2.1.0 log with the [mappings](../../docs/spec/diagnostic.md#mappings). |
 | FR-010 | `tavola check` MUST read files, folders and `-` for standard input. A folder gives each `*.tavola.md` file under it, in path order. A path that the CLI cannot read gives exit code 2. |
@@ -71,6 +71,9 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/`. A Validator
 - A file that is not valid UTF-8 gives `syntax.encoding`, and stages 3 to 5 skip it. Stage 2 still runs on the U+FFFD text (U50).
 - A plain-mode file gives `meta.front-matter-missing` when it has no front matter, and no `meta.field-required`.
 - A heading id and a block id share one namespace, so `id.duplicate` covers both ([format §7](../../docs/architecture/format.md#7-ids)).
+- A file whose major version is newer than the validator supports gets only its `parse` diagnostics.
+- An asset section that fails as a whole gives no `asset.missing` and no `asset.unused`. `asset.invalid` or `asset.mismatch` already reports it.
+- An id comment at the end of a heading whose id breaks the grammar gives `id.invalid`.
 - `--base` on a path outside a Git repository gives exit code 2.
 - Standard input has the file name `-` in every format.
 
