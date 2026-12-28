@@ -34,6 +34,7 @@ The verify report counts each class, and the pull request step adds the slice's 
 | SL-61 | [022-goal-tracker](../../features/022-goal-tracker/brief.md#1-problem) | 300 | 670 | 420 | 402 | 0 | 822 |
 | SL-59 | [024-heading-ids](../../features/024-heading-ids/brief.md#1-problem) | 250 | 1,325 | 217 | 178 | 999 | 1,394 |
 | SL-66 | [025-parser-case-backfill](../../features/025-parser-case-backfill/brief.md#1-problem) | 350 | 860 | 570 | 472 | 303 | 1,345 |
+| SL-21 | [028-standalone-doc-view](../../features/028-standalone-doc-view/brief.md#1-problem) | 1,250 | 2,940 | 1,781 | 901 | 180 | 2,862 |
 
 The appetites of the first nine rows, SL-09 and SL-54 counted tests too, under U36. SL-09 and SL-54 were briefed before U52, so they have no forecast. From SL-56 on, the appetite counts code and config only.
 

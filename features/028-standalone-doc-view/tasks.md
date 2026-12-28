@@ -33,5 +33,5 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 
 ## Phase 3: checks (verifier)
 
-- [ ] T014 Run `/speckit-factory-verify`. Count the changed lines by class against the appetite of 1,250. Give the EXP-07 measures.
-- [ ] T015 Set SL-21 to Done, and add its size log row. Files: `docs/architecture/delivery-roadmap.md`, `docs/architecture/size-log.md`
+- [X] T014 Run `/speckit-factory-verify`. Count the changed lines by class against the appetite of 1,250. Give the EXP-07 measures.
+- [X] T015 Set SL-21 to Done, and add its size log row. Files: `docs/architecture/delivery-roadmap.md`, `docs/architecture/size-log.md`
