@@ -24,7 +24,7 @@ const CHART_SCHEMA = {
         wide: { type: "boolean", default: false, description: "Use the full width." },
       },
     },
-    x: { type: "string", description: "The column on the x axis." },
+    "x-title": { type: "string", description: "The title of the x axis." },
   },
   $defs: { id: { type: "string", description: "The block id." } },
 };
@@ -177,7 +177,7 @@ describe("generated user docs", () => {
     assert.match(wide, /\| boolean \| no \|/);
     assert.match(wide, /`false`/);
     assert.match(findRow(page, "`hints`"), /\| object \| no \|/);
-    assert.match(findRow(page, "`x`"), /The column on the x axis\./);
+    assert.match(findRow(page, "`x-title`"), /The title of the x axis\./);
 
     assert.ok(
       page.includes("../../../conformance/cases/syn/syn-rich-chart-001.json"),
@@ -268,10 +268,10 @@ describe("generated user docs", () => {
 
   it("027/S-005 stops on a description sentence of more than 25 words and writes no page", () => {
     const long =
-      "This description of the column on the x axis has one sentence that runs on and on with many words to break the word limit today.";
+      "This description of the title of the x axis has one sentence that runs on and on with many words to break the word limit today.";
     assert.equal(long.split(" ").length, 26);
     const schema = structuredClone(CHART_SCHEMA);
-    schema.properties.x.description = long;
+    schema.properties["x-title"].description = long;
     const fixture = docsRepo({
       "docs/spec/schemas/chart.schema.json": JSON.stringify(schema, null, 2),
     });
@@ -279,7 +279,7 @@ describe("generated user docs", () => {
     const run = runFactory(fixture, ["user-docs"]);
     assert.notEqual(run.code, 0, run.output);
     assert.match(run.output, /docs\/spec\/schemas\/chart\.schema\.json/);
-    assert.match(run.output, /\bx\b/);
+    assert.match(run.output, /x-title/);
     assert.ok(!existsSync(join(fixture.root, "docs/user")), "writes no page");
   });
 });
