@@ -259,7 +259,7 @@ flowchart LR
 | SL-33 | Deck view: slides, markers, layouts and overflow | SL-21, SL-22, SL-63 | Deck code in `packages/view/` | The [deck rules](views-and-deck.md#2-slide-boundaries) hold, and the layout block cases pass in the deck view (U68). EXP-09 reports. | Not ready |
 | SL-34 | Presenter window | SL-33 | Presenter code in `packages/view/` | The presenter criterion of EXP-09 holds | Not ready |
 | SL-35 | PDF export: `tavola pdf` writes tagged PDF | SL-33, SL-13 | `packages/export-pdf/` | The Exporter class passes. EXP-10 passes. | Not ready |
-| SL-36 | Pre-rendered mode: `tavola build` and the publish action | SL-21, SL-13 | `publish-action/`, build code in `packages/cli/` | The pre-rendered [mode tests](browser.md#8-tests-for-each-browser-mode) pass. A default site is not indexed, and `--public` lifts that (U69). EXP-15 reports. | Not ready |
+| SL-36 | Pre-rendered mode: `tavola build` and the publish action | SL-21, SL-13 | `publish-action/`, build code in `packages/cli/` | The pre-rendered [mode tests](browser.md#8-tests-for-each-browser-mode) pass. A default site is not indexed, and `--public` lifts that (U69). The build takes its site URL from the publish action and warns when the URL has a path. EXP-15 reports. | Not ready |
 | SL-65 | Reader tests: EXP-16 by email and chat, and EXP-22 against agent HTML (U70, U71) | SL-33, SL-37, SL-63, SL-67 | A branch | EXP-16 passes. EXP-22 meets its target in [pins §11](pins.md#11-quality-targets-for-v1). | Not ready |
 | SL-38 | Release 0.7.0: the M3 platform gate | SL-33, SL-34, SL-35, SL-36, SL-65 | `.github/` | The M3 rows of the platform gate hold | Not ready |
 
