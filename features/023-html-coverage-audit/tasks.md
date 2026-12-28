@@ -11,23 +11,23 @@ Each task gives its id, its scenario ids and the files that it changes. This sli
 
 ## Phase 1: sample (harness branch)
 
-- [ ] T001 [S-001] Write the gallery pool and its seeded draw (FR-001). Files: `gallery.ts`
-- [ ] T002 [S-001] Run the code search queries and save the pool (FR-002). Files: `search.ts`, `pool.json`
-- [ ] T003 [S-001] Screen the pool in seed order until 20 pages pass. Keep the source, hash and licence of each page (FR-003 to FR-005). Files: `screen.ts`, `screen.json`, `pages/`
+- [x] T001 [S-001] Write the gallery pool and its seeded draw (FR-001). Files: `gallery.ts`
+- [x] T002 [S-001] Run the code search queries and save the pool (FR-002). Files: `search.ts`, `pool.json`
+- [x] T003 [S-001] Screen the pool in seed order until 20 pages pass. Keep the source, hash and licence of each page (FR-003 to FR-005). Files: `screen.ts`, `screen.json`, `pages/`
 
 ## Phase 2: codes (harness branch)
 
-- [ ] T004 [S-002] Commit the catalogue before any code (FR-006). Files: `catalogue.md`
-- [ ] T005 [S-002] Code the 30 pages (FR-007, FR-008). Files: `codes.json`
-- [ ] T006 [P] [S-003] Start a second session with the pages, the catalogue and the bin rule only. Files: `codes-2.json`
-- [ ] T007 [S-004] Write five Tavola files and parse them (FR-011). Files: `parse-check.ts`, `tavola/`
-- [ ] T008 [S-002] [S-003] Compute the bins, the intervals and the agreement (FR-009, FR-010). Files: `summary.ts`
+- [x] T004 [S-002] Commit the catalogue before any code (FR-006). Files: `catalogue.md`
+- [x] T005 [S-002] Code the 30 pages (FR-007, FR-008). Files: `codes.json`
+- [x] T006 [P] [S-003] Start a second session with the pages, the catalogue and the bin rule only. Files: `codes-2.json`
+- [x] T007 [S-004] Write five Tavola files and parse them (FR-011). Files: `parse-check.ts`, `tavola/`
+- [x] T008 [S-002] [S-003] Compute the bins, the intervals and the agreement (FR-009, FR-010). Files: `summary.ts`
 
 ## Phase 3: report and records (feature branch)
 
-- [ ] T009 [S-001] to [S-004] Write the report with the sections sample, coverage, agreement, parse check and limits. Name the harness commit. Files: `features/023-html-coverage-audit/report.md`
-- [ ] T010 [S-005] Add the goal results row and refresh the tracker (FR-012). Files: `docs/architecture/goal-results.md`, `docs/architecture/goal-tracker.md`
-- [ ] T011 Run `tools/doccheck/run.sh`, `factory:check` and `factory:names -- --commits`. Set SL-64 to Done. Files: `docs/architecture/delivery-roadmap.md`
+- [x] T009 [S-001] to [S-004] Write the report with the sections sample, coverage, agreement, parse check and limits. Name the harness commit. Files: `features/023-html-coverage-audit/report.md`
+- [x] T010 [S-005] Add the goal results row and refresh the tracker (FR-012). Files: `docs/architecture/goal-results.md`, `docs/architecture/goal-tracker.md`
+- [x] T011 Run `tools/doccheck/run.sh`, `factory:check` and `factory:names -- --commits`. Set SL-64 to Done. Files: `docs/architecture/delivery-roadmap.md`
 
 ## Order
 

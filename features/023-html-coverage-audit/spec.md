@@ -66,6 +66,7 @@ This slice is in the Experiment lane ([factory §2](../../docs/factory/README.md
 - A page is half document and half app, such as a report with one filter form: the coder bins it by its main use. The report lists it as mixed.
 - A licence file is absent: the page counts as "no licence", so the branch keeps no copy.
 - Fewer than 20 GitHub pages pass: the report says so, and the shares use the pages that pass.
+- Fewer than 5 pages are in the bin "v1 now": the parse check takes all of them, and the report says so.
 - A gallery page is in two pools with small changes: it stays in the pool where it first appears.
 
 ## 6. Open questions

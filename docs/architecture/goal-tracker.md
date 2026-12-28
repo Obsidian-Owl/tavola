@@ -47,7 +47,7 @@ Each row is a criterion of [pins §11](pins.md#11-quality-targets-for-v1), which
 | Accessibility | [pins §11](pins.md#11-quality-targets-for-v1) | EXP-11 | Not tested | EXP-11 in M2 | none |
 | Behaviour with JavaScript off | [pins §11](pins.md#11-quality-targets-for-v1) | BRW-08 | Not tested | BRW-08 | none |
 | Agent and crawler access | [pins §11](pins.md#11-quality-targets-for-v1) | EXP-15 | Not tested | EXP-15 in M3 | none |
-| Presentation against HTML | [pins §11](pins.md#11-quality-targets-for-v1) | EXP-22 | Not tested | EXP-22 in M2, M3 | none |
+| Presentation against HTML | [pins §11](pins.md#11-quality-targets-for-v1) | EXP-22 | baseline | EXP-22 SL-64: agent HTML documents that v1 can express: 2 of 26 now; 12 of 26 (46.2%) with layout blocks (baseline, 2026-12-28, [SL-64 report §2](../../features/023-html-coverage-audit/report.md#2-coverage)). | baseline |
 
 ## 3. Parser cases
 
