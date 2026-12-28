@@ -11,6 +11,20 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"] },
     },
     { name: "conformance", testDir: "conformance/browser", use: { ...devices["Desktop Chrome"] } },
-    { name: "view", testDir: "packages/view/test/browser", use: { ...devices["Desktop Chrome"] } },
+    {
+      name: "view",
+      testDir: "packages/view/test/browser",
+      testIgnore: "viewer-speed.spec.ts",
+      use: { ...devices["Desktop Chrome"] },
+    },
+    // The speed tests time the first screen at a CPU throttle, so they run alone, after the rest.
+    {
+      name: "view-speed",
+      testDir: "packages/view/test/browser",
+      testMatch: "viewer-speed.spec.ts",
+      dependencies: ["chromium", "conformance", "view"],
+      fullyParallel: false,
+      use: { ...devices["Desktop Chrome"] },
+    },
   ],
 });
