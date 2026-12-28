@@ -8,6 +8,8 @@ import { expect, test } from "vitest";
 const ROOT = join(import.meta.dirname, "../../../..");
 const FIXTURE = "packages/core/test/lint/fixtures/slow-regexes.ts";
 const SOURCES = ["packages/core/src", "packages/assets/src", "packages/cli/src"];
+/** A disable comment that names a regexp rule, or names no rule and so turns off every rule. */
+const DISABLE = /(?:oxlint|eslint)-disable(?:[^\n]*regexp|(?:-next-line|-line)?[ \t]*(?:\*\/|$))/mu;
 const RULES = ["regexp/no-super-linear-backtracking", "regexp/no-super-linear-move"];
 
 interface Config {
@@ -60,6 +62,8 @@ test("the regex rules report each slow line of the seeded file, and no other lin
 test("the root lint config reports a slow regex in each of the three source folders", () => {
   // A probe file in each folder proves that no ignore pattern or override skips the folder.
   const probes = SOURCES.map((folder) => `${folder}/regex-lint-probe.ts`);
+  // A run killed before its cleanup leaves a probe behind, so clear any first.
+  for (const probe of probes) rmSync(join(ROOT, probe), { force: true });
   try {
     for (const probe of probes)
       writeFileSync(join(ROOT, probe), "export const blanks = /[ \\t]+$/;\n");
@@ -77,15 +81,11 @@ test("the root lint config reports a slow regex in each of the three source fold
   }
 });
 
-test("no source file turns off a regexp rule with a lint comment", () => {
+test("no source file turns off a regexp rule, or every rule, with a lint comment", () => {
   const disabled = SOURCES.flatMap((folder) =>
     readdirSync(join(ROOT, folder), { recursive: true, encoding: "utf8" })
       .filter((file) => file.endsWith(".ts"))
-      .filter((file) =>
-        /(?:oxlint|eslint)-disable[^\n]*regexp/u.test(
-          readFileSync(join(ROOT, folder, file), "utf8"),
-        ),
-      ),
+      .filter((file) => DISABLE.test(readFileSync(join(ROOT, folder, file), "utf8"))),
   );
   expect(disabled).toEqual([]);
 });
