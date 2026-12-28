@@ -7,7 +7,8 @@ import { type ExplicitId, findExplicitId } from "./find-explicit-id.ts";
 import { toSlugText } from "./to-slug-text.ts";
 
 interface Found {
-  headings: BuildNode[];
+  /** Each heading in document order, with the explicit id taken out of it, if any. */
+  headings: { heading: BuildNode; explicit: ExplicitId | undefined }[];
   /** The node that holds each explicit id: the first in document order wins for slugs and links (FR-006). */
   owners: Map<string, BuildNode>;
   footnotes: Map<string, number>;
@@ -54,12 +55,9 @@ function takeExplicitIds(children: BuildNode[], text: string): Found {
       const explicit = findExplicitId(node, text);
       if (explicit !== undefined) {
         removeIdSyntax(node, explicit);
-        node.idSource = explicit.source;
         claim(explicit.id, node);
-        node.explicitId = explicit.id;
-        if (explicit.ending !== undefined) node.legacyEnding = explicit.ending;
       }
-      found.headings.push(node);
+      found.headings.push({ heading: node, explicit });
     } else if (node.type === "richBlock" || node.type === "container") {
       claim(node.id, node);
     } else if (node.type === "footnoteReference") {
@@ -77,10 +75,8 @@ export function buildHeadingIds(children: BuildNode[], text: string): void {
   // The slugs given so far, and the last suffix of each base slug, as in `github-slugger`.
   const used = new Set<string>();
   const counts = new Map<string, number>();
-  for (const heading of headings) {
-    const ending = typeof heading.legacyEnding === "string" ? heading.legacyEnding : "";
-    delete heading.legacyEnding;
-    const base = toSlug(toSlugText(heading, footnotes) + ending);
+  for (const { heading, explicit } of headings) {
+    const base = toSlug(toSlugText(heading, footnotes) + (explicit?.ending ?? ""));
     let result = base;
     const isTaken = (name: string): boolean =>
       used.has(name) || (owners.has(name) && owners.get(name) !== heading);
@@ -90,15 +86,14 @@ export function buildHeadingIds(children: BuildNode[], text: string): void {
       result = `${base}-${count}`;
     }
     used.add(result);
-    const explicitId = heading.explicitId;
-    delete heading.explicitId;
     heading.slug = result;
     // A duplicate explicit id stays on its heading, as on rich blocks, so the validator sees it.
-    if (typeof explicitId === "string") {
-      heading.id = explicitId;
-    } else {
+    if (explicit === undefined) {
       heading.id = result;
       heading.idSource = "slug";
+    } else {
+      heading.id = explicit.id;
+      heading.idSource = explicit.source;
     }
   }
 }

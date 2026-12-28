@@ -47,7 +47,7 @@ interface FrontMatter extends Node {
 interface Heading extends Parent {
   type: "heading"; depth: 1 | 2 | 3 | 4 | 5 | 6;
   id: string;                          // explicit id, else the slug
-  slug: string;                        // format §7 slug; "" for a heading with no slug text
+  slug: string;                        // the heading slug, with any format §7 suffix; can be ""
   idSource: "explicit" | "legacy" | "slug";
 }
 interface RichBlock extends Node {

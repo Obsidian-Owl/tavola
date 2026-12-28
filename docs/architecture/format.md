@@ -157,7 +157,7 @@ Ids let tools, links and citations find a heading or a block (SYN-06).
 
 | Target | Form | Rule |
 |---|---|---|
-| Heading | `## Revenue<!-- id: revenue -->` | The comment is the last element of an ATX heading line. A writer puts no space before it (U72). A reader also takes it after spaces. Setext headings get no explicit id. |
+| Heading | `## Revenue<!-- id: revenue -->` | The comment is the last element of an ATX heading line. A writer puts no space before it (U72). A reader also takes it after spaces or tabs (grammar §5). Setext headings get no explicit id. |
 | Heading, legacy input | `## Revenue {#revenue}` | An explicit id. The validator reports `id.heading-legacy`, with a fix to the comment form. |
 | Rich block | `id:` key in the body, or in the `mermaid` header | Required. An absent id gives `id.missing`; the fix takes the slug of `title`, or `NAME-N`. |
 | Heading slug | GitHub's slug of the heading text, by the steps of [heading slugs](../spec/fragment.md#heading-slugs). A space before the id comment stays, so it adds a `-` (U72). | Every heading has one. It is an alias when an explicit id exists. |
@@ -234,7 +234,7 @@ Parsers accept all of CommonMark. Writers follow W01 to W21 (SYN-11), so that ag
 | W15 | GFM tables with outer pipes and a delimiter row. `\|` for a pipe in a table cell. `<br>` for a line break in a table cell. | Broken rows |
 | W16 | A hard line break as a backslash at the line end | Hidden two-space breaks |
 | W17 | No raw HTML except the four mapped tags. No HTML comments except the heading id comment and the asset section. | Hidden or dropped content |
-| W18 | Explicit heading ids as `<!-- id: x -->` at the end of the heading line | Visible id markup |
+| W18 | Explicit heading ids as `<!-- id: x -->` at the end of the heading line, with no space before it (U72) | Visible id markup |
 | W19 | Footnote labels with lowercase letters, digits and hyphens. Definitions at the end of the body, in reference order. | Lost definitions |
 | W20 | No `:::` reserved containers in v1 | Reserved syntax |
 | W21 | No flow mappings, and no flow sequences of mappings, in block bodies and headers. Write block style. | Agent errors in flow syntax |

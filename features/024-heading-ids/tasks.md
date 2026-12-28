@@ -11,7 +11,7 @@ Each task gives its id, its scenario ids and the files that it changes. `[P]` ma
 
 ## Phase 0: docs and setup (implementer, no product code)
 
-- [X] T001 Record U72 and close O35. Correct format §7, grammar §5, fragment rule 2, the tree types note, the glossary row "Slug" and pins §6. Files: `docs/architecture/decision-register.md`, `docs/architecture/open-items.md`, `docs/architecture/format.md`, `docs/spec/tavola-grammar.md`, `docs/spec/fragment.md`, `docs/spec/tree-types.md`, `docs/glossary.md`, `docs/architecture/pins.md`
+- [X] T001 Record U72 and close O35. Correct format §7, grammar §5, fragment rule 2, the tree types note, the glossary row "Slug" and pins §6. Files: `docs/architecture/decision-register.md`, `docs/architecture/open-items.md`, `docs/architecture/format.md`, `docs/spec/tavola-grammar.md`, `docs/spec/fragment.md`, `docs/spec/tree-types.md`, `docs/glossary.md`, `docs/architecture/pins.md`, `docs/architecture/examples/quarterly-review.tavola.md`
 
 ## Phase 1: red tests (test author)
 
