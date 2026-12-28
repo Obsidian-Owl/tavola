@@ -56,6 +56,10 @@ function listFiles(folder: string): string[] {
   });
 }
 
+function git(args: string[]) {
+  return spawnSync("git", args, { cwd: ROOT, encoding: "utf8" });
+}
+
 function readConfig(): Config {
   return JSON.parse(readFileSync(join(ROOT, ".oxlintrc.json"), "utf8"));
 }
@@ -158,7 +162,6 @@ test("no lint config or ignore file but the root .oxlintrc.json exists, since on
 });
 
 test("no tracked file is git-ignored, since lint skips each ignored file", () => {
-  const git = (args: string[]) => spawnSync("git", args, { cwd: ROOT, encoding: "utf8" });
   // A Stryker sandbox is no git work tree, so it has no ignore rules to check.
   if (git(["rev-parse", "--is-inside-work-tree"]).stdout.trim() !== "true") return;
   const ignored = git(["ls-files", "--cached", "--ignored", "--exclude-standard"]);
