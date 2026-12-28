@@ -4,6 +4,8 @@
     { "path": "packages/core" },
     { "path": "packages/cli" },
     { "path": "packages/core/test" },
+    { "path": "packages/assets" },
+    { "path": "packages/assets/test" },
     { "path": "packages/schemas" },
     { "path": "packages/schemas/scripts" },
     { "path": "tools/conformance" },

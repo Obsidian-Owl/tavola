@@ -1,0 +1,66 @@
+{
+  "id": "pkg-asset-valid-003",
+  "requirement": "R-PKG-001",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "# Report\r\r![Logo](assets/logo.png)\r\r<!-- tavola-assets \t\rasset assets/full.txt text/plain 48 sha256:23b3634e2751a892cddd80e42c0027949226cffdb231c42cba9361fce2a3021e\reHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4\r\rasset assets/logo.png image/png 96 sha256:f2461ebe740b01e2584968defb66fad4dca7c28ed9a06049db6a91f5536d0d3e\riVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAJ0lEQVR42mOQt8og\rCTHQV8N/HIDaGkh2EkV+oI0G+vqB2vEwOBIfAEd6NUB0xZbwAAAAAElFTkSuQmCC\r--> \t",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "children": [
+        {
+          "type": "heading"
+        },
+        {
+          "type": "paragraph"
+        }
+      ],
+      "assets": [
+        {
+          "path": "assets/full.txt",
+          "mediaType": "text/plain",
+          "size": 48,
+          "sha256": "23b3634e2751a892cddd80e42c0027949226cffdb231c42cba9361fce2a3021e",
+          "status": "ok",
+          "position": {
+            "start": {
+              "line": 6,
+              "column": 1,
+              "offset": 57
+            },
+            "end": {
+              "line": 7,
+              "column": 65,
+              "offset": 229
+            }
+          }
+        },
+        {
+          "path": "assets/logo.png",
+          "mediaType": "image/png",
+          "size": 96,
+          "sha256": "f2461ebe740b01e2584968defb66fad4dca7c28ed9a06049db6a91f5536d0d3e",
+          "status": "ok",
+          "position": {
+            "start": {
+              "line": 9,
+              "column": 1,
+              "offset": 231
+            },
+            "end": {
+              "line": 11,
+              "column": 65,
+              "offset": 467
+            }
+          }
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}
