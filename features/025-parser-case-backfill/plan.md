@@ -1,0 +1,81 @@
+# Plan: parser case back-fill tools and requirement ids
+
+> **Summary**
+> - **What:** requirement tables in the grammar, a fence reader in `tools/spec-extract`, a coverage command and a `parts` input in `tools/conformance`, and a `cases` mutation set.
+> - **Who:** the implementer, and the reviewer of this plan.
+> - **Decision:** the `R-SYN` tables live in the grammar, beside the rules they number. Written cases carry a `source` member, so the tools tell them from hand-written cases.
+
+**Status:** draft. **Read next:** [spec](spec.md#2-scenarios), [tasks](tasks.md).
+
+## 1. Approach
+
+The grammar is already the home of the parser rules, so each of its sections gains a requirement table. Two new sections hold base syntax and limits, and link format §2 and pins §10 for the values. Format rows that state the same rule then link the table row (FR-004).
+
+`tools/spec-extract` is a small TypeScript package with no dependency. It scans each Markdown file of `docs/spec/` line by line, and tracks every code fence, so an `example` fence inside a `text` fence stays text. It writes one JSON case for each example, with sorted keys and a final line end, so a second run changes no byte.
+
+The coverage run is a new `coverage` command of the conformance harness. It reads the requirement rows of `docs/spec/`, the cases and `conformance/requirement-gaps.json`. The harness reader gains the `parts` input form of U73.
+
+The `cases` mutation set runs the conformance suite alone. `@tavola/assets` gains a `tavola-source` export condition, which points at its source. The set runs Node with that condition, so its asset mutants reach the cases.
+
+## 2. Architecture
+
+```mermaid
+flowchart LR
+  accTitle: Files that this change touches
+  accDescr: Spec-extract reads the examples in the spec and writes cases. The coverage command reads the requirement tables, the cases and the gap list. The harness reads the cases, including parts inputs. The cases mutation set runs the harness on the core and asset sources.
+  SPEC["docs/spec requirement tables and examples"] --> EX["tools/spec-extract"]
+  EX --> CASES["conformance/cases"]
+  SPEC --> COV["conformance coverage"]
+  CASES --> COV
+  GAPS["requirement-gaps.json"] --> COV
+  CASES --> RUN["conformance run"]
+  MUT["factory mutation --set cases"] --> RUN
+  RUN --> SRC["core and assets sources"]
+```
+
+| Item | Value |
+|---|---|
+| CALM change | none: `tools/**` is outside the model, and no package connection changes |
+| Decision records | U73 |
+| Impact | `tools/conformance/src/case.ts` changes the case reader of every adapter run |
+
+## 3. Test strategy
+
+| Scenario | Layer | Test file |
+|---|---|---|
+| S-001, S-002, S-003 | 3 | `tools/factory/test/scenarios/spec-extract.test.ts` |
+| S-004, S-007 | 3 | `tools/factory/test/scenarios/requirement-coverage.test.ts` |
+| S-005 | 3 | `tools/factory/test/scenarios/conformance-harness.test.ts` (a new test in the 007 file goes in the red commit) |
+| S-006 | 3 | `tools/factory/test/scenarios/mutation-cases.test.ts` |
+
+Each test copies a fixture into a temporary folder and runs the command as a program. S-007 reads the repository, so it fails until the tables and the case ids exist.
+
+## 4. Complexity ledger
+
+| Addition | Reason (scenario id) | Simpler option, and why not |
+|---|---|---|
+| `source` member in written cases | S-002 | A separate folder for written cases. The case path rule of conformance §2 names one folder for each area. |
+| `tavola-source` export condition | S-006 | Build the assets before each mutant. That adds about 3 seconds to each of 4,500 mutants. |
+| `requirement-gaps.json` | S-004 | No gap list. Then this slice must write a case for every rule at once, which is the work of three slices. |
+
+## 5. Names
+
+| New public name | Glossary term | Existing names searched |
+|---|---|---|
+| `findExamples` | Specification example | none |
+| `buildExampleCase` | Specification example, Conformance case | none |
+| `findCoverageProblems` | Requirement coverage | `findSchemaMismatches` |
+| `readRequirementIds` | Requirement ids | none |
+| Gap list | new glossary row: the ids with no case yet | none |
+
+## 6. Gates
+
+| Gate | Result |
+|---|---|
+| Simplicity: no structure for a future need | pass: the area folder comes from the id, with no config |
+| Anti-abstraction: the framework directly, one model for each concept | pass: one case model, in `case.ts` |
+| Appetite: forecast of code and config | 340 of 350. Tests 220, test data 400 (requirement rows and case ids), review fixes 290: 1,250 in total. |
+
+## 7. Read next
+
+- [Tasks](tasks.md): the red tests, then the code.
