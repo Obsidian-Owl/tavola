@@ -12,7 +12,8 @@ const SOURCES = ["packages/core/src", "packages/assets/src", "packages/cli/src"]
 const DIRECTIVE = /^\s*(?:oxlint|eslint)-disable(?:-next-line|-line)?(?=\s|$)([\s\S]*)$/u;
 // A config in a temporary folder can't find the plugin by name, so give its full path.
 const PLUGIN = createRequire(join(ROOT, "package.json")).resolve("eslint-plugin-regexp");
-const SKIPPED = new Set(["node_modules", ".git", "dist", ".stryker-tmp"]);
+/** Folders that lint skips too: node_modules anywhere, and the root paths below. */
+const SKIPPED = /^(?:\.git|\.stryker-tmp|packages\/[^/]+\/dist)$|(?:^|\/)node_modules$/u;
 const RULES = ["regexp/no-super-linear-backtracking", "regexp/no-super-linear-move"];
 
 interface Config {
@@ -47,12 +48,12 @@ function lint(folder: string, configPath: string, files: string[]): Report {
   return JSON.parse(spawnSync(oxlint, args, { cwd: folder, encoding: "utf8" }).stdout);
 }
 
-/** The files of the repository below a folder, without entering folders that hold no source. */
+/** The files of the repository below a folder, without entering the folders that lint skips. */
 function listFiles(folder: string): string[] {
   return readdirSync(join(ROOT, folder), { withFileTypes: true }).flatMap((entry) => {
     const path = folder === "" ? entry.name : `${folder}/${entry.name}`;
     if (!entry.isDirectory()) return [path];
-    return SKIPPED.has(entry.name) ? [] : listFiles(path);
+    return SKIPPED.test(path) ? [] : listFiles(path);
   });
 }
 
