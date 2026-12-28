@@ -12,6 +12,7 @@
     { "path": "tools/spec-extract" },
     { "path": "packages/view" },
     { "path": "packages/view/test" },
+    { "path": "packages/view/scripts" },
     { "path": "conformance/browser" },
     { "path": "tools/factory" }
   ]
