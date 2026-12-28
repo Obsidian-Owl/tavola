@@ -5,7 +5,7 @@
   "since": "1.0",
   "source": "docs/spec/layout-blocks.md",
   "input": {
-    "text": ":::details\n\nNo summary.\n\n:::\n\n:::details[]\n\nEmpty summary.\n\n:::\n\n:::details[ ]\n\nBlank summary.\n\n:::\n\n:::details[⠀​]\n\nBraille blank summary.\n\n:::\n",
+    "text": ":::details\n\nNo summary.\n\n:::\n\n:::details[]\n\nEmpty summary.\n\n:::\n\n:::details[ ]\n\nBlank summary.\n\n:::\n\n:::details[⠀​ㅤ]\n\nInvisible summary.\n\n:::\n",
     "fileName": "case.tavola.md"
   },
   "expect": {

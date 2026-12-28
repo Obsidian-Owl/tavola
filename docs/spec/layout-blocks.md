@@ -481,9 +481,9 @@ Blank summary.
 
 :::
 
-:::details[⠀​]
+:::details[⠀​ㅤ]
 
-Braille blank summary.
+Invisible summary.
 
 :::
 .
