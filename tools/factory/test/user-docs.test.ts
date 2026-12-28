@@ -264,7 +264,6 @@ describe("schema pages", () => {
     const bare = schemaOf("bare", { description: "" });
     const categories = [
       {
-        name: "theme",
         heading: "Theme rules",
         rules: [
           rule("theme.unknown", "A theme name is unknown.", "[x](x.md)"),

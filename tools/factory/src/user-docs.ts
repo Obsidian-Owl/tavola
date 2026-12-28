@@ -50,7 +50,6 @@ interface Rule {
 }
 
 interface RuleCategory {
-  readonly name: string;
   readonly heading: string;
   readonly rules: readonly Rule[];
 }
@@ -166,7 +165,7 @@ function loadRules(root: string): RuleCategory[] {
     const id = /^`([a-z0-9]+\.[a-z0-9-]+)`$/.exec(cells.get("Rule id") ?? "")?.[1];
     if (id === undefined || !heading.endsWith(" rules")) continue;
     const name = id.split(".")[0] ?? id;
-    const category = categories.get(name) ?? { name, heading, rules: [] };
+    const category = categories.get(name) ?? { heading, rules: [] };
     category.rules.push({ id, cells });
     categories.set(name, category);
   }
