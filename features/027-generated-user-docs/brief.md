@@ -5,7 +5,7 @@
 > - **Who:** each person or agent who writes Tavola, and the project lead, who approves this brief.
 > - **Decision:** Feature lane, with an appetite of 500 changed lines of code and config. A command generates the user docs from sources in the repository, and a check fails when they are stale.
 
-**Status:** draft. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [rule registry](../../docs/spec/rules.md#rule-ids), [goal tracker](../../docs/architecture/goal-tracker.md#1-features).
+**Status:** current. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [rule registry](../../docs/spec/rules.md#rule-ids), [goal tracker](../../docs/architecture/goal-tracker.md#1-features).
 
 ## 1. Problem
 
@@ -54,6 +54,6 @@ Each page says what works today: a block or rule with no passing case shows "Spe
 | SL-66 changes `tools/spec-extract` while this slice runs | Two slices change one tool | This slice reads its output and never edits the tool |
 | The diff exceeds the appetite | The review takes too long | Over twice the appetite, go back to the project lead (U36) |
 
-## 5. Next step
+## 5. Approval
 
-The project lead approves the lane and the appetite. Then run `/speckit-specify`.
+The project lead approved the brief as drafted, in the Feature lane, on 28 December 2026. The project lead chose repository text as the only source of prose. Next: `/speckit-specify`.
