@@ -36,7 +36,7 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/layout-blocks.
 | S-004 | `kpi` blocks: three tiles, one tile, a tile with `change` and `tone`, a value `4.20`, no `tiles`, nine tiles, a bad `tone` | `parse` reads each file | Each is a `richBlock` with `kind` `mapping`. Valid ones have `status` `ok`. `4.20` stays the string `"4.20"`. The last three have `status` `invalid`. | 3, from the plan |
 | S-005 | Four alerts. The second line is all bold. It is all bold, with text on the next line. It is bold then plain text. It is bold with a link. | `parse` reads each file | The first two alerts get a `title`, and their first paragraph loses the bold line. The third gets none. The link stays inside `title`. | 3, from the plan |
 | S-006 | The same blocks in plain mode; `columns=7`; a grid in a grid; an unknown name such as `:::card` | `parse` reads each file | Plain mode blocks have no `status`. `columns=7` and the inner grid have `status` `invalid`. `:::card` stays a container with no `status`. | 3, from the plan |
-| S-007 | Files at the limits: 24 cards, 2,000 alerts with titles, 32 nested `details` sections, and a 512 KiB body of grids | `parse` reads each file | Each parse ends within the 2 s of [pins §9](../../docs/architecture/pins.md#9-time-budgets), and time grows linearly with size | 3, from the plan |
+| S-007 | Files near the limits: one grid of 10,000 cards, a 200 KB bold title, 32 nested `details` sections and 1,000 titled alerts | `parse` reads each file | Each parse ends within the 2 s of [pins §9](../../docs/architecture/pins.md#9-time-budgets). Four times the grid takes well under 16 times as long. | 3, from the plan |
 
 ## 3. Rules
 
