@@ -71,6 +71,7 @@ describe("layout block rules", () => {
       "> [!NOTE]\n> **Scope** **again**\n",
       "> [!CAUTION]\n> - **Not a title**\n",
       "> [!NOTE]\n> **Two\n> lines**\n",
+      "> [!NOTE]\n> **Hard\\\n> break**\n> Body.\n",
       "> [!NOTE]\n> *Only emphasis*\n",
     ];
     for (const text of untitled) {
@@ -78,6 +79,11 @@ describe("layout block rules", () => {
       assert.ok(alert !== undefined, `an alert for:\n${text}`);
       assert.equal(Object.hasOwn(alert, "title"), false, `no title for:\n${text}`);
     }
+    const linked = parseText(parse, "> [!NOTE]\n> **See [the plan](https://example.com/plan)**\n");
+    const linkTitle = findNodes(linked, "alert")[0]?.title;
+    assert.ok(Array.isArray(linkTitle), "a bold line with a link is a title");
+    const [link] = findNodes({ type: "root", children: linkTitle }, "link");
+    assert.equal(link?.url, "https://example.com/plan", "the link stays inside title");
     const crlf = parseText(parse, "> [!TIP]\r\n> **Hint**\r\n> Body.\r\n");
     const [tip] = findNodes(crlf, "alert");
     assert.ok(Array.isArray(tip?.title), "a CRLF title line still gives a title");
@@ -136,6 +142,10 @@ describe("layout block rules", () => {
     const closes = Array.from({ length: depth }, (_slot, index) => `${":".repeat(4 + index)}\n\n`);
     const nested = timeParse(parse, `${opens.join("")}Deep.\n\n${closes.join("")}`);
     assert.ok(nested.millis < PARSE_BUDGET_MS, `32 nested details: ${nested.millis} ms`);
-    assert.ok(findNodes(nested.tree, "container").length > 0, "nested details parse");
+    assert.deepEqual(
+      findNodes(nested.tree, "container").map((node) => [node.name, node.status]),
+      Array.from({ length: depth }, () => ["details", "ok"]),
+      "32 nested details sections, each with status ok",
+    );
   });
 });
