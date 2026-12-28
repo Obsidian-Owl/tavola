@@ -129,7 +129,7 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | Lint | oxlint | 1.96.0 | JavaScript and TypeScript linter | ENG-06 |
 | Lint | oxlint-tsgolint | 7.0.2009 | Type-aware rules for oxlint | ENG-06 |
 | Lint | `eslint-plugin-no-unsanitized` | 4.1.5 | Bans unsafe writes to DOM HTML sinks | ENG-06 |
-| Lint | `eslint-plugin-regexp` | 3.3.3 | Finds slow regexes | ENG-06 |
+| Lint | `eslint-plugin-regexp` | 3.3.3 | Finds quadratic regexes | ENG-06 |
 | Format | Biome | 2.6.10, formatter only | Code formatter | ENG-06 |
 | Package checks | publint | 0.3.25 | Checks the files and exports of each npm package | ENG-06 |
 | Package checks | `@arethetypeswrong/cli` | 0.18.5 | Checks the TypeScript types of each package export | ENG-06 |

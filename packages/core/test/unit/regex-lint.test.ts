@@ -10,6 +10,8 @@ const ROOT = join(import.meta.dirname, "../../../..");
 const FIXTURE = "packages/core/test/lint/fixtures/slow-regexes.ts";
 const SOURCES = ["packages/core/src", "packages/assets/src", "packages/cli/src"];
 const DIRECTIVE = /^\s*(?:oxlint|eslint)-disable(?:-next-line|-line)?(?=\s|$)([\s\S]*)$/u;
+// A config in a temporary folder can't find the plugin by name, so give its full path.
+const PLUGIN = createRequire(join(ROOT, "package.json")).resolve("eslint-plugin-regexp");
 const RULES = ["regexp/no-super-linear-backtracking", "regexp/no-super-linear-move"];
 
 interface Config {
@@ -33,6 +35,17 @@ function findRegexDisables(source: string): string[] {
     .filter(turnsOffRegexRules);
 }
 
+interface Report {
+  diagnostics: { code: string; filename: string; labels: { span: { line: number } }[] }[];
+}
+
+/** Runs oxlint with one config on some files, in a folder, and gives its JSON report. */
+function lint(cwd: string, configPath: string, files: string[]): Report {
+  const oxlint = join(ROOT, "node_modules/.bin/oxlint");
+  const args = ["--disable-nested-config", "-c", configPath, "-f", "json", ...files];
+  return JSON.parse(spawnSync(oxlint, args, { cwd, encoding: "utf8" }).stdout);
+}
+
 function readConfig(): Config {
   return JSON.parse(readFileSync(join(ROOT, ".oxlintrc.json"), "utf8"));
 }
@@ -53,17 +66,9 @@ test("lint bans slow regexes in the core, assets and cli sources", () => {
 
 test("the regex rules report each slow line of the seeded file, and no other line", () => {
   const [ban] = regexOverrides(readConfig());
-  // A config in a temporary folder can't find the plugin by name, so give its full path.
-  const plugin = createRequire(join(ROOT, "package.json")).resolve("eslint-plugin-regexp");
   const configPath = join(mkdtempSync(join(tmpdir(), "tavola-regex-lint-")), "oxlintrc.json");
-  writeFileSync(configPath, JSON.stringify({ jsPlugins: [plugin], rules: ban?.rules }));
-  const run = spawnSync(
-    "pnpm",
-    ["exec", "oxlint", "--disable-nested-config", "-c", configPath, "-f", "json", FIXTURE],
-    { cwd: ROOT, encoding: "utf8" },
-  );
-  const report: { diagnostics: { code: string; labels: { span: { line: number } }[] }[] } =
-    JSON.parse(run.stdout);
+  writeFileSync(configPath, JSON.stringify({ jsPlugins: [PLUGIN], rules: ban?.rules }));
+  const report = lint(ROOT, configPath, [FIXTURE]);
   const lines = new Set(report.diagnostics.map((diagnostic) => diagnostic.labels[0]?.span.line));
   const slowLines = readFileSync(join(ROOT, FIXTURE), "utf8")
     .split("\n")
@@ -76,23 +81,18 @@ test("the regex rules report each slow line of the seeded file, and no other lin
 });
 
 test("the root lint config reports a slow regex in each of the three source folders", () => {
-  // A probe in each folder of a copy of the tree proves that no ignore pattern or override skips
-  // the folder. The copy keeps the real source folders untouched while other tests read them.
+  // A probe in each folder of a copy of the tree proves that no ignore pattern or override of the
+  // root config skips the folder. A later test bans every other lint config. The copy keeps the
+  // real source folders untouched while other tests read them.
   const copy = mkdtempSync(join(tmpdir(), "tavola-regex-tree-"));
-  const plugin = createRequire(join(ROOT, "package.json")).resolve("eslint-plugin-regexp");
   const { $schema: _schema, ...config } = readConfig();
-  writeFileSync(join(copy, ".oxlintrc.json"), JSON.stringify({ ...config, jsPlugins: [plugin] }));
+  writeFileSync(join(copy, ".oxlintrc.json"), JSON.stringify({ ...config, jsPlugins: [PLUGIN] }));
   const probes = SOURCES.map((folder) => `${folder}/regex-lint-probe.ts`);
   for (const [index, folder] of SOURCES.entries()) {
     mkdirSync(join(copy, folder), { recursive: true });
     writeFileSync(join(copy, probes[index] ?? ""), "export const blanks = /[ \\t]+$/;\n");
   }
-  const oxlint = join(ROOT, "node_modules/.bin/oxlint");
-  const run = spawnSync(oxlint, ["-c", ".oxlintrc.json", "-f", "json", ...probes], {
-    cwd: copy,
-    encoding: "utf8",
-  });
-  const report: { diagnostics: { code: string; filename: string }[] } = JSON.parse(run.stdout);
+  const report = lint(copy, ".oxlintrc.json", probes);
   const flagged = report.diagnostics
     .filter((diagnostic) => diagnostic.code === "regexp(no-super-linear-move)")
     .map((diagnostic) => diagnostic.filename);
@@ -121,6 +121,11 @@ test.each([
   'const open = "/*"; const close = "*/";',
 ])("the disable check passes %j", (comment) => {
   expect(findRegexDisables(`${comment}\nconst blanks = 1;\n`)).toEqual([]);
+});
+
+test("a string that holds a slash pair hides no disable on its line", () => {
+  const source = 'const url = "https://a"; // oxlint-disable-line regexp/no-super-linear-move\n';
+  expect(findRegexDisables(source)).toHaveLength(1);
 });
 
 test("a string that holds a comment start hides no disable", () => {

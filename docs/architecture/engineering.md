@@ -84,7 +84,7 @@ The lint rules of `@tavola/core` and `@tavola/assets` ban I/O imports (`node:*`,
 Regular expressions in `packages/core/src`, `packages/assets/src` and `packages/cli/src` must run in linear time on hostile input (SEC-17). Two lint rules of `eslint-plugin-regexp` catch a quadratic regex: `no-super-linear-move` and `no-super-linear-backtracking`. A unit test fails on a lint comment or a second lint config that could turn either rule off. No lint rule catches a regex that runs out of stack on millions of repeats of a group. So a review applies this rule. "Large input" is input that can be longer than the body byte limit of [pins §10](pins.md#10-resource-limits), such as an asset section or a serve request.
 
 - **No repeated group on large input.** A regex that can read large input has no repeated group, such as `(…)*` or `(…)+`. It uses a character class and checks in code instead.
-- **A test at the limit.** Each regex with a repeated group has a test that repeats each group up to the largest pins §10 limit that reaches it.
+- **A test at the limit.** Each regex with a repeated group has a test that repeats each group up to the smallest pins §10 limit on its input.
 
 ## 4. Dependencies
 
