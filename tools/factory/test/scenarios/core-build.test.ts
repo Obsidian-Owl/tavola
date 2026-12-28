@@ -3,16 +3,10 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
+import { childEnvironment } from "./child-environment.ts";
 import { REPO_ROOT } from "./names-fixture.ts";
 
 const CORE_DIR = join(REPO_ROOT, "packages/core");
-
-/** The environment of a child process, with no coverage folder, so the gates of factory:test stay the same. */
-function childEnvironment(): NodeJS.ProcessEnv {
-  const environment = { ...process.env };
-  delete environment.NODE_V8_COVERAGE;
-  return environment;
-}
 
 function readRepositoryText(path: string): string {
   return readFileSync(join(REPO_ROOT, path), "utf8");
@@ -68,6 +62,15 @@ describe("end-to-end skeleton", () => {
     assert.ok(task !== undefined, "mise.toml has no task test:unit");
     const run = /^run = "(.+)"$/m.exec(task)?.[1];
     assert.ok(run?.includes("vitest") === true, "test:unit does not run Vitest");
+    const probe = spawnSync(
+      process.execPath,
+      ["-p", "JSON.stringify(process.env.NODE_V8_COVERAGE)"],
+      {
+        encoding: "utf8",
+        env: childEnvironment(),
+      },
+    );
+    assert.equal(probe.stdout.trim(), '""', "the child run takes coverage from factory:test");
     const result = spawnSync("sh", ["-c", run], {
       cwd: REPO_ROOT,
       encoding: "utf8",

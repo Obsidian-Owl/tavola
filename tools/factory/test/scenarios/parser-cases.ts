@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { childEnvironment } from "./child-environment.ts";
 import { REPO_ROOT } from "./names-fixture.ts";
 
 const HARNESS = join(REPO_ROOT, "tools/conformance/src/cli.ts");
@@ -17,13 +18,6 @@ interface CaseResult {
   id: string;
   outcome: string;
   differences: string[];
-}
-
-/** The environment of a child process, with no coverage folder, so the gates of factory:test stay the same. */
-function childEnvironment(): NodeJS.ProcessEnv {
-  const environment = { ...process.env };
-  delete environment.NODE_V8_COVERAGE;
-  return environment;
 }
 
 /**

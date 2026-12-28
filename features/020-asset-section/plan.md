@@ -59,7 +59,7 @@ Each case is a JSON file in `conformance/cases/pkg/`, with `classes: ["parser"]`
 | S-005 | 3 | The same file: the `pkg-asset-magic-*` cases |
 | S-006 | 3 | The same file: the `pkg-asset-limit-*` cases. Declared sizes make the size limits, since a `limit` asset is never decoded. |
 | S-007 | 3 | The same file: calls `parse` on a built file and compares `assetBytes` with the source bytes |
-| S-008 | 3 | The same file: builds the three files of the scenario at run time and times `parse` |
+| S-008 | 3 | The same file: builds the sections at run time, compares the growth of the best times of `parse` as the assets grow in number and in size, and reads a file with an asset past the limits |
 
 `parser-cases.ts` gains an optional case folder, so the harness can run `pkg` cases. The red commit holds that change.
 
@@ -71,7 +71,7 @@ Unit tests in `packages/assets/test/unit/` check the SHA-256 against the NIST ve
 |---|---|---|
 | In-house SHA-256 | S-001, S-004 | Web Crypto: asynchronous, so `parse` would change for every caller (U65) |
 | In-house base64 decoder | S-003, S-007 | `Uint8Array.fromBase64`: Node 24, which the engines field allows, does not have it |
-| Length check before decode | S-008, with a unit test that no asset past a limit is decoded or hashed | Decode then compare: a hostile file decodes 32 MiB |
+| Length check before decode | FR-011, S-006 and S-008, with the unit test `packages/assets/test/unit/limit-no-decode.test.ts` | Decode then compare: a hostile file decodes 32 MiB |
 | A new package | S-001 | Code in core: the CALM model and engineering §2 already place it in `@tavola/assets` |
 
 ## 5. Names
