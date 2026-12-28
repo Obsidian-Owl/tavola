@@ -60,7 +60,7 @@ Each test copies a fixture into a temporary folder and runs the command as a pro
 | `requirement-gaps.json` | S-004 | No gap list. Then this slice must write a case for every rule at once, which is the work of three slices. |
 | `--base` of the coverage run | S-004 | A rule that the gap list only shrinks, checked by review. A pull request could then delete a case and list its rule, and CI would pass. |
 | `tools/spec-extract` package ([pins §7](../../docs/architecture/pins.md#7-tools)) | S-001, S-002, S-003 | An `extract` command in `tools/conformance`. The harness runs cases and must not write them, and the pins name a separate tool. |
-| Source check before and after an in-place run | S-006 | None. A run that a signal stops can leave a mutant in the source, and a commit could then take it. |
+| Tree check before and after an in-place run | S-006 | A check of the source folders only. Stryker also writes outside them, so a run that a signal stops could leave changes that the check misses. |
 
 ## 5. Names
 
@@ -71,7 +71,7 @@ Each test copies a fixture into a temporary folder and runs the command as a pro
 | `findCoverageProblems` | Requirement coverage | `findSchemaMismatches` |
 | `loadRequirementIds`, `loadGapIds` | Requirement ids, Gap list | `loadCases` |
 | `findJoinedGaps` | Gap list | `findCoverageProblems` |
-| `findSourceChanges` | Mutation test set | `changedFiles` |
+| `findTreeChanges` | Mutation test set | `changedFiles` |
 | Gap list | new glossary row: the ids with no case yet | none |
 
 ## 6. Gates

@@ -29,7 +29,7 @@ import {
   fitMutationSet,
   isMutationSet,
   type MutationSet,
-  findSourceChanges,
+  findTreeChanges,
   listMutationFiles,
   MUTATION_SETS,
   renderScoreTable,
@@ -281,10 +281,14 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
       };
     }
     const { set, note } = fitMutationSet(root, asked, cap, files);
-    const before = guardInPlace(root, set, "first commit or stash");
+    const before = guardInPlace(
+      root,
+      set,
+      "commit or stash these changes first, or restore a mutant that a stopped run left with git checkout",
+    );
     if (before !== undefined) return before;
     const strykerReport = runStryker(root, set, files);
-    const after = guardInPlace(root, set, "Stryker left a mutant: run git checkout on");
+    const after = guardInPlace(root, set, "Stryker left these changes: restore them with git checkout");
     if (after !== undefined) return after;
     if (strykerReport === undefined) {
       return { code: 1, stdout: "", stderr: "mutation: Stryker failed\n" };
@@ -293,15 +297,20 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
   },
 };
 
-/** A set that mutates the source in place stops on a source change before or after the run. */
+/** A set that mutates the source in place stops on a change to the tree before or after the run. */
 function guardInPlace(root: string, set: MutationSet, action: string): RunResult | undefined {
   if (!MUTATION_SETS[set].inPlace) return undefined;
-  const paths = findSourceChanges(root);
+  let paths: string[];
+  try {
+    paths = findTreeChanges(root);
+  } catch {
+    return { code: 1, stdout: "", stderr: `mutation: the ${set} set needs git status to run\n` };
+  }
   if (paths.length === 0) return undefined;
   return {
     code: 1,
     stdout: "",
-    stderr: `mutation: the ${set} set mutates the source in place, so ${action} ${paths.join(", ")}\n`,
+    stderr: `mutation: the ${set} set mutates the source in place, so ${action}: ${paths.join(", ")}\n`,
   };
 }
 

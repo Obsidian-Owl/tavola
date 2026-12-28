@@ -8,6 +8,7 @@
   "reporters": ["json", "progress"],
   "jsonReporter": { "fileName": "reports/mutation/cases.json" },
   "inPlace": true,
+  "disableTypeChecks": false,
   "tempDirName": ".stryker-tmp",
   "cleanTempDir": true,
   "timeoutMS": 30000

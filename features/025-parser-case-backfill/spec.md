@@ -35,7 +35,7 @@ Each scenario has a layer 3 test of a repository fact ([U38](../../docs/architec
 | S-003 | Four broken examples: a missing section, a tree that is not JSON, an unknown info member, and the id of a hand-written case | A user runs `spec-extract` | It stops with the spec file, the line and the fault of each, and writes no case. | 3, from the plan |
 | S-004 | Requirement tables with four ids, cases for two of them, and a gap list | A user runs the coverage run | It reports four faults, and each one fails the run. An id has no case and is not in the gap list. A gap id has a case. A gap id has no table row. A case names an undefined id. With these fixed, the run passes. Against a base, a covered id that moves into the gap list fails the run. | 3, from the plan |
 | S-005 | A case whose input repeats a 3-byte text 100,000 times after a header, and a case whose parts go over the size cap | The harness runs the cases | The adapter gets the exact 300,000 repeated bytes after the header. The run stops on the second case, and names its file and the cap. | 3, from the plan |
-| S-006 | A git copy of the repository | A user runs `factory mutation --set cases` on the PNG and JPEG lines of the magic bytes check of `@tavola/assets` | Stryker makes mutants there, and the `pkg` cases kill at least one. So the mutants of the asset source reach the cases. With a change to that source, the command refuses to start. | 3, from the plan |
+| S-006 | A git copy of the repository | A user runs `factory mutation --set cases` on the PNG and JPEG lines of the magic bytes check of `@tavola/assets` | Stryker makes mutants there, and the `pkg` cases kill at least one. So the mutants of the asset source reach the cases. With a change in the copy, the command refuses to start. If the run leaves a change, the command fails. | 3, from the plan |
 | S-007 | The repository | A user runs the coverage run and `spec-extract --check` | Both pass. Each `R-SYN` id sits in the range of its area in FR-002, and no case cites `R-SYN-001` to `R-SYN-009`. | 3, from the plan |
 
 ## 3. Rules
@@ -52,7 +52,7 @@ Each scenario has a layer 3 test of a repository fact ([U38](../../docs/architec
 | FR-008 | `spec-extract --check` MUST fail on a written case that differs from its example, or that no example writes, and MUST name `mise run spec:extract`. |
 | FR-009 | The coverage run MUST fail on four faults. An id has no case and the gap list lacks it. A gap id has a case. A gap id has no table row. A case names an id with no table row. With a base, it MUST also fail when an id that the base defined joins the gap list. |
 | FR-010 | A case input MAY be `{"parts", "fileName"}`. Each part holds `text` and an optional whole `times` of 1 or more. The harness MUST send the parts in order as one byte string. A total over 40 MiB MUST stop the run. |
-| FR-011 | `factory mutation --set cases` MUST mutate the sources of `@tavola/core` and `@tavola/assets`, and MUST run only the conformance suite. It mutates the source in place, so it MUST refuse to start or end with a change to that source. |
+| FR-011 | `factory mutation --set cases` MUST mutate the sources of `@tavola/core` and `@tavola/assets`, and MUST run only the conformance suite. It mutates the source in place, so it MUST refuse to start or end with a change in the repository. |
 | FR-012 | CI MUST run `spec-extract --check` and the coverage run in each pull request. |
 
 ## 4. Non-goals

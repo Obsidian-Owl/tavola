@@ -14,8 +14,6 @@ interface MutationSetConfig {
 
 /** The core source that the unit and all sets mutate. SL-58 adds the YAML code. */
 const CORE_SOURCE = /^packages\/core\/src\/(?!yaml\/).+\.ts$/;
-/** The source folders of the cases set. */
-const CASES_FOLDERS = ["packages/core/src", "packages/assets/src"] as const;
 
 /** The test sets of a mutation run (features/016-mutation-score-trial). */
 export const MUTATION_SETS: Readonly<Record<"unit" | "all" | "cases", MutationSetConfig>> = {
@@ -47,15 +45,16 @@ export type MutationSet = keyof typeof MUTATION_SETS;
 // unit and all sets, whose scenario tests the all set does not run yet.
 
 /**
- * The changed or new files under the source folders of the cases set, from `git status`.
- * An in-place run that a signal stops can leave a mutant there, so the run needs none before and after.
+ * The changed or new files of the repository, from `git status`. An in-place run that a signal stops can
+ * leave a mutant in the source, so the run needs none before and after. Ignored files do not count.
  */
-export function findSourceChanges(root: string): string[] {
-  return git(root, ["status", "--porcelain", "--untracked-files=all", "--", ...CASES_FOLDERS])
+export function findTreeChanges(root: string): string[] {
+  return git(root, ["status", "--porcelain", "--untracked-files=all"])
     .split("\n")
     .filter((line) => line.length > 0)
     .map((line) => line.slice(3));
 }
+
 const COLUMNS = ["Killed", "Timeout", "Survived", "NoCoverage"] as const;
 
 export function isMutationSet(name: string): name is MutationSet {

@@ -7,9 +7,10 @@ import {
   mkdtempSync,
   readFileSync,
   symlinkSync,
+  writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import { describe, it } from "node:test";
 import { REPO_ROOT } from "./names-fixture.ts";
 
@@ -30,6 +31,9 @@ const SANDBOX_PARTS = [
   "tools/factory",
   "conformance",
   "package.json",
+  "pnpm-workspace.yaml",
+  "pnpm-lock.yaml",
+  ".gitignore",
   CONFIG,
 ];
 
@@ -53,8 +57,10 @@ function buildSandbox(): string {
     });
   }
   symlinkSync(join(REPO_ROOT, "node_modules"), join(sandbox, "node_modules"));
+  // The copy holds fewer workspace members, so pnpm rewrites its lockfile once before the commit.
+  spawnSync("pnpm", ["exec", "true"], { cwd: sandbox, encoding: "utf8" });
   runGit(sandbox, ["init", "-q"]);
-  runGit(sandbox, ["add", "packages/core/src", "packages/assets/src"]);
+  runGit(sandbox, ["add", "--all"]);
   runGit(sandbox, ["commit", "-q", "-m", "source"]);
   return sandbox;
 }
@@ -63,11 +69,12 @@ function buildSandbox(): string {
 function runCasesSet(
   sandbox: string,
   range: string,
+  environment: NodeJS.ProcessEnv = childEnvironment(),
 ): { status: number | null; output: string; report: unknown } {
   const run = spawnSync(
     process.execPath,
     ["tools/factory/src/cli.ts", "mutation", "--set", "cases", "--file", range],
-    { cwd: sandbox, encoding: "utf8", env: childEnvironment(), timeout: 300_000 },
+    { cwd: sandbox, encoding: "utf8", env: environment, timeout: 300_000 },
   );
   const path = join(sandbox, "reports/mutation/cases.json");
   const report: unknown = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : undefined;
@@ -115,10 +122,23 @@ describe("cases mutation set", () => {
     );
     assert.match(run.output, /has-magic-bytes\.ts/, "the score table names the file");
 
-    // The set mutates the source in place, so it refuses to start over a source change.
+    // The set mutates the source in place. A Stryker that leaves a change fails the run.
+    const bin = mkdtempSync(join(tmpdir(), "tavola-fake-pnpm-"));
+    writeFileSync(
+      join(bin, "pnpm"),
+      `#!/bin/sh\nprintf '\\n' >> '${join(sandbox, "tools/factory/package.json")}'\n`,
+      { mode: 0o755 },
+    );
+    const environment = { ...childEnvironment(), PATH: `${bin}${delimiter}${process.env.PATH ?? ""}` };
+    const left = runCasesSet(sandbox, `${MAGIC_FILE}:${first}-${first + 3}`, environment);
+    assert.equal(left.status, 1, left.output);
+    assert.match(left.output, /Stryker left these changes.*tools\/factory\/package\.json/);
+
+    // With a change in the copy, it refuses to start, before Stryker runs.
     appendFileSync(join(sandbox, MAGIC_FILE), "\n");
-    const refused = runCasesSet(sandbox, `${MAGIC_FILE}:${first}-${first + 3}`);
+    const refused = runCasesSet(sandbox, `${MAGIC_FILE}:${first}-${first + 3}`, environment);
     assert.equal(refused.status, 1, refused.output);
-    assert.match(refused.output, /in place.*has-magic-bytes\.ts/);
+    assert.match(refused.output, /commit or stash these changes first.*has-magic-bytes\.ts/);
+    assert.doesNotMatch(refused.output, /Stryker left/);
   });
 });
