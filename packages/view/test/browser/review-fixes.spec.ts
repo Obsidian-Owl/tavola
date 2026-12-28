@@ -142,14 +142,16 @@ test("a paragraph of 70,000 hard breaks renders, under the body limit", async ({
   await expect(page.locator("article.tav-doc p br")).toHaveCount(70_000);
 });
 
-test("each table body row takes the header's width, as GFM gives", async ({ page }) => {
+test("a table body row drops cells past the header's width, and a short row stays short", async ({
+  page,
+}) => {
   await openViewer(page);
   const text = `${buildFrontMatter("Table")}\n| Name | Value |\n|---|---|\n| A | 1 | extra |\n| B |\n`;
   await pickFile(page, toFile("table.tavola.md", text));
   await waitForDocument(page);
   const rows = page.locator("article.tav-doc tbody tr");
   await expect(rows.nth(0).locator("td")).toHaveText(["A", "1"]);
-  await expect(rows.nth(1).locator("td")).toHaveText(["B", ""]);
+  await expect(rows.nth(1).locator("td")).toHaveText(["B"]);
 });
 
 test("a file with no contents entries uses the full width on a wide screen", async ({ page }) => {
@@ -168,4 +170,16 @@ test("a file over 32 MiB is refused before it is read", async ({ page }) => {
   await pickFile(page, { name: "huge.tavola.md", bytes: Buffer.alloc(32 * 1024 * 1024 + 1, 0x61) });
   await expect(page.getByRole("status")).toHaveText(/over 32 MiB/);
   await expect(page.locator("article.tav-doc")).toHaveCount(0);
+});
+
+test("a wide table with many short rows builds one cell for each cell in the file", async ({
+  page,
+}) => {
+  await openViewer(page);
+  const header = `|${" c |".repeat(500)}\n|${"-|".repeat(500)}\n`;
+  const text = `${buildFrontMatter("Wide")}\n${header}${"| x |\n".repeat(2000)}`;
+  // Padding each row to the header width would build a million cells from this 6 KiB file.
+  await pickFile(page, toFile("wide.tavola.md", text));
+  await waitForDocument(page);
+  await expect(page.locator("article.tav-doc tbody td")).toHaveCount(2000);
 });

@@ -25,7 +25,7 @@ function sortRows(table: HTMLTableElement, column: number, order: Order): void {
   }
 }
 
-/** An empty cell with the column's alignment class. */
+/** A cell with the column's alignment class. */
 function makeCell(tag: "th" | "td", align: unknown): HTMLTableCellElement {
   const element = makeElement(tag);
   if (align === "left" || align === "center" || align === "right")
@@ -67,19 +67,13 @@ export function buildTable(node: Node, context: BuildContext, number: number): H
   }
   head.append(headerRow);
   const body = makeElement("tbody");
-  // GFM gives each body row the header's width: extra cells are dropped, missing ones are empty.
+  // GFM drops the cells past the header's width. A short row is not padded, since the browser
+  // draws it as it is, and padding would make columns times rows cells from a small file.
   const width = headRow === undefined ? 0 : readChildren(headRow).length;
   for (const row of bodyRows) {
     const element = makeElement("tr");
-    const cells = readChildren(row);
-    for (let index = 0; index < width; index++) {
-      const cell = cells[index];
-      element.append(
-        cell === undefined
-          ? makeCell("td", alignOf(index))
-          : buildCell(cell, "td", alignOf(index), context),
-      );
-    }
+    for (const [index, cell] of readChildren(row).slice(0, width).entries())
+      element.append(buildCell(cell, "td", alignOf(index), context));
     body.append(element);
   }
   table.append(head, body);
