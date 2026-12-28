@@ -33,6 +33,7 @@ import {
   runStryker,
 } from "./mutation.ts";
 import { type GitHubApi, restApi } from "./github.ts";
+import { checkGoalTracker, GOAL_TRACKER, loadGoalInputs, renderGoalTracker } from "./goals.ts";
 import { editBlockReason, guardScenarioTests } from "./guard.ts";
 import { findEditedPaths } from "./hook-input.ts";
 import { checkPullRequestBody } from "./pull-request-body.ts";
@@ -103,6 +104,8 @@ Commands:
   check [--base REF]        Trace matrix, skipped tests, CALM conformance, CODEOWNERS;
                             with --base, also the scenario test guard
   trace                     Print the trace matrix as a Markdown table
+  goals                     Write the goal tracker page from the traceability table, pins §11,
+                            the experiments, the goal results and the parser cases
   red-first --base REF      Run the tests of each red commit at that commit; expect failure
   risk --base REF [--head REF] [--json]
                             Print the risk class of the changes from REF to HEAD
@@ -147,6 +150,7 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
       ...findSkips(root, config.testFiles),
       ...calm.errors,
       ...checkCodeowners(root, config, config.codeOwner),
+      ...checkGoalTracker(root),
       ...guard,
     ];
     return report(
@@ -154,6 +158,11 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
       calm.warnings,
       `factory check: ${features.length} feature(s), 0 problems`,
     );
+  },
+  goals(root) {
+    const page = renderGoalTracker(loadGoalInputs(root));
+    writeFileSync(join(root, GOAL_TRACKER), page);
+    return { code: 0, stdout: `factory goals: wrote ${GOAL_TRACKER}\n`, stderr: "" };
   },
   trace(root, config) {
     const trace = buildTrace(root, config, loadFeatures(root, config.featuresDir));

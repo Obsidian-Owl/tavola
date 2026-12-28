@@ -5,7 +5,7 @@
 > - **Who:** the project lead, who picks the next slices, and each agent or person who builds one.
 > - **Decision:** build any slice whose needs are done. Freeze contracts before fan-out. Each session designs its own slice inside its outcome, paths and proof.
 
-**Status:** current. **Read next:** [milestones](roadmap.md#1-milestones), [exit criteria](roadmap.md#2-exit-criteria-and-platform-gates), [factory steps](../factory/README.md#3-steps-and-gates).
+**Status:** current. **Read next:** [milestones](roadmap.md#1-milestones), [exit criteria](roadmap.md#2-exit-criteria-and-platform-gates), [factory steps](../factory/README.md#3-steps-and-gates), [goal tracker](goal-tracker.md#1-features).
 
 ## 1. How to use this roadmap
 
@@ -145,7 +145,7 @@ The repository part of the M0 [platform gate](roadmap.md#22-platform-gates) exis
 ```mermaid
 flowchart LR
   accTitle: M1 slices
-  accDescr: Core parse leads to rich blocks, assets, the HTML mapper and the native binary. Tavola YAML also leads to rich blocks. Rich blocks and the mapper lead to heading ids. Rich blocks and assets lead to the canonical writer. The binary leads to the Go and Python wrappers, and to the binary experiments, which lead to the 0.1.0 release. Core parse and Tavola YAML lead to fuzz and coverage. The frame sandbox leads to the extension runtime experiment. Mutation runs for each package follow the mutation trial and assets.
+  accDescr: Core parse leads to rich blocks, assets, the HTML mapper and the native binary. Tavola YAML also leads to rich blocks. Rich blocks and the mapper lead to heading ids. Rich blocks and assets lead to the canonical writer. The binary leads to the Go and Python wrappers, and to the binary experiments, which lead to the 0.1.0 release. Core parse and Tavola YAML lead to fuzz and coverage. The frame sandbox leads to the extension runtime experiment. Mutation runs for each package follow the mutation trial and assets. The conformance harness leads to the goal tracker, and the tracker leads to the parser case back-fill.
   S09["SL-09 Core parse"] --> S10["SL-10 Rich blocks and fields"]
   S09 --> S11["SL-11 Assets"]
   S54["SL-54 Tavola YAML"] --> S10
@@ -166,6 +166,8 @@ flowchart LR
   S60 --> S19[["SL-19 Release 0.1.0"]]
   S16["SL-16 Frame sandbox"] --> S17(["SL-17 Extension runtime"])
   S20[/"SL-20 M1 decisions"/]
+  S61["SL-61 Goal tracker"] --> S66["SL-66 Parser case back-fill"]
+  S02["SL-02 Conformance harness"] --> S61
 ```
 
 | Id | Slice: the outcome | Needs | Owns | Done when | Status |
@@ -188,6 +190,8 @@ flowchart LR
 | SL-18 | Fuzz and coverage: F1 to F4 nightly, and the coverage ratchet | SL-09, SL-54 | `tools/fuzz/`, `.github/` | The coverage and fuzz rows of the M1 [platform gate](roadmap.md#22-platform-gates) hold | Not ready |
 | SL-19 | Release 0.1.0: signed binaries, SBOMs and the advisory path | SL-13, SL-60 | `.github/`, `tools/release/` | The release rows of the M1 platform gate hold. X-ENG-2, X-ENG-7 and X-ENG-8 pass. | Not ready |
 | SL-20 | M1 decisions: O7, O11, O12, O21, O26, O27 and the IANA template | None | `docs/` records | Each item closes, or records a new date | Done: [019-m1-decisions](../../features/019-m1-decisions/brief.md#1-problem) |
+| SL-61 | Goal tracker: a generated page shows each promise of the [requirements](../requirements.md#key-features), with its target, latest result and trend. It also counts the parser cases of each area. | SL-02 | `tools/factory/`, `mise.toml`, the goal tracker and goal results in `docs/architecture/` | `factory:check` fails on a stale page, and the case targets sum to the 400 of the M1 exit | Done: [022-goal-tracker](../../features/022-goal-tracker/brief.md#1-problem) |
+| SL-66 | Parser case back-fill: cases for the done areas up to their targets, the `R-SYN` requirement ids and `tools/spec-extract` | SL-61 | `conformance/cases/`, `tools/spec-extract/`, `docs/spec/` requirement ids | Each area of the SL-61 case targets meets its target, and the requirement coverage run passes | Ready |
 
 ## 6. M2: renderer and validator
 
