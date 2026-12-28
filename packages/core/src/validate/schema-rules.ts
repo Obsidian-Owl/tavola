@@ -279,6 +279,25 @@ export function reportSchemas(context: Context): void {
     const schema = findBlockSchema(name);
     if (schema !== undefined && block.node.kind === "mapping") {
       reportText(context, block, schema, `The \`${name}\` block`);
+    } else {
+      reportCommonFields(context, block, `The \`${name}\` block`);
     }
+  }
+}
+
+/** The keys that mean the same in every rich block, and are strings (R-SYN-410). */
+const COMMON_TEXT_KEYS = ["title", "description"];
+
+/**
+ * A payload header or an extension block has no schema here, so only its common keys are
+ * checked (packaging §6.2). Its `id` has the rules of the ID pass.
+ */
+function reportCommonFields(context: Context, block: BlockText, what: string): void {
+  const { root, value } = block;
+  if (root?.kind !== "mapping" || typeof value !== "object" || value === null) return;
+  for (const key of COMMON_TEXT_KEYS) {
+    if (!Object.hasOwn(value, key) || typeof Reflect.get(value, key) === "string") continue;
+    const finding = toFinding(context, block, { keyword: "type", pointer: `/${key}` }, what);
+    if (finding !== undefined) context.findings.push(withBlock(finding, block));
   }
 }
