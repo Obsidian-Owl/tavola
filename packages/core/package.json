@@ -18,6 +18,7 @@
     "@tavola/assets": "workspace:*",
     "@tavola/schemas": "workspace:*",
     "decode-named-character-reference": "catalog:",
+    "github-slugger": "catalog:",
     "micromark": "catalog:",
     "micromark-extension-gfm": "catalog:",
     "micromark-util-decode-numeric-character-reference": "catalog:",
