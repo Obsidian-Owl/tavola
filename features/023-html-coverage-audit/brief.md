@@ -43,7 +43,7 @@ What merges to `main`: this folder with the report, and a goal results row with 
 
 ## 3. Non-goals
 
-- Do not run agents to write new pages. That needs paid keys or Daniel's computer, and public pages suffice.
+- Do not run agents to write new pages. That needs paid keys or the project lead's computer, and public pages suffice.
 - Do not design the layout blocks. SL-62 owns their syntax and rules.
 - Do not judge looks or ask readers. EXP-22 does that in M2 and M3.
 - Do not copy a page to the branch unless its licence allows it. Other pages stay as links with hashes. No page text goes in the report.
@@ -56,7 +56,7 @@ What merges to `main`: this folder with the report, and a goal results row with 
 | Agent markers miss pages with no marker | Unmarked pages are absent | The report states the gap. A marker is the only proof that an agent wrote the page. |
 | Gallery pages show off | Too many apps or polished pages | Galleries are a third of the sample, and the report gives each group apart |
 | The bin rule is a matter of judgement | Another coder gets other shares | The second coder and the agreement figure test the rule |
-| The goal tracker lists EXP-22 for HTML, not U70 | A U70 row may not show | The row uses proof EXP-22 with the verdict `baseline`, and the measure names SL-64 |
+| The goal tracker lists EXP-22 for HTML, not U70 | A U70 row may not show | The row uses proof U70 with the verdict `baseline`, and the measure names SL-64. The tracker shows it under its other results. |
 
 ## 5. Next step
 

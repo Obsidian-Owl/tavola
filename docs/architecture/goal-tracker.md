@@ -47,7 +47,7 @@ Each row is a criterion of [pins §11](pins.md#11-quality-targets-for-v1), which
 | Accessibility | [pins §11](pins.md#11-quality-targets-for-v1) | EXP-11 | Not tested | EXP-11 in M2 | none |
 | Behaviour with JavaScript off | [pins §11](pins.md#11-quality-targets-for-v1) | BRW-08 | Not tested | BRW-08 | none |
 | Agent and crawler access | [pins §11](pins.md#11-quality-targets-for-v1) | EXP-15 | Not tested | EXP-15 in M3 | none |
-| Presentation against HTML | [pins §11](pins.md#11-quality-targets-for-v1) | EXP-22 | baseline | EXP-22 SL-64: agent HTML documents that v1 can express: 2 of 26 now; 12 of 26 (46.2%) with layout blocks (baseline, 2026-12-28, [SL-64 report §2](../../features/023-html-coverage-audit/report.md#2-coverage)). | baseline |
+| Presentation against HTML | [pins §11](pins.md#11-quality-targets-for-v1) | EXP-22 | Not tested | EXP-22 in M2, M3 | none |
 
 ## 3. Parser cases
 
@@ -73,3 +73,4 @@ The count holds each case file whose classes hold `parser`, under the area with 
 | Proof | Verdict | Latest results | Trend |
 |---|---|---|---|
 | ENG-10 | partly | ENG-10 Core parser mutation score, `all` set: 78.8% against 80% at M2 (partly, 2026-12-27, [SL-57 report §1](../../features/016-mutation-score-trial/report.md#1-scores)). | first |
+| U70 | baseline | U70 SL-64: agent HTML documents that v1 can express: 2 of 26 now; 12 of 26 (46.2%) with layout blocks (baseline, 2026-12-28, [SL-64 report §2](../../features/023-html-coverage-audit/report.md#2-coverage)). | baseline |

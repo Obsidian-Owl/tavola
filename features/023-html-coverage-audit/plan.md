@@ -9,9 +9,13 @@
 
 ## 1. Approach
 
-The harness lives in `bench/html-coverage/` on the branch `claude/sl-64-harness`, which never merges. `gallery.ts` holds the gallery pool and its seeded draw (FR-001). `search.ts` runs the code search queries and writes `pool.json` (FR-002). `screen.ts` takes the pool in seed order, fetches each page at its commit, and records the FR-003 checks in `screen.json`. A person's judgement decides the parts of FR-003 that a script cannot, such as "written for a person to read once". The log keeps a reason for each rejected page.
+The harness lives in `bench/html-coverage/` on the branch `claude/sl-64-harness`, which never merges. `gallery.ts` holds the gallery pool and its seeded draw (FR-001). `search.ts` runs the code search queries and writes `pool.json` (FR-002). `screen.ts` takes the pool in seed order, fetches each page at its commit, and records the FR-003 checks in `candidates.json`. The judgement of each page goes in `judgements.json`.
 
-The session commits `catalogue.md` before it codes the first page (FR-006). The first coder writes `codes.json`. A second session gets only the pages, the catalogue and the bin rule, and writes `codes-2.json` (FR-010). `parse-check.ts` parses five Tavola files with `@tavola/core` from the branch's own copy of `main` (FR-011). `summary.ts` computes the shares, the Wilson intervals and Cohen's kappa. The session writes `report.md` on the feature branch from its output.
+A person's judgement decides the parts of FR-003 that a script cannot, such as "written for a person to read once". The log keeps a reason for each rejected page.
+
+The session commits `catalogue.md` before it codes the first page (FR-006). The first coder writes `codes.json`. A second session gets only the pages, the catalogue and the bin rule, and writes `codes-2.json` (FR-010).
+
+`parse-check.ts` parses a Tavola file for each page in the bin "v1 now", up to 5 (FR-011). It uses `@tavola/core` from the branch's own copy of `main`. `summary.ts` computes the shares, the Wilson intervals and Cohen's kappa. The session writes `report.md` on the feature branch from its output.
 
 ## 2. Architecture
 
@@ -44,7 +48,7 @@ The Experiment lane proves each scenario with a section of the report ([factory 
 
 | Scenario | Proof | Source on the branch |
 |---|---|---|
-| S-001 | `report.md`: sample | `gallery.ts`, `search.ts`, `screen.ts`, `pool.json`, `screen.json` |
+| S-001 | `report.md`: sample | `gallery.ts`, `search.ts`, `screen.ts`, `pool.json`, `candidates.json`, `judgements.json` |
 | S-002 | `report.md`: coverage | `catalogue.md`, `codes.json`, `summary.ts` |
 | S-003 | `report.md`: agreement | `codes-2.json`, `summary.ts` |
 | S-004 | `report.md`: parse check | `parse-check.ts`, `tavola/*.tavola.md` |

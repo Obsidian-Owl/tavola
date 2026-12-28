@@ -7,20 +7,20 @@
 
 **Status:** draft. **Read next:** [plan](plan.md#3-test-strategy), [spec](spec.md#3-rules).
 
-Each task gives its id, its scenario ids and the files that it changes. This slice has no `test-map.json`: a map entry needs a test on `main`, and the harness never merges. Phases 1 to 3 run on the branch `claude/sl-64-harness`, in `bench/html-coverage/`. Phase 4 runs on the feature branch.
+Each task gives its id, its scenario ids and the files that it changes. This slice has no `test-map.json`: a map entry needs a test on `main`, and the harness never merges. Phases 1 and 2 run on the harness branch `claude/sl-64-harness`, in `bench/html-coverage/`. Phase 3 runs on the feature branch.
 
 ## Phase 1: sample (harness branch)
 
 - [x] T001 [S-001] Write the gallery pool and its seeded draw (FR-001). Files: `gallery.ts`
 - [x] T002 [S-001] Run the code search queries and save the pool (FR-002). Files: `search.ts`, `pool.json`
-- [x] T003 [S-001] Screen the pool in seed order until 20 pages pass. Keep the source, hash and licence of each page (FR-003 to FR-005). Files: `screen.ts`, `screen.json`, `pages/`
+- [x] T003 [S-001] Screen the pool in seed order until 20 pages pass. Keep the source, hash and licence of each page (FR-003 to FR-005). Files: `screen.ts`, `candidates.json`, `judgements.json`, `pages/`
 
 ## Phase 2: codes (harness branch)
 
 - [x] T004 [S-002] Commit the catalogue before any code (FR-006). Files: `catalogue.md`
 - [x] T005 [S-002] Code the 30 pages (FR-007, FR-008). Files: `codes.json`
 - [x] T006 [P] [S-003] Start a second session with the pages, the catalogue and the bin rule only. Files: `codes-2.json`
-- [x] T007 [S-004] Write five Tavola files and parse them (FR-011). Files: `parse-check.ts`, `tavola/`
+- [x] T007 [S-004] Write a Tavola file for each page in the bin "v1 now", up to 5, and parse it (FR-011). This run had 2. Files: `parse-check.ts`, `tavola/`
 - [x] T008 [S-002] [S-003] Compute the bins, the intervals and the agreement (FR-009, FR-010). Files: `summary.ts`
 
 ## Phase 3: report and records (feature branch)
