@@ -26,6 +26,7 @@
   },
   "devDependencies": {
     "micromark-util-types": "catalog:",
+    "oxc-parser": "catalog:",
     "yaml": "catalog:"
   }
 }

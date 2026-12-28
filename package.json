@@ -16,6 +16,7 @@
     "@types/node": "catalog:",
     "commonmark-spec": "catalog:",
     "esbuild": "catalog:",
+    "eslint-plugin-regexp": "catalog:",
     "knip": "catalog:",
     "mdast-util-from-markdown": "catalog:",
     "mdast-util-gfm": "catalog:",
