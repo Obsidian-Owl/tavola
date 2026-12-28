@@ -643,7 +643,7 @@ tiles:
 
 ## 6. Titled callouts
 
-A titled callout is a GitHub alert whose first content line, after the `[!KIND]` marker, is all bold. The five alert kinds are its tones. An untitled alert stays an alert, as [format §2](../architecture/format.md#2-base-syntax) states. GitHub draws both forms as alerts. A title on the marker line, such as `> [!WARNING] Risk`, breaks the alert on GitHub, so it is not a form.
+A titled callout is a GitHub alert whose first content line, after the `[!KIND]` marker, is all bold. The five alert kinds are its tones. Every tool that walks the tree visits `title` ([tree rules](tree-types.md#1-tree-rules)). An untitled alert stays an alert, as [format §2](../architecture/format.md#2-base-syntax) states. GitHub draws both forms as alerts. A title on the marker line, such as `> [!WARNING] Risk`, breaks the alert on GitHub, so it is not a form.
 
 ```markdown
 > [!WARNING]
