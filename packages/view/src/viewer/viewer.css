@@ -1,4 +1,10 @@
 /* The standalone viewer chrome: toolbar, status line and the empty page (browser §4.5). */
+
+/* A link target stops below the sticky toolbar, not under it. */
+html {
+  scroll-padding-top: 4.5rem;
+}
+
 .tav-toolbar {
   position: sticky;
   top: 0;

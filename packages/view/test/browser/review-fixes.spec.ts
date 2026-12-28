@@ -236,3 +236,25 @@ test("a scroll reads a few heading positions, not one for each heading", async (
   expect(reads).toBeLessThan(100);
   await expect(page.locator(".tav-contents-panel a[aria-current='true']")).toHaveText("Part 2500");
 });
+
+test("a contents link puts its heading below the sticky toolbar", async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await openViewer(page);
+  const body = Array.from(
+    { length: 40 },
+    (_value, index) => `## Part ${index}\n\n${"Text. ".repeat(80)}\n`,
+  );
+  await pickFile(
+    page,
+    toFile("parts.tavola.md", `${buildFrontMatter("Parts")}\n# Parts\n\n${body.join("\n")}`),
+  );
+  await waitForDocument(page);
+  await page.locator(".tav-contents-panel").getByRole("link", { name: "Part 30" }).click();
+  const toolbarBottom = await page
+    .locator(".tav-toolbar")
+    .evaluate((element) => element.getBoundingClientRect().bottom);
+  const headingTop = await page
+    .locator("h2#part-30")
+    .evaluate((element) => element.getBoundingClientRect().top);
+  expect(headingTop).toBeGreaterThanOrEqual(toolbarBottom);
+});
