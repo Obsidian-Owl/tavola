@@ -7,7 +7,7 @@
 
 **Status:** draft. **Read next:** [plan](plan.md#3-test-strategy), [spec](spec.md#3-rules).
 
-Each task gives its id, its scenario ids and the files that it changes. This slice has no `test-map.json`: a map entry needs a test on `main`, and the harness never merges. Phases 1 and 2 run on the harness branch `claude/sl-64-harness`, in `bench/html-coverage/`. Phase 3 runs on the feature branch.
+Each task gives its id, its scenario ids and the files that it changes. This slice has no `test-map.json`: a map entry needs a test on `main`, and the harness never merges. Phases 1 and 2 run on the harness branch `claude/sl-64-harness-v2`, in `bench/html-coverage/`. Phase 3 runs on the feature branch.
 
 ## Phase 1: sample (harness branch)
 

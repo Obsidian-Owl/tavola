@@ -17,7 +17,7 @@ Agents now write single-file HTML pages for people to read, and people share the
 |---|---|
 | Roadmap slice | SL-64 ([delivery roadmap](../../docs/architecture/delivery-roadmap.md#1-how-to-use-this-roadmap)) |
 | Lane | Experiment ([factory §2](../../docs/factory/README.md#2-lanes)). No CALM change. |
-| Appetite | Three days. 0 lines of code and config merge to `main`. The sampler and the parse check stay on the branch `claude/sl-64-harness`, with no line limit. |
+| Appetite | Three days. 0 lines of code and config merge to `main`. The sampler and the parse check stay on the branch `claude/sl-64-harness-v2`, with no line limit. |
 | Forecast | Code and config 0, tests 0 and test data 0 on `main`, so the total is 0. The closest finished slice is SL-20, a records-only slice. On the branch: about 250 lines of harness and a sheet with the codes of 30 pages. |
 | Risk class | Low for the report in `features/`. High for the rows in `docs/architecture/`. |
 

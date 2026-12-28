@@ -9,7 +9,7 @@
 
 ## 1. Sample
 
-S-001. The harness is in `bench/html-coverage/` on the branch `claude/sl-64-harness`, at commit `dd3069b`. It never merges. The seed is 64.
+S-001. The harness is in `bench/html-coverage/` on the branch `claude/sl-64-harness-v2`, at commit `76bac22`. It never merges. It holds one commit on `main`, so its history names no rejected page. The seed is 64.
 
 | Group | Pool | Draw | Pages |
 |---|---|---|---|
@@ -35,7 +35,7 @@ The search ran on 28 December 2026, and `pool.json` keeps every hit at its commi
 
 The screen read 151 GitHub pages to find 20 that pass FR-003. It rejected 131, each with one reason in `judgements.json`. The screen log is `candidates.json`.
 
-For the page with personal data, the tip of the branch keeps no repository or path. `candidates.json` keeps its hash, size and reason. `pool.json` keeps a placeholder with its two seed ranks, so the draw stays the same. Commits before `dd3069b` still name it.
+For the page with personal data, the branch keeps no repository or path. `candidates.json` keeps its hash, size and reason. `pool.json` keeps a placeholder with its two seed ranks, so the draw stays the same. The first harness branch, `claude/sl-64-harness`, named it in its history, so `claude/sl-64-harness-v2` replaces it.
 
 | Reason | Pages |
 |---|---|

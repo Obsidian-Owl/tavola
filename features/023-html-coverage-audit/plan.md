@@ -9,7 +9,7 @@
 
 ## 1. Approach
 
-The harness lives in `bench/html-coverage/` on the branch `claude/sl-64-harness`, which never merges. `gallery.ts` holds the gallery pool and its seeded draw (FR-001). `search.ts` runs the code search queries and writes `pool.json` (FR-002). `screen.ts` takes the pool in seed order, fetches each page at its commit, and records the FR-003 checks in `candidates.json`. The judgement of each page goes in `judgements.json`.
+The harness lives in `bench/html-coverage/` on the branch `claude/sl-64-harness-v2`, which never merges. `gallery.ts` holds the gallery pool and its seeded draw (FR-001). `search.ts` runs the code search queries and writes `pool.json` (FR-002). `screen.ts` takes the pool in seed order, fetches each page at its commit, and records the FR-003 checks in `candidates.json`. The judgement of each page goes in `judgements.json`.
 
 A person's judgement decides the parts of FR-003 that a script cannot, such as "written for a person to read once". The log keeps a reason for each rejected page.
 
