@@ -8,7 +8,7 @@ import { toSlugText } from "./to-slug-text.ts";
 
 interface Found {
   headings: BuildNode[];
-  /** The node that holds each explicit id: the first in document order wins (FR-006). */
+  /** The node that holds each explicit id: the first in document order wins for slugs and links (FR-006). */
   owners: Map<string, BuildNode>;
   footnotes: Map<string, number>;
 }
@@ -91,7 +91,8 @@ export function buildHeadingIds(children: BuildNode[], text: string): void {
     const explicitId = heading.explicitId;
     delete heading.explicitId;
     heading.slug = result;
-    if (typeof explicitId === "string" && owners.get(explicitId) === heading) {
+    // A duplicate explicit id stays on its heading, as on rich blocks, so the validator sees it.
+    if (typeof explicitId === "string") {
       heading.id = explicitId;
     } else {
       heading.id = result;

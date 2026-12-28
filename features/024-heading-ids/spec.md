@@ -15,7 +15,7 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/`. Each runs p
 |---|---|---|---|---|
 | S-001 | ATX headings that end with an id comment, with and without a space, and with closing `#` marks. A legacy ` {#id}` ending. Comments that are not ids: in a setext heading, not last, with an invalid id and in a paragraph. | `parse` reads each file | Each id heading has `idSource` `explicit` or `legacy` and its `id`. Its id comment, or its ` {#id}` text, leaves the tree. Each other comment stays a `comment` node. | 3, from the plan |
 | S-002 | Headings with each inline type: emphasis, code, links, images, raw HTML, `<script>`, `<sub>`, a break, entities, escapes, a footnote reference, Unicode letters, numbers, marks and emoji | `parse` reads each file | Each `slug` equals the GitHub id of the same heading | 3, from the plan |
-| S-003 | Headings with equal text, a heading `Dup-1` after two `Dup`, explicit ids on headings, rich blocks and containers that equal a slug, and a duplicate explicit id. Also 5,000 headings with equal text. | `parse` reads each file | Slugs take the `-N` suffixes of FR-006. The first duplicate keeps its id. The other gets its slug as `id`, with `idSource` `slug`. The large file parses within the 2 s of [pins §9](../../docs/architecture/pins.md#9-time-budgets). | 3, from the plan |
+| S-003 | Headings with equal text, a heading `Dup-1` after two `Dup`, explicit ids on headings, rich blocks and containers that equal a slug, and a duplicate explicit id. Also 5,000 headings with equal text. | `parse` reads each file | Slugs take the `-N` suffixes of FR-006. Each duplicate explicit id stays on its heading, with its `idSource`, as on rich blocks. Its id comment, or legacy ending, still leaves the tree. The large file parses within the 2 s of [pins §9](../../docs/architecture/pins.md#9-time-budgets). | 3, from the plan |
 
 ## 2. Rules
 
@@ -27,7 +27,7 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/`. Each runs p
 | FR-004 | The slug text MUST follow step 1 of [heading slugs](../../docs/spec/fragment.md#heading-slugs). It keeps the whitespace before an id comment. |
 | FR-005 | The slug MUST follow steps 2 and 3 of [heading slugs](../../docs/spec/fragment.md#heading-slugs). |
 | FR-006 | Explicit ids MUST come first, in document order, and the first duplicate wins. Then each slug in document order that equals an explicit id of another node, or an earlier slug, MUST take the next free `-N` suffix. |
-| FR-007 | `id` MUST be the explicit id when the heading holds one that won, else the slug, with `idSource` `slug`. |
+| FR-007 | `id` MUST be the explicit id when the heading holds one, even a duplicate, else the slug, with `idSource` `slug`. A fragment resolves to the first holder of a duplicate id. |
 | FR-008 | The pass MUST find headings in every container and run in time linear in the file size. It applies in Tavola mode and plain mode. |
 
 ## 3. Slug text

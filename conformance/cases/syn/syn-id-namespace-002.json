@@ -4,7 +4,7 @@
   "classes": ["parser"],
   "since": "1.0",
   "input": {
-    "text": "---\ntavola: \"1.0\"\n---\n\n## Revenue<!-- id: sales -->\n\n```chart\nid: costs\n```\n\n::: note{#margin}\nText.\n:::\n\n## Sales\n\n## Costs\n\n## Margin\n\n## Again<!-- id: sales -->\n\n## Parse call\n\n## The parse call<!-- id: parse-call -->\n",
+    "text": "---\ntavola: \"1.0\"\n---\n\n## Revenue<!-- id: sales -->\n\n```chart\nid: costs\n```\n\n::: note{#margin}\nText.\n:::\n\n## Sales\n\n## Costs\n\n## Margin\n\n## Again<!-- id: sales -->\n\n## Parse call\n\n## The parse call<!-- id: parse-call -->\n## Twice {#sales}\n",
     "fileName": "case.tavola.md"
   },
   "expect": {
@@ -55,9 +55,15 @@
         {
           "type": "heading",
           "depth": 2,
-          "id": "again",
+          "id": "sales",
           "slug": "again",
-          "idSource": "slug"
+          "idSource": "explicit",
+          "children": [
+            {
+              "type": "text",
+              "value": "Again"
+            }
+          ]
         },
         {
           "type": "heading",
@@ -72,6 +78,19 @@
           "id": "parse-call",
           "slug": "the-parse-call",
           "idSource": "explicit"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "sales",
+          "slug": "twice-sales",
+          "idSource": "legacy",
+          "children": [
+            {
+              "type": "text",
+              "value": "Twice"
+            }
+          ]
         }
       ]
     },
