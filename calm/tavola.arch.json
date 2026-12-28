@@ -355,7 +355,9 @@
         "owner-role": "Renderer lead",
         "decisions": [
           "SEC-03",
-          "SEC-08"
+          "SEC-08",
+          "SEC-17",
+          "U76"
         ]
       },
       "controls": {
@@ -385,6 +387,21 @@
                 "description": "The renderer fetches a declared source only after the policy gate approves it.",
                 "decision": "SEC-08",
                 "home": "docs/architecture/data-policy.md#2-who-fetches"
+              }
+            }
+          ]
+        },
+        "viewer-time-limit": {
+          "description": "The standalone viewer parses each untrusted file in a Worker and ends it at the parse time limit.",
+          "requirements": [
+            {
+              "requirement-url": "https://obsidian-owl.github.io/tavola/calm/controls/decision.requirement.json",
+              "config": {
+                "control-id": "viewer-time-limit",
+                "name": "Viewer time limit",
+                "description": "The standalone viewer parses each untrusted file in a Worker and ends it at the parse time limit.",
+                "decision": "SEC-17",
+                "home": "docs/architecture/decision-register.md#owner-decisions-u"
               }
             }
           ]
@@ -625,6 +642,34 @@
           },
           "destination": {
             "node": "core"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "view-uses-assets",
+      "description": "The viewer checks the magic bytes of each image asset before it makes a blob URL.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "view"
+          },
+          "destination": {
+            "node": "assets"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "view-uses-schemas",
+      "description": "The renderer builds the doc view from the Tavola tree types.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "view"
+          },
+          "destination": {
+            "node": "schemas"
           }
         }
       }

@@ -47,9 +47,9 @@ flowchart LR
 
 | Item | Value |
 |---|---|
-| CALM change | The `view` node gains the decisions SEC-17 and U76, and the control `viewer-time-limit` under SEC-17. Its home is [browser §6](../../docs/architecture/browser.md#6-bundle-chunks). `view-uses-core` already exists. |
+| CALM change | The `view` node gains the decisions SEC-17 and U76, and the control `viewer-time-limit` under SEC-17, with U76 as its home. New relationships `view-uses-assets` (magic bytes) and `view-uses-schemas` (tree types). |
 | Decision records | U76: every viewer parse runs in a Worker with the parse time limit, and the viewer CSP answers O40 for the standalone viewer. Embedded host pages move to SL-26. |
-| Docs | Browser §6: the viewer parses every file in a Worker. Pins §9: the "Parse in a Worker" row. Open items: O40 closes for the viewer; O46 records the viewer answer and drops SL-21. Roadmap: SL-21 In flight, and rows SL-72 and SL-73. |
+| Docs | U76 states the viewer rule; browser and pins are at their word budgets. Pins §10: the parse time row names U76. Open items: O40 records the viewer answer and moves to SL-26; O46 records it and drops SL-21. Roadmap: SL-21, and rows SL-72 and SL-73. |
 | Impact | `packages/view/` (high risk), `conformance/browser/`, `playwright.config.ts`, `mise.toml`, `knip.json` and `calm/` |
 
 ## 3. Test strategy
