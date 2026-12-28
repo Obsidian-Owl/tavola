@@ -157,6 +157,15 @@ test("no lint config or ignore file but the root .oxlintrc.json exists, since on
   expect(nested).toEqual([]);
 });
 
+test("no tracked file is git-ignored, since lint skips each ignored file", () => {
+  const git = (args: string[]) => spawnSync("git", args, { cwd: ROOT, encoding: "utf8" });
+  // A Stryker sandbox is no git work tree, so it has no ignore rules to check.
+  if (git(["rev-parse", "--is-inside-work-tree"]).stdout.trim() !== "true") return;
+  const ignored = git(["ls-files", "--cached", "--ignored", "--exclude-standard"]);
+  expect(ignored.status).toBe(0);
+  expect(ignored.stdout.split("\n").filter(Boolean)).toEqual([]);
+});
+
 test("no source file turns off a regexp rule, or every rule, with a lint comment", () => {
   const disabled = SOURCES.flatMap((folder) =>
     readdirSync(join(ROOT, folder), { recursive: true, encoding: "utf8" })
