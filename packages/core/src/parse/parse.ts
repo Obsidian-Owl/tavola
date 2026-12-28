@@ -4,6 +4,7 @@
  */
 import { parseAssetSection } from "@tavola/assets";
 import type { AssetEntry, Diagnostic, Node, Position, Root } from "@tavola/schemas";
+import { buildLayoutBlocks } from "../blocks/build-layout-blocks.ts";
 import { buildRichBlocks } from "../blocks/build-rich-blocks.ts";
 import { buildHeadingIds } from "../ids/build-heading-ids.ts";
 import { buildMappedHtml } from "./build-mapped-html.ts";
@@ -35,6 +36,11 @@ export interface ParseResult {
   assetBytes: ReadonlyMap<string, Uint8Array>;
 }
 
+/** True for a node of the builder, such as an inline node of an alert title. */
+function isBuildNode(value: unknown): value is BuildNode {
+  return typeof value === "object" && value !== null && "startUnit" in value;
+}
+
 /** A node with code unit offsets, as a tree node with points. */
 function toTreeNode(map: ByteMap, built: BuildNode): Node {
   const { startUnit, endUnit, children, ...fields } = built;
@@ -49,6 +55,10 @@ function toTreeNode(map: ByteMap, built: BuildNode): Node {
     position,
   };
   if (children !== undefined) result.children = children.map((child) => toTreeNode(map, child));
+  // An alert title holds inline nodes (layout-blocks §6), so its offsets become points too.
+  if (built.type === "alert" && Array.isArray(fields.title)) {
+    result.title = fields.title.filter(isBuildNode).map((child) => toTreeNode(map, child));
+  }
   return result;
 }
 
@@ -184,6 +194,7 @@ function buildFile(
   tree.mode = isTavola ? "tavola" : "plain";
   const children = buildBodyNodes(map, regions, diagnostics);
   buildRichBlocks(map, frontMatter, children, isTavola, diagnostics);
+  buildLayoutBlocks(map.text, children, isTavola);
   buildHeadingIds(children, map.text);
   const bytes = new Map<string, Uint8Array>();
   const assets = buildAssets(map, regions, { tree, bytes, diagnostics });

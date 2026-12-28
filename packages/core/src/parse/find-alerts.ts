@@ -15,7 +15,7 @@ const MARKER_SPAN = 14;
 const QUOTE_PREFIX = /(?: {0,3}>)?[ \t]*/y;
 
 /** The code unit where the content after the marker line starts, past the quote prefix. */
-function skipPrefix(text: string, unit: number): number {
+export function skipPrefix(text: string, unit: number): number {
   QUOTE_PREFIX.lastIndex = unit;
   return QUOTE_PREFIX.test(text) ? QUOTE_PREFIX.lastIndex : unit;
 }
