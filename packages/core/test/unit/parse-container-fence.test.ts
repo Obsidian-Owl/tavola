@@ -84,5 +84,10 @@ test("an opener as long as the 512 KiB body reads each repeated group in full", 
     to: "2",
   });
   expect(parseContainerFence(`:::a${"-b".repeat(units * 2 - 4)}`)).toBeUndefined();
+  // The word hyphen group in each place it can sit: the name, an id, a class and a key.
+  for (const lead of ["#a", ".a", "a"]) {
+    const tail = lead === "a" ? "=b}" : "}";
+    expect(parseContainerFence(`:::a{${lead}${"-b".repeat(units * 2 - 8)}${tail}`)).toBeUndefined();
+  }
   expect(performance.now() - started).toBeLessThan(2_000);
 });

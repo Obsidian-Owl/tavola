@@ -7,11 +7,12 @@ import { parseSync } from "oxc-parser";
 import { expect, test } from "vitest";
 
 const ROOT = join(import.meta.dirname, "../../../..");
-const FIXTURE = "packages/core/test/lint/fixtures/slow-regexes.ts";
+const FIXTURE = "packages/core/test/lint/fixtures/quadratic-regexes.ts";
 const SOURCES = ["packages/core/src", "packages/assets/src", "packages/cli/src"];
 const DIRECTIVE = /^\s*(?:oxlint|eslint)-disable(?:-next-line|-line)?(?=\s|$)([\s\S]*)$/u;
 // A config in a temporary folder can't find the plugin by name, so give its full path.
 const PLUGIN = createRequire(join(ROOT, "package.json")).resolve("eslint-plugin-regexp");
+const SKIPPED = new Set(["node_modules", ".git", "dist", ".stryker-tmp"]);
 const RULES = ["regexp/no-super-linear-backtracking", "regexp/no-super-linear-move"];
 
 interface Config {
@@ -46,6 +47,15 @@ function lint(folder: string, configPath: string, files: string[]): Report {
   return JSON.parse(spawnSync(oxlint, args, { cwd: folder, encoding: "utf8" }).stdout);
 }
 
+/** The files of the repository below a folder, without entering folders that hold no source. */
+function listFiles(folder: string): string[] {
+  return readdirSync(join(ROOT, folder), { withFileTypes: true }).flatMap((entry) => {
+    const path = folder === "" ? entry.name : `${folder}/${entry.name}`;
+    if (!entry.isDirectory()) return [path];
+    return SKIPPED.has(entry.name) ? [] : listFiles(path);
+  });
+}
+
 function readConfig(): Config {
   return JSON.parse(readFileSync(join(ROOT, ".oxlintrc.json"), "utf8"));
 }
@@ -54,7 +64,7 @@ function regexOverrides(config: Config): Config["overrides"] {
   return config.overrides.filter((override) => RULES.some((rule) => rule in override.rules));
 }
 
-test("lint bans slow regexes in the core, assets and cli sources", () => {
+test("lint bans quadratic regexes in the core, assets and cli sources", () => {
   const config = readConfig();
   expect(config["jsPlugins"]).toEqual(expect.arrayContaining(["eslint-plugin-regexp"]));
   const overrides = regexOverrides(config);
@@ -64,23 +74,23 @@ test("lint bans slow regexes in the core, assets and cli sources", () => {
   for (const rule of RULES) expect(overrides[0]?.rules[rule]).toBe("error");
 });
 
-test("the regex rules report each slow line of the seeded file, and no other line", () => {
+test("the regex rules report each quadratic line of the seeded file, and no other line", () => {
   const [ban] = regexOverrides(readConfig());
   const configPath = join(mkdtempSync(join(tmpdir(), "tavola-regex-lint-")), "oxlintrc.json");
   writeFileSync(configPath, JSON.stringify({ jsPlugins: [PLUGIN], rules: ban?.rules }));
   const report = lint(ROOT, configPath, [FIXTURE]);
   const lines = new Set(report.diagnostics.map((diagnostic) => diagnostic.labels[0]?.span.line));
-  const slowLines = readFileSync(join(ROOT, FIXTURE), "utf8")
+  const quadraticLines = readFileSync(join(ROOT, FIXTURE), "utf8")
     .split("\n")
-    .flatMap((text, index) => (text.endsWith("// slow") ? [index + 1] : []));
-  expect(slowLines).toHaveLength(3);
-  expect([...lines].toSorted((left = 0, right = 0) => left - right)).toEqual(slowLines);
+    .flatMap((text, index) => (text.endsWith("// quadratic") ? [index + 1] : []));
+  expect(quadraticLines).toHaveLength(3);
+  expect([...lines].toSorted((left = 0, right = 0) => left - right)).toEqual(quadraticLines);
   expect(new Set(report.diagnostics.map((diagnostic) => diagnostic.code))).toEqual(
     new Set(RULES.map((rule) => `regexp(${rule.slice("regexp/".length)})`)),
   );
 });
 
-test("the root lint config reports a slow regex in each of the three source folders", () => {
+test("the root lint config reports a quadratic regex in each of the three source folders", () => {
   // A probe in each folder of a copy of the tree proves that no ignore pattern or override of the
   // root config skips the folder. A later test bans every other lint config. The copy keeps the
   // real source folders untouched while other tests read them.
@@ -134,15 +144,14 @@ test("a string that holds a comment start hides no disable", () => {
   expect(findRegexDisables(source)).toHaveLength(1);
 });
 
-test("no lint config but the root .oxlintrc.json exists, since one could turn the rules off", () => {
-  const skipped = /(?:^|\/)(?:node_modules|\.git|dist|\.stryker-tmp)(?:\/|$)/u;
-  const listed = readdirSync(ROOT, { recursive: true, encoding: "utf8" }).filter(
-    (file) => !skipped.test(file),
-  );
+test("no lint config or ignore file but the root .oxlintrc.json exists, since one could turn the rules off", () => {
+  const listed = listFiles("");
   const nested = listed.filter(
     (file) =>
       file !== ".oxlintrc.json" &&
-      /(?:^|\/)\.?(?:oxlint|eslint)(?:rc|\.config)(?:\.\w+)*$/u.test(file),
+      /(?:^|\/)\.?(?:(?:oxlint|eslint)(?:rc|\.config)(?:\.\w+)*|(?:oxlint|eslint)ignore)$/u.test(
+        file,
+      ),
   );
   expect(listed.length).toBeGreaterThan(100);
   expect(nested).toEqual([]);
