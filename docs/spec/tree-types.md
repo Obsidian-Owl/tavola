@@ -64,10 +64,14 @@ interface RichBlock extends Node {
                                        // components.md §7 and security.md §7 give what the viewer shows.
 }
 interface Code extends Node { type: "code"; lang?: string; meta?: string; value: string }
-interface Alert extends Parent { type: "alert"; kind: "note" | "tip" | "important" | "warning" | "caution" }
+interface Alert extends Parent {
+  type: "alert"; kind: "note" | "tip" | "important" | "warning" | "caution";
+  title?: Node[];                      // inline nodes of an all-bold first line (layout-blocks.md §6)
+}
 interface Container extends Parent {
   type: "container"; name: string; label?: string; id?: string;
   attributes: Record<string, string>;
+  status?: "ok" | "invalid";           // layout containers in Tavola mode only (layout-blocks.md §1)
 }
 interface Html extends Node { type: "html"; value: string }       // shown as literal text
 interface Comment extends Node { type: "comment"; value: string } // value: the text between <!-- and -->, as written (U54); shown as a closed "Hidden comment" marker

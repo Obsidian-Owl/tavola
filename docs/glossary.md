@@ -74,7 +74,7 @@ Homes: [views-and-deck](architecture/views-and-deck.md), [themes-and-pdf](archit
 | Notes | The speaker notes of a slide part ([views-and-deck §3](architecture/views-and-deck.md#3-default-placement)) |
 | Title group | The title slide and the blocks before the first slide heading |
 | Title, section, content, statement, continuation slide | Slide kinds. Title: the file title. Section: a lone heading above level L. Content: a level L heading, or a heading above level L that slide items follow. Statement: one short claim. Continuation: a later slide part of a group. |
-| Layout, layout block | Layout: one of the eight slide arrangements of [views-and-deck §5](architecture/views-and-deck.md#5-cells-and-layouts). Layout block: a U68 document block, such as `grid`. |
+| Layout, layout block | Layout: one of the eight slide arrangements of [views-and-deck §5](architecture/views-and-deck.md#5-cells-and-layouts). Layout block: a [U68 block](spec/layout-blocks.md), such as `grid`. |
 | View marker | A marker that sets where content shows: `slide`, `slide-only`, `notes-only` or `doc-only` |
 | Presenter window | The second window of the deck view: current and next slide, notes and time ([views-and-deck §8](architecture/views-and-deck.md#8-page-contract-doc-view-and-deck-view)). Not "presenter view". |
 | Marker token | `[!name]` or `[!layout NAME]` at the start of a block quote |
@@ -374,7 +374,7 @@ A name in code never uses a word of the first column. It uses the glossary term 
 |---|---|---|
 | K1 to K15 | The 15 key decisions | [overview §2](architecture/README.md#2-the-15-key-decisions) |
 | SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids by area: syntax, blocks, views, security, agents, packaging, PowerPoint, browser, engineering | [decision register](architecture/decision-register.md) |
-| U1 to U45, U48 to U71 | Owner decisions, which override every other decision. The register explains each gap. | [decision register](architecture/decision-register.md#owner-decisions-u) |
+| U1 to U45, U48 to U71, U74 | Owner decisions, which override every other decision. The register explains each gap. | [decision register](architecture/decision-register.md#owner-decisions-u) |
 | C01 to C71 | Conflicts between earlier decisions, and their resolutions | [conflict log](architecture/conflict-log.md) |
 | EXP-01 to EXP-22 | Validation experiments | [experiments](architecture/experiments.md#1-product-experiments) |
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |

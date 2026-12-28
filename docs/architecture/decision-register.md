@@ -2,9 +2,9 @@
 
 **Status:** current. **Purpose:** the status and title of the 144 decision ids and of the owner decisions (U ids). **Owner:** specification editor.
 
-This register lists every decision id from the nine analyses, with its final status. It also lists the owner decisions U1 to U45, U48 to U71. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C71) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
+This register lists every decision id from the nine analyses, with its final status. It also lists the owner decisions U1 to U45, U48 to U71 and U74. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C71) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
 
-The owner decision id after U45 is reserved for SL-05, and the next one stays a gap.
+The owner decision id after U45 is reserved for SL-05, and the next one stays a gap. Open pull requests hold the two ids after U71.
 
 To find one row, search for `^| SEC-07 |`.
 
@@ -302,6 +302,7 @@ These decisions override every analysis. "Question" names the question that each
 | U69 | Access belongs to the host | Tavola does not decide who can open a file; where the file lives decides it. Safe to open, who wrote it and who can open it are separate properties. By default, `tavola build` asks search engines not to index the site. That is not access control. O54 asks about an encrypted file after v1. | The HTML research report and its cards; owner answers of 27 December 2026 | [browser §4.6](browser.md#46-pre-rendered-mode); [pins §11](pins.md#11-quality-targets-for-v1); U6 |
 | U70 | Measure Tavola against agent HTML | EXP-22 compares Tavola with agent-written HTML. People judge the same briefs in both formats, by the method of the EXP-22 criterion. A pilot on doc-view briefs runs in M2 (SL-67), and the full run in M3 (SL-65). First, SL-64 measures how much of 30 agent-written HTML pages v1 can express. | The HTML research report and its cards; owner answers of 27 December 2026 | [experiments](experiments.md#1-product-experiments); [pins §11](pins.md#11-quality-targets-for-v1) |
 | U71 | Viewer web app in M2, email test in M3 | The viewer web app (SL-37) moves to M2, straight after the doc view, because it is the one route with no install. EXP-16 moves from M5 to M3. It tests Outlook, Teams, Gmail, Slack, an iPhone and an Android phone. | The HTML research report and its cards; owner answers of 27 December 2026 | [roadmap §1](roadmap.md#1-milestones); [browser §4.1](browser.md#41-five-ways-in) |
+| U74 | Forms of the layout blocks | Headings inside a `:::grid` make its cards. One `kpi` fence holds a row of tiles. A titled callout is an alert whose first line is all bold. A `:::details` section starts closed. A `:::toc` container asks for a contents list, because Linguist reads a `toc` fence as TeX. | SL-62 brief cards; owner answers of 28 December 2026 | [layout blocks](../spec/layout-blocks.md); U68 |
 
 U14 confirms the REV-05 answer to RQ3: Go and Python wrappers over one native binary ship in v1, built in M1. No U row answers RQ6. REV-08 decides it: the safety claim holds in embedded mode only with a `frame-src` rule in the host page, else restricted mode. It stands as decided. U13 and U14 close open item O19.
 

@@ -184,7 +184,7 @@ Each block type has one render path. The page holds no code of the chart engine 
 
 | Block type | Where the code runs | What the renderer gets |
 |---|---|---|
-| `dataset`, placeholder | Trusted viewer code in the page | A typed table, DOM text and a `<pre>`. The viewer code makes them with `createElement` and `textContent`. |
+| `dataset`, `kpi`, placeholder | Trusted viewer code in the page | A typed table, tiles, DOM text and a `<pre>`. The viewer code makes them with `createElement` and `textContent`. |
 | `chart` | Vega in a Worker in the Scene frame | A scene |
 | `mermaid` | Mermaid in the Diagram frame | A scene, or PNG bytes |
 | Extension | A Wasm core module in a Worker in the Scene frame | A scene and an `accessible` output |

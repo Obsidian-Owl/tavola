@@ -37,10 +37,10 @@ flowchart LR
 | `docs/spec/tree-types.md` | `Container.status` and `Alert.title` |
 | `docs/spec/schemas/kpi.schema.json` | New, with examples in `schemas/examples/kpi/` |
 | `docs/spec/rules.md` | Two `syntax` rows for SL-27: a layout block that breaks its rules, and a stray `:::card` |
-| `docs/architecture/security.md` | §8 gains the closed `details` row and the notice rule of FR-010 |
+| `docs/architecture/security.md` | §8 gains a paragraph on closed `details` sections and the notice rule of FR-010 |
 | `docs/architecture/views-and-deck.md` | §5 says how each layout block forms slide cells, and how the `grid` block differs from the `grid` layout |
 | `docs/architecture/pins.md` | §10 gains the card and tile limits; other rows lose words, because pins is at its 5,500 word budget |
-| `docs/glossary.md` | The layout block row names the six blocks. The glossary is at its 6,600 word budget, so other rows lose words. |
+| `docs/glossary.md` | The layout block row links the new spec file. The glossary is at its 6,600 word budget. |
 | Records | U74 in the decision register; the components §1 list of built-in names gains `kpi`; size log row; roadmap SL-62 Done |
 
 If a budget cannot absorb its change, the project lead gets a card on raising it.

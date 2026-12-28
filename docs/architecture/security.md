@@ -214,6 +214,8 @@ The agent view shows the text of the doc view (SEC-16). For each hidden carrier,
 
 The [rule registry](../spec/rules.md#registry) gives the trigger, the severity and the fix of each rule. [Pins §10](pins.md#10-resource-limits) gives the HTML comment limit, the comment limit and the alt text limit. Each carrier uses the character properties of the [pinned Unicode version](pins.md#3-standards). No `safety` rule reports a code point of an RGI emoji sequence (UTS #51), and the viewer shows the emoji. The heading id comment and the asset section are structure, not hidden comments. The signature line on line 2 is a YAML comment ([§9](#9-signature)).
 
+**Layout blocks.** A closed [`details` section](../spec/layout-blocks.md#3-collapsible-sections) is not a hidden carrier. Its summary line always shows. Find in page opens it, and print, the PDF export, the deck, the indexer and the agent view show its content. Viewer notices, such as the signature state and the markers above, stand only in viewer chrome, outside every layout block. A title, label, summary or tile in a layout block is document text, in the document's own type.
+
 **Marker form.** A marker names the hidden code point as `⟦U+XXXX⟧`, for example `⟦U+E0041⟧`. The viewer and the agent view use this one form. This section is its home.
 
 **Show hidden content.** The viewer's own toolbar has a "Show hidden content" switch. It is off by default. When it is on, the viewer shows a marker for each character of the `safety.invisible-character` row. The other markers, such as those of tag characters and bidi overrides, show at all times. In embedded mode, the host page controls the toolbar, so it decides whether to offer the switch.
