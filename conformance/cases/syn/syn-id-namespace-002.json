@@ -4,7 +4,7 @@
   "classes": ["parser"],
   "since": "1.0",
   "input": {
-    "text": "---\ntavola: \"1.0\"\n---\n\n## Revenue<!-- id: sales -->\n\n```chart\nid: costs\n```\n\n::: note{#margin}\nText.\n:::\n\n## Sales\n\n## Costs\n\n## Margin\n\n## Again<!-- id: sales -->\n\n## Parse call\n\n## The parse call<!-- id: parse-call -->\n## Twice {#sales}\n",
+    "text": "---\ntavola: \"1.0\"\n---\n\n## Revenue<!-- id: sales -->\n\n```chart\nid: costs\n```\n\n::: note{#margin}\nText.\n:::\n\n## Sales\n\n## Costs\n\n## Margin\n\n## Again<!-- id: sales -->\n\n## Parse call\n\n## The parse call<!-- id: parse-call -->\n## Twice {#sales}\n\n## Dup\n\n## Dup<!-- id: dup -->\n",
     "fileName": "case.tavola.md"
   },
   "expect": {
@@ -91,6 +91,20 @@
               "value": "Twice"
             }
           ]
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "dup-1",
+          "slug": "dup-1",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "dup",
+          "slug": "dup",
+          "idSource": "explicit"
         }
       ]
     },

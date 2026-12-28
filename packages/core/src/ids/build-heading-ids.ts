@@ -74,6 +74,8 @@ function takeExplicitIds(children: BuildNode[], text: string): Found {
 /** Set the id fields of each heading in the built tree. `text` is the decoded file text. */
 export function buildHeadingIds(children: BuildNode[], text: string): void {
   const { headings, owners, footnotes } = takeExplicitIds(children, text);
+  // The slugs given so far, and the last suffix of each base slug, as in `github-slugger`.
+  const used = new Set<string>();
   const counts = new Map<string, number>();
   for (const heading of headings) {
     const ending = typeof heading.legacyEnding === "string" ? heading.legacyEnding : "";
@@ -81,13 +83,13 @@ export function buildHeadingIds(children: BuildNode[], text: string): void {
     const base = toSlug(toSlugText(heading, footnotes) + ending);
     let result = base;
     const isTaken = (name: string): boolean =>
-      counts.has(name) || (owners.has(name) && owners.get(name) !== heading);
+      used.has(name) || (owners.has(name) && owners.get(name) !== heading);
     while (isTaken(result)) {
       const count = (counts.get(base) ?? 0) + 1;
       counts.set(base, count);
       result = `${base}-${count}`;
     }
-    counts.set(result, 0);
+    used.add(result);
     const explicitId = heading.explicitId;
     delete heading.explicitId;
     heading.slug = result;
