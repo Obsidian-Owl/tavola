@@ -1,5 +1,5 @@
 /** Drive one adapter process: one JSON request line out, one JSON response line back. */
-import { type ChildProcess, spawn } from "node:child_process";
+import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { createInterface } from "node:readline";
 import { isRecord, RunStop } from "./case.ts";
 
@@ -31,7 +31,13 @@ function recordStop(adapter: Adapter, stop: RunStop): void {
 /** Start the adapter command in a shell. Its standard error passes through to the harness. */
 export function startAdapter(command: string, timeoutMilliseconds: number): Adapter {
   // A process group of its own, so that endAdapter can end the shell and each process it started.
-  const child = spawn(command, { shell: true, detached: true, stdio: ["pipe", "pipe", "inherit"] });
+  // Windows has no process groups, and on the Windows CI runners an adapter in a detached shell
+  // never answered. So there the shell stays attached, and endAdapter ends its tree with taskkill.
+  const child = spawn(command, {
+    shell: true,
+    detached: process.platform !== "win32",
+    stdio: ["pipe", "pipe", "inherit"],
+  });
   const closed = new Promise<void>((resolve) => child.on("close", () => resolve()));
   const adapter: Adapter = {
     child,
@@ -117,8 +123,13 @@ export async function endAdapter(adapter: Adapter): Promise<void> {
   await Promise.race([adapter.closed, limit]);
   clearTimeout(timer);
   child.stdout?.destroy();
+  if (child.pid === undefined) return;
+  if (process.platform === "win32") {
+    spawnSync("taskkill", ["/pid", String(child.pid), "/t", "/f"], { stdio: "ignore" });
+    return;
+  }
   try {
-    if (child.pid !== undefined) process.kill(-child.pid, "SIGKILL");
+    process.kill(-child.pid, "SIGKILL");
   } catch {
     // The group has already exited.
   }

@@ -2,6 +2,7 @@
   "files": [],
   "references": [
     { "path": "packages/core" },
+    { "path": "packages/cli" },
     { "path": "packages/core/test" },
     { "path": "packages/schemas" },
     { "path": "packages/schemas/scripts" },

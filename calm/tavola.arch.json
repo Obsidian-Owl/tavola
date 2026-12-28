@@ -425,7 +425,29 @@
         "tavola-folders": [
           "packages/cli/**"
         ],
-        "owner-role": "Core lead"
+        "owner-role": "Core lead",
+        "decisions": [
+          "ENG-04",
+          "SEC-17",
+          "U66"
+        ]
+      },
+      "controls": {
+        "serve-time-limit": {
+          "description": "serve parses each untrusted file in a Worker and ends it at the parse time limit, then answers the next request.",
+          "requirements": [
+            {
+              "requirement-url": "https://obsidian-owl.github.io/tavola/calm/controls/decision.requirement.json",
+              "config": {
+                "control-id": "serve-time-limit",
+                "name": "Serve time limit",
+                "description": "serve parses each untrusted file in a Worker and ends it at the parse time limit, then answers the next request.",
+                "decision": "SEC-17",
+                "home": "docs/architecture/implementation.md#32-the-binary"
+              }
+            }
+          ]
+        }
       }
     },
     {
