@@ -5,7 +5,7 @@
 > - **Who:** the implementer of SL-62, and the reviewer of this plan.
 > - **Decision:** the tree gains two optional fields and no node type. The spec file `docs/spec/layout-blocks.md` is the one home of the layout block rules.
 
-**Status:** draft. **Read next:** [spec](spec.md#2-scenarios), [tasks](tasks.md).
+**Status:** current. **Read next:** [spec](spec.md#2-scenarios), [tasks](tasks.md).
 
 ## 1. Approach
 
@@ -80,7 +80,7 @@ No new dependency, export or option.
 |---|---|
 | Simplicity: no structure for a future need | Pass. No card node and no layout model: views read cards from the children by FR-003. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. The pass reuses the tree, the container attributes and the schema check. |
-| Appetite: forecast of code and config | About 260 of 300: the pass 170, the alert title 50, `kpi` wiring 20 and tree types 20. Tests about 200, test data about 1,800, review fixes about 680. |
+| Appetite: forecast of code and config | About 260 of 300 forecast; 166 built. The alert title sits in the same pass. Tests 205 and test data 758 before review; the cases are shorter than forecast. |
 | Regular expressions | Pass. The pass compares attribute values as strings. No pattern repeats a group (FR-012). |
 
 ## 7. Read next
