@@ -26,6 +26,9 @@
       "entry": ["src/node-adapter.ts", "src/binary-adapter.ts"],
       "project": ["src/**/*.ts"]
     },
+    "tools/spec-extract": {
+      "project": ["src/**/*.ts"]
+    },
     "tools/factory": {
       "entry": ["test/**/*.test.ts", "test/scenarios/conformance-fixture.ts"],
       "project": ["src/**/*.ts", "test/**/*.ts"]

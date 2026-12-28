@@ -1,6 +1,6 @@
 {
   "id": "syn-alert-not-001",
-  "requirement": "R-SYN-001",
+  "requirement": "R-SYN-108",
   "classes": ["parser"],
   "since": "1.0",
   "input": {

@@ -4,6 +4,7 @@ packages:
   - packages/cli
   - packages/schemas
   - tools/conformance
+  - tools/spec-extract
   - packages/view
   - tools/factory
 

@@ -412,6 +412,12 @@ importers:
         specifier: 'catalog:'
         version: 0.161.0
 
+  tools/spec-extract:
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+
 packages:
 
   '@antfu/install-pkg@2.1.0':
