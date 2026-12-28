@@ -3,12 +3,12 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { parseSync } from "oxc-parser";
 import { expect, test } from "vitest";
 
 const ROOT = join(import.meta.dirname, "../../../..");
 const FIXTURE = "packages/core/test/lint/fixtures/slow-regexes.ts";
 const SOURCES = ["packages/core/src", "packages/assets/src", "packages/cli/src"];
-const COMMENT = /\/\*([\s\S]*?)\*\/|\/\/([^\n]*)/gu;
 const DIRECTIVE = /^\s*(?:oxlint|eslint)-disable(?:-next-line|-line)?(?=\s|$)([\s\S]*)$/u;
 const RULES = ["regexp/no-super-linear-backtracking", "regexp/no-super-linear-move"];
 
@@ -26,9 +26,10 @@ function turnsOffRegexRules(comment: string): boolean {
   return rules === "" || /regexp\/|no-super-linear/u.test(rules);
 }
 
+/** The comments of a TypeScript source, read by a parser, so a string or regex holds none. */
 function findRegexDisables(source: string): string[] {
-  return [...source.matchAll(COMMENT)]
-    .map((match) => match[1] ?? match[2] ?? "")
+  return parseSync("source.ts", source)
+    .comments.map((comment) => comment.value)
     .filter(turnsOffRegexRules);
 }
 
@@ -117,8 +118,27 @@ test.each([
   "// oxlint-disable-next-line id-length -- regexp is named in the reason only",
   "// see https://example.org/oxlint-disable",
   "/* a comment about regexp rules */",
+  'const open = "/*"; const close = "*/";',
 ])("the disable check passes %j", (comment) => {
   expect(findRegexDisables(`${comment}\nconst blanks = 1;\n`)).toEqual([]);
+});
+
+test("a string that holds a comment start hides no disable", () => {
+  const source =
+    'const open = "/*";\n// oxlint-disable-next-line\nconst blanks = 1;\nconst close = "*/";\n';
+  expect(findRegexDisables(source)).toHaveLength(1);
+});
+
+test("no folder below the root holds its own lint config, which could turn the rules off", () => {
+  const skipped = /(?:^|\/)(?:node_modules|\.git|dist|\.stryker-tmp)(?:\/|$)/u;
+  const listed = readdirSync(ROOT, { recursive: true, encoding: "utf8" }).filter(
+    (file) => !skipped.test(file),
+  );
+  const nested = listed.filter((file) =>
+    /\/(?:\.?oxlintrc\.json|\.eslintrc(?:\.\w+)?|eslint\.config\.\w+)$/u.test(file),
+  );
+  expect(listed.length).toBeGreaterThan(100);
+  expect(nested).toEqual([]);
 });
 
 test("no source file turns off a regexp rule, or every rule, with a lint comment", () => {
