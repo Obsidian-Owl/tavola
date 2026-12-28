@@ -94,10 +94,11 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 |---|---|---|---|---|
 | `@tavola/core` | `micromark` | 4.0.3 | CommonMark parser | ENG-02 |
 | `@tavola/core` | `micromark-extension-gfm` | 3.0.0 | GFM syntax for micromark | ENG-02 |
-| `@tavola/core` | `decode-named-character-reference` | 1.3.0 | Decodes named character references. micromark already uses it. | ENG-02, U50 |
-| `@tavola/core` | `micromark-util-decode-string` | 2.0.1 | Decodes escapes and references in strings. micromark already uses it. | ENG-02, U50 |
-| `@tavola/core` | `micromark-util-decode-numeric-character-reference` | 2.0.2 | Decodes numeric character references. micromark already uses it. | ENG-02, U50 |
-| `@tavola/core` | `micromark-util-normalize-identifier` | 2.0.1 | Normalises link and footnote labels. micromark already uses it. | ENG-02, U50 |
+| `@tavola/core` | `micromark-util-edit-map` (patched) | 1.0.0 | Event edits | U77 |
+| `@tavola/core` | `decode-named-character-reference` | 1.3.0 | Decodes named character references. | ENG-02, U50 |
+| `@tavola/core` | `micromark-util-decode-string` | 2.0.1 | Decodes escapes and references in strings. | ENG-02, U50 |
+| `@tavola/core` | `micromark-util-decode-numeric-character-reference` | 2.0.2 | Decodes numeric character references. | ENG-02, U50 |
+| `@tavola/core` | `micromark-util-normalize-identifier` | 2.0.1 | Normalises link and footnote labels. | ENG-02, U50 |
 | `@tavola/core` | `@tavola/schemas` | Same release | Schema checks and the type keywords of block bodies. It has no runtime dependency. | U55 |
 | `@tavola/schemas` (build time only) | ajv, with standalone code output | 8.20.0 | Compiles JSON Schema validators at build time. The build inlines its runtime helpers, which this pin covers. | ENG-02 |
 | `@tavola/lsp` | `vscode-languageserver`, `vscode-languageserver-textdocument` | 11.0.2, 1.0.16 | Language server framework and its text document library | ENG-03 |
@@ -109,7 +110,7 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | `@tavola/index` | `granite-embedding-small-english-r2` from IBM, as the int8 ONNX files `onnx/model_quantized.onnx`, `onnx/model_quantized.onnx_data` and `tokenizer.json` of the Hugging Face repository `onnx-community/granite-embedding-small-english-r2-ONNX` | Commit `1dc7835ba0cb9c76a3618d0bf0c427c97671b3c8`. SHA-256 in the same order: `a3fad524afc3f060216a8ddbb1ac89c9b6498fba8995b5718bde879076a2e9ba`, `1f4cf47e4adec7f7ae09db03d071ba8667e07f9a4203142c7efa8d37fe453597`, `feeb83348dcb033bc6b9d2e1f7906ca9eb2d122845000c9416d894d7c2927149`. The build checks each hash. | The default embedding model: Apache-2.0, 384 dimensions, 8,192 tokens, English. The Hugging Face ONNX community converted it. | AGT-13, U56 |
 | Reference only, not a dependency | `github-slugger` | 2.0.0 | Not the reference: it drops `Join_Control` ([SL-59 research](../../features/024-heading-ids/research.md#2-the-kept-characters)) | SYN-06, U72 |
 
-`@tavola/core` has no other third-party runtime dependency. The four helpers and the first-party `@tavola/schemas` and `@tavola/assets` add no package to its tree (U65). The Go and Python wrappers have none (ENG-02, ENG-07).
+`@tavola/core` has no other third-party runtime dependency. The five `micromark-util` and decode helpers above, which micromark already uses, and the first-party `@tavola/schemas` and `@tavola/assets` add no package to its tree (U65). The Go and Python wrappers have none (ENG-02, ENG-07).
 
 ## 7. Tools
 

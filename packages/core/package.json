@@ -25,6 +25,7 @@
     "micromark-util-normalize-identifier": "catalog:"
   },
   "devDependencies": {
+    "micromark-util-edit-map": "catalog:",
     "micromark-util-types": "catalog:",
     "oxc-parser": "catalog:",
     "yaml": "catalog:"
