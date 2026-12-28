@@ -128,12 +128,16 @@ test.each(COPIES)(
   },
 );
 
-/** The milliseconds that one parse of `text` takes. */
+/** The least of three timings of one parse of `text`, in milliseconds, so one stall can't fail. */
 function parseTime(text: string): number {
   const bytes = new TextEncoder().encode(text);
-  const started = performance.now();
-  parse(bytes);
-  return performance.now() - started;
+  let least = Number.POSITIVE_INFINITY;
+  for (let run = 0; run < 3; run += 1) {
+    const started = performance.now();
+    parse(bytes);
+    least = Math.min(least, performance.now() - started);
+  }
+  return least;
 }
 
 test.each([
