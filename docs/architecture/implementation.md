@@ -215,7 +215,7 @@ The suite runs in CI at four points ([engineering §7](engineering.md#7-ci-on-gi
 |---|---|
 | Keywords | Normative text uses the BCP 14 keywords, in capitals only. |
 | Requirement ids | Each normative requirement has an id of the form `R-<AREA>-<NNN>`, for example `R-PKG-003`. |
-| Coverage | CI fails when a requirement has no case. |
+| Coverage | CI fails when a requirement has no case and no row in the gap list ([conformance §2](../spec/conformance.md#2-conformance-case)). |
 | Style | The specification uses ASD-STE100 ([documentation standard §5](../STANDARD.md#5-rules-for-sentences-asd-ste100)). |
 
 ### 4.4 Published addresses

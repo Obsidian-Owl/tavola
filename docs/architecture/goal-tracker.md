@@ -55,16 +55,16 @@ The count holds each case file whose classes hold `parser`, under the area with 
 
 | Area | Prefixes | Cases | Target | Owner |
 |---|---|---|---|---|
-| Base syntax | `syn-base`, `syn-alert`, `syn-footnote` | 9 | 80 | SL-66 |
-| Encoding and mode | `syn-encoding`, `syn-mode` | 4 | 30 | SL-66 |
-| Front matter and version | `syn-front-matter`, `syn-fields`, `syn-version` | 10 | 40 | SL-66 |
-| Tavola YAML | `syn-yaml` | 0 | 50 | SL-66 |
-| Rich blocks | `syn-rich` | 13 | 40 | SL-66 |
-| Raw HTML and comments | `syn-html` | 8 | 20 | SL-66 |
-| Reserved containers | `syn-container` | 5 | 20 | SL-66 |
+| Base syntax | `syn-base`, `syn-alert`, `syn-footnote` | 9 | 80 | SL-68 |
+| Encoding and mode | `syn-encoding`, `syn-mode` | 4 | 30 | SL-69 |
+| Front matter and version | `syn-front-matter`, `syn-fields`, `syn-version` | 10 | 40 | SL-69 |
+| Tavola YAML | `syn-yaml` | 0 | 50 | SL-69 |
+| Rich blocks | `syn-rich` | 13 | 40 | SL-70 |
+| Raw HTML and comments | `syn-html` | 8 | 20 | SL-68 |
+| Reserved containers | `syn-container` | 5 | 20 | SL-68 |
 | Ids and slugs | `syn-id` | 10 | 40 | SL-59 |
-| Assets | `pkg` | 27 | 40 | SL-66 |
-| Limits | `syn-limit` | 0 | 40 | SL-66 |
+| Assets | `pkg` | 27 | 40 | SL-70 |
+| Limits | `syn-limit` | 0 | 40 | SL-70 |
 | Other | none | 0 | none | none |
 | Total | all | 86 | 400 | none |
 
@@ -72,5 +72,5 @@ The count holds each case file whose classes hold `parser`, under the area with 
 
 | Proof | Verdict | Latest results | Trend |
 |---|---|---|---|
-| ENG-10 | partly | ENG-10 Core parser mutation score, `all` set: 78.8% against 80% at M2 (partly, 2026-12-27, [SL-57 report §1](../../features/016-mutation-score-trial/report.md#1-scores)). | first |
+| ENG-10 | partly | ENG-10 Core parser mutation score, `all` set: 78.8% against 80% at M2 (partly, 2026-12-27, [SL-57 report §1](../../features/016-mutation-score-trial/report.md#1-scores)). ENG-10 Mutation score of the conformance cases alone, `cases` set, core and assets: 56.6% of 4,574 mutants: core 53.2%, assets 82.1% (baseline, 2026-12-28, [SL-66 plan §6](../../features/025-parser-case-backfill/plan.md#6-gates)). | first, baseline |
 | U70 | baseline | U70 SL-64: agent HTML documents that v1 can express: 2 of 26 now; 12 of 26 (46.2%) with layout blocks (baseline, 2026-12-28, [SL-64 report §2](../../features/023-html-coverage-audit/report.md#2-coverage)). | baseline |

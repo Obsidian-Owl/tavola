@@ -1,6 +1,6 @@
 {
   "id": "syn-rich-nested-001",
-  "requirement": "R-SYN-004",
+  "requirement": "R-SYN-414",
   "classes": ["parser"],
   "since": "1.0",
   "input": {

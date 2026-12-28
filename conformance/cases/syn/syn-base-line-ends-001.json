@@ -1,6 +1,6 @@
 {
   "id": "syn-base-line-ends-001",
-  "requirement": "R-SYN-001",
+  "requirement": "R-SYN-701",
   "classes": ["parser"],
   "since": "1.0",
   "input": {

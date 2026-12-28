@@ -23,6 +23,7 @@ export interface ExpectedDiagnostic {
 
 export interface ConformanceCase {
   id: string;
+  requirement: string;
   classes: string[];
   fileName: string;
   bytes: Buffer;
@@ -30,8 +31,10 @@ export interface ConformanceCase {
   diagnostics: ExpectedDiagnostic[];
 }
 
-const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const REQUIREMENT = /^R-[A-Z]+-[0-9]{3}$/;
+/** A case id: groups of lowercase letters and digits, joined by single hyphens. */
+export const CASE_ID: RegExp = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/** A requirement id, such as `R-SYN-101`. */
+export const REQUIREMENT: RegExp = /^R-[A-Z]+-[0-9]{3}$/;
 const VERSION = /^[0-9]+\.[0-9]+$/;
 const FILES_PREFIX = "conformance/files/";
 
@@ -86,7 +89,42 @@ function readPathInput(suite: string, path: string, file: string): Buffer {
   return readFileSync(target);
 }
 
-/** The file name and the exact bytes of a case input: `{"text", "fileName"}` or `{"path"}`. */
+/** The most bytes that a `parts` input may give: above the file limit of pins §10 (U73). */
+const PARTS_LIMIT = 40 * 1024 * 1024;
+
+/** The bytes of a `parts` input: each part's text, `times` times, in order (U73). */
+function readPartsInput(parts: unknown, file: string): Buffer {
+  assertRule(
+    Array.isArray(parts) && parts.length > 0,
+    file,
+    "input.parts must list one or more parts",
+  );
+  const pieces: { bytes: Buffer; times: number }[] = [];
+  let total = 0;
+  for (const part of parts) {
+    assertRule(isRecord(part) && typeof part.text === "string", file, "each part must hold text");
+    const times: unknown = part.times ?? 1;
+    assertRule(
+      typeof times === "number" && Number.isSafeInteger(times) && times >= 1,
+      file,
+      "part times must be a whole number of 1 or more",
+    );
+    const bytes = Buffer.from(part.text, "utf8");
+    total += bytes.length * times;
+    assertRule(total <= PARTS_LIMIT, file, "input.parts gives more than 40 MiB");
+    pieces.push({ bytes, times });
+  }
+  const output = Buffer.alloc(total);
+  let at = 0;
+  for (const { bytes, times } of pieces) {
+    const end = at + bytes.length * times;
+    if (end > at) output.fill(bytes, at, end);
+    at = end;
+  }
+  return output;
+}
+
+/** The file name and the exact bytes of a case input: `{"text", "fileName"}`, `{"parts", "fileName"}` or `{"path"}`. */
 function readInput(
   suite: string,
   input: Record<string, unknown>,
@@ -100,10 +138,15 @@ function readInput(
   ) {
     return { fileName: input.fileName, bytes: Buffer.from(input.text, "utf8") };
   }
+  if (keys === "fileName,parts" && typeof input.fileName === "string") {
+    return { fileName: input.fileName, bytes: readPartsInput(input.parts, file) };
+  }
   if (keys === "path" && typeof input.path === "string") {
     return { fileName: basename(input.path), bytes: readPathInput(suite, input.path, file) };
   }
-  throw new RunStop(`${file}: input must be {"text", "fileName"} or {"path"}`);
+  throw new RunStop(
+    `${file}: input must be {"text", "fileName"}, {"parts", "fileName"} or {"path"}`,
+  );
 }
 
 function loadCase(suite: string, file: string): ConformanceCase {
@@ -116,7 +159,7 @@ function loadCase(suite: string, file: string): ConformanceCase {
   assertRule(isRecord(value), file, "the case must be a JSON object");
   const { id, requirement, classes, since, input, expect } = value;
   assertRule(
-    typeof id === "string" && ID.test(id),
+    typeof id === "string" && CASE_ID.test(id),
     file,
     "id must hold lowercase letters, digits and hyphens",
   );
@@ -145,7 +188,8 @@ function loadCase(suite: string, file: string): ConformanceCase {
     "expect.diagnostics must list rule, severity, location.startLine and location.startColumn",
   );
   const { fileName, bytes } = readInput(suite, input, file);
-  return { id, classes, fileName, bytes, tree: expect.tree, diagnostics: expect.diagnostics };
+  const { tree, diagnostics } = expect;
+  return { id, requirement, classes, fileName, bytes, tree, diagnostics };
 }
 
 /** Each case under the cases folder of the suite, in path order. Throws RunStop on the first broken case. */

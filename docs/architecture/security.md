@@ -169,7 +169,7 @@ Trusted viewer code applies fixed limits, with a fallback for each limit (SEC-17
 |---|---|
 | File size | Plain-text view, and a validator error |
 | Body bytes; parse time | Plain-text view |
-| Front matter, without the signature line (line 2 only when it matches `signature-candidate` of [tavola-grammar](../spec/tavola-grammar.md#3-front-matter-and-the-version-line)) | The file reads as plain Markdown. |
+| Front matter, without the signature line (line 2 only when it matches `signature-candidate` of [tavola-grammar](../spec/tavola-grammar.md#3-front-matter-and-the-version-line)) | The file is in plain mode with no fields, whatever its version line or name ([R-SYN-903](../spec/tavola-grammar.md#10-limits)). |
 | Depth of block containers (lists, block quotes) | Deeper content as plain text |
 | Depth of inline elements | Deeper inline elements as flat text |
 | YAML and JSON in a block: depth and nodes | The block shows its source as code. |

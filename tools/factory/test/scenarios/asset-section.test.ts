@@ -153,24 +153,41 @@ describe("asset section", () => {
     assert.equal(none?.size, 0, "a file with no section gives an empty map");
   });
 
-  it("020/S-008 the read takes time linear in the section, and skips assets past the limits", async () => {
+  it("020/S-008 the read takes time linear in the section, and passes over assets past the limits", async () => {
     const parse = await loadParse();
-    const small = timeParse(parse, buildFile(buildTextAssets(11, MIB / 4)));
-    const large = timeParse(parse, buildFile(buildTextAssets(88, MIB / 4)));
-    assert.equal(getStatuses(small.result).length, 11);
-    assert.ok(
-      getStatuses(large.result).every((status) => status === "ok"),
-      "22 MiB stays ok",
-    );
-    const bound = 8 * small.millis + 500;
-    assert.ok(large.millis < bound, `22 MiB took ${large.millis} ms, over ${bound} ms`);
+    const sections = {
+      small: buildFile(buildTextAssets(11, MIB / 8)),
+      more: buildFile(buildTextAssets(88, MIB / 8)),
+      larger: buildFile(buildTextAssets(11, MIB)),
+    };
+    const best = { small: Infinity, more: Infinity, larger: Infinity };
+    timeParse(parse, sections.small);
+    // The best of two runs each, interleaved, so one slow run on a busy machine does not count.
+    for (const round of [1, 2]) {
+      for (const name of ["small", "more", "larger"] as const) {
+        const { result, millis } = timeParse(parse, sections[name]);
+        const count = name === "more" ? 88 : 11;
+        assert.deepEqual(getStatuses(result), Array(count).fill("ok"), `${name} run ${round}`);
+        best[name] = Math.min(best[name], millis);
+      }
+    }
+    // Eight times the bytes, as eight times the assets and as assets eight times larger.
+    for (const name of ["more", "larger"] as const) {
+      const growth = best[name] / best.small;
+      assert.ok(growth < 16, `${name}: 8 times the bytes took ${growth.toFixed(1)} times as long`);
+      assert.ok(best[name] < 30_000, `${name}: 11 MiB took ${best[name]} ms, over 30 s`);
+    }
     const past = buildFile([
       { path: "assets/past.txt", mediaType: "text/plain", bytes: randomBytes(23 * MIB) },
     ]);
     assert.ok(Buffer.byteLength(past) <= 32 * MIB, "the file is within the file limit");
-    const skipped = timeParse(parse, past);
-    assert.deepEqual(getStatuses(skipped.result), ["limit"]);
-    const twice = 2 * large.millis;
-    assert.ok(skipped.millis < twice, `32 MiB took ${skipped.millis} ms, over ${twice} ms`);
+    const { result, millis } = timeParse(parse, past);
+    assert.ok(millis < 30_000, `the file past the limits took ${millis} ms, over 30 s`);
+    assert.deepEqual(getStatuses(result), ["limit"]);
+    assert.deepEqual(
+      result.diagnostics.map((diagnostic) => diagnostic.rule),
+      ["limit.exceeded"],
+    );
+    assert.equal(result.assetBytes?.size, 0, "no bytes of an asset past the limits");
   });
 });

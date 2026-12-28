@@ -1,6 +1,6 @@
 {
   "id": "syn-container-edge-002",
-  "requirement": "R-SYN-009",
+  "requirement": "R-SYN-605",
   "classes": ["parser"],
   "since": "1.0",
   "input": {

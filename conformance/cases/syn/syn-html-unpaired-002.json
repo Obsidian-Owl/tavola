@@ -1,6 +1,6 @@
 {
   "id": "syn-html-unpaired-002",
-  "requirement": "R-SYN-008",
+  "requirement": "R-SYN-708",
   "classes": ["parser"],
   "since": "1.0",
   "input": {

@@ -67,6 +67,14 @@ description = "Build, then run the conformance suite through the Node adapter, a
 depends = ["types"]
 run = 'node tools/conformance/src/cli.ts run --adapter "node tools/conformance/src/node-adapter.ts"'
 
+[tasks."spec:extract"]
+description = "Write each example of the specification as a conformance case"
+run = "node tools/spec-extract/src/cli.ts"
+
+[tasks."conformance:coverage"]
+description = "Fail on a stale written case, or on a requirement with no case outside the gap list; with BASE, on a rule that joined the gap list"
+run = ["node tools/spec-extract/src/cli.ts --check", 'node tools/conformance/src/cli.ts coverage ${BASE:+--base "$BASE"}']
+
 [tasks."factory:test"]
 description = "Run the factory tool tests with coverage gates"
 # The 004 and 008 scenarios delete and rebuild packages/*/dist, so wait for the tasks that build or read it.
@@ -130,4 +138,4 @@ run = [
 
 [tasks.ci]
 description = "Run every check that CI runs"
-depends = ["format", "lint", "types", "knip", "test:unit", "test:browser", "conformance", "factory:test", "factory:check", "speckit:drift", "calm:validate", "workflows:check", "docs:check"]
+depends = ["format", "lint", "types", "knip", "test:unit", "test:browser", "conformance", "conformance:coverage", "factory:test", "factory:check", "speckit:drift", "calm:validate", "workflows:check", "docs:check"]
