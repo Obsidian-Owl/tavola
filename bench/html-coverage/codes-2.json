@@ -1,0 +1,431 @@
+[
+ {
+  "id": "G01",
+  "patterns": [
+   "P01",
+   "L01",
+   "X07",
+   "A02",
+   "A04"
+  ],
+  "main": "app",
+  "mixed": false,
+  "bin": "app",
+  "note": "Triage board whose main use is dragging tickets between Now/Next/Later/Cut columns and copying the result as markdown; tag click filters cards."
+ },
+ {
+  "id": "G02",
+  "patterns": [
+   "P01",
+   "A02"
+  ],
+  "main": "app",
+  "mixed": false,
+  "bin": "app",
+  "note": "Throwaway drag-to-reorder prototype; the point of the page is to feel the drag interaction, the design notes are secondary text."
+ },
+ {
+  "id": "G03",
+  "patterns": [
+   "P01",
+   "P02",
+   "L01",
+   "X08"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "gap",
+  "note": "Design-token reference: colour swatches, type specimens and spacing bars shown as the content itself (X08); copy buttons treated as chrome."
+ },
+ {
+  "id": "G04",
+  "patterns": [
+   "P01",
+   "X08"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "gap",
+  "note": "Design-system sheet of colour swatches, type scale, spacing, radii and rendered UI components; inputs are specimens, not controls."
+ },
+ {
+  "id": "G05",
+  "patterns": [
+   "P01",
+   "P02",
+   "L02",
+   "A01",
+   "A03"
+  ],
+  "main": "app",
+  "mixed": false,
+  "bin": "app",
+  "note": "Concept explainer built around a live quarter-car simulation driven by sliders, with IRI readouts; formulas are raw TeX text, not set maths."
+ },
+ {
+  "id": "G06",
+  "patterns": [
+   "P01",
+   "P03",
+   "L03",
+   "X06"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "gap",
+  "note": "PR review with a unified diff and numbered review notes pinned to diff lines in the margin (X06); titled Motivation/Focus boxes."
+ },
+ {
+  "id": "G07",
+  "patterns": [
+   "P01",
+   "P03",
+   "P06",
+   "X01",
+   "X10"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "gap",
+  "note": "Deploy flowchart whose legend gives meaning to node/edge colour and style (failure path, success terminal), and clicking a step opens its own detail panel."
+ },
+ {
+  "id": "G08",
+  "patterns": [
+   "P01",
+   "A02",
+   "A04"
+  ],
+  "main": "app",
+  "mixed": false,
+  "bin": "app",
+  "note": "Prompt tuner: reader edits a template (contenteditable) and sees three samples re-render live, then copies the prompt out."
+ },
+ {
+  "id": "G09",
+  "patterns": [
+   "P01",
+   "P03",
+   "L01",
+   "X08",
+   "A01"
+  ],
+  "main": "document",
+  "mixed": true,
+  "bin": "gap",
+  "note": "Card component variant matrix shown as visual specimen in a grid; padding/border/shadow controls restyle it but the six variants read without them."
+ },
+ {
+  "id": "G10",
+  "patterns": [
+   "P01",
+   "P02",
+   "P05",
+   "L01",
+   "L02",
+   "X03"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "gap",
+  "note": "Dashboard with KPI tiles, bar and donut charts, a service table, and sparklines that carry the trend of each metric (X03)."
+ },
+ {
+  "id": "H01",
+  "patterns": [
+   "P01",
+   "L04"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "layout",
+  "note": "Lightning-talk outline: numbered list plus talking points in collapsible sections that hold the content."
+ },
+ {
+  "id": "H02",
+  "patterns": [
+   "P01",
+   "P02",
+   "L02",
+   "L03"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "layout",
+  "note": "Mutation-screen report: three stat tiles, a toned titled verdict box, and result tables; row tints echo the Note column text."
+ },
+ {
+  "id": "H03",
+  "patterns": [
+   "P01",
+   "P03"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "v1",
+  "note": "Plain markdown-like plan: headings, lists, emoji status, and a file tree in a preformatted block."
+ },
+ {
+  "id": "H04",
+  "patterns": [
+   "P01",
+   "P02",
+   "P04",
+   "P05",
+   "P07",
+   "P08",
+   "P10",
+   "P11",
+   "P13",
+   "L01",
+   "L02",
+   "X03",
+   "X07"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "gap",
+  "note": "Long research dashboard with TOC, PNG figures, DataTables (sort plus search filter), Plotly scatter/line with hover plus a heatmap and sunburst."
+ },
+ {
+  "id": "H05",
+  "patterns": [
+   "P01",
+   "P03",
+   "L01"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "layout",
+  "note": "Strategy brief: four process-step cards in a grid and prompt/JSON code blocks; icons decorative (Tailwind CDN missing breaks render)."
+ },
+ {
+  "id": "H06",
+  "patterns": [
+   "P01",
+   "P08",
+   "P10",
+   "L01"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "layout",
+  "note": "Art gallery of PNG/GIF assets in a card grid with jump links to sections; status chips are plain text."
+ },
+ {
+  "id": "H07",
+  "patterns": [
+   "P01",
+   "P02",
+   "P03",
+   "X09",
+   "A01",
+   "A03"
+  ],
+  "main": "document",
+  "mixed": true,
+  "bin": "gap",
+  "note": "Maths exposition set with MathJax (X09) and Lean code; percolation simulations with sliders are secondary to the proof text."
+ },
+ {
+  "id": "H08",
+  "patterns": [
+   "P01",
+   "P02",
+   "L01"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "layout",
+  "note": "Prompting analysis with a grid of comparison cards, a patterns table, vocabulary chips and lists."
+ },
+ {
+  "id": "H09",
+  "patterns": [
+   "P01",
+   "P02",
+   "L01",
+   "L02",
+   "L03",
+   "X03"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "gap",
+  "note": "Code review report with stat tiles, a score gauge and score/coverage progress bars (X03), and severity-titled issue boxes."
+ },
+ {
+  "id": "H10",
+  "patterns": [
+   "P01",
+   "P02",
+   "P05",
+   "P06",
+   "P08",
+   "L02",
+   "L03",
+   "X01",
+   "X02",
+   "X03",
+   "A01"
+  ],
+  "main": "document",
+  "mixed": true,
+  "bin": "gap",
+  "note": "PM field guide with nav, KPI tiles, burndown/velocity/donut/S-curve charts, Gantt (X03), WBS tree and iron-triangle diagram (X02), critical path in colour (X01); offline Ask chatbot and search are side features."
+ },
+ {
+  "id": "H11",
+  "patterns": [
+   "P01",
+   "P02",
+   "P06",
+   "P08",
+   "L01",
+   "L02",
+   "L03",
+   "X01",
+   "X04"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "gap",
+  "note": "Build book with a side-view schematic drawing of the cutter (X04), block diagrams where red lines mark the power chain (X01), stat strip, titled design-change box and tables."
+ },
+ {
+  "id": "H12",
+  "patterns": [
+   "P01",
+   "P02",
+   "P05",
+   "P13",
+   "L02",
+   "X05"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "gap",
+  "note": "Insights dashboard split into 19 tabs showing one panel at a time (X05), with bar lists, doughnuts and hover tooltips carrying per-item detail."
+ },
+ {
+  "id": "H13",
+  "patterns": [
+   "P01",
+   "A01",
+   "X01"
+  ],
+  "main": "app",
+  "mixed": false,
+  "bin": "app",
+  "note": "Graph viewer shell: needs a session id and controls to fetch and render a server SVG; edge colour/dash legend carries meaning."
+ },
+ {
+  "id": "H14",
+  "patterns": [
+   "P01",
+   "P02",
+   "P03",
+   "P07",
+   "P08",
+   "L01"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "layout",
+  "note": "Engineering guide: TOC, many code blocks with before/after side by side, warning notes, checklists with glyph markers."
+ },
+ {
+  "id": "H15",
+  "patterns": [
+   "P01",
+   "P02",
+   "P03",
+   "P06",
+   "L01",
+   "L02",
+   "L03"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "layout",
+  "note": "Incident explainer: schema cards side by side, titled problem/option boxes, stat tiles, a simple data-flow diagram, and a dated timeline that reads as an ordered list."
+ },
+ {
+  "id": "H16",
+  "patterns": [
+   "P01",
+   "P02",
+   "P03",
+   "P06",
+   "P10",
+   "L03",
+   "X08"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "gap",
+  "note": "OG/share review with tables, code, arrow flows, titled status boxes, and mock link-preview cards showing the UI as content (X08)."
+ },
+ {
+  "id": "H17",
+  "patterns": [
+   "P01",
+   "P02",
+   "L03"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "layout",
+  "note": "Audit report of tables and severity-titled finding boxes; otherwise plain text."
+ },
+ {
+  "id": "H18",
+  "patterns": [
+   "P01",
+   "P02",
+   "P03",
+   "P08",
+   "L01",
+   "L03"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "layout",
+  "note": "Architecture report with TOC, overview cards, ASCII box diagram (preformatted text, collapses in render), tables and titled lesson/boundary boxes."
+ },
+ {
+  "id": "H19",
+  "patterns": [
+   "P01",
+   "P02",
+   "P03",
+   "P06",
+   "P08",
+   "L01",
+   "L03",
+   "L04",
+   "X05"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "gap",
+  "note": "Spec page with persona tabs and an 8-step back/next stepper that show one panel at a time (X05), a data-flow diagram, comparison cards and collapsible deep dives."
+ },
+ {
+  "id": "H20",
+  "patterns": [
+   "P01",
+   "P02",
+   "P03",
+   "P05",
+   "P06",
+   "P08",
+   "L01",
+   "L03"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "layout",
+  "note": "RFC with pipeline flows, token-budget bar charts, cards and titled decision boxes; small coverage SVG sketches only restate the text."
+ }
+]

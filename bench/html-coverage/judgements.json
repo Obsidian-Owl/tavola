@@ -1,0 +1,19 @@
+{
+ "codes": {"site":"a website page: portfolio, product site, blog, course or news site","product":"a product, app or game screen, or its mockup","template":"a template, or the output of a program run","builder":"output of a docs builder such as Quarto","date":"last commit before 2026","marker":"no marker names an agent as the writer of the page","privacy":"personal data of a private person","copy":"a saved copy of a page from elsewhere"},
+ "pass": [7,18,23,32,45,46,55,72,78,79,89,92,93,102,103,110,116,135,142,150],
+ "reject": {
+  "0":"site","1":"date","2":"date","3":"product","4":"product","5":"product","6":"site","8":"date","9":"site","10":"date",
+  "11":"site","12":"marker","13":"product","14":"date","15":"template","16":"date","17":"site","19":"date","20":"date","21":"product",
+  "22":"date","24":"site","25":"product","26":"privacy","27":"date","28":"site","29":"date","30":"product","31":"marker","33":"product",
+  "34":"product","35":"product","36":"date","37":"date","38":"template","39":"builder","40":"site","41":"template","42":"date","43":"site",
+  "44":"product","47":"date","48":"date","49":"site","50":"site","51":"copy","52":"date","53":"date","54":"site","56":"date",
+  "57":"date","58":"date","59":"date","60":"product","61":"product","62":"product","63":"template","64":"site","65":"site","66":"product",
+  "67":"product","68":"product","69":"template","70":"site","71":"product","73":"site","74":"product","75":"site","76":"product","77":"marker",
+  "80":"date","81":"product","82":"site","83":"marker","84":"site","85":"date","86":"date","87":"date","88":"product","90":"product",
+  "91":"date","94":"date","95":"site","96":"site","97":"template","98":"product","99":"site","100":"date","101":"date","104":"site",
+  "105":"product","106":"date","107":"builder","108":"builder","109":"date","111":"template","112":"site","113":"product","114":"marker","115":"date",
+  "117":"site","118":"product","119":"site","120":"site","121":"site","122":"template","123":"site","124":"date","125":"product","126":"product",
+  "127":"site","128":"site","129":"site","130":"site","131":"date","132":"product","133":"site","134":"product","136":"site","137":"site",
+  "138":"site","139":"date","140":"template","141":"date","143":"product","144":"site","145":"date","146":"site","147":"site","148":"product","149":"template"
+ }
+}

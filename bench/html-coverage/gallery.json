@@ -1,0 +1,102 @@
+[
+ {
+  "id": "G01",
+  "group": "gallery",
+  "repo": "anthropics/html-effectiveness",
+  "commit": "58c305be97f47b26b678f2c07dec01d4242268ec",
+  "path": "18-editor-triage-board.html",
+  "licence": "MIT",
+  "sha256": "a2a4ba2691c2532dbe67da5bbeb183bbdee5e9027c7006fba6dce18de7347988",
+  "bytes": 18577
+ },
+ {
+  "id": "G02",
+  "group": "gallery",
+  "repo": "anthropics/html-effectiveness",
+  "commit": "58c305be97f47b26b678f2c07dec01d4242268ec",
+  "path": "08-prototype-interaction.html",
+  "licence": "MIT",
+  "sha256": "aba8e9b2cc60898bea2f2df963171401c3f07743809039785066f9526db7b709",
+  "bytes": 10803
+ },
+ {
+  "id": "G03",
+  "group": "gallery",
+  "repo": "dogum/html-artifacts",
+  "commit": "d54982f5da13392481f122b533b4ab9a8b2dc3d9",
+  "path": "docs/examples/08-design-tokens.html",
+  "licence": "Apache-2.0",
+  "sha256": "32f4a9df71bb7f2e1e4ff73b3b2614d54790cb5105222df250566141c162a9e8",
+  "bytes": 10804
+ },
+ {
+  "id": "G04",
+  "group": "gallery",
+  "repo": "anthropics/html-effectiveness",
+  "commit": "58c305be97f47b26b678f2c07dec01d4242268ec",
+  "path": "05-design-system.html",
+  "licence": "MIT",
+  "sha256": "b492cc28d3663edae8050cc7f8cd2d693c6601146d5a363e84e69b0f0cdc46ca",
+  "bytes": 18092
+ },
+ {
+  "id": "G05",
+  "group": "gallery",
+  "repo": "dogum/html-artifacts",
+  "commit": "d54982f5da13392481f122b533b4ab9a8b2dc3d9",
+  "path": "docs/examples/02-iri-explainer.html",
+  "licence": "Apache-2.0",
+  "sha256": "b1e58ba60c2b5824f422a86fc72d761d3cad9e0326865254597fdcbaa37d4ff9",
+  "bytes": 17350
+ },
+ {
+  "id": "G06",
+  "group": "gallery",
+  "repo": "dogum/html-artifacts",
+  "commit": "d54982f5da13392481f122b533b4ab9a8b2dc3d9",
+  "path": "docs/examples/07-code-review.html",
+  "licence": "Apache-2.0",
+  "sha256": "de9caf882c9002c34c8a9b9c2bb7529cc5516293fe0c7d00659ca5b7979535e1",
+  "bytes": 18510
+ },
+ {
+  "id": "G07",
+  "group": "gallery",
+  "repo": "anthropics/html-effectiveness",
+  "commit": "58c305be97f47b26b678f2c07dec01d4242268ec",
+  "path": "13-flowchart-diagram.html",
+  "licence": "MIT",
+  "sha256": "1bd5e80e3363c77b262867a4b03ec39cbc2ce82af88650de5e238407680ff4cf",
+  "bytes": 15278
+ },
+ {
+  "id": "G08",
+  "group": "gallery",
+  "repo": "anthropics/html-effectiveness",
+  "commit": "58c305be97f47b26b678f2c07dec01d4242268ec",
+  "path": "20-editor-prompt-tuner.html",
+  "licence": "MIT",
+  "sha256": "b2e1e46643bb908cb01e73600f40a5506a175869a65ad446992f22eacd0b0877",
+  "bytes": 21175
+ },
+ {
+  "id": "G09",
+  "group": "gallery",
+  "repo": "anthropics/html-effectiveness",
+  "commit": "58c305be97f47b26b678f2c07dec01d4242268ec",
+  "path": "06-component-variants.html",
+  "licence": "MIT",
+  "sha256": "9dd462d163e3004cc136bb6fcef22135a626beea77817533037830517d4a7429",
+  "bytes": 16588
+ },
+ {
+  "id": "G10",
+  "group": "gallery",
+  "repo": "GoDiao/show-html",
+  "commit": "67b01f7a219a4fa76bd1c2232adb8c7dca95d51c",
+  "path": "show-html/assets/21-dashboard.html",
+  "licence": "MIT (README only; no licence file, so not copied)",
+  "sha256": "6884fcb4824072194d54ee294d3813136fd01e4e945b15766ff1426319bf825d",
+  "bytes": 22489
+ }
+]

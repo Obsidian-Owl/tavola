@@ -1,0 +1,442 @@
+[
+ {
+  "id": "G01",
+  "kind": "editor",
+  "patterns": [
+   "P01",
+   "L01",
+   "X07",
+   "A02",
+   "A04"
+  ],
+  "main": "app",
+  "mixed": false,
+  "bin": "app",
+  "note": "Triage board: drag tickets between columns, tag filter, copy as markdown."
+ },
+ {
+  "id": "G02",
+  "kind": "prototype",
+  "patterns": [
+   "P01",
+   "A02"
+  ],
+  "main": "app",
+  "mixed": false,
+  "bin": "app",
+  "note": "Drag-to-reorder prototype with notes and questions."
+ },
+ {
+  "id": "G03",
+  "kind": "design system",
+  "patterns": [
+   "P01",
+   "P02",
+   "L01",
+   "X08"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "gap",
+  "note": "Token page: colour swatches, type specimens, spacing bars, motion tiles. Copy buttons are chrome."
+ },
+ {
+  "id": "G04",
+  "kind": "design system",
+  "patterns": [
+   "P01",
+   "X08"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "gap",
+  "note": "Swatches, type scale, spacing, radii, live components."
+ },
+ {
+  "id": "G05",
+  "kind": "explainer",
+  "patterns": [
+   "P01",
+   "P02",
+   "X09",
+   "A01",
+   "A03"
+  ],
+  "main": "document",
+  "mixed": true,
+  "bin": "gap",
+  "note": "Concept explainer around a slider-driven simulation; formulas in TeX; glossary sidebar is frame."
+ },
+ {
+  "id": "G06",
+  "kind": "code review",
+  "patterns": [
+   "P01",
+   "P03",
+   "L01",
+   "L03",
+   "X06"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "gap",
+  "note": "Diff with numbered margin notes, motivation and focus cards side by side, verdict box."
+ },
+ {
+  "id": "G07",
+  "kind": "diagram",
+  "patterns": [
+   "P01",
+   "P03",
+   "P06",
+   "X10"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "gap",
+  "note": "Deploy flowchart; click a step for its detail panel. Failure colour is also in labels, so it does not count."
+ },
+ {
+  "id": "G08",
+  "kind": "editor",
+  "patterns": [
+   "P01",
+   "L01",
+   "A02",
+   "A04"
+  ],
+  "main": "app",
+  "mixed": false,
+  "bin": "app",
+  "note": "Prompt template editor with live previews and copy."
+ },
+ {
+  "id": "G09",
+  "kind": "design system",
+  "patterns": [
+   "P01",
+   "L01",
+   "X08",
+   "A01"
+  ],
+  "main": "document",
+  "mixed": true,
+  "bin": "gap",
+  "note": "Six card variants with density controls; hover shows JSX."
+ },
+ {
+  "id": "G10",
+  "kind": "dashboard",
+  "patterns": [
+   "P01",
+   "P02",
+   "P05",
+   "L01",
+   "L02",
+   "X03"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "gap",
+  "note": "KPI tiles with sparklines, bar, donut and line charts, status table."
+ },
+ {
+  "id": "H01",
+  "kind": "talk notes",
+  "patterns": [
+   "P01",
+   "L04"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "layout",
+  "note": "Lightning talk outline; talking points open and close."
+ },
+ {
+  "id": "H02",
+  "kind": "report",
+  "patterns": [
+   "P01",
+   "P02",
+   "L02",
+   "L03"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "layout",
+  "note": "Screen results: stat tiles, toned verdict box, ranked tables, titled insight boxes."
+ },
+ {
+  "id": "H03",
+  "kind": "plan",
+  "patterns": [
+   "P01",
+   "P03"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "v1",
+  "note": "Long implementation plan in headings, lists and a file tree."
+ },
+ {
+  "id": "H04",
+  "kind": "dashboard",
+  "patterns": [
+   "P01",
+   "P02",
+   "P04",
+   "P05",
+   "P08",
+   "P10",
+   "P13",
+   "L02",
+   "L03",
+   "X03",
+   "X07"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "gap",
+  "note": "Research dashboard: DataTables with search, Plotly scatter, heat map and sunburst, PNG figures, headline numbers."
+ },
+ {
+  "id": "H05",
+  "kind": "plan",
+  "patterns": [
+   "P01",
+   "P03",
+   "L01"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "layout",
+  "note": "Strategy: four step cards and three prompt code blocks."
+ },
+ {
+  "id": "H06",
+  "kind": "gallery",
+  "patterns": [
+   "P01",
+   "P08",
+   "P10",
+   "L01"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "layout",
+  "note": "Art asset gallery: image cards with captions and paths."
+ },
+ {
+  "id": "H07",
+  "kind": "explainer",
+  "patterns": [
+   "P01",
+   "P02",
+   "P03",
+   "X09",
+   "A01",
+   "A03"
+  ],
+  "main": "document",
+  "mixed": true,
+  "bin": "gap",
+  "note": "Maths write-up with formulas and interactive percolation simulations."
+ },
+ {
+  "id": "H08",
+  "kind": "analysis",
+  "patterns": [
+   "P01",
+   "P02",
+   "L01"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "layout",
+  "note": "Prompt analysis: comparison cards and a table."
+ },
+ {
+  "id": "H09",
+  "kind": "code review",
+  "patterns": [
+   "P01",
+   "P02",
+   "L01",
+   "L02",
+   "L03"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "layout",
+  "note": "Severity tiles, score bars with their values in text, issue cards, tables. Issue cards carry severity titles (added after the agreement step)."
+ },
+ {
+  "id": "H10",
+  "kind": "guide",
+  "patterns": [
+   "P01",
+   "P02",
+   "P05",
+   "P08",
+   "L02",
+   "X01",
+   "X03",
+   "X04",
+   "A04"
+  ],
+  "main": "document",
+  "mixed": true,
+  "bin": "gap",
+  "note": "Field guide: Gantt, critical-path colours, iron triangle drawing, burndown line, KPI tiles; an Ask assistant."
+ },
+ {
+  "id": "H11",
+  "kind": "build book",
+  "patterns": [
+   "P01",
+   "P02",
+   "X04"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "gap",
+  "note": "Robot build book with SVG drawings of the device and part tables."
+ },
+ {
+  "id": "H12",
+  "kind": "dashboard",
+  "patterns": [
+   "P01",
+   "P05",
+   "L01",
+   "L02",
+   "X05"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "gap",
+  "note": "Insights dashboard with category tabs, stat tiles and a doughnut."
+ },
+ {
+  "id": "H13",
+  "kind": "tool",
+  "patterns": [
+   "A01"
+  ],
+  "main": "app",
+  "mixed": false,
+  "bin": "app",
+  "note": "Session viewer: load a session, choose axes and grouping."
+ },
+ {
+  "id": "H14",
+  "kind": "guide",
+  "patterns": [
+   "P01",
+   "P02",
+   "P03",
+   "P08",
+   "L01",
+   "L03"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "layout",
+  "note": "Coding standards: side-by-side code pairs, rule cards, warning boxes, table."
+ },
+ {
+  "id": "H15",
+  "kind": "explainer",
+  "patterns": [
+   "P01",
+   "P02",
+   "L01",
+   "L02",
+   "L03"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "layout",
+  "note": "Sync issue explainer: tables side by side, problem box, dated list, stat cards."
+ },
+ {
+  "id": "H16",
+  "kind": "review",
+  "patterns": [
+   "P01",
+   "P02",
+   "P03",
+   "P06",
+   "P10",
+   "L03",
+   "X08"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "gap",
+  "note": "OG review: flow boxes, status table, fixed box, code, mock link preview cards."
+ },
+ {
+  "id": "H17",
+  "kind": "audit report",
+  "patterns": [
+   "P01",
+   "P02",
+   "P03",
+   "P07"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "v1",
+  "note": "Contract audit: tables, findings, note box; severity pills have text."
+ },
+ {
+  "id": "H18",
+  "kind": "analysis",
+  "patterns": [
+   "P01",
+   "P02",
+   "P03",
+   "P08",
+   "L01",
+   "L03"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "layout",
+  "note": "Architecture report: contents, cards, text-art diagram, correction boxes."
+ },
+ {
+  "id": "H19",
+  "kind": "spec",
+  "patterns": [
+   "P01",
+   "P02",
+   "P03",
+   "P08",
+   "L01",
+   "L04",
+   "X05"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "gap",
+  "note": "QA harness spec: stepper and tabs, cards, collapsible parts, tables."
+ },
+ {
+  "id": "H20",
+  "kind": "spec",
+  "patterns": [
+   "P01",
+   "P03",
+   "P06",
+   "P08",
+   "L01",
+   "L03"
+  ],
+  "main": "document",
+  "mixed": false,
+  "bin": "layout",
+  "note": "RFC: pipeline flow boxes, cards, verdict boxes, code."
+ }
+]

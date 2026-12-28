@@ -1,0 +1,2 @@
+{"file":"H03.tavola.md","errors":[],"diagnostics":[],"missing":[],"types":["code","frontmatter","heading","list","listItem","paragraph","root","strong","text"]}
+{"file":"H17.tavola.md","errors":[],"diagnostics":[],"missing":[],"types":["alert","code","frontmatter","heading","inlineCode","paragraph","root","strong","table","tableCell","tableRow","text"]}

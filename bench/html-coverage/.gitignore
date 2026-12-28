@@ -1,0 +1,8 @@
+cache/
+pages/H*.html
+!pages/H03.html
+!pages/H05.html
+!pages/H09.html
+!pages/H13.html
+!pages/H19.html
+pages/G10.html

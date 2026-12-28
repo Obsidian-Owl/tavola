@@ -1,0 +1,19 @@
+Copies of third-party pages for the SL-64 audit. Each keeps its own licence.
+The licence text of each source repository, at the commit named, is in licences/.
+No source repository has a NOTICE file.
+
+G pages: see gallery.json for the repository and commit of each.
+- anthropics/html-effectiveness: MIT License, Copyright (c) 2026 Anthropic PBC.
+  Text: licences/anthropics__html-effectiveness.LICENSE
+- dogum/html-artifacts: Apache License 2.0.
+  Text: licences/dogum__html-artifacts.LICENSE
+- GoDiao/show-html (G10): its README grants MIT for examples 21 to 24, but the
+  repository has no licence file with a copyright notice. So G10 is not copied.
+
+H03, H05, H09, H13, H19: MIT. See github.json for the repository and commit of each.
+  Texts: licences/<owner>__<repository>.LICENSE
+Other H pages are not copied: github.json names them by repository, path, commit and SHA-256.
+
+Do not open these copies in a browser for the audit. H05 loads a script from
+cdn.tailwindcss.com, H05 and H09 load Google Fonts, and H13 fetches an /api path.
+Read the source as data.
