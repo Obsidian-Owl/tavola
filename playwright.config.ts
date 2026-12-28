@@ -11,5 +11,6 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"] },
     },
     { name: "conformance", testDir: "conformance/browser", use: { ...devices["Desktop Chrome"] } },
+    { name: "view", testDir: "packages/view/test/browser", use: { ...devices["Desktop Chrome"] } },
   ],
 });
