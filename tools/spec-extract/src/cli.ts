@@ -17,6 +17,7 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { isRecord } from "../../conformance/src/case.ts";
 import {
   buildExampleCase,
   type ExampleProblem,
@@ -37,23 +38,34 @@ function findFiles(root: string, folder: string, suffix: string): string[] {
     .toSorted();
 }
 
-/** The case files with a `source` member (written cases), and the ids of the other case files. */
-function readCaseFiles(root: string): { written: Set<string>; handIds: Map<string, string> } {
+/** The path that `spec-extract` writes the case of an example to. */
+function findCasePath(id: string): string {
+  return `conformance/cases/${id.split("-")[0]}/${id}.json`;
+}
+
+interface CaseFiles {
+  /** The case files with a `source` member: the written cases. */
+  written: Set<string>;
+  /** The id and the path of each other case file. A file with no id is held by its path alone. */
+  hand: Map<string, string>;
+}
+
+/** The written cases, and the ids and paths of the hand-written cases, which a write never replaces. */
+function readCaseFiles(root: string): CaseFiles {
   const written = new Set<string>();
-  const handIds = new Map<string, string>();
+  const hand = new Map<string, string>();
   for (const path of findFiles(root, "conformance/cases", ".json")) {
     let value: unknown;
     try {
       value = JSON.parse(readFileSync(join(root, path), "utf8"));
     } catch {
-      continue;
+      value = undefined;
     }
-    if (typeof value !== "object" || value === null) continue;
-    const { id, source } = value as { id?: unknown; source?: unknown };
-    if (typeof source === "string") written.add(path);
-    else if (typeof id === "string") handIds.set(id, path);
+    const id = isRecord(value) ? value.id : undefined;
+    if (isRecord(value) && typeof value.source === "string") written.add(path);
+    else hand.set(typeof id === "string" ? id : path, path);
   }
-  return { written, handIds };
+  return { written, hand };
 }
 
 /** Each text, formatted as the repository formats JSON, so the formatter and the check agree. */
@@ -82,8 +94,9 @@ function formatJson(texts: Map<string, string>): Map<string, string> {
 /** The examples of every spec file, and the problems that stop the run. */
 function findAllExamples(
   root: string,
-  handIds: Map<string, string>,
+  hand: Map<string, string>,
 ): { examples: SpecExample[]; problems: ExampleProblem[] } {
+  const handPaths = new Set(hand.values());
   const examples: SpecExample[] = [];
   const problems: ExampleProblem[] = [];
   const seen = new Map<string, SpecExample>();
@@ -91,10 +104,12 @@ function findAllExamples(
     const found = findExamples(source, readFileSync(join(root, source), "utf8"));
     problems.push(...found.problems);
     for (const example of found.examples) {
-      const hand = handIds.get(example.id);
+      const holder =
+        hand.get(example.id) ??
+        (handPaths.has(findCasePath(example.id)) ? findCasePath(example.id) : undefined);
       const earlier = seen.get(example.id);
-      if (hand !== undefined) {
-        problems.push({ ...example, message: `id ${example.id} is held by ${hand}` });
+      if (holder !== undefined) {
+        problems.push({ ...example, message: `id ${example.id} is held by ${holder}` });
       } else if (earlier !== undefined) {
         problems.push({
           ...example,
@@ -114,8 +129,8 @@ function main(): number {
     options: { root: { type: "string", default: "." }, check: { type: "boolean", default: false } },
   });
   const root = resolve(values.root);
-  const { written, handIds } = readCaseFiles(root);
-  const { examples, problems } = findAllExamples(root, handIds);
+  const { written, hand } = readCaseFiles(root);
+  const { examples, problems } = findAllExamples(root, hand);
   if (problems.length > 0) {
     for (const problem of problems) {
       process.stderr.write(`spec-extract: ${problem.source}:${problem.line}: ${problem.message}\n`);
@@ -125,7 +140,7 @@ function main(): number {
   const wanted = formatJson(
     new Map(
       examples.map((example) => [
-        `conformance/cases/${example.id.split("-")[0]}/${example.id}.json`,
+        findCasePath(example.id),
         JSON.stringify(buildExampleCase(example)),
       ]),
     ),

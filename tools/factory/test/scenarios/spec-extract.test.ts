@@ -201,18 +201,24 @@ describe("spec-extract", () => {
     const unknown =
       "````example id=syn-bad-three-001 requirement=R-SYN-101 colour=red\ntext\n.\n{}\n.\n[]\n````";
     const repeated = "````example id=syn-hand-001 requirement=R-SYN-101\ntext\n.\n{}\n.\n[]\n````";
+    const occupied = "````example id=syn-held-001 requirement=R-SYN-101\ntext\n.\n{}\n.\n[]\n````";
     const root = buildRoot({
       "a.md": `# A\n\n${missing}\n`,
       "b.md": `# B\n\nText.\n\n${notJson}\n`,
       "c.md": `# C\n\n${unknown}\n`,
       "d.md": `# D\n\n${repeated}\n`,
+      "e.md": `# E\n\n${occupied}\n`,
     });
+    // A hand-written case at the output path, under another id, is never replaced.
+    const heldPath = join(root, "conformance/cases/syn/syn-held-001.json");
+    writeFileSync(heldPath, `${JSON.stringify({ ...HAND_CASE, id: "syn-other-001" })}\n`);
     const run = runExtract(root);
     assert.equal(run.status, 2, run.output);
     assert.match(run.output, /docs\/spec\/a\.md:3\b.*section/i);
     assert.match(run.output, /docs\/spec\/b\.md:5\b.*JSON/i);
     assert.match(run.output, /docs\/spec\/c\.md:3\b.*colour/i);
     assert.match(run.output, /docs\/spec\/d\.md:3\b.*syn-hand-001/i);
+    assert.match(run.output, /docs\/spec\/e\.md:3\b.*syn-held-001\.json/i);
     for (const id of ["syn-bad-one-001", "syn-bad-two-001", "syn-bad-three-001"]) {
       assert.ok(
         !existsSync(join(root, `conformance/cases/syn/${id}.json`)),
@@ -220,5 +226,9 @@ describe("spec-extract", () => {
       );
     }
     assert.deepEqual(readCase(root, "syn/syn-hand-001.json"), HAND_CASE);
+    assert.deepEqual(readCase(root, "syn/syn-held-001.json"), {
+      ...HAND_CASE,
+      id: "syn-other-001",
+    });
   });
 });
