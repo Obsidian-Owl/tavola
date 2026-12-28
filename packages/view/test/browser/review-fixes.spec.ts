@@ -196,3 +196,43 @@ test("a table wider than 200 columns shows the first 200, with a notice", async 
     "This table has 5,000 columns. The viewer shows the first 200.",
   );
 });
+
+test("reference labels that differ by a no-break space stay distinct", async ({ page }) => {
+  await openViewer(page);
+  const text = `${buildFrontMatter("Refs")}\n[one][a\u00a0b] and [two][a b]\n\n[a\u00a0b]: https://example.com/one\n[a b]: https://example.com/two\n`;
+  await pickFile(page, toFile("refs.tavola.md", text));
+  await waitForDocument(page);
+  await expect(page.getByRole("link", { name: "one" })).toHaveAttribute(
+    "href",
+    "https://example.com/one",
+  );
+  await expect(page.getByRole("link", { name: "two" })).toHaveAttribute(
+    "href",
+    "https://example.com/two",
+  );
+});
+
+test("a scroll reads a few heading positions, not one for each heading", async ({ page }) => {
+  await openViewer(page);
+  const body = Array.from({ length: 5000 }, (_value, index) => `## Part ${index}\n\nText.\n`).join(
+    "\n",
+  );
+  await pickFile(page, toFile("long.tavola.md", `${buildFrontMatter("Long")}\n# Long\n\n${body}`));
+  await waitForDocument(page);
+  const reads = await page.evaluate(async () => {
+    let count = 0;
+    // oxlint-disable-next-line typescript/unbound-method -- the test puts the same method back.
+    const original = Element.prototype.getBoundingClientRect;
+    Element.prototype.getBoundingClientRect = function (this: Element) {
+      count += 1;
+      return original.call(this);
+    };
+    document.querySelector("#part-2500")?.scrollIntoView();
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    Element.prototype.getBoundingClientRect = original;
+    return count;
+  });
+  // A binary search over 5,001 headings reads about 13 positions.
+  expect(reads).toBeLessThan(100);
+  await expect(page.locator(".tav-contents-panel a[aria-current='true']")).toHaveText("Part 2500");
+});

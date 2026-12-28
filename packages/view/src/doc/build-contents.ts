@@ -53,23 +53,37 @@ export function watchCurrentSection(article: HTMLElement, lists: HTMLElement[]):
   const headings = [...article.querySelectorAll<HTMLElement>("h1[id], h2[id], h3[id]")].filter(
     (heading) => listed.has(`#${heading.id}`),
   );
+  // Each href's links in both lists, so a change of section touches only two entries.
+  const linksByHref = new Map<string, HTMLAnchorElement[]>();
+  for (const list of lists) {
+    for (const link of list.querySelectorAll("a")) {
+      const href = link.getAttribute("href") ?? "";
+      linksByHref.set(href, [...(linksByHref.get(href) ?? []), link]);
+    }
+  }
+  const mark = (id: string | undefined, value: string | null): void => {
+    if (id === undefined) return;
+    for (const link of linksByHref.get(`#${id}`) ?? []) link.ariaCurrent = value;
+  };
   let current: string | undefined;
   const update = (): void => {
     const line = Math.min(120, window.innerHeight / 4);
-    let found = headings[0]?.id;
-    for (const heading of headings) {
-      if (heading.getBoundingClientRect().top <= line) found = heading.id;
-      else break;
+    // Heading tops rise in document order, so a binary search finds the last one above the line.
+    let low = 0;
+    let high = headings.length - 1;
+    let found = 0;
+    while (low <= high) {
+      const middle = (low + high) >>> 1;
+      if ((headings[middle]?.getBoundingClientRect().top ?? 0) <= line) {
+        found = middle;
+        low = middle + 1;
+      } else high = middle - 1;
     }
-    if (found === current) return;
-    current = found;
-    for (const list of lists) {
-      for (const link of list.querySelectorAll("a")) {
-        if (found !== undefined && link.getAttribute("href") === `#${found}`)
-          link.ariaCurrent = "true";
-        else link.ariaCurrent = null;
-      }
-    }
+    const id = headings[found]?.id;
+    if (id === current) return;
+    mark(current, null);
+    mark(id, "true");
+    current = id;
   };
   let frame = 0;
   const onScroll = (): void => {

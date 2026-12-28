@@ -1,7 +1,7 @@
 import { appendAll } from "./append-all.ts";
 import type { Node, Root } from "@tavola/schemas";
 import { BlockBuilder } from "./build-block.ts";
-import { type BuildContext, normaliseLabel } from "./build-context.ts";
+import type { BuildContext } from "./build-context.ts";
 import { buildContents, findContentsEntries, watchCurrentSection } from "./build-contents.ts";
 import { makeElement, readChildren, readPlainText, readText } from "./read-node.ts";
 
@@ -30,7 +30,7 @@ function buildContext(tree: Root, imageUrls: ReadonlyMap<string, string>): Build
   const footnoteDefinitions = new Map<string, Node>();
   const headingIds = new Set<string>();
   const visit = (node: Node): void => {
-    const label = normaliseLabel(readText(node, "identifier") ?? "");
+    const label = readText(node, "identifier") ?? "";
     // The first definition of a label wins (CommonMark §4.7).
     if (node.type === "definition" && !definitions.has(label))
       definitions.set(label, readText(node, "url") ?? "");

@@ -1,6 +1,6 @@
 import { appendAll } from "./append-all.ts";
 import type { Node } from "@tavola/schemas";
-import { type BuildContext, normaliseLabel } from "./build-context.ts";
+import type { BuildContext } from "./build-context.ts";
 import { buildImage, buildLink } from "./build-link.ts";
 import { makeElement, readChildren, readPlainText, readText } from "./read-node.ts";
 
@@ -29,7 +29,7 @@ export function buildInlines(node: Node, context: BuildContext): globalThis.Node
 }
 
 function buildFootnoteReference(node: Node, context: BuildContext): globalThis.Node[] {
-  const label = normaliseLabel(readText(node, "identifier") ?? readText(node, "label") ?? "");
+  const label = readText(node, "identifier") ?? "";
   if (!context.footnoteDefinitions.has(label))
     return [document.createTextNode(`[^${readText(node, "label") ?? ""}]`)];
   let number = context.footnoteNumbers.get(label);
@@ -53,7 +53,7 @@ function buildFootnoteReference(node: Node, context: BuildContext): globalThis.N
 type InlineBuilder = (node: Node, context: BuildContext) => globalThis.Node[];
 
 function findDefinition(node: Node, context: BuildContext): string | undefined {
-  return context.definitions.get(normaliseLabel(readText(node, "identifier") ?? ""));
+  return context.definitions.get(readText(node, "identifier") ?? "");
 }
 
 const INLINE_BUILDERS: Record<string, InlineBuilder> = {
