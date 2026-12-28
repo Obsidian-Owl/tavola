@@ -132,9 +132,15 @@ A writer SHOULD put only the block name in the info string. A mapping body MUST 
 ```abnf
 id              = word                                ; 1 to 64 characters
                                                       ; not y, n, yes, no, on, off, true, false or null
-heading-id      = 1*WSP "<!--" *WSP %s"id:" *WSP id *WSP "-->"   ; ends an ATX heading line
+heading-id      = *WSP "<!--" *WSP %s"id:" *WSP id *WSP "-->"   ; ends an ATX heading line; a writer puts no WSP first
 legacy-id       = 1*WSP "{#" id "}"                   ; ends an ATX heading line; input only
 ```
+
+| Id | Requirement |
+|---|---|
+| R-SYN-501 | An ATX heading whose line ends with `heading-id` or `legacy-id` MUST take that id as its explicit id. A setext heading, or an id comment that is not last on its line, gives no id. |
+| R-SYN-502 | Every heading MUST get a slug of its text, by the steps of [heading slugs](fragment.md#heading-slugs). A space before the id comment stays in the text (U72). |
+| R-SYN-503 | The explicit ids of headings, rich blocks and reserved containers MUST share one namespace, and the first of two equal ids wins. Then each slug that another node already holds MUST take the next free `-N` suffix, in document order. |
 
 ## 6. Reserved containers
 

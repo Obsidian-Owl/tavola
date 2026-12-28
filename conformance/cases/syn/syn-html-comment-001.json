@@ -73,14 +73,13 @@
         {
           "type": "heading",
           "depth": 1,
+          "id": "intro",
+          "slug": "title-",
+          "idSource": "explicit",
           "children": [
             {
               "type": "text",
               "value": "Title "
-            },
-            {
-              "type": "comment",
-              "value": " id: intro "
             }
           ]
         }

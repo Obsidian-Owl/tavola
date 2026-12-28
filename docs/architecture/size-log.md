@@ -32,6 +32,7 @@ The verify report counts each class, and the pull request step adds the slice's 
 | SL-13 | [021-binary-serve-protocol](../../features/021-binary-serve-protocol/brief.md#1-problem) | 550 | 860 | 486 | 424 | 0 | 910 |
 | SL-11 | [020-asset-section](../../features/020-asset-section/brief.md#1-problem) | 450 | 1,840 | 632 | 424 | 1,666 | 2,722 |
 | SL-61 | [022-goal-tracker](../../features/022-goal-tracker/brief.md#1-problem) | 300 | 670 | 420 | 402 | 0 | 822 |
+| SL-59 | [024-heading-ids](../../features/024-heading-ids/brief.md#1-problem) | 250 | 1,325 | 217 | 178 | 999 | 1,394 |
 | SL-66 | [025-parser-case-backfill](../../features/025-parser-case-backfill/brief.md#1-problem) | 350 | 860 | 570 | 472 | 303 | 1,345 |
 
 The appetites of the first nine rows, SL-09 and SL-54 counted tests too, under U36. SL-09 and SL-54 were briefed before U52, so they have no forecast. From SL-56 on, the appetite counts code and config only.
