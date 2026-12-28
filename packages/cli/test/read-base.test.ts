@@ -50,13 +50,13 @@ describe("readBase", () => {
     writeFileSync(join(folder, "git"), `#!/bin/sh\ntouch '${marker}'\nexit 1\n`);
     chmodSync(join(folder, "git"), 0o755);
     const { PATH: path = "" } = process.env;
-    const cwd = process.cwd();
+    const startFolder = process.cwd();
     process.env.PATH = `.${delimiter}${path}`;
     process.chdir(folder);
     try {
       expect(readBase(join(folder, "a.tavola.md"), "HEAD")).toBeDefined();
     } finally {
-      process.chdir(cwd);
+      process.chdir(startFolder);
       process.env.PATH = path;
     }
     expect(existsSync(marker)).toBe(false);
