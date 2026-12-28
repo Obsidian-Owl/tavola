@@ -40,10 +40,10 @@ interface Report {
 }
 
 /** Runs oxlint with one config on some files, in a folder, and gives its JSON report. */
-function lint(cwd: string, configPath: string, files: string[]): Report {
+function lint(folder: string, configPath: string, files: string[]): Report {
   const oxlint = join(ROOT, "node_modules/.bin/oxlint");
   const args = ["--disable-nested-config", "-c", configPath, "-f", "json", ...files];
-  return JSON.parse(spawnSync(oxlint, args, { cwd, encoding: "utf8" }).stdout);
+  return JSON.parse(spawnSync(oxlint, args, { cwd: folder, encoding: "utf8" }).stdout);
 }
 
 function readConfig(): Config {
