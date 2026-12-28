@@ -119,6 +119,9 @@ function clearDocument(): void {
   imageUrls = [];
 }
 
+/** The file limit of pins §10. */
+const FILE_LIMIT = 32 * 1024 * 1024;
+
 /** Clear the view and show why the file could not be shown. */
 function showFailure(error: unknown): void {
   clearDocument();
@@ -133,6 +136,11 @@ async function openFile(file: File): Promise<void> {
   latestOpen += 1;
   const openNumber = latestOpen;
   fileName.textContent = file.name;
+  // The file limit of pins §10, checked before the read so a huge file is never held in memory.
+  if (file.size > FILE_LIMIT) {
+    showFailure(new Error("The file is over 32 MiB, so the viewer does not open it."));
+    return;
+  }
   status.textContent = `Reading ${file.name}…`;
   let reply: ParseReply;
   try {

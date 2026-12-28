@@ -162,3 +162,10 @@ test("a file with no contents entries uses the full width on a wide screen", asy
   const width = await page.locator(".tav-main").evaluate((element) => element.clientWidth);
   expect(width).toBeGreaterThan(1000);
 });
+
+test("a file over 32 MiB is refused before it is read", async ({ page }) => {
+  await openViewer(page);
+  await pickFile(page, { name: "huge.tavola.md", bytes: Buffer.alloc(32 * 1024 * 1024 + 1, 0x61) });
+  await expect(page.getByRole("status")).toHaveText(/over 32 MiB/);
+  await expect(page.locator("article.tav-doc")).toHaveCount(0);
+});

@@ -138,8 +138,11 @@ function readJpegSize(bytes: Uint8Array): ImageSize | undefined {
 
 /** WebP: the canvas of an extended file, or the frame of a lossy or lossless one. */
 function readWebpSize(bytes: Uint8Array): ImageSize | undefined {
-  if (bytes.length < 30) return undefined;
-  switch (readAscii(bytes, 12, 4)) {
+  // VP8L holds its size by byte 25; VP8X and VP8 hold theirs by byte 30.
+  if (bytes.length < 25) return undefined;
+  const chunk = readAscii(bytes, 12, 4);
+  if (chunk !== "VP8L" && bytes.length < 30) return undefined;
+  switch (chunk) {
     case "VP8X":
       return {
         width: 1 + readUint24LittleEndian(bytes, 24),

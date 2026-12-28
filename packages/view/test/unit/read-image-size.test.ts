@@ -263,3 +263,11 @@ test("lossy and lossless WebP give their frame size, and the area limit applies"
   expect(isWithinPixelLimit("image/webp", buildWebpLossy(6000, 6000))).toBe(true);
   expect(isWithinPixelLimit("image/webp", buildWebpLossless(6000, 6000))).toBe(true);
 });
+
+test("a 28-byte lossless WebP gives its size", () => {
+  const bytes = Uint8Array.from(
+    Buffer.from("5249464614000000574542505650384c080000002f00000000888808", "hex"),
+  );
+  expect(readImageSizes("image/webp", bytes)).toEqual([{ width: 1, height: 1 }]);
+  expect(isWithinPixelLimit("image/webp", bytes)).toBe(true);
+});
