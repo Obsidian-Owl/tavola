@@ -1,0 +1,80 @@
+{
+  "id": "syn-id-namespace-002",
+  "requirement": "R-SYN-503",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntavola: \"1.0\"\n---\n\n## Revenue<!-- id: sales -->\n\n```chart\nid: costs\n```\n\n::: note{#margin}\nText.\n:::\n\n## Sales\n\n## Costs\n\n## Margin\n\n## Again<!-- id: sales -->\n\n## Parse call\n\n## The parse call<!-- id: parse-call -->\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "tavola",
+      "children": [
+        {
+          "type": "frontmatter"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "sales",
+          "slug": "revenue",
+          "idSource": "explicit"
+        },
+        {
+          "type": "richBlock",
+          "id": "costs"
+        },
+        {
+          "type": "container",
+          "id": "margin"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "sales-1",
+          "slug": "sales-1",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "costs-1",
+          "slug": "costs-1",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "margin-1",
+          "slug": "margin-1",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "again",
+          "slug": "again",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "parse-call-1",
+          "slug": "parse-call-1",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "parse-call",
+          "slug": "the-parse-call",
+          "idSource": "explicit"
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}

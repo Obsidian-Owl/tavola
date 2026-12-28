@@ -1,0 +1,72 @@
+{
+  "id": "syn-id-legacy-001",
+  "requirement": "R-SYN-501",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "## Legacy {#legacy-id}\n\n## Tab\t{#tab}\n\n## {#only}\n\n## Joined{#joined}\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "children": [
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "legacy-id",
+          "slug": "legacy-legacy-id",
+          "idSource": "legacy",
+          "children": [
+            {
+              "type": "text",
+              "value": "Legacy"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "tab",
+          "slug": "tabtab",
+          "idSource": "legacy",
+          "children": [
+            {
+              "type": "text",
+              "value": "Tab"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "only",
+          "slug": "only",
+          "idSource": "slug",
+          "children": [
+            {
+              "type": "text",
+              "value": "{#only}"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "joinedjoined",
+          "slug": "joinedjoined",
+          "idSource": "slug",
+          "children": [
+            {
+              "type": "text",
+              "value": "Joined{#joined}"
+            }
+          ]
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}

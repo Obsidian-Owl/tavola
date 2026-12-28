@@ -1,0 +1,67 @@
+{
+  "id": "syn-id-explicit-002",
+  "requirement": "R-SYN-501",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntavola: \"1.0\"\n---\n\n> ## Quoted<!-- id: quoted -->\n\n- ## Listed<!-- id: listed -->\n\n::: note\n## Inside<!-- id: inside -->\n:::\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "tavola",
+      "children": [
+        {
+          "type": "frontmatter"
+        },
+        {
+          "type": "blockquote",
+          "children": [
+            {
+              "type": "heading",
+              "depth": 2,
+              "id": "quoted",
+              "slug": "quoted",
+              "idSource": "explicit",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Quoted"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "children": [
+            {
+              "type": "listItem",
+              "children": [
+                {
+                  "type": "heading",
+                  "depth": 2,
+                  "id": "listed",
+                  "slug": "listed",
+                  "idSource": "explicit",
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "Listed"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "container"
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}

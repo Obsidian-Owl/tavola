@@ -1,0 +1,113 @@
+{
+  "id": "syn-id-slug-002",
+  "requirement": "R-SYN-502",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "## Entity &amp; &copy; &#65; done\n\n## Emoji :smile: shortcode\n\n## Auto <https://example.com> link\n\n## Esc \\* \\_ \\# chars\n\n## Mid <!-- c --> comment\n\n## Under_score and dash-dash -- em—dash\n\n## ÀÉÎ ǅ ﬁ İ\n\n## Digits 123 ٣ ½ ²\n\n## Named[^note] ref and [^1] again\n\n## Foot[^1] note\n\n#\n\n[^note]: N.\n\n[^1]: One.\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "children": [
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "entity---a-done",
+          "slug": "entity---a-done",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "emoji-smile-shortcode",
+          "slug": "emoji-smile-shortcode",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "auto-httpsexamplecom-link",
+          "slug": "auto-httpsexamplecom-link",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "esc--_--chars",
+          "slug": "esc--_--chars",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "mid--comment",
+          "slug": "mid--comment",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "under_score-and-dash-dash----emdash",
+          "slug": "under_score-and-dash-dash----emdash",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "àéî-ǆ-ﬁ-i̇",
+          "slug": "àéî-ǆ-ﬁ-i̇",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "digits-123-٣--",
+          "slug": "digits-123-٣--",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "named1-ref-and-2-again",
+          "slug": "named1-ref-and-2-again",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "foot2-note",
+          "slug": "foot2-note",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 1,
+          "id": "",
+          "slug": "",
+          "idSource": "slug"
+        },
+        {
+          "type": "footnoteDefinition",
+          "children": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        {
+          "type": "footnoteDefinition",
+          "children": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}
