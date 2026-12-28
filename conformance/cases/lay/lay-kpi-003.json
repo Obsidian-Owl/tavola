@@ -13,9 +13,9 @@
     "tree": {
       "type": "root",
       "children": [
-        { "type": "richBlock", "name": "kpi", "status": "invalid" },
-        { "type": "richBlock", "name": "kpi", "status": "invalid" },
-        { "type": "richBlock", "name": "kpi", "status": "invalid" }
+        { "type": "richBlock", "name": "kpi", "kind": "mapping", "status": "invalid" },
+        { "type": "richBlock", "name": "kpi", "kind": "mapping", "status": "invalid" },
+        { "type": "richBlock", "name": "kpi", "kind": "mapping", "status": "invalid" }
       ]
     },
     "diagnostics": []

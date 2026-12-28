@@ -16,6 +16,7 @@
         {
           "type": "richBlock",
           "name": "kpi",
+          "kind": "mapping",
           "status": "ok",
           "params": {
             "id": "totals",
