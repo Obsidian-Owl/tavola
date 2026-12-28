@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -7,6 +7,7 @@ import { expect, test } from "vitest";
 
 const ROOT = join(import.meta.dirname, "../../../..");
 const FIXTURE = "packages/core/test/lint/fixtures/slow-regexes.ts";
+const SOURCES = ["packages/core/src", "packages/assets/src", "packages/cli/src"];
 const RULES = ["regexp/no-super-linear-backtracking", "regexp/no-super-linear-move"];
 
 interface Config {
@@ -54,4 +55,37 @@ test("the regex rules report each slow line of the seeded file, and no other lin
   expect(new Set(report.diagnostics.map((diagnostic) => diagnostic.code))).toEqual(
     new Set(RULES.map((rule) => `regexp(${rule.slice("regexp/".length)})`)),
   );
+});
+
+test("the root lint config reports a slow regex in each of the three source folders", () => {
+  // A probe file in each folder proves that no ignore pattern or override skips the folder.
+  const probes = SOURCES.map((folder) => `${folder}/regex-lint-probe.ts`);
+  try {
+    for (const probe of probes)
+      writeFileSync(join(ROOT, probe), "export const blanks = /[ \\t]+$/;\n");
+    const run = spawnSync("pnpm", ["exec", "oxlint", "-f", "json", ...probes], {
+      cwd: ROOT,
+      encoding: "utf8",
+    });
+    const report: { diagnostics: { code: string; filename: string }[] } = JSON.parse(run.stdout);
+    const flagged = report.diagnostics
+      .filter((diagnostic) => diagnostic.code === "regexp(no-super-linear-move)")
+      .map((diagnostic) => diagnostic.filename);
+    expect(flagged.toSorted()).toEqual(probes.toSorted());
+  } finally {
+    for (const probe of probes) rmSync(join(ROOT, probe), { force: true });
+  }
+});
+
+test("no source file turns off a regexp rule with a lint comment", () => {
+  const disabled = SOURCES.flatMap((folder) =>
+    readdirSync(join(ROOT, folder), { recursive: true, encoding: "utf8" })
+      .filter((file) => file.endsWith(".ts"))
+      .filter((file) =>
+        /(?:oxlint|eslint)-disable[^\n]*regexp/u.test(
+          readFileSync(join(ROOT, folder, file), "utf8"),
+        ),
+      ),
+  );
+  expect(disabled).toEqual([]);
 });

@@ -81,7 +81,7 @@ One `mise.toml` pins every tool and defines every task. CI runs the same tasks t
 
 The lint rules of `@tavola/core` and `@tavola/assets` ban I/O imports (`node:*`, `fs`, `path`, `child_process`) and network globals such as `fetch`. They also ban `eval`, `new Function`, HTML sinks (`innerHTML`, `outerHTML`, `srcdoc`) and floating promises. `packages/view` uses the same rules, except `fetch`. Only `src/frames/trusted-types.ts` can set `srcdoc`, and the security lead maintains it.
 
-Regular expressions in `packages/core/src`, `packages/assets/src` and `packages/cli/src` must run in linear time on hostile input. Two lint rules of `eslint-plugin-regexp` catch a quadratic regex: `no-super-linear-move` and `no-super-linear-backtracking`. No lint rule catches a regex that runs out of stack on millions of repeats of a group. So a review applies this rule:
+Regular expressions in `packages/core/src`, `packages/assets/src` and `packages/cli/src` must run in linear time on hostile input. Two lint rules of `eslint-plugin-regexp` catch a quadratic regex: `no-super-linear-move` and `no-super-linear-backtracking`. A unit test fails on a lint comment that turns either rule off. No lint rule catches a regex that runs out of stack on millions of repeats of a group. So a review applies this rule:
 
 - **No repeated group on large input.** A regex that can read more than 1 MiB of input has no repeated group, such as `(…)*` or `(…)+`. It uses a character class and checks in code instead.
 - **A test at the limit.** Each entry point that reads large input has a test that repeats each group of its regexes up to the size limit.
