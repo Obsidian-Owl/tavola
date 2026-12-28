@@ -25,16 +25,22 @@ function sortRows(table: HTMLTableElement, column: number, order: Order): void {
   }
 }
 
+/** An empty cell with the column's alignment class. */
+function makeCell(tag: "th" | "td", align: unknown): HTMLTableCellElement {
+  const element = makeElement(tag);
+  if (align === "left" || align === "center" || align === "right")
+    element.className = `tav-align-${align}`;
+  return element;
+}
+
 function buildCell(
-  cell: Node | undefined,
+  cell: Node,
   tag: "th" | "td",
   align: unknown,
   context: BuildContext,
 ): HTMLTableCellElement {
-  const element = makeElement(tag);
-  if (align === "left" || align === "center" || align === "right")
-    element.className = `tav-align-${align}`;
-  if (cell !== undefined) appendAll(element, buildInlines(cell, context));
+  const element = makeCell(tag, align);
+  appendAll(element, buildInlines(cell, context));
   return element;
 }
 
@@ -66,8 +72,14 @@ export function buildTable(node: Node, context: BuildContext, number: number): H
   for (const row of bodyRows) {
     const element = makeElement("tr");
     const cells = readChildren(row);
-    for (let index = 0; index < width; index++)
-      element.append(buildCell(cells[index], "td", alignOf(index), context));
+    for (let index = 0; index < width; index++) {
+      const cell = cells[index];
+      element.append(
+        cell === undefined
+          ? makeCell("td", alignOf(index))
+          : buildCell(cell, "td", alignOf(index), context),
+      );
+    }
     body.append(element);
   }
   table.append(head, body);
