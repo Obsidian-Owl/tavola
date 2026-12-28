@@ -2,10 +2,15 @@
 import type { Node } from "@tavola/schemas";
 import { countCards, GRID_CARD_LIMIT, TOC_LIMIT } from "../blocks/build-layout-blocks.ts";
 import type { BuildNode } from "../parse/tree-node.ts";
-import { byteLength, type Context, type DiagnosticDraft, getSource } from "./context.ts";
+import {
+  byteLength,
+  type Context,
+  type DiagnosticDraft,
+  getSource,
+  isAssetSection,
+} from "./context.ts";
 
 const LAYOUT_NAMES = new Set(["grid", "details", "toc"]);
-const ASSET_SECTION = "<!-- tavola-assets";
 const SETEXT_START = /^ {0,3}#/;
 const FENCE_START = /^ {0,3}[`~]/;
 
@@ -134,7 +139,7 @@ export function reportSyntax(context: Context): void {
       );
     } else if (node.type === "html") {
       const value = typeof fields.value === "string" ? fields.value : "";
-      if (!value.startsWith(ASSET_SECTION)) {
+      if (!isAssetSection(value)) {
         finding = atFirstLine(
           context,
           node,

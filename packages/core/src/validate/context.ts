@@ -1,6 +1,7 @@
 /** The shared state of one `validate` run: the tree, the text and the findings of each rule. */
 import type { Diagnostic, Node, Root } from "@tavola/schemas";
 import type { YamlNode } from "../yaml/index.ts";
+import { ASSET_START } from "../parse/split-regions.ts";
 
 /** One problem before it has a severity and a full location. Offsets are UTF-8 bytes. */
 export interface DiagnosticDraft {
@@ -162,4 +163,9 @@ export function isNode(value: unknown): value is Node {
     typeof Reflect.get(value, "type") === "string" &&
     typeof Reflect.get(value, "position") === "object"
   );
+}
+
+/** True when an `html` node starts with the asset section line of R-PKG-001, not a longer word. */
+export function isAssetSection(value: unknown): boolean {
+  return typeof value === "string" && ASSET_START.test(value.split(/\r\n|\r|\n/, 1)[0] ?? "");
 }

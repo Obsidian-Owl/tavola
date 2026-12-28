@@ -1,8 +1,7 @@
 /** The References stage rules of the `asset` category that `parse` leaves to the validator. */
 import type { Node } from "@tavola/schemas";
-import type { Context } from "./context.ts";
+import { type Context, isAssetSection } from "./context.ts";
 
-const ASSET_SECTION = "<!-- tavola-assets";
 const ASSET_LINK = "assets/";
 
 type Fields = Node & { url?: unknown; value?: unknown; identifier?: unknown };
@@ -64,7 +63,7 @@ function reportLinks(context: Context, paths: ReadonlySet<string>): Set<string> 
 export function reportAssets(context: Context): void {
   const { tree } = context;
   const hasFailedSection = tree.children.some((node: Fields) => {
-    return node.type === "html" && String(node.value).startsWith(ASSET_SECTION);
+    return node.type === "html" && isAssetSection(node.value);
   });
   if (hasFailedSection) return;
   const entries = tree.assets ?? [];

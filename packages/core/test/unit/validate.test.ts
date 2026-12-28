@@ -186,6 +186,12 @@ describe("rules of this slice", () => {
     expect(validateText(block("A -> B\n"))).toEqual(["id.missing error 16:1"]);
   });
 
+  test("an HTML comment that only starts like the asset section skips no asset rule", () => {
+    const text = `${FRONT_MATTER}<!-- tavola-assets-not-a-section --> <div>text</div>\n\n![Logo](assets/logo.png)\n`;
+    expect(validateText(text)).toContain("asset.missing error 16:1");
+    expect(validateText(text)).toContain("syntax.raw-html warning 14:1");
+  });
+
   test("a mermaid header with an id gives no id.missing", () => {
     const text = `${FRONT_MATTER}\`\`\`mermaid\n---\nid: flow\n---\nflowchart LR\n  a --> b\n\`\`\`\n`;
     expect(validateText(text)).toEqual([]);
