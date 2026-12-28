@@ -271,7 +271,8 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
     if (cap !== undefined && !(Number.isInteger(cap) && cap > 0)) {
       throw new UsageError(`--cap needs a positive whole number, not "${options.cap}"`);
     }
-    const files = listMutationFiles(root, options, asked);
+    const files = listFilesWithGit(root, options, asked);
+    if (!Array.isArray(files)) return files;
     if (files.length === 0) {
       return {
         code: 0,
@@ -300,6 +301,19 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
     return { code: 0, stdout: `${note}${renderScoreTable(strykerReport, set)}`, stderr: "" };
   },
 };
+
+/** The files to mutate, or a plain message when git cannot list them. */
+function listFilesWithGit(
+  root: string,
+  options: { readonly base?: string | undefined; readonly file?: string | undefined },
+  set: MutationSet,
+): string[] | RunResult {
+  try {
+    return listMutationFiles(root, options, set);
+  } catch {
+    return { code: 1, stdout: "", stderr: "mutation: git could not list the files to mutate\n" };
+  }
+}
 
 /** A set that mutates the source in place stops on a change to the tree before or after the run. */
 function guardInPlace(root: string, set: MutationSet, action: string): RunResult | undefined {
