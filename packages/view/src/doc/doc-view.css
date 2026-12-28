@@ -1,0 +1,620 @@
+/* Tavola doc view style sheet, version 1 (views and deck §8). SL-22 maps theme files onto these tokens. */
+:root {
+  color-scheme: light dark;
+  --tav-font-body: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --tav-font-heading: var(--tav-font-body);
+  --tav-font-mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+  --tav-size-doc-base: 18px;
+  --tav-measure: 38rem;
+  --tav-wide: 960px;
+  --tav-panel: 280px;
+  --tav-space: 8px;
+  --tav-radius: 10px;
+  --tav-bg: #ffffff;
+  --tav-surface: #f6f7f9;
+  --tav-surface-strong: #eceff3;
+  --tav-ink: #1b1f24;
+  --tav-ink-soft: #4a5260;
+  --tav-line: #d9dde3;
+  --tav-accent: #2457c5;
+  --tav-accent-soft: #e8eefb;
+  --tav-note: #2457c5;
+  --tav-tip: #1d7a4a;
+  --tav-important: #7a3cc5;
+  --tav-warning: #9a6200;
+  --tav-caution: #b3261e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --tav-bg: #121417;
+    --tav-surface: #1b1e23;
+    --tav-surface-strong: #252a31;
+    --tav-ink: #e7e9ec;
+    --tav-ink-soft: #a9b0bb;
+    --tav-line: #353b44;
+    --tav-accent: #8fb0ff;
+    --tav-accent-soft: #1e2a44;
+    --tav-note: #8fb0ff;
+    --tav-tip: #6fd19b;
+    --tav-important: #c9a4ff;
+    --tav-warning: #f0b44c;
+    --tav-caution: #ff8a80;
+  }
+}
+
+html {
+  font-size: var(--tav-size-doc-base);
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (width < 600px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--tav-bg);
+  color: var(--tav-ink);
+  font-family: var(--tav-font-body);
+  line-height: 1.6;
+  text-rendering: optimizeLegibility;
+}
+
+.tav-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tav-main {
+  min-width: 0;
+  padding: calc(var(--tav-space) * 4) calc(var(--tav-space) * 2.5) calc(var(--tav-space) * 12);
+}
+
+.tav-contents-panel {
+  display: none;
+}
+
+@media (width >= 1200px) {
+  /* Two columns only when the contents panel shows; else the main column takes the width. */
+  .tav-layout:has(> .tav-contents-panel:not([hidden])) {
+    grid-template-columns: var(--tav-panel) minmax(0, 1fr);
+  }
+
+  .tav-contents-panel:not([hidden]) {
+    display: block;
+    position: sticky;
+    top: 0;
+    align-self: start;
+    box-sizing: border-box;
+    width: var(--tav-panel);
+    max-height: 100vh;
+    overflow-y: auto;
+    padding: calc(var(--tav-space) * 4) calc(var(--tav-space) * 2) calc(var(--tav-space) * 4) calc(var(--tav-space) * 3);
+    border-right: 1px solid var(--tav-line);
+    font-size: 0.8rem;
+  }
+
+  .tav-contents-toggle {
+    display: none;
+  }
+}
+
+.tav-contents-panel ol,
+.tav-contents-inline ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tav-contents-panel a,
+.tav-contents-inline a {
+  display: block;
+  padding: 0.3em 0.6em;
+  border-left: 2px solid transparent;
+  border-radius: 0 6px 6px 0;
+  color: var(--tav-ink-soft);
+  text-decoration: none;
+  line-height: 1.35;
+}
+
+.tav-contents-panel a:hover,
+.tav-contents-inline a:hover {
+  color: var(--tav-ink);
+  background: var(--tav-surface);
+}
+
+.tav-contents-panel a[aria-current],
+.tav-contents-inline a[aria-current] {
+  border-left-color: var(--tav-accent);
+  background: var(--tav-accent-soft);
+  color: var(--tav-ink);
+  font-weight: 600;
+}
+
+.tav-contents-level-1 a {
+  font-weight: 600;
+  color: var(--tav-ink);
+}
+
+.tav-contents-level-3 a {
+  padding-left: 1.6em;
+}
+
+.tav-contents-toggle {
+  max-width: var(--tav-wide);
+  margin: 0 auto calc(var(--tav-space) * 3);
+  border: 1px solid var(--tav-line);
+  border-radius: var(--tav-radius);
+  background: var(--tav-surface);
+  font-size: 0.85rem;
+}
+
+.tav-contents-toggle summary {
+  padding: 0.7em 1em;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.tav-contents-inline {
+  padding: 0 0.6em 0.8em;
+}
+
+.tav-doc {
+  max-width: var(--tav-wide);
+  margin: 0 auto;
+  overflow-wrap: break-word;
+}
+
+/* Text keeps the measure; tables, figures and code use the wide content width. */
+.tav-doc > :not(.tav-table-scroll, figure, .tav-code, section),
+.tav-footnotes > * {
+  max-width: var(--tav-measure);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.tav-doc :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--tav-font-heading);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  scroll-margin-top: calc(var(--tav-space) * 2);
+  text-wrap: balance;
+}
+
+.tav-doc h1 {
+  font-size: 2.2rem;
+  font-weight: 750;
+  margin-top: 0.4em;
+  margin-bottom: 0.3em;
+}
+
+.tav-doc h2 {
+  font-size: 1.55rem;
+  font-weight: 700;
+  margin-top: 2.2em;
+  margin-bottom: 0.6em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--tav-line);
+}
+
+.tav-doc h3 {
+  font-size: 1.22rem;
+  margin-top: 1.8em;
+  margin-bottom: 0.5em;
+}
+
+.tav-doc :is(h4, h5, h6) {
+  font-size: 1rem;
+  margin-top: 1.6em;
+  margin-bottom: 0.4em;
+}
+
+.tav-doc h5,
+.tav-doc h6 {
+  color: var(--tav-ink-soft);
+}
+
+.tav-doc p,
+.tav-doc ul,
+.tav-doc ol,
+.tav-doc blockquote {
+  margin-top: 0;
+  margin-bottom: 1em;
+}
+
+.tav-doc .tav-description {
+  font-size: 1.15rem;
+  line-height: 1.5;
+  color: var(--tav-ink-soft);
+  margin-bottom: 2em;
+}
+
+.tav-doc a {
+  color: var(--tav-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.tav-doc a:focus-visible,
+.tav-doc [tabindex]:focus-visible,
+.tav-sort:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--tav-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.tav-doc ul,
+.tav-doc ol {
+  padding-left: 1.5em;
+}
+
+.tav-doc li + li {
+  margin-top: 0.25em;
+}
+
+.tav-doc li.tav-task {
+  list-style: none;
+  margin-left: -1.5em;
+}
+
+.tav-doc li.tav-task input {
+  margin: 0 0.5em 0 0;
+  vertical-align: -0.1em;
+}
+
+.tav-doc blockquote {
+  padding: 0.1em 1.1em;
+  border-left: 3px solid var(--tav-line);
+  color: var(--tav-ink-soft);
+}
+
+.tav-doc hr {
+  border: 0;
+  border-top: 1px solid var(--tav-line);
+  margin: 2.5em auto;
+}
+
+.tav-doc code,
+.tav-doc kbd,
+.tav-doc pre {
+  font-family: var(--tav-font-mono);
+  font-size: 0.86em;
+}
+
+.tav-doc :not(pre) > code {
+  padding: 0.12em 0.36em;
+  border-radius: 5px;
+  background: var(--tav-surface-strong);
+}
+
+.tav-doc kbd {
+  padding: 0.1em 0.4em;
+  border: 1px solid var(--tav-line);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--tav-surface);
+}
+
+.tav-code {
+  position: relative;
+  margin: 0 0 1.4em;
+}
+
+.tav-code-lang {
+  position: absolute;
+  top: 0.5em;
+  right: 0.8em;
+  color: var(--tav-ink-soft);
+  font-family: var(--tav-font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.tav-doc pre {
+  margin: 0;
+  padding: 1em 1.2em;
+  overflow-x: auto;
+  border: 1px solid var(--tav-line);
+  border-radius: var(--tav-radius);
+  background: var(--tav-surface);
+  line-height: 1.5;
+}
+
+.tav-doc pre.tav-html {
+  white-space: pre-wrap;
+  margin-bottom: 1em;
+}
+
+.tav-table-notice {
+  caption-side: top;
+  text-align: start;
+  color: var(--tav-ink-soft);
+  font-size: 0.875rem;
+}
+
+.tav-table-scroll {
+  overflow-x: auto;
+  margin: 0 0 1.6em;
+  border: 1px solid var(--tav-line);
+  border-radius: var(--tav-radius);
+}
+
+.tav-doc table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tav-doc th,
+.tav-doc td {
+  padding: 0.55em 0.9em;
+  border-bottom: 1px solid var(--tav-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.tav-doc tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.tav-doc tbody tr:nth-child(even) {
+  background: var(--tav-surface);
+}
+
+.tav-doc th {
+  padding: 0;
+  background: var(--tav-surface-strong);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.tav-doc .tav-align-center {
+  text-align: center;
+}
+
+.tav-doc .tav-align-right {
+  text-align: right;
+}
+
+.tav-sort {
+  all: unset;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  padding: 0.55em 0.9em;
+  cursor: pointer;
+  text-align: inherit;
+}
+
+.tav-sort::after {
+  content: "";
+  display: inline-block;
+  width: 0.9em;
+  margin-left: 0.3em;
+  color: var(--tav-ink-soft);
+}
+
+th[aria-sort="ascending"] .tav-sort::after {
+  content: "▲";
+  font-size: 0.7em;
+}
+
+th[aria-sort="descending"] .tav-sort::after {
+  content: "▼";
+  font-size: 0.7em;
+}
+
+.tav-alert {
+  margin: 0 auto 1.4em;
+  padding: 0.8em 1.1em;
+  border-left: 4px solid var(--tav-alert-colour, var(--tav-note));
+  border-radius: 0 var(--tav-radius) var(--tav-radius) 0;
+  background: var(--tav-surface);
+}
+
+.tav-alert > :last-child {
+  margin-bottom: 0;
+}
+
+.tav-alert-label {
+  color: var(--tav-alert-colour, var(--tav-note));
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+  margin-bottom: 0.3em;
+}
+
+.tav-alert-tip {
+  --tav-alert-colour: var(--tav-tip);
+}
+
+.tav-alert-important {
+  --tav-alert-colour: var(--tav-important);
+}
+
+.tav-alert-warning {
+  --tav-alert-colour: var(--tav-warning);
+}
+
+.tav-alert-caution {
+  --tav-alert-colour: var(--tav-caution);
+}
+
+.tav-alert-title {
+  font-weight: 700;
+  margin-bottom: 0.4em;
+}
+
+.tav-container-label {
+  font-weight: 600;
+}
+
+.tav-container {
+  margin-bottom: 1em;
+}
+
+.tav-doc img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 6px;
+}
+
+.tav-image-missing {
+  display: inline-block;
+  padding: 0.3em 0.6em;
+  border: 1px dashed var(--tav-line);
+  border-radius: 6px;
+  color: var(--tav-ink-soft);
+  font-size: 0.85em;
+}
+
+.tav-rich-block {
+  margin: 0 0 1.6em;
+  padding: 1.1em 1.3em;
+  border: 1px solid var(--tav-line);
+  border-radius: var(--tav-radius);
+  background: var(--tav-surface);
+}
+
+.tav-rich-block figcaption {
+  display: grid;
+  gap: 0.2em;
+}
+
+.tav-rich-block-title {
+  font-weight: 700;
+}
+
+.tav-rich-block-description,
+.tav-rich-block-note {
+  color: var(--tav-ink-soft);
+  font-size: 0.9rem;
+}
+
+.tav-rich-block-note {
+  margin: 0.6em 0;
+}
+
+.tav-doc details {
+  font-size: 0.9rem;
+}
+
+.tav-doc summary {
+  cursor: pointer;
+  color: var(--tav-ink-soft);
+}
+
+.tav-rich-block-source pre {
+  margin-top: 0.6em;
+  background: var(--tav-bg);
+}
+
+.tav-comment {
+  display: inline-block;
+  margin: 0 0 1em;
+  padding: 0.1em 0.6em;
+  border: 1px dashed var(--tav-line);
+  border-radius: 6px;
+}
+
+.tav-link-text {
+  color: var(--tav-ink-soft);
+}
+
+.tav-footnote-ref a {
+  text-decoration: none;
+  font-weight: 600;
+  padding: 0 0.1em;
+}
+
+.tav-footnotes {
+  margin-top: 3em;
+  font-size: 0.9rem;
+  color: var(--tav-ink-soft);
+}
+
+.tav-doc h2.tav-footnotes-title {
+  font-size: 1.1rem;
+}
+
+.tav-footnote-back {
+  margin-left: 0.4em;
+  text-decoration: none;
+}
+
+@page {
+  margin: 18mm 16mm 20mm;
+
+  @bottom-center {
+    content: counter(page);
+    font-size: 9pt;
+    color: #555555;
+  }
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+    --tav-bg: #ffffff;
+    --tav-surface: #f6f7f9;
+    --tav-surface-strong: #eceff3;
+    --tav-ink: #000000;
+    --tav-ink-soft: #3d434d;
+    --tav-line: #c9ced6;
+    --tav-accent: #1a46a8;
+    --tav-accent-soft: #ffffff;
+    --tav-note: #2457c5;
+    --tav-tip: #1d7a4a;
+    --tav-important: #7a3cc5;
+    --tav-warning: #9a6200;
+    --tav-caution: #b3261e;
+  }
+
+  html {
+    font-size: 11pt;
+  }
+
+  .tav-contents-panel,
+  .tav-contents-toggle,
+  .tav-toolbar,
+  .tav-status,
+  .tav-empty {
+    display: none !important;
+  }
+
+  .tav-layout {
+    display: block;
+  }
+
+  .tav-main {
+    padding: 0;
+  }
+
+  .tav-doc :is(h1, h2, h3, h4, h5, h6) {
+    break-after: avoid;
+  }
+
+  .tav-doc :is(figure, tr, .tav-code, .tav-alert, img) {
+    break-inside: avoid;
+  }
+
+  .tav-doc a.tav-link-web::after,
+  .tav-doc a.tav-link-mail::after {
+    content: " (" attr(href) ")";
+    color: var(--tav-ink-soft);
+    font-size: 0.85em;
+    word-break: break-all;
+  }
+
+  .tav-table-scroll {
+    overflow: visible;
+  }
+}

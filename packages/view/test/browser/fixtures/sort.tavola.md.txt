@@ -1,0 +1,15 @@
+---
+tavola: "1.0"
+title: Sort
+description: A table to sort.
+date: 2026-12-28
+---
+
+# Sort
+
+| Region | Revenue |
+|--------|--------:|
+| Pacific | 9 |
+| Europe | 100 |
+| Americas | 25 |
+| APAC | 1,250 |
