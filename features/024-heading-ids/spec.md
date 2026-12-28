@@ -3,7 +3,7 @@
 > **Summary**
 > - **What:** `parse` gives each heading its `id`, `slug` and `idSource`, and the id comment leaves the tree.
 > - **Who:** the sessions that build SL-21, SL-27 and SL-39 on the tree, and the project lead, who reviews this spec.
-> - **Decision:** the slug reads the heading text as GitHub does. The O35 answer sets two rules, FR-004 and FR-006.
+> - **Decision:** the slug reads the heading text as GitHub does, and explicit ids keep the suffix step ([U72](../../docs/architecture/decision-register.md#owner-decisions-u)).
 
 **Status:** draft. **Read next:** [brief](brief.md#1-problem), [format §7](../../docs/architecture/format.md#7-ids), [research](research.md#1-github-probes).
 
@@ -58,4 +58,4 @@ The probes show the text that GitHub reads. Each node adds its text, in order:
 
 ## 6. Open questions
 
-O35 waits on the project lead's card. This spec follows the recommended answer: GitHub's text with no trim, a writer that puts no space, and the explicit-id step kept. Only FR-004, FR-006 and the docs in the plan depend on it.
+None. The project lead answered O35 on 28 December 2026, and U72 records it.

@@ -103,7 +103,7 @@ Rules:
 ```abnf
 id              = word                                ; 1 to 64 characters
                                                       ; not y, n, yes, no, on, off, true, false or null
-heading-id      = 1*WSP "<!--" *WSP %s"id:" *WSP id *WSP "-->"   ; ends an ATX heading line
+heading-id      = *WSP "<!--" *WSP %s"id:" *WSP id *WSP "-->"   ; ends an ATX heading line; a writer puts no WSP first
 legacy-id       = 1*WSP "{#" id "}"                   ; ends an ATX heading line; input only
 ```
 

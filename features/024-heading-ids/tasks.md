@@ -7,12 +7,12 @@
 
 **Status:** draft. **Read next:** [plan](plan.md#3-test-strategy), [research](research.md#1-github-probes). The red commit adds `test-map.json`.
 
-Each task gives its id, its scenario ids and the files that it changes. `[P]` marks a task that can run beside the others of its phase. Tasks T001 and T003 onwards wait for the O35 answer.
+Each task gives its id, its scenario ids and the files that it changes. `[P]` marks a task that can run beside the others of its phase.
 
 ## Phase 0: docs and setup (implementer, no product code)
 
-- [ ] T001 Record U72 and close O35. Correct format §7, grammar §5, fragment rule 2, the tree types note, the glossary row "Slug" and pins §6. Files: `docs/architecture/decision-register.md`, `docs/architecture/open-items.md`, `docs/architecture/format.md`, `docs/spec/tavola-grammar.md`, `docs/spec/fragment.md`, `docs/spec/tree-types.md`, `docs/glossary.md`, `docs/architecture/pins.md`
-- [ ] T002 [S-002] Add `github-slugger` 2.0.0 as a runtime dependency of `@tavola/core`. Run `pnpm install`. Files: `packages/core/package.json`, `pnpm-lock.yaml`
+- [X] T001 Record U72 and close O35. Correct format §7, grammar §5, fragment rule 2, the tree types note, the glossary row "Slug" and pins §6. Files: `docs/architecture/decision-register.md`, `docs/architecture/open-items.md`, `docs/architecture/format.md`, `docs/spec/tavola-grammar.md`, `docs/spec/fragment.md`, `docs/spec/tree-types.md`, `docs/glossary.md`, `docs/architecture/pins.md`
+- [X] T002 [S-002] Add `github-slugger` 2.0.0 as a runtime dependency of `@tavola/core`. Run `pnpm install`. Files: `packages/core/package.json`, `pnpm-lock.yaml`
 
 ## Phase 1: red tests (test author)
 
