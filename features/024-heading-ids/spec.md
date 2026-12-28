@@ -54,6 +54,7 @@ The probes show the text that GitHub reads. Each node adds its text, in order:
 - An id comment with an invalid id, such as `<!-- id: Yes -->`, stays a comment. SL-27 reports `id.invalid` from it.
 - A heading with no slug text, such as `#`, has the slug `""`. GitHub gives it no anchor, so it takes no suffix and adds no count.
 - A legacy ending with no space before it, such as `## A{#a}`, stays text.
+- The legacy ending reads the source. A character reference or an escape in it, such as `&#32;{#a}`, leaves it as text. The text position ends where the source ending starts.
 
 ## 6. Open questions
 

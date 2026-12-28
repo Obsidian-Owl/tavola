@@ -34,14 +34,21 @@ function readIdComment(children: BuildNode[]): ExplicitId | undefined {
   return { id, source: "explicit" };
 }
 
-/** The id of a legacy ending of the last text, which then leaves the text (FR-002). */
-function readLegacyId(children: BuildNode[]): ExplicitId | undefined {
+/**
+ * The id of a legacy ending of the last text, which then leaves the text (FR-002). The grammar
+ * reads the source, so a character reference or an escape never forms the ending.
+ */
+function readLegacyId(children: BuildNode[], text: string): ExplicitId | undefined {
   const last = children.at(-1);
   if (last === undefined || typeof last.value !== "string") return undefined;
-  const id = LEGACY_ID.exec(last.value.slice(-(ID_LIMIT + 4)))?.[1];
-  if (id === undefined || !isId(id)) return undefined;
-  const kept = last.value.slice(0, last.value.lastIndexOf("{#")).replace(/[ \t]+$/, "");
-  const ending = last.value.slice(kept.length);
+  const source = text.slice(Math.max(last.startUnit, last.endUnit - (ID_LIMIT + 4)), last.endUnit);
+  const match = LEGACY_ID.exec(source);
+  const id = match?.[1];
+  if (match === null || id === undefined || !isId(id)) return undefined;
+  const spaces = /[ \t]*$/.exec(source.slice(0, match.index))?.[0] ?? "";
+  const ending = spaces + match[0];
+  if (!last.value.endsWith(ending)) return undefined;
+  const kept = last.value.slice(0, last.value.length - ending.length);
   last.endUnit -= ending.length;
   last.value = kept;
   if (kept === "") children.pop();
@@ -56,5 +63,5 @@ export function readExplicitId(heading: BuildNode, text: string): ExplicitId | u
   if (!ATX_START.test(line)) return undefined;
   const type = children.at(-1)?.type;
   if (type === "comment") return readIdComment(children);
-  return type === "text" ? readLegacyId(children) : undefined;
+  return type === "text" ? readLegacyId(children, text) : undefined;
 }

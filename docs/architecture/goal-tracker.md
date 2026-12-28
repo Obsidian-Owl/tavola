@@ -62,11 +62,11 @@ The count holds each case file whose classes hold `parser`, under the area with 
 | Rich blocks | `syn-rich` | 13 | 40 | SL-66 |
 | Raw HTML and comments | `syn-html` | 8 | 20 | SL-66 |
 | Reserved containers | `syn-container` | 5 | 20 | SL-66 |
-| Ids and slugs | `syn-id` | 8 | 40 | SL-59 |
+| Ids and slugs | `syn-id` | 9 | 40 | SL-59 |
 | Assets | `pkg` | 27 | 40 | SL-66 |
 | Limits | `syn-limit` | 0 | 40 | SL-66 |
 | Other | none | 0 | none | none |
-| Total | all | 84 | 400 | none |
+| Total | all | 85 | 400 | none |
 
 ## 4. Other results
 

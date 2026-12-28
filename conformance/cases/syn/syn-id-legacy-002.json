@@ -1,0 +1,120 @@
+{
+  "id": "syn-id-legacy-002",
+  "requirement": "R-SYN-501",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "## A&#32; {#foo}\n\n## B&#32;{#bar}\n\n## C \\{#baz}\n\n## D  {#d}\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "children": [
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "foo",
+          "slug": "a--foo",
+          "idSource": "legacy",
+          "children": [
+            {
+              "type": "text",
+              "value": "A ",
+              "position": {
+                "start": {
+                  "line": 1,
+                  "column": 4,
+                  "offset": 3
+                },
+                "end": {
+                  "line": 1,
+                  "column": 10,
+                  "offset": 9
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "b-bar",
+          "slug": "b-bar",
+          "idSource": "slug",
+          "children": [
+            {
+              "type": "text",
+              "value": "B {#bar}",
+              "position": {
+                "start": {
+                  "line": 3,
+                  "column": 4,
+                  "offset": 21
+                },
+                "end": {
+                  "line": 3,
+                  "column": 16,
+                  "offset": 33
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "c-baz",
+          "slug": "c-baz",
+          "idSource": "slug",
+          "children": [
+            {
+              "type": "text",
+              "value": "C {#baz}",
+              "position": {
+                "start": {
+                  "line": 5,
+                  "column": 4,
+                  "offset": 38
+                },
+                "end": {
+                  "line": 5,
+                  "column": 13,
+                  "offset": 47
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "d",
+          "slug": "d--d",
+          "idSource": "legacy",
+          "children": [
+            {
+              "type": "text",
+              "value": "D",
+              "position": {
+                "start": {
+                  "line": 7,
+                  "column": 4,
+                  "offset": 52
+                },
+                "end": {
+                  "line": 7,
+                  "column": 5,
+                  "offset": 53
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}
