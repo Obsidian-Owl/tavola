@@ -84,3 +84,8 @@ test("a character reference that decodes to a line end after the bold text gives
   const tree = parseTavola("> [!NOTE]\n> **Title**&#10;Body\n");
   expect(tree.children[0]).not.toHaveProperty("title");
 });
+
+test("a bold span followed by a <br> tag on the same line gives no title", () => {
+  const tree = parseTavola("> [!NOTE]\n> **Title**<br>Body\n");
+  expect(tree.children[0]).not.toHaveProperty("title");
+});

@@ -29,7 +29,10 @@ function findLineEnd(value: string): number {
 function findRest(text: string, inline: BuildNode[]): BuildNode[] | undefined {
   const next = inline[1];
   if (next === undefined) return [];
-  if (next.type === "break") return inline.slice(2);
+  // A mapped `<br>` is a break node too, but its source holds no line end.
+  if (next.type === "break") {
+    return /[\r\n]/.test(text.slice(next.startUnit, next.endUnit)) ? inline.slice(2) : undefined;
+  }
   if (next.type !== "text" || typeof next.value !== "string") return undefined;
   // A character reference such as `&#10;` decodes to a line end that the source does not hold.
   const lineEnd = findLineEnd(text.slice(next.startUnit, next.startUnit + 2));
