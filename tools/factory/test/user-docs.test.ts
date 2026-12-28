@@ -13,7 +13,7 @@ function schemaOf(
   body: Record<string, unknown>,
   examples: Schema["examples"] = [],
 ): Schema {
-  return { name, path: `docs/spec/schemas/${name}.schema.json`, text: "", body, examples };
+  return { name, path: `docs/spec/schemas/${name}.schema.json`, body, examples };
 }
 
 function inputsOf(overrides: Partial<Inputs>): Inputs {
@@ -30,6 +30,11 @@ function caseOf(id: string, requirement: string, text: string): Inputs["cases"][
     rules: new Set<string>(),
   };
 }
+
+const RULES_FILE = {
+  "docs/spec/rules.md":
+    "# Rules\n\n### Theme rules\n\n| Rule id | Severity | Stage | Trigger | Fix | Home |\n|---|---|---|---|---|---|\n| `theme.unknown` | warning | Theme | A name is unknown. | — | [x](x.md) |\n",
+};
 
 function tempRoot(files: Record<string, string>): string {
   const root = mkdtempSync(join(tmpdir(), "user-docs-"));
@@ -55,7 +60,7 @@ describe("renderUserDocs", () => {
       },
     });
     const page =
-      renderUserDocs(inputsOf({ schemas: [block, other] })).get("docs/user/blocks/block.md") ?? "";
+      renderUserDocs(inputsOf({ schemas: [block, other] })).get("docs/user/schemas/block.md") ?? "";
     assert.match(page, /\| `list` \| array of string \|/);
     assert.match(page, /\| `either` \| string or number \|/);
     assert.match(page, /\| `pair` \| string or null \|/);
@@ -69,7 +74,7 @@ describe("renderUserDocs", () => {
   it("uses the schema examples key when there is no examples folder", () => {
     const theme = schemaOf("theme", { title: "Theme", examples: [{ name: "plain" }] });
     const page =
-      renderUserDocs(inputsOf({ schemas: [theme] })).get("docs/user/blocks/theme.md") ?? "";
+      renderUserDocs(inputsOf({ schemas: [theme] })).get("docs/user/schemas/theme.md") ?? "";
     assert.match(page, /## Body examples\n\n```json\n\{\n {2}"name": "plain"\n\}\n```/);
   });
 
@@ -106,7 +111,7 @@ describe("renderUserDocs", () => {
 
 describe("loadUserDocsInputs", () => {
   it("names a case file that is not a JSON object", () => {
-    const root = tempRoot({ "conformance/cases/syn/bad.json": "[1]" });
+    const root = tempRoot({ ...RULES_FILE, "conformance/cases/syn/bad.json": "[1]" });
     assert.throws(
       () => loadUserDocsInputs(root),
       /conformance\/cases\/syn\/bad\.json: not a JSON object/,
@@ -115,6 +120,7 @@ describe("loadUserDocsInputs", () => {
 
   it("reads requirement rows outside code fences only", () => {
     const root = tempRoot({
+      ...RULES_FILE,
       "docs/spec/grammar.md":
         "# Grammar\n\n## 1. Ids\n\n```text\n| R-SYN-009 | Not a row. |\n```\n\n| Id | Rule |\n|---|---|\n| R-SYN-001 | A \\| B. |\n",
     });
@@ -138,9 +144,68 @@ describe("checkUserDocs", () => {
   });
 
   it("reports a missing page", () => {
-    const root = tempRoot({ "docs/spec/schemas/a.schema.json": "{}" });
+    const root = tempRoot({ ...RULES_FILE, "docs/spec/schemas/a.schema.json": "{}" });
     assert.ok(
-      checkUserDocs(root).includes("docs/user/blocks/a.md is missing: run mise run docs:user"),
+      checkUserDocs(root).includes("docs/user/schemas/a.md is missing: run mise run docs:user"),
     );
+  });
+
+  it("stops on a missing rule registry, or one with no rule rows", () => {
+    assert.throws(
+      () => loadUserDocsInputs(tempRoot({ "docs/spec/schemas/a.schema.json": "{}" })),
+      /docs\/spec\/rules\.md: the rule registry is missing/,
+    );
+    const empty = tempRoot({ "docs/spec/rules.md": "# Rules\n\n## Rule ids\n" });
+    assert.throws(() => loadUserDocsInputs(empty), /docs\/spec\/rules\.md: no rule rows/);
+  });
+});
+
+function rule(
+  id: string,
+  trigger: string,
+  home: string,
+): Inputs["categories"][number]["rules"][number] {
+  return {
+    id,
+    cells: new Map([
+      ["Severity", "error"],
+      ["Trigger", trigger],
+      ["Home", home],
+    ]),
+  };
+}
+
+describe("schema pages", () => {
+  it("links rules by word or home, keeps tool notes last, and falls back to the title", () => {
+    const theme = schemaOf(
+      "theme",
+      { title: "Theme file", description: "One file. It names <theme>.json & more." },
+      [{ path: "schemas/examples/theme/valid-a.json", text: '{ "name": "a\u202eb" }' }],
+    );
+    const bare = schemaOf("bare", { description: "" });
+    const categories = [
+      {
+        name: "theme",
+        heading: "Theme rules",
+        problems: "Theme names",
+        rules: [
+          rule("theme.unknown", "A theme name is unknown.", "[x](x.md)"),
+          rule("theme.block", "A body is wrong.", "[c](c.md#9-the-theme-block)"),
+          rule("theme.other", "A themed word.", "[x](x.md)"),
+        ],
+      },
+    ];
+    const pages = renderUserDocs(inputsOf({ schemas: [theme, bare], categories }));
+    const page = pages.get("docs/user/schemas/theme.md") ?? "";
+    assert.match(page, /\*\*Purpose:\*\* One file\. /);
+    assert.match(page, /## Notes for tools\n\nIt names &lt;theme&gt;\.json &amp; more\.\n$/);
+    assert.ok(page.includes("[`theme.unknown`](../rules/theme.unknown.md)"), page);
+    assert.ok(page.includes("[`theme.block`](../rules/theme.block.md)"), page);
+    assert.ok(!page.includes("theme.other"), page);
+    assert.ok(page.includes("[valid-a.json](../../../schemas/examples/theme/valid-a.json)."), page);
+    assert.ok(!page.includes("```json"), "shows no example with hidden text");
+    const plain = pages.get("docs/user/schemas/bare.md") ?? "";
+    assert.match(plain, /\*\*Purpose:\*\* bare\. /);
+    assert.ok(plain.includes("Specified, not built: no case yet."), plain);
   });
 });

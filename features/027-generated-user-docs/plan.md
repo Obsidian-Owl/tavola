@@ -13,10 +13,10 @@
 
 Each page is an L3 file: a title, then one `**Status:** ... **Purpose:** ... **Owner:**` line. The Owner cell links the sources of the page, so an author knows which file to fix (FR-002).
 
-- **Block pages.** `docs/user/blocks/<schema>.md`. The field table walks `properties`, and the `properties` of an object property. A `$ref` to `#/$defs/x` reads its target. Descriptions keep their text. The command splits them into sentences and stops on one over 25 words (FR-009).
+- **Schema pages.** `docs/user/schemas/<schema>.md`. The field table walks `properties`, and the `properties` of an object property. A `$ref` to `#/$defs/x` reads its target, also in another schema file. Descriptions keep their text, with `<`, `>` and `&` escaped. The command splits them into sentences and stops on one over 25 words (FR-009).
 - **Requirement pages.** `docs/user/requirements/<file>.md`. A row starts with `| R-AAA-NNN |`, like the [coverage run](../../tools/conformance/src/coverage.ts). The nearest heading above a row groups it.
-- **Rule pages.** `docs/user/rules/<category>.md`. A row starts with `` | `category.name` | `` under a `### <Category> rules` heading.
-- **Index.** `docs/user/README.md` links every page, with the count of rows on each.
+- **Rule pages.** `docs/user/rules/<rule-id>.md`, the path of the published rule pages. A row starts with `` | `category.name` | `` under a `### <Category> rules` heading.
+- **Index.** `docs/user/README.md` links every page, with the count of field rows and requirements. It lists the rules by category.
 
 A shown input sits in a fence of backticks, one longer than its longest run of backticks (FR-007). `factory user-docs` deletes the files of `docs/user/` that it does not write, then writes each page. `factory check` renders the pages and reports each file that differs, is missing or is extra (FR-010). The check runs only where `docs/spec/schemas/` exists, so the fixtures of other factory tests need no sources.
 
@@ -41,7 +41,7 @@ flowchart LR
 |---|---|
 | CALM change | None. `tools/**` is outside the model. |
 | Decision records | U75: the user docs come only from the repository, `mise run docs:user` writes them, and `factory:check` fails when they are stale. |
-| Impact | `tools/factory/src/user-docs.ts`, `cli.ts`, `tools/factory/test/`. `mise.toml`. `tools/doccheck/mermaid_check.js` and the glossary budget in `docs_check.py`. New `docs/user/`. A glossary row, U75, STANDARD §7, the size log and the SL-71 roadmap row. |
+| Impact | `tools/factory/src/user-docs.ts`, `cli.ts`, `tools/factory/test/`. `mise.toml`. `tools/doccheck/mermaid_check.js` and the glossary budget in `docs_check.py`. New `docs/user/`. A glossary row, U75, the U20 row, STANDARD §1 and §7, the size log and the SL-71 roadmap row. `docs/README.md` gets no row: it is at its budget of 10,000 characters, so the glossary row and STANDARD §1 lead to the index. |
 
 ## 3. Test strategy
 
@@ -77,7 +77,7 @@ flowchart LR
 |---|---|
 | Simplicity: no structure for a future need | Pass. One module, one command, no new CI job. |
 | Anti-abstraction: the framework directly | Pass. It reuses `isRecord` and `field` from `json.ts`. |
-| Appetite: forecast of code and config | Warning: 582 of 500, or 1.2 times the appetite. `user-docs.ts` is 544 lines after formatting, because each source needs a checked reader. Tests are 431 lines. |
+| Appetite: forecast of code and config | Warning: about 600 of 500, or 1.2 times the appetite. `user-docs.ts` needs a checked reader for each source. The simplest cut considered was to drop the requirement pages, about 60 lines. It was not taken, because the requirement pages hold every parser case input, the proof of S-002. |
 
 ## 7. Read next
 

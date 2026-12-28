@@ -19,7 +19,7 @@ People and AI agents read the docs. Both want the answer from the fewest words. 
 | L3 | The records in `docs/architecture/`, and `docs/spec/` | One table row or one file for each id |
 | L4 | `docs/archive/` | Evidence only |
 
-- Two more kinds of file are outside the layers. `docs/requirements.md` is the project owner's input. `docs/architecture/examples/` holds example files.
+- Three more kinds of file are outside the layers. `docs/requirements.md` is the project owner's input. `docs/architecture/examples/` holds example files. `docs/user/` holds the generated user docs (U75): they copy facts, so they are never a home.
 - [Section 7](#7-budgets) gives the word budget of each layer.
 - Each layer tells the reader what is in the next layer, and where.
 - A reader stops at the first layer that answers the question.
