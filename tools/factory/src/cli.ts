@@ -60,6 +60,7 @@ import {
 import { checkCodeowners, classify, renderCodeowners } from "./risk.ts";
 import { findSkips } from "./skips.ts";
 import { buildTrace, traceMarkdown } from "./trace.ts";
+import { checkUserDocs, USER_DOCS, writeUserDocs } from "./user-docs.ts";
 
 export interface RunResult {
   readonly code: number;
@@ -109,6 +110,8 @@ Commands:
   trace                     Print the trace matrix as a Markdown table
   goals                     Write the goal tracker page from the traceability table, pins §11,
                             the experiments, the goal results and the parser cases
+  user-docs                 Write the user docs to docs/user from the schemas, the rule registry,
+                            the requirement tables and the cases
   red-first --base REF      Run the tests of each red commit at that commit; expect failure
   risk --base REF [--head REF] [--json]
                             Print the risk class of the changes from REF to HEAD
@@ -155,6 +158,7 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
       ...calm.errors,
       ...checkCodeowners(root, config, config.codeOwner),
       ...checkGoalTracker(root),
+      ...checkUserDocs(root),
       ...guard,
     ];
     return report(
@@ -167,6 +171,18 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
     const page = renderGoalTracker(loadGoalInputs(root));
     writeFileSync(join(root, GOAL_TRACKER), page);
     return { code: 0, stdout: `factory goals: wrote ${GOAL_TRACKER}\n`, stderr: "" };
+  },
+  "user-docs"(root) {
+    try {
+      const count = writeUserDocs(root);
+      return {
+        code: 0,
+        stdout: `factory user-docs: wrote ${count} page(s) to ${USER_DOCS}\n`,
+        stderr: "",
+      };
+    } catch (error) {
+      return report([error instanceof Error ? error.message : String(error)], [], "");
+    }
   },
   trace(root, config) {
     const trace = buildTrace(root, config, loadFeatures(root, config.featuresDir));

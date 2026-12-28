@@ -9,14 +9,16 @@ const { chromium } = require('playwright');
 function extractBlocks(file) {
   const lines = fs.readFileSync(file, 'utf8').split('\n');
   const blocks = [];
-  let inBlock = false, fence = '', start = 0, buf = [];
+  // A fence closes only with its own character, at least as many times, and nothing else, so a
+  // mermaid fence inside a longer fence, such as a shown example file, is not a diagram.
+  let fence = '', mermaid = false, start = 0, buf = [];
   lines.forEach((line, i) => {
-    if (!inBlock) {
-      const m = line.match(/^(\s{0,3})(`{3,}|~{3,})\s*mermaid\s*$/);
-      if (m) { inBlock = true; fence = m[2]; start = i + 1; buf = []; }
-    } else if (line.trim().startsWith(fence[0].repeat(fence.length)) && line.trim().replace(new RegExp(`^\\${fence[0]}+`), '') === '') {
-      blocks.push({ file, line: start, code: buf.join('\n') });
-      inBlock = false;
+    const m = line.match(/^\s{0,3}(`{3,}|~{3,})(.*)$/);
+    if (fence === '') {
+      if (m) { fence = m[1]; mermaid = m[2].trim() === 'mermaid'; start = i + 1; buf = []; }
+    } else if (m && m[1][0] === fence[0] && m[1].length >= fence.length && m[2].trim() === '') {
+      if (mermaid) blocks.push({ file, line: start, code: buf.join('\n') });
+      fence = '';
     } else {
       buf.push(line);
     }

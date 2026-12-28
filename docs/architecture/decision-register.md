@@ -2,9 +2,9 @@
 
 **Status:** current. **Purpose:** the status and title of the 144 decision ids and of the owner decisions (U ids). **Owner:** specification editor.
 
-This register lists every decision id from the nine analyses, with its final status. It also lists the owner decisions U1 to U45, U48 to U73. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C71) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
+This register lists every decision id from the nine analyses, with its final status. It also lists the owner decisions U1 to U45, U48 to U73 and U75. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C71) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
 
-The owner decision id after U45 is reserved for SL-05, and the next one stays a gap.
+The owner decision id after U45 is reserved for SL-05, and the next one stays a gap. SL-62 holds the id after U73.
 
 To find one row, search for `^| SEC-07 |`.
 
@@ -304,6 +304,7 @@ These decisions override every analysis. "Question" names the question that each
 | U71 | Viewer web app in M2, email test in M3 | The viewer web app (SL-37) moves to M2, straight after the doc view, because it is the one route with no install. EXP-16 moves from M5 to M3. It tests Outlook, Teams, Gmail, Slack, an iPhone and an Android phone. | The HTML research report and its cards; owner answers of 27 December 2026 | [roadmap §1](roadmap.md#1-milestones); [browser §4.1](browser.md#41-five-ways-in) |
 | U72 | Heading slugs follow GitHub's text | The slug reads the heading text as GitHub does, with no trim before an id comment. A writer puts no space before the id comment, so `Revenue` keeps the slug `revenue` on GitHub and GitLab. An explicit id still moves an equal slug to a `-N` suffix. Slugs keep the word characters of UTS #18, as GitHub does, so `@tavola/core` needs no slug library. It closes O35. | EXP-02 found that GitHub keeps the space before the comment; owner answer of 28 December 2026: "GitHub text, no space, keep suffix step" | [format §7](format.md#7-ids); [SL-59 research](../../features/024-heading-ids/research.md#1-github-probes) |
 | U73 | Parser case back-fill in four slices, with generated inputs | SL-66 adds the `R-SYN` ids, `tools/spec-extract` and the requirement coverage run. SL-68, SL-69 and SL-70 then write the cases of their areas. A case MAY give its input as text that the harness repeats, so a limit case needs no large file. Adapters still get plain text. | Owner answers of 28 December 2026: "Approve as drafted (4 slices)" and "Generated input in the case format" | [goal results §2](goal-results.md#2-case-targets); [conformance case format](../spec/conformance.md#2-conformance-case) |
+| U75 | User docs come only from the repository | `mise run docs:user` writes the user docs of the format to `docs/user/`. Each word comes from a file in the repository, never from a hand edit or a model. `factory:check` fails when a page is stale. The glossary budget rises to 6,700 words for the new term (amends U20). | Owner answers of 28 December 2026: "Repo text only" and "Approve as drafted (Feature)" | [user docs](../user/README.md); [SL-71 brief](../../features/027-generated-user-docs/brief.md#1-problem) |
 
 U14 confirms the REV-05 answer to RQ3: Go and Python wrappers over one native binary ship in v1, built in M1. No U row answers RQ6. REV-08 decides it: the safety claim holds in embedded mode only with a `frame-src` rule in the host page, else restricted mode. It stands as decided. U13 and U14 close open item O19.
 

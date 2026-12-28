@@ -41,7 +41,7 @@ flowchart LR
 |---|---|
 | CALM change | None. `tools/**` is outside the model. |
 | Decision records | U75: the user docs come only from the repository, `mise run docs:user` writes them, and `factory:check` fails when they are stale. |
-| Impact | `tools/factory/src/user-docs.ts`, `cli.ts`, `tools/factory/test/`. `mise.toml`. `tools/doccheck/mermaid_check.js`. New `docs/user/`. A glossary row, U75, the size log and the SL-71 roadmap row. |
+| Impact | `tools/factory/src/user-docs.ts`, `cli.ts`, `tools/factory/test/`. `mise.toml`. `tools/doccheck/mermaid_check.js` and the glossary budget in `docs_check.py`. New `docs/user/`. A glossary row, U75, STANDARD §7, the size log and the SL-71 roadmap row. |
 
 ## 3. Test strategy
 
@@ -59,6 +59,7 @@ flowchart LR
 |---|---|---|
 | `user-docs.ts` and `factory user-docs` | S-001 to S-003 | Hand-written guides: they go stale, and the project lead asked for generated docs |
 | Stale page check in `factory check` | S-004 | A new CI job: `factory check` already runs in `ci-ok` |
+| Own table reader `readTables` | S-002, S-003 | `cellsOf` in `lexicon.ts`: it splits on an escaped pipe, which requirement and rule rows hold, and it gives no heading |
 | Own requirement row reader | S-002 | `loadRequirementIds` in `tools/conformance`: it gives ids only, with no text and no heading, and an import ties the two tools |
 | Nested fence skip in `mermaid_check.js` | Edge case 1 | Indented case inputs: they change the text that an author copies |
 
@@ -75,8 +76,8 @@ flowchart LR
 | Gate | Result |
 |---|---|
 | Simplicity: no structure for a future need | Pass. One module, one command, no new CI job. |
-| Anti-abstraction: the framework directly | Pass. It reuses `cellsOf` from `lexicon.ts`. |
-| Appetite: forecast of code and config | Pass: about 450 of 500. |
+| Anti-abstraction: the framework directly | Pass. It reuses `isRecord` and `field` from `json.ts`. |
+| Appetite: forecast of code and config | Warning: 582 of 500, or 1.2 times the appetite. `user-docs.ts` is 544 lines after formatting, because each source needs a checked reader. Tests are 431 lines. |
 
 ## 7. Read next
 
