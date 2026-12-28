@@ -28,7 +28,7 @@ flowchart LR
   H --> T["Tavola tree (JSON, byte positions)"]
 ```
 
-[Tavola grammar](../spec/tavola-grammar.md), [tree types](../spec/tree-types.md) and [packaging §1](packaging.md#1-file-layout) give the exact grammar, the tree and the file regions.
+[Tavola grammar](../spec/tavola-grammar.md), [tree types](../spec/tree-types.md) and [packaging §1](packaging.md#1-file-layout) give the exact grammar, the tree and the file regions. The grammar also holds the `R-SYN` requirement id of each parser rule. A rule here that a requirement row states links its home, which is that row.
 
 ## 2. Base syntax
 

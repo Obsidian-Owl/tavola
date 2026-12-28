@@ -45,9 +45,9 @@ Each scenario has a layer 3 test of a repository fact ([U38](../../docs/architec
 | FR-001 | Each normative parser rule of the format MUST have one requirement id in a requirement table in `docs/spec/`. A table row MUST start with the id, then the rule in BCP 14 words. |
 | FR-002 | `R-SYN` ids MUST be numbered by area. `1NN` is base syntax, `2NN` file regions and encoding, and `3NN` front matter and version. `4NN` is rich blocks, `5NN` ids (SL-59) and `6NN` reserved containers. `7NN` is common rules and raw HTML, `8NN` Tavola YAML and `9NN` limits. `R-SYN-001` to `R-SYN-009` MUST stay unused. |
 | FR-003 | The 49 `syn` cases on `main` MUST each name the id of the one rule that they test. A case that tests more than one rule names its main rule. |
-| FR-004 | A format rule that a requirement row states MUST link that row, and not restate it ([STANDARD §4](../../docs/STANDARD.md#4-one-fact-one-place)). |
+| FR-004 | The requirement row MUST be the home of its rule ([STANDARD §4](../../docs/STANDARD.md#4-one-fact-one-place)). Format MUST link the requirement tables of the grammar. |
 | FR-005 | `spec-extract` MUST read each `example` fence in `docs/spec/`. The info string MUST give `id=` and `requirement=`. It MAY give `classes=`, with `parser` as the default, and `file=`, with `case.tavola.md` as the default. |
-| FR-006 | In the input of an example, `→` MUST stand for a tab. The input MUST end with one line end, the one before the first `.` line. |
+| FR-006 | In the input of an example, `→` MUST stand for a tab. Each input line MUST end with an LF. |
 | FR-007 | `spec-extract` MUST write `conformance/cases/<AREA>/<ID>.json`, where the area is the first part of the id. Each written case MUST hold a `source` member with the spec file path. It MUST remove a case with a `source` that no example writes. |
 | FR-008 | `spec-extract --check` MUST fail on a written case that differs from its example, or that no example writes, and MUST name `mise run spec:extract`. |
 | FR-009 | The coverage run MUST fail on four faults. An id has no case and the gap list lacks it. A gap id has a case. A gap id has no table row. A case names an id with no table row. |

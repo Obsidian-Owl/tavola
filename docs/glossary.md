@@ -128,9 +128,9 @@ Homes: [browser](architecture/browser.md), [security](architecture/security.md),
 | Standalone viewer | `tavola-viewer.html`: one file with all bundle chunks inline |
 | Viewer web app | The installable web app that runs standalone mode. Not "hosted viewer" or "viewer page". |
 | Managed viewer build | A v1.1 standalone viewer that Tavola generates for one organisation, with its locked policy ([browser §5.1](architecture/browser.md#51-directives-for-each-browser-mode)) |
-| Diagram frame | The sandboxed frame whose Worker runs Mermaid and returns a scene, or PNG bytes ([components §5](architecture/components.md#5-the-mermaid-block)). It is a `srcdoc` frame, or a renderer origin frame under `isolation="origin"` ([browser §4.3](architecture/browser.md#43-isolation-options)). |
+| Diagram frame | The sandboxed frame whose Worker turns Mermaid into a scene or PNG bytes ([components §5](architecture/components.md#5-the-mermaid-block)). It is a `srcdoc` frame, or a renderer origin frame under `isolation="origin"` ([browser §4.3](architecture/browser.md#43-isolation-options)). |
 | Scene frame | The sandboxed frame whose Worker runs Vega or an extension and returns a scene. It has the form of the diagram frame. |
-| DOM shim | Code that gives a Worker the DOM calls that Mermaid makes, such as linkedom with `OffscreenCanvas` text widths ([EXP-08 report](../features/012-mermaid-subset-fit/report.md#7-worker)) |
+| DOM shim | Code that gives a Worker the DOM calls of Mermaid, such as linkedom with `OffscreenCanvas` text widths ([EXP-08 report](../features/012-mermaid-subset-fit/report.md#7-worker)) |
 | Frame page | The HTML page of a diagram frame or a scene frame: a fixed page that `@tavola/view` builds from its boot script (U45), never file content |
 | Boot script | The one script of a frame page. It starts the Worker for the frame bundle and passes messages through ([browser §1](architecture/browser.md#1-frames-and-data-flow)). |
 | Frame bundle | The third-party code that a frame runs in its Worker: Mermaid, Vega or an extension host. A build artefact, never file content. |
@@ -217,10 +217,11 @@ Homes: [implementation](architecture/implementation.md), [engineering](architect
 | Extension host | The renderer code in `exthost.js` that runs extension modules |
 | Conformance class | Parser, Producer, Validator, Viewer, Browser Viewer, Exporter or Indexer |
 | Conformance suite | The JSON test cases and the example file |
-| Specification example | An executable example in the specification text that becomes a conformance case |
+| Specification example | A specification `example` fence that becomes a conformance case |
+| Gap list | Requirement ids with no case yet (U73) |
 | Must-pass case | The example file. [Implementation §4.1](architecture/implementation.md#41-classes) gives its pass rule. |
 | Conformance harness | The program that runs the conformance suite against an implementation |
-| Adapter | A program that connects an implementation to the conformance harness by JSON lines |
+| Adapter | A program that connects an implementation to the conformance harness |
 | Node adapter | The adapter of `@tavola/core`, in `tools/conformance` |
 | Results file | The JSON file of one conformance run: `conformance/results/<implementation>/<version>.json` ([conformance §4.2](spec/conformance.md#42-results-file)) |
 | Corpus | `conformance/corpus/`: real documents that CI checks ([engineering §2](architecture/engineering.md#2-repository-layout)) |
@@ -271,7 +272,7 @@ Homes: [factory](factory/README.md), [guardrails](factory/guardrails.md), [code 
 | Forecast | A brief's size of code and config, tests, test data and review fixes, from the closest finished slice. [Slice size](factory/sizing.md#2-forecast-steps) gives the steps. |
 | Size log | The table of each slice's appetite, forecast and size before review ([size log](architecture/size-log.md#1-rows), U52) |
 | Goal result | A measured result against a feature or quality target, with a verdict: `meets`, `partly`, `misses` or `baseline` ([goal results](architecture/goal-results.md#1-results), U67) |
-| Goal tracker | The generated page of each feature and quality target with its latest results, and of parser case counts. Not OpenSSF Scorecard ([goal tracker](architecture/goal-tracker.md#1-features)) |
+| Goal tracker | The generated page of results for each feature and quality target, and of parser case counts. Not OpenSSF Scorecard ([goal tracker](architecture/goal-tracker.md#1-features)) |
 | Test data | Cases, examples and fixtures that tests read. [Slice size §1](factory/sizing.md#1-what-each-class-counts) gives the paths. |
 | Non-goal | A thing that a brief or spec says the change does not do |
 | Scenario | A given, when, then case in a spec, with an id such as `S-004` |

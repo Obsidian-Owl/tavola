@@ -1,6 +1,6 @@
 {
   "id": "syn-front-matter-001",
-  "requirement": "R-SYN-007",
+  "requirement": "R-SYN-304",
   "classes": ["parser"],
   "since": "1.0",
   "input": {

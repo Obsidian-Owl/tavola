@@ -1,6 +1,6 @@
 {
   "id": "syn-base-inlines-001",
-  "requirement": "R-SYN-001",
+  "requirement": "R-SYN-101",
   "classes": ["parser"],
   "since": "1.0",
   "input": {

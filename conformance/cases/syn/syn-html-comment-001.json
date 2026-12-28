@@ -1,6 +1,6 @@
 {
   "id": "syn-html-comment-001",
-  "requirement": "R-SYN-008",
+  "requirement": "R-SYN-709",
   "classes": ["parser"],
   "since": "1.0",
   "input": {

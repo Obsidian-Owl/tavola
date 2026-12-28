@@ -1,6 +1,6 @@
 {
   "id": "syn-front-matter-unclosed-001",
-  "requirement": "R-SYN-007",
+  "requirement": "R-SYN-303",
   "classes": ["parser"],
   "since": "1.0",
   "input": {

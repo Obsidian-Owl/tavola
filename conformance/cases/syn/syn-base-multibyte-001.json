@@ -1,6 +1,6 @@
 {
   "id": "syn-base-multibyte-001",
-  "requirement": "R-SYN-001",
+  "requirement": "R-SYN-702",
   "classes": ["parser"],
   "since": "1.0",
   "input": {

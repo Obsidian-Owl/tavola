@@ -9,9 +9,9 @@
 
 ## 1. Approach
 
-The grammar is already the home of the parser rules, so each of its sections gains a requirement table. Two new sections hold base syntax and limits, and link format §2 and pins §10 for the values. Format rows that state the same rule then link the table row (FR-004).
+The grammar is already the home of the parser rules, so each of its sections gains a requirement table. A numbered rule list or rule table becomes a requirement table in place, so each rule keeps one home. Two new sections hold base syntax and limits, and link format §2 and pins §10 for the values. Format links the tables (FR-004).
 
-`tools/spec-extract` is a small TypeScript package with no dependency. It scans each Markdown file of `docs/spec/` line by line, and tracks every code fence, so an `example` fence inside a `text` fence stays text. It writes one JSON case for each example, with sorted keys and a final line end, so a second run changes no byte.
+`tools/spec-extract` is a small TypeScript package with no dependency. It scans each Markdown file of `docs/spec/` line by line, and tracks every code fence, so an `example` fence inside a `text` fence stays text. It writes one JSON case for each example, in a fixed member order. Biome then formats the cases as it formats every JSON file, so a second run changes no byte.
 
 The coverage run is a new `coverage` command of the conformance harness. It reads the requirement rows of `docs/spec/`, the cases and `conformance/requirement-gaps.json`. The harness reader gains the `parts` input form of U73.
 

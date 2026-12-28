@@ -1,6 +1,6 @@
 {
   "id": "syn-version-first-line-001",
-  "requirement": "R-SYN-007",
+  "requirement": "R-SYN-310",
   "classes": ["parser"],
   "since": "1.0",
   "input": {
