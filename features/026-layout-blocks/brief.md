@@ -3,9 +3,9 @@
 > **Summary**
 > - **What:** U68 adds six layout blocks to v1, but no rule says how to write them, what the tree holds or what a reader sees on GitHub.
 > - **Who:** the agents and people who write Tavola files, the sessions that build SL-63 and SL-27, and the project lead, who approves this brief.
-> - **Decision:** Feature lane, with an appetite of 300 lines of code and config. Five syntax choices go to the project lead first.
+> - **Decision:** Feature lane, with an appetite of 300 lines of code and config. The project lead chose the five syntax forms of section 3.
 
-**Status:** draft. **Read next:** [U68](../../docs/architecture/decision-register.md#owner-decisions-u), [format §9](../../docs/architecture/format.md#9-reserved-containers), [SL-64 report](../023-html-coverage-audit/report.md#2-coverage).
+**Status:** approved by the project lead on 28 December 2026. **Read next:** [U68](../../docs/architecture/decision-register.md#owner-decisions-u), [format §9](../../docs/architecture/format.md#9-reserved-containers), [SL-64 report](../023-html-coverage-audit/report.md#2-coverage).
 
 ## 1. Problem
 
@@ -27,9 +27,9 @@ The slice has three parts:
 - **Core.** A pass after the tree builder checks each layout container and sets its `status`, as rich blocks do. `kpi` joins the catalogue with a schema in `docs/spec/schemas/`. An alert whose first line is bold text gets a `title`.
 - **Cases.** About 36 parser cases, written as `example` fences beside each requirement row, in a new `lay` area.
 
-## 3. The syntax, as recommended
+## 3. The syntax
 
-Each choice below is on a card to the project lead. The brief changes to match each answer.
+The project lead chose each form below on 28 December 2026. U74 records them.
 
 | Block | Recommended form | Why |
 |---|---|---|
@@ -60,4 +60,4 @@ Evidence: a probe file on this branch, read through GitHub's own Markdown view o
 
 ## 6. Next step
 
-The project lead approves the lane, the appetite and the five syntax choices. Then run `/speckit-specify`.
+The project lead approved the lane, the appetite and the five syntax forms on 28 December 2026. The spec comes next.
