@@ -124,18 +124,6 @@ test("readImageSizes reads the declared size of each raster type", () => {
   expect(readImageSizes("image/webp", buildWebpExtended(5000, 4000))).toEqual([
     { width: 5000, height: 4000 },
   ]);
-  expect(
-    readImageSizes(
-      "image/avif",
-      buildAvif([
-        [64, 64],
-        [8000, 6000],
-      ]),
-    ),
-  ).toEqual([
-    { width: 64, height: 64 },
-    { width: 8000, height: 6000 },
-  ]);
 });
 
 test("isWithinPixelLimit holds 16,384 px on each side and 40 megapixels (pins §10)", () => {
@@ -145,26 +133,6 @@ test("isWithinPixelLimit holds 16,384 px on each side and 40 megapixels (pins §
   expect(isWithinPixelLimit("image/gif", buildGif(65_535, 65_535))).toBe(false);
   expect(isWithinPixelLimit("image/jpeg", buildJpeg(20_000, 100))).toBe(false);
   expect(isWithinPixelLimit("image/webp", buildWebpExtended(16_384, 16_384))).toBe(false);
-  expect(isWithinPixelLimit("image/avif", buildAvif([[100_000, 100_000]]))).toBe(false);
-  // Each AVIF item counts: a long thin item fails the side limit beside a small one.
-  expect(
-    isWithinPixelLimit(
-      "image/avif",
-      buildAvif([
-        [20_000, 1],
-        [200, 200],
-      ]),
-    ),
-  ).toBe(false);
-  expect(
-    isWithinPixelLimit(
-      "image/avif",
-      buildAvif([
-        [200, 200],
-        [100, 100],
-      ]),
-    ),
-  ).toBe(true);
 });
 
 test("isWithinPixelLimit refuses an image whose header gives no size", () => {
@@ -174,16 +142,7 @@ test("isWithinPixelLimit refuses an image whose header gives no size", () => {
   expect(
     isWithinPixelLimit("image/jpeg", Uint8Array.from([0xff, 0xd8, 0xff, 0xda, 0, 8, 0, 0, 0, 0])),
   ).toBe(false);
-  expect(isWithinPixelLimit("image/avif", buildAvif([]))).toBe(false);
   expect(isWithinPixelLimit("image/svg+xml", buildPng(10, 10))).toBe(false);
-});
-
-test("the AVIF scan reads an 8 MiB asset in well under a second", () => {
-  const bytes = new Uint8Array(8 * 1024 * 1024);
-  bytes.set(buildAvif([[100, 100]]));
-  const start = performance.now();
-  expect(isWithinPixelLimit("image/avif", bytes)).toBe(true);
-  expect(performance.now() - start).toBeLessThan(500);
 });
 
 test("a GIF frame larger than its screen counts against the limit", () => {
@@ -239,14 +198,11 @@ test("JPEG FF 00 is a stuffed byte, so the marker scan goes on past it", () => {
   expect(isWithinPixelLimit("image/jpeg", jpeg)).toBe(false);
 });
 
-test("an AVIF image sequence is refused, since its track size is not in an ispe box", () => {
-  const still = buildAvif([[200, 200]]);
-  const withTrack = Uint8Array.from([...still, 0, 0, 0, 8, ...ascii("moov")]);
-  expect(isWithinPixelLimit("image/avif", withTrack)).toBe(false);
-  const avisBrand = Uint8Array.from(still);
-  avisBrand.set(ascii("avis"), 8);
-  expect(isWithinPixelLimit("image/avif", avisBrand)).toBe(false);
-  expect(isWithinPixelLimit("image/avif", still)).toBe(true);
+test("every AVIF image is refused, since only a decode gives its real size (O59)", () => {
+  // A small ispe can sit over a large coded frame or grid, so no AVIF header is trusted.
+  expect(readImageSizes("image/avif", buildAvif([[200, 200]]))).toEqual([]);
+  expect(isWithinPixelLimit("image/avif", buildAvif([[200, 200]]))).toBe(false);
+  expect(isWithinPixelLimit("image/avif", buildAvif([]))).toBe(false);
 });
 
 function buildWebpLossy(width: number, height: number): Uint8Array {

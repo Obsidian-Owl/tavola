@@ -401,7 +401,7 @@
                 "name": "Viewer time limit",
                 "description": "The standalone viewer parses each untrusted file in a Worker and ends it at the parse time limit.",
                 "decision": "SEC-17",
-                "home": "docs/architecture/decision-register.md#owner-decisions-u"
+                "home": "docs/architecture/pins.md#10-resource-limits"
               }
             }
           ]
