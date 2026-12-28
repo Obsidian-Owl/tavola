@@ -11,4 +11,4 @@ The front matter has a second top-level line that starts with `tavola:`. Or its 
 
 Home: [format](../../architecture/format.md#3-tavola-mode).
 
-Cases: [val-meta-version-line-001](../../../conformance/cases/val/val-meta-version-line-001.json), [val-meta-version-line-002](../../../conformance/cases/val/val-meta-version-line-002.json).
+Cases: [val-meta-version-line-001](../../../conformance/cases/val/val-meta-version-line-001.json), [val-meta-version-line-002](../../../conformance/cases/val/val-meta-version-line-002.json), [val-meta-version-line-003](../../../conformance/cases/val/val-meta-version-line-003.json).

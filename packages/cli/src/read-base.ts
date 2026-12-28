@@ -1,15 +1,31 @@
 /**
  * `--base <git-ref>` (SL-27 FR-011): the bytes of a file at a Git revision. Git runs through
- * `execFile` with an argument list, so no shell reads the path or the revision.
+ * `execFile` with an argument list, so no shell reads the path or the revision. The checked
+ * tree is hostile, so git comes from an absolute PATH entry, never from the current folder,
+ * and the tree's config cannot start an fsmonitor or open a bare repository (SEC-01).
  */
 import { execFileSync } from "node:child_process";
-import { basename, dirname } from "node:path";
+import { existsSync } from "node:fs";
+import { basename, delimiter, dirname, isAbsolute, join } from "node:path";
 import { UsageError } from "./usage-error.ts";
 
 const GIT_OUTPUT_LIMIT = 64 * 1024 * 1024;
 
+const GIT_SETTINGS = ["-c", "safe.bareRepository=explicit", "-c", "core.fsmonitor=false"];
+
+/** The absolute path of git in an absolute PATH entry. */
+function findGit(): string {
+  const name = process.platform === "win32" ? "git.exe" : "git";
+  for (const entry of (process.env.PATH ?? "").split(delimiter)) {
+    if (!isAbsolute(entry)) continue;
+    const candidate = join(entry, name);
+    if (existsSync(candidate)) return candidate;
+  }
+  throw new UsageError("--base needs git in an absolute folder of PATH");
+}
+
 function runGit(folder: string, args: string[]): Buffer {
-  return execFileSync("git", ["-C", folder, ...args], {
+  return execFileSync(findGit(), [...GIT_SETTINGS, "-C", folder, ...args], {
     stdio: ["ignore", "pipe", "pipe"],
     maxBuffer: GIT_OUTPUT_LIMIT,
   });

@@ -12,7 +12,7 @@ Each task gives its id, its scenario ids and the files that it changes. `[P]` ma
 ## Phase 0: requirements and cases (test author, no product code)
 
 - [x] T001 Add the `R-VAL` requirement table to the rule registry, the conformance §1 example classes and the O49 note. Files: `docs/spec/rules.md`, `docs/spec/conformance.md`, `docs/architecture/open-items.md`
-- [x] T002 [S-002, S-003] Write the Validator class cases in `conformance/cases/val/`. Each rule of FR-006 gets one case that reports it and one near miss. Each owned row of the one problem, one id table gets a case. Each case lists only `validator`. Files: `conformance/cases/val/*.json`
+- [x] T002 [S-002, S-003] Write the Validator class cases in `conformance/cases/val/`. Each rule of FR-006 gets one case that reports it and one near miss. Each owned row of the one problem, one id table gets a case. Each case lists only `validator`. `val-valid-001`, `val-valid-002` and the `-002` cases are the near misses: a rule with no near miss of its own has its valid form in a valid case. Files: `conformance/cases/val/*.json`
 
 ## Phase 1: red tests (test author)
 

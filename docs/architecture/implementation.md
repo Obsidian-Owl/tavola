@@ -73,7 +73,7 @@ The native binary, `tavola`, is a Node single executable application. It holds t
 | Response | `{"id": 7, "ok": true, "result": {…}}`, with the same `id`, in request order |
 | Error | `{"id": 7, "ok": false, "error": {"code": "…", "message": "…"}}`. `id` is `null` when the line has no valid `id` (U66). |
 | Error codes | `request.invalid`: a line that is not a request, including an unknown `op`. `request.too-large`: a line over its limit. `op.unsupported`: an operation that this version cannot run yet. `parse.timeout`: a parse past its time limit. `parse.failed`: any other fault. These are not rule ids. |
-| Limits | Each parse runs in a Worker. At the parse time limit of [pins §10](pins.md#10-resource-limits), `serve` ends the Worker and answers `parse.timeout`. Pins §10 also gives the serve request line limit. |
+| Limits | Each parse runs in a Worker. At the parse time limit of [pins §10](pins.md#10-resource-limits), `serve` ends the Worker and answers `parse.timeout`. `check` ends it too, reports `limit.exceeded` for that file and goes on to the next. Pins §10 also gives the serve request line limit. |
 | Process | A wrapper keeps one binary process open. A request line that is not a valid request gives an error response, and the process stays alive. |
 | Version check | A wrapper requires the same `MAJOR.MINOR` from `tavola version --json` as its own version. |
 

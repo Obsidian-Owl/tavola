@@ -3,7 +3,7 @@ import type { Diagnostic, Node, Root } from "@tavola/schemas";
 import type { YamlNode } from "../yaml/index.ts";
 
 /** One problem before it has a severity and a full location. Offsets are UTF-8 bytes. */
-export interface Finding {
+export interface DiagnosticDraft {
   rule: string;
   start: number;
   end: number;
@@ -52,7 +52,7 @@ export interface Context {
   blocks: BlockText[];
   /** The values that `syntax.yaml-implicit-type` reports, so that no other rule reports them. */
   implicit: Set<unknown>;
-  findings: Finding[];
+  findings: DiagnosticDraft[];
 }
 
 /** The code unit at byte `byte`, or the first one after it. */

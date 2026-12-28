@@ -9,7 +9,7 @@ The [implementation](../architecture/implementation.md#4-conformance) file gives
 The specification source writes each executable example in an `example` fence. A line with one `.` separates the three sections of the example: the input, the expected Tavola tree and the expected diagnostics.
 
 `````text
-````example id=val-meta-self-describing-001 requirement=R-VAL-NNN classes=validator
+````example id=val-example-001 requirement=R-VAL-NNN classes=validator
 ---
 tavola: "1.0"
 title: Short note
@@ -40,7 +40,7 @@ An input with a line of one `.`, a `→`, a CR, no final line end or invalid UTF
 
 ```json
 {
-  "id": "val-meta-self-describing-001",
+  "id": "val-example-001",
   "requirement": "R-VAL-NNN",
   "classes": ["validator"],
   "since": "1.0",
@@ -161,8 +161,8 @@ The first exchange is the handshake. Then the harness sends one case request for
 ```json
 {"protocol": 1, "type": "hello"}
 {"protocol": 1, "implementation": "tavola-core", "version": "1.0.0", "classes": ["parser", "validator"]}
-{"type": "case", "id": "val-meta-self-describing-001", "class": "validator", "fileName": "case.tavola.md", "bytes": "LS0tCnRhdm9sYTogIjEuMCIK"}
-{"id": "val-meta-self-describing-001", "tree": {"type": "root", "mode": "tavola"}, "diagnostics": []}
+{"type": "case", "id": "val-example-002", "class": "validator", "fileName": "case.md", "bytes": "LS0tCnRvcGljczogW25vdGVzXQphdWRpZW5jZTogW3Rlc3RlcnNdCi0tLQo="}
+{"id": "val-example-002", "tree": {"type": "root", "mode": "plain"}, "diagnostics": []}
 ```
 
 | Member | Rule |
@@ -187,7 +187,7 @@ The harness stops the run when the adapter exits early or does not answer in tim
   "passed": 1,
   "failed": 1,
   "cases": [
-    {"id": "val-meta-self-describing-001", "class": "validator", "outcome": "pass", "differences": []},
+    {"id": "val-example-001", "class": "validator", "outcome": "pass", "differences": []},
     {"id": "pkg-newer-minor-001", "class": "validator", "outcome": "fail", "differences": ["diagnostics[1].location.startColumn: expected 7, got 8"]}
   ]
 }

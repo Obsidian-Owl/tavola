@@ -1,0 +1,45 @@
+import type { Diagnostic } from "@tavola/core";
+import { describe, expect, it } from "vitest";
+import { toShownText } from "../src/report.ts";
+import { writeAgent } from "../src/write-agent.ts";
+import { writeText } from "../src/write-text.ts";
+
+const HOSTILE = "key\n::error::forged\u001b[31m\u202Eevil";
+const SHOWN = "key⟦U+000A⟧::error::forged⟦U+001B⟧[31m⟦U+202E⟧evil";
+
+function hostileFile(): { uri: string; sha256: string; diagnostics: Diagnostic[] } {
+  const diagnostic: Diagnostic = {
+    rule: "meta.unknown-key",
+    severity: "warning",
+    message: `The front matter key \`${HOSTILE}\` is not part of the specification.`,
+    help: HOSTILE,
+    location: {
+      byteStart: 0,
+      byteEnd: 1,
+      startLine: 2,
+      startColumn: 1,
+      endLine: 2,
+      endColumn: 2,
+      pointer: `/${HOSTILE}`,
+      snippet: "",
+    },
+  };
+  return { uri: `a${HOSTILE}.tavola.md`, sha256: "0", diagnostics: [diagnostic] };
+}
+
+describe("toShownText", () => {
+  it("shows controls, bidi controls and line separators as markers", () => {
+    expect(toShownText(HOSTILE)).toBe(SHOWN);
+    expect(toShownText("tab\there\u2028\u007f")).toBe("tab⟦U+0009⟧here⟦U+2028⟧⟦U+007F⟧");
+    expect(toShownText("plain é 日本")).toBe("plain é 日本");
+  });
+
+  it("keeps file text from writing control characters into the text and agent reports", () => {
+    for (const report of [writeText([hostileFile()]), writeAgent([hostileFile()])]) {
+      const lines = report.trimEnd().split("\n");
+      expect(report.includes("\u001b") || report.includes("\u202e")).toBe(false);
+      expect(lines.some((line) => line.startsWith("::error::"))).toBe(false);
+      expect(report).toContain(SHOWN);
+    }
+  });
+});

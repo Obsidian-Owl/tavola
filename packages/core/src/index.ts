@@ -3,9 +3,11 @@
  * documents. SL-09 adds `parse`: file bytes to the Tavola tree for base syntax. SL-54 adds the
  * Tavola YAML parser.
  */
-export { type ParseOptions, type ParseResult, parse } from "./parse/parse.ts";
+export { FILE_LIMIT, type ParseOptions, type ParseResult, parse } from "./parse/parse.ts";
 export * from "./yaml/index.ts";
+export { toRuleUrl } from "./validate/locate.ts";
 export {
+  buildFileDiagnostic,
   type Severity,
   type ValidateOptions,
   type ValidateResult,

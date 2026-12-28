@@ -5,7 +5,29 @@ import type { Context } from "./context.ts";
 const ASSET_SECTION = "<!-- tavola-assets";
 const ASSET_LINK = "assets/";
 
-type Fields = Node & { url?: unknown; value?: unknown };
+type Fields = Node & { url?: unknown; value?: unknown; identifier?: unknown };
+
+/** The URL of each link reference definition, by its identifier. The first definition wins. */
+function findDefinitions(context: Context): Map<unknown, string> {
+  const urls = new Map<unknown, string>();
+  for (const node of context.nodes) {
+    const fields: Fields = node;
+    if (node.type !== "definition" || urls.has(fields.identifier)) continue;
+    urls.set(fields.identifier, typeof fields.url === "string" ? fields.url : "");
+  }
+  return urls;
+}
+
+/** The URL of a link or image, through its definition for the reference forms. */
+function findUrl(node: Fields, definitions: ReadonlyMap<unknown, string>): string | undefined {
+  if (node.type === "image" || node.type === "link") {
+    return typeof node.url === "string" ? node.url : "";
+  }
+  if (node.type === "imageReference" || node.type === "linkReference") {
+    return definitions.get(node.identifier);
+  }
+  return undefined;
+}
 
 /** The path of the theme asset that the `theme` key names, if any (themes and PDF §3, R-PKG-009). */
 function findThemeAsset(context: Context): string | undefined {
@@ -21,11 +43,10 @@ function findThemeAsset(context: Context): string | undefined {
 /** `asset.missing` for each `assets/` link with no entry. It returns every linked path. */
 function reportLinks(context: Context, paths: ReadonlySet<string>): Set<string> {
   const linked = new Set<string>();
+  const definitions = findDefinitions(context);
   for (const node of context.nodes) {
-    const fields: Fields = node;
-    if (node.type !== "image" && node.type !== "link") continue;
-    const url = typeof fields.url === "string" ? fields.url : "";
-    if (!url.startsWith(ASSET_LINK)) continue;
+    const url = findUrl(node, definitions);
+    if (url === undefined || !url.startsWith(ASSET_LINK)) continue;
     linked.add(url);
     if (paths.has(url)) continue;
     context.findings.push({

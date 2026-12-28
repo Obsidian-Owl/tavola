@@ -11,4 +11,4 @@ A file in Tavola mode has no version line (`tavola`), no `title`, no `descriptio
 
 Home: [format](../../architecture/format.md#6-front-matter).
 
-Cases: [val-meta-field-required-001](../../../conformance/cases/val/val-meta-field-required-001.json), [val-meta-field-required-002](../../../conformance/cases/val/val-meta-field-required-002.json).
+Cases: [val-meta-field-required-001](../../../conformance/cases/val/val-meta-field-required-001.json), [val-meta-field-required-002](../../../conformance/cases/val/val-meta-field-required-002.json), [val-meta-version-line-003](../../../conformance/cases/val/val-meta-version-line-003.json).

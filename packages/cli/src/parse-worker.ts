@@ -5,6 +5,7 @@
  */
 import { parentPort } from "node:worker_threads";
 import { parse, type ValidateOptions, validate } from "@tavola/core";
+import { isSetting, type RuleSettings } from "./check-config.ts";
 
 interface Job {
   op: "parse" | "validate";
@@ -16,16 +17,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-type Setting = "error" | "warning" | "note" | "off";
-const SETTINGS: ReadonlySet<string> = new Set(["error", "warning", "note", "off"]);
-
-function isSetting(value: unknown): value is Setting {
-  return typeof value === "string" && SETTINGS.has(value);
-}
-
 /** The rule settings of a job. `check` has checked them, so this only keeps their type. */
-function toRules(rules: Record<string, unknown>): Record<string, Setting> {
-  const settings: Record<string, Setting> = {};
+function toRules(rules: Record<string, unknown>): RuleSettings {
+  const settings: RuleSettings = {};
   for (const [id, setting] of Object.entries(rules)) if (isSetting(setting)) settings[id] = setting;
   return settings;
 }

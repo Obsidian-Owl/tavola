@@ -1,8 +1,7 @@
 /** The `sarif` format of `tavola check`: SARIF 2.1.0, as diagnostic §SARIF maps it. */
-import { RULE_ROWS, type RuleRow } from "@tavola/core";
+import { RULE_ROWS, type RuleRow, toRuleUrl } from "@tavola/core";
 import type { FileReport } from "./report.ts";
 
-const RULE_URL = "https://obsidian-owl.github.io/tavola/rules/";
 const SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json";
 
 /** The SARIF rule entry of one registry row. */
@@ -10,7 +9,7 @@ export function toSarifRule(row: RuleRow): object {
   return {
     id: row.id,
     shortDescription: { text: row.trigger },
-    helpUri: `${RULE_URL}${row.id}`,
+    helpUri: toRuleUrl(row.id),
     defaultConfiguration: { level: row.severity },
   };
 }

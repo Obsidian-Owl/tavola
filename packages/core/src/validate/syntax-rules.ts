@@ -2,7 +2,7 @@
 import type { Node } from "@tavola/schemas";
 import { countCards, GRID_CARD_LIMIT, TOC_LIMIT } from "../blocks/build-layout-blocks.ts";
 import type { BuildNode } from "../parse/tree-node.ts";
-import { byteLength, type Context, type Finding, getSource } from "./context.ts";
+import { byteLength, type Context, type DiagnosticDraft, getSource } from "./context.ts";
 
 const LAYOUT_NAMES = new Set(["grid", "details", "toc"]);
 const ASSET_SECTION = "<!-- tavola-assets";
@@ -17,8 +17,8 @@ type Fields = Node & {
   children?: Node[];
 };
 
-function at(node: Node, rule: string, message: string, help?: string): Finding {
-  const finding: Finding = {
+function at(node: Node, rule: string, message: string, help?: string): DiagnosticDraft {
+  const finding: DiagnosticDraft = {
     rule,
     start: node.position.start.offset,
     end: node.position.end.offset,
@@ -29,7 +29,7 @@ function at(node: Node, rule: string, message: string, help?: string): Finding {
 }
 
 /** The first line of a node, so a long block gives a short span. */
-function atFirstLine(context: Context, node: Node, rule: string, message: string): Finding {
+function atFirstLine(context: Context, node: Node, rule: string, message: string): DiagnosticDraft {
   const finding = at(node, rule, message);
   const source = getSource(context, node);
   const lineEnd = source.search(/[\r\n]/);
@@ -40,7 +40,7 @@ function atFirstLine(context: Context, node: Node, rule: string, message: string
 }
 
 /** `code` nodes: a fence that stays code, and indented code. */
-function reportCode(context: Context, node: Fields): Finding | undefined {
+function reportCode(context: Context, node: Fields): DiagnosticDraft | undefined {
   const source = getSource(context, node).slice(0, 8);
   if (!FENCE_START.test(source)) {
     return atFirstLine(
@@ -77,7 +77,11 @@ function toCardNode(node: Node): BuildNode {
 }
 
 /** `container` nodes: reserved containers, `card` containers and layout faults. */
-function reportContainer(context: Context, node: Fields, tocCount: number): Finding | undefined {
+function reportContainer(
+  context: Context,
+  node: Fields,
+  tocCount: number,
+): DiagnosticDraft | undefined {
   const name = typeof node.name === "string" ? node.name : "";
   if (name === "card") {
     return atFirstLine(
@@ -96,24 +100,18 @@ function reportContainer(context: Context, node: Fields, tocCount: number): Find
     );
   }
   if (node.status !== "invalid") return undefined;
+  // A block over its layout limit is one more invalid layout block (rules §one problem, one id).
   const isOverLimit =
     (name === "toc" && tocCount > TOC_LIMIT) ||
     (name === "grid" &&
       countCards({ children: (node.children ?? []).map(toCardNode) }) > GRID_CARD_LIMIT);
-  if (isOverLimit) {
-    const limit = name === "toc" ? `${TOC_LIMIT} \`toc\` blocks` : `${GRID_CARD_LIMIT} cards`;
-    return atFirstLine(
-      context,
-      node,
-      "limit.exceeded",
-      `The \`${name}\` block is over the limit of ${limit}, so its content shows in place.`,
-    );
-  }
+  const limit = name === "toc" ? `${TOC_LIMIT} \`toc\` blocks` : `${GRID_CARD_LIMIT} cards`;
+  const reason = isOverLimit ? `is over the limit of ${limit}` : "is not valid";
   return atFirstLine(
     context,
     node,
     "syntax.layout-invalid",
-    `The \`${name}\` block is not valid, so its content shows in place.`,
+    `The \`${name}\` block ${reason}, so its content shows in place.`,
   );
 }
 
@@ -122,7 +120,7 @@ export function reportSyntax(context: Context): void {
   let tocCount = 0;
   for (const node of context.nodes) {
     const fields: Fields = node;
-    let finding: Finding | undefined;
+    let finding: DiagnosticDraft | undefined;
     if (node.type === "code") finding = reportCode(context, fields);
     else if (node.type === "container") {
       if (fields.name === "toc") tocCount += 1;

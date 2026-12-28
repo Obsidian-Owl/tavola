@@ -8,7 +8,7 @@ import type { YamlNode } from "../yaml/index.ts";
 import {
   type BlockText,
   type Context,
-  type Finding,
+  type DiagnosticDraft,
   findYamlKey,
   findYamlNode,
   isId,
@@ -17,17 +17,34 @@ import {
   type YamlText,
 } from "./context.ts";
 
-/** The forms of the hazard table of grammar §8. */
+/** The forms of the hazard table of grammar §8. The word forms take the YAML 1.1 cases only. */
 const HAZARDS = [
-  /^(?:y|n|yes|no|on|off)$/i,
+  /^(?:[yYnN]|[yY]es|YES|[nN]o|NO|[tT]rue|TRUE|[fF]alse|FALSE|[oO]n|ON|[oO]ff|OFF)$/,
   /^[-+]?0[0-9_]+$/,
   /^[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+(?:\.[0-9_]*)?$/,
   /^[-+]?0(?:x[0-9a-f_]+|o[0-7_]+|b[01_]+)$/i,
-  /^[-+]?\.(?:inf|nan)$/i,
-  /^(?:null|~)$/i,
+  /^[-+]?\.(?:inf|Inf|INF)$/,
+  /^\.(?:nan|NaN|NAN)$/,
+  /^(?:null|Null|NULL|~)$/,
   /^\+/,
   /^[-+]?[0-9_]*\.[0-9_]*0$/,
 ];
+
+/**
+ * The schema limits that equal a resource limit of pins §10, by keyword and pointer. They give
+ * `limit.exceeded`, not `schema.value` (rules §one problem, one id).
+ */
+const PINS_LIMITS: readonly [string, RegExp][] = [
+  ["maxItems", /^\/tiles$/],
+  ["maxLength", /(?:^|\/)csv$/],
+  ["maxProperties", /(?:^|\/)fields$/],
+  ["maxProperties", /^\/sources$/],
+  ["maximum", /^\/sources\/[^/]+\/(?:max-bytes|cache-minutes)$/],
+];
+
+function isPinsLimit(keyword: string, pointer: string): boolean {
+  return PINS_LIMITS.some(([limit, at]) => limit === keyword && at.test(pointer));
+}
 
 /** The part of a typed value at a pointer. */
 function findValue(value: unknown, pointer: string): unknown {
@@ -66,7 +83,7 @@ function blockOf(text: YamlText): string | undefined {
   return node !== undefined && isId(node.id) ? node.id : undefined;
 }
 
-function withBlock(finding: Finding, text: YamlText): Finding {
+function withBlock(finding: DiagnosticDraft, text: YamlText): DiagnosticDraft {
   const block = blockOf(text);
   if (block !== undefined) finding.block = block;
   return finding;
@@ -134,7 +151,7 @@ function reportParseError(context: Context, text: YamlText): void {
     message = `The ${reason[1]} is not valid, because ${reason[2]}.`;
   }
   const isExact = text.isExact;
-  const finding: Finding = {
+  const finding: DiagnosticDraft = {
     rule: error.rule,
     start: isExact ? error.location.byteStart : text.start,
     end: isExact ? error.location.byteEnd : text.start,
@@ -152,14 +169,20 @@ function lastPart(pointer: string): string {
 /** True when the id or meta rules report this place, by the one problem, one id table. */
 function isOtherRule(context: Context, text: YamlText, mismatch: SchemaMismatch): boolean {
   const { keyword, pointer, property } = mismatch;
+  // The id rules check block ids only. The schema checks the front matter `id`, which may be a URI.
+  if (text === context.frontMatter) {
+    return pointer === "/tavola" || (keyword === "required" && pointer === "");
+  }
   if (pointer === "/id" || pointer.startsWith("/id/")) return true;
-  if (keyword === "required" && pointer === "" && property === "id") return true;
-  if (text !== context.frontMatter) return false;
-  return pointer === "/tavola" || (keyword === "required" && pointer === "");
+  return keyword === "required" && pointer === "" && property === "id";
 }
 
 /** `schema.required` at the mapping, or `schema.unknown-property` at the key. */
-function toPropertyFinding(text: YamlText, mismatch: SchemaMismatch, what: string): Finding {
+function toPropertyFinding(
+  text: YamlText,
+  mismatch: SchemaMismatch,
+  what: string,
+): DiagnosticDraft {
   const { keyword, pointer, property = "" } = mismatch;
   const at = joinPointer(pointer, property);
   if (keyword === "required") {
@@ -190,7 +213,7 @@ function toFinding(
   text: YamlText,
   mismatch: SchemaMismatch,
   what: string,
-): Finding | undefined {
+): DiagnosticDraft | undefined {
   const { keyword, pointer } = mismatch;
   if (isOtherRule(context, text, mismatch)) return undefined;
   if (keyword === "required" || keyword === "additionalProperties") {
@@ -208,6 +231,16 @@ function toFinding(
       end,
       message: `The value \`${shown}\` is not allowed for \`${name}\`.`,
       help: "Use one of the values that the schema lists.",
+      pointer,
+    };
+  }
+  if (isPinsLimit(keyword, pointer)) {
+    return {
+      rule: "limit.exceeded",
+      start,
+      end,
+      message: `The value of \`${name}\` is over its limit in pins.`,
+      help: "Make the value smaller, or split the content.",
       pointer,
     };
   }

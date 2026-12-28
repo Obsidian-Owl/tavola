@@ -8,6 +8,20 @@ export interface FileReport {
   diagnostics: Diagnostic[];
 }
 
+/** Controls, format characters such as bidi controls, and line separators (SEC-01). */
+const HIDDEN = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
+
+/**
+ * File text for a terminal or a log: each hidden code point shows as a marker such as
+ * `⟦U+001B⟧`, so a file cannot write escapes, new lines or workflow commands into a report.
+ */
+export function toShownText(text: string): string {
+  return text.replaceAll(HIDDEN, (char) => {
+    const code = (char.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, "0");
+    return `⟦U+${code}⟧`;
+  });
+}
+
 export interface Summary {
   errors: number;
   warnings: number;

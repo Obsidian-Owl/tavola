@@ -4,7 +4,7 @@
  * the agent diagnostics limit of pins §10, and the summary counts every diagnostic.
  */
 import type { Diagnostic } from "@tavola/core";
-import { type FileReport, summarise, writeSummary } from "./report.ts";
+import { type FileReport, summarise, toShownText, writeSummary } from "./report.ts";
 
 /** The agent diagnostics limit of pins §10 (AGT-05). */
 const AGENT_LIMIT = 20;
@@ -44,15 +44,15 @@ export function writeAgent(files: readonly FileReport[]): string {
   const lines: string[] = [];
   for (const { uri, diagnostic, repeats } of listEntries(files).slice(0, AGENT_LIMIT)) {
     const { location } = diagnostic;
-    const inside = [location.block && `block ${location.block}`, location.pointer]
-      .filter(Boolean)
-      .join(", ");
-    const place = `${uri}:${location.startLine}:${location.startColumn}`;
+    const inside = toShownText(
+      [location.block && `block ${location.block}`, location.pointer].filter(Boolean).join(", "),
+    );
+    const place = `${toShownText(uri)}:${location.startLine}:${location.startColumn}`;
     lines.push(
       `${diagnostic.severity}[${diagnostic.rule}] ${place}${inside === "" ? "" : ` (${inside})`}`,
-      `  ${diagnostic.message}`,
+      `  ${toShownText(diagnostic.message)}`,
     );
-    if (diagnostic.help !== undefined) lines.push(`  help: ${diagnostic.help}`);
+    if (diagnostic.help !== undefined) lines.push(`  help: ${toShownText(diagnostic.help)}`);
     if (repeats > 0) lines.push(`  repeats: ${repeats} more in this block.`);
   }
   lines.push(writeSummary(summarise(files)));

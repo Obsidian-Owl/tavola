@@ -95,6 +95,73 @@ describe("rules of this slice", () => {
     expect(validateText(text)).toEqual(["id.missing error 14:1"]);
   });
 
+  test("a mermaid header with no closing line is no header, so the block has no id", () => {
+    const text = `${FRONT_MATTER}\`\`\`mermaid\n---\nid: flow\nflowchart LR\n\`\`\`\n`;
+    expect(validateText(text)).toEqual(["id.missing error 14:1"]);
+  });
+
+  test("a bad front matter id gives schema.value, and an absolute URI gives none", () => {
+    const bad = FRONT_MATTER.replace("date: 2026-12-29\n", "date: 2026-12-29\nid: Bad_ID\n");
+    expect(validateText(`${bad}Text.\n`)).toEqual(["schema.value error 6:5"]);
+    const uri = FRONT_MATTER.replace(
+      "date: 2026-12-29\n",
+      "date: 2026-12-29\nid: https://example.com/note\n",
+    );
+    expect(validateText(`${uri}Text.\n`)).toEqual([]);
+  });
+
+  test("a reference image links its asset through the definition", () => {
+    const section =
+      "<!-- tavola-assets\nasset assets/x-brand.resolver.json application/json 20 " +
+      "sha256:1094a194b36def7e124d0f34e34049d33c9870eba09e19230dd5007af9d1b717\n" +
+      "eyJuYW1lIjogIngtYnJhbmQifQo=\n-->\n";
+    const body = "[Brand][brand]\n\n[brand]: assets/x-brand.resolver.json\n\n";
+    expect(validateText(`${FRONT_MATTER}${body}${section}`)).toEqual([]);
+    const missing = "![Logo][logo]\n\n[logo]: assets/logo.png\n";
+    expect(validateText(`${FRONT_MATTER}${missing}`)).toEqual(["asset.missing error 14:1"]);
+  });
+
+  test("a toc over the file limit is an invalid layout block, not a limit", () => {
+    const text = `${FRONT_MATTER}${":::toc\n:::\n\n".repeat(5)}`;
+    expect(validateText(text)).toEqual(["syntax.layout-invalid warning 26:1"]);
+  });
+
+  test("a kpi with more tiles than pins allows gives limit.exceeded, not schema.value", () => {
+    const tiles = Array.from(
+      { length: 9 },
+      (_unused, index) => `  - label: T\n    value: "${index}"\n`,
+    );
+    const text = `${FRONT_MATTER}\`\`\`kpi\nid: totals\ntiles:\n${tiles.join("")}\`\`\`\n`;
+    expect(validateText(text)).toEqual(["limit.exceeded error 17:3"]);
+  });
+
+  test("a second tavola line still lets the other front matter rules run", () => {
+    const text = FRONT_MATTER.replace("title: Note\n", 'tavola: "1.0"\n');
+    expect(validateText(text)).toEqual([
+      "meta.field-required error 1:1",
+      "meta.version-line warning 3:1",
+    ]);
+  });
+
+  test("the YAML 1.1 words give the hazard warning in their three cases only", () => {
+    const words = ["true", "True", "TRUE", "Yes", "off", "NULL", ".Inf"];
+    for (const word of words) {
+      const text = FRONT_MATTER.replace("title: Note", `title: ${word}`);
+      expect(validateText(text), word).toEqual(["syntax.yaml-implicit-type warning 3:8"]);
+    }
+    for (const word of ["yEs", "tRUE", "nuLL", ".iNF"]) {
+      expect(validateText(FRONT_MATTER.replace("title: Note", `title: ${word}`)), word).toEqual([]);
+    }
+  });
+
+  test("a hazard form at the body byte limit takes linear time", () => {
+    const title = `${"1:".repeat(250_000)}x`;
+    const text = `${FRONT_MATTER}\`\`\`dataset\nid: sales\ntitle: ${title}\nfields:\n  q: string\ncsv: |\n  q\n  Q1\n\`\`\`\n`;
+    const start = performance.now();
+    validateText(text);
+    expect(performance.now() - start).toBeLessThan(2000);
+  });
+
   test("a mermaid header with an id gives no id.missing", () => {
     const text = `${FRONT_MATTER}\`\`\`mermaid\n---\nid: flow\n---\nflowchart LR\n  a --> b\n\`\`\`\n`;
     expect(validateText(text)).toEqual([]);

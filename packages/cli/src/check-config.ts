@@ -11,7 +11,7 @@ export type RuleSettings = Record<string, "error" | "warning" | "note" | "off">;
 const RANK = { off: 0, note: 1, warning: 2, error: 3 } as const;
 const ROWS = new Map(RULE_ROWS.map((row) => [row.id, row]));
 
-function isSetting(value: unknown): value is keyof typeof RANK {
+export function isSetting(value: unknown): value is keyof typeof RANK {
   return typeof value === "string" && Object.hasOwn(RANK, value);
 }
 

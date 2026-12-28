@@ -3,7 +3,12 @@ import { SCHEMA_DOCUMENTS } from "@tavola/schemas";
 import { VERSION_LINE } from "../parse/find-version.ts";
 import { splitLines } from "../parse/split-regions.ts";
 import type { YamlMapping } from "../yaml/index.ts";
-import type { Context, Finding, FrontMatterText } from "./context.ts";
+import {
+  type Context,
+  type DiagnosticDraft,
+  type FrontMatterText,
+  joinPointer,
+} from "./context.ts";
 
 const REQUIRED_FIELDS = ["tavola", "title", "description", "date"];
 const DESCRIBING_FIELDS = ["topics", "audience"];
@@ -26,7 +31,12 @@ const DECK_KEYS = findPropertyNames(
 );
 
 /** A finding for the whole file or front matter, at line 1, column 1 (R-VAL-005). */
-function atFileStart(context: Context, rule: string, message: string, help: string): Finding {
+function atFileStart(
+  context: Context,
+  rule: string,
+  message: string,
+  help: string,
+): DiagnosticDraft {
   const lineEnd = context.text.search(/[\r\n]|$/);
   return { rule, start: 0, end: context.unitBytes[lineEnd] ?? 0, message, help };
 }
@@ -45,8 +55,6 @@ function reportVersionLines(context: Context, text: FrontMatterText): void {
     const lineStart = byteOf(context, line.start);
     const lineEnd = byteOf(context, Math.min(line.end, text.valueEnd));
     if (count > 1) {
-      // The YAML parser reads the same line as a duplicate key: this rule reports it instead.
-      if (text.error?.location.byteStart === lineStart) delete text.error;
       context.findings.push({
         rule: "meta.version-line",
         start: lineStart,
@@ -78,7 +86,7 @@ function reportKeys(context: Context, root: YamlMapping, known: Set<string>, und
       end: entry.key.byteEnd,
       message: `The front matter key \`${under}${name}\` is not part of the specification.`,
       help: "Remove the key, or start its name with `x-`.",
-      pointer: `/${under.replaceAll(".", "/")}${name.replaceAll("~", "~0").replaceAll("/", "~1")}`,
+      pointer: joinPointer(under === "" ? "" : "/deck", name),
     });
   }
 }

@@ -1,0 +1,26 @@
+{
+  "id": "val-syntax-yaml-implicit-type-003",
+  "requirement": "R-VAL-003",
+  "classes": ["validator"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntavola: \"1.0\"\ntitle: Note\ndescription: A short note for the case.\ndate: 2026-12-29\ntopics:\n  - cases\naudience:\n  - testers\n---\n\n# Note\n\n```kpi\nid: totals\ntiles:\n  - label: Open\n    value: true\n```\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root"
+    },
+    "diagnostics": [
+      {
+        "rule": "syntax.yaml-implicit-type",
+        "severity": "warning",
+        "location": {
+          "startLine": 18,
+          "startColumn": 12
+        }
+      }
+    ]
+  }
+}

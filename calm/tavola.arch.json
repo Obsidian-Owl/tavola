@@ -339,7 +339,7 @@
       "unique-id": "schemas",
       "node-type": "service",
       "name": "@tavola/schemas",
-      "description": "JSON Schema checks for all runtimes, built from docs/spec/schemas/, and the Tavola tree and diagnostic types.",
+      "description": "JSON Schema checks for all runtimes, built from docs/spec/schemas/, the Tavola tree and diagnostic types, and the rule registry rows, built from docs/spec/rules.md.",
       "metadata": {
         "tavola-folders": [
           "packages/schemas/**",

@@ -5,7 +5,7 @@
  */
 import { hashSha256 } from "@tavola/assets";
 import type { Diagnostic } from "@tavola/schemas";
-import { encodeUtf8, type Finding } from "./context.ts";
+import { encodeUtf8, type DiagnosticDraft } from "./context.ts";
 
 const RULE_URL = "https://obsidian-owl.github.io/tavola/rules/";
 const SNIPPET_LIMIT = 120;
@@ -51,6 +51,11 @@ function findSnippet(text: string, start: number, end: number): string {
   return last >= 0xd8_00 && last <= 0xdb_ff ? snippet.slice(0, -1) : snippet;
 }
 
+/** The page of a rule on the rules site. */
+export function toRuleUrl(rule: string): string {
+  return `${RULE_URL}${rule}`;
+}
+
 function findFingerprint(rule: string, block: string, pointer: string, snippet: string): string {
   const input = encodeUtf8([rule, block, pointer, snippet].join("\n"));
   return hashSha256(input).slice(0, FINGERPRINT_LENGTH);
@@ -60,7 +65,7 @@ function findFingerprint(rule: string, block: string, pointer: string, snippet: 
 export function locate(
   text: string,
   unitBytes: Uint32Array,
-  findings: readonly (Finding & { severity: Diagnostic["severity"] })[],
+  findings: readonly (DiagnosticDraft & { severity: Diagnostic["severity"] })[],
 ): Diagnostic[] {
   const places = findPlaces(
     text,
@@ -89,7 +94,7 @@ export function locate(
       location,
     };
     if (finding.help !== undefined) diagnostic.help = finding.help;
-    diagnostic.url = `${RULE_URL}${finding.rule}`;
+    diagnostic.url = toRuleUrl(finding.rule);
     diagnostic.fingerprint = findFingerprint(
       finding.rule,
       finding.block ?? "",

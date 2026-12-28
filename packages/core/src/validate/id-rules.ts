@@ -4,7 +4,7 @@ import {
   type BlockText,
   byteLength,
   type Context,
-  type Finding,
+  type DiagnosticDraft,
   isId,
   isIdText,
   getSource,
@@ -160,7 +160,7 @@ export function reportIds(context: Context): void {
       seen.add(place.id);
       continue;
     }
-    const finding: Finding = {
+    const finding: DiagnosticDraft = {
       rule: "id.duplicate",
       start: place.start,
       end: place.end,

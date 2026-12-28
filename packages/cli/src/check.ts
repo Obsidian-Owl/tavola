@@ -2,11 +2,11 @@
  * `tavola check` (validator §2, SL-27 FR-008 to FR-011): validate files, folders or standard
  * input in the Worker of `serve`, with its time limit, and write one report format.
  */
-import { createHash } from "node:crypto";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { createHash, type Hash } from "node:crypto";
+import { closeSync, lstatSync, openSync, readdirSync, readSync, statSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import type { Readable } from "node:stream";
-import type { Diagnostic } from "@tavola/core";
+import { buildFileDiagnostic, type Diagnostic, FILE_LIMIT } from "@tavola/core";
 import manifest from "../package.json" with { type: "json" };
 import { type RuleSettings, readConfig } from "./check-config.ts";
 import { readBase } from "./read-base.ts";
@@ -29,7 +29,7 @@ const SEVERITY_RANK = { note: 1, warning: 2, error: 3 } as const;
 const CONFIG_NAME = "tavola-check.json";
 const TAVOLA_FILE = ".tavola.md";
 const STDIN = "-";
-const RULE_URL = "https://obsidian-owl.github.io/tavola/rules/";
+const CHUNK = 1024 * 1024;
 
 interface CheckOptions {
   format: keyof typeof FORMATS;
@@ -99,11 +99,14 @@ function listFiles(path: string): string[] {
   }
   if (!isFolder) return [path];
   const entries = readdirSync(path, { recursive: true, encoding: "utf8" });
-  return entries
-    .filter((name) => name.endsWith(TAVOLA_FILE))
-    .map((name) => join(path, name))
-    .filter((file) => statSync(file).isFile())
-    .toSorted((left, right) => (left < right ? -1 : left > right ? 1 : 0));
+  return (
+    entries
+      .filter((name) => name.endsWith(TAVOLA_FILE))
+      .map((name) => join(path, name))
+      // A link could point outside the folder, so only plain files count (SEC-01).
+      .filter((file) => lstatSync(file).isFile())
+      .toSorted((left, right) => (left < right ? -1 : left > right ? 1 : 0))
+  );
 }
 
 /** The settings of the nearest `tavola-check.json` in the folder of a file or above it. */
@@ -139,42 +142,64 @@ function findConfig(
   return settings;
 }
 
-async function readInput(file: string, stdin: Readable): Promise<Uint8Array> {
-  if (file !== STDIN) {
-    try {
-      return new Uint8Array(readFileSync(file));
-    } catch {
-      throw new UsageError(`cannot read ${file}`);
-    }
+interface Input {
+  /** At most one byte past the file limit, which is enough for `limit.exceeded` (SEC-17). */
+  bytes: Uint8Array;
+  sha256: string;
+}
+
+/** Keeps the first bytes up to one past the file limit, and hashes every byte. */
+class InputReader {
+  readonly #parts: Uint8Array[] = [];
+  readonly #hash: Hash = createHash("sha256");
+  #kept = 0;
+
+  add(chunk: Uint8Array): void {
+    this.#hash.update(chunk);
+    const room = FILE_LIMIT + 1 - this.#kept;
+    if (room <= 0) return;
+    const part = chunk.subarray(0, room);
+    this.#parts.push(part);
+    this.#kept += part.length;
   }
-  const parts: Buffer[] = [];
-  for await (const chunk of stdin)
-    parts.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk)));
-  return new Uint8Array(Buffer.concat(parts));
+
+  finish(): Input {
+    return { bytes: new Uint8Array(Buffer.concat(this.#parts)), sha256: this.#hash.digest("hex") };
+  }
+}
+
+function readFile(file: string): Input {
+  const reader = new InputReader();
+  const buffer = new Uint8Array(CHUNK);
+  let handle: number | undefined;
+  try {
+    handle = openSync(file, "r");
+    for (let read = readSync(handle, buffer); read > 0; read = readSync(handle, buffer)) {
+      reader.add(buffer.slice(0, read));
+    }
+  } catch {
+    throw new UsageError(`cannot read ${file}`);
+  } finally {
+    if (handle !== undefined) closeSync(handle);
+  }
+  return reader.finish();
+}
+
+async function readInput(file: string, stdin: Readable): Promise<Input> {
+  if (file !== STDIN) return readFile(file);
+  const reader = new InputReader();
+  for await (const chunk of stdin) {
+    reader.add(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk)));
+  }
+  return reader.finish();
 }
 
 /** The diagnostic of a file that ran past the time limit (S-009): `limit.exceeded` at 1:1. */
-function timeoutDiagnostic(): Diagnostic {
-  const rule = "limit.exceeded";
-  const fingerprint = createHash("sha256").update(`${rule}\n\n\n`).digest("hex").slice(0, 16);
-  return {
-    rule,
-    severity: "error",
-    message: "The file took longer than the parse time limit, so the check stopped.",
-    help: "Split the file, or remove its deepest nesting.",
-    location: {
-      byteStart: 0,
-      byteEnd: 0,
-      startLine: 1,
-      startColumn: 1,
-      endLine: 1,
-      endColumn: 1,
-      snippet: "",
-    },
-    url: `${RULE_URL}${rule}`,
-    fingerprint,
-  };
-}
+const TIMEOUT_DIAGNOSTIC: Diagnostic = buildFileDiagnostic({
+  rule: "limit.exceeded",
+  message: "The file took longer than the parse time limit, so the check stopped.",
+  help: "Split the file, or remove its deepest nesting.",
+});
 
 /** True for a `validate` result. The Worker builds it, so only a fault in the Worker fails this. */
 function hasDiagnostics(result: unknown): result is { diagnostics: Diagnostic[] } {
@@ -185,13 +210,10 @@ function hasDiagnostics(result: unknown): result is { diagnostics: Diagnostic[] 
   );
 }
 
-/** A fault inside the validator: the command exits with code 3 (FR-014). */
-class InternalError extends Error {}
-
 async function validateFile(
   runner: ParseRunner,
   file: string,
-  bytes: Uint8Array,
+  { bytes, sha256 }: Input,
   options: CheckOptions,
   configs: Map<string, RuleSettings | undefined>,
 ): Promise<FileReport> {
@@ -207,12 +229,12 @@ async function validateFile(
     if (base !== undefined) job.base = base;
   }
   const outcome = await runner.run(job);
-  const sha256 = createHash("sha256").update(bytes).digest("hex");
-  if (outcome.kind === "timeout") return { uri: file, sha256, diagnostics: [timeoutDiagnostic()] };
+  if (outcome.kind === "timeout") return { uri: file, sha256, diagnostics: [TIMEOUT_DIAGNOSTIC] };
+  // A fault inside the validator: the command exits with code 3 (FR-014).
   if (outcome.kind === "failed")
-    throw new InternalError(`the validator failed on ${file}: ${outcome.message}`);
+    throw new Error(`the validator failed on ${file}: ${outcome.message}`);
   if (!hasDiagnostics(outcome.result)) {
-    throw new InternalError(`the validator gave no diagnostics for ${file}`);
+    throw new Error(`the validator gave no diagnostics for ${file}`);
   }
   return { uri: file, sha256, diagnostics: outcome.result.diagnostics };
 }
@@ -225,13 +247,14 @@ export async function runCheck(
 ): Promise<number> {
   const options = parseOptions(args);
   const files = options.paths.flatMap((path) => (path === STDIN ? [STDIN] : listFiles(path)));
-  const inputs = await Promise.all(files.map((file) => readInput(file, stdin)));
   const configs = new Map<string, RuleSettings | undefined>();
   const runner = new ParseRunner();
   const reports: FileReport[] = [];
   try {
-    for (const [index, file] of files.entries()) {
-      const input = inputs[index] ?? new Uint8Array();
+    for (const file of files) {
+      // One file at a time, so at most one file is in memory (SEC-17).
+      // oxlint-disable-next-line no-await-in-loop -- one Worker checks one file at a time.
+      const input = await readInput(file, stdin);
       // oxlint-disable-next-line no-await-in-loop -- one Worker checks one file at a time.
       const report = await validateFile(runner, file, input, options, configs);
       reports.push(report);

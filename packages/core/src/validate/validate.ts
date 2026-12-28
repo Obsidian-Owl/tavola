@@ -6,14 +6,15 @@ import { type Diagnostic, type Node, RULE_ROWS, type Root } from "@tavola/schema
 import { decodeUtf8 } from "../parse/decode-utf8.ts";
 import { SUPPORTED_MAJOR } from "../parse/find-version.ts";
 import { FILE_LIMIT, type ParseOptions, parse } from "../parse/parse.ts";
-import { splitRegions } from "../parse/split-regions.ts";
+import { splitLines, splitRegions } from "../parse/split-regions.ts";
+import { toTypedValue } from "../blocks/type-by-schema.ts";
 import { parseTavolaYaml, type YamlMapping } from "../yaml/index.ts";
 import { reportAssets } from "./asset-rules.ts";
 import {
   type BlockText,
   byteLength,
   type Context,
-  type Finding,
+  type DiagnosticDraft,
   findUnit,
   type FrontMatterText,
   isNode,
@@ -65,13 +66,33 @@ function listNodes(tree: Root): Node[] {
   return nodes;
 }
 
+/**
+ * The front matter value with each `tavola:` line after the first as spaces of its byte length.
+ * `meta.version-line` reports those lines, so the other rules still read the front matter.
+ */
+function blankVersionRepeats(context: Context, start: number, end: number): string {
+  let value = "";
+  let from = start;
+  let count = 0;
+  for (const line of splitLines(context.text, start, end)) {
+    const lineEnd = Math.min(line.end, end);
+    if (!context.text.startsWith("tavola:", line.start) || line.start >= lineEnd) continue;
+    count += 1;
+    if (count === 1) continue;
+    value += context.text.slice(from, line.start);
+    value += " ".repeat(byteLength(context.text.slice(line.start, lineEnd)));
+    from = lineEnd;
+  }
+  return value + context.text.slice(from, end);
+}
+
 /** The front matter as Tavola YAML, with its value units for the version line rule. */
 function buildFrontMatterText(context: Context): FrontMatterText | undefined {
   const node: (Node & { format?: string; fields?: unknown }) | undefined = context.tree.children[0];
   if (node?.type !== "frontmatter" || node.format !== "yaml") return undefined;
   const region = splitRegions(context.text).frontMatter;
   if (region === undefined) return undefined;
-  const value = context.text.slice(region.valueStart, region.valueEnd);
+  const value = blankVersionRepeats(context, region.valueStart, region.valueEnd);
   const line = context.text.slice(0, region.valueStart).split(LINE_END).length;
   const byte = context.unitBytes[region.valueStart] ?? 0;
   const result = parseTavolaYaml(value, { start: { byte, line } });
@@ -81,7 +102,7 @@ function buildFrontMatterText(context: Context): FrontMatterText | undefined {
     isJson: false,
     valueStart: region.valueStart,
     valueEnd: region.valueEnd,
-    value: node.fields,
+    value: result.root === undefined ? node.fields : toTypedValue(result.root, "front-matter"),
   };
   if (result.root !== undefined) text.root = result.root;
   const [error] = result.diagnostics;
@@ -100,13 +121,12 @@ function buildBlockText(context: Context, node: BlockNode): BlockText | undefine
   let line = position.start.line;
   if (node.kind === "payload") {
     const lines = body.split(LINE_END);
-    if (lines[0] !== "---") {
-      // A payload block with no header has no id: an empty mapping stands for the header.
+    const close = lines[0] === "---" ? lines.indexOf("---", 1) : -1;
+    if (close === -1) {
+      // A header with no closing line is no header. An empty mapping stands for it, so the block has no id.
       const root: YamlMapping = { kind: "mapping", entries: [], byteStart: start, byteEnd: start };
       return { node, root, start, isExact: true, isJson: false };
     }
-    const close = lines.indexOf("---", 1);
-    if (close === -1) return undefined;
     text = lines.slice(1, close).join("\n");
     start += byteLength(body.slice(0, body.search(LINE_END)) + (LINE_END.exec(body)?.[0] ?? ""));
     line += 1;
@@ -139,11 +159,11 @@ function parseVersion(version: string | undefined): [number, number] {
 function finish(
   text: string,
   unitBytes: Uint32Array,
-  findings: Finding[],
+  findings: DiagnosticDraft[],
   options: ValidateOptions,
   isNewerMinor: boolean,
 ): Diagnostic[] {
-  const rated: (Finding & { severity: Severity })[] = [];
+  const rated: (DiagnosticDraft & { severity: Severity })[] = [];
   for (const finding of findings) {
     let severity: Severity | "off" = SEVERITIES.get(finding.rule) ?? "error";
     if (isNewerMinor && NEWER_MINOR_NOTES.has(finding.rule)) severity = "note";
@@ -162,9 +182,9 @@ function compareText(left: string, right: string): number {
 }
 
 /** The diagnostics of `parse` as findings, so that every diagnostic gets the same location fields. */
-function toFindings(diagnostics: readonly Diagnostic[]): Finding[] {
+function toFindings(diagnostics: readonly Diagnostic[]): DiagnosticDraft[] {
   return diagnostics.map((diagnostic) => {
-    const finding: Finding = {
+    const finding: DiagnosticDraft = {
       rule: diagnostic.rule,
       start: diagnostic.location.byteStart,
       end: diagnostic.location.byteEnd,
@@ -181,7 +201,7 @@ function buildContext(
   tree: Root,
   text: string,
   unitBytes: Uint32Array,
-  findings: Finding[],
+  findings: DiagnosticDraft[],
 ): Context {
   const context: Context = {
     text,
@@ -208,26 +228,53 @@ function buildContext(
  * the Structure stage on its U+FFFD text, and no later stage (R-VAL-001).
  */
 function runStages(context: Context, options: ValidateOptions, isText: boolean): void {
-  if (isText) reportImplicitTypes(context);
-  reportSyntax(context);
-  reportMeta(context);
-  reportIds(context);
-  if (options.base !== undefined) {
-    const parseOptions: ParseOptions = {};
-    if (options.fileName !== undefined) parseOptions.fileName = options.fileName;
-    reportRemovedIds(context, parse(options.base, parseOptions).tree);
-  }
+  runStage("Schema", () => {
+    if (isText) reportImplicitTypes(context);
+  });
+  runStage("Structure", () => {
+    reportSyntax(context);
+    reportMeta(context);
+    reportIds(context);
+    if (options.base !== undefined) {
+      const parseOptions: ParseOptions = {};
+      if (options.fileName !== undefined) parseOptions.fileName = options.fileName;
+      reportRemovedIds(context, parse(options.base, parseOptions).tree);
+    }
+  });
   if (!isText) return;
-  reportSchemas(context);
-  reportAssets(context);
+  runStage("Schema", () => reportSchemas(context));
+  runStage("References", () => reportAssets(context));
 }
 
-/** Validate the bytes of one file. It does no I/O and never throws on any input. */
+/** Run the rules of one stage. A fault names the stage, for the internal error of FR-014. */
+function runStage<T>(stage: string, rules: () => T): T {
+  try {
+    return rules();
+  } catch (cause) {
+    const message = cause instanceof Error ? cause.message : String(cause);
+    throw new Error(`the ${stage} stage failed: ${message}`, { cause });
+  }
+}
+
+/**
+ * A diagnostic of a whole file at 1:1, with the severity of its rule, such as `limit.exceeded`
+ * for a file that ran past the parse time limit.
+ */
+export function buildFileDiagnostic(
+  finding: Pick<DiagnosticDraft, "rule" | "message" | "help">,
+): Diagnostic {
+  const located = { ...finding, start: 0, end: 0 };
+  const [diagnostic] = finish("", new Uint32Array(1), [located], {}, false);
+  if (diagnostic === undefined) throw new Error(`the rule ${finding.rule} is off`);
+  return diagnostic;
+}
+
+/** Validate the bytes of one file. It does no I/O. It throws only on a fault of its own, naming the stage. */
 export function validate(bytes: Uint8Array, options: ValidateOptions = {}): ValidateResult {
   const parseOptions: ParseOptions = {};
   if (options.fileName !== undefined) parseOptions.fileName = options.fileName;
   if (options.mode !== undefined) parseOptions.mode = options.mode;
-  const { tree, diagnostics } = parse(bytes, parseOptions);
+  const { tree, diagnostics } = runStage("Parse", () => parse(bytes, parseOptions));
   const isOverLimit = bytes.length > FILE_LIMIT;
   const { text, unitBytes } = decodeUtf8(isOverLimit ? bytes.subarray(0, 0) : bytes);
   const findings = toFindings(diagnostics);

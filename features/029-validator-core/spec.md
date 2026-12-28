@@ -1,7 +1,7 @@
 # Spec: the validator and `tavola check`
 
 > **Summary**
-> - **What:** `validate` in `@tavola/core` runs the validator stages and gives the Parse, Structure and Schema diagnostics. `tavola check` prints them in five formats.
+> - **What:** `validate` in `@tavola/core` runs the validator stages and gives the Parse, Structure and Schema diagnostics, and the `asset` References diagnostics. `tavola check` prints them in five formats.
 > - **Who:** each author, agent and CI job that checks a Tavola file, and the sessions of SL-28, SL-29 and SL-74 to SL-76. The project lead reviews this spec.
 > - **Decision:** one validator for every tool, with full locations and the 34 rules of FR-006. No fixes, and no stage 6 to 8 rules.
 
@@ -37,7 +37,7 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/`. A Validator
 | S-006 | A `tavola-check.json` that raises a warning, turns off a note, and tries to lower a conformance error | `tavola check` runs with that file | The first two apply. The third gives exit code 2 and names the rule. | 3, from the plan |
 | S-007 | A Git repository where a commit removes a heading id | `tavola check --base HEAD~1` runs, then `tavola rules --format json` and `tavola explain id.missing` | `id.removed` names the gone id. `rules` prints every registry row, and `explain` prints its trigger. | 3, from the plan |
 | S-008 | `serve --stdio` | The caller sends `validate` with `text` | The result holds the tree and the diagnostics that `validate` gives. `fix` still gives `op.unsupported`. | 3, from the plan |
-| S-009 | Large files built to be slow for each new rule, and an O46 file | `validate` runs on the first, and `tavola check` on the last | `validate` takes at most three times as long as `parse`, plus 0.5 s. The O46 file gives `limit.exceeded` within 3 s, at the parse time limit of [pins §10](../../docs/architecture/pins.md#10-resource-limits). | 3, from the plan |
+| S-009 | Large files built to be slow for each new rule, and an O46 file | `validate` runs on the first, and `tavola check` on the last | `validate` takes at most three times as long as `parse`, plus 0.5 s. The O46 file gives `limit.exceeded` within 3 s, plus 1.5 s to start Node and the Worker, at the parse time limit of [pins §10](../../docs/architecture/pins.md#10-resource-limits). | 3, from the plan |
 
 ## 3. Rules
 
@@ -47,7 +47,7 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/`. A Validator
 | FR-002 | Each diagnostic MUST keep the severity of its registry row, except the newer minor version rows of [rules](../../docs/spec/rules.md#files-of-a-newer-minor-version). |
 | FR-003 | The validator MUST sort the list by `byteStart`, then by rule id, and keep the order of equal pairs. A rule reports one problem once. |
 | FR-004 | Each location MUST hold the byte range, 1-based lines and columns in code points, and `snippet`. A diagnostic in a rich block holds `block`, and one in a body holds `pointer`. Each diagnostic holds `url` and `fingerprint`, as [diagnostic](../../docs/spec/diagnostic.md#field-rules) defines them. |
-| FR-005 | No diagnostic of this slice MUST hold `fixes`. SL-74 adds them. |
+| FR-005 | A diagnostic of this slice MUST NOT hold `fixes`. SL-74 adds them. |
 | FR-006 | The validator MUST report 34 rules by their registry rows. They are every `meta`, `id` and `asset` rule, and `limit.exceeded`. They also hold every `syntax` and `schema` rule except `syntax.block-unknown-newer` and `schema.diagram-subset`. |
 | FR-007 | Each rule of FR-006 MUST have a Validator class case that reports it. It also needs a case of a near miss with no diagnostic. A case of a rule outside `parse` lists only the `validator` class. Each case cites a requirement id of FR-015. `id.removed` needs a Git base, so S-007 proves it in place of a case. |
 | FR-008 | `tavola-check.json` holds one member, `rules`, an object of rule id to `error`, `warning`, `note` or `off`. It MAY raise a rule, or set a `warning` or `note` to `off`. A change that lowers or turns off a rule of the conformance set MUST stop the run with exit code 2. So MUST an unknown member or rule id. |
