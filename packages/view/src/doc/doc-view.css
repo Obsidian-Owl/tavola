@@ -330,6 +330,13 @@ summary:focus-visible {
   margin-bottom: 1em;
 }
 
+.tav-table-notice {
+  caption-side: top;
+  text-align: start;
+  color: var(--tav-ink-soft);
+  font-size: 0.875rem;
+}
+
 .tav-table-scroll {
   overflow-x: auto;
   margin: 0 0 1.6em;

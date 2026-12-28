@@ -49,7 +49,7 @@ flowchart LR
 |---|---|
 | CALM change | The `view` node gains the decisions SEC-17 and U76, and the control `viewer-time-limit` under SEC-17, with pins §10 as its home. New relationships `view-uses-assets` (magic bytes) and `view-uses-schemas` (tree types). |
 | Decision records | U76: every viewer parse runs in a Worker with the parse time limit, and the viewer CSP answers O40 for the standalone viewer. Embedded host pages move to SL-26. |
-| Docs | U76 states the viewer rule; browser and pins are at their word budgets. Pins §10: the parse time row names U76. Open items: O40 records the viewer answer and moves to SL-26; O46 records it and drops SL-21. O43 notes the viewer build rule and moves to SL-26. O59 records that the viewer refuses AVIF images. Roadmap: SL-21, and rows SL-72 and SL-73. |
+| Docs | U76 states the viewer rule; browser and pins are at their word budgets. Pins §10: the parse time row names U76. Open items: O40 records the viewer answer and moves to SL-26; O46 records it and drops SL-21. O43 notes the viewer build rule and moves to SL-26. O59 records that the viewer refuses AVIF images. O62 records the viewer table column cap. Roadmap: SL-21, and rows SL-72 and SL-73. |
 | Impact | `packages/view/` (high risk), `conformance/browser/`, `playwright.config.ts`, `mise.toml`, `knip.json`, `calm/`, the `hasMagicBytes` export of `packages/assets/src/index.ts`, and three `tsconfig.json` files |
 
 ## 3. Test strategy

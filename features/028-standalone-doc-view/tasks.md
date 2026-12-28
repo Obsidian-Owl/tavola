@@ -30,7 +30,7 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 - [X] T011 [S-001 to S-004, S-007] Write the style sheet and `renderDocument`. Files: `packages/view/src/doc/*`, `packages/view/src/index.ts`
 - [X] T012 [S-009, S-010, S-012] Write the viewer page, the parse Worker, the `createScriptURL` rule and the build script with its budgets. Files: `packages/view/src/viewer/*`, `packages/view/src/frames/trusted-types.ts`, `packages/view/scripts/build-viewer.ts`, `packages/view/package.json`, `packages/view/scripts/tsconfig.json`, `tsconfig.json`, `mise.toml`, `knip.json`
 - [X] T016 [S-009, S-012] Fix the review findings, with tests that prove each fix. Files: `packages/view/src/**`, `packages/view/test/unit/read-image-size.test.ts`, `packages/view/test/browser/review-fixes.spec.ts`, `packages/view/test/browser/footnote-timing.spec.ts`, `playwright.config.ts`
-- [X] T013 Record U76, the O40, O43, O46 and O59 rows, the pins §10 row and the CALM control. Files: `docs/architecture/decision-register.md`, `docs/architecture/open-items.md`, `docs/architecture/pins.md`, `docs/glossary.md`, `calm/tavola.arch.json`
+- [X] T013 Record U76, the O40, O43, O46, O59 and O62 rows, the pins §10 row and the CALM control. Files: `docs/architecture/decision-register.md`, `docs/architecture/open-items.md`, `docs/architecture/pins.md`, `docs/glossary.md`, `calm/tavola.arch.json`
 
 ## Phase 3: checks (verifier)
 

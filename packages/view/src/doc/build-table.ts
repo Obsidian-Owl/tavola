@@ -7,6 +7,9 @@ import { makeElement, readChildren, readPlainText } from "./read-node.ts";
 
 type Order = "ascending" | "descending";
 
+/** The column limit of a CSV dataset in pins §10, which the viewer applies to every table. */
+const COLUMN_LIMIT = 200;
+
 /** Sort the body rows by one column, and set `aria-sort` on each header (FR-006). */
 function sortRows(table: HTMLTableElement, column: number, order: Order): void {
   const body = table.tBodies[0];
@@ -49,10 +52,19 @@ export function buildTable(node: Node, context: BuildContext, number: number): H
   const aligns: unknown = Reflect.get(node, "align");
   const alignOf = (index: number): unknown => (Array.isArray(aligns) ? aligns[index] : undefined);
   const [headRow, ...bodyRows] = readChildren(node);
+  const headCells = headRow === undefined ? [] : readChildren(headRow);
   const table = makeElement("table");
+  // Blink lays out a slot for each column in each row, so a wide header over many rows can crash
+  // the tab from a small file. The viewer shows at most the column limit of a CSV dataset.
+  const width = Math.min(headCells.length, COLUMN_LIMIT);
+  if (headCells.length > COLUMN_LIMIT) {
+    const notice = table.createCaption();
+    notice.className = "tav-table-notice";
+    notice.textContent = `This table has ${headCells.length.toLocaleString("en-AU")} columns. The viewer shows the first ${COLUMN_LIMIT}.`;
+  }
   const head = makeElement("thead");
   const headerRow = makeElement("tr");
-  for (const [index, cell] of (headRow === undefined ? [] : readChildren(headRow)).entries()) {
+  for (const [index, cell] of headCells.slice(0, width).entries()) {
     const header = buildCell(cell, "th", alignOf(index), context);
     header.scope = "col";
     const button = makeElement("button", "tav-sort");
@@ -69,7 +81,6 @@ export function buildTable(node: Node, context: BuildContext, number: number): H
   const body = makeElement("tbody");
   // GFM drops the cells past the header's width. A short row is not padded, since the browser
   // draws it as it is, and padding would make columns times rows cells from a small file.
-  const width = headRow === undefined ? 0 : readChildren(headRow).length;
   for (const row of bodyRows) {
     const element = makeElement("tr");
     for (const [index, cell] of readChildren(row).slice(0, width).entries())
@@ -80,7 +91,7 @@ export function buildTable(node: Node, context: BuildContext, number: number): H
   const scroller = makeElement("div", "tav-table-scroll");
   scroller.tabIndex = 0;
   scroller.role = "region";
-  const firstCell = headRow === undefined ? undefined : readChildren(headRow)[0];
+  const firstCell = headCells[0];
   const firstHeader = firstCell === undefined ? "" : readPlainText(firstCell).slice(0, 60);
   scroller.ariaLabel = `Table ${number}: ${firstHeader}`;
   scroller.append(table);

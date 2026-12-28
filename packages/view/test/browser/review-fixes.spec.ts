@@ -183,3 +183,16 @@ test("a wide table with many short rows builds one cell for each cell in the fil
   await waitForDocument(page);
   await expect(page.locator("article.tav-doc tbody td")).toHaveCount(2000);
 });
+
+test("a table wider than 200 columns shows the first 200, with a notice", async ({ page }) => {
+  await openViewer(page);
+  // 5,000 columns over 20,000 short rows crashed the tab in Blink's table layout.
+  const header = `|${" c |".repeat(5000)}\n|${"-|".repeat(5000)}\n`;
+  const text = `${buildFrontMatter("Wide")}\n${header}${"| x |\n".repeat(20_000)}`;
+  await pickFile(page, toFile("wide.tavola.md", text));
+  await waitForDocument(page);
+  await expect(page.locator("article.tav-doc thead th")).toHaveCount(200);
+  await expect(page.locator("caption.tav-table-notice")).toHaveText(
+    "This table has 5,000 columns. The viewer shows the first 200.",
+  );
+});
