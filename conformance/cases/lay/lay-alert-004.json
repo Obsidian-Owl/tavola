@@ -1,0 +1,24 @@
+{
+  "id": "lay-alert-004",
+  "requirement": "R-LAY-604",
+  "classes": ["parser"],
+  "since": "1.0",
+  "source": "docs/spec/layout-blocks.md",
+  "input": { "text": "> [!IMPORTANT]\n> **Read this**\n", "fileName": "case.md" },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "children": [
+        {
+          "type": "alert",
+          "kind": "important",
+          "title": [{ "type": "text", "value": "Read this" }],
+          "children": []
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}

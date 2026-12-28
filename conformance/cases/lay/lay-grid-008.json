@@ -1,0 +1,42 @@
+{
+  "id": "lay-grid-008",
+  "requirement": "R-LAY-206",
+  "classes": ["parser"],
+  "since": "1.0",
+  "source": "docs/spec/layout-blocks.md",
+  "input": {
+    "text": "- Item.\n\n  :::grid\n\n  ### A\n\n  :::\n\n> :::grid\n>\n> ### B\n>\n> :::\n\n::::details[Options]\n\n:::grid\n\n### C\n\n:::\n\n::::\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "children": [
+        {
+          "type": "list",
+          "children": [
+            {
+              "type": "listItem",
+              "children": [
+                { "type": "paragraph" },
+                { "type": "container", "name": "grid", "status": "ok" }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "blockquote",
+          "children": [{ "type": "container", "name": "grid", "status": "ok" }]
+        },
+        {
+          "type": "container",
+          "name": "details",
+          "status": "ok",
+          "children": [{ "type": "container", "name": "grid", "status": "ok" }]
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}

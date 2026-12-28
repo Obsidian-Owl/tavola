@@ -1,0 +1,36 @@
+{
+  "id": "lay-alert-001",
+  "requirement": "R-LAY-601",
+  "classes": ["parser"],
+  "since": "1.0",
+  "source": "docs/spec/layout-blocks.md",
+  "input": {
+    "text": "> [!WARNING]\n> **Migration *risk* in `prod`**\n>\n> The cut-over needs a weekend.\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "children": [
+        {
+          "type": "alert",
+          "kind": "warning",
+          "title": [
+            { "type": "text", "value": "Migration " },
+            { "type": "emphasis", "children": [{ "type": "text", "value": "risk" }] },
+            { "type": "text", "value": " in " },
+            { "type": "inlineCode", "value": "prod" }
+          ],
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [{ "type": "text", "value": "The cut-over needs a weekend." }]
+            }
+          ]
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}

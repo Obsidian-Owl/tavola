@@ -1,0 +1,35 @@
+{
+  "id": "lay-kpi-001",
+  "requirement": "R-LAY-501",
+  "classes": ["parser"],
+  "since": "1.0",
+  "source": "docs/spec/layout-blocks.md",
+  "input": {
+    "text": "```kpi\nid: q4\ntitle: Q4 at a glance\ntiles:\n  - label: Revenue\n    value: $4.2M\n    change: +12% on Q3\n    tone: good\n  - label: Churn\n    value: 2.1%\n    tone: bad\n```\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "children": [
+        {
+          "type": "richBlock",
+          "name": "kpi",
+          "kind": "mapping",
+          "id": "q4",
+          "status": "ok",
+          "params": {
+            "id": "q4",
+            "title": "Q4 at a glance",
+            "tiles": [
+              { "label": "Revenue", "value": "$4.2M", "change": "+12% on Q3", "tone": "good" },
+              { "label": "Churn", "value": "2.1%", "tone": "bad" }
+            ]
+          }
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "lay-toc-002",
+  "requirement": "R-LAY-402",
+  "classes": ["parser"],
+  "since": "1.0",
+  "source": "docs/spec/layout-blocks.md",
+  "input": {
+    "text": ":::toc{depth=2}\n:::\n\n:::toc{depth=6}\n:::\n\n:::toc{depth=1}\n:::\n\n:::toc{depth=7}\n:::\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "children": [
+        { "type": "container", "name": "toc", "status": "ok" },
+        { "type": "container", "name": "toc", "status": "ok" },
+        { "type": "container", "name": "toc", "status": "invalid" },
+        { "type": "container", "name": "toc", "status": "invalid" }
+      ]
+    },
+    "diagnostics": []
+  }
+}
