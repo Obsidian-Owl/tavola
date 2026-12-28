@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "oxc", "import", "node", "promise"],
+  "jsPlugins": ["eslint-plugin-regexp"],
   "categories": {
     "correctness": "error",
     "suspicious": "error",
@@ -61,7 +62,8 @@
     "tools/doccheck",
     ".specify",
     "docs/archive",
-    "packages/view/test/lint/fixtures"
+    "packages/view/test/lint/fixtures",
+    "packages/core/test/lint/fixtures"
   ],
   "overrides": [
     {
@@ -484,6 +486,17 @@
           }
         ],
         "import/no-nodejs-modules": "error"
+      }
+    },
+    {
+      "files": [
+        "packages/core/src/**/*.ts",
+        "packages/assets/src/**/*.ts",
+        "packages/cli/src/**/*.ts"
+      ],
+      "rules": {
+        "regexp/no-super-linear-backtracking": "error",
+        "regexp/no-super-linear-move": "error"
       }
     }
   ]

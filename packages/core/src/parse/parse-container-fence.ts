@@ -20,10 +20,13 @@ const OPEN = new RegExp(
   String.raw`^ {0,3}(:{3,})[ \t]*(${WORD})(?:${LABEL})?(?:\{[ \t]*(?:(${ATTRIBUTE}(?:[ \t]+${ATTRIBUTE})*)[ \t]*)?\})?[ \t]*$`,
   "u",
 );
-/** One attribute, read in turn from the attribute list that OPEN accepted. */
+/**
+ * One attribute, read in turn from the attribute list that OPEN accepted. The sticky flag starts
+ * each match where the last one ended, so a failed match never rescans the list.
+ */
 const NEXT_ATTRIBUTE = new RegExp(
   String.raw`[ \t]*(?:#(${WORD})|\.(${WORD})|(${WORD})=(?:([a-z0-9._-]+)|${QUOTED}))`,
-  "gu",
+  "guy",
 );
 const CLOSE = /^ {0,3}(:{3,})[ \t]*$/;
 
