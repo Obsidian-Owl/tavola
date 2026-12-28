@@ -90,7 +90,7 @@ Each format layer stays useful when the format layers with a higher number are a
 |---|---|
 | 1 Markdown base | The whole body |
 | 2 Tavola syntax | Fence names, YAML bodies, `> [!slide]` markers |
-| 3 Rich blocks | `chart`, `dataset`, `mermaid` bodies |
+| 3 Rich blocks | `chart`, `dataset`, `kpi`, `mermaid` bodies |
 | 4 Metadata: front matter | `---` to `---` at the top |
 | 4 Metadata: heading ids | `<!-- id: x -->` |
 | 5 Assets | `<!-- tavola-assets` to `-->` |

@@ -40,7 +40,7 @@ Homes: [format](architecture/format.md), [packaging](architecture/packaging.md).
 | Mapping body | A rich block body that is one Tavola YAML mapping or one JSON object |
 | Payload body | A rich block body with an optional payload header, then the payload byte for byte |
 | Payload header | The Tavola YAML mapping between two `---` lines at the start of a payload body |
-| Built-in block | `chart`, `dataset` or `mermaid`. Not "core block". |
+| Built-in block | `chart`, `dataset`, `kpi` or `mermaid`. Not "core block". |
 | Extension block | A rich block with a dotted name, such as `acme.waterfall` |
 | Explicit id | An id that the author writes: a heading id comment or a block `id` key |
 | Heading id | An explicit id in a final `<!-- id: x -->` comment on an ATX heading line |

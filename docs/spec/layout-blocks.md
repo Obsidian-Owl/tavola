@@ -115,14 +115,14 @@ Body.
 
 ## 2. Grid and cards
 
-A `grid` sets its content side by side. The card heading level is the shallowest heading level among the grid's direct children. Each heading at that level starts a card, which holds the heading and the blocks up to the next such heading. Content before the first card is the grid's lead, which spans the full width. With no direct child heading, each direct child is one cell.
+A `grid` sets its content side by side. The card heading level is the level of the highest heading among the grid's direct children. Each heading at that level starts a card, which holds the heading and the blocks up to the next such heading. Content before the first card is the grid's lead, which spans the full width. With no direct child heading, each direct child is one cell.
 
 A `card` container is not a form, so the validator reports it as `syntax.card-container`. The `columns` attribute asks for a column count. With no `columns`, the viewer picks one from the card count and the width. The [pins §10](../architecture/pins.md#10-resource-limits) row "Layout blocks" gives the most cards or cells in one grid.
 
 | Id | Requirement |
 |---|---|
 | R-LAY-201 | A `grid` with one or more children, no other faults and no `columns` MUST have `status` `ok`. |
-| R-LAY-202 | A `grid` whose `columns` is `1`, `2`, `3` or `4` MUST have `status` `ok`. Any other `columns` value MUST give `status` `invalid`. |
+| R-LAY-202 | A `grid` whose `columns` is `1`, `2`, `3` or `4`, with no other faults, MUST have `status` `ok`. Any other `columns` value MUST give `status` `invalid`. |
 | R-LAY-203 | A `grid` with no children MUST have `status` `invalid`. |
 | R-LAY-204 | A `grid` inside another `grid` MUST have `status` `invalid`. The outer `grid` keeps its own status. |
 | R-LAY-205 | A `grid` with more cards or cells than the pins limit MUST have `status` `invalid`. Headings below the card heading level do not count. |
@@ -210,6 +210,30 @@ D.
   {"type": "container", "name": "grid", "status": "invalid"},
   {"type": "container", "name": "grid", "status": "invalid"},
   {"type": "container", "name": "grid", "status": "invalid"}
+]}
+.
+[]
+````
+
+````example id=lay-grid-009 requirement=R-LAY-202
+:::grid{columns=2}
+:::
+
+::::grid
+
+:::grid{columns=2}
+
+A.
+
+:::
+
+::::
+.
+{"type": "root", "children": [
+  {"type": "container", "name": "grid", "status": "invalid"},
+  {"type": "container", "name": "grid", "status": "ok", "children": [
+    {"type": "container", "name": "grid", "status": "invalid"}
+  ]}
 ]}
 .
 []
@@ -346,6 +370,13 @@ Inner.
 :::
 
 ::::
+
+> [!NOTE]
+> :::grid
+>
+> ### D
+>
+> :::
 .
 {"type": "root", "children": [
   {"type": "list", "children": [{"type": "listItem", "children": [
@@ -355,7 +386,8 @@ Inner.
   {"type": "blockquote", "children": [{"type": "container", "name": "grid", "status": "ok"}]},
   {"type": "container", "name": "details", "status": "ok", "children": [
     {"type": "container", "name": "grid", "status": "ok"}
-  ]}
+  ]},
+  {"type": "alert", "children": [{"type": "container", "name": "grid", "status": "ok"}]}
 ]}
 .
 []
@@ -369,8 +401,8 @@ A `details` section shows its label as a summary line. The reader opens and clos
 
 | Id | Requirement |
 |---|---|
-| R-LAY-301 | A `details` with a label that is not empty, and no `open` attribute, MUST have `status` `ok`. |
-| R-LAY-302 | A `details` whose `open` is `true` or `false` MUST have `status` `ok`. Any other `open` value MUST give `status` `invalid`. |
+| R-LAY-301 | A `details` with a label that is not empty, no `open` attribute and no other faults MUST have `status` `ok`. |
+| R-LAY-302 | A `details` whose `open` is `true` or `false`, with no other faults, MUST have `status` `ok`. Any other `open` value MUST give `status` `invalid`. |
 | R-LAY-303 | A `details` with no label, or with a label that is empty or only white space, MUST have `status` `invalid`. |
 | R-LAY-304 | A `details` MAY hold any block, a `grid` and another `details` included. |
 
@@ -411,6 +443,20 @@ Three.
   {"type": "container", "name": "details", "attributes": {"open": "true"}, "status": "ok"},
   {"type": "container", "name": "details", "attributes": {"open": "false"}, "status": "ok"},
   {"type": "container", "name": "details", "attributes": {"open": "yes"}, "status": "invalid"}
+]}
+.
+[]
+````
+
+````example id=lay-details-005 requirement=R-LAY-302
+:::details{open=false}
+
+No summary.
+
+:::
+.
+{"type": "root", "children": [
+  {"type": "container", "name": "details", "status": "invalid"}
 ]}
 .
 []
@@ -477,8 +523,8 @@ A `toc` asks the viewer for a list of links to the headings of the document. The
 
 | Id | Requirement |
 |---|---|
-| R-LAY-401 | A `toc` with no children, with or without a label, MUST have `status` `ok`. |
-| R-LAY-402 | A `toc` whose `depth` is `2` to `6` MUST have `status` `ok`. Any other `depth` value MUST give `status` `invalid`. |
+| R-LAY-401 | A `toc` with no children and no other faults, with or without a label, MUST have `status` `ok`. |
+| R-LAY-402 | A `toc` whose `depth` is `2` to `6`, with no other faults, MUST have `status` `ok`. Any other `depth` value MUST give `status` `invalid`. |
 | R-LAY-403 | A `toc` with children MUST have `status` `invalid`. |
 | R-LAY-404 | Each `toc` after the file's limit in [pins §10](../architecture/pins.md#10-resource-limits), in document order, MUST have `status` `invalid`. |
 
