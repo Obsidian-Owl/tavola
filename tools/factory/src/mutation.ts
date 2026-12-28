@@ -4,40 +4,56 @@ import { join } from "node:path";
 import { changedFiles, git } from "./git.ts";
 import { field, isRecord } from "./json.ts";
 
+interface MutationSetConfig {
+  readonly config: string;
+  readonly tests: string;
+  readonly source: RegExp;
+}
+
 /** The test sets of a mutation run (features/016-mutation-score-trial). */
-export const MUTATION_SETS = {
+export const MUTATION_SETS: Readonly<Record<"unit" | "all" | "cases", MutationSetConfig>> = {
   unit: {
     config: "stryker.config.json",
-    tests: "the core unit tests",
+    tests: "the core unit tests, without `limits.test.ts`",
+    source: /^packages\/core\/src\/(?!yaml\/).+\.ts$/,
   },
   all: {
     config: "stryker.all.config.json",
-    tests: "the conformance cases, the core parser scenario tests and the core unit tests",
+    tests:
+      "the conformance cases, the core parser scenario tests and the core unit tests, without `limits.test.ts`",
+    source: /^packages\/core\/src\/(?!yaml\/).+\.ts$/,
   },
-} as const;
+  // The suite alone, as another implementation runs it: core with its YAML code, and assets (U73).
+  cases: {
+    config: "stryker.cases.config.json",
+    tests: "the conformance cases alone",
+    source: /^packages\/(?:core|assets)\/src\/.+\.ts$/,
+  },
+};
 
 export type MutationSet = keyof typeof MUTATION_SETS;
 
-// The one list of the files to mutate. SL-58 adds the YAML code, whose scenario tests the all set
-// does not run yet.
-const CORE_SOURCE = /^packages\/core\/src\/(?!yaml\/).+\.ts$/;
+// The source of each set is the one list of its files to mutate. SL-58 adds the YAML code to the
+// unit and all sets, whose scenario tests the all set does not run yet.
 const COLUMNS = ["Killed", "Timeout", "Survived", "NoCoverage"] as const;
 
 export function isMutationSet(name: string): name is MutationSet {
   return Object.hasOwn(MUTATION_SETS, name);
 }
 
-/** The files to mutate: one given file, or the core source files that changed from a base, or all of them. */
+/** The files to mutate: one given file, or the source files of the set that changed from a base, or all of them. */
 export function listMutationFiles(
   root: string,
   choice: { readonly base?: string | undefined; readonly file?: string | undefined },
+  set: MutationSet = "unit",
 ): string[] {
   if (choice.file !== undefined) return [choice.file];
   const paths =
     choice.base === undefined
-      ? git(root, ["ls-files", "packages/core/src"]).split("\n")
+      ? git(root, ["ls-files", "packages/core/src", "packages/assets/src"]).split("\n")
       : changedFiles(root, choice.base);
-  return paths.filter((path) => CORE_SOURCE.test(path) && existsSync(join(root, path))).toSorted();
+  const { source } = MUTATION_SETS[set];
+  return paths.filter((path) => source.test(path) && existsSync(join(root, path))).toSorted();
 }
 
 /** The path of the JSON report that a Stryker config writes. */
@@ -67,7 +83,7 @@ export function renderScoreTable(report: unknown, set: MutationSet): string {
   return [
     `## Mutation score: ${set} set`,
     "",
-    `Tests: ${MUTATION_SETS[set].tests}, without \`limits.test.ts\`. The score does not block the merge.`,
+    `Tests: ${MUTATION_SETS[set].tests}. The score does not block the merge.`,
     "",
     "| File | Score | Killed | Timed out | Survived | No coverage | Mutants |",
     "|---|---|---|---|---|---|---|",

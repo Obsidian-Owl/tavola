@@ -2,12 +2,14 @@
 /**
  * The conformance harness: `run --adapter "<command>" [--suite conformance] [--classes a,b] [--timeout ms]`.
  * Exit 0: every case passed. Exit 1: a case failed. Exit 2: the run stopped (conformance §4).
+ * `coverage [--root DIR]`: exit 0 when each requirement has a case or a gap row, 1 on a fault, 2 on a stop.
  */
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 import { type Adapter, assertRunning, endAdapter, sendRequest, startAdapter } from "./adapter.ts";
 import { CLASSES, type ConformanceCase, isRecord, loadCases, RunStop } from "./case.ts";
+import { findCoverageProblems, readGapIds, readRequirementIds } from "./coverage.ts";
 import { matchCase } from "./match.ts";
 
 const PROTOCOL = 1;
@@ -129,8 +131,27 @@ async function run(args: string[]): Promise<number> {
   }
 }
 
+/** The coverage run: requirement tables of `docs/spec/`, the cases and the gap list under `conformance/`. */
+function runCoverage(args: string[]): number {
+  const { values } = parseArgs({
+    args,
+    options: { root: { type: "string", default: "." } },
+  });
+  const suite = join(values.root, "conformance");
+  const ids = readRequirementIds(values.root);
+  const problems = findCoverageProblems(
+    ids,
+    loadCases(suite),
+    readGapIds(join(suite, "requirement-gaps.json")),
+  );
+  for (const problem of problems) console.log(`coverage: ${problem}`);
+  console.log(`coverage: ${ids.size} requirements, ${problems.length} problems`);
+  return problems.length === 0 ? 0 : 1;
+}
+
 try {
-  process.exitCode = await run(process.argv.slice(2));
+  const args = process.argv.slice(2);
+  process.exitCode = args[0] === "coverage" ? runCoverage(args.slice(1)) : await run(args);
 } catch (cause) {
   // Any fault stops the run with exit code 2, never 1, which means a failed case.
   const message = cause instanceof Error ? cause.message : String(cause);

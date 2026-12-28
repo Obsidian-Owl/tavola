@@ -128,9 +128,10 @@ Commands:
                             With --request-run, first check that the request job of that
                             workflow run passed. Needs GITHUB_REPOSITORY and GH_TOKEN.
   review-scan --file FILE   Fail when the review output matches a secret pattern
-  mutation [--set unit|all] [--cap N] [--base REF | --file FILE]
-                            Run Stryker on @tavola/core with a test set (default unit), on
-                            the core source files changed from REF, one FILE or all files.
+  mutation [--set unit|all|cases] [--cap N] [--base REF | --file FILE]
+                            Run Stryker with a test set (default unit), on the source files of
+                            the set changed from REF, one FILE or all files. The cases set
+                            mutates core and assets, and runs only the conformance cases.
                             With --cap, the all set over N mutants runs the unit set instead.
                             Print the score table. Exit 0 for any score.
   review-post --bundle DIR --file FILE [--dry-run]
@@ -261,12 +262,13 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
   },
   mutation(root, _config, options) {
     const asked = options.set ?? "unit";
-    if (!isMutationSet(asked)) throw new UsageError(`unknown set "${asked}": use unit or all`);
+    if (!isMutationSet(asked))
+      throw new UsageError(`unknown set "${asked}": use unit, all or cases`);
     const cap = options.cap === undefined ? undefined : Number(options.cap);
     if (cap !== undefined && !(Number.isInteger(cap) && cap > 0)) {
       throw new UsageError(`--cap needs a positive whole number, not "${options.cap}"`);
     }
-    const files = listMutationFiles(root, options);
+    const files = listMutationFiles(root, options, asked);
     if (files.length === 0) {
       return {
         code: 0,

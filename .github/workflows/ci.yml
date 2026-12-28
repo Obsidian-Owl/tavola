@@ -137,6 +137,7 @@ jobs:
           install_args: node pnpm
       - run: mise run install
       - run: mise run conformance
+      - run: mise run conformance:coverage
 
   factory:
     name: factory gates
