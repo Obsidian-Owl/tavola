@@ -28,5 +28,5 @@ Each task gives its id, its scenario ids and the files that it changes. `[P]` ma
 
 ## Phase 3: checks (verifier)
 
-- [ ] T009 Run `/speckit-factory-verify`. Count the changed lines against the appetite of 250, and add the size log row. Run `mise run factory:goals` if the case counts change.
-- [ ] T010 Set SL-59 to Done. Files: `docs/architecture/delivery-roadmap.md`, `docs/architecture/size-log.md`, `docs/architecture/goal-tracker.md`
+- [X] T009 Run `/speckit-factory-verify`. Count the changed lines against the appetite of 250, and add the size log row. Run `mise run factory:goals` if the case counts change.
+- [X] T010 Set SL-59 to Done. Files: `docs/architecture/delivery-roadmap.md`, `docs/architecture/size-log.md`, `docs/architecture/goal-tracker.md`
