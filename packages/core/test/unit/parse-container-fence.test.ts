@@ -64,12 +64,14 @@ test("an opener as long as the 512 KiB body reads each repeated group in full", 
   expect(parseContainerFence(`:::a[${"\\]".repeat(units * 2 - 4)}]`)?.label).toBe(
     "]".repeat(units * 2 - 4),
   );
-  expect(parseContainerFence(`:::a{k="${'\\"'.repeat(units * 2 - 8)}"}`)?.attributes).toEqual({
-    k: '"'.repeat(units * 2 - 8),
+  expect(parseContainerFence(`:::a{key="${'\\"'.repeat(units * 2 - 8)}"}`)?.attributes).toEqual({
+    key: '"'.repeat(units * 2 - 8),
   });
   // The sticky attribute scan reads to the end of the list, so the last value wins.
-  expect(parseContainerFence(`:::a{${"b=1 ".repeat(units - 4)}b=2}`)?.attributes).toEqual({
-    b: "2",
+  expect(
+    parseContainerFence(`:::a{${"to=1 ".repeat(Math.floor((units * 4) / 5) - 4)}to=2}`)?.attributes,
+  ).toEqual({
+    to: "2",
   });
   expect(parseContainerFence(`:::a${"-b".repeat(units * 2 - 4)}`)).toBeUndefined();
   expect(performance.now() - started).toBeLessThan(2_000);
