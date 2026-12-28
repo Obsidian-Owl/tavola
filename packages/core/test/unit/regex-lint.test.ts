@@ -14,7 +14,7 @@ const DISABLE =
 const RULES = ["regexp/no-super-linear-backtracking", "regexp/no-super-linear-move"];
 
 interface Config {
-  jsPlugins: string[];
+  [key: string]: unknown;
   overrides: { files: string[]; rules: Record<string, unknown> }[];
 }
 
@@ -28,7 +28,7 @@ function regexOverrides(config: Config): Config["overrides"] {
 
 test("lint bans slow regexes in the core, assets and cli sources", () => {
   const config = readConfig();
-  expect(config.jsPlugins).toContain("eslint-plugin-regexp");
+  expect(config["jsPlugins"]).toEqual(expect.arrayContaining(["eslint-plugin-regexp"]));
   const overrides = regexOverrides(config);
   expect(overrides.map((override) => override.files)).toEqual([
     ["packages/core/src/**/*.ts", "packages/assets/src/**/*.ts", "packages/cli/src/**/*.ts"],
