@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readFileSync, symlinkSync } from "node:fs";
+import {
+  appendFileSync,
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  symlinkSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
@@ -17,27 +24,49 @@ function childEnvironment(): NodeJS.ProcessEnv {
   return { ...process.env, NODE_V8_COVERAGE: mkdtempSync(join(tmpdir(), "tavola-coverage-")) };
 }
 
-/** A copy of the parts of the repository that the conformance suite runs on, as a Stryker sandbox holds them. */
+const SANDBOX_PARTS = [
+  "packages",
+  "tools/conformance",
+  "tools/factory",
+  "conformance",
+  "package.json",
+  CONFIG,
+];
+
+/** Runs git in the sandbox, as a fixed author. */
+function runGit(sandbox: string, args: string[]): void {
+  const run = spawnSync(
+    "git",
+    ["-c", "user.name=Test", "-c", "user.email=test@example.invalid", ...args],
+    { cwd: sandbox, encoding: "utf8" },
+  );
+  assert.equal(run.status, 0, run.stderr);
+}
+
+/** A git copy of the parts of the repository that the factory command and the conformance suite run on. */
 function buildSandbox(): string {
   const sandbox = mkdtempSync(join(tmpdir(), "tavola-mutation-cases-"));
-  for (const part of ["packages", "tools/conformance", "conformance", "package.json", CONFIG]) {
+  for (const part of SANDBOX_PARTS) {
     cpSync(join(REPO_ROOT, part), join(sandbox, part), {
       recursive: true,
       verbatimSymlinks: true,
     });
   }
   symlinkSync(join(REPO_ROOT, "node_modules"), join(sandbox, "node_modules"));
+  runGit(sandbox, ["init", "-q"]);
+  runGit(sandbox, ["add", "packages/core/src", "packages/assets/src"]);
+  runGit(sandbox, ["commit", "-q", "-m", "source"]);
   return sandbox;
 }
 
-/** Runs Stryker with the cases set on a few lines of one source file, and gives the Stryker report. */
+/** Runs `factory mutation --set cases` on a few lines of one source file, and gives the Stryker report. */
 function runCasesSet(
   sandbox: string,
   range: string,
 ): { status: number | null; output: string; report: unknown } {
   const run = spawnSync(
-    "pnpm",
-    ["exec", "stryker", "run", CONFIG, "--mutate", range, "--reporters", "json"],
+    process.execPath,
+    ["tools/factory/src/cli.ts", "mutation", "--set", "cases", "--file", range],
     { cwd: sandbox, encoding: "utf8", env: childEnvironment(), timeout: 300_000 },
   );
   const path = join(sandbox, "reports/mutation/cases.json");
@@ -84,5 +113,12 @@ describe("cases mutation set", () => {
       statuses.includes("Killed"),
       `a pkg case kills a mutant of the asset source: ${statuses.join(", ")}`,
     );
+    assert.match(run.output, /has-magic-bytes\.ts/, "the score table names the file");
+
+    // The set mutates the source in place, so it refuses to start over a source change.
+    appendFileSync(join(sandbox, MAGIC_FILE), "\n");
+    const refused = runCasesSet(sandbox, `${MAGIC_FILE}:${first}-${first + 3}`);
+    assert.equal(refused.status, 1, refused.output);
+    assert.match(refused.output, /in place.*has-magic-bytes\.ts/);
   });
 });

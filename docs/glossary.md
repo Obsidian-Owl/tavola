@@ -36,7 +36,7 @@ Homes: [format](architecture/format.md), [packaging](architecture/packaging.md).
 | YAML node, scalar style, sequence, comment, byte span, text start, parse result, JSON value | Tavola YAML parser output |
 | Version line | The front matter line `tavola:` that declares the format version ([packaging §4](architecture/packaging.md#4-versions)) |
 | Format version | The `MAJOR.MINOR` version in the file, separate from the package version |
-| Rich block | A fenced code block that a Tavola-mode parser reads as typed data. Its first info-string word is a built-in or listed extension block name ([format §4](architecture/format.md#4-rich-blocks)) |
+| Rich block | A fenced code block that a Tavola-mode parser reads as typed data, named by a built-in or listed extension block name ([format §4](architecture/format.md#4-rich-blocks)) |
 | Mapping body | A rich block body that is one Tavola YAML mapping or one JSON object |
 | Payload body | A rich block body with an optional payload header, then the payload byte for byte |
 | Payload header | The Tavola YAML mapping between two `---` lines at the start of a payload body |
@@ -128,7 +128,7 @@ Homes: [browser](architecture/browser.md), [security](architecture/security.md),
 | Standalone viewer | `tavola-viewer.html`: one file with all bundle chunks inline |
 | Viewer web app | The installable web app that runs standalone mode. Not "hosted viewer" or "viewer page". |
 | Managed viewer build | A v1.1 standalone viewer that Tavola generates for one organisation, with its locked policy ([browser §5.1](architecture/browser.md#51-directives-for-each-browser-mode)) |
-| Diagram frame | The sandboxed frame whose Worker turns Mermaid into a scene or PNG bytes ([components §5](architecture/components.md#5-the-mermaid-block)). It is a `srcdoc` frame, or a renderer origin frame under `isolation="origin"` ([browser §4.3](architecture/browser.md#43-isolation-options)). |
+| Diagram frame | The sandboxed frame whose Worker turns Mermaid into a scene or PNG bytes ([components §5](architecture/components.md#5-the-mermaid-block)): a `srcdoc` frame, or a renderer origin frame under `isolation="origin"` ([browser §4.3](architecture/browser.md#43-isolation-options)). |
 | Scene frame | The sandboxed frame whose Worker runs Vega or an extension and returns a scene. It has the form of the diagram frame. |
 | DOM shim | Code that gives a Worker the DOM calls of Mermaid, such as linkedom with `OffscreenCanvas` text widths ([EXP-08 report](../features/012-mermaid-subset-fit/report.md#7-worker)) |
 | Frame page | The HTML page of a diagram frame or a scene frame: a fixed page that `@tavola/view` builds from its boot script (U45), never file content |
@@ -141,7 +141,7 @@ Homes: [browser](architecture/browser.md), [security](architecture/security.md),
 | Hidden carrier | Content that a reader can miss, such as an HTML comment |
 | Hidden-content table | Each hidden carrier, with what the validator, the viewer and the agent view do |
 | Invisible character | One of the five code points of `safety.invisible-character`: U+200B, U+200C, U+200D, U+2060 or U+FEFF ([rules](spec/rules.md#safety-rules)) |
-| View source | The viewer control that shows the whole file source as text, with comments and `hints` values ([security §8](architecture/security.md#8-hidden-content-and-agent-input)). Not the "Show source" disclosure of a placeholder. |
+| View source | The viewer control that shows the file source as text, with comments and `hints` values ([security §8](architecture/security.md#8-hidden-content-and-agent-input)). Not the "Show source" disclosure of a placeholder. |
 | Plain-text view | The file source as plain text, with no Markdown parse, over a file limit ([security §7](architecture/security.md#7-resource-limits)) |
 | Show text | The control of a chart, diagram or extension block that opens its long text alternative |
 | Show hidden content | The viewer switch that shows a marker for each invisible character ([security §8](architecture/security.md#8-hidden-content-and-agent-input)) |
@@ -188,7 +188,7 @@ Homes: [validator](architecture/validator.md), [search-and-citations](architectu
 | Agent Skills format | The open folder format of a Skill: `SKILL.md`, then `references/`, `assets/` and `scripts/` ([validator §7](architecture/validator.md#7-agent-skill)) |
 | Syntax trap | One of the five syntax errors that agents make most; four have a rule id ([validator §7](architecture/validator.md#7-agent-skill)) |
 | Retrieval agent | An agent that finds, quotes and cites passages from a library of files |
-| Agent view | The text form of a file for an agent: the text of the doc view. The [hidden-content table](architecture/security.md#8-hidden-content-and-agent-input) gives the form of each hidden carrier. |
+| Agent view | A file's doc view text, for an agent. The [hidden-content table](architecture/security.md#8-hidden-content-and-agent-input) gives the form of each hidden carrier. |
 | Provenance envelope | The wrapper of each passage for an agent: file, anchor, signature state and hidden content |
 | Search profile | The normative rules for search chunks, context lines and index text |
 | Language model | An LLM that writes or repairs a file for an agent |
@@ -219,6 +219,7 @@ Homes: [implementation](architecture/implementation.md), [engineering](architect
 | Conformance suite | The JSON test cases and the example file |
 | Specification example | A specification `example` fence that becomes a conformance case |
 | Gap list | Requirement ids with no case yet (U73) |
+| Requirement coverage | A case or gap list row for each requirement id ([conformance §2](spec/conformance.md#2-conformance-case)) |
 | Must-pass case | The example file. [Implementation §4.1](architecture/implementation.md#41-classes) gives its pass rule. |
 | Conformance harness | The program that runs the conformance suite against an implementation |
 | Adapter | A program that connects an implementation to the conformance harness |
@@ -234,7 +235,7 @@ Homes: [implementation](architecture/implementation.md), [engineering](architect
 | Mutant | One injected code fault of a mutation run |
 | Survivor | A mutant that no test detects |
 | Equivalent mutant | A mutant that changes no behaviour, so no test can detect it |
-| Mutation test set | The tests of one mutation run: the `unit` set or the `all` set (U53) |
+| Mutation test set | The tests of one mutation run: the `unit`, `all` or `cases` set (U53) |
 | Calibration factor | The ratio from a CI time to a reference laptop time |
 | Conformant | Passes every required test of its conformance class |
 | Reference laptop, reference phone | The devices of the time budgets ([pins §9](architecture/pins.md#9-time-budgets)) |

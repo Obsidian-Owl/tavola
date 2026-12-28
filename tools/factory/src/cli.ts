@@ -28,7 +28,10 @@ import { changedFiles } from "./git.ts";
 import {
   fitMutationSet,
   isMutationSet,
+  type MutationSet,
+  findSourceChanges,
   listMutationFiles,
+  MUTATION_SETS,
   renderScoreTable,
   runStryker,
 } from "./mutation.ts";
@@ -278,13 +281,29 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
       };
     }
     const { set, note } = fitMutationSet(root, asked, cap, files);
+    const before = guardInPlace(root, set, "first commit or stash");
+    if (before !== undefined) return before;
     const strykerReport = runStryker(root, set, files);
+    const after = guardInPlace(root, set, "Stryker left a mutant: run git checkout on");
+    if (after !== undefined) return after;
     if (strykerReport === undefined) {
       return { code: 1, stdout: "", stderr: "mutation: Stryker failed\n" };
     }
     return { code: 0, stdout: `${note}${renderScoreTable(strykerReport, set)}`, stderr: "" };
   },
 };
+
+/** A set that mutates the source in place stops on a source change before or after the run. */
+function guardInPlace(root: string, set: MutationSet, action: string): RunResult | undefined {
+  if (!MUTATION_SETS[set].inPlace) return undefined;
+  const paths = findSourceChanges(root);
+  if (paths.length === 0) return undefined;
+  return {
+    code: 1,
+    stdout: "",
+    stderr: `mutation: the ${set} set mutates the source in place, so ${action} ${paths.join(", ")}\n`,
+  };
+}
 
 /** Runs one factory command in the repository at `root`. */
 export function run(argv: readonly string[], root: string, input: RunInput = {}): RunResult {

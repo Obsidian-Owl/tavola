@@ -69,7 +69,7 @@ The same version line as a regular expression:
 | R-SYN-309 | A parser MUST accept each form of `version-value`. `1` means `1.0`. |
 | R-SYN-310 | When the front matter holds more than one top-level version line, the first one MUST set the version. |
 | R-SYN-311 | A file whose front matter holds a top-level version line MUST be in Tavola mode ([format §3](../architecture/format.md#3-tavola-mode)). |
-| R-SYN-312 | A file with no version line MUST be in Tavola mode when its name ends in `.tavola.md`. Every other file MUST be in plain mode. |
+| R-SYN-312 | With no version line, a file MUST be in Tavola mode in three cases. Its name ends in `.tavola.md`, its media type has `variant=tavola`, or the caller asks for Tavola mode. Every other file MUST be in plain mode. |
 | R-SYN-313 | A major version that is newer than the parser supports MUST give the error `meta.version-unsupported`. |
 
 In Tavola mode, the front matter MUST hold a version line. An absent line gives the error `meta.field-required`. The front matter SHOULD hold at most one top-level line that starts with `tavola:`. A second line, or a line that does not match `version-line`, gives the warning `meta.version-line`, not `syntax.yaml-feature`. These are validator rules.
@@ -181,7 +181,7 @@ The rows from R-SYN-705 give the raw HTML rules of [format §8](../architecture/
 | R-SYN-704 | Each node MUST use the type name of [tree types](tree-types.md#2-types). Tavola values never use the unist `data` field. |
 | R-SYN-705 | An HTML block MUST become an `html` node, and inline HTML MUST become an `html` node. |
 | R-SYN-706 | `<br>`, `<br/>` and `<br />` MUST become a `break` node. |
-| R-SYN-707 | A `<sub>`, `<sup>` or `<kbd>` pair MUST become a `subscript`, `superscript` or `keyboard` node. The tags are lowercase with no attributes, and the pair opens and closes in one paragraph, heading or table cell. |
+| R-SYN-707 | A `<sub>`, `<sup>` or `<kbd>` pair MUST become a `subscript`, `superscript` or `keyboard` node. The tags are lowercase with no attributes, and the pair opens and closes in one paragraph, heading or table cell. Pairs that overlap MUST stay `html` nodes. |
 | R-SYN-708 | A tag that is not in such a pair, or pairs that overlap, MUST stay `html` nodes. |
 | R-SYN-709 | An HTML comment MUST become a `comment` node whose `value` is the text between `<!--` and `-->`, as written. The asset section and the signature line are not comments. |
 | R-SYN-710 | A processing instruction, a declaration and a CDATA section MUST stay `html` nodes. |

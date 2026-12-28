@@ -2,14 +2,20 @@
 /**
  * The conformance harness: `run --adapter "<command>" [--suite conformance] [--classes a,b] [--timeout ms]`.
  * Exit 0: every case passed. Exit 1: a case failed. Exit 2: the run stopped (conformance §4).
- * `coverage [--root DIR]`: exit 0 when each requirement has a case or a gap row, 1 on a fault, 2 on a stop.
+ * `coverage [--root DIR] [--base REV]`: exit 0 when each requirement has a case or a gap row, 1 on a fault, 2 on a stop.
+ * With `--base`, an id that the base already defined must not join the gap list.
  */
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 import { type Adapter, assertRunning, endAdapter, sendRequest, startAdapter } from "./adapter.ts";
 import { CLASSES, type ConformanceCase, isRecord, loadCases, RunStop } from "./case.ts";
-import { findCoverageProblems, readGapIds, readRequirementIds } from "./coverage.ts";
+import {
+  findCoverageProblems,
+  findJoinedGaps,
+  loadGapIds,
+  loadRequirementIds,
+} from "./coverage.ts";
 import { matchCase } from "./match.ts";
 
 const PROTOCOL = 1;
@@ -135,15 +141,13 @@ async function run(args: string[]): Promise<number> {
 function runCoverage(args: string[]): number {
   const { values } = parseArgs({
     args,
-    options: { root: { type: "string", default: "." } },
+    options: { root: { type: "string", default: "." }, base: { type: "string" } },
   });
   const suite = join(values.root, "conformance");
-  const ids = readRequirementIds(values.root);
-  const problems = findCoverageProblems(
-    ids,
-    loadCases(suite),
-    readGapIds(join(suite, "requirement-gaps.json")),
-  );
+  const ids = loadRequirementIds(values.root);
+  const gaps = loadGapIds(join(suite, "requirement-gaps.json"));
+  const problems = findCoverageProblems(ids, loadCases(suite), gaps);
+  if (values.base !== undefined) problems.push(...findJoinedGaps(values.root, values.base, gaps));
   for (const problem of problems) console.log(`coverage: ${problem}`);
   console.log(`coverage: ${ids.size} requirements, ${problems.length} problems`);
   return problems.length === 0 ? 0 : 1;

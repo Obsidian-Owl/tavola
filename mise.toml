@@ -72,8 +72,8 @@ description = "Write each example of the specification as a conformance case"
 run = "node tools/spec-extract/src/cli.ts"
 
 [tasks."conformance:coverage"]
-description = "Fail on a stale written case, or on a requirement with no case outside the gap list"
-run = ["node tools/spec-extract/src/cli.ts --check", "node tools/conformance/src/cli.ts coverage"]
+description = "Fail on a stale written case, or on a requirement with no case outside the gap list; with BASE, on a rule that joined the gap list"
+run = ["node tools/spec-extract/src/cli.ts --check", 'node tools/conformance/src/cli.ts coverage ${BASE:+--base "$BASE"}']
 
 [tasks."factory:test"]
 description = "Run the factory tool tests with coverage gates"

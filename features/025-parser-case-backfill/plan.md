@@ -58,6 +58,9 @@ Each test copies a fixture into a temporary folder and runs the command as a pro
 | `tavola-source` export condition | S-006 | Build the assets before each mutant. That adds about 3 seconds to each of 4,500 mutants. |
 | `inPlace` in the cases set | S-006 | A sandbox, as the other sets use. Its package links reach the source in the repository, so no asset mutant ran (seen on 28 December 2026). |
 | `requirement-gaps.json` | S-004 | No gap list. Then this slice must write a case for every rule at once, which is the work of three slices. |
+| `--base` of the coverage run | S-004 | A rule that the gap list only shrinks, checked by review. A pull request could then delete a case and list its rule, and CI would pass. |
+| `tools/spec-extract` package ([pins §7](../../docs/architecture/pins.md#7-tools)) | S-001, S-002, S-003 | An `extract` command in `tools/conformance`. The harness runs cases and must not write them, and the pins name a separate tool. |
+| Source check before and after an in-place run | S-006 | None. A run that a signal stops can leave a mutant in the source, and a commit could then take it. |
 
 ## 5. Names
 
@@ -66,7 +69,9 @@ Each test copies a fixture into a temporary folder and runs the command as a pro
 | `findExamples` | Specification example | none |
 | `buildExampleCase` | Specification example, Conformance case | none |
 | `findCoverageProblems` | Requirement coverage | `findSchemaMismatches` |
-| `readRequirementIds` | Requirement ids | none |
+| `loadRequirementIds`, `loadGapIds` | Requirement ids, Gap list | `loadCases` |
+| `findJoinedGaps` | Gap list | `findCoverageProblems` |
+| `findSourceChanges` | Mutation test set | `changedFiles` |
 | Gap list | new glossary row: the ids with no case yet | none |
 
 ## 6. Gates
@@ -75,7 +80,7 @@ Each test copies a fixture into a temporary folder and runs the command as a pro
 |---|---|
 | Simplicity: no structure for a future need | pass: the area folder comes from the id, with no config |
 | Anti-abstraction: the framework directly, one model for each concept | pass: one case model, in `case.ts` |
-| Appetite: forecast of code and config | Forecast 340 of 350. Built: 570 (1.6 times), because the fence scanner, the formatter call and the problem reports of `spec-extract` took 337. Tests 472, test data 303 (requirement rows and case ids). |
+| Appetite: forecast of code and config | Forecast 350 of 350. Built: 570 (1.6 times) before review, because the fence scanner, the formatter call and the problem reports of `spec-extract` took 337. The simplest cut considered was examples with no nested fences and no biome call. It was not taken: grammar examples hold fences, and biome would flag every written case. Tests 472, test data 303 (requirement rows and case ids). |
 | Cases-only mutation score, 28 December 2026 | 56.6% of 4,574 mutants: `@tavola/core` 53.2% of 4,038, `@tavola/assets` 82.1% of 536. The YAML files score 27% to 44%. SL-68 to SL-70 report against this baseline. |
 
 ## 7. Read next

@@ -60,8 +60,8 @@ Revenue rose 12% in Q4.[^q4]
 
 A file is in Tavola mode when one of these conditions is true, in this order (PKG-06):
 
-1. The front matter has a top-level version line, such as `tavola: "1.0"` ([packaging §4](packaging.md#4-versions)).
-2. The suffix is `.tavola.md`, the media type has `variant=tavola`, or the user chooses Tavola mode. The validator then reports the absent version line as the error `meta.field-required`.
+1. The front matter has a top-level version line, such as `tavola: "1.0"` ([packaging §4](packaging.md#4-versions), [R-SYN-311](../spec/tavola-grammar.md#3-front-matter-and-the-version-line)).
+2. The suffix is `.tavola.md`, the media type has `variant=tavola`, or the user chooses Tavola mode ([R-SYN-312](../spec/tavola-grammar.md#3-front-matter-and-the-version-line)). The validator then reports the absent version line as the error `meta.field-required`.
 
 | Entry | Tavola mode | Plain mode |
 |---|---|---|
@@ -90,8 +90,8 @@ y: revenue
 
 | Entry | Rule |
 |---|---|
-| Fence | 3 or more backticks or tildes, with 0 to 3 spaces of indent. The closing fence uses the same character and is at least as long. |
-| Info string | A writer SHOULD put only the block name in the info string. A parser ignores other words and reports `fence.info-params` (warning). |
+| Fence | 3 or more backticks or tildes, with 0 to 3 spaces of indent ([R-SYN-404](../spec/tavola-grammar.md#4-rich-blocks)) |
+| Info string | A writer SHOULD put only the block name in the info string. [R-SYN-405](../spec/tavola-grammar.md#4-rich-blocks) gives the parser rule, and `fence.info-params` is a warning. |
 | Built-in name | An undotted `name-word`, within the length in [pins](pins.md#10-resource-limits). The v1 built-in names are `chart`, `dataset` and `mermaid` ([components §1](components.md#1-how-a-block-becomes-a-view)). |
 | Extension name | `prefix.name`, listed in the front matter key `extensions` ([packaging §6.1](packaging.md#61-names)) |
 | Mapping body | One Tavola YAML mapping. If the first non-space character is `{`, one JSON object (RFC 8259). It MUST NOT start with a `---` line. |
@@ -120,7 +120,7 @@ The full rules are in [tavola-grammar](../spec/tavola-grammar.md#8-tavola-yaml).
 
 ## 6. Front matter
 
-The front matter starts at byte 0 with a line `---` (SYN-07). It ends at the next line at column 1 that is `---` or `...`. Its content is one Tavola YAML mapping. Content that does not parse as YAML, or that is not a mapping, gives `schema.body-parse`. A parser accepts a byte order mark (BOM) before the front matter and reports `syntax.bom`.
+The front matter starts at byte 0 with a line `---` (SYN-07). It ends at the next line at column 1 that is `---` or `...`. [R-SYN-301 and R-SYN-302](../spec/tavola-grammar.md#3-front-matter-and-the-version-line) are its parser rules. Its content is one Tavola YAML mapping. Content that does not parse as YAML, or that is not a mapping, gives `schema.body-parse`. A parser accepts a byte order mark (BOM) before the front matter ([R-SYN-203](../spec/tavola-grammar.md#2-file-regions)).
 
 The schema is [front-matter.schema.json](../spec/schemas/front-matter.schema.json). [Pins](pins.md#10-resource-limits) gives the length limits of `title` and `description`.
 
@@ -148,7 +148,7 @@ Rules:
 2. The rule `meta.self-describing` warns when `topics` or `audience` is absent.
 3. The specification reserves keys that start with `tavola`. Keys that start with `x-` are private. A dotted key, such as `acme.review-state`, belongs to the prefix holder.
 4. Producer-class tools keep unknown keys, in the root mapping and under `deck`. The validator reports an unknown key as `meta.unknown-key`. [Packaging](packaging.md#5-unknown-content-and-fallback) gives the diagnostics for unknown content.
-5. `+++` TOML front matter is an opaque node. Tavola does not read it.
+5. `+++` TOML front matter is an opaque node ([R-SYN-306](../spec/tavola-grammar.md#3-front-matter-and-the-version-line)).
 6. The doc view shows `description` under the H1, and the title slide shows it too. A "Document info" panel shows every other field, unknown keys included.
 
 ## 7. Ids
@@ -187,8 +187,8 @@ No raw HTML is ever live (SYN-08). A viewer MUST NOT output raw HTML as markup.
 |---|---|
 | HTML block | Preformatted literal text |
 | Inline HTML | Literal text |
-| `<br>`, `<br/>`, `<br />` | A `break` node |
-| A `<sub>`, `<sup>` or `<kbd>` pair | A `subscript`, `superscript` or `keyboard` node. The tags are lowercase and have no attributes. Each pair opens and closes in one paragraph, heading or table cell, and pairs do not overlap. |
+| `<br>`, `<br/>`, `<br />` | A `break` node ([R-SYN-706](../spec/tavola-grammar.md#7-common-rules)) |
+| A `<sub>`, `<sup>` or `<kbd>` pair | A `subscript`, `superscript` or `keyboard` node ([R-SYN-707](../spec/tavola-grammar.md#7-common-rules)) |
 | Heading id comment | The heading id (section 7) |
 | Asset section | Structure ([packaging](packaging.md#3-asset-section)). An invalid section shows as text. |
 | Any other HTML comment | A closed "Hidden comment" marker |

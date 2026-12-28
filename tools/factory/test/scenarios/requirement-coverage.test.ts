@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
@@ -73,21 +73,42 @@ function findMarkdownFiles(folder: string): string[] {
     .map((entry) => join(entry.parentPath, entry.name));
 }
 
-/** The requirement ids of each requirement table in the spec files, one list for each table. */
-function findRequirementTables(): string[][] {
-  const tables: string[][] = [];
+/** The range of each grammar section that holds `R-SYN` rows, from FR-002 of features/025. */
+const AREA_RANGES = new Map([
+  ["Base syntax", 1],
+  ["File regions", 2],
+  ["Front matter and the version line", 3],
+  ["Rich blocks", 4],
+  ["Ids", 5],
+  ["Reserved containers", 6],
+  ["Common rules", 7],
+  ["Tavola YAML", 8],
+  ["Limits", 9],
+]);
+
+interface RequirementTable {
+  heading: string;
+  ids: string[];
+}
+
+/** The requirement ids of each requirement table in the spec files, with the `##` heading above it. */
+function findRequirementTables(): RequirementTable[] {
+  const tables: RequirementTable[] = [];
   for (const file of findMarkdownFiles(join(REPO_ROOT, "docs/spec"))) {
+    let heading = "";
     let current: string[] = [];
     for (const line of readFileSync(file, "utf8").split("\n")) {
       const id = REQUIREMENT_ROW.exec(line)?.[1];
       if (id !== undefined) {
         current.push(id);
-      } else if (current.length > 0) {
-        tables.push(current);
-        current = [];
+        continue;
       }
+      if (current.length > 0) tables.push({ heading, ids: current });
+      current = [];
+      const title = /^## (?:\d+\. )?(.+)$/.exec(line)?.[1];
+      if (title !== undefined) heading = title;
     }
-    if (current.length > 0) tables.push(current);
+    if (current.length > 0) tables.push({ heading, ids: current });
   }
   return tables;
 }
@@ -121,6 +142,28 @@ describe("requirement coverage", () => {
     writeCase(root, "syn-ghost-001", "R-SYN-101");
     const fixed = runTool([HARNESS, "coverage", "--root", root]);
     assert.equal(fixed.status, 0, fixed.output);
+
+    // Against a base, a rule that the base defined must not move into the gap list.
+    const git = (args: string[]): void => {
+      const result = spawnSync(
+        "git",
+        ["-c", "user.name=Test", "-c", "user.email=t@example.invalid", ...args],
+        {
+          cwd: root,
+          encoding: "utf8",
+        },
+      );
+      assert.equal(result.status, 0, result.stderr);
+    };
+    git(["init", "-q"]);
+    git(["add", "."]);
+    git(["commit", "-q", "-m", "base"]);
+    rmSync(join(root, "conformance/cases/syn/syn-two-001.json"));
+    writeGaps(root, ["R-SYN-102", "R-SYN-103", "R-SYN-104"]);
+    const moved = runTool([HARNESS, "coverage", "--root", root, "--base", "HEAD"]);
+    assert.equal(moved.status, 1, moved.output);
+    assert.match(moved.output, /R-SYN-102 joined the gap list/);
+    assert.equal(runTool([HARNESS, "coverage", "--root", root]).status, 0);
   });
 
   it("025/S-007 the repository passes the coverage run and the extract check, with R-SYN ids in their ranges", () => {
@@ -129,14 +172,19 @@ describe("requirement coverage", () => {
     const check = runTool([EXTRACT, "--root", REPO_ROOT, "--check"]);
     assert.equal(check.status, 0, check.output);
 
-    const syntaxTables = findRequirementTables().filter((ids) =>
+    const syntaxTables = findRequirementTables().filter(({ ids }) =>
       ids.some((id) => id.startsWith("R-SYN-")),
     );
     assert.ok(syntaxTables.length >= 8, `the spec has a requirement table for each area`);
-    for (const ids of syntaxTables) {
-      const hundreds = new Set(ids.map((id) => Number(id.slice(-3)) / 100).map(Math.floor));
-      assert.equal(hundreds.size, 1, `one table holds one range: ${ids.join(", ")}`);
-      assert.ok(!hundreds.has(0), `no table takes a 0NN id: ${ids[0]}`);
+    const used = new Set<number>();
+    for (const { heading, ids } of syntaxTables) {
+      const range = AREA_RANGES.get(heading);
+      assert.ok(range !== undefined, `FR-002 gives a range to the section "${heading}"`);
+      for (const id of ids) {
+        assert.equal(Math.floor(Number(id.slice(-3)) / 100), range, `${id} sits in ${heading}`);
+      }
+      assert.ok(!used.has(range), `only one table takes the range ${range}NN`);
+      used.add(range);
     }
 
     const cases = readdirSync(join(REPO_ROOT, "conformance/cases/syn"));

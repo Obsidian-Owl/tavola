@@ -319,5 +319,17 @@ describe("conformance harness", () => {
     const over = runHarness(buildSuite([overCase]), fixture("pass"));
     assert.equal(over.status, 2, over.output);
     assert.match(over.output, /cases\/syn\/0\.json.*40 MiB/);
+
+    // A times that is not a whole number of 1 or more would lower the total under the cap.
+    for (const times of [0, -1, 1.5, "2"]) {
+      const badCase = buildCase(
+        "syn-parts-003",
+        { parts: [{ text: "a", times }], fileName: "case.md" },
+        sha256(expected),
+      );
+      const bad = runHarness(buildSuite([badCase]), fixture("pass"));
+      assert.equal(bad.status, 2, `times ${String(times)}\n${bad.output}`);
+      assert.match(bad.output, /cases\/syn\/0\.json.*times must be a whole number of 1 or more/);
+    }
   });
 });

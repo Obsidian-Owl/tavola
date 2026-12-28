@@ -8,26 +8,36 @@ interface MutationSetConfig {
   readonly config: string;
   readonly tests: string;
   readonly source: RegExp;
+  /** Stryker writes each mutant into the source files of the repository, not into a sandbox copy. */
+  readonly inPlace: boolean;
 }
+
+/** The core source that the unit and all sets mutate. SL-58 adds the YAML code. */
+const CORE_SOURCE = /^packages\/core\/src\/(?!yaml\/).+\.ts$/;
+/** The source folders of the cases set. */
+const CASES_FOLDERS = ["packages/core/src", "packages/assets/src"] as const;
 
 /** The test sets of a mutation run (features/016-mutation-score-trial). */
 export const MUTATION_SETS: Readonly<Record<"unit" | "all" | "cases", MutationSetConfig>> = {
   unit: {
     config: "stryker.config.json",
     tests: "the core unit tests, without `limits.test.ts`",
-    source: /^packages\/core\/src\/(?!yaml\/).+\.ts$/,
+    source: CORE_SOURCE,
+    inPlace: false,
   },
   all: {
     config: "stryker.all.config.json",
     tests:
       "the conformance cases, the core parser scenario tests and the core unit tests, without `limits.test.ts`",
-    source: /^packages\/core\/src\/(?!yaml\/).+\.ts$/,
+    source: CORE_SOURCE,
+    inPlace: false,
   },
   // The suite alone, as another implementation runs it: core with its YAML code, and assets (U73).
   cases: {
     config: "stryker.cases.config.json",
     tests: "the conformance cases alone",
     source: /^packages\/(?:core|assets)\/src\/.+\.ts$/,
+    inPlace: true,
   },
 };
 
@@ -35,6 +45,17 @@ export type MutationSet = keyof typeof MUTATION_SETS;
 
 // The source of each set is the one list of its files to mutate. SL-58 adds the YAML code to the
 // unit and all sets, whose scenario tests the all set does not run yet.
+
+/**
+ * The changed or new files under the source folders of the cases set, from `git status`.
+ * An in-place run that a signal stops can leave a mutant there, so the run needs none before and after.
+ */
+export function findSourceChanges(root: string): string[] {
+  return git(root, ["status", "--porcelain", "--untracked-files=all", "--", ...CASES_FOLDERS])
+    .split("\n")
+    .filter((line) => line.length > 0)
+    .map((line) => line.slice(3));
+}
 const COLUMNS = ["Killed", "Timeout", "Survived", "NoCoverage"] as const;
 
 export function isMutationSet(name: string): name is MutationSet {

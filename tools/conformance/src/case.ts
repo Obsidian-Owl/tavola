@@ -32,7 +32,8 @@ export interface ConformanceCase {
 }
 
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const REQUIREMENT = /^R-[A-Z]+-[0-9]{3}$/;
+/** A requirement id, such as `R-SYN-101`. */
+export const REQUIREMENT: RegExp = /^R-[A-Z]+-[0-9]{3}$/;
 const VERSION = /^[0-9]+\.[0-9]+$/;
 const FILES_PREFIX = "conformance/files/";
 
