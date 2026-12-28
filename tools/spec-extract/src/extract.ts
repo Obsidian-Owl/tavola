@@ -102,7 +102,8 @@ function parseSections(
   }
   if (!isRecord(tree)) return "the tree section must be a JSON object";
   if (!Array.isArray(diagnostics)) return "the diagnostics section must be a JSON array";
-  return { text: `${input.join("\n").replaceAll(TAB_MARKER, "\t")}\n`, tree, diagnostics };
+  const text = input.map((line) => `${line.replaceAll(TAB_MARKER, "\t")}\n`).join("");
+  return { text, tree, diagnostics };
 }
 
 /** One example from its fence, or a problem message. */

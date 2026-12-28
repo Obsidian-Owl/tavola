@@ -109,9 +109,17 @@ describe("spec-extract", () => {
     const root = buildRoot({
       "a.md": `# A\n\nText.\n\n${TAB_EXAMPLE}\n\n${NESTED_TEXT}\n`,
       "b.md": `# B\n\n${FILE_EXAMPLE}\n`,
+      "c.md":
+        "# C\n\n````example id=syn-demo-empty-001 requirement=R-SYN-101\n.\n{}\n.\n[]\n````\n",
     });
     const run = runExtract(root);
     assert.equal(run.status, 0, run.output);
+    const empty = readCase(root, "syn/syn-demo-empty-001.json");
+    assert.deepEqual(
+      empty.input,
+      { text: "", fileName: "case.tavola.md" },
+      "an empty input stays empty",
+    );
 
     assert.deepEqual(readCase(root, "syn/syn-demo-tab-001.json"), {
       id: "syn-demo-tab-001",
