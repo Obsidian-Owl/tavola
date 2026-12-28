@@ -275,6 +275,9 @@ overrides:
   '@stryker-mutator/core>minimatch': 11.0.19
   typed-rest-client>qs: 6.17.2
 
+patchedDependencies:
+  micromark-util-edit-map@1.0.0: d1ec68a26ba1c3152dbae4994c7044d2a0e4b11cfa72a5f30a95496dbad003fc
+
 importers:
 
   .:
@@ -378,7 +381,7 @@ importers:
     devDependencies:
       micromark-util-edit-map:
         specifier: 'catalog:'
-        version: 1.0.0
+        version: 1.0.0(patch_hash=d1ec68a26ba1c3152dbae4994c7044d2a0e4b11cfa72a5f30a95496dbad003fc)
       micromark-util-types:
         specifier: 'catalog:'
         version: 2.0.3
@@ -5645,7 +5648,7 @@ snapshots:
       micromark-util-character: 2.1.1
       micromark-util-chunked: 2.0.1
       micromark-util-classify-character: 2.0.1
-      micromark-util-edit-map: 1.0.0
+      micromark-util-edit-map: 1.0.0(patch_hash=d1ec68a26ba1c3152dbae4994c7044d2a0e4b11cfa72a5f30a95496dbad003fc)
       micromark-util-html-tag-name: 2.0.1
       micromark-util-normalize-identifier: 2.0.1
       micromark-util-resolve-all: 2.0.1
@@ -5774,7 +5777,7 @@ snapshots:
       micromark-util-decode-numeric-character-reference: 2.0.2
       micromark-util-symbol: 2.0.1
 
-  micromark-util-edit-map@1.0.0:
+  micromark-util-edit-map@1.0.0(patch_hash=d1ec68a26ba1c3152dbae4994c7044d2a0e4b11cfa72a5f30a95496dbad003fc):
     dependencies:
       micromark-util-types: 2.0.3
 
@@ -5819,7 +5822,7 @@ snapshots:
       micromark-util-chunked: 2.0.1
       micromark-util-combine-extensions: 2.0.1
       micromark-util-decode-numeric-character-reference: 2.0.2
-      micromark-util-edit-map: 1.0.0
+      micromark-util-edit-map: 1.0.0(patch_hash=d1ec68a26ba1c3152dbae4994c7044d2a0e4b11cfa72a5f30a95496dbad003fc)
       micromark-util-encode: 2.0.1
       micromark-util-normalize-identifier: 2.0.1
       micromark-util-resolve-all: 2.0.1

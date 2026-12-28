@@ -56,3 +56,5 @@ allowBuilds:
 overrides:
   "@stryker-mutator/core>minimatch": 11.0.19
   "typed-rest-client>qs": 6.17.2
+patchedDependencies:
+  micromark-util-edit-map@1.0.0: patches/micromark-util-edit-map@1.0.0.patch
