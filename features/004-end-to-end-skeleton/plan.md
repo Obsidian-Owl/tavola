@@ -41,7 +41,7 @@ The `no-io` control of the `core` node still holds: the package has no code. Its
 | Scenario | Layer | Test file |
 |---|---|---|
 | S-001 | 3 | `tools/factory/test/scenarios/core-build.test.ts`: runs the `types` task, checks `packages/core/dist/`, then imports `@tavola/core` by name in Node |
-| S-002 | 3 | `tools/factory/test/scenarios/core-build.test.ts`: runs the `run` line of the `test:unit` task, and reads `ci.yml` and the `ci` task |
+| S-002 | 3 | `tools/factory/test/scenarios/core-build.test.ts`: probes that a child process takes no coverage, runs the `run` line of the `test:unit` task, and reads `ci.yml` and the `ci` task |
 | S-003 | 5 | `packages/core/test/browser/load.spec.ts`: Chromium imports `dist/index.js` from a routed origin |
 
 The unit test `packages/core/test/unit/index.test.ts` is layer 1. It guards the empty export list, and S-002 counts it.
