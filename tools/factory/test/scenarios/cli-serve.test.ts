@@ -101,6 +101,21 @@ describe("021 binary and serve protocol", () => {
       assert.deepEqual(response, { id: index + 1, ok: true, result });
     }
     assert.equal(await session.close(), 0);
+    // A CRLF line and a last line with no newline both count. Requests still pending
+    // when standard input ends get their answers in order, then serve exits 0.
+    const ending = new ServeSession();
+    const [crlf, unended] = FILES.map((file, index) => parseLine(index + 1, file));
+    ending.write(`${crlf?.replace(/\n$/, "\r\n")}${unended?.replace(/\n$/, "")}`);
+    ending.child.stdin.end();
+    for (const [index, file] of FILES.slice(0, 2).entries()) {
+      // oxlint-disable-next-line no-await-in-loop -- responses come in request order.
+      const [response, result] = await Promise.all([
+        ending.next(),
+        expectedResult(Buffer.from(file.text), file.fileName),
+      ]);
+      assert.deepEqual(response, { id: index + 1, ok: true, result });
+    }
+    assert.equal(await ending.exited, 0);
   });
 
   it("021/S-003 serve answers parse requests with base64 bytes, valid or not", async () => {

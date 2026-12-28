@@ -27,7 +27,7 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 - [X] T008 [S-001] Write the commands. Files: `packages/cli/src/cli.ts`
 - [X] T009 [S-008] Write the binary adapter. Files: `tools/conformance/src/binary-adapter.ts`, `knip.json`, and for Windows `tools/conformance/src/adapter.ts` and `.gitattributes`
 - [X] T010 [FR-010, FR-011] Write the build script, the `build:binary` task and the six-target `binary` job, which `ci-ok` needs. Files: `packages/cli/scripts/build-binary.ts`, `mise.toml`, `.github/workflows/ci.yml`
-- [X] T011 Record U66, the protocol rows, the O46 answer and the CALM control. Files: `docs/architecture/decision-register.md`, `docs/architecture/implementation.md`, `docs/architecture/open-items.md`, `docs/glossary.md`, `calm/tavola.arch.json`
+- [X] T011 Record U66, the protocol rows, the O46 answer and the CALM control. Files: `docs/architecture/decision-register.md`, `docs/architecture/implementation.md`, `docs/architecture/open-items.md`, `docs/glossary.md`, `docs/architecture/pins.md`, `docs/architecture/engineering.md`, `calm/tavola.arch.json`
 
 ## Phase 3: checks (verifier)
 

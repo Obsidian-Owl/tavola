@@ -42,7 +42,7 @@ Shared paths: implementation §3.2, the O46 row, `.github/workflows/ci.yml`, `mi
 
 | Risk | Effect | Response |
 |---|---|---|
-| A hostile file holds the parse past the deadline | A wrapper hangs | Worker with a 2 s deadline, then a fresh Worker. A scenario sends an O46 input, such as 16,000 `*` pairs, then a valid request. |
+| A hostile file holds the parse past the deadline | A wrapper hangs | Worker with the parse time limit of pins §10, then a fresh Worker. A scenario sends an O46 input, such as 16,000 `*` pairs, then a valid request. |
 | A huge request line fills memory | The process dies | A line cap before JSON parse, with a scenario over the cap |
 | The macOS x64 or Windows arm64 runner is slow to start, or Node's CI skips that target | `ci-ok` waits, or a target breaks unseen | One matrix job for each target. If queue time breaks the pull request budget, the plan moves those targets to the merge queue. |
 | The binary is about 146 MiB, as in the spike | Release assets and wheels get large | SL-19 and SL-15 own the size. This slice reports it. |

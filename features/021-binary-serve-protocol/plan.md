@@ -13,7 +13,7 @@
 
 From source, `serve` starts the Worker from `parse-worker.ts`. The build first bundles the Worker into a string, then bundles `cli.ts` with that string as a constant. `node --build-sea` then makes the binary from the second bundle ([research §1](research.md#1-decisions)).
 
-A request waits in a queue until the one before it ends. So responses keep request order (FR-005), and a slow parse never overlaps a later one. A timer of 2 s starts with each parse. At the deadline, `serve` ends the Worker with `terminate` and starts a new one (FR-007).
+A request waits in a queue until the one before it ends. So responses keep request order (FR-005), and a slow parse never overlaps a later one. A timer for the parse time limit of [pins §10](../../docs/architecture/pins.md#10-resource-limits) starts with each parse. At the deadline, `serve` ends the Worker with `terminate` and starts a new one (FR-007).
 
 The binary adapter in `tools/conformance/src/binary-adapter.ts` starts one `serve` process. It turns each case into a `parse` request with `bytes`.
 
@@ -31,7 +31,7 @@ flowchart LR
 | Item | Value |
 |---|---|
 | CALM change | The `cli` node gains the decisions ENG-04 and U66, and the control `serve-time-limit` under SEC-17, with its home in [implementation §3.2](../../docs/architecture/implementation.md#32-the-binary). `cli-uses-core` already exists. |
-| Decision records | U66: the `bytes` member, the error codes, the 48 MiB line cap, the Worker deadline for `serve` and the SL-60 split. ENG-04 stays as it is. |
+| Decision records | U66: the `bytes` member, the error codes, the serve request line limit of pins §10, the Worker deadline for `serve` and the SL-60 split. ENG-04 stays as it is. |
 | Docs | Implementation §3.2: the request, response and error rows. Open items: the O46 row records the `serve` answer and drops SL-13 from its gates. |
 | Impact | New package `packages/cli/` (medium risk). Two Windows fixes: `tools/conformance/src/adapter.ts` keeps the adapter shell attached and ends it with `taskkill`, and a root `.gitattributes` keeps LF line ends. Without them, S-008 fails on the Windows runners. `.github/workflows/ci.yml`, `mise.toml`, `pnpm-workspace.yaml`, `tsconfig.json`, `knip.json` and `calm/` (high risk). |
 

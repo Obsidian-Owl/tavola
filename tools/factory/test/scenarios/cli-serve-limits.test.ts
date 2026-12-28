@@ -27,6 +27,10 @@ describe("021 serve limits", () => {
       `${"- ".repeat(31)}\`\`\`\nx\n\`\`\`\n`.repeat(7000),
     ];
     for (const [index, text] of bodies.entries()) {
+      // A small request first, so the Worker is ready and its start-up is not timed.
+      session.write(parseLine(`warm-${index}`, { text: "# warm\n" }));
+      // oxlint-disable-next-line no-await-in-loop -- one request at a time
+      assert.equal((await session.next(5000)).ok, true);
       const started = performance.now();
       session.write(parseLine(index + 1, { text }));
       // oxlint-disable-next-line no-await-in-loop -- one request at a time
