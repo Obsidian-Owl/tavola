@@ -58,7 +58,22 @@
           ]
         },
         {
-          "type": "container"
+          "type": "container",
+          "children": [
+            {
+              "type": "heading",
+              "depth": 2,
+              "id": "inside",
+              "slug": "inside",
+              "idSource": "explicit",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Inside"
+                }
+              ]
+            }
+          ]
         }
       ]
     },

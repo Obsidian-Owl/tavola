@@ -24,23 +24,15 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/`. Each runs p
 | FR-001 | An ATX heading whose last child is a `comment` matching `heading-id` of [grammar §5](../../docs/spec/tavola-grammar.md#5-ids) MUST take that id, with `idSource` `explicit`. The comment MUST leave the tree. |
 | FR-002 | An ATX heading whose last text ends with `legacy-id` MUST take that id, with `idSource` `legacy`. That ending MUST leave the text, and the text position MUST shrink to match. |
 | FR-003 | A setext heading MUST NOT take an explicit id. Any comment that FR-001 does not take MUST stay a `comment` node. |
-| FR-004 | The slug text MUST be the heading text as GitHub reads it (section 3). It keeps the whitespace before an id comment. |
-| FR-005 | The slug MUST be the slug text, lowercased, with each character outside the `github-slugger` 2.0.0 set removed and each space changed to `-`. |
+| FR-004 | The slug text MUST follow step 1 of [heading slugs](../../docs/spec/fragment.md#heading-slugs). It keeps the whitespace before an id comment. |
+| FR-005 | The slug MUST follow steps 2 and 3 of [heading slugs](../../docs/spec/fragment.md#heading-slugs). |
 | FR-006 | Explicit ids MUST come first, in document order, and the first duplicate wins. Then each slug in document order that equals an explicit id of another node, or an earlier slug, MUST take the next free `-N` suffix. |
 | FR-007 | `id` MUST be the explicit id when the heading holds one that won, else the slug, with `idSource` `slug`. |
 | FR-008 | The pass MUST find headings in every container and run in time linear in the file size. It applies in Tavola mode and plain mode. |
 
 ## 3. Slug text
 
-The probes show the text that GitHub reads. Each node adds its text, in order:
-
-| Node | Text |
-|---|---|
-| `text`, `inlineCode` | Its value, with entities and escapes decoded |
-| `emphasis`, `strong`, `delete`, `link`, `linkReference`, `subscript`, `superscript`, `keyboard` | The text of its children |
-| `image`, `imageReference`, `break`, `comment` | Nothing |
-| Inline `html` | Nothing, unless it is a tag whose name, in any case, is one of the nine of the GFM tag filter. Then its value. |
-| `footnoteReference` | Its number on GitHub: the order of the first reference to its label |
+[Heading slugs](../../docs/spec/fragment.md#heading-slugs) is the home of the slug text table. The probes of the research fix each row.
 
 ## 4. Non-goals
 

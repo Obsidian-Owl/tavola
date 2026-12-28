@@ -40,10 +40,28 @@ The examples use [the example file](../architecture/examples/quarterly-review.ta
 | Step | Rule |
 |---|---|
 | 1 | A resolver MUST look for an explicit id first: the id of a heading, a rich block or a reserved container ([format](../architecture/format.md#7-ids)). |
-| 2 | Then it MUST look for a heading slug. Tavola computes the slug over the heading text as GitHub reads it, with the suffix rule of [format](../architecture/format.md#7-ids). GitHub adds a suffix only for an earlier slug. So a slug works on GitHub only when it matches no explicit id (U72). |
+| 2 | Then it MUST look for a heading slug ([heading slugs](#heading-slugs)). |
 | 3 | If neither exists, the viewer opens the top of the document and reports a broken link. |
 | 4 | A `text` directive selects a quote inside the target, or inside the whole document when the fragment has no target. |
 | 5 | A `tavola-row` directive selects data rows of a `dataset` target. Browsers ignore it. |
 | 6 | Tools MUST ignore each other directive. |
 
 v1 has no paragraph ids. A link to a passage inside a section uses the nearest id and a `text` directive.
+
+## Heading slugs
+
+Each heading has a slug. Format §7 gives the [namespace and suffix rule](../architecture/format.md#7-ids), and [U72](../architecture/decision-register.md#owner-decisions-u) the reason. A parser MUST compute the slug in three steps:
+
+1. Build the slug text. Each node of the heading adds its text, in order, as the table below gives. A legacy ` {#id}` ending stays in the slug text.
+2. Lowercase it with the full Unicode mapping. Remove each character that is not a word character of UTS #18, a space or `-`. Word characters are `Alphabetic`, `Mark`, `Decimal_Number`, `Connector_Punctuation` and `Join_Control`.
+3. Change each space to `-`.
+
+| Node | Text |
+|---|---|
+| `text`, `inlineCode` | Its value, with entities and escapes decoded |
+| `emphasis`, `strong`, `delete`, `link`, `linkReference`, `subscript`, `superscript`, `keyboard` | The text of its children |
+| `image`, `imageReference`, `break`, `comment` | Nothing |
+| Inline `html` | Nothing, unless it is a tag whose name, in any case, is one of the nine of the GFM tag filter. Then its value. |
+| `footnoteReference` | Its number: the order of the first reference to its label |
+
+The steps match the GitHub ids of the [SL-59 probes](../../features/024-heading-ids/research.md#1-github-probes). A heading with no slug text has the slug `""`, which no fragment resolves.

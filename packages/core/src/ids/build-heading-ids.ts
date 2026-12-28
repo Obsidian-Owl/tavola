@@ -2,9 +2,8 @@
  * `buildHeadingIds`: the SL-59 pass over the built tree. It sets `id`, `slug` and `idSource` on
  * each heading, in every container (FR-001 to FR-008).
  */
-import { slug } from "github-slugger";
 import type { BuildNode } from "../parse/tree-node.ts";
-import { readExplicitId } from "./read-explicit-id.ts";
+import { type ExplicitId, findExplicitId } from "./find-explicit-id.ts";
 import { toSlugText } from "./to-slug-text.ts";
 
 interface Found {
@@ -12,6 +11,30 @@ interface Found {
   /** The node that holds each explicit id: the first in document order wins (FR-006). */
   owners: Map<string, BuildNode>;
   footnotes: Map<string, number>;
+}
+
+/**
+ * The GitHub slug of a slug text: lowercase, keep the word characters of UTS #18, spaces and `-`,
+ * then turn each space into `-` (FR-005).
+ */
+const NOT_SLUG_CHARACTER = /[^\p{Alphabetic}\p{M}\p{Nd}\p{Pc}\p{Join_Control} -]/gu;
+
+function toSlug(slugText: string): string {
+  return slugText.toLowerCase().replace(NOT_SLUG_CHARACTER, "").replaceAll(" ", "-");
+}
+
+/** Take the id comment, or the legacy ending, out of the heading (FR-001, FR-002). */
+function removeIdSyntax(heading: BuildNode, explicit: ExplicitId): void {
+  const children = heading.children ?? [];
+  const last = children.at(-1);
+  if (last === undefined) return;
+  if (explicit.ending === undefined || typeof last.value !== "string") {
+    children.pop();
+    return;
+  }
+  last.value = last.value.slice(0, last.value.length - explicit.ending.length);
+  last.endUnit -= explicit.ending.length;
+  if (last.value === "") children.pop();
 }
 
 /** Walk the tree once, in document order, and read each explicit id. */
@@ -23,8 +46,9 @@ function findIds(children: BuildNode[], text: string): Found {
   const stack = children.toReversed();
   for (let node = stack.pop(); node !== undefined; node = stack.pop()) {
     if (node.type === "heading") {
-      const explicit = readExplicitId(node, text);
+      const explicit = findExplicitId(node, text);
       if (explicit !== undefined) {
+        removeIdSyntax(node, explicit);
         node.idSource = explicit.source;
         claim(explicit.id, node);
         node.explicitId = explicit.id;
@@ -49,7 +73,7 @@ export function buildHeadingIds(children: BuildNode[], text: string): void {
   for (const heading of headings) {
     const ending = typeof heading.legacyEnding === "string" ? heading.legacyEnding : "";
     delete heading.legacyEnding;
-    const base = slug(toSlugText(heading, footnotes) + ending);
+    const base = toSlug(toSlugText(heading, footnotes) + ending);
     let result = base;
     if (base !== "") {
       const isTaken = (name: string): boolean =>

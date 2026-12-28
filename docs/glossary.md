@@ -44,7 +44,7 @@ Homes: [format](architecture/format.md), [packaging](architecture/packaging.md).
 | Extension block | A rich block with a dotted name, such as `acme.waterfall` |
 | Explicit id | An id that the author writes: a heading id comment or a block `id` key |
 | Heading id | An explicit id in a final `<!-- id: x -->` comment on an ATX heading line |
-| Slug | The GitHub id of a heading. It is an alias when an explicit id exists. |
+| Slug | A heading's GitHub id, unless format §7 adds a suffix. An alias beside explicit ids. |
 | GitHub alert | One of the five alert types `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` and `[!CAUTION]` |
 | Asset | A raster image or data file, embedded as base64 with its size and SHA-256 |
 | Asset section | The final HTML comment `<!-- tavola-assets … -->` that holds every asset |

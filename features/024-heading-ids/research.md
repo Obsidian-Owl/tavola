@@ -1,9 +1,9 @@
 # Research: heading ids and slugs
 
 > **Summary**
-> - **What:** the GitHub ids of probe headings, and how `github-slugger` 2.0.0 picks the characters it keeps.
+> - **What:** the GitHub ids of probe headings, and the characters that a slug keeps.
 > - **Who:** the sessions that write the SL-59 cases and code, and reviewers who check them.
-> - **Decision:** the cases use the GitHub ids below. Core calls `slug` from `github-slugger` 2.0.0.
+> - **Decision:** the cases use the GitHub ids below. Core keeps the word characters of UTS #18, as GitHub does.
 
 **Status:** current. **Read next:** [spec](spec.md#3-slug-text), [EXP-02 report §4](../011-plain-tools-yaml/report.md#4-slugs-s-003).
 
@@ -53,4 +53,6 @@ Three findings shape the spec:
 
 ## 2. The kept characters
 
-`github-slugger` 2.0.0 removes each character that its generated regex matches. The regex comes from Unicode 13.0. It keeps the letters, marks, decimal digits, letter numbers and `_`, plus space and `-`. A `\p{...}` class in a current engine differs from it for about 15,000 code points, mostly ones that Unicode added after 13.0. So core calls `slug` from `github-slugger` 2.0.0, and every engine gives the same slug.
+`github-slugger` 2.0.0 removes each character that its generated regex matches. The regex comes from Unicode 13.0. It keeps letters, marks, decimal digits, letter numbers and `_`, plus space and `-`.
+
+GitHub differs in one probe. `## Mark é (combining) and zwj 👩‍💻` gives `mark-é-combining-and-zwj-` with U+200D at the end, and `github-slugger` drops U+200D. GitHub keeps the word characters of UTS #18, which include `Join_Control`. So core uses that class, with the Unicode version of the engine. The class needs no library, and `github-slugger` would fail dependency admission ([engineering §4](../../docs/architecture/engineering.md#4-dependencies), steps 3 and 4).

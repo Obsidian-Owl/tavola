@@ -4,7 +4,7 @@
   "classes": ["parser"],
   "since": "1.0",
   "input": {
-    "text": "## Entity &amp; &copy; &#65; done\n\n## Emoji :smile: shortcode\n\n## Auto <https://example.com> link\n\n## Esc \\* \\_ \\# chars\n\n## Mid <!-- c --> comment\n\n## Under_score and dash-dash -- em—dash\n\n## ÀÉÎ ǅ ﬁ İ\n\n## Digits 123 ٣ ½ ²\n\n## Named[^note] ref and [^1] again\n\n## Foot[^1] note\n\n#\n\n[^note]: N.\n\n[^1]: One.\n",
+    "text": "## Entity &amp; &copy; &#65; done\n\n## Emoji :smile: shortcode\n\n## Auto <https://example.com> link\n\n## Esc \\* \\_ \\# chars\n\n## Mid <!-- c --> comment\n\n## Under_score and dash-dash -- em—dash\n\n## ÀÉÎ ǅ ﬁ İ\n\n## Digits 123 ٣ ½ ²\n\n## Named[^note] ref and [^1] again\n\n## Foot[^1] note\n\n## Mark é (combining) and zwj 👩‍💻\n\n#\n\n[^note]: N.\n\n[^1]: One.\n",
     "fileName": "case.md"
   },
   "expect": {
@@ -81,6 +81,13 @@
           "depth": 2,
           "id": "foot2-note",
           "slug": "foot2-note",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "mark-é-combining-and-zwj-‍",
+          "slug": "mark-é-combining-and-zwj-‍",
           "idSource": "slug"
         },
         {

@@ -4,7 +4,7 @@
   "classes": ["parser"],
   "since": "1.0",
   "input": {
-    "text": "## A&#32; {#foo}\n\n## B&#32;{#bar}\n\n## C \\{#baz}\n\n## D  {#d}\n",
+    "text": "## A&#32; {#foo}\n\n## B&#32;{#bar}\n\n## C \\{#baz}\n\n## D  {#d}\n## Café über {#cafe}\n",
     "fileName": "case.md"
   },
   "expect": {
@@ -108,6 +108,31 @@
                   "line": 7,
                   "column": 5,
                   "offset": 53
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "cafe",
+          "slug": "café-über-cafe",
+          "idSource": "legacy",
+          "children": [
+            {
+              "type": "text",
+              "value": "Café über",
+              "position": {
+                "start": {
+                  "line": 8,
+                  "column": 4,
+                  "offset": 63
+                },
+                "end": {
+                  "line": 8,
+                  "column": 15,
+                  "offset": 74
                 }
               }
             }

@@ -120,7 +120,17 @@
           ]
         },
         {
-          "type": "paragraph"
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "value": "Para "
+            },
+            {
+              "type": "comment",
+              "value": " id: para "
+            }
+          ]
         }
       ]
     },

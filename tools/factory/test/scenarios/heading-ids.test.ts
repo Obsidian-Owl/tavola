@@ -59,13 +59,28 @@ describe("heading ids and slugs", () => {
   it("024/S-003 parse adds slug suffixes after explicit ids, in linear time", async () => {
     assertCasesPass(["syn-id-namespace-"]);
     const parse = await loadParse();
-    const text = "## Dup\n\n".repeat(HEADING_COUNT);
-    const started = performance.now();
-    const { tree } = parse(new TextEncoder().encode(text), { fileName: "x.md" });
-    const millis = performance.now() - started;
-    const headings = findHeadings(tree);
-    assert.equal(headings.length, HEADING_COUNT);
-    assert.equal(headings.at(-1)?.slug, `dup-${HEADING_COUNT - 1}`);
-    assert.ok(millis < PARSE_BUDGET_MS, `parse took ${Math.round(millis)} ms`);
+    const timeParse = (text: string): { headings: TreeNode[]; millis: number } => {
+      const started = performance.now();
+      const { tree } = parse(new TextEncoder().encode(text), { fileName: "x.md" });
+      return { headings: findHeadings(tree), millis: performance.now() - started };
+    };
+    const small = timeParse("## Dup\n\n".repeat(HEADING_COUNT));
+    const large = timeParse("## Dup\n\n".repeat(4 * HEADING_COUNT));
+    assert.equal(large.headings.length, 4 * HEADING_COUNT);
+    assert.equal(large.headings.at(-1)?.slug, `dup-${4 * HEADING_COUNT - 1}`);
+    assert.ok(large.millis < PARSE_BUDGET_MS, `parse took ${Math.round(large.millis)} ms`);
+    assert.ok(
+      large.millis < 10 * Math.max(small.millis, 10),
+      `4 times the headings took ${Math.round(large.millis)} ms against ${Math.round(small.millis)} ms`,
+    );
+    const hostile = [
+      `## x${" ".repeat(200_000)}x {#a}\n`,
+      "#\r".repeat(50_000),
+      `## x${" ".repeat(200_000)}x<!-- id: a -->\n`,
+    ];
+    for (const text of hostile) {
+      const { millis } = timeParse(text);
+      assert.ok(millis < PARSE_BUDGET_MS, `a hostile input took ${Math.round(millis)} ms`);
+    }
   });
 });

@@ -160,7 +160,7 @@ Ids let tools, links and citations find a heading or a block (SYN-06).
 | Heading | `## Revenue<!-- id: revenue -->` | The comment is the last element of an ATX heading line. A writer puts no space before it (U72). A reader also takes it after spaces. Setext headings get no explicit id. |
 | Heading, legacy input | `## Revenue {#revenue}` | An explicit id. The validator reports `id.heading-legacy`, with a fix to the comment form. |
 | Rich block | `id:` key in the body, or in the `mermaid` header | Required. An absent id gives `id.missing`; the fix takes the slug of `title`, or `NAME-N`. |
-| Heading slug | Tavola applies the GitHub algorithm (github-slugger, version in [pins](pins.md#6-libraries)) to the heading text as GitHub reads it. A space before the id comment stays, so it adds a `-` (U72). | Every heading has one. It is an alias when an explicit id exists. |
+| Heading slug | GitHub's slug of the heading text, by the steps of [heading slugs](../spec/fragment.md#heading-slugs). A space before the id comment stays, so it adds a `-` (U72). | Every heading has one. It is an alias when an explicit id exists. |
 | Paragraph, list item, table row, footnote | None in v1 | Cite with the nearest id and a quote ([search and citations §4](search-and-citations.md#4-citations)) |
 
 **Grammar.** An id is a lowercase ASCII letter, then letters, digits and single hyphens, within the length in [pins](pins.md#10-resource-limits). The words `y`, `n`, `yes`, `no`, `on`, `off`, `true`, `false` and `null` are not ids. An id that breaks this grammar gives `id.invalid`. An unquoted YAML word, such as `id: no`, gives `syntax.yaml-implicit-type` in its place.
