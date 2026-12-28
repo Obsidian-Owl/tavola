@@ -194,8 +194,8 @@ function buildFile(
   tree.mode = isTavola ? "tavola" : "plain";
   const children = buildBodyNodes(map, regions, diagnostics);
   buildRichBlocks(map, frontMatter, children, isTavola, diagnostics);
-  buildLayoutBlocks(map.text, children, isTavola);
   buildHeadingIds(children, map.text);
+  buildLayoutBlocks(map.text, children, isTavola);
   const bytes = new Map<string, Uint8Array>();
   const assets = buildAssets(map, regions, { tree, bytes, diagnostics });
   const all = [...(frontMatter ? [frontMatter] : []), ...children, ...assets];

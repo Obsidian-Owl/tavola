@@ -60,3 +60,22 @@ test("an inherited attribute name is not an attribute", () => {
   const tree = parseTavola(":::toc{constructor=x}\n:::\n");
   expect(tree.children[0]).toMatchObject({ status: "ok" });
 });
+
+test("bold text split by a hard break is not a title, so it stays in the body", () => {
+  const tree = parseTavola("> [!NOTE]\n> **First\\\n> Second**\n> Body.\n");
+  const alert = tree.children[0];
+  expect(alert).not.toHaveProperty("title");
+  expect(alert).toMatchObject({
+    children: [
+      {
+        type: "paragraph",
+        children: expect.arrayContaining([expect.objectContaining({ type: "strong" })]),
+      },
+    ],
+  });
+});
+
+test("a footnote first cited in an alert title keeps its GitHub number in later heading ids", () => {
+  const tree = parseTavola("> [!NOTE]\n> **Title [^a]**\n\n## Heading [^b]\n\n[^a]: x\n[^b]: y\n");
+  expect(tree.children[1]).toMatchObject({ type: "heading", id: "heading-2" });
+});

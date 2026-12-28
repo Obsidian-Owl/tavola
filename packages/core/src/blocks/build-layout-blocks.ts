@@ -4,7 +4,7 @@
  * `grid`, `details` and `toc` container (docs/spec/layout-blocks.md).
  */
 import { skipPrefix } from "../parse/find-alerts.ts";
-import { type BuildNode, toText } from "../parse/tree-node.ts";
+import type { BuildNode } from "../parse/tree-node.ts";
 
 /** The most cards or cells in one `grid` (pins §10, "Layout blocks"). */
 const GRID_CARD_LIMIT = 24;
@@ -42,7 +42,9 @@ function buildAlertTitle(text: string, alert: BuildNode): void {
   if (paragraph?.type !== "paragraph") return;
   const inline = paragraph.children ?? [];
   const strong = inline[0];
-  if (strong?.type !== "strong" || /[\r\n]/.test(toText(strong))) return;
+  if (strong?.type !== "strong" || /[\r\n]/.test(text.slice(strong.startUnit, strong.endUnit))) {
+    return;
+  }
   const rest = findRest(text, inline);
   if (rest === undefined) return;
   alert.title = strong.children ?? [];
