@@ -117,7 +117,7 @@ describe("layout block rules", () => {
 
   it("026/S-007 layout blocks near the limits parse within the time budget, in linear time", async () => {
     const parse = await loadParse();
-    // Many sibling containers are superlinear in micromark itself (O46), so one grid holds the cards.
+    // One grid holds the cards, so the timing measures this pass, not sibling containers.
     const quarter = timeParse(parse, `:::grid\n\n${"### Card\n\nText.\n\n".repeat(2500)}:::\n`);
     const grid = timeParse(parse, `:::grid\n\n${"### Card\n\nText.\n\n".repeat(10_000)}:::\n`);
     assert.ok(grid.millis < PARSE_BUDGET_MS, `one grid of 10,000 cards: ${grid.millis} ms`);
