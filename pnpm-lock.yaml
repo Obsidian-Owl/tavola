@@ -327,6 +327,19 @@ importers:
 
   packages/assets: {}
 
+  packages/cli:
+    dependencies:
+      '@tavola/core':
+        specifier: workspace:*
+        version: link:../core
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      esbuild:
+        specifier: 'catalog:'
+        version: 0.28.2
+
   packages/core:
     dependencies:
       '@tavola/assets':
