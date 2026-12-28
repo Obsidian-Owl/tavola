@@ -19,7 +19,7 @@ People and AI agents read the docs. Both want the answer from the fewest words. 
 | L3 | The records in `docs/architecture/`, and `docs/spec/` | One table row or one file for each id |
 | L4 | `docs/archive/` | Evidence only |
 
-- Two more kinds of file are outside the layers. `docs/requirements.md` is the project owner's input. `docs/architecture/examples/` holds example files.
+- Three more kinds of file are outside the layers. `docs/requirements.md` is the project owner's input. `docs/architecture/examples/` holds example files. [`docs/user/`](user/README.md) holds the generated user docs (U75). The generated pages copy facts, so they are never a home, but they use the L3 header and checks.
 - [Section 7](#7-budgets) gives the word budget of each layer.
 - Each layer tells the reader what is in the next layer, and where.
 - A reader stops at the first layer that answers the question.
@@ -42,7 +42,7 @@ Start each doc with the header of its layer, under the title.
 | --- | --- |
 | L0 | Summary box and Status line |
 | L1, L2 | Summary box, then one line with Status and Read next |
-| L3 records and `docs/spec/` files | One line: `**Status:** current. **Purpose:** …. **Owner:** …` |
+| L3 records, `docs/spec/` files and `docs/user/` pages | One line: `**Status:** current. **Purpose:** …. **Owner:** …` |
 | L4 | Status line that starts with "archive" |
 
 The L1 and L2 header looks like this:
@@ -56,7 +56,7 @@ The L1 and L2 header looks like this:
 **Status:** current | superseded by [link]. **Read next:** [link], [link].
 ```
 
-An L0 file uses the same Summary box and a Status line. It MAY add Read next. An L1 or L2 Status line MAY add a label, such as **Based on:**.
+A `docs/user/` page adds the command that generates it to its Status. An L0 file uses the same Summary box and a Status line. It MAY add Read next. An L1 or L2 Status line MAY add a label, such as **Based on:**.
 
 The header check needs the three labels **What:**, **Who:** and **Decision:** in each Summary box. The Decision line has 200 characters or fewer after the **Decision:** label. Link text counts. Link targets and backticks do not count. The header check measures the length.
 
@@ -117,7 +117,7 @@ Readability scores are advisory. The test is whether a reader can find and use t
 | L0 | `AGENTS.md`, `README.md`, `docs/README.md` | `AGENTS.md`: 500. The root `README.md`: 150. The L0 index `docs/README.md`: 1,500, and 10,000 characters or fewer, link targets included, because it routes each common question to its section. |
 | L1 | `docs/architecture/README.md` | 2,500 |
 | L2 | `docs/architecture/<topic>.md`, `docs/STANDARD.md`, `docs/REVIEW-STANDARD.md` | 3,500 |
-| L2 lookup | `docs/glossary.md`, `docs/architecture/pins.md` and `docs/architecture/delivery-roadmap.md`: one table row for each term, value or slice, read one row at a time | Pins: 5,500 (U23). The glossary: 6,600 (U20, U53), because each L1 and L2 concept needs a row, and agents look up one row, not the whole file. The delivery roadmap: 4,500 (U64), because each slice adds a row. |
+| L2 lookup | `docs/glossary.md`, `docs/architecture/pins.md` and `docs/architecture/delivery-roadmap.md`: one table row for each term, value or slice, read one row at a time | Pins: 5,500 (U23). The glossary: 6,700 (U20, U53, U75), because each L1 and L2 concept needs a row, and agents look up one row, not the whole file. The delivery roadmap: 4,500 (U64), because each slice adds a row. |
 | Input | `docs/requirements.md`: the project owner's requirements, with the L2 header | 3,500 |
 | Example | `docs/architecture/examples/`: Tavola files that pass the conformance suite | No limit. No header block. |
 | L3 records | `decision-register.md`, `conflict-log.md`, `experiments.md`, `open-items.md`, `traceability.md` | No limit. Use one table row or one short section for each record. |
