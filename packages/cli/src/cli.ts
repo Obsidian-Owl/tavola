@@ -1,30 +1,63 @@
 #!/usr/bin/env node
 /**
- * The `tavola` command: `version [--json]` and `serve --stdio` (implementation §3.2).
- * Any other command prints usage and exits with code 2 (SL-13 FR-002).
+ * The `tavola` command: `version [--json]`, `serve --stdio`, `check`, `rules` and `explain`
+ * (implementation §3.2). Any other command prints usage and exits with code 2 (SL-13 FR-002).
  */
 import manifest from "../package.json" with { type: "json" };
+import { runCheck } from "./check.ts";
+import { explainRule, writeRules } from "./rules.ts";
 import { serve } from "./serve.ts";
+import { UsageError } from "./usage-error.ts";
 
 // The parse Worker must not read V8 code from a folder that the environment names.
 delete process.env.NODE_COMPILE_CACHE;
 
-const USAGE = "usage: tavola version [--json]\n       tavola serve --stdio\n";
+const USAGE = `usage: tavola version [--json]
+       tavola serve --stdio
+       tavola check [--format text|agent|json|jsonl|sarif] [--fail-on error|warning|note]
+                    [--config <file>] [--base <git-ref>] <path>...
+       tavola rules [--format text|json|sarif]
+       tavola explain <rule>
+`;
+
+function print(text: string): void {
+  process.stdout.write(text);
+}
 
 async function main(args: string[]): Promise<number> {
   // Each argument is compared whole, so one argument "version --json" is not two.
   const command = JSON.stringify(args);
   if (command === JSON.stringify(["version"])) {
-    process.stdout.write(`tavola ${manifest.version}\n`);
+    print(`tavola ${manifest.version}\n`);
     return 0;
   }
   if (command === JSON.stringify(["version", "--json"])) {
-    process.stdout.write(`${JSON.stringify({ version: manifest.version })}\n`);
+    print(`${JSON.stringify({ version: manifest.version })}\n`);
     return 0;
   }
   if (command === JSON.stringify(["serve", "--stdio"])) {
     await serve(process.stdin, process.stdout);
     return 0;
+  }
+  const [name, ...rest] = args;
+  try {
+    if (name === "check") return await runCheck(rest, process.stdin, print);
+    if (name === "rules") {
+      print(writeRules(rest));
+      return 0;
+    }
+    if (name === "explain") {
+      print(explainRule(rest));
+      return 0;
+    }
+  } catch (cause) {
+    if (cause instanceof UsageError) {
+      process.stderr.write(`tavola: ${cause.message}\n`);
+      return 2;
+    }
+    const message = cause instanceof Error ? cause.message : String(cause);
+    process.stderr.write(`tavola: internal error: ${message}\n`);
+    return 3;
   }
   process.stderr.write(USAGE);
   return 2;

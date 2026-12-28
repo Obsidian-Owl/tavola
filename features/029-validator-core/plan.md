@@ -85,7 +85,7 @@ S-002 and S-003 run the harness with `--classes validator` on the `val` area, an
 |---|---|
 | Simplicity: no structure for a future need | Pass. Stages 6 to 8 have no slot code. No fix types. |
 | Anti-abstraction: one model for each concept | Pass. One diagnostic type from `@tavola/schemas`, one tree, one registry. |
-| Appetite: forecast of code and config | About 1,000 of 1,000: engine and locations 200, 32 rules 420, registry build 60, CLI and formats 280, serve and adapter 40. Tests about 700, test data about 1,300 (about 70 cases), review fixes about 900. |
+| Appetite: forecast of code and config | Warning: 2,261 of 1,000, over twice the appetite. The forecast was about 1,000: engine 200, 34 rules 420, registry 60, CLI 280, serve 40. The rule modules and the CLI each took about twice their share. The simplest cut moves SARIF, the agent format, `rules`, `explain` and `--base` to a new slice, about 450 lines. The project lead accepted 2,261 lines on 29 December 2026. Tests 756, test data 1,533. |
 
 ## 7. Read next
 

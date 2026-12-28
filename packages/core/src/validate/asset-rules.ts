@@ -1,0 +1,62 @@
+/** The References stage rules of the `asset` category that `parse` leaves to the validator. */
+import type { Node } from "@tavola/schemas";
+import type { Context } from "./context.ts";
+
+const ASSET_SECTION = "<!-- tavola-assets";
+const ASSET_LINK = "assets/";
+
+type Fields = Node & { url?: unknown; value?: unknown };
+
+/** The path of the theme asset that the `theme` key names, if any (themes and PDF §3, R-PKG-009). */
+function findThemeAsset(context: Context): string | undefined {
+  const front: (Node & { fields?: Record<string, unknown> }) | undefined =
+    context.tree.children.find((node) => node.type === "frontmatter");
+  const theme = front?.fields?.theme;
+  // Only a private `x-` theme can live in the file.
+  return typeof theme === "string" && theme.startsWith("x-")
+    ? `assets/${theme}.resolver.json`
+    : undefined;
+}
+
+/** `asset.missing` for each `assets/` link with no entry. It returns every linked path. */
+function reportLinks(context: Context, paths: ReadonlySet<string>): Set<string> {
+  const linked = new Set<string>();
+  for (const node of context.nodes) {
+    const fields: Fields = node;
+    if (node.type !== "image" && node.type !== "link") continue;
+    const url = typeof fields.url === "string" ? fields.url : "";
+    if (!url.startsWith(ASSET_LINK)) continue;
+    linked.add(url);
+    if (paths.has(url)) continue;
+    context.findings.push({
+      rule: "asset.missing",
+      start: node.position.start.offset,
+      end: node.position.end.offset,
+      message: `The link \`${url}\` has no entry in the asset section.`,
+      help: "Add the asset to the asset section, or correct the link.",
+    });
+  }
+  return linked;
+}
+
+/** `asset.missing` and `asset.unused`. A section that fails gives neither: it has its own rule. */
+export function reportAssets(context: Context): void {
+  const { tree } = context;
+  const hasFailedSection = tree.children.some((node: Fields) => {
+    return node.type === "html" && String(node.value).startsWith(ASSET_SECTION);
+  });
+  if (hasFailedSection) return;
+  const entries = tree.assets ?? [];
+  const linked = reportLinks(context, new Set(entries.map((entry) => entry.path)));
+  const theme = findThemeAsset(context);
+  for (const entry of entries) {
+    if (linked.has(entry.path) || entry.path === theme) continue;
+    context.findings.push({
+      rule: "asset.unused",
+      start: entry.position.start.offset,
+      end: entry.position.end.offset,
+      message: `The asset \`${entry.path}\` has no link from the body.`,
+      help: "Link the asset from the body, or delete it.",
+    });
+  }
+}

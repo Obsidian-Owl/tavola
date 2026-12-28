@@ -1,0 +1,251 @@
+/**
+ * The Schema stage rules (rules §schema rules): YAML parse errors, the YAML hazard warning, and the
+ * schema checks of the front matter and of each block body.
+ */
+import { findSchemaMismatches, type SchemaMismatch, type SchemaName } from "@tavola/schemas";
+import { findBlockSchema } from "../blocks/build-rich-block.ts";
+import type { YamlNode } from "../yaml/index.ts";
+import {
+  type BlockText,
+  type Context,
+  type Finding,
+  findYamlKey,
+  findYamlNode,
+  isId,
+  joinPointer,
+  placeIn,
+  type YamlText,
+} from "./context.ts";
+
+/** The forms of the hazard table of grammar §8. */
+const HAZARDS = [
+  /^(?:y|n|yes|no|on|off)$/i,
+  /^[-+]?0[0-9_]+$/,
+  /^[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+(?:\.[0-9_]*)?$/,
+  /^[-+]?0(?:x[0-9a-f_]+|o[0-7_]+|b[01_]+)$/i,
+  /^[-+]?\.(?:inf|nan)$/i,
+  /^(?:null|~)$/i,
+  /^\+/,
+  /^[-+]?[0-9_]*\.[0-9_]*0$/,
+];
+
+/** The part of a typed value at a pointer. */
+function findValue(value: unknown, pointer: string): unknown {
+  let part = value;
+  for (const raw of pointer.split("/").slice(1)) {
+    const key = raw.replaceAll("~1", "/").replaceAll("~0", "~");
+    if (typeof part !== "object" || part === null || !Object.hasOwn(part, key)) return undefined;
+    part = Reflect.get(part, key);
+  }
+  return part;
+}
+
+/** Each YAML node of a root with its pointer, in document order. */
+function* walk(node: YamlNode, pointer: string): Generator<[YamlNode, string]> {
+  const stack: [YamlNode, string][] = [[node, pointer]];
+  while (stack.length > 0) {
+    const top = stack.pop();
+    if (top === undefined) break;
+    yield top;
+    const [current, at] = top;
+    if (current.kind === "mapping") {
+      for (const entry of current.entries.toReversed()) {
+        stack.push([entry.value, joinPointer(at, entry.keyString)]);
+      }
+    } else if (current.kind === "sequence") {
+      for (let index = current.items.length - 1; index >= 0; index -= 1) {
+        const child = current.items[index];
+        if (child !== undefined) stack.push([child, `${at}/${index}`]);
+      }
+    }
+  }
+}
+
+function blockOf(text: YamlText): string | undefined {
+  const node = (text as Partial<BlockText>).node;
+  return node !== undefined && isId(node.id) ? node.id : undefined;
+}
+
+function withBlock(finding: Finding, text: YamlText): Finding {
+  const block = blockOf(text);
+  if (block !== undefined) finding.block = block;
+  return finding;
+}
+
+/** `syntax.yaml-implicit-type` for each plain scalar of a string field with a hazard form. */
+export function reportImplicitTypes(context: Context): void {
+  const texts: YamlText[] = [
+    ...(context.frontMatter === undefined ? [] : [context.frontMatter]),
+    ...context.blocks,
+  ];
+  for (const text of texts) {
+    if (text.root === undefined || text.isJson) continue;
+    for (const [node, pointer] of walk(text.root, "")) {
+      if (node.kind !== "scalar" || node.style !== "plain") continue;
+      if (text === context.frontMatter && pointer === "/tavola") continue;
+      if (!HAZARDS.some((form) => form.test(node.source))) continue;
+      if (typeof findValue(text.value, pointer) !== "string") continue;
+      context.implicit.add(node);
+      const [start, end] = placeIn(text, node);
+      context.findings.push(
+        withBlock(
+          {
+            rule: "syntax.yaml-implicit-type",
+            start,
+            end,
+            message: `The unquoted value \`${node.source}\` can read as another type in other YAML tools.`,
+            help: "Put the value in quotes.",
+            pointer,
+          },
+          text,
+        ),
+      );
+    }
+  }
+}
+
+/** The parse error of one text, in the words of the message template. */
+function reportParseError(context: Context, text: YamlText): void {
+  const { error } = text;
+  if (error === undefined) {
+    if (text.root !== undefined && text.root.kind !== "mapping") {
+      const [start, end] = placeIn(text, text.root);
+      context.findings.push(
+        withBlock(
+          {
+            rule: "schema.body-parse",
+            start,
+            end,
+            message: "The text needs one mapping of keys and values at its top level.",
+            help: "Write each value as a `key: value` line.",
+          },
+          text,
+        ),
+      );
+    }
+    return;
+  }
+  let message = error.message;
+  const feature = /^Tavola YAML does not allow (.+)\.$/.exec(message)?.[1];
+  const reason = /^The (YAML|JSON) does not parse: (.+)\.$/.exec(message);
+  if (feature !== undefined) {
+    message = `${feature.charAt(0).toUpperCase()}${feature.slice(1)} is not allowed in Tavola YAML.`;
+  } else if (reason !== null) {
+    message = `The ${reason[1]} is not valid, because ${reason[2]}.`;
+  }
+  const isExact = text.isExact;
+  const finding: Finding = {
+    rule: error.rule,
+    start: isExact ? error.location.byteStart : text.start,
+    end: isExact ? error.location.byteEnd : text.start,
+    message,
+  };
+  if (error.help !== undefined) finding.help = error.help;
+  context.findings.push(withBlock(finding, text));
+}
+
+/** The name of the property that a pointer ends at. */
+function lastPart(pointer: string): string {
+  return (pointer.split("/").at(-1) ?? "").replaceAll("~1", "/").replaceAll("~0", "~");
+}
+
+/** True when the id or meta rules report this place, by the one problem, one id table. */
+function isOtherRule(context: Context, text: YamlText, mismatch: SchemaMismatch): boolean {
+  const { keyword, pointer, property } = mismatch;
+  if (pointer === "/id" || pointer.startsWith("/id/")) return true;
+  if (keyword === "required" && pointer === "" && property === "id") return true;
+  if (text !== context.frontMatter) return false;
+  return pointer === "/tavola" || (keyword === "required" && pointer === "");
+}
+
+/** `schema.required` at the mapping, or `schema.unknown-property` at the key. */
+function toPropertyFinding(text: YamlText, mismatch: SchemaMismatch, what: string): Finding {
+  const { keyword, pointer, property = "" } = mismatch;
+  const at = joinPointer(pointer, property);
+  if (keyword === "required") {
+    const [start, end] = placeIn(text, findYamlNode(text.root, pointer));
+    return {
+      rule: "schema.required",
+      start,
+      end,
+      message: `${what} has no \`${property}\` property.`,
+      help: `Add \`${property}\`, which the schema needs.`,
+      pointer: at,
+    };
+  }
+  const [start, end] = placeIn(text, findYamlKey(text.root, at));
+  return {
+    rule: "schema.unknown-property",
+    start,
+    end,
+    message: `The property \`${property}\` is not allowed in ${what.toLowerCase()}.`,
+    help: "Remove it, or move it under `hints`.",
+    pointer: at,
+  };
+}
+
+/** One schema mismatch as a finding, or undefined when another rule reports it. */
+function toFinding(
+  context: Context,
+  text: YamlText,
+  mismatch: SchemaMismatch,
+  what: string,
+): Finding | undefined {
+  const { keyword, pointer } = mismatch;
+  if (isOtherRule(context, text, mismatch)) return undefined;
+  if (keyword === "required" || keyword === "additionalProperties") {
+    return toPropertyFinding(text, mismatch, what);
+  }
+  const node = findYamlNode(text.root, pointer);
+  if (node !== undefined && context.implicit.has(node)) return undefined;
+  const [start, end] = placeIn(text, node);
+  const name = lastPart(pointer);
+  if (keyword === "enum" || keyword === "const") {
+    const shown = node?.kind === "scalar" ? node.source : "";
+    return {
+      rule: "schema.enum",
+      start,
+      end,
+      message: `The value \`${shown}\` is not allowed for \`${name}\`.`,
+      help: "Use one of the values that the schema lists.",
+      pointer,
+    };
+  }
+  return {
+    rule: "schema.value",
+    start,
+    end,
+    message: `The value of \`${name}\` is not valid for its schema.`,
+    help: "Correct its type, form or range.",
+    pointer,
+  };
+}
+
+function reportText(context: Context, text: YamlText, schema: SchemaName, what: string): void {
+  if (text.root?.kind !== "mapping") return;
+  const seen = new Set<string>();
+  for (const mismatch of findSchemaMismatches(schema, text.value)) {
+    const finding = toFinding(context, text, mismatch, what);
+    if (finding === undefined) continue;
+    const key = `${finding.rule} ${finding.pointer ?? ""}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    context.findings.push(withBlock(finding, text));
+  }
+}
+
+/** The rules of the Schema stage, after the hazard pass. */
+export function reportSchemas(context: Context): void {
+  if (context.frontMatter !== undefined) {
+    reportParseError(context, context.frontMatter);
+    reportText(context, context.frontMatter, "front-matter", "The front matter");
+  }
+  for (const block of context.blocks) {
+    reportParseError(context, block);
+    const name = typeof block.node.name === "string" ? block.node.name : "";
+    const schema = findBlockSchema(name);
+    if (schema !== undefined && block.node.kind === "mapping") {
+      reportText(context, block, schema, `The \`${name}\` block`);
+    }
+  }
+}

@@ -5,3 +5,10 @@
  */
 export { type ParseOptions, type ParseResult, parse } from "./parse/parse.ts";
 export * from "./yaml/index.ts";
+export {
+  type Severity,
+  type ValidateOptions,
+  type ValidateResult,
+  validate,
+} from "./validate/validate.ts";
+export { type Diagnostic, RULE_ROWS, type RuleRow } from "@tavola/schemas";

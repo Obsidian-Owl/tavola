@@ -40,7 +40,7 @@ function readSchemas(): SchemaSource[] {
 
 /** The ajv standalone code of every schema, bundled with its runtime helpers into one module. */
 async function buildValidatorSource(schemas: SchemaSource[]): Promise<string> {
-  const ajv = new Ajv2020({ allErrors: false, strict: true, code: { source: true, esm: true } });
+  const ajv = new Ajv2020({ allErrors: true, strict: true, code: { source: true, esm: true } });
   for (const source of schemas) ajv.addSchema(source.schema);
   const exportNames = schemas.map((source, index) => [`schema${index}`, source] as const);
   const standaloneSource = standalone.default(
@@ -81,7 +81,14 @@ export type SchemaName = ${names.join(" | ")};
 /** One ajv standalone check. After a false result, \`errors\` holds the mismatches. */
 export interface CompiledCheck {
   (value: unknown): boolean;
-  errors?: { keyword: string; instancePath: string }[] | null;
+  errors?:
+    | {
+        keyword: string;
+        instancePath: string;
+        schemaPath: string;
+        params?: { missingProperty?: unknown; additionalProperty?: unknown };
+      }[]
+    | null;
 }
 `;
 }
@@ -168,6 +175,81 @@ ${entries.join("\n")}
 `;
 }
 
+/** One row of the rule registry in docs/spec/rules.md. */
+interface RuleRow {
+  id: string;
+  severity: string;
+  severityText: string;
+  stage: string;
+  trigger: string;
+  fix: string;
+  home: string;
+  /** True for an error rule of a category in the conformance set, which no configuration lowers. */
+  isConformance: boolean;
+}
+
+/** The cells of one Markdown table row, split at each pipe that no backslash escapes. */
+function splitCells(line: string): string[] {
+  return line
+    .slice(1, -1)
+    .split(/(?<!\\)\|/)
+    .map((cell) => cell.trim().replaceAll("\\|", "|"));
+}
+
+/** The rule of one registry table line, or none for any other line. */
+function readRuleRow(line: string, conformanceCategories: ReadonlySet<string>): RuleRow[] {
+  const id = /^\| `([a-z][a-z0-9]*\.[a-z0-9-]+)` \|/.exec(line)?.[1];
+  if (id === undefined) return [];
+  const [, severityText = "", stage = "", trigger = "", fix = "", home = ""] = splitCells(line);
+  const severity = /^(error|warning|note)\b/.exec(severityText)?.[1];
+  if (severity === undefined) throw new Error(`rules.md: ${id} has no severity`);
+  const isConformance =
+    severity === "error" && conformanceCategories.has(id.slice(0, id.indexOf(".")));
+  return [{ id, severity, severityText, stage, trigger, fix, home, isConformance }];
+}
+
+/** Each row of the registry tables: a table whose header starts with `Rule id`, under `## Registry`. */
+function readRuleRows(): RuleRow[] {
+  const markdown = readFileSync(join(SPEC_DIR, "rules.md"), "utf8");
+  const start = markdown.indexOf("\n## Registry\n");
+  const end = markdown.indexOf("\n## ", start + 1);
+  if (start === -1) throw new Error("rules.md has no Registry section");
+  const conformanceCategories = new Set(
+    [...markdown.matchAll(/^\| \[`([a-z0-9]+)`\]\(#[a-z-]+\) \| [^|]+ \| Yes \|$/gm)].map(
+      (match) => match[1] ?? "",
+    ),
+  );
+  const rows = markdown
+    .slice(start, end === -1 ? undefined : end)
+    .split("\n")
+    .flatMap((line) => readRuleRow(line, conformanceCategories));
+  if (rows.length === 0) throw new Error("rules.md has no registry rows");
+  return rows;
+}
+
+function buildRuleSource(): string {
+  const rows = readRuleRows().map((row) => `  ${JSON.stringify(row)},`);
+  return `${BANNER}
+/** One row of the rule registry: the base severity, and the cells as the registry writes them. */
+export interface RuleRow {
+  id: string;
+  severity: "error" | "warning" | "note";
+  severityText: string;
+  stage: string;
+  trigger: string;
+  fix: string;
+  home: string;
+  /** True for an error rule of a category in the conformance set, which no configuration lowers. */
+  isConformance: boolean;
+}
+
+/** The rows of the rule registry, in registry order. */
+export const RULE_ROWS: readonly RuleRow[] = Object.freeze([
+${rows.join("\n")}
+] as RuleRow[]);
+`;
+}
+
 const schemas = readSchemas();
 mkdirSync(OUTPUT_DIR, { recursive: true });
 writeFileSync(join(OUTPUT_DIR, "schema-names.ts"), buildSchemaNameSource(schemas));
@@ -175,3 +257,4 @@ writeFileSync(join(OUTPUT_DIR, "checks.ts"), await buildValidatorSource(schemas)
 writeFileSync(join(OUTPUT_DIR, "documents.ts"), buildDocumentSource(schemas));
 writeFileSync(join(OUTPUT_DIR, "tree.ts"), buildTreeSource());
 writeFileSync(join(OUTPUT_DIR, "diagnostic.ts"), await buildDiagnosticSource(schemas));
+writeFileSync(join(OUTPUT_DIR, "rules.ts"), buildRuleSource());
