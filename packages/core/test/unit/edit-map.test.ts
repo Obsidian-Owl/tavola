@@ -1,8 +1,43 @@
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { parse as micromark, postprocess, preprocess } from "micromark";
-import { EditMap } from "micromark-util-edit-map";
+import { EditMap as DevelopmentEditMap } from "micromark-util-edit-map";
 import type { Event } from "micromark-util-types";
 import { expect, test } from "vitest";
 import { parse } from "../../src/index.ts";
+
+/**
+ * The `default` export, which esbuild bundles into the binary. Vitest resolves the `development`
+ * export, so the package's own `exports` field names the other file.
+ */
+const packageRoot = join(
+  dirname(createRequire(import.meta.url).resolve("micromark-util-edit-map")),
+  "..",
+);
+const exportsField: unknown = Reflect.get(
+  JSON.parse(readFileSync(join(packageRoot, "package.json"), "utf8")),
+  "exports",
+);
+const defaultFile = Reflect.get(Object(exportsField), "default");
+if (typeof defaultFile !== "string")
+  throw new Error("micromark-util-edit-map has no default export");
+const defaultPath = join(packageRoot, defaultFile);
+const defaultCopy: { EditMap: typeof DevelopmentEditMap } = await import(
+  pathToFileURL(defaultPath).href
+);
+
+/** Each copy of the package that the patch must change. */
+const copies = [
+  ["dev/index.js", DevelopmentEditMap],
+  ["index.js", defaultCopy.EditMap],
+] as const;
+
+test("the two copies are separate files", () => {
+  expect(defaultPath).toMatch(/[/\\]micromark-util-edit-map[/\\]index\.js$/);
+  expect(defaultCopy.EditMap).not.toBe(DevelopmentEditMap);
+});
 
 /** A real micromark context, which each test event shares. */
 const context = (() => {
@@ -33,55 +68,61 @@ function applyByHand(events: Event[], edits: [number, number, Event[]][]): Event
   return result;
 }
 
-test("consume leaves the events before the first edit in place", () => {
-  const events = testEvents(1_000);
-  const written: number[] = [];
-  const watched = new Proxy(events, {
-    set(target, key, value) {
-      if (typeof key === "string" && Number.isInteger(Number(key))) written.push(Number(key));
-      return Reflect.set(target, key, value);
-    },
-  });
-  const map = new EditMap();
-  const added = testEvent(-1);
-  map.add(990, 1, [added]);
-  map.consume(watched);
-  // The unpatched consume copied all 1,000 events, so each sibling block cost O(events so far).
-  expect(Math.min(...written)).toBe(990);
-  expect(events[990]).toBe(added);
-  expect(events).toHaveLength(1_000);
-});
-
-test("consume gives the same events as applying each edit by hand", () => {
-  let seed = 7;
-  /** A small seeded generator, so a failure repeats. */
-  function next(limit: number): number {
-    seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648;
-    return seed % limit;
-  }
-  for (let round = 0; round < 500; round += 1) {
-    const events = testEvents(1 + next(60));
-    const edits = new Map<number, [number, number, Event[]]>();
-    for (let count = next(5); count >= 0; count -= 1) {
-      const at = next(events.length + 1);
-      if (edits.has(at)) continue;
-      const remove = Math.min(next(3), events.length - at);
-      const add = Array.from({ length: next(3) }, () => testEvent(-1 - round));
-      edits.set(at, [at, remove, add]);
-    }
-    // Edits must not overlap, as in micromark.
-    const sorted = [...edits.values()].toSorted((left, right) => left[0] - right[0]);
-    const kept = sorted.filter((edit, index) => {
-      const previous = sorted[index - 1];
-      return previous === undefined || previous[0] + previous[1] <= edit[0];
+test.each(copies)(
+  "%s: consume leaves the events before the first edit in place",
+  (_name, EditMap) => {
+    const events = testEvents(1_000);
+    const written: number[] = [];
+    const watched = new Proxy(events, {
+      set(target, key, value) {
+        if (typeof key === "string" && Number.isInteger(Number(key))) written.push(Number(key));
+        return Reflect.set(target, key, value);
+      },
     });
-    const expected = applyByHand(events, kept);
     const map = new EditMap();
-    for (const [at, remove, add] of kept) map.add(at, remove, [...add]);
-    map.consume(events);
-    expect(events).toEqual(expected);
-  }
-});
+    const added = testEvent(-1);
+    map.add(990, 1, [added]);
+    map.consume(watched);
+    // The unpatched consume copied all 1,000 events, so each sibling block cost O(events so far).
+    expect(Math.min(...written)).toBe(990);
+    expect(events[990]).toBe(added);
+    expect(events).toHaveLength(1_000);
+  },
+);
+
+test.each(copies)(
+  "%s: consume gives the same events as applying each edit by hand",
+  (_name, EditMap) => {
+    let seed = 7;
+    /** A small seeded generator, so a failure repeats. */
+    function next(limit: number): number {
+      seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648;
+      return seed % limit;
+    }
+    for (let round = 0; round < 500; round += 1) {
+      const events = testEvents(1 + next(60));
+      const edits = new Map<number, [number, number, Event[]]>();
+      for (let count = next(5); count >= 0; count -= 1) {
+        const at = next(events.length + 1);
+        if (edits.has(at)) continue;
+        const remove = Math.min(next(3), events.length - at);
+        const add = Array.from({ length: next(3) }, () => testEvent(-1 - round));
+        edits.set(at, [at, remove, add]);
+      }
+      // Edits must not overlap, as in micromark.
+      const sorted = [...edits.values()].toSorted((left, right) => left[0] - right[0]);
+      const kept = sorted.filter((edit, index) => {
+        const previous = sorted[index - 1];
+        return previous === undefined || previous[0] + previous[1] <= edit[0];
+      });
+      const expected = applyByHand(events, kept);
+      const map = new EditMap();
+      for (const [at, remove, add] of kept) map.add(at, remove, [...add]);
+      map.consume(events);
+      expect(events).toEqual(expected);
+    }
+  },
+);
 
 /** The milliseconds that one parse of `text` takes. */
 function parseTime(text: string): number {
