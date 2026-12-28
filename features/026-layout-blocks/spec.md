@@ -1,0 +1,92 @@
+# Spec: layout block rules
+
+> **Summary**
+> - **What:** the six layout blocks of U68 get their syntax, tree, limits, rules and fallback. `parse` checks each one and sets its status.
+> - **Who:** agents and people who write Tavola files, the sessions that build SL-63, SL-27 and SL-33, and the project lead, who reviews this spec.
+> - **Decision:** the five forms of [brief §3](brief.md#3-the-syntax). A layout block that breaks its rules shows its content in place, as any reserved container does today.
+
+**Status:** draft. **Read next:** [brief](brief.md#1-problem), [format §9](../../docs/architecture/format.md#9-reserved-containers), [plan](plan.md).
+
+## 1. Journey
+
+```mermaid
+journey
+  accTitle: An agent writes a report with layout blocks
+  accDescr: An agent writes a grid of option cards, a row of KPI tiles, a titled warning, a closed appendix and a contents list. The parser checks each block. GitHub and the viewer both show readable content.
+  title An agent writes a report with layout blocks
+  section Write
+    Write a grid whose headings are cards: 5: Agent
+    Write one kpi block with three tiles: 5: Agent
+    Write a warning alert with a bold title line: 5: Agent
+    Write a closed details section and a toc: 4: Agent
+  section Read
+    Parse sets each block status: 5: Agent
+    GitHub shows headings, code and an alert: 4: Reader
+```
+
+## 2. Scenarios
+
+Each scenario has a layer 3 test in `tools/factory/test/scenarios/layout-blocks.test.ts`. S-001 to S-006 run the `lay` parser cases through the Node adapter. The cases are `example` fences in `docs/spec/layout-blocks.md`. S-007 calls `parse` on generated files.
+
+| Id | Given | When | Then | Test |
+|---|---|---|---|---|
+| S-001 | Tavola mode grids: with level 3 card headings, with a lead paragraph, with no headings, with `columns=3`, nested in a list and in a `details` | `parse` reads each file | Each `grid` is a `container` with `status` `ok`. The pass leaves its children as they were. | 3, from the plan |
+| S-002 | `details` sections: closed, `open=true`, with a grid inside, with no label | `parse` reads each file | Each labelled one has `status` `ok` and its `open` attribute. The one with no label has `status` `invalid`. | 3, from the plan |
+| S-003 | `toc` blocks: empty, with `depth=3`, with a label, with content inside | `parse` reads each file | Empty ones have `status` `ok`. The one with content has `status` `invalid`, and its content stays as children. | 3, from the plan |
+| S-004 | `kpi` blocks: three tiles, one tile, a tile with `change` and `tone`, a value `4.20`, no `tiles`, nine tiles, a bad `tone` | `parse` reads each file | Each is a `richBlock` with `kind` `mapping`. Valid ones have `status` `ok`. `4.20` stays the string `"4.20"`. The last three have `status` `invalid`. | 3, from the plan |
+| S-005 | Four alerts. The second line is all bold. It is all bold, with text on the next line. It is bold then plain text. It is bold with a link. | `parse` reads each file | The first two alerts get a `title`, and their first paragraph loses the bold line. The third gets none. The link stays inside `title`. | 3, from the plan |
+| S-006 | The same blocks in plain mode; `columns=7`; a grid in a grid; an unknown name such as `:::card` | `parse` reads each file | Plain mode blocks have no `status`. `columns=7` and the inner grid have `status` `invalid`. `:::card` stays a container with no `status`. | 3, from the plan |
+| S-007 | Files at the limits: 24 cards, 2,000 alerts with titles, 32 nested `details` sections, and a 512 KiB body of grids | `parse` reads each file | Each parse ends within the 2 s of [pins §9](../../docs/architecture/pins.md#9-time-budgets), and time grows linearly with size | 3, from the plan |
+
+## 3. Rules
+
+The rows below say what `parse` does. `docs/spec/layout-blocks.md` restates each as an `R-LAY` requirement row, with its cases beside it.
+
+| Id | Rule |
+|---|---|
+| FR-001 | In Tavola mode, a `container` named `grid`, `details` or `toc` MUST have `status` `ok` or `invalid`. Every other container, and every container in plain mode, MUST have no `status`. |
+| FR-002 | A `grid` MUST have `status` `invalid` in four cases. It has no children. `columns` is not a whole number from 1 to 4. It sits inside another `grid`. It holds more cards than the limit of [pins §10](../../docs/architecture/pins.md#10-resource-limits). |
+| FR-003 | The card level is the shallowest heading level among the grid's direct children. A card is a heading at that level, and the blocks up to the next such heading. Content before the first card heading is the grid's lead. With no direct child heading, each direct child is one cell. |
+| FR-004 | A `details` MUST have `status` `invalid` when it has no label, or when `open` is neither `true` nor `false`. With no `open` attribute, the section starts closed. |
+| FR-005 | A `toc` MUST have `status` `invalid` when it has children, or when `depth` is not a whole number from 1 to 6. The default depth is 2. The list holds each heading with a level from 2 to the depth, in document order, linked by its id. |
+| FR-006 | `kpi` MUST be a v1 built-in name with `kind` `mapping` and a schema in `docs/spec/schemas/`. A tile has `label` and `value`, and may have `change` and `tone`. `tone` is `good`, `bad` or `neutral`. Every tile value is a string. |
+| FR-007 | An alert MUST get `title` when the first line of its first paragraph is one `strong` node and nothing else. `title` holds that node's children. The paragraph loses the node and the line end after it, and an empty paragraph goes. |
+| FR-008 | An alert whose first line holds more than one `strong` node, or other text, MUST get no `title`. The alert title rule applies in both modes. |
+| FR-009 | A layout block with `status` `invalid` MUST keep all its children. The viewer then shows it by [format §9](../../docs/architecture/format.md#9-reserved-containers): the label as a paragraph, then the children in place. |
+| FR-010 | No viewer notice, such as a signature state or a safety marker, may appear inside a layout block. A title, label, summary or tile text is document text, drawn in the document's own type ([security §8](../../docs/architecture/security.md#8-hidden-content-and-agent-input)). |
+| FR-011 | A closed `details` section MUST NOT count as hidden content. Its summary always shows. Find in page, print, the PDF export, the deck, the indexer and the agent view all show its content. |
+| FR-012 | The pass MUST be linear in the body length, and MUST use no regular expression with a repeated group. It walks every container, list item, block quote and alert. |
+
+The doc changes also hold these rules, which no parser case tests:
+
+- W20 allows `grid`, `details` and `toc`, with a blank line after the opening fence line and before the closing one. A new writer rule puts a callout title alone on the alert's second line.
+- Views-and-deck §5: the cards of a grid become the cells of one slide part, so the cell count picks `split`, `columns` or `grid`. A `kpi` block is one visual cell. The deck shows a `details` section open, and leaves out a `toc`.
+- The `grid` block is a doc layout of cards. The `grid` slide layout holds four cells. Neither one implies the other.
+- Two new `syntax` rule rows for SL-27. One reports a layout block that breaks FR-002, FR-004 or FR-005. One reports a stray `:::card`, with a fix to a heading.
+
+## 4. Non-goals
+
+- No drawing: SL-63 draws the blocks, and SL-33 the deck cells.
+- No tabs. U68 keeps them later.
+- No validator code. SL-27 reports the new rule rows.
+- No change to the agent skill until SL-63 can show the blocks.
+- No new tree node types. A card is a reading of a grid's children, not a node.
+
+## 5. Edge cases
+
+- `:::grid` with equal-colon nested containers closes at the first `:::`, by R-SYN-601. Headings make cards, so a writer never nests a card container.
+- A grid starts with a level 4 heading, and a level 3 heading follows. Level 3 is the card level, so the level 4 heading sits in the lead.
+- `{open=yes}` gives `status` `invalid`. Attribute values are not YAML, so `yes` is not `true`.
+- A `kpi` tile value `12%` stays `"12%"`, and an unquoted `-5` stays `"-5"`, by the schema types of grammar §8.
+- An alert title line ending in a hard line break still gives a title. A title with a footnote reference keeps the reference.
+- A `details` label holds escaped brackets, such as `\[draft\]`. The label follows R-SYN-603.
+- A `toc` can stand in a grid card. It lists the same headings.
+
+## 6. Open questions
+
+None. The brief and its five cards settled the forms.
+
+## 7. Read next
+
+- [Plan](plan.md): the design, the case list and the test strategy.
+- [Tree types](../../docs/spec/tree-types.md#2-types): the `Container`, `Alert` and `RichBlock` fields.
