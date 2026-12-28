@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -8,14 +8,28 @@ import { expect, test } from "vitest";
 const ROOT = join(import.meta.dirname, "../../../..");
 const FIXTURE = "packages/core/test/lint/fixtures/slow-regexes.ts";
 const SOURCES = ["packages/core/src", "packages/assets/src", "packages/cli/src"];
-/** A disable comment that names a regexp rule, or names no rule and so turns off every rule. */
-const DISABLE =
-  /(?:oxlint|eslint)-disable(?:[^\n]*regexp|(?:-next-line|-line)?[ \t]*(?:\*\/|--|$))/mu;
+const COMMENT = /\/\*([\s\S]*?)\*\/|\/\/([^\n]*)/gu;
+const DIRECTIVE = /^\s*(?:oxlint|eslint)-disable(?:-next-line|-line)?(?=\s|$)([\s\S]*)$/u;
 const RULES = ["regexp/no-super-linear-backtracking", "regexp/no-super-linear-move"];
 
 interface Config {
   [key: string]: unknown;
   overrides: { files: string[]; rules: Record<string, unknown> }[];
+}
+
+/** True when a comment's text is a lint disable that names a regexp rule, or names no rule. */
+function turnsOffRegexRules(comment: string): boolean {
+  const directive = DIRECTIVE.exec(comment);
+  if (directive === null) return false;
+  // A rule list ends at "--", where the reason starts. An empty list turns off every rule.
+  const rules = (directive[1] ?? "").split("--")[0]?.trim() ?? "";
+  return rules === "" || /regexp\/|no-super-linear/u.test(rules);
+}
+
+function findRegexDisables(source: string): string[] {
+  return [...source.matchAll(COMMENT)]
+    .map((match) => match[1] ?? match[2] ?? "")
+    .filter(turnsOffRegexRules);
 }
 
 function readConfig(): Config {
@@ -61,32 +75,57 @@ test("the regex rules report each slow line of the seeded file, and no other lin
 });
 
 test("the root lint config reports a slow regex in each of the three source folders", () => {
-  // A probe file in each folder proves that no ignore pattern or override skips the folder.
+  // A probe in each folder of a copy of the tree proves that no ignore pattern or override skips
+  // the folder. The copy keeps the real source folders untouched while other tests read them.
+  const copy = mkdtempSync(join(tmpdir(), "tavola-regex-tree-"));
+  const plugin = createRequire(join(ROOT, "package.json")).resolve("eslint-plugin-regexp");
+  const { $schema: _schema, ...config } = readConfig();
+  writeFileSync(join(copy, ".oxlintrc.json"), JSON.stringify({ ...config, jsPlugins: [plugin] }));
   const probes = SOURCES.map((folder) => `${folder}/regex-lint-probe.ts`);
-  // A run killed before its cleanup leaves a probe behind, so clear any first.
-  for (const probe of probes) rmSync(join(ROOT, probe), { force: true });
-  try {
-    for (const probe of probes)
-      writeFileSync(join(ROOT, probe), "export const blanks = /[ \\t]+$/;\n");
-    const run = spawnSync("pnpm", ["exec", "oxlint", "-f", "json", ...probes], {
-      cwd: ROOT,
-      encoding: "utf8",
-    });
-    const report: { diagnostics: { code: string; filename: string }[] } = JSON.parse(run.stdout);
-    const flagged = report.diagnostics
-      .filter((diagnostic) => diagnostic.code === "regexp(no-super-linear-move)")
-      .map((diagnostic) => diagnostic.filename);
-    expect(flagged.toSorted()).toEqual(probes.toSorted());
-  } finally {
-    for (const probe of probes) rmSync(join(ROOT, probe), { force: true });
+  for (const [index, folder] of SOURCES.entries()) {
+    mkdirSync(join(copy, folder), { recursive: true });
+    writeFileSync(join(copy, probes[index] ?? ""), "export const blanks = /[ \\t]+$/;\n");
   }
+  const oxlint = join(ROOT, "node_modules/.bin/oxlint");
+  const run = spawnSync(oxlint, ["-c", ".oxlintrc.json", "-f", "json", ...probes], {
+    cwd: copy,
+    encoding: "utf8",
+  });
+  const report: { diagnostics: { code: string; filename: string }[] } = JSON.parse(run.stdout);
+  const flagged = report.diagnostics
+    .filter((diagnostic) => diagnostic.code === "regexp(no-super-linear-move)")
+    .map((diagnostic) => diagnostic.filename);
+  expect(flagged.toSorted()).toEqual(probes.toSorted());
+});
+
+test.each([
+  "// oxlint-disable-next-line",
+  "/* oxlint-disable */",
+  "// eslint-disable-line",
+  "// oxlint-disable-next-line -- a reason only",
+  "/* eslint-disable -- why */",
+  "// oxlint-disable-next-line regexp/no-super-linear-move",
+  "// eslint-disable-line id-length, regexp/no-super-linear-backtracking -- why",
+  "/* oxlint-disable-next-line\n   regexp/no-super-linear-move */",
+  "// oxlint-disable-next-line no-super-linear-move",
+])("the disable check finds %j", (comment) => {
+  expect(findRegexDisables(`${comment}\nconst blanks = 1;\n`)).toHaveLength(1);
+});
+
+test.each([
+  "// oxlint-disable-next-line id-length",
+  "// oxlint-disable-next-line id-length -- regexp is named in the reason only",
+  "// see https://example.org/oxlint-disable",
+  "/* a comment about regexp rules */",
+])("the disable check passes %j", (comment) => {
+  expect(findRegexDisables(`${comment}\nconst blanks = 1;\n`)).toEqual([]);
 });
 
 test("no source file turns off a regexp rule, or every rule, with a lint comment", () => {
   const disabled = SOURCES.flatMap((folder) =>
     readdirSync(join(ROOT, folder), { recursive: true, encoding: "utf8" })
       .filter((file) => file.endsWith(".ts"))
-      .filter((file) => DISABLE.test(readFileSync(join(ROOT, folder, file), "utf8"))),
+      .filter((file) => findRegexDisables(readFileSync(join(ROOT, folder, file), "utf8")).length),
   );
   expect(disabled).toEqual([]);
 });

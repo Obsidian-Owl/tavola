@@ -67,7 +67,17 @@ test("an opener as long as the 512 KiB body reads each repeated group in full", 
   expect(parseContainerFence(`:::a{key="${'\\"'.repeat(units * 2 - 8)}"}`)?.attributes).toEqual({
     key: '"'.repeat(units * 2 - 8),
   });
-  // The sticky attribute scan reads to the end of the list, so the last value wins.
+  // One-character units give the most repeats of each group, and the shortest attribute is "#a".
+  expect(parseContainerFence(`:::a[${"x".repeat(units * 4 - 8)}]`)?.label).toBe(
+    "x".repeat(units * 4 - 8),
+  );
+  expect(parseContainerFence(`:::a{key="${"x".repeat(units * 4 - 16)}"}`)?.attributes).toEqual({
+    key: "x".repeat(units * 4 - 16),
+  });
+  expect(parseContainerFence(`:::a{${"#a ".repeat(Math.floor((units * 4) / 3) - 4)}#b}`)?.id).toBe(
+    "b",
+  );
+  // The last value at the size limit wins. Lint, not this test, guards the sticky flag.
   expect(
     parseContainerFence(`:::a{${"to=1 ".repeat(Math.floor((units * 4) / 5) - 4)}to=2}`)?.attributes,
   ).toEqual({
