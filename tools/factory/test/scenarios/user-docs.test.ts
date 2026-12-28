@@ -89,7 +89,7 @@ function chartCase(): string {
 function encodingCase(): string {
   return JSON.stringify({
     id: "syn-encoding-001",
-    requirement: "R-SYN-401",
+    requirement: "R-SYN-201",
     classes: ["parser"],
     since: "1.0",
     input: { text: "x\n", fileName: "case.md" },
