@@ -11,4 +11,4 @@ The body links `assets/P`, and the section has no entry for `P`.
 
 Home: [packaging](../../architecture/packaging.md#3-asset-section).
 
-Specified, not built: no case yet.
+Cases: [val-asset-missing-001](../../../conformance/cases/val/val-asset-missing-001.json).

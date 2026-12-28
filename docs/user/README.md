@@ -19,7 +19,7 @@
 
 | Page | Requirements | With a case |
 |---|---|---|
-| [Asset section](requirements/assets-section.md) | 11 | 8 |
+| [Asset section](requirements/assets-section.md) | 11 | 9 |
 | [Tavola grammar](requirements/tavola-grammar.md) | 83 | 42 |
 
 ## Rules

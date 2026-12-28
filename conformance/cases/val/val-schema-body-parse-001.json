@@ -1,0 +1,26 @@
+{
+  "id": "val-schema-body-parse-001",
+  "requirement": "R-VAL-002",
+  "classes": ["validator"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntavola: \"1.0\"\ntitle: Note\ndescription: A short note for the case.\ndate: 2026-12-29\ntopics:\n  - cases\naudience:\n  - testers\n---\n\n# Note\n\n```dataset\nid: sales\ntitle: \"unclosed\nfields:\n  quarter: string\n  revenue: number\ncsv: |\n  quarter,revenue\n  Q1,10\n  Q2,12\n```\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root"
+    },
+    "diagnostics": [
+      {
+        "rule": "schema.body-parse",
+        "severity": "error",
+        "location": {
+          "startLine": 17,
+          "startColumn": 1
+        }
+      }
+    ]
+  }
+}

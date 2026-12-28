@@ -11,4 +11,4 @@ A top-level body property is not in the schema, so the block shows its placehold
 
 Home: [components](../../architecture/components.md#2-catalogue-entries-and-versions).
 
-Specified, not built: no case yet.
+Cases: [val-location-002](../../../conformance/cases/val/val-location-002.json), [val-schema-unknown-property-001](../../../conformance/cases/val/val-schema-unknown-property-001.json).

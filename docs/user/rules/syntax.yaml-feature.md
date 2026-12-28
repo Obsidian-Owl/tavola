@@ -11,4 +11,4 @@ A body or the front matter has a YAML feature outside Tavola YAML. These are a d
 
 Home: [tavola-grammar](../../spec/tavola-grammar.md#8-tavola-yaml).
 
-Specified, not built: no case yet.
+Cases: [val-syntax-yaml-feature-001](../../../conformance/cases/val/val-syntax-yaml-feature-001.json).

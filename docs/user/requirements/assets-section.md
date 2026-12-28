@@ -170,7 +170,32 @@ Each asset MUST have at least one link from the body. The front matter `theme` k
 
 Home: [assets-section.md §3. Asset section rules](../../spec/assets-section.md#3-asset-section-rules).
 
-Specified, not built: no case yet.
+Cases: [val-asset-unused-001](../../../conformance/cases/val/val-asset-unused-001.json).
+
+```markdown
+---
+tavola: "1.0"
+title: Note
+description: A short note for the case.
+date: 2026-12-29
+topics:
+  - cases
+audience:
+  - testers
+---
+
+# Note
+
+Text.
+
+<!-- tavola-assets
+asset assets/logo.png image/png 96 sha256:f2461ebe740b01e2584968defb66fad4dca7c28ed9a06049db6a91f5536d0d3e
+iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAJ0lEQVR42mOQt8og
+CTHQV8N/HIDaGkh2EkV+oI0G+vqB2vEwOBIfAEd6NUB0xZbwAAAAAElFTkSuQmCC
+-->
+```
+
+Expected parser rules: `asset.unused`.
 
 ### R-PKG-010
 

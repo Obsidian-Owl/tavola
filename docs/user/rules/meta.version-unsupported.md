@@ -11,4 +11,4 @@ The major version on the version line is newer than the validator supports. The 
 
 Home: [packaging](../../architecture/packaging.md#4-versions).
 
-Cases: [syn-mode-newer-major-001](../../../conformance/cases/syn/syn-mode-newer-major-001.json).
+Cases: [syn-mode-newer-major-001](../../../conformance/cases/syn/syn-mode-newer-major-001.json), [val-meta-version-unsupported-001](../../../conformance/cases/val/val-meta-version-unsupported-001.json).

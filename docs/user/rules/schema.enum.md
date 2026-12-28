@@ -11,4 +11,4 @@ A value is not in the allowed list, such as `type: bars`. The block shows its pl
 
 Home: [components](../../architecture/components.md#2-catalogue-entries-and-versions).
 
-Specified, not built: no case yet.
+Cases: [val-schema-enum-001](../../../conformance/cases/val/val-schema-enum-001.json), [val-schema-enum-002](../../../conformance/cases/val/val-schema-enum-002.json).
