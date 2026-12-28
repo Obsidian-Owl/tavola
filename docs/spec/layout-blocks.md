@@ -403,7 +403,7 @@ A `details` section shows its label as a summary line. The reader opens and clos
 |---|---|
 | R-LAY-301 | A `details` with a label that is not empty, no `open` attribute and no other faults MUST have `status` `ok`. |
 | R-LAY-302 | A `details` whose `open` is `true` or `false`, with no other faults, MUST have `status` `ok`. Any other `open` value MUST give `status` `invalid`. |
-| R-LAY-303 | A `details` with no label, or with a label that is empty or only white space, MUST have `status` `invalid`. |
+| R-LAY-303 | A `details` with no label, or with a label that draws blank, MUST have `status` `invalid`. A label draws blank when it holds only white space, `Default_Ignorable_Code_Point` and `Cf` code points, and U+2800. |
 | R-LAY-304 | A `details` MAY hold any block, a `grid` and another `details` included. |
 
 ````example id=lay-details-001 requirement=R-LAY-301
@@ -480,8 +480,15 @@ Empty summary.
 Blank summary.
 
 :::
+
+:::details[⠀​]
+
+Braille blank summary.
+
+:::
 .
 {"type": "root", "children": [
+  {"type": "container", "name": "details", "status": "invalid"},
   {"type": "container", "name": "details", "status": "invalid"},
   {"type": "container", "name": "details", "status": "invalid"},
   {"type": "container", "name": "details", "status": "invalid"}
@@ -581,19 +588,19 @@ A `toc` asks the viewer for a list of links to the headings of the document. The
 ````
 
 ````example id=lay-toc-004 requirement=R-LAY-404
-:::toc
+:::toc{depth=6}
 :::
 
-:::toc
+:::toc{depth=6}
 :::
 
-:::toc
+:::toc{depth=6}
 :::
 
-:::toc
+:::toc{depth=6}
 :::
 
-:::toc
+:::toc{depth=6}
 :::
 .
 {"type": "root", "children": [

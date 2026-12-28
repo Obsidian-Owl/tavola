@@ -318,33 +318,11 @@ Expected parser rules: none.
 
 ### R-LAY-303
 
-A `details` with no label, or with a label that is empty or only white space, MUST have `status` `invalid`.
+A `details` with no label, or with a label that draws blank, MUST have `status` `invalid`. A label draws blank when it holds only white space, `Default_Ignorable_Code_Point` and `Cf` code points, and U+2800.
 
 Home: [layout-blocks.md §3. Collapsible sections](../../spec/layout-blocks.md#3-collapsible-sections).
 
 Cases: [lay-details-003](../../../conformance/cases/lay/lay-details-003.json).
-
-```markdown
-:::details
-
-No summary.
-
-:::
-
-:::details[]
-
-Empty summary.
-
-:::
-
-:::details[ ]
-
-Blank summary.
-
-:::
-```
-
-Expected parser rules: none.
 
 ### R-LAY-304
 
@@ -445,19 +423,19 @@ Home: [layout-blocks.md §4. Contents list](../../spec/layout-blocks.md#4-conten
 Cases: [lay-toc-004](../../../conformance/cases/lay/lay-toc-004.json).
 
 ```markdown
-:::toc
+:::toc{depth=6}
 :::
 
-:::toc
+:::toc{depth=6}
 :::
 
-:::toc
+:::toc{depth=6}
 :::
 
-:::toc
+:::toc{depth=6}
 :::
 
-:::toc
+:::toc{depth=6}
 :::
 ```
 
