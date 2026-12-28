@@ -197,10 +197,10 @@ flowchart LR
 | SL-19 | Release 0.1.0: signed binaries, SBOMs and the advisory path | SL-13, SL-60 | `.github/`, `tools/release/` | The release rows of the M1 platform gate hold. X-ENG-2, X-ENG-7 and X-ENG-8 pass. | Not ready |
 | SL-20 | M1 decisions: O7, O11, O12, O21, O26, O27 and the IANA template | None | `docs/` records | Each item closes, or records a new date | Done: [019-m1-decisions](../../features/019-m1-decisions/brief.md#1-problem) |
 | SL-61 | Goal tracker: a generated page shows each promise of the [requirements](../requirements.md#key-features), with its target, latest result and trend. It also counts the parser cases of each area. | SL-02 | `tools/factory/`, `mise.toml`, the goal tracker and goal results in `docs/architecture/` | `factory:check` fails on a stale page, and the case targets sum to the 400 of the M1 exit | Done: [022-goal-tracker](../../features/022-goal-tracker/brief.md#1-problem) |
-| SL-66 | Parser case back-fill: the `R-SYN` requirement ids, `tools/spec-extract` and the requirement coverage run | SL-61 | `conformance/cases/`, `tools/spec-extract/`, `tools/conformance/`, `docs/spec/` requirement ids and examples | The coverage run fails on a rule with no case outside its gap list | In flight: [025-parser-case-backfill](../../features/025-parser-case-backfill/brief.md#1-problem) |
-| SL-68 | Body cases: base syntax, alerts, footnotes, raw HTML and reserved containers | SL-66 | Their examples and cases | Each of these areas meets its [case target](goal-results.md#2-case-targets) | Not ready |
-| SL-69 | Front matter and YAML cases: encoding, mode, front matter, version line and Tavola YAML | SL-66 | Their examples and cases | Each of these areas meets its case target | Not ready |
-| SL-70 | Rich block, asset and limit cases | SL-66 | Their examples and cases | Each of these areas meets its case target, and the gap list is empty | Not ready |
+| SL-66 | Parser case back-fill: the `R-SYN` requirement ids, `tools/spec-extract` and the requirement coverage run | SL-61 | `conformance/cases/`, `tools/spec-extract/`, `tools/conformance/`, `docs/spec/` requirement ids and examples | The coverage run fails on a rule with no case outside its gap list | Done: [025-parser-case-backfill](../../features/025-parser-case-backfill/brief.md#1-problem) |
+| SL-68 | Body cases: base syntax, alerts, footnotes, raw HTML and reserved containers | SL-66 | Their examples and cases | Each of these areas meets its [case target](goal-results.md#2-case-targets) | Ready |
+| SL-69 | Front matter and YAML cases: encoding, mode, front matter, version line and Tavola YAML | SL-66 | Their examples and cases | Each of these areas meets its case target | Ready |
+| SL-70 | Rich block, asset and limit cases | SL-66 | Their examples and cases | Each of these areas meets its case target. The gap list holds only rules that need the validator. | Ready |
 
 ## 6. M2: renderer and validator
 

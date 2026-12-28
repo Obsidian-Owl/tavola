@@ -5,7 +5,7 @@
 > - **Who:** the test author and the implementer.
 > - **Decision:** one red commit holds the scenario tests. The code commits add the tools, then the requirement tables and the case ids.
 
-**Status:** draft. **Read next:** [plan](plan.md#3-test-strategy), [test map](test-map.json).
+**Status:** current. **Read next:** [plan](plan.md#3-test-strategy), [test map](test-map.json).
 
 Each task gives its id, its scenario ids and the files that it changes. Only these files change.
 
@@ -27,5 +27,5 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 
 ## Phase 3: records and proof
 
-- [ ] T011 Add the glossary row for the gap list. Run the cases set and log the score in goal results. Run `mise run factory:goals`. Files: `docs/glossary.md`, `docs/architecture/goal-results.md`, `docs/architecture/goal-tracker.md`
-- [ ] T012 Run `/speckit-factory-verify`. Add the size log row, and set SL-66 to Done and SL-68 to SL-70 to Ready. Files: `docs/architecture/size-log.md`, `docs/architecture/delivery-roadmap.md`
+- [X] T011 Add the glossary row for the gap list. Run the cases set and log the score in goal results. Run `mise run factory:goals`. Files: `docs/glossary.md`, `docs/architecture/goal-results.md`, `docs/architecture/goal-tracker.md`
+- [X] T012 Run `/speckit-factory-verify`. Add the size log row, and set SL-66 to Done and SL-68 to SL-70 to Ready. Files: `docs/architecture/size-log.md`, `docs/architecture/delivery-roadmap.md`

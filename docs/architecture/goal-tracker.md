@@ -72,4 +72,4 @@ The count holds each case file whose classes hold `parser`, under the area with 
 
 | Proof | Verdict | Latest results | Trend |
 |---|---|---|---|
-| ENG-10 | partly | ENG-10 Core parser mutation score, `all` set: 78.8% against 80% at M2 (partly, 2026-12-27, [SL-57 report §1](../../features/016-mutation-score-trial/report.md#1-scores)). | first |
+| ENG-10 | partly | ENG-10 Core parser mutation score, `all` set: 78.8% against 80% at M2 (partly, 2026-12-27, [SL-57 report §1](../../features/016-mutation-score-trial/report.md#1-scores)). ENG-10 Mutation score of the conformance cases alone, `cases` set, core and assets: 56.6% of 4,574 mutants: core 53.2%, assets 82.1% (baseline, 2026-12-28, [SL-66 plan §6](../../features/025-parser-case-backfill/plan.md#6-gates)). | first, baseline |

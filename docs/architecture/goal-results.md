@@ -25,6 +25,7 @@ Each row is one result. The proof id is an experiment or a decision, such as `EX
 | 2026-12-27 | EXP-08 | Converter cost in the page, O17 limit | 3.8 KiB and 106.8 ms with ELK | meets | [EXP-08 report §6](../../features/012-mermaid-subset-fit/report.md#6-cost) |
 | 2026-12-27 | EXP-08 | Converter cost in a Worker, O17 limit | 111.5 KiB against 45 KiB, and 322.5 ms against 300 ms (O41) | misses | [EXP-08 report §7](../../features/012-mermaid-subset-fit/report.md#7-worker) |
 | 2026-12-27 | ENG-10 | Core parser mutation score, `all` set | 78.8% against 80% at M2 | partly | [SL-57 report §1](../../features/016-mutation-score-trial/report.md#1-scores) |
+| 2026-12-28 | ENG-10 | Mutation score of the conformance cases alone, `cases` set, core and assets | 56.6% of 4,574 mutants: core 53.2%, assets 82.1% | baseline | [SL-66 plan §6](../../features/025-parser-case-backfill/plan.md#6-gates) |
 
 ## 2. Case targets
 

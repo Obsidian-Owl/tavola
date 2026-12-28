@@ -5,7 +5,7 @@
 > - **Who:** the implementer, and the reviewer of this plan.
 > - **Decision:** the `R-SYN` tables live in the grammar, beside the rules they number. Written cases carry a `source` member, so the tools tell them from hand-written cases.
 
-**Status:** draft. **Read next:** [spec](spec.md#2-scenarios), [tasks](tasks.md).
+**Status:** current. **Read next:** [spec](spec.md#2-scenarios), [tasks](tasks.md).
 
 ## 1. Approach
 
@@ -15,7 +15,7 @@ The grammar is already the home of the parser rules, so each of its sections gai
 
 The coverage run is a new `coverage` command of the conformance harness. It reads the requirement rows of `docs/spec/`, the cases and `conformance/requirement-gaps.json`. The harness reader gains the `parts` input form of U73.
 
-The `cases` mutation set runs the conformance suite alone. `@tavola/assets` gains a `tavola-source` export condition, which points at its source. The set runs Node with that condition, so its asset mutants reach the cases.
+The `cases` mutation set runs the conformance suite alone. `@tavola/assets` gains a `tavola-source` export condition, which points at its source, and the set runs Node with that condition. The set also mutates in place. A Stryker sandbox links each package `node_modules` back to the repository, so a sandbox copy of the asset source never loads.
 
 ## 2. Architecture
 
@@ -56,6 +56,7 @@ Each test copies a fixture into a temporary folder and runs the command as a pro
 |---|---|---|
 | `source` member in written cases | S-002 | A separate folder for written cases. The case path rule of conformance §2 names one folder for each area. |
 | `tavola-source` export condition | S-006 | Build the assets before each mutant. That adds about 3 seconds to each of 4,500 mutants. |
+| `inPlace` in the cases set | S-006 | A sandbox, as the other sets use. Its package links reach the source in the repository, so no asset mutant ran (seen on 28 December 2026). |
 | `requirement-gaps.json` | S-004 | No gap list. Then this slice must write a case for every rule at once, which is the work of three slices. |
 
 ## 5. Names
@@ -74,7 +75,8 @@ Each test copies a fixture into a temporary folder and runs the command as a pro
 |---|---|
 | Simplicity: no structure for a future need | pass: the area folder comes from the id, with no config |
 | Anti-abstraction: the framework directly, one model for each concept | pass: one case model, in `case.ts` |
-| Appetite: forecast of code and config | 340 of 350. Tests 220, test data 400 (requirement rows and case ids), review fixes 290: 1,250 in total. |
+| Appetite: forecast of code and config | Forecast 340 of 350. Built: 570 (1.6 times), because the fence scanner, the formatter call and the problem reports of `spec-extract` took 337. Tests 472, test data 303 (requirement rows and case ids). |
+| Cases-only mutation score, 28 December 2026 | 56.6% of 4,574 mutants: `@tavola/core` 53.2% of 4,038, `@tavola/assets` 82.1% of 536. The YAML files score 27% to 44%. SL-68 to SL-70 report against this baseline. |
 
 ## 7. Read next
 
