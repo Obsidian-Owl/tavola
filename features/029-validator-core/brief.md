@@ -5,7 +5,7 @@
 > - **Who:** each author, agent and CI job that checks a Tavola file, and the project lead, who approves this brief.
 > - **Decision:** Feature lane, with an appetite of 1,000 changed lines of code and config. The roadmap row is too big for one pull request, so this brief proposes a split.
 
-**Status:** draft. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [validator](../../docs/architecture/validator.md#1-stages), [rule registry](../../docs/spec/rules.md#registry), [diagnostic object](../../docs/spec/diagnostic.md#fields).
+**Status:** approved by the project lead on 29 December 2026. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [validator](../../docs/architecture/validator.md#1-stages), [rule registry](../../docs/spec/rules.md#registry), [diagnostic object](../../docs/spec/diagnostic.md#fields).
 
 ## 1. Problem
 
@@ -57,6 +57,6 @@ Each rule that checks a model of another slice goes to that slice. So `deck` goe
 | Validator code reads untrusted files | A slow check or a crash is a denial of service | Every rule is linear in the input. The validation thread checks the security fixes. |
 | The diff exceeds the appetite | The review takes too long | Over twice the appetite, go back to the project lead (U36) |
 
-## 5. Next step
+## 5. Approval
 
-The project lead approves the lane, the appetite and the split. Then run `/speckit-specify`.
+The project lead approved the brief and the split, in the Feature lane, on 29 December 2026. [U78](../../docs/architecture/decision-register.md#owner-decisions-u) records the split. Next: `/speckit-specify`.

@@ -227,27 +227,34 @@ flowchart LR
   S10 --> S27["SL-27 Validator"]
   S13{{"SL-13 Binary"}} --> S27
   S27 --> S28["SL-28 LSP"]
-  S27 --> S29["SL-29 Agent Skill"]
+  S27 --> S74["SL-74 Fixes and fence repair"]
+  S27 --> S75["SL-75 Safety rules"]
+  S27 --> S76["SL-76 Reference rules"]
+  S74 --> S28
+  S74 --> S29["SL-29 Agent Skill"]
   S28 --> S32["SL-32 VS Code client"]
 ```
 
 | Id | Slice: the outcome | Needs | Owns | Done when | Status |
 |---|---|---|---|---|---|
 | SL-21 | Doc view: `@tavola/view` shows a file in the standalone viewer | SL-10, SL-16, SL-55, SL-59 | `packages/view/` | The [doc view contract](views-and-deck.md#8-page-contract-doc-view-and-deck-view) holds in Chromium. EXP-07 reports. The EXP-03 image channels LC17 and LC18 pass in Chromium. | Ready |
-| SL-22 | Theme file: a DTCG theme styles every page | SL-21 | `packages/view/` theme code | The theme cases for the [theme rules](themes-and-pdf.md#2-theme-file) pass, with the contrast gate | Not ready |
+| SL-22 | Theme file: a DTCG theme styles every page | SL-21, SL-27 | `packages/view/` theme code | The theme cases for the [theme rules](themes-and-pdf.md#2-theme-file) pass, with the contrast gate. Each `theme` rule has a Validator class case (U78). | Not ready |
 | SL-23 | Dataset and chart blocks | SL-21 | `packages/chart/` | The [chart](components.md#4-the-chart-block) and [dataset](components.md#3-the-dataset-block) cases pass | Not ready |
-| SL-24 | Mermaid block | SL-21, SL-07 | `packages/diagram/` | The [Mermaid block](components.md#5-the-mermaid-block) cases pass within its chunk budget, O41 is closed, and the elkjs notice of U49 ships | Not ready |
+| SL-24 | Mermaid block | SL-21, SL-07, SL-27 | `packages/diagram/` | The [Mermaid block](components.md#5-the-mermaid-block) cases pass within its chunk budget, O41 is closed, and the elkjs notice of U49 ships. Its two diagram rules have Validator class cases (U78). | Not ready |
 | SL-25 | Placeholder, fallback and accessibility | SL-21 | `packages/view/` fallback code | The axe-core gate passes. EXP-11 reports. | Not ready |
 | SL-26 | Browser modes: embedded, restricted and three browser engines | SL-21 | `packages/view/` entry points | The [mode tests](browser.md#8-tests-for-each-browser-mode) pass. EXP-03 passes in Firefox and WebKit. O4 closes. | Not ready |
-| SL-27 | Validator: diagnostics, fixes, fence repair, SARIF and `tavola check` | SL-10, SL-13, SL-55, SL-59 | Validator code in `packages/core/`, the `check` commands in `packages/cli/` | The Validator class passes. Each [rule](../spec/rules.md) has a case. | In flight: [029](../../features/029-validator-core/brief.md#1-problem) |
-| SL-28 | LSP | SL-27 | `packages/lsp/` | The LSP speed budget of [pins §9](pins.md#9-time-budgets) holds | Not ready |
-| SL-29 | Agent Skill and agent view | SL-27 | `skill/tavola/` | The [Agent Skill](validator.md#7-agent-skill) and the [agent view](validator.md#8-agent-view) cases pass | Not ready |
-| SL-30 | Policy and consent: the policy gate, the decision report and the data prompt | SL-21 | Policy code in `packages/view/` | The [policy rules](data-policy.md#6-organisation-policy) show their decision report (U11). EXP-04 reports. | Not ready |
+| SL-27 | Validator: diagnostics, fixes, fence repair, SARIF and `tavola check` | SL-10, SL-13, SL-55, SL-59 | Validator code in `packages/core/`, the `check` commands in `packages/cli/` | Each rule of its part of [U78](decision-register.md#owner-decisions-u) has a Validator class case | In flight: [029](../../features/029-validator-core/brief.md#1-problem) |
+| SL-74 | Fixes and fence repair: `--fix`, `--diff`, `--degrade` and the six repair steps | SL-27 | Fix code in `packages/core/`, the fix flags in `packages/cli/` | Each fix of the [registry](../spec/rules.md#registry) and each [fence repair](validator.md#6-fence-repair) step has a case | Not ready |
+| SL-75 | Safety and accessibility rules | SL-27 | Safety and accessibility rule code in `packages/core/` | Each `safety` and `a11y` rule has a Validator class case | Not ready |
+| SL-76 | Reference and content rules, with the dataset CSV reader | SL-27 | Reference and content rule code in `packages/core/` | Each `ref` and `content` rule of U78 has a Validator class case | Not ready |
+| SL-28 | LSP | SL-27, SL-74 | `packages/lsp/` | The LSP speed budget of [pins §9](pins.md#9-time-budgets) holds | Not ready |
+| SL-29 | Agent Skill and agent view | SL-27, SL-74 | `skill/tavola/` | The [Agent Skill](validator.md#7-agent-skill) and the [agent view](validator.md#8-agent-view) cases pass | Not ready |
+| SL-30 | Policy and consent: the policy gate, the decision report and the data prompt | SL-21, SL-27 | Policy code in `packages/view/` | The [policy rules](data-policy.md#6-organisation-policy) show their decision report (U11). EXP-04 reports. `policy.unknown-key` has a case (U78). | Not ready |
 | SL-62 | Layout block rules: syntax, rules, schemas, fallback and cases for `grid`, `card`, `kpi`, titled `callout`, collapsible sections and `toc` (U68) | SL-55 | `docs/spec/tavola-grammar.md`, `docs/spec/rules.md`, `docs/spec/schemas/`, `conformance/cases/`, `docs/architecture/security.md` (§8), `docs/architecture/views-and-deck.md` (§5), container code in `packages/core/` | Each layout block has rules, a schema, a fallback and passing parser cases. The rules separate the `grid` block from the `grid` slide layout. Security §8 says whether a closed section hides content, and EXP-14 covers it. No layout block title, summary, label or tone can look like a viewer notice or disclosure. The rules say how the `callout` block differs from a GitHub alert. Views-and-deck §5 says how each layout block forms slide cells. | Ready |
 | SL-63 | Layout blocks in the doc view | SL-21, SL-22, SL-62 | Layout code in `packages/view/` | The layout block cases pass in the doc view, with the axe-core gate. The viewer shows a closed section as security §8 says. | Not ready |
 | SL-67 | HTML comparison pilot: EXP-22 on doc-view briefs (U70) | SL-63 | A branch | The pilot report checks the EXP-22 method and gives first scores | Not ready |
 | SL-37 | Viewer web app, straight after the doc view (U71) | SL-26 | The web app folder that its plan names | The Browser Viewer class passes for the app. O6 closes. | Not ready |
-| SL-31 | Release 0.5.0: the M2 platform gate | SL-21, SL-22, SL-23, SL-24, SL-25, SL-26, SL-27, SL-28, SL-29, SL-30, SL-37, SL-63 | `.github/` | The M2 rows of the [platform gate](roadmap.md#22-platform-gates) hold | Not ready |
+| SL-31 | Release 0.5.0: the M2 platform gate | SL-21, SL-22, SL-23, SL-24, SL-25, SL-26, SL-27, SL-28, SL-29, SL-30, SL-37, SL-63, SL-74, SL-75, SL-76 | `.github/` | The M2 rows of the [platform gate](roadmap.md#22-platform-gates) hold | Not ready |
 | SL-32 | VS Code client | SL-28 | `packages/vscode/` | O31 closes "yes", and the client ships. Else Dropped. | Not ready |
 
 ## 7. M3: deck, PDF and pre-rendered mode
@@ -270,9 +277,9 @@ flowchart LR
 
 | Id | Slice: the outcome | Needs | Owns | Done when | Status |
 |---|---|---|---|---|---|
-| SL-33 | Deck view: slides, markers, layouts and overflow | SL-21, SL-22, SL-63 | Deck code in `packages/view/` | The [deck rules](views-and-deck.md#2-slide-boundaries) hold, and the layout block cases pass in the deck view (U68). EXP-09 reports. | Not ready |
+| SL-33 | Deck view: slides, markers, layouts and overflow | SL-21, SL-22, SL-27, SL-63 | Deck code in `packages/view/` | The [deck rules](views-and-deck.md#2-slide-boundaries) hold, and the layout block cases pass in the deck view (U68). Each `deck` rule has a Validator class case (U78). EXP-09 reports. | Not ready |
 | SL-34 | Presenter window | SL-33 | Presenter code in `packages/view/` | The presenter criterion of EXP-09 holds | Not ready |
-| SL-35 | PDF export: `tavola pdf` writes tagged PDF | SL-33, SL-13 | `packages/export-pdf/` | The Exporter class passes. EXP-10 passes. | Not ready |
+| SL-35 | PDF export: `tavola pdf` writes tagged PDF | SL-33, SL-13 | `packages/export-pdf/` | The Exporter class passes. EXP-10 passes. `export.alt-absent` has a case (U78). | Not ready |
 | SL-36 | Pre-rendered mode: `tavola build` and the publish action | SL-21, SL-13 | `publish-action/`, build code in `packages/cli/` | The pre-rendered [mode tests](browser.md#8-tests-for-each-browser-mode) pass. EXP-15 reports. | Not ready |
 | SL-65 | Reader tests: EXP-16 by email and chat, and EXP-22 against agent HTML (U70, U71) | SL-33, SL-37, SL-63, SL-67 | A branch | EXP-16 passes. EXP-22 meets its target in [pins §11](pins.md#11-quality-targets-for-v1). | Not ready |
 | SL-38 | Release 0.7.0: the M3 platform gate | SL-33, SL-34, SL-35, SL-36, SL-65 | `.github/` | The M3 rows of the platform gate hold | Not ready |
