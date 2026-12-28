@@ -5,7 +5,7 @@
   "since": "1.0",
   "source": "docs/spec/layout-blocks.md",
   "input": {
-    "text": "- Item.\n\n  :::grid\n\n  ### A\n\n  :::\n\n> :::grid\n>\n> ### B\n>\n> :::\n\n::::details[Options]\n\n:::grid\n\n### C\n\n:::\n\n::::\n",
+    "text": "- Item.\n\n  :::grid\n\n  ### A\n\n  :::\n\n> :::grid\n>\n> ### B\n>\n> :::\n\n::::details[Options]\n\n:::grid\n\n### C\n\n:::\n\n::::\n\n> [!NOTE]\n> :::grid\n>\n> ### D\n>\n> :::\n",
     "fileName": "case.tavola.md"
   },
   "expect": {
@@ -34,7 +34,8 @@
           "name": "details",
           "status": "ok",
           "children": [{ "type": "container", "name": "grid", "status": "ok" }]
-        }
+        },
+        { "type": "alert", "children": [{ "type": "container", "name": "grid", "status": "ok" }] }
       ]
     },
     "diagnostics": []
