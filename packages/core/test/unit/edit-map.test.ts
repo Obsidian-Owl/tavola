@@ -24,19 +24,23 @@ const defaultFile = Reflect.get(Object(exportsField), "default");
 if (typeof defaultFile !== "string")
   throw new Error("micromark-util-edit-map has no default export");
 const defaultPath = join(packageRoot, defaultFile);
-const defaultCopy: { EditMap: typeof DevelopmentEditMap } = await import(
-  pathToFileURL(defaultPath).href
-);
+const defaultModule: unknown = await import(pathToFileURL(defaultPath).href);
+const defaultEditMap: unknown = Reflect.get(Object(defaultModule), "EditMap");
+
+function isEditMapClass(value: unknown): value is typeof DevelopmentEditMap {
+  return typeof value === "function";
+}
+if (!isEditMapClass(defaultEditMap)) throw new Error("index.js exports no EditMap");
 
 /** Each copy of the package that the patch must change. */
-const copies = [
+const COPIES = [
   ["dev/index.js", DevelopmentEditMap],
-  ["index.js", defaultCopy.EditMap],
+  ["index.js", defaultEditMap],
 ] as const;
 
 test("the two copies are separate files", () => {
   expect(defaultPath).toMatch(/[/\\]micromark-util-edit-map[/\\]index\.js$/);
-  expect(defaultCopy.EditMap).not.toBe(DevelopmentEditMap);
+  expect(defaultEditMap).not.toBe(DevelopmentEditMap);
 });
 
 /** A real micromark context, which each test event shares. */
@@ -68,9 +72,9 @@ function applyByHand(events: Event[], edits: [number, number, Event[]][]): Event
   return result;
 }
 
-test.each(copies)(
+test.each(COPIES)(
   "%s: consume leaves the events before the first edit in place",
-  (_name, EditMap) => {
+  (_name, editMapClass) => {
     const events = testEvents(1_000);
     const written: number[] = [];
     const watched = new Proxy(events, {
@@ -79,7 +83,7 @@ test.each(copies)(
         return Reflect.set(target, key, value);
       },
     });
-    const map = new EditMap();
+    const map = new editMapClass();
     const added = testEvent(-1);
     map.add(990, 1, [added]);
     map.consume(watched);
@@ -90,9 +94,9 @@ test.each(copies)(
   },
 );
 
-test.each(copies)(
+test.each(COPIES)(
   "%s: consume gives the same events as applying each edit by hand",
-  (_name, EditMap) => {
+  (_name, editMapClass) => {
     let seed = 7;
     /** A small seeded generator, so a failure repeats. */
     function next(limit: number): number {
@@ -116,7 +120,7 @@ test.each(copies)(
         return previous === undefined || previous[0] + previous[1] <= edit[0];
       });
       const expected = applyByHand(events, kept);
-      const map = new EditMap();
+      const map = new editMapClass();
       for (const [at, remove, add] of kept) map.add(at, remove, [...add]);
       map.consume(events);
       expect(events).toEqual(expected);
