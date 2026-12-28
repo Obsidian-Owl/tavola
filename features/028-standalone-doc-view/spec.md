@@ -5,7 +5,7 @@
 > - **Who:** readers who get a `.tavola.md` file, the sessions that build SL-22 to SL-26, SL-72 and SL-73, and the project lead, who reviews this spec.
 > - **Decision:** each parse runs in a `blob:` Worker with the parse time limit (U76). The viewer CSP requires Trusted Types, so O40 closes for the standalone viewer.
 
-**Status:** draft. **Read next:** [brief](brief.md#1-problem), [views and deck §8](../../docs/architecture/views-and-deck.md#8-page-contract-doc-view-and-deck-view), [browser §4.5](../../docs/architecture/browser.md#45-standalone-mode).
+**Status:** current. **Read next:** [brief](brief.md#1-problem), [views and deck §8](../../docs/architecture/views-and-deck.md#8-page-contract-doc-view-and-deck-view), [browser §4.5](../../docs/architecture/browser.md#45-standalone-mode).
 
 ## 1. Journey
 

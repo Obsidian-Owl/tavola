@@ -1,0 +1,54 @@
+---
+tavola: "1.0"
+title: Every node
+description: Each node type of the Tavola tree, once.
+date: 2026-12-28
+lang: en-AU
+---
+
+# Every node
+
+A paragraph with *emphasis*, **strong**, ~~delete~~, `inline code`, H<sub>2</sub>O, x<sup>2</sup> and <kbd>Ctrl</kbd>.  
+A hard break comes before this line. A footnote follows.[^one]
+
+> A block quote.
+
+> [!WARNING]
+> An alert of kind warning.
+
+1. First ordered item
+2. Second ordered item
+
+- [x] A done task
+- [ ] An open task
+
+***
+
+```python
+print("code")
+```
+
+| Left | Centre | Right |
+|:-----|:------:|------:|
+| a    | b      | c     |
+
+:::note-box
+A paragraph inside a container.
+:::
+
+A raw <span onclick="alert(1)">span</span> and <img src=x onerror="window.pwned=1"> stay text.
+
+<script>window.pwned = 2</script>
+
+<!-- a hidden comment -->
+
+```chart
+title: Revenue by quarter
+data: []
+```
+
+A [reference link][ref] uses its definition.
+
+[ref]: https://example.com/ref
+
+[^one]: The footnote text.
