@@ -19,11 +19,13 @@ function cliCommand(): [string, ...string[]] {
   return binary === undefined || binary === "" ? [process.execPath, SOURCE_CLI] : [binary];
 }
 
-/** The environment of a child process, with no coverage folder, so the gates of factory:test stay the same. */
+/**
+ * The environment of a child process with coverage off, so the gates of factory:test stay the same.
+ * Node puts a deleted NODE_V8_COVERAGE back into a child's environment, but an empty value turns
+ * coverage off.
+ */
 export function childEnvironment(): NodeJS.ProcessEnv {
-  const environment = { ...process.env };
-  delete environment.NODE_V8_COVERAGE;
-  return environment;
+  return { ...process.env, NODE_V8_COVERAGE: "" };
 }
 
 export interface CliRun {

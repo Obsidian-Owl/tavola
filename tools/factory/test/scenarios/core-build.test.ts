@@ -7,11 +7,13 @@ import { REPO_ROOT } from "./names-fixture.ts";
 
 const CORE_DIR = join(REPO_ROOT, "packages/core");
 
-/** The environment of a child process, with no coverage folder, so the gates of factory:test stay the same. */
+/**
+ * The environment of a child process with coverage off, so the gates of factory:test stay the same
+ * and the time limits of the unit tests hold. Node puts a deleted NODE_V8_COVERAGE back into a
+ * child's environment, but an empty value turns coverage off.
+ */
 function childEnvironment(): NodeJS.ProcessEnv {
-  const environment = { ...process.env };
-  delete environment.NODE_V8_COVERAGE;
-  return environment;
+  return { ...process.env, NODE_V8_COVERAGE: "" };
 }
 
 function readRepositoryText(path: string): string {
@@ -68,6 +70,11 @@ describe("end-to-end skeleton", () => {
     assert.ok(task !== undefined, "mise.toml has no task test:unit");
     const run = /^run = "(.+)"$/m.exec(task)?.[1];
     assert.ok(run?.includes("vitest") === true, "test:unit does not run Vitest");
+    const probe = spawnSync(process.execPath, ["-p", "process.env.NODE_V8_COVERAGE ?? ''"], {
+      encoding: "utf8",
+      env: childEnvironment(),
+    });
+    assert.equal(probe.stdout.trim(), "", "the child run takes coverage from factory:test");
     const result = spawnSync("sh", ["-c", run], {
       cwd: REPO_ROOT,
       encoding: "utf8",

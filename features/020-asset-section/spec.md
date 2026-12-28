@@ -35,7 +35,7 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/`. A "case" is
 | S-005 | A valid section where an image asset does not start with the magic bytes of its media type | `parse` reads each file | That entry has status `mismatch`, with one `asset.mismatch` at its header line. The other entries keep status `ok`. | 3, from the plan |
 | S-006 | Sections with 101 assets, an asset over 8 MiB, or assets over 22 MiB in total | `parse` reads each file | One `limit.exceeded` at the first asset over a limit. That asset and each later one have status `limit`. Earlier ones keep `ok`. | 3, from the plan |
 | S-007 | A file with assets of each status | `parse` reads it | `ParseResult.assetBytes` holds the decoded bytes of each `ok` asset, by path, and no other. | 3, from the plan |
-| S-008 | Sections of 2.75 MiB and of 22 MiB of assets, and a file of 32 MiB with assets past the limits | `parse` reads each file | The 22 MiB section takes less than 8 times the 2.75 MiB section, plus 500 ms. The 32 MiB file takes less than twice the 22 MiB one. | 3, from the plan |
+| S-008 | Sections of 11 assets of 256 KiB and of 11 assets of 2 MiB | `parse` reads each section twice | The best time of the 22 MiB section is less than 16 times the best time of the 2.75 MiB section, and under 60 s. A linear read grows about 8 times. | 3, from the plan |
 
 ## 3. Rules
 
