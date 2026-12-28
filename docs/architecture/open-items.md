@@ -1,6 +1,6 @@
 # Open items
 
-**Status:** current. **Purpose:** the open items O1 to O46, O49, O50 and O53, each with one owner role, one due milestone and the gate that needs it. **Owner:** specification editor.
+**Status:** current. **Purpose:** the open items O1 to O46, O49, O50, O53 and O54, each with one owner role, one due milestone and the gate that needs it. **Owner:** specification editor.
 
 Each open item has one owner role and one due milestone. If the owner role cannot close an item by its due milestone, it records a new date here. A closed item names the file that closes it. The [roadmap](roadmap.md) gives the milestones.
 
@@ -55,3 +55,4 @@ The Gates column names the exit criterion or platform gate of [roadmap §2](road
 | O49 | [Packaging §5](packaging.md#5-unknown-content-and-fallback) makes some undotted fence names in a file of a newer minor version rich blocks. Which list of those names does `@tavola/core` ship, at which versions, and how does it stay current? Until this closes, such a fence stays a `code` node ([SL-10 research](../../features/018-rich-blocks-fields/research.md#1-decisions)). | Specification editor | M1 | None | Open |
 | O50 | The binary and the Python wheels run the indexer. Do they carry the default embedding model of U56, or fetch it on first use? If they carry it, which size limits do the binary and the wheels have? PyPI limits each file to 100 MB by default. A fetch on first use MUST check the SHA-256 values of the pins before it loads a file, and fail closed. | Agent tools lead | M4 | None | Open |
 | O53 | Which slice runs the 400 parser cases in Chromium for the M1 exit? No M1 slice owns a browser adapter for the conformance suite ([goal results §2](goal-results.md#2-case-targets)). | Project lead | M1 | M1 exit: 400 parser cases | Open |
+| O54 | Should a Tavola file have an encrypted form, opened with a passphrase or by named recipients? It would use an open envelope format, such as age, and no new cryptography. Mail filters quarantine files that they cannot scan, so the item also asks how such a file travels (U69). | Security lead | v1.1 | None | Open |

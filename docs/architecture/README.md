@@ -17,9 +17,9 @@ The [requirements](../requirements.md#v1-scope) set the v1 scope:
 
 | Scope | Content |
 |---|---|
-| In v1 | Markdown-compatible text, charts, data tables and diagrams; doc and deck views; no network access by default; sandboxed extensions; optional signatures; PDF export only. |
+| In v1 | Markdown-compatible text, charts, data tables and diagrams; layout blocks (U68); doc and deck views; no network access by default; sandboxed extensions; optional signatures; PDF export only. |
 | Out of scope | PowerPoint and Word export (U2). No office suite shapes the format. |
-| Later | Richer layout blocks, such as grid blocks, cards, titled callouts, tabs and KPI tiles. |
+| Later | Tabs. |
 
 ## 2. The 15 key decisions
 
@@ -30,7 +30,7 @@ The [decision register](decision-register.md) holds the full statement and statu
 | K1 | Render natively in the browser. A pre-render with the same renderer is only a cache. No converter, no HTML export. | BRW-01, PPT-02 | [browser](browser.md#2-native-rendering) | High |
 | K2 | Use CommonMark, four GFM extensions, GitHub footnotes and the five GitHub alerts as v1 callouts, at the versions in [pins](pins.md#3-standards). | SYN-01 | [format](format.md#2-base-syntax) | High |
 | K3 | Put only the block name on the fence line. Put the id and the parameters in a typed YAML body. | SYN-02, SYN-04, SYN-05 | [format](format.md#4-rich-blocks) | High |
-| K4 | Ship three built-in blocks: `chart` (six types, locked Vega-Lite), `dataset` (typed CSV) and `mermaid` (a subset). | CMP-02, CMP-06, CMP-11 | [components](components.md#1-how-a-block-becomes-a-view) | Medium |
+| K4 | Ship three built-in blocks: `chart` (six types, locked Vega-Lite), `dataset` (typed CSV) and `mermaid` (a subset). U68 adds layout blocks, which arrange content. | CMP-02, CMP-06, CMP-11 | [components](components.md#1-how-a-block-becomes-a-view) | Medium |
 | K5 | Give headings `<!-- id: x -->` ids, keep GitHub slugs as aliases, and cite with id, slug and a text directive quote. | SYN-06, AGT-10, AGT-11 | [format §7](format.md#7-ids), [search-and-citations §4](search-and-citations.md#4-citations) | Medium |
 | K6 | Start with YAML front matter. Require `tavola`, `title`, `description` and `date`. Mark the format version with the [version line](packaging.md#4-versions). | SYN-07, PKG-06 | [format](format.md#6-front-matter) | High |
 | K7 | Never output raw HTML. Map four inline tags. Show each hidden carrier in the viewer and in the agent view as the [hidden-content table](security.md#8-hidden-content-and-agent-input) says. The five invisible characters show only when the reader turns on "Show hidden content". | SYN-08, SEC-04, SEC-16 | [security](security.md#8-hidden-content-and-agent-input) | High |
@@ -51,7 +51,7 @@ The [requirements](../requirements.md#v1-scope) define five principles. Each one
 |---|---|---|
 | P1 | Safe by construction | The file is data. No path goes from file text to script, CSS or a network request. |
 | P2 | Plain text first | Each Tavola construct is valid CommonMark. A file stays readable in an editor and on GitHub. |
-| P3 | Agents are first-class users | Agents write three built-in blocks and the view markers. They check the file with the validator that every viewer uses, and cite exact passages. |
+| P3 | Agents are first-class users | Agents write three built-in blocks, the layout blocks (U68) and the view markers. They check the file with the validator that every viewer uses, and cite exact passages. |
 | P4 | One source, many views | The doc view, the deck view, the PDF and the search chunks come from one parse of one file. |
 | P5 | Browser first | The browser renders the source file. HTML is never an export. |
 

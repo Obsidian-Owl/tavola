@@ -1,12 +1,12 @@
 # Requirements traceability
 
-**Status:** current. **Purpose:** each requirement (16 features, 6 users, 5 principles, the v1 scope and the open questions) mapped to its design and proof. **Owner:** specification editor.
+**Status:** current. **Purpose:** each requirement (18 features, 6 users, 5 principles, the v1 scope and the open questions) mapped to its design and proof. **Owner:** specification editor.
 
 This file maps each item in the [requirements](../requirements.md) to the topic file that holds the design, the decisions that meet it and the proof. The [decision-register](decision-register.md) defines each decision id, and its U table says where each owner decision applies. The [experiments](experiments.md) file defines each experiment. "Designed (EXP-nn)" means that the design covers the item and that the named proof has not run yet. "Met" means that the proof has passed. The Feature and User names quote the requirements, and the Group names quote its headings without the users in brackets.
 
 ## 1. Features
 
-The requirements list 16 features in five groups.
+The requirements list 18 features in five groups.
 
 | Group | Feature | Topic files | Decisions | Proof | Status |
 |---|---|---|---|---|---|
@@ -24,6 +24,8 @@ The requirements list 16 features in five groups.
 | "Safety" | "Safe to open from anyone" | [security](security.md), [browser](browser.md) | SEC-01 to SEC-06, SEC-16, SEC-19, BRW-02 | EXP-03 (18 channels) | Designed (EXP-03) |
 | "Safety" | "Self-contained by default" | [security](security.md), [data-policy](data-policy.md), [packaging](packaging.md) | SEC-07, SEC-08, PKG-01, PKG-03, BRW-04; C39, C49, U13 | EXP-03, EXP-04 | Designed (EXP-03, EXP-04). A remote image also needs a `sources` entry (C49). In v1, only embedded mode fetches an approved data source. The public standalone viewer never fetches (C39, U13). |
 | "Safety" | "Organisation control" | [data-policy](data-policy.md) | SEC-08, U11, U13 | v1: the M2 test of the decision report. v1.1: EXP-21. | Designed (EXP-21). v1 ships decision reports, and v1.1 ships enforcement. |
+| "Safety" | "Your host, your access" | [browser §4.6](browser.md#46-pre-rendered-mode), [security](security.md) | U69, SEC-14, SEC-19 | EXP-13, EXP-15 | Designed (EXP-13, EXP-15). O54 asks about an encrypted file after v1. |
+| "Safety" | "Share like a document, not a website" | [browser §4.1](browser.md#41-five-ways-in) | U71 | EXP-16 | Designed (EXP-16) |
 | "Extending" | "New components, same safety" | [components](components.md), [security](security.md) | CMP-14, CMP-15, SEC-09 to SEC-11, PKG-10 to PKG-12 | EXP-12 | Designed (EXP-12) |
 | "Extending" | "Graceful fallback" | [packaging](packaging.md), [components](components.md) | CMP-16, PKG-08, PKG-09 | EXP-11 | Designed (EXP-11) |
 
@@ -51,7 +53,8 @@ The requirements list 16 features in five groups.
 | v1 scope: PDF is the only export | [themes-and-pdf](themes-and-pdf.md) | VIE-15, SEC-18, PPT-03 | EXP-10 |
 | v1 scope: no PowerPoint or Word export | [overview §1](README.md#1-what-tavola-is) | U2, PPT-01, PPT-04, PPT-05, PPT-06 | A check of the decision register |
 | v1 scope: the five GitHub alerts are v1 callouts | [format](format.md) | SYN-01, U8 | EXP-02 |
-| Later scope: richer layout blocks | [format](format.md) | SYN-09 | v1 does not build them. v1 reserves `:::` containers. |
+| v1 scope: layout blocks, except tabs | [format](format.md#9-reserved-containers) | U68, SYN-09 | SL-62 cases; SL-63 in the doc view; SL-33 in the deck view |
+| Later scope: tabs | [format](format.md#9-reserved-containers) | SYN-09 | v1 reserves `:::` containers. |
 | Open question 1: optional signing | [security](security.md#9-signature) | SEC-14, SEC-15, U6 | EXP-13 |
 | Open question 2: exports at launch | [themes-and-pdf](themes-and-pdf.md#5-pdf-export) | VIE-15, U5 | EXP-10 |
 | Open question 3: search | [search-and-citations](search-and-citations.md) | AGT-09, AGT-13, U7 | EXP-05 |
