@@ -5,7 +5,7 @@
 > - **Who:** each session that builds SL-21, SL-27 or SL-39 on the tree, and the project lead, who approves this brief.
 > - **Decision:** Small lane, with an appetite of 250 lines of code and config. O35 closes first, on its own card.
 
-**Status:** draft. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [format §7](../../docs/architecture/format.md#7-ids), [fragment resolution](../../docs/spec/fragment.md#fragment-resolution).
+**Status:** approved by the project lead on 28 December 2026. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [format §7](../../docs/architecture/format.md#7-ids), [fragment resolution](../../docs/spec/fragment.md#fragment-resolution).
 
 ## 1. Problem
 
