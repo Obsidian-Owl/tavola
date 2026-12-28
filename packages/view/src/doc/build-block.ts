@@ -1,3 +1,4 @@
+import { appendAll } from "./append-all.ts";
 import type { Node } from "@tavola/schemas";
 import type { BuildContext } from "./build-context.ts";
 import { buildComment, buildInline, buildInlines } from "./build-inline.ts";
@@ -40,7 +41,7 @@ export class BlockBuilder {
 
   #wrap(tag: keyof HTMLElementTagNameMap, node: Node, className?: string): HTMLElement {
     const element = makeElement(tag, className);
-    element.append(...this.buildBlocks(node));
+    appendAll(element, this.buildBlocks(node));
     return element;
   }
 
@@ -60,7 +61,10 @@ export class BlockBuilder {
     const id = readText(node, "id");
     if (id !== undefined && id !== "") heading.id = id;
     // The core takes the heading id comment out, so each comment left here shows as hidden content.
-    heading.append(...readChildren(node).flatMap((child) => buildInline(child, this.#context)));
+    appendAll(
+      heading,
+      readChildren(node).flatMap((child) => buildInline(child, this.#context)),
+    );
     const alias = this.#buildSlugAlias(node);
     if (alias !== undefined) heading.prepend(alias);
     return heading;
@@ -96,8 +100,8 @@ export class BlockBuilder {
         Reflect.get(node, "spread") !== true && Reflect.get(listItem, "spread") !== true;
       for (const child of readChildren(listItem)) {
         if (tight && child.type === "paragraph")
-          element.append(...buildInlines(child, this.#context));
-        else element.append(...this.buildBlock(child));
+          appendAll(element, buildInlines(child, this.#context));
+        else appendAll(element, this.buildBlock(child));
       }
       list.append(element);
     }
@@ -124,10 +128,13 @@ export class BlockBuilder {
     const title = readChildren(node, "title");
     if (title.length > 0) {
       const titleElement = makeElement("p", "tav-alert-title");
-      titleElement.append(...title.flatMap((child) => buildInline(child, this.#context)));
+      appendAll(
+        titleElement,
+        title.flatMap((child) => buildInline(child, this.#context)),
+      );
       aside.append(titleElement);
     }
-    aside.append(...this.buildBlocks(node));
+    appendAll(aside, this.buildBlocks(node));
     return aside;
   }
 
@@ -138,7 +145,7 @@ export class BlockBuilder {
     const label = readText(node, "label");
     if (label !== undefined && label !== "")
       element.append(makeElement("p", "tav-container-label", label));
-    element.append(...this.buildBlocks(node));
+    appendAll(element, this.buildBlocks(node));
     return element;
   }
 
@@ -177,7 +184,7 @@ export class BlockBuilder {
     heading: (node) => [this.#buildHeading(node)],
     paragraph: (node) => {
       const paragraph = makeElement("p");
-      paragraph.append(...buildInlines(node, this.#context));
+      appendAll(paragraph, buildInlines(node, this.#context));
       return [paragraph];
     },
     blockquote: (node) => [this.#wrap("blockquote", node)],

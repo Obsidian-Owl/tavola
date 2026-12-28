@@ -133,3 +133,11 @@ test("footnote ids never collide with a heading id such as fn-1", async ({ page 
   await page.locator("a.tav-footnote-back").click();
   await expect(page).toHaveURL(/#tav:fnref-1$/);
 });
+
+test("a paragraph of 70,000 hard breaks renders, under the body limit", async ({ page }) => {
+  await openViewer(page);
+  const text = `${buildFrontMatter("Breaks")}\n${"x  \n".repeat(70_000)}x\n`;
+  await pickFile(page, toFile("breaks.tavola.md", text));
+  await waitForDocument(page);
+  await expect(page.locator("article.tav-doc p br")).toHaveCount(70_000);
+});

@@ -1,3 +1,4 @@
+import { appendAll } from "./append-all.ts";
 import type { Node } from "@tavola/schemas";
 import { type BuildContext, normaliseLabel } from "./build-context.ts";
 import { buildImage, buildLink } from "./build-link.ts";
@@ -79,7 +80,7 @@ export function buildInline(node: Node, context: BuildContext): globalThis.Node[
   const wrapper = Object.hasOwn(WRAPPERS, node.type) ? WRAPPERS[node.type] : undefined;
   if (wrapper !== undefined) {
     const element = makeElement(wrapper);
-    element.append(...buildInlines(node, context));
+    appendAll(element, buildInlines(node, context));
     return [element];
   }
   const builder = Object.hasOwn(INLINE_BUILDERS, node.type)

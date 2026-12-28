@@ -1,3 +1,4 @@
+import { appendAll } from "./append-all.ts";
 import type { Node } from "@tavola/schemas";
 import type { BuildContext } from "./build-context.ts";
 import { buildInlines } from "./build-inline.ts";
@@ -17,7 +18,7 @@ function sortRows(table: HTMLTableElement, column: number, order: Order): void {
     const result = compareCells(textOf(left), textOf(right));
     return order === "ascending" ? result : -result;
   });
-  body.append(...sorted);
+  appendAll(body, sorted);
   for (const [index, header] of [...(table.tHead?.rows[0]?.cells ?? [])].entries()) {
     if (index === column) header.ariaSort = order;
     else header.ariaSort = null;
@@ -33,7 +34,7 @@ function buildCell(
   const element = makeElement(tag);
   if (align === "left" || align === "center" || align === "right")
     element.className = `tav-align-${align}`;
-  element.append(...buildInlines(cell, context));
+  appendAll(element, buildInlines(cell, context));
   return element;
 }
 
@@ -50,7 +51,7 @@ export function buildTable(node: Node, context: BuildContext, number: number): H
     header.scope = "col";
     const button = makeElement("button", "tav-sort");
     button.type = "button";
-    button.append(...header.childNodes);
+    appendAll(button, header.childNodes);
     button.addEventListener("click", () => {
       const next: Order = header.ariaSort === "ascending" ? "descending" : "ascending";
       sortRows(table, index, next);

@@ -1,3 +1,4 @@
+import { appendAll } from "./append-all.ts";
 import type { Node } from "@tavola/schemas";
 import type { BuildContext } from "./build-context.ts";
 import { findLinkKind } from "./find-link-kind.ts";
@@ -12,7 +13,7 @@ export function buildLink(
   const kind = findLinkKind(target);
   if (kind === "none" || kind === "library") {
     const span = makeElement("span", `tav-link-text tav-link-${kind}`);
-    span.append(...children);
+    appendAll(span, children);
     return span;
   }
   const link = makeElement("a");
@@ -24,7 +25,7 @@ export function buildLink(
     link.className = `tav-link-${kind}`;
   }
   if (title !== undefined) link.title = title;
-  link.append(...children);
+  appendAll(link, children);
   return link;
 }
 

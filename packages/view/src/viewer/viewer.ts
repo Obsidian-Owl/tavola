@@ -119,6 +119,13 @@ function clearDocument(): void {
   imageUrls = [];
 }
 
+/** Clear the view and show why the file could not be shown. */
+function showFailure(error: unknown): void {
+  clearDocument();
+  view.replaceChildren();
+  status.textContent = error instanceof Error ? error.message : String(error);
+}
+
 /** The number of the latest file the reader opened. An older read that ends later is dropped. */
 let latestOpen = 0;
 
@@ -136,15 +143,18 @@ async function openFile(file: File): Promise<void> {
   } catch (error) {
     if (openNumber !== latestOpen) return;
     if (error instanceof Error && error.message === "replaced") return;
-    clearDocument();
-    view.replaceChildren();
-    status.textContent = error instanceof Error ? error.message : String(error);
+    showFailure(error);
     return;
   }
   clearDocument();
   const urls = makeImageUrls(reply);
   imageUrls = [...urls.values()];
-  shown = renderDocument(view, { tree: reply.tree, imageUrls: urls });
+  try {
+    shown = renderDocument(view, { tree: reply.tree, imageUrls: urls });
+  } catch (error) {
+    showFailure(error);
+    return;
+  }
   document.title = shown.title === "" ? `${file.name} · Tavola` : `${shown.title} · Tavola`;
   const limit = reply.diagnostics.find((diagnostic) => diagnostic.rule === "limit.exceeded");
   status.textContent = limit === undefined ? "" : limit.message;

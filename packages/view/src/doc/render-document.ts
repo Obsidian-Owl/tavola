@@ -1,3 +1,4 @@
+import { appendAll } from "./append-all.ts";
 import type { Node, Root } from "@tavola/schemas";
 import { BlockBuilder } from "./build-block.ts";
 import { type BuildContext, normaliseLabel } from "./build-context.ts";
@@ -61,7 +62,7 @@ function buildFootnotes(builder: BlockBuilder, context: BuildContext): HTMLEleme
     const definition = context.footnoteDefinitions.get(label);
     const note = makeElement("li");
     note.id = `tav:fn-${number}`;
-    if (definition !== undefined) note.append(...builder.buildBlocks(definition));
+    if (definition !== undefined) appendAll(note, builder.buildBlocks(definition));
     const back = makeElement("a", "tav-footnote-back", "↩");
     back.href = `#tav:fnref-${number}`;
     back.ariaLabel = `Back to the reference of note ${number}`;
@@ -90,7 +91,7 @@ function buildArticle(
       ? makeElement("p", "tav-description", fields.description)
       : undefined;
   for (const node of readChildren(tree)) {
-    article.append(...builder.buildBlock(node));
+    appendAll(article, builder.buildBlock(node));
     if (description !== undefined && description.parentNode === null && isTopHeading(node))
       article.append(description);
   }
