@@ -179,6 +179,7 @@ Trusted viewer code applies fixed limits, with a fallback for each limit (SEC-17
 | CSV dataset: bytes, rows, columns, cells, characters in a table cell | The block shows its source as code. |
 | CSV cells for each file | Extra datasets show their source as code. |
 | Chart: marks, series | The block shows its source as code. |
+| Layout blocks: cards in a `grid`, `toc` blocks for each file | The block shows by its fallback ([R-LAY-103](../spec/layout-blocks.md#1-layout-containers)). |
 | Diagram: characters, nodes, edges | The block shows its source as code. |
 | Extension: module size, memory, time | Placeholder with the reason |
 | Scene: bytes, nodes, depth | Placeholder |

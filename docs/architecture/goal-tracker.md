@@ -65,9 +65,9 @@ The count holds each case file whose classes hold `parser`, under the area with 
 | Ids and slugs | `syn-id` | 10 | 40 | SL-59 |
 | Assets | `pkg` | 27 | 40 | SL-70 |
 | Limits | `syn-limit` | 0 | 40 | SL-70 |
-| Layout blocks | `lay` | 27 | 27 | SL-62 |
+| Layout blocks | `lay` | 28 | 28 | SL-62 |
 | Other | none | 0 | none | none |
-| Total | all | 113 | 427 | none |
+| Total | all | 114 | 428 | none |
 
 ## 4. Other results
 

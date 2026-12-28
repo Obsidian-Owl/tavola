@@ -285,6 +285,6 @@ The [decision register](decision-register.md#01-syntax-and-document-model-syn) h
 ## Read next
 
 - [Packaging](packaging.md): the file, versions, assets, fallback and extensions.
-- [Components](components.md): the `chart`, `dataset` and `mermaid` bodies.
+- [Components](components.md): the `chart`, `dataset`, `kpi` and `mermaid` bodies.
 - [Validator](validator.md): stages, diagnostics and fence repair.
 - [Tavola grammar](../spec/tavola-grammar.md), [front matter schema](../spec/schemas/front-matter.schema.json), [tree types](../spec/tree-types.md).

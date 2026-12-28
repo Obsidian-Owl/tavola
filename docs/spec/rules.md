@@ -42,7 +42,7 @@ The conformance set is every `error` rule in a category marked Yes. The error fo
 | A fence that gives `syntax.block-unknown-newer`, such as a `timeline` block with no `id` | `syntax.block-unknown-newer` | The `id`, `schema`, `ref` and `content` rules of that block, such as `id.missing` |
 | An axis pair that is valid when swapped | `content.axis-swap` | `content.field-type` |
 | A chart over the series ceiling in [pins](../architecture/pins.md#10-resource-limits). Such a chart is always over the colour group limit too. | `content.group-count`; the fallback of [security](../architecture/security.md#7-resource-limits) applies | `limit.exceeded` |
-| A `grid` over the card limit in [pins](../architecture/pins.md#10-resource-limits). The grid shows by its fallback. | `syntax.layout-invalid` | `limit.exceeded` |
+| A `grid` over the card limit, or a `toc` over the file's `toc` limit, in [pins](../architecture/pins.md#10-resource-limits). The block shows by its fallback. | `syntax.layout-invalid` | `limit.exceeded` |
 | One invisible code point alone | `safety.invisible-character` | `safety.default-ignorable` |
 | A run of two or more code points of `safety.invisible-character` or `safety.default-ignorable` | `safety.default-ignorable` | `safety.invisible-character` |
 | A tag character, bidi control, bidi mark or variation selector | The rule of its own row | `safety.default-ignorable` |

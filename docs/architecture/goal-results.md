@@ -44,4 +44,4 @@ The [M1 exit](roadmap.md#21-milestone-exit-criteria) needs 400 parser cases. Eac
 | Ids and slugs | `syn-id` | 40 | SL-59 |
 | Assets | `pkg` | 40 | SL-70 |
 | Limits | `syn-limit` | 40 | SL-70 |
-| Layout blocks | `lay` | 27 | SL-62 |
+| Layout blocks | `lay` | 28 | SL-62 |

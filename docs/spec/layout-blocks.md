@@ -371,7 +371,7 @@ A `details` section shows its label as a summary line. The reader opens and clos
 |---|---|
 | R-LAY-301 | A `details` with a label that is not empty, and no `open` attribute, MUST have `status` `ok`. |
 | R-LAY-302 | A `details` whose `open` is `true` or `false` MUST have `status` `ok`. Any other `open` value MUST give `status` `invalid`. |
-| R-LAY-303 | A `details` with no label, or with an empty label, MUST have `status` `invalid`. |
+| R-LAY-303 | A `details` with no label, or with a label that is empty or only white space, MUST have `status` `invalid`. |
 | R-LAY-304 | A `details` MAY hold any block, a `grid` and another `details` included. |
 
 ````example id=lay-details-001 requirement=R-LAY-301
@@ -428,8 +428,15 @@ No summary.
 Empty summary.
 
 :::
+
+:::details[ ]
+
+Blank summary.
+
+:::
 .
 {"type": "root", "children": [
+  {"type": "container", "name": "details", "status": "invalid"},
   {"type": "container", "name": "details", "status": "invalid"},
   {"type": "container", "name": "details", "status": "invalid"}
 ]}
@@ -473,6 +480,7 @@ A `toc` asks the viewer for a list of links to the headings of the document. The
 | R-LAY-401 | A `toc` with no children, with or without a label, MUST have `status` `ok`. |
 | R-LAY-402 | A `toc` whose `depth` is `2` to `6` MUST have `status` `ok`. Any other `depth` value MUST give `status` `invalid`. |
 | R-LAY-403 | A `toc` with children MUST have `status` `invalid`. |
+| R-LAY-404 | Each `toc` after the file's limit in [pins §10](../architecture/pins.md#10-resource-limits), in document order, MUST have `status` `invalid`. |
 
 ````example id=lay-toc-001 requirement=R-LAY-401
 :::toc
@@ -526,6 +534,33 @@ A `toc` asks the viewer for a list of links to the headings of the document. The
 []
 ````
 
+````example id=lay-toc-004 requirement=R-LAY-404
+:::toc
+:::
+
+:::toc
+:::
+
+:::toc
+:::
+
+:::toc
+:::
+
+:::toc
+:::
+.
+{"type": "root", "children": [
+  {"type": "container", "name": "toc", "status": "ok"},
+  {"type": "container", "name": "toc", "status": "ok"},
+  {"type": "container", "name": "toc", "status": "ok"},
+  {"type": "container", "name": "toc", "status": "ok"},
+  {"type": "container", "name": "toc", "status": "invalid"}
+]}
+.
+[]
+````
+
 ## 5. KPI tiles
 
 A `kpi` block is one row of tiles. Its body is a mapping, checked against [kpi.schema.json](schemas/kpi.schema.json). Each tile has a `label` and a `value`, and MAY have a `change` and a `tone`. The `change` text carries the direction. `tone` only adds a colour beside it.
@@ -552,6 +587,7 @@ tiles:
 ```kpi
 id: q4
 title: Q4 at a glance
+description: Revenue and churn for the quarter.
 tiles:
   - label: Revenue
     value: $4.2M
@@ -564,7 +600,7 @@ tiles:
 .
 {"type": "root", "children": [
   {"type": "richBlock", "name": "kpi", "kind": "mapping", "id": "q4", "status": "ok", "params": {
-    "id": "q4", "title": "Q4 at a glance", "tiles": [
+    "id": "q4", "title": "Q4 at a glance", "description": "Revenue and churn for the quarter.", "tiles": [
       {"label": "Revenue", "value": "$4.2M", "change": "+12% on Q3", "tone": "good"},
       {"label": "Churn", "value": "2.1%", "tone": "bad"}
     ]
@@ -584,7 +620,7 @@ tiles:
 ```
 .
 {"type": "root", "children": [
-  {"type": "richBlock", "name": "kpi", "status": "ok", "params": {
+  {"type": "richBlock", "name": "kpi", "kind": "mapping", "status": "ok", "params": {
     "id": "totals", "tiles": [{"label": "2026", "value": "4.20", "change": "-5"}]
   }}
 ]}
@@ -620,9 +656,9 @@ tiles:
 ```
 .
 {"type": "root", "children": [
-  {"type": "richBlock", "name": "kpi", "status": "invalid"},
-  {"type": "richBlock", "name": "kpi", "status": "invalid"},
-  {"type": "richBlock", "name": "kpi", "status": "invalid"}
+  {"type": "richBlock", "name": "kpi", "kind": "mapping", "status": "invalid"},
+  {"type": "richBlock", "name": "kpi", "kind": "mapping", "status": "invalid"},
+  {"type": "richBlock", "name": "kpi", "kind": "mapping", "status": "invalid"}
 ]}
 .
 []

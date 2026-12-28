@@ -21,7 +21,7 @@ To find one row, search for `^| SEC-07 |`.
 
 | Analysis | Decisions | Accepted | Changed by integration | Changed by review | Superseded | Rejected |
 |---|---|---|---|---|---|---|
-| 01 SYN | 12 | 7 | 1 | 3 | 1 | 0 |
+| 01 SYN | 12 | 6 | 1 | 4 | 1 | 0 |
 | 02 CMP | 19 | 9 | 2 | 8 | 0 | 0 |
 | 03 VIE | 15 | 8 | 2 | 5 | 0 | 0 |
 | 04 SEC | 19 | 3 | 2 | 14 | 0 | 0 |
@@ -30,7 +30,7 @@ To find one row, search for `^| SEC-07 |`.
 | 07 PPT | 6 | 6 | 0 | 0 | 0 | 0 |
 | 08 BRW | 8 | 5 | 0 | 3 | 0 | 0 |
 | 09 ENG | 31 | 29 | 0 | 2 | 0 | 0 |
-| **Total** | **144** | **79** | **12** | **52** | **1** | **0** |
+| **Total** | **144** | **78** | **12** | **53** | **1** | **0** |
 
 v1 drops eleven parts of decisions: it withdraws them, another decision supersedes them, or they wait for an open item. v1 defers nine to 1.x. The end of this register lists them, after the owner decisions.
 
@@ -46,7 +46,7 @@ v1 drops eleven parts of decisions: it withdraws them, another decision supersed
 | SYN-06 | Heading id comments; GitHub slugs as aliases | Accepted | Write heading ids as a final `<!-- id: x -->` comment; keep GitHub slugs as aliases; give paragraphs no ids in v1. |
 | SYN-07 | YAML front matter with four required fields | Changed by review | Use `---` YAML front matter at byte 0 with 15 fields. Add `deck` and `requires`, and drop `signature`. Take the `sources` and `extensions` shapes from SEC-07 and PKG-11 (C10, C14, C29). Require `tavola`, `title`, `description` and `date`. Warn with `meta.self-describing` when `topics` or `audience` is absent. Show `description` under the H1 and every other field in "Document info" (REV-10, REV-15). |
 | SYN-08 | Raw HTML shows as text | Changed by integration | Show raw HTML as text and map four inline tags. Show HTML comments, other than the three structural forms, as "Hidden comment" markers (C13). Two of the forms are HTML comments; the line-2 signature is a YAML comment. |
-| SYN-09 | Reserved `:::` containers | Accepted | Reserve `:::name[label]{attrs}` containers; v1 shows their content in place. |
+| SYN-09 | Reserved `:::` containers | Changed by review | Reserve `:::name[label]{attrs}` containers; v1 shows their content in place. U74 makes valid `grid`, `details` and `toc` containers layout blocks. |
 | SYN-10 | The Tavola tree | Accepted | Define the Tavola tree as an mdast profile with UTF-8 byte positions and one JSON form. |
 | SYN-11 | Writer rules W01 to W21 | Changed by review | Follow canonical writer rules W01 to W21 ([format §11](format.md#11-canonical-writer-rules)). W21 forbids flow mappings in block bodies (REV-14). W12 writes each list of scalars in block style (C59). W17 allows the heading id comment and the asset section (C47). |
 | SYN-12 | Fence repair rules, replaced by AGT-06 | Superseded | AGT-06 replaces it with six fence repair steps. The SYN-R5 re-parse check stays as the final gate (C18). |
@@ -304,7 +304,7 @@ These decisions override every analysis. "Question" names the question that each
 | U71 | Viewer web app in M2, email test in M3 | The viewer web app (SL-37) moves to M2, straight after the doc view, because it is the one route with no install. EXP-16 moves from M5 to M3. It tests Outlook, Teams, Gmail, Slack, an iPhone and an Android phone. | The HTML research report and its cards; owner answers of 27 December 2026 | [roadmap §1](roadmap.md#1-milestones); [browser §4.1](browser.md#41-five-ways-in) |
 | U72 | Heading slugs follow GitHub's text | The slug reads the heading text as GitHub does, with no trim before an id comment. A writer puts no space before the id comment, so `Revenue` keeps the slug `revenue` on GitHub and GitLab. An explicit id still moves an equal slug to a `-N` suffix. Slugs keep the word characters of UTS #18, as GitHub does, so `@tavola/core` needs no slug library. It closes O35. | EXP-02 found that GitHub keeps the space before the comment; owner answer of 28 December 2026: "GitHub text, no space, keep suffix step" | [format §7](format.md#7-ids); [SL-59 research](../../features/024-heading-ids/research.md#1-github-probes) |
 | U73 | Parser case back-fill in four slices, with generated inputs | SL-66 adds the `R-SYN` ids, `tools/spec-extract` and the requirement coverage run. SL-68, SL-69 and SL-70 then write the cases of their areas. A case MAY give its input as text that the harness repeats, so a limit case needs no large file. Adapters still get plain text. | Owner answers of 28 December 2026: "Approve as drafted (4 slices)" and "Generated input in the case format" | [goal results §2](goal-results.md#2-case-targets); [conformance case format](../spec/conformance.md#2-conformance-case) |
-| U74 | Forms of the layout blocks | Headings inside a `:::grid` make its cards. One `kpi` fence holds a row of tiles. A titled callout is an alert whose first content line, after the `[!KIND]` marker, is all bold. A `:::details` section starts closed. A `:::toc` container asks for a contents list, because Linguist reads a `toc` fence as TeX. | SL-62 brief cards; owner answers of 28 December 2026 | [layout blocks](../spec/layout-blocks.md); U68 |
+| U74 | Forms of the layout blocks | Headings inside a `:::grid` make its cards. One `kpi` fence holds a row of tiles. A titled callout is an alert whose first content line, after the `[!KIND]` marker, is all bold. A `:::details` section starts closed. A `:::toc` container asks for a contents list, because Linguist reads a `toc` fence as TeX. It changes SYN-09. | SL-62 brief cards; owner answers of 28 December 2026 | [layout blocks](../spec/layout-blocks.md); U68 |
 
 U14 confirms the REV-05 answer to RQ3: Go and Python wrappers over one native binary ship in v1, built in M1. No U row answers RQ6. REV-08 decides it: the safety claim holds in embedded mode only with a `frame-src` rule in the host page, else restricted mode. It stands as decided. U13 and U14 close open item O19.
 
