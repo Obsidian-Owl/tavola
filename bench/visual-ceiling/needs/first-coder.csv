@@ -1,0 +1,124 @@
+brief,need,class,path,note
+B1,N01,Now,,front matter title and heading
+B1,N02,Planned,SL-63,kpi tiles with change and tone
+B1,N03,Planned,SL-23,line or area chart
+B1,N04,Planned,SL-23,bar horizontal sort descending
+B1,N05,Planned,SL-23,donut
+B1,N06,Planned,SL-23,two-series line; the gap annotation is N07
+B1,N07,Gap,SL-23,chart has no annotation key
+B1,N08,Now,,GFM table with column alignment
+B1,N09,Planned,SL-63,grid with cards
+B1,N10,Planned,SL-63,titled callout
+B1,N11,Planned,SL-22,colours by tokens; brand font files cannot come from the file (O32)
+B1,N12,Gap,SL-63,kpi tile has no sparkline
+B1,N13,Planned,SL-23,renderer hover panel
+B1,N14,Now,,dark mode in the viewer
+B1,N15,Now,,phone layout
+B1,N16,Gap,SL-23,v1 has no animation
+B1,N17,Planned,SL-63,toc container; sticky is a viewer rule
+B2,N01,Planned,SL-63,heading plus kpi; severity badge is a kpi tone
+B2,N02,Planned,SL-63,kpi tiles
+B2,N03,Planned,SL-24,Mermaid flowchart
+B2,N04,Gap,SL-24,subset rejects style and classDef
+B2,N05,Now,,ordered list; no timeline styling
+B2,N06,Planned,SL-23,line chart; window shading is a Gap in N07
+B2,N07,Gap,SL-23,no reference marks or bands
+B2,N08,Planned,SL-63,titled callout
+B2,N09,Now,,GFM table
+B2,N10,Gap,SL-21,no syntax colour in the viewer
+B2,N11,Planned,SL-63,kpi tone and alert kinds
+B2,N12,Planned,SL-23,renderer hover panel
+B2,N13,Out,,linking two blocks needs author script
+B2,N14,Now,,dark mode
+B2,N15,Now,,phone layout
+B2,N16,Gap,SL-21,v1 has no animation
+B3,N01,Now,,heading and lead paragraph
+B3,N02,Planned,SL-63,kpi tile as display number; no free display type
+B3,N03,Planned,SL-23,bar chart; annotation is a Gap
+B3,N04,Gap,SL-23,no trend line
+B3,N05,Planned,SL-23,bar horizontal sort
+B3,N06,Planned,SL-23,scatter; point labels not allowed on scatter
+B3,N07,Planned,SL-23,bar chart
+B3,N08,Gap,SL-23,grid of charts lacks a shared scale
+B3,N09,Now,,block quote
+B3,N10,Extension,SL-41,map is a reserved name; an extension scene can draw it
+B3,N11,Gap,SL-63,no wide figure break-out
+B3,N12,Gap,SL-63,no sticky step figure; large change
+B3,N13,Planned,SL-23,renderer hover panel
+B3,N14,Planned,SL-22,eight category colours; no sequential scale
+B3,N15,Now,,dark mode
+B3,N16,Now,,phone layout
+B3,N17,Now,,footnote or paragraph
+B4,N01,Planned,SL-33,deck view
+B4,N02,Planned,SL-33,section slide; full-bleed image layout
+B4,N03,Planned,SL-33,statement layout
+B4,N04,Now,,image; device frame drawn in the image
+B4,N05,Planned,SL-63,grid with cards
+B4,N06,Planned,SL-24,Mermaid flowchart
+B4,N07,Planned,SL-63,kpi tiles
+B4,N08,Planned,SL-23,line chart
+B4,N09,Gap,SL-63,cards cannot be marked as highlighted
+B4,N10,Planned,SL-24,Mermaid timeline or list
+B4,N11,Planned,SL-22,tokens; fonts O32
+B4,N12,Gap,SL-33,no slide transitions in v1
+B4,N13,Gap,SL-33,no builds
+B4,N14,Planned,SL-34,presenter window
+B4,N15,Planned,SL-33,deck on phone
+B5,N01,Now,,front matter and heading
+B5,N02,Planned,SL-63,titled callout or card
+B5,N03,Gap,,math is reserved but not in v1
+B5,N04,Gap,,math is reserved but not in v1
+B5,N05,Gap,SL-21,no cell emphasis beyond bold text; bold is Now
+B5,N06,Planned,SL-23,multi-series line; crossover note is a Gap
+B5,N07,Gap,SL-23,no peak mark
+B5,N08,Planned,SL-23,chart title and description
+B5,N09,Now,,footnotes and links
+B5,N10,Gap,SL-21,no side notes
+B5,N11,Planned,SL-63,toc; section numbers by headings
+B5,N12,Planned,SL-22,font tokens; O32
+B5,N13,Planned,SL-23,renderer hover panel
+B5,N14,Gap,SL-23,no legend filter in v1
+B5,N15,Now,,dark mode
+B5,N16,Now,,phone layout
+B6,N01,Now,,heading and front matter
+B6,N02,Planned,SL-63,toc container
+B6,N03,Planned,SL-63,toc as a viewer side panel
+B6,N04,Planned,SL-63,grid with cards
+B6,N05,Now,,table
+B6,N06,Now,,images in a list
+B6,N07,Planned,SL-63,titled callout
+B6,N08,Planned,SL-63,details
+B6,N09,Gap,SL-22,no display type style
+B6,N10,Planned,SL-22,tokens; fonts O32
+B6,N11,Gap,SL-37,no in-document search in the viewer
+B6,N12,Now,,heading ids
+B6,N13,Now,,dark mode
+B6,N14,Now,,phone layout
+B6,N15,Planned,SL-63,cards
+B7,N01,Planned,SL-63,grid; one screen is not a format goal
+B7,N02,Out,,live values need a feed
+B7,N03,Out,,live values need a feed
+B7,N04,Planned,SL-23,bar chart of load against capacity
+B7,N05,Out,,state from a feed
+B7,N06,Out,,cross-block filter
+B7,N07,Out,,app state
+B7,N08,Out,,app state
+B7,N09,Planned,SL-23,dataset table sort
+B7,N10,Extension,SL-41,map scene
+B7,N11,Out,,live feed
+B7,N12,Planned,SL-22,dark theme
+B7,N13,Out,,motion on live change
+B7,N14,Now,,phone layout
+B8,N01,Planned,SL-63,grid with cards; recommended mark is a Gap
+B8,N02,Out,,input
+B8,N03,Out,,input
+B8,N04,Out,,input
+B8,N05,Out,,reactive state
+B8,N06,Out,,reactive state
+B8,N07,Out,,reactive state
+B8,N08,Out,,stored state
+B8,N09,Out,,stored state
+B8,N10,Now,,table
+B8,N11,Out,,motion on state change
+B8,N12,Now,,dark mode
+B8,N13,Now,,phone layout
