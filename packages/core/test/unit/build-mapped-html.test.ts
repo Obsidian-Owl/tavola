@@ -130,3 +130,11 @@ test("the hit is the first pair in the text that meets the limit, not the first 
   // The 33rd closing tag of the outer run is the first that the limit keeps.
   expect(built.hit).toBe(outer[40 + 1 + 32]?.startUnit);
 });
+
+test("a comment with a long blank run inside maps in linear time", () => {
+  const value = `<!--${" ".repeat(400_000)}x -->`;
+  const started = performance.now();
+  const [mapped] = buildMappedHtml([html(value, 0)]).children;
+  expect(performance.now() - started).toBeLessThan(500);
+  expect(mapped).toMatchObject({ type: "comment", value: `${" ".repeat(400_000)}x ` });
+});

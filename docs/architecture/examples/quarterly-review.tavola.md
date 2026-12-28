@@ -34,7 +34,7 @@ This review covers the fourth quarter of 2026 for Example Pty Ltd. It compares r
 >
 > The Q4 figures are unaudited. The final audit will close on 30 January 2027.
 
-## Revenue grew 12% in Q4 <!-- id: revenue -->
+## Revenue grew 12% in Q4<!-- id: revenue -->
 
 > [!slide]
 >
@@ -59,7 +59,7 @@ y-title: Revenue (AUD m)
 >
 > Say that the APAC figure includes the two new reseller contracts from October.
 
-## APAC gave almost half of Q4 revenue <!-- id: region-share -->
+## APAC gave almost half of Q4 revenue<!-- id: region-share -->
 
 > [!layout full]
 
@@ -85,7 +85,7 @@ y: revenue
 
 APAC gave 45% of Q4 revenue, EMEA gave 29% and the Americas gave 26%. The APAC share rose from 41% in Q1.
 
-## Closed deals rose in every quarter <!-- id: deals -->
+## Closed deals rose in every quarter<!-- id: deals -->
 
 ```chart
 id: deals-by-quarter
@@ -111,7 +111,7 @@ The average deal size stayed near AUD 8.5 million. Thus the growth came from mor
 
 The sales team expects the win rate to stay near 30% in the first half of 2027.
 
-## The board approves the 2027 forecast in February <!-- id: approval -->
+## The board approves the 2027 forecast in February<!-- id: approval -->
 
 ```mermaid
 ---
@@ -144,7 +144,7 @@ The finance team will send the draft forecast to the CFO on 20 January 2027. The
 >
 > The board must approve the forecast before the APAC hiring plan can start.
 
-## Data by quarter and region <!-- id: data -->
+## Data by quarter and region<!-- id: data -->
 
 > [!doc-only]
 

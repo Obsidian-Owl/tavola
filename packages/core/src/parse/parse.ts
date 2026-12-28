@@ -5,6 +5,7 @@
 import { parseAssetSection } from "@tavola/assets";
 import type { AssetEntry, Diagnostic, Node, Position, Root } from "@tavola/schemas";
 import { buildRichBlocks } from "../blocks/build-rich-blocks.ts";
+import { buildHeadingIds } from "../ids/build-heading-ids.ts";
 import { buildMappedHtml } from "./build-mapped-html.ts";
 import { buildBody, DEPTH_LIMIT } from "./build-tree.ts";
 import { ByteMap } from "./byte-map.ts";
@@ -183,6 +184,7 @@ function buildFile(
   tree.mode = isTavola ? "tavola" : "plain";
   const children = buildBodyNodes(map, regions, diagnostics);
   buildRichBlocks(map, frontMatter, children, isTavola, diagnostics);
+  buildHeadingIds(children, map.text);
   const bytes = new Map<string, Uint8Array>();
   const assets = buildAssets(map, regions, { tree, bytes, diagnostics });
   const all = [...(frontMatter ? [frontMatter] : []), ...children, ...assets];

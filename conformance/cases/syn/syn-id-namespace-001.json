@@ -1,0 +1,62 @@
+{
+  "id": "syn-id-namespace-001",
+  "requirement": "R-SYN-503",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "## Dup\n\n## Dup\n\n## Dup-1\n\n## Dup\n\n#\n\n#\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "children": [
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "dup",
+          "slug": "dup",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "dup-1",
+          "slug": "dup-1",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "dup-1-1",
+          "slug": "dup-1-1",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "dup-2",
+          "slug": "dup-2",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 1,
+          "id": "",
+          "slug": "",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 1,
+          "id": "-1",
+          "slug": "-1",
+          "idSource": "slug"
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}
