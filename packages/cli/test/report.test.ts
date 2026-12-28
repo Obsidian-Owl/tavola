@@ -33,6 +33,9 @@ describe("toShownText", () => {
     expect(toShownText(HOSTILE)).toBe(SHOWN);
     expect(toShownText("tab\there\u2028\u007f")).toBe("tab⟦U+0009⟧here⟦U+2028⟧⟦U+007F⟧");
     expect(toShownText("plain é 日本")).toBe("plain é 日本");
+    expect(toShownText("ti\u3164tle z\u034F\uFE0F \u{E0100}k \u2800")).toBe(
+      "ti⟦U+3164⟧tle z⟦U+034F⟧⟦U+FE0F⟧ ⟦U+E0100⟧k ⟦U+2800⟧",
+    );
   });
 
   it("keeps file text from writing control characters into the text and agent reports", () => {
@@ -58,5 +61,8 @@ describe("writeSarif", () => {
       runs: [{ results: [{ locations: [{ logicalLocations: logical }] }] }],
     });
     expect(log).not.toMatchObject({ runs: [{ results: [{ logicalLocations: logical }] }] });
+    expect(log).toMatchObject({
+      runs: [{ results: [{ message: { text: expect.stringContaining(SHOWN) } }] }],
+    });
   });
 });

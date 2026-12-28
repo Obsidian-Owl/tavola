@@ -1,6 +1,6 @@
 /** The `sarif` format of `tavola check`: SARIF 2.1.0, as diagnostic §SARIF maps it. */
 import { type Diagnostic, RULE_ROWS, type RuleRow, toRuleUrl } from "@tavola/core";
-import type { FileReport } from "./report.ts";
+import { type FileReport, toShownText } from "./report.ts";
 
 const SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json";
 
@@ -32,11 +32,13 @@ export function writeSarif(files: readonly FileReport[], version: string): strin
         ruleId: diagnostic.rule,
         ruleIndex: index.get(diagnostic.rule) ?? -1,
         level: diagnostic.severity,
+        // Code scanning shows the message text to people, so hidden code points show as markers.
         message: {
-          text:
+          text: toShownText(
             diagnostic.help === undefined
               ? diagnostic.message
               : `${diagnostic.message} ${diagnostic.help}`,
+          ),
         },
         locations: [
           {

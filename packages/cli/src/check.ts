@@ -2,14 +2,14 @@
  * `tavola check` (validator §2, SL-27 FR-008 to FR-011): validate files, folders or standard
  * input in the Worker of `serve`, with its time limit, and write one report format.
  */
-import { createHash, type Hash } from "node:crypto";
-import { closeSync, lstatSync, openSync, readdirSync, readSync, statSync } from "node:fs";
+import { readdirSync, statSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import type { Readable } from "node:stream";
-import { buildFileDiagnostic, type Diagnostic, FILE_LIMIT } from "@tavola/core";
+import { buildFileDiagnostic, type Diagnostic } from "@tavola/core";
 import manifest from "../package.json" with { type: "json" };
 import { type RuleSettings, readConfig } from "./check-config.ts";
 import { readBase } from "./read-base.ts";
+import { type Input, readInput } from "./read-input.ts";
 import type { FileReport } from "./report.ts";
 import { ParseRunner, type WorkerJob } from "./serve.ts";
 import { UsageError } from "./usage-error.ts";
@@ -29,7 +29,6 @@ const SEVERITY_RANK = { note: 1, warning: 2, error: 3 } as const;
 const CONFIG_NAME = "tavola-check.json";
 const TAVOLA_FILE = ".tavola.md";
 const STDIN = "-";
-const CHUNK = 1024 * 1024;
 
 interface CheckOptions {
   format: keyof typeof FORMATS;
@@ -90,23 +89,35 @@ function parseOptions(args: readonly string[]): CheckOptions {
 }
 
 /** The files of one path: the path itself, or each `*.tavola.md` file under a folder. */
-function listFiles(path: string): string[] {
+export function listFiles(path: string): { files: string[]; isWalked: boolean } {
   let isFolder: boolean;
   try {
     isFolder = statSync(path).isDirectory();
   } catch {
     throw new UsageError(`cannot read ${path}`);
   }
-  if (!isFolder) return [path];
-  const entries = readdirSync(path, { recursive: true, encoding: "utf8" });
-  return (
-    entries
-      .filter((name) => name.endsWith(TAVOLA_FILE))
-      .map((name) => join(path, name))
-      // A link could point outside the folder, so only plain files count (SEC-01).
-      .filter((file) => lstatSync(file).isFile())
-      .toSorted((left, right) => (left < right ? -1 : left > right ? 1 : 0))
+  if (!isFolder) return { files: [path], isWalked: false };
+  const files = walkFolder(path).toSorted((left, right) =>
+    left < right ? -1 : left > right ? 1 : 0,
   );
+  return { files, isWalked: true };
+}
+
+/**
+ * Each `*.tavola.md` plain file under a folder. A link could point outside the folder, so the
+ * walk skips every link, to a file or to a folder (SEC-01).
+ */
+function walkFolder(root: string): string[] {
+  const files: string[] = [];
+  const folders = [root];
+  for (let folder = folders.pop(); folder !== undefined; folder = folders.pop()) {
+    for (const entry of readdirSync(folder, { withFileTypes: true })) {
+      const path = join(folder, entry.name);
+      if (entry.isDirectory()) folders.push(path);
+      else if (entry.isFile() && entry.name.endsWith(TAVOLA_FILE)) files.push(path);
+    }
+  }
+  return files;
 }
 
 /** The settings of the nearest `tavola-check.json` in the folder of a file or above it. */
@@ -140,58 +151,6 @@ function findConfig(
   const settings = cache.get(folder);
   for (const seen of visited) cache.set(seen, settings);
   return settings;
-}
-
-interface Input {
-  /** At most one byte past the file limit, which is enough for `limit.exceeded` (SEC-17). */
-  bytes: Uint8Array;
-  sha256: string;
-}
-
-/** Keeps the first bytes up to one past the file limit, and hashes every byte. */
-class InputReader {
-  readonly #parts: Uint8Array[] = [];
-  readonly #hash: Hash = createHash("sha256");
-  #kept = 0;
-
-  add(chunk: Uint8Array): void {
-    this.#hash.update(chunk);
-    const room = FILE_LIMIT + 1 - this.#kept;
-    if (room <= 0) return;
-    const part = chunk.subarray(0, room);
-    this.#parts.push(part);
-    this.#kept += part.length;
-  }
-
-  finish(): Input {
-    return { bytes: new Uint8Array(Buffer.concat(this.#parts)), sha256: this.#hash.digest("hex") };
-  }
-}
-
-function readFile(file: string): Input {
-  const reader = new InputReader();
-  const buffer = new Uint8Array(CHUNK);
-  let handle: number | undefined;
-  try {
-    handle = openSync(file, "r");
-    for (let read = readSync(handle, buffer); read > 0; read = readSync(handle, buffer)) {
-      reader.add(buffer.slice(0, read));
-    }
-  } catch {
-    throw new UsageError(`cannot read ${file}`);
-  } finally {
-    if (handle !== undefined) closeSync(handle);
-  }
-  return reader.finish();
-}
-
-async function readInput(file: string, stdin: Readable): Promise<Input> {
-  if (file !== STDIN) return readFile(file);
-  const reader = new InputReader();
-  for await (const chunk of stdin) {
-    reader.add(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk)));
-  }
-  return reader.finish();
 }
 
 /** The diagnostic of a file that ran past the time limit (S-009): `limit.exceeded` at 1:1. */
@@ -246,7 +205,13 @@ export async function runCheck(
   write: (text: string) => void,
 ): Promise<number> {
   const options = parseOptions(args);
-  const files = options.paths.flatMap((path) => (path === STDIN ? [STDIN] : listFiles(path)));
+  const walked = new Set<string>();
+  const files = options.paths.flatMap((path) => {
+    if (path === STDIN) return [STDIN];
+    const { files: found, isWalked } = listFiles(path);
+    if (isWalked) for (const file of found) walked.add(file);
+    return found;
+  });
   const configs = new Map<string, RuleSettings | undefined>();
   const runner = new ParseRunner();
   const reports: FileReport[] = [];
@@ -254,7 +219,7 @@ export async function runCheck(
     for (const file of files) {
       // One file at a time, so at most one file is in memory (SEC-17).
       // oxlint-disable-next-line no-await-in-loop -- one Worker checks one file at a time.
-      const input = await readInput(file, stdin);
+      const input = await readInput(file, stdin, walked.has(file));
       // oxlint-disable-next-line no-await-in-loop -- one Worker checks one file at a time.
       const report = await validateFile(runner, file, input, options, configs);
       reports.push(report);

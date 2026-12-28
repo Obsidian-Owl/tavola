@@ -8,8 +8,13 @@ export interface FileReport {
   diagnostics: Diagnostic[];
 }
 
-/** Controls, format characters such as bidi controls, and line separators (SEC-01). */
-const HIDDEN = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
+/**
+ * Controls, format characters such as bidi controls, line separators, surrogates, private use,
+ * unassigned and default ignorable code points, and the blank braille cell (SEC-01). The user
+ * docs of SL-71 use the same class.
+ */
+const HIDDEN =
+  /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}\p{Co}\p{Cn}\p{Default_Ignorable_Code_Point}\u2800]/gu;
 
 /**
  * File text for a terminal or a log: each hidden code point shows as a marker such as

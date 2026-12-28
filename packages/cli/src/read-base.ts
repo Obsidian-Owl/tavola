@@ -11,7 +11,18 @@ import { UsageError } from "./usage-error.ts";
 
 const GIT_OUTPUT_LIMIT = 64 * 1024 * 1024;
 
-const GIT_SETTINGS = ["-c", "safe.bareRepository=explicit", "-c", "core.fsmonitor=false"];
+/**
+ * No transport may run: a promisor remote in the tree's config could otherwise fetch a missing
+ * object and start a credential helper or an ssh command.
+ */
+const GIT_SETTINGS = [
+  "-c",
+  "safe.bareRepository=explicit",
+  "-c",
+  "core.fsmonitor=false",
+  "-c",
+  "protocol.allow=never",
+];
 
 /** The absolute path of git in an absolute PATH entry. */
 function findGit(): string {
@@ -28,6 +39,8 @@ function runGit(folder: string, args: string[]): Buffer {
   return execFileSync(findGit(), [...GIT_SETTINGS, "-C", folder, ...args], {
     stdio: ["ignore", "pipe", "pipe"],
     maxBuffer: GIT_OUTPUT_LIMIT,
+    // Git 2.44 and later also refuse every lazy fetch with this.
+    env: { ...process.env, GIT_NO_LAZY_FETCH: "1" },
   });
 }
 
