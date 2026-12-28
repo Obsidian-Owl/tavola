@@ -56,3 +56,21 @@ test("a long line that fails the grammar takes linear time", () => {
   ).toBeUndefined();
   expect(performance.now() - started).toBeLessThan(2_000);
 });
+
+test("an opener as long as the 512 KiB body reads each repeated group in full", () => {
+  const units = (512 * 1024) / 4;
+  const started = performance.now();
+  // Each line repeats one group of the grammar up to the body limit, with no stack overflow.
+  expect(parseContainerFence(`:::a[${"\\]".repeat(units * 2 - 4)}]`)?.label).toBe(
+    "]".repeat(units * 2 - 4),
+  );
+  expect(parseContainerFence(`:::a{k="${'\\"'.repeat(units * 2 - 8)}"}`)?.attributes).toEqual({
+    k: '"'.repeat(units * 2 - 8),
+  });
+  // The sticky attribute scan reads to the end of the list, so the last value wins.
+  expect(parseContainerFence(`:::a{${"b=1 ".repeat(units - 4)}b=2}`)?.attributes).toEqual({
+    b: "2",
+  });
+  expect(parseContainerFence(`:::a${"-b".repeat(units * 2 - 4)}`)).toBeUndefined();
+  expect(performance.now() - started).toBeLessThan(2_000);
+});
