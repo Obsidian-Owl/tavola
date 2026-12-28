@@ -45,11 +45,21 @@ On 28 December 2026, three probe files went to this branch, in commits `107d99f`
 | `> ## Quoted` and `- ## Listed` | `quoted` and `listed` |
 | `## Named[^note] ref and [^1] again` | `named1-ref-and-2-again` |
 
+Review round 2 sent probe 4, in commit `6b95884`, and a later commit removed it:
+
+| Heading source | GitHub id |
+|---|---|
+| `## ÀÉÎ ǅ ﬁ İ` | `àéî-ǆ-ﬁ-i̇` |
+| `## ǅ title`, `## İstanbul`, `## ﬁne`, `## ẞ big sharp` | `ǆ-title`, `i̇stanbul`, `ﬁne`, `ß-big-sharp` |
+| `## Σ final ΟΔΟΣ` | `σ-final-οδοσ`, with no final sigma |
+| `## a`, U+00A0, `nbsp` | `anbsp` |
+| `## !!!`, `## !!!` | No anchor, then `-1` |
+
 Three findings shape the spec:
 
 - With no space before the id comment, GitHub gives the clean slug. A tab there gives no `-`, because the slug drops the tab.
 - GitHub reads the rendered text. Raw HTML tags add nothing, and a `<script>` tag that the GFM tag filter escapes adds its text. An image adds nothing.
-- GitHub reads a legacy `{#id}` ending as text, and a footnote reference as its number in reference order. An empty heading gets no anchor.
+- GitHub reads a legacy `{#id}` ending as text, and a footnote reference as its number in reference order. An empty heading gets no anchor, and a second one gets `-1`.
 
 ## 2. The kept characters
 

@@ -20,7 +20,12 @@ interface Found {
 const NOT_SLUG_CHARACTER = /[^\p{Alphabetic}\p{M}\p{Nd}\p{Pc}\p{Join_Control} -]/gu;
 
 function toSlug(slugText: string): string {
-  return slugText.toLowerCase().replace(NOT_SLUG_CHARACTER, "").replaceAll(" ", "-");
+  // `toLowerCase` gives a final `Σ` the form `ς`, and GitHub always gives `σ`.
+  return slugText
+    .replaceAll("Σ", "σ")
+    .toLowerCase()
+    .replace(NOT_SLUG_CHARACTER, "")
+    .replaceAll(" ", "-");
 }
 
 /** Take the id comment, or the legacy ending, out of the heading (FR-001, FR-002). */
@@ -37,8 +42,8 @@ function removeIdSyntax(heading: BuildNode, explicit: ExplicitId): void {
   if (last.value === "") children.pop();
 }
 
-/** Walk the tree once, in document order, and read each explicit id. */
-function findIds(children: BuildNode[], text: string): Found {
+/** Walk the tree once, in document order. Take each explicit id out of its heading, and note it. */
+function takeExplicitIds(children: BuildNode[], text: string): Found {
   const found: Found = { headings: [], owners: new Map(), footnotes: new Map() };
   const claim = (id: unknown, node: BuildNode): void => {
     if (typeof id === "string" && !found.owners.has(id)) found.owners.set(id, node);
@@ -68,23 +73,21 @@ function findIds(children: BuildNode[], text: string): Found {
 
 /** Set the id fields of each heading in the built tree. `text` is the decoded file text. */
 export function buildHeadingIds(children: BuildNode[], text: string): void {
-  const { headings, owners, footnotes } = findIds(children, text);
+  const { headings, owners, footnotes } = takeExplicitIds(children, text);
   const counts = new Map<string, number>();
   for (const heading of headings) {
     const ending = typeof heading.legacyEnding === "string" ? heading.legacyEnding : "";
     delete heading.legacyEnding;
     const base = toSlug(toSlugText(heading, footnotes) + ending);
     let result = base;
-    if (base !== "") {
-      const isTaken = (name: string): boolean =>
-        counts.has(name) || (owners.has(name) && owners.get(name) !== heading);
-      while (isTaken(result)) {
-        const count = (counts.get(base) ?? 0) + 1;
-        counts.set(base, count);
-        result = `${base}-${count}`;
-      }
-      counts.set(result, 0);
+    const isTaken = (name: string): boolean =>
+      counts.has(name) || (owners.has(name) && owners.get(name) !== heading);
+    while (isTaken(result)) {
+      const count = (counts.get(base) ?? 0) + 1;
+      counts.set(base, count);
+      result = `${base}-${count}`;
     }
+    counts.set(result, 0);
     const explicitId = heading.explicitId;
     delete heading.explicitId;
     heading.slug = result;

@@ -18,7 +18,7 @@
 | `ids/to-slug-text.ts` | Section 3 of the spec: the text that GitHub reads, from the heading's children |
 | `parse/parse.ts` | Calls `buildHeadingIds` after `buildRichBlocks` |
 
-`toSlug` gives FR-005 with one Unicode property regex. Review round 1 dropped `github-slugger`: it fails dependency admission, and GitHub itself keeps `Join_Control`, which it removes. The suffix loop is in-house, because GitHub's loop knows no explicit ids. It keeps a count for each base slug, as `github-slugger` does, so the time stays linear.
+`toSlug` gives FR-005 with one Unicode property regex. Review round 1 dropped `github-slugger`: it fails dependency admission, and GitHub keeps `Join_Control`, but `github-slugger` removes it. The suffix loop is in-house, because GitHub's loop knows no explicit ids. It keeps a count for each base slug, as `github-slugger` does, so the time stays linear.
 
 ## 2. Architecture
 

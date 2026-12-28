@@ -53,8 +53,8 @@ v1 has no paragraph ids. A link to a passage inside a section uses the nearest i
 Each heading has a slug. Format §7 gives the [namespace and suffix rule](../architecture/format.md#7-ids), and [U72](../architecture/decision-register.md#owner-decisions-u) the reason. A parser MUST compute the slug in three steps:
 
 1. Build the slug text. Each node of the heading adds its text, in order, as the table below gives. A legacy ` {#id}` ending stays in the slug text.
-2. Lowercase it with the full Unicode mapping. Remove each character that is not a word character of UTS #18, a space or `-`. Word characters are `Alphabetic`, `Mark`, `Decimal_Number`, `Connector_Punctuation` and `Join_Control`.
-3. Change each space to `-`.
+2. Lowercase it with the full Unicode mapping, with no final sigma rule: `Σ` always gives `σ`. Remove each character that is not a word character of UTS #18, a U+0020 space or `-`. Word characters are `Alphabetic`, `Mark`, `Decimal_Number`, `Connector_Punctuation` and `Join_Control`.
+3. Change each U+0020 space to `-`.
 
 | Node | Text |
 |---|---|
@@ -64,4 +64,4 @@ Each heading has a slug. Format §7 gives the [namespace and suffix rule](../arc
 | Inline `html` | Nothing, unless it is a tag whose name, in any case, is one of the nine of the GFM tag filter. Then its value. |
 | `footnoteReference` | Its number: the order of the first reference to its label |
 
-The steps match the GitHub ids of the [SL-59 probes](../../features/024-heading-ids/research.md#1-github-probes). A heading with no slug text has the slug `""`, which no fragment resolves.
+The steps match the GitHub ids of the [SL-59 probes](../../features/024-heading-ids/research.md#1-github-probes). A heading whose steps leave no character has the slug `""`, which no fragment resolves. The suffix rule still counts it, so a second one takes `-1`.

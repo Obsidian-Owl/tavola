@@ -44,7 +44,7 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/`. Each runs p
 
 - Two comments end a heading: only the last can be the id. The other stays a comment.
 - An id comment with an invalid id, such as `<!-- id: Yes -->`, stays a comment. SL-27 reports `id.invalid` from it.
-- A heading with no slug text, such as `#`, has the slug `""`. GitHub gives it no anchor, so it takes no suffix and adds no count.
+- A heading whose steps leave no character, such as `#` or `## !!!`, has the slug `""`. GitHub gives the first one no anchor, and the next one `-1`. So `""` takes the suffix step like any slug.
 - A legacy ending with no space before it, such as `## A{#a}`, stays text.
 - The legacy ending reads the source. A character reference or an escape in it, such as `&#32;{#a}`, leaves it as text. The text position ends where the source ending starts.
 
