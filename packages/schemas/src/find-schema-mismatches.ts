@@ -13,6 +13,8 @@ export interface SchemaMismatch {
 
 /** The keywords whose branch errors only repeat their own failure. */
 const BRANCH_KEYWORDS = new Set(["anyOf", "oneOf"]);
+/** The keywords that list the values a branch allows. */
+const VALUE_LISTS = new Set(["enum", "const"]);
 
 interface CheckError {
   keyword: string;
@@ -36,7 +38,8 @@ function isWithin(path: string, base: string): boolean {
  * The errors that stand for each failing `anyOf` or `oneOf`. ajv lists the errors of its branches
  * just before it, so inner keywords come first. A branch that only misses a property gives that
  * `required` error. Else a branch with errors deeper in the value is the branch that the author
- * meant, so its deeper errors stand. Else the keyword stands alone.
+ * meant, so its deeper errors stand. Else a branch of the value's type that fails only on its
+ * listed values gives that `enum` or `const` error. Else the keyword stands alone.
  */
 function joinBranches(errors: readonly CheckError[]): CheckError[] {
   const kept: (CheckError | undefined)[] = [...errors];
@@ -48,11 +51,19 @@ function joinBranches(errors: readonly CheckError[]): CheckError[] {
       (at) => kept[at]?.keyword === "required" && kept[at]?.instancePath === base,
     );
     const deeper = live.filter((at) => kept[at]?.instancePath !== base);
-    const stand = required === undefined ? deeper : [required];
+    const stand =
+      required === undefined ? (deeper.length > 0 ? deeper : findShaped(live, kept)) : [required];
     for (const at of live) if (!stand.includes(at)) kept[at] = undefined;
     if (stand.length > 0) kept[index] = undefined;
   }
   return kept.filter((error) => error !== undefined);
+}
+
+/** The value-list errors of branches that match the value's type, when the other branches fail on type. */
+function findShaped(live: readonly number[], kept: readonly (CheckError | undefined)[]): number[] {
+  const shaped = live.filter((at) => kept[at]?.keyword !== "type");
+  const isListed = shaped.every((at) => VALUE_LISTS.has(kept[at]?.keyword ?? ""));
+  return shaped.length < live.length && isListed ? shaped : [];
 }
 
 /** The indexes of the errors just before a branch keyword, at its place or inside it. */

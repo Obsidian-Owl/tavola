@@ -2,7 +2,7 @@
  * `tavola check` (validator §2, SL-27 FR-008 to FR-011): validate files, folders or standard
  * input in the Worker of `serve`, with its time limit, and write one report format.
  */
-import { readdirSync, statSync } from "node:fs";
+import { type Dirent, readdirSync, statSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import type { Readable } from "node:stream";
 import { buildFileDiagnostic, type Diagnostic } from "@tavola/core";
@@ -107,11 +107,20 @@ export function listFiles(path: string): { files: string[]; isWalked: boolean } 
  * Each `*.tavola.md` plain file under a folder. A link could point outside the folder, so the
  * walk skips every link, to a file or to a folder (SEC-01).
  */
+/** The entries of a folder. An unreadable folder is an input error, with exit code 2. */
+function readFolder(folder: string): Dirent[] {
+  try {
+    return readdirSync(folder, { withFileTypes: true });
+  } catch {
+    throw new UsageError(`cannot read ${folder}`);
+  }
+}
+
 function walkFolder(root: string): string[] {
   const files: string[] = [];
   const folders = [root];
   for (let folder = folders.pop(); folder !== undefined; folder = folders.pop()) {
-    for (const entry of readdirSync(folder, { withFileTypes: true })) {
+    for (const entry of readFolder(folder)) {
       const path = join(folder, entry.name);
       if (entry.isDirectory()) folders.push(path);
       else if (entry.isFile() && entry.name.endsWith(TAVOLA_FILE)) files.push(path);

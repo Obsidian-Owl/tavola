@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
@@ -8,6 +8,7 @@ import { FILE_LIMIT } from "@tavola/core";
 import { describe, expect, it } from "vitest";
 import { listFiles } from "../src/check.ts";
 import { InputReader, readInput } from "../src/read-input.ts";
+import { UsageError } from "../src/usage-error.ts";
 
 describe("InputReader", () => {
   it("keeps one byte past the file limit, and hashes every byte", () => {
@@ -59,4 +60,19 @@ describe("the folder walk", () => {
     execFileSync("mkfifo", [fifo]);
     await expect(readInput(fifo, Readable.from([]), true)).rejects.toThrow("cannot read");
   });
+
+  // Root reads every folder, so the denied folder needs another user.
+  it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
+    "gives an input error for a folder it cannot read",
+    () => {
+      const top = mkdtempSync(join(tmpdir(), "tavola-denied-"));
+      mkdirSync(join(top, "shut"));
+      chmodSync(join(top, "shut"), 0o000);
+      try {
+        expect(() => listFiles(top)).toThrow(UsageError);
+      } finally {
+        chmodSync(join(top, "shut"), 0o755);
+      }
+    },
+  );
 });
