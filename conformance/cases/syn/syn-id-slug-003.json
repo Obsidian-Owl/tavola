@@ -1,0 +1,76 @@
+{
+  "id": "syn-id-slug-003",
+  "requirement": "R-SYN-502",
+  "classes": ["parser"],
+  "since": "1.0",
+  "input": {
+    "text": "## ǅ title\n\n## İstanbul\n\n## ﬁne\n\n## ẞ big sharp\n\n## Σ final ΟΔΟΣ\n\n## a nbsp\n\n## !!!\n\n## !!!\n\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "mode": "plain",
+      "children": [
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "ǆ-title",
+          "slug": "ǆ-title",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "i̇stanbul",
+          "slug": "i̇stanbul",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "ﬁne",
+          "slug": "ﬁne",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "ß-big-sharp",
+          "slug": "ß-big-sharp",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "σ-final-οδοσ",
+          "slug": "σ-final-οδοσ",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "anbsp",
+          "slug": "anbsp",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "",
+          "slug": "",
+          "idSource": "slug"
+        },
+        {
+          "type": "heading",
+          "depth": 2,
+          "id": "-1",
+          "slug": "-1",
+          "idSource": "slug"
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}

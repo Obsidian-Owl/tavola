@@ -44,7 +44,7 @@ Homes: [format](architecture/format.md), [packaging](architecture/packaging.md).
 | Extension block | A rich block with a dotted name, such as `acme.waterfall` |
 | Explicit id | An id that the author writes: a heading id comment or a block `id` key |
 | Heading id | An explicit id in a final `<!-- id: x -->` comment on an ATX heading line |
-| Slug | The GitHub id of a heading. It is an alias when an explicit id exists. |
+| Slug | The GitHub id of a heading's slug text ([heading slugs](spec/fragment.md#heading-slugs)), plus any format §7 suffix. |
 | GitHub alert | One of the five alert types `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` and `[!CAUTION]` |
 | Asset | A raster image or data file, embedded as base64 with its size and SHA-256 |
 | Asset section | The final HTML comment `<!-- tavola-assets … -->` that holds every asset |
@@ -374,7 +374,7 @@ A name in code never uses a word of the first column. It uses the glossary term 
 |---|---|---|
 | K1 to K15 | The 15 key decisions | [overview §2](architecture/README.md#2-the-15-key-decisions) |
 | SYN-, CMP-, VIE-, SEC-, AGT-, PKG-, PPT-, BRW-, ENG-nn | Decision ids by area: syntax, blocks, views, security, agents, packaging, PowerPoint, browser, engineering | [decision register](architecture/decision-register.md) |
-| U1 to U45, U48 to U71 | Owner decisions, which override every other decision. The register explains each gap. | [decision register](architecture/decision-register.md#owner-decisions-u) |
+| U1 to U45, U48 to U72 | Owner decisions, which override every other decision. The register explains each gap. | [decision register](architecture/decision-register.md#owner-decisions-u) |
 | C01 to C71 | Conflicts between earlier decisions, and their resolutions | [conflict log](architecture/conflict-log.md) |
 | EXP-01 to EXP-22 | Validation experiments | [experiments](architecture/experiments.md#1-product-experiments) |
 | X-ENG-1 to X-ENG-8 | Engineering platform experiments | [experiments](architecture/experiments.md#2-platform-experiments) |
