@@ -46,7 +46,7 @@ const RULES = `# Diagnostic rule registry
 
 | Rule id | Severity | Stage | Trigger | Fix | Home |
 |---|---|---|---|---|---|
-| \`syntax.encoding\` | error | Parse | The file is not valid UTF-8. | — | [tavola-grammar](tavola-grammar.md#2-file-regions) |
+| \`syntax.encoding\` | error | Parse | The file is not valid UTF-8. | Save the file as UTF-8. | [tavola-grammar](tavola-grammar.md#2-file-regions) |
 
 ### Schema rules
 
@@ -58,6 +58,12 @@ const RULES = `# Diagnostic rule registry
 const GRAMMAR = `# Tavola grammar
 
 **Status:** current. **Purpose:** the grammar. **Owner:** format.
+
+## 2. File regions
+
+| Id | Requirement |
+|---|---|
+| R-SYN-201 | A file that is not valid UTF-8 MUST give \`syntax.encoding\`. |
 
 ## 4. Rich blocks
 
@@ -187,7 +193,10 @@ describe("generated user docs", () => {
       "links the case",
     );
     assert.ok(page.includes(CHART_INPUT), "shows the case input");
-    assert.ok(page.includes("Expected rules: none."), "gives the expected result of the case");
+    assert.ok(
+      page.includes("Expected parser rules: none."),
+      "gives the expected result of the case",
+    );
     assert.ok(page.includes("../../../schemas/examples/chart/valid-bar.json"), "links the example");
     assert.ok(page.includes('{ "id": "a", "type": "bar" }'), "shows the valid example");
     assert.ok(!page.includes("pie"), "shows no invalid example");
@@ -210,7 +219,11 @@ describe("generated user docs", () => {
     assert.ok(covered.includes("../../spec/tavola-grammar.md#4-rich-blocks"), covered);
     assert.ok(covered.includes("../../../conformance/cases/syn/syn-rich-chart-001.json"), covered);
     assert.ok(covered.includes(`\`\`\`\`markdown\n${CHART_INPUT}\`\`\`\`\n`), covered);
-    assert.ok(covered.includes("Expected rules: none."), covered);
+    assert.ok(covered.includes("Expected parser rules: none."), covered);
+
+    const encoding = sectionOf(page, "### R-SYN-201");
+    assert.ok(encoding.includes("```markdown\nx\n```"), encoding);
+    assert.ok(encoding.includes("Expected parser rules: `syntax.encoding`."), encoding);
 
     const gap = sectionOf(rich, "### R-SYN-499");
     assert.ok(gap.includes("A rule with no case MUST wait in the gap list."), gap);
@@ -225,7 +238,7 @@ describe("generated user docs", () => {
 
     const encoding = readPage(fixture, "rules/syntax.encoding.md");
     assert.match(encoding, /^# `syntax\.encoding`$/m);
-    assert.match(encoding, /\| error \| Parse \| — \|/);
+    assert.match(encoding, /\| error \| Parse \| Save the file as UTF-8\. \|/);
     assert.ok(encoding.includes("The file is not valid UTF-8."), encoding);
     assert.ok(encoding.includes("../../spec/tavola-grammar.md#2-file-regions"), encoding);
     assert.ok(encoding.includes("syn-encoding-001"), encoding);
