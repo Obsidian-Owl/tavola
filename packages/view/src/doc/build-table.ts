@@ -26,7 +26,7 @@ function sortRows(table: HTMLTableElement, column: number, order: Order): void {
 }
 
 function buildCell(
-  cell: Node,
+  cell: Node | undefined,
   tag: "th" | "td",
   align: unknown,
   context: BuildContext,
@@ -34,7 +34,7 @@ function buildCell(
   const element = makeElement(tag);
   if (align === "left" || align === "center" || align === "right")
     element.className = `tav-align-${align}`;
-  appendAll(element, buildInlines(cell, context));
+  if (cell !== undefined) appendAll(element, buildInlines(cell, context));
   return element;
 }
 
@@ -61,10 +61,13 @@ export function buildTable(node: Node, context: BuildContext, number: number): H
   }
   head.append(headerRow);
   const body = makeElement("tbody");
+  // GFM gives each body row the header's width: extra cells are dropped, missing ones are empty.
+  const width = headRow === undefined ? 0 : readChildren(headRow).length;
   for (const row of bodyRows) {
     const element = makeElement("tr");
-    for (const [index, cell] of readChildren(row).entries())
-      element.append(buildCell(cell, "td", alignOf(index), context));
+    const cells = readChildren(row);
+    for (let index = 0; index < width; index++)
+      element.append(buildCell(cells[index], "td", alignOf(index), context));
     body.append(element);
   }
   table.append(head, body);

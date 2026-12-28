@@ -141,3 +141,13 @@ test("a paragraph of 70,000 hard breaks renders, under the body limit", async ({
   await waitForDocument(page);
   await expect(page.locator("article.tav-doc p br")).toHaveCount(70_000);
 });
+
+test("each table body row takes the header's width, as GFM gives", async ({ page }) => {
+  await openViewer(page);
+  const text = `${buildFrontMatter("Table")}\n| Name | Value |\n|---|---|\n| A | 1 | extra |\n| B |\n`;
+  await pickFile(page, toFile("table.tavola.md", text));
+  await waitForDocument(page);
+  const rows = page.locator("article.tav-doc tbody tr");
+  await expect(rows.nth(0).locator("td")).toHaveText(["A", "1"]);
+  await expect(rows.nth(1).locator("td")).toHaveText(["B", ""]);
+});
