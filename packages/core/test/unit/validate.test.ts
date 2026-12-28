@@ -173,6 +173,19 @@ describe("rules of this slice", () => {
     expect(performance.now() - start).toBeLessThan(2000);
   });
 
+  test("a declared extension block gets the common id rules without its module", () => {
+    const pin = `"2.1.0 sha256:${"a".repeat(64)}"`;
+    const head = FRONT_MATTER.replace(
+      "date: 2026-12-29\n",
+      `date: 2026-12-29\nextensions:\n  acme.chart: ${pin}\n`,
+    );
+    const block = (body: string): string => `${head}\`\`\`acme.chart\n${body}\`\`\`\n`;
+    expect(validateText(block("title: Sales\n"))).toEqual(["id.missing error 16:1"]);
+    expect(validateText(block("id: Bad_ID\n"))).toEqual(["id.invalid error 17:5"]);
+    expect(validateText(block("---\nid: flow\n---\nA -> B\n"))).toEqual([]);
+    expect(validateText(block("A -> B\n"))).toEqual(["id.missing error 16:1"]);
+  });
+
   test("a mermaid header with an id gives no id.missing", () => {
     const text = `${FRONT_MATTER}\`\`\`mermaid\n---\nid: flow\n---\nflowchart LR\n  a --> b\n\`\`\`\n`;
     expect(validateText(text)).toEqual([]);

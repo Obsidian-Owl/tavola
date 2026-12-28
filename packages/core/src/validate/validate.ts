@@ -112,34 +112,70 @@ function buildFrontMatterText(context: Context): FrontMatterText | undefined {
 
 type BlockNode = BlockText["node"] & { value?: unknown; bodyPosition?: Node["position"] };
 
-/** The body of a mapping block, or the header of a payload block, as Tavola YAML. */
-function buildBlockText(context: Context, node: BlockNode): BlockText | undefined {
-  const body = typeof node.value === "string" ? node.value : "";
+const BODY_KINDS: ReadonlySet<string> = new Set(["mapping", "payload", "unknown"]);
+
+/** A block with no header: an empty mapping stands for the header, so the block has no id. */
+function buildNoHeader(node: BlockNode, start: number): BlockText {
+  const root: YamlMapping = { kind: "mapping", entries: [], byteStart: start, byteEnd: start };
+  return { node, root, start, isExact: true, isJson: false };
+}
+
+/** The YAML text of a block, its first byte and line. Undefined when it has no header. */
+function findYamlPart(node: BlockNode, body: string, isHeader: boolean): YamlPart | undefined {
   const position = node.bodyPosition ?? node.position;
-  let text = body;
-  let start = position.start.offset;
-  let line = position.start.line;
-  if (node.kind === "payload") {
-    const lines = body.split(LINE_END);
-    const close = lines[0] === "---" ? lines.indexOf("---", 1) : -1;
-    if (close === -1) {
-      // A header with no closing line is no header. An empty mapping stands for it, so the block has no id.
-      const root: YamlMapping = { kind: "mapping", entries: [], byteStart: start, byteEnd: start };
-      return { node, root, start, isExact: true, isJson: false };
-    }
-    text = lines.slice(1, close).join("\n");
-    start += byteLength(body.slice(0, body.search(LINE_END)) + (LINE_END.exec(body)?.[0] ?? ""));
-    line += 1;
-  } else if (node.kind !== "mapping") {
-    return undefined;
+  const part = { text: body, start: position.start.offset, line: position.start.line };
+  if (!isHeader) return part;
+  const lines = body.split(LINE_END);
+  // A header with no closing line is no header.
+  const close = lines[0] === "---" ? lines.indexOf("---", 1) : -1;
+  if (close === -1) return undefined;
+  part.text = lines.slice(1, close).join("\n");
+  part.start += byteLength(body.slice(0, body.search(LINE_END)) + (LINE_END.exec(body)?.[0] ?? ""));
+  part.line += 1;
+  return part;
+}
+
+interface YamlPart {
+  text: string;
+  start: number;
+  line: number;
+}
+
+/**
+ * The body of a mapping block, or the header of a payload block, as Tavola YAML. An extension
+ * block has no known body kind without its module: a `---` line starts a header, as the parser
+ * reads it, and the validator checks its common `id` (packaging §6.2).
+ */
+function buildBlockText(context: Context, node: BlockNode): BlockText | undefined {
+  if (!BODY_KINDS.has(String(node.kind))) return undefined;
+  const body = typeof node.value === "string" ? node.value : "";
+  const isUnknown = node.kind === "unknown";
+  const hasHeader = body.split(LINE_END, 1)[0] === "---";
+  const part = findYamlPart(node, body, node.kind === "payload" || (isUnknown && hasHeader));
+  if (part === undefined)
+    return buildNoHeader(node, (node.bodyPosition ?? node.position).start.offset);
+  const result = parseTavolaYaml(part.text, {
+    start: { byte: part.start, line: part.line },
+    json: true,
+  });
+  // An extension body that is not a mapping is a payload with no header.
+  if (isUnknown && !hasHeader && result.root?.kind !== "mapping") {
+    return buildNoHeader(node, part.start);
   }
+  return toBlockText(context, node, part, result);
+}
+
+function toBlockText(
+  context: Context,
+  node: BlockNode,
+  { text, start }: YamlPart,
+  result: ReturnType<typeof parseTavolaYaml>,
+): BlockText {
   const from = findUnit(context, start);
-  const isExact = context.text.slice(from, from + text.length) === text;
-  const result = parseTavolaYaml(text, { start: { byte: start, line }, json: true });
   const block: BlockText = {
     node,
     start,
-    isExact,
+    isExact: context.text.slice(from, from + text.length) === text,
     isJson: /^[ \t\n\r]*\{/.test(text),
     value: node.params,
   };

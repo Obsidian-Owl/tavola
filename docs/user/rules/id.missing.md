@@ -11,4 +11,4 @@ A rich block has no `id`: no `id` key in its body, or none in the `mermaid` head
 
 Home: [format](../../architecture/format.md#7-ids).
 
-Cases: [val-id-missing-001](../../../conformance/cases/val/val-id-missing-001.json).
+Cases: [val-id-missing-001](../../../conformance/cases/val/val-id-missing-001.json), [val-id-missing-002](../../../conformance/cases/val/val-id-missing-002.json).
