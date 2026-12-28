@@ -5,7 +5,7 @@
 > - **Who:** agents and people who write Tavola files, the sessions that build SL-63, SL-27 and SL-33, and the project lead, who reviews this spec.
 > - **Decision:** the five forms of [brief §3](brief.md#3-the-syntax). A layout block that breaks its rules shows its content in place, as any reserved container does today.
 
-**Status:** draft. **Read next:** [brief](brief.md#1-problem), [format §9](../../docs/architecture/format.md#9-reserved-containers), [plan](plan.md).
+**Status:** current. **Read next:** [brief](brief.md#1-problem), [format §9](../../docs/architecture/format.md#9-reserved-containers), [plan](plan.md).
 
 ## 1. Journey
 
