@@ -149,6 +149,29 @@ describe("goals", () => {
     );
   });
 
+  it("stops on a case target with no count or no prefix, and on a case with no id", () => {
+    const withTarget = (row: string): Record<string, string> => ({
+      ...SOURCES,
+      "docs/architecture/goal-results.md": `${SOURCES["docs/architecture/goal-results.md"] ?? ""}${row}\n`,
+    });
+    assert.throws(
+      () => loadGoalInputs(new Fixture(withTarget("| A | `syn-a` | 1e2 | SL-66 |")).root),
+      /goal-results\.md:\d+: column "Target"/,
+    );
+    assert.throws(
+      () => loadGoalInputs(new Fixture(withTarget("| A | syn-a | 10 | SL-66 |")).root),
+      /goal-results\.md:\d+: column "Prefixes"/,
+    );
+    const noId = {
+      ...SOURCES,
+      "conformance/cases/syn/a.json": JSON.stringify({ classes: ["parser"] }),
+    };
+    assert.throws(
+      () => loadGoalInputs(new Fixture(noId).root),
+      /a\.json: the case has no string id/,
+    );
+  });
+
   it("lists the untested proof ids of a row beside its results", () => {
     const page = renderGoalTracker(
       inputs({

@@ -27,10 +27,10 @@ The [M1 exit](../../docs/architecture/roadmap.md#21-milestone-exit-criteria) nee
 | Forecast | 300 code and config, 310 tests, 60 test data and 200 review fixes: 870 in total. Closest slice: SL-57, a factory command with a `mise` task ([slice size](../../docs/factory/sizing.md#2-forecast-steps)). |
 | Risk class | high: `tools/factory/` and `mise.toml` |
 
-The slice has three parts. Each fact keeps one home, and the page links targets rather than copying them.
+The slice has four parts. Each fact keeps one home, and the page links targets rather than copying them.
 
 - **Goal results.** A new file in `docs/architecture/` holds one row for each measured result: the date, the measure, the value and a link to its report. A pull request that reports a result adds its row (U67). The slice seeds it from the reports on `main`, such as EXP-06 and EXP-08.
-- **Goal tracker.** `mise run factory:goals` writes `docs/architecture/goal-tracker.md`. It has one row for each feature of the [traceability](../../docs/architecture/traceability.md#1-features) table, plus the "Presentation against HTML" row of pins §11 from PR 41. Each row links its target, and gives the latest result and its trend: better, worse, same or first. A promise with no result says "Not tested", with its experiment and milestone. `factory:check` fails when the page is stale, so each merge refreshes it.
+- **Goal tracker.** `mise run factory:goals` writes `docs/architecture/goal-tracker.md`. It has one row for each feature of the [traceability](../../docs/architecture/traceability.md#1-features) table, plus one for each criterion of pins §11, including the "Presentation against HTML" row of PR 41. Each row links its target, and gives the latest result and its trend: better, worse, same, first or baseline. A promise with no result says "Not tested", with its experiment and milestone. `factory:check` fails when the page is stale, so each merge refreshes it.
 - **Case targets.** A table gives each area of parser cases a target and an owning slice, with a sum of 400. The tracker counts the cases on `main` against each target. [Goal results §2](../../docs/architecture/goal-results.md#2-case-targets) holds the numbers.
 - **Back-fill slice.** The project lead chose on 27 December 2026 to add SL-66, a new M1 row. It owns the cases of the done areas, the `R-SYN` ids and `tools/spec-extract`. This slice adds the row, Ready once SL-61 is Done, and names SL-66 as the owner in the case targets.
 

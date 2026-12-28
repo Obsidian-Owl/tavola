@@ -127,7 +127,8 @@ function loadParserCases(root: string): string[] {
     const id: unknown = Reflect.get(value, "id");
     const classes: unknown = Reflect.get(value, "classes");
     if (Array.isArray(classes) && classes.includes("parser")) {
-      ids.push(typeof id === "string" ? id : file);
+      if (typeof id !== "string") throw new Error(`${file}: the case has no string id`);
+      ids.push(id);
     }
   }
   return ids;
@@ -162,7 +163,7 @@ function buildTargets(text: string): CaseTarget[] {
   const columns = ["Area", "Prefixes", "Target", "Owner"];
   return buildTableRows(text, GOAL_RESULTS, "Case targets", "Area", columns).map((row) => {
     const target = Number(cellOf(row, "Target"));
-    if (!Number.isInteger(target) || target < 0) {
+    if (!/^\d+$/.test(cellOf(row, "Target"))) {
       throw new Error(
         `${GOAL_RESULTS}:${row.line}: column "Target": "${cellOf(row, "Target")}" is not a count`,
       );
@@ -170,6 +171,9 @@ function buildTargets(text: string): CaseTarget[] {
     const prefixes = [...cellOf(row, "Prefixes").matchAll(/`([^`]+)`/g)].map(
       (match) => match[1] ?? "",
     );
+    if (prefixes.length === 0) {
+      throw new Error(`${GOAL_RESULTS}:${row.line}: column "Prefixes": no prefix in backticks`);
+    }
     return { area: cellOf(row, "Area"), prefixes, target, owner: cellOf(row, "Owner") };
   });
 }
@@ -246,7 +250,7 @@ function findLatestResults(
 }
 
 /** The worst verdict of the latest results: a baseline counts only when no other verdict exists. */
-function findWorstVerdict(latest: readonly GoalResult[]): string {
+function getWorstVerdict(latest: readonly GoalResult[]): string {
   const ranked = latest
     .map((result) => VERDICT_ORDER.indexOf(result.verdict))
     .filter((rank) => rank !== -1);
@@ -278,7 +282,7 @@ function renderResultCells(inputs: GoalInputs, proofs: readonly string[]): strin
   );
   if (untested.length > 0) cells.push(`Not tested: ${untested.join(", ")}.`);
   const trends = latest.map((result) => buildTrend(inputs.results, result));
-  return `${findWorstVerdict(latest)} | ${cells.join(" ")} | ${trends.join(", ")}`;
+  return `${getWorstVerdict(latest)} | ${cells.join(" ")} | ${trends.join(", ")}`;
 }
 
 /** The link to the home of a feature's target: the success criteria of its experiments (FR-003). */

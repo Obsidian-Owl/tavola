@@ -55,6 +55,7 @@ Unit tests in `tools/factory/test/goals.test.ts` guard the proof id pattern, the
 | `goals.ts` and `factory goals` | S-001, S-003 | A hand-written page: it goes stale, and nothing checks it |
 | Stale page check in `factory check` | S-002 | A new CI job: `factory check` already runs in `ci-ok` |
 | `buildTableRows` in `goals.ts` | FR-009 | `tableRows` in `lexicon.ts`: it has no column check, no cell count check and no line numbers, and its callers need none. Both share `cellsOf`. |
+| `loadParserCases` in `goals.ts` | S-003 | `loadCases` in `tools/conformance/src/case.ts`: importing it ties the factory tool to the conformance tool. The tracker needs only the id and the classes, and it stops on a case with no string id. CI runs the full case checks. |
 | `goal-results.md` | S-001, FR-001 | Results in the traceability Status column: that column holds a design state, not a dated value with a trend |
 
 No new dependency, package or config option.
