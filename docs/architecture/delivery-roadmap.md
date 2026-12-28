@@ -148,7 +148,7 @@ The repository part of the M0 [platform gate](roadmap.md#22-platform-gates) exis
 ```mermaid
 flowchart LR
   accTitle: M1 slices
-  accDescr: Core parse leads to rich blocks, assets, the HTML mapper and the native binary. Tavola YAML also leads to rich blocks. Rich blocks and the mapper lead to heading ids. Rich blocks and assets lead to the canonical writer. The binary leads to the Go and Python wrappers, and to the binary experiments, which lead to the 0.1.0 release. Core parse and Tavola YAML lead to fuzz and coverage. The frame sandbox leads to the extension runtime experiment. Mutation runs for each package follow the mutation trial and assets. The conformance harness leads to the goal tracker, and the tracker leads to the parser case back-fill.
+  accDescr: Core parse leads to rich blocks, assets, the HTML mapper and the native binary. Tavola YAML also leads to rich blocks. Rich blocks and the mapper lead to heading ids. Rich blocks and assets lead to the canonical writer. The binary leads to the Go and Python wrappers, and to the binary experiments, which lead to the 0.1.0 release. Core parse and Tavola YAML lead to fuzz and coverage. The frame sandbox leads to the extension runtime experiment. Mutation runs for each package follow the mutation trial and assets. The conformance harness leads to the goal tracker, and the tracker leads to the parser case back-fill. The back-fill leads to three case slices.
   S09["SL-09 Core parse"] --> S10["SL-10 Rich blocks and fields"]
   S09 --> S11["SL-11 Assets"]
   S54["SL-54 Tavola YAML"] --> S10
@@ -170,6 +170,9 @@ flowchart LR
   S16["SL-16 Frame sandbox"] --> S17(["SL-17 Extension runtime"])
   S20[/"SL-20 M1 decisions"/]
   S61["SL-61 Goal tracker"] --> S66["SL-66 Parser case back-fill"]
+  S66 --> S68["SL-68 Body cases"]
+  S66 --> S69["SL-69 Front matter and YAML cases"]
+  S66 --> S70["SL-70 Rich block, asset and limit cases"]
   S02["SL-02 Conformance harness"] --> S61
 ```
 
@@ -194,7 +197,10 @@ flowchart LR
 | SL-19 | Release 0.1.0: signed binaries, SBOMs and the advisory path | SL-13, SL-60 | `.github/`, `tools/release/` | The release rows of the M1 platform gate hold. X-ENG-2, X-ENG-7 and X-ENG-8 pass. | Not ready |
 | SL-20 | M1 decisions: O7, O11, O12, O21, O26, O27 and the IANA template | None | `docs/` records | Each item closes, or records a new date | Done: [019-m1-decisions](../../features/019-m1-decisions/brief.md#1-problem) |
 | SL-61 | Goal tracker: a generated page shows each promise of the [requirements](../requirements.md#key-features), with its target, latest result and trend. It also counts the parser cases of each area. | SL-02 | `tools/factory/`, `mise.toml`, the goal tracker and goal results in `docs/architecture/` | `factory:check` fails on a stale page, and the case targets sum to the 400 of the M1 exit | Done: [022-goal-tracker](../../features/022-goal-tracker/brief.md#1-problem) |
-| SL-66 | Parser case back-fill: cases for the done areas up to their targets, the `R-SYN` requirement ids and `tools/spec-extract` | SL-61 | `conformance/cases/`, `tools/spec-extract/`, `docs/spec/` requirement ids | Each area of the SL-61 case targets meets its target, and the requirement coverage run passes | Ready |
+| SL-66 | Parser case back-fill: the `R-SYN` requirement ids, `tools/spec-extract` and the requirement coverage run | SL-61 | `conformance/cases/`, `tools/spec-extract/`, `tools/conformance/`, `docs/spec/` requirement ids and examples | The coverage run fails on a rule with no case outside its gap list | In flight: [025-parser-case-backfill](../../features/025-parser-case-backfill/brief.md#1-problem) |
+| SL-68 | Body cases: base syntax, alerts, footnotes, raw HTML and reserved containers | SL-66 | Their examples and cases | Each of these areas meets its [case target](goal-results.md#2-case-targets) | Not ready |
+| SL-69 | Front matter and YAML cases: encoding, mode, front matter, version line and Tavola YAML | SL-66 | Their examples and cases | Each of these areas meets its case target | Not ready |
+| SL-70 | Rich block, asset and limit cases | SL-66 | Their examples and cases | Each of these areas meets its case target, and the gap list is empty | Not ready |
 
 ## 6. M2: renderer and validator
 

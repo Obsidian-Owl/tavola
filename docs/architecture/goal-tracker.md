@@ -55,16 +55,16 @@ The count holds each case file whose classes hold `parser`, under the area with 
 
 | Area | Prefixes | Cases | Target | Owner |
 |---|---|---|---|---|
-| Base syntax | `syn-base`, `syn-alert`, `syn-footnote` | 9 | 80 | SL-66 |
-| Encoding and mode | `syn-encoding`, `syn-mode` | 4 | 30 | SL-66 |
-| Front matter and version | `syn-front-matter`, `syn-fields`, `syn-version` | 10 | 40 | SL-66 |
-| Tavola YAML | `syn-yaml` | 0 | 50 | SL-66 |
-| Rich blocks | `syn-rich` | 13 | 40 | SL-66 |
-| Raw HTML and comments | `syn-html` | 8 | 20 | SL-66 |
-| Reserved containers | `syn-container` | 5 | 20 | SL-66 |
+| Base syntax | `syn-base`, `syn-alert`, `syn-footnote` | 9 | 80 | SL-68 |
+| Encoding and mode | `syn-encoding`, `syn-mode` | 4 | 30 | SL-69 |
+| Front matter and version | `syn-front-matter`, `syn-fields`, `syn-version` | 10 | 40 | SL-69 |
+| Tavola YAML | `syn-yaml` | 0 | 50 | SL-69 |
+| Rich blocks | `syn-rich` | 13 | 40 | SL-70 |
+| Raw HTML and comments | `syn-html` | 8 | 20 | SL-68 |
+| Reserved containers | `syn-container` | 5 | 20 | SL-68 |
 | Ids and slugs | `syn-id` | 0 | 40 | SL-59 |
-| Assets | `pkg` | 27 | 40 | SL-66 |
-| Limits | `syn-limit` | 0 | 40 | SL-66 |
+| Assets | `pkg` | 27 | 40 | SL-70 |
+| Limits | `syn-limit` | 0 | 40 | SL-70 |
 | Other | none | 0 | none | none |
 | Total | all | 76 | 400 | none |
 

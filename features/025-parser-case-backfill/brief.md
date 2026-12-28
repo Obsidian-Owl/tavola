@@ -5,7 +5,7 @@
 > - **Who:** each implementation that runs the suite, and the project lead, who approves this brief.
 > - **Decision:** Feature lane, with an appetite of 350 changed lines of code and config for SL-66. Three case slices follow, SL-68 to SL-70, with no code.
 
-**Status:** draft. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [goal results §2](../../docs/architecture/goal-results.md#2-case-targets), [conformance case format](../../docs/spec/conformance.md#1-specification-example).
+**Status:** current. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [goal results §2](../../docs/architecture/goal-results.md#2-case-targets), [conformance case format](../../docs/spec/conformance.md#1-specification-example).
 
 ## 1. Problem
 
@@ -56,11 +56,11 @@ How the cases find real faults:
 | Risk | Effect | Response |
 |---|---|---|
 | Restating format rules as requirements | The same rule in two files | The requirement table is the one home. Format rows that state the same rule link it. |
-| Limit cases need inputs of up to 32 MiB | The repository grows | The project lead chooses on a card how a case holds a large input. |
+| Limit cases need inputs of up to 32 MiB | The repository grows | A case MAY give an input as text that the harness repeats. Adapters still get plain text (U73). |
 | SL-59 changes heading trees | Heading cases break | Cases match as subsets, and none expects an id comment node |
 | A mismatch is read as a parser fault | Expected results drift to what the parser prints | The rule text is the only source. The reviewer checks each case against its rule. |
 | 2,500 lines of examples for each case slice | A long review | Examples sit beside their rules, and the written JSON is marked as generated |
 
-## 5. Next step
+## 5. Approval
 
-The project lead approves the lane, the appetite and the split. Then run `/speckit-specify`.
+The project lead approved the brief as drafted, with its four slices, on 28 December 2026. The same day, the project lead chose a generated input in the case format for large inputs (U73). Next: `/speckit-specify`.

@@ -32,13 +32,13 @@ The [M1 exit](roadmap.md#21-milestone-exit-criteria) needs 400 parser cases. Eac
 
 | Area | Prefixes | Target | Owner |
 |---|---|---|---|
-| Base syntax | `syn-base`, `syn-alert`, `syn-footnote` | 80 | SL-66 |
-| Encoding and mode | `syn-encoding`, `syn-mode` | 30 | SL-66 |
-| Front matter and version | `syn-front-matter`, `syn-fields`, `syn-version` | 40 | SL-66 |
-| Tavola YAML | `syn-yaml` | 50 | SL-66 |
-| Rich blocks | `syn-rich` | 40 | SL-66 |
-| Raw HTML and comments | `syn-html` | 20 | SL-66 |
-| Reserved containers | `syn-container` | 20 | SL-66 |
+| Base syntax | `syn-base`, `syn-alert`, `syn-footnote` | 80 | SL-68 |
+| Encoding and mode | `syn-encoding`, `syn-mode` | 30 | SL-69 |
+| Front matter and version | `syn-front-matter`, `syn-fields`, `syn-version` | 40 | SL-69 |
+| Tavola YAML | `syn-yaml` | 50 | SL-69 |
+| Rich blocks | `syn-rich` | 40 | SL-70 |
+| Raw HTML and comments | `syn-html` | 20 | SL-68 |
+| Reserved containers | `syn-container` | 20 | SL-68 |
 | Ids and slugs | `syn-id` | 40 | SL-59 |
-| Assets | `pkg` | 40 | SL-66 |
-| Limits | `syn-limit` | 40 | SL-66 |
+| Assets | `pkg` | 40 | SL-70 |
+| Limits | `syn-limit` | 40 | SL-70 |
