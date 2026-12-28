@@ -9,7 +9,8 @@ const ROOT = join(import.meta.dirname, "../../../..");
 const FIXTURE = "packages/core/test/lint/fixtures/slow-regexes.ts";
 const SOURCES = ["packages/core/src", "packages/assets/src", "packages/cli/src"];
 /** A disable comment that names a regexp rule, or names no rule and so turns off every rule. */
-const DISABLE = /(?:oxlint|eslint)-disable(?:[^\n]*regexp|(?:-next-line|-line)?[ \t]*(?:\*\/|--|$))/mu;
+const DISABLE =
+  /(?:oxlint|eslint)-disable(?:[^\n]*regexp|(?:-next-line|-line)?[ \t]*(?:\*\/|--|$))/mu;
 const RULES = ["regexp/no-super-linear-backtracking", "regexp/no-super-linear-move"];
 
 interface Config {
