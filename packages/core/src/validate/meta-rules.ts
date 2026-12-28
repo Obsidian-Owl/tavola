@@ -45,8 +45,11 @@ function byteOf(context: Context, unit: number): number {
   return context.unitBytes[unit] ?? 0;
 }
 
-/** `meta.version-line` for each top-level `tavola:` line after the first, or a first one in a wrong form. */
-function reportVersionLines(context: Context, text: FrontMatterText): void {
+/**
+ * `meta.version-line` for each top-level `tavola:` line after the first, or a first one in a
+ * wrong form. It returns the number of those lines: a quoted `"tavola"` key is no version line.
+ */
+function reportVersionLines(context: Context, text: FrontMatterText): number {
   let count = 0;
   for (const line of splitLines(context.text, text.valueStart, text.valueEnd)) {
     const content = context.text.slice(line.start, Math.min(line.end, text.valueEnd));
@@ -73,6 +76,7 @@ function reportVersionLines(context: Context, text: FrontMatterText): void {
       });
     }
   }
+  return count;
 }
 
 /** `meta.unknown-key` for each key that the front matter schema does not define. */
@@ -92,8 +96,16 @@ function reportKeys(context: Context, root: YamlMapping, known: Set<string>, und
 }
 
 /** `meta.field-required` for each required field that a Tavola file lacks. */
-function reportRequired(context: Context, root: YamlMapping | undefined, where: string): void {
+function reportRequired(
+  context: Context,
+  root: YamlMapping | undefined,
+  where: string,
+  hasVersionLine = false,
+): void {
   const keys = new Set(root?.entries.map((entry) => entry.keyString));
+  // Only a raw `tavola:` line declares the version (grammar §3), not a quoted key.
+  if (hasVersionLine) keys.add("tavola");
+  else keys.delete("tavola");
   for (const field of REQUIRED_FIELDS.filter((name) => !keys.has(name))) {
     context.findings.push(
       atFileStart(
@@ -139,10 +151,11 @@ export function reportMeta(context: Context): void {
       ),
     );
   }
-  if (text !== undefined) reportVersionLines(context, text);
+  const versionLines = text === undefined ? 0 : reportVersionLines(context, text);
   const root = text?.root?.kind === "mapping" ? text.root : undefined;
-  if (context.isTavola && !hasFrontMatter) reportRequired(context, undefined, "The file");
+  // No front matter, or one that is not YAML, such as opaque TOML (R-SYN-306): no field reads.
+  if (context.isTavola && text === undefined) reportRequired(context, undefined, "The file");
   if (root === undefined) return;
-  if (context.isTavola) reportRequired(context, root, "The front matter");
+  if (context.isTavola) reportRequired(context, root, "The front matter", versionLines > 0);
   reportFields(context, root);
 }

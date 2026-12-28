@@ -135,6 +135,17 @@ describe("rules of this slice", () => {
     expect(validateText(text)).toEqual(["limit.exceeded error 17:3"]);
   });
 
+  test("a quoted tavola key is no version line, so it gives meta.field-required", () => {
+    const text = FRONT_MATTER.replace('tavola: "1.0"', '"tavola": "1.0"');
+    expect(validateText(text)).toContain("meta.field-required error 1:1");
+  });
+
+  test("TOML front matter in a Tavola file gives meta.field-required for each field", () => {
+    const text = '+++\ntitle = "Note"\n+++\n\n# Note\n';
+    const rules = validateText(text).filter((line) => line.startsWith("meta.field-required"));
+    expect(rules).toHaveLength(4);
+  });
+
   test("a second tavola line still lets the other front matter rules run", () => {
     const text = FRONT_MATTER.replace("title: Note\n", 'tavola: "1.0"\n');
     expect(validateText(text)).toEqual([
