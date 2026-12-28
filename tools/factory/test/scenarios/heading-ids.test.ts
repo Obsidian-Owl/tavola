@@ -77,6 +77,8 @@ describe("heading ids and slugs", () => {
       `## x${" ".repeat(200_000)}x {#a}\n`,
       "#\r".repeat(50_000),
       `## x${" ".repeat(200_000)}x<!-- id: a -->\n`,
+      `## x<!-- id:${" ".repeat(200_000)}x${" ".repeat(200_000)}y -->\n`,
+      `x <!--${" ".repeat(400_000)}x -->\n`,
     ];
     for (const text of hostile) {
       const { millis } = timeParse(text);

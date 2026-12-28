@@ -16,7 +16,7 @@ const ID_LIMIT = 64;
 const WORD = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 const YAML_WORDS = new Set(["y", "n", "yes", "no", "on", "off", "true", "false", "null"]);
 /** The value of a `heading-id` comment: the text between `<!--` and `-->`. */
-const ID_COMMENT = /^[ \t]*id:[ \t]*([^ \t]*)[ \t]*$/;
+const ID_COMMENT = /^[ \t]*id:[ \t]*([^ \t]+)[ \t]*$/;
 /** A `legacy-id` at the end of a source slice: whitespace, then `{#`, the id and `}`. */
 const LEGACY_ID = /[ \t]\{#([^ \t{}]*)\}$/;
 /** The longest legacy ending, without the spaces before it. */
