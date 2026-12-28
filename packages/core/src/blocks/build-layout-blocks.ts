@@ -13,6 +13,8 @@ const TOC_LIMIT = 4;
 const COLUMNS = new Set(["1", "2", "3", "4"]);
 const OPEN = new Set(["true", "false"]);
 const DEPTHS = new Set(["2", "3", "4", "5", "6"]);
+/** A label that draws blank: white space, default ignorable and format code points, and U+2800. */
+const BLANK_LABEL = /^[\s\p{Default_Ignorable_Code_Point}\p{Cf}\u2800]*$/u;
 
 /** The length of the line end at the start of `value`, or 0. */
 function findLineEnd(value: string): number {
@@ -93,10 +95,10 @@ function isGridValid(node: BuildNode, isInGrid: boolean): boolean {
   );
 }
 
-/** R-LAY-301 to R-LAY-303. A label of only white space is empty. */
+/** R-LAY-301 to R-LAY-303. A label that draws blank is empty. */
 function isDetailsValid(node: BuildNode): boolean {
   return (
-    typeof node.label === "string" && node.label.trim() !== "" && isAllowed(node, "open", OPEN)
+    typeof node.label === "string" && !BLANK_LABEL.test(node.label) && isAllowed(node, "open", OPEN)
   );
 }
 
