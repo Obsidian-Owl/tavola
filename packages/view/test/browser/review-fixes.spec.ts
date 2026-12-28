@@ -1,5 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { buildFrontMatter, openViewer, pickFile, waitForDocument } from "./support/open-viewer.ts";
+import {
+  buildAssetFile,
+  buildFrontMatter,
+  openViewer,
+  pickFile,
+  waitForDocument,
+} from "./support/open-viewer.ts";
 
 function toFile(name: string, text: string): { name: string; bytes: Buffer } {
   return { name, bytes: Buffer.from(text, "utf8") };
@@ -64,4 +70,33 @@ test("a titled callout shows its title, and a layout container shows its label t
   const grid = page.locator("div.tav-container");
   await expect(grid.locator("p.tav-container-label")).toHaveText("Regions");
   await expect(grid.locator("h3")).toHaveText(["APAC", "EMEA"]);
+});
+
+/** The first 24 bytes of a PNG: the signature and an IHDR that declares the size. */
+function buildPngHeader(width: number, height: number): Buffer {
+  const bytes = Buffer.alloc(33);
+  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(bytes, 0);
+  bytes.writeUInt32BE(13, 8);
+  bytes.write("IHDR", 12, "latin1");
+  bytes.writeUInt32BE(width, 16);
+  bytes.writeUInt32BE(height, 20);
+  return bytes;
+}
+
+test("an image over the raster limit of pins §10 shows its alt text, with no blob URL", async ({
+  page,
+}) => {
+  await openViewer(page);
+  const body = `${buildFrontMatter("Images")}\n# Images\n\n![Small](assets/small.png)\n\n![Huge](assets/huge.png)\n`;
+  await pickFile(
+    page,
+    buildAssetFile(body, [
+      { path: "assets/small.png", mediaType: "image/png", bytes: buildPngHeader(2, 2) },
+      { path: "assets/huge.png", mediaType: "image/png", bytes: buildPngHeader(20_000, 20_000) },
+    ]),
+  );
+  await waitForDocument(page);
+  await expect(page.locator("article.tav-doc img")).toHaveCount(1);
+  await expect(page.locator("article.tav-doc img")).toHaveAttribute("alt", "Small");
+  await expect(page.locator("article.tav-doc span.tav-image-missing")).toHaveText("Huge");
 });

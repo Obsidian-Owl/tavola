@@ -6,6 +6,8 @@ export interface BuildContext {
   definitions: ReadonlyMap<string, string>;
   /** The number of each footnote, in the order of its first reference. */
   footnoteNumbers: Map<string, number>;
+  /** The label of each footnote, in number order: note N is at index N - 1. */
+  footnoteLabels: string[];
   /** Each footnote definition, by its normalised label. */
   footnoteDefinitions: ReadonlyMap<string, Node>;
   /** The id of each heading, which wins over a heading slug as a link target (fragment §2). */

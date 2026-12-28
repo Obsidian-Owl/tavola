@@ -11,7 +11,7 @@
 
 `packages/view/src/doc/` holds the doc view. `render-document.ts` exports `renderDocument(element, result)`. It builds a header, the contents list and the body, and returns nothing. Block nodes, inline nodes, tables, links and images each have one small module. Each builder takes a node and gives a DOM node. No builder reads an attribute value from file text, other than through FR-007 and FR-008.
 
-`packages/view/src/viewer/` holds the standalone viewer. `viewer.ts` runs in the page. It reads a picked or dropped `File` as bytes and posts them to the parse Worker. It starts a timer for the parse time limit of [pins §10](../../docs/architecture/pins.md#10-resource-limits). At the deadline, it ends the Worker and shows the FR-010 message. The next file gets a new Worker. `parse-worker.ts` calls `parse` of `@tavola/core` and posts back the result, with the asset bytes transferred.
+`packages/view/src/viewer/` holds the standalone viewer. `viewer.ts` runs in the page. It reads a picked or dropped `File` as bytes and posts them to the parse Worker. It starts a timer for the parse time limit of [pins §10](../../docs/architecture/pins.md#10-resource-limits). At the deadline, it ends the Worker and shows the FR-010 message. The next file gets a new Worker. `parse-worker.ts` calls `parse` of `@tavola/core` and posts back the result, with copies of the asset bytes.
 
 `packages/view/scripts/build-viewer.ts` runs esbuild twice. First it bundles `parse-worker.ts` to a string. Then it bundles `viewer.ts` with that string as a constant. It writes `dist/tavola-viewer.html` with one inline `<style>` and one inline `<script type="module">`. It writes the CSP of FR-009 with the SHA-256 of each. It reads the gzip size of each part and fails over the [pins §8](../../docs/architecture/pins.md#8-bundle-chunk-budgets) budget (FR-012).
 
@@ -50,7 +50,7 @@ flowchart LR
 | CALM change | The `view` node gains the decisions SEC-17 and U76, and the control `viewer-time-limit` under SEC-17, with U76 as its home. New relationships `view-uses-assets` (magic bytes) and `view-uses-schemas` (tree types). |
 | Decision records | U76: every viewer parse runs in a Worker with the parse time limit, and the viewer CSP answers O40 for the standalone viewer. Embedded host pages move to SL-26. |
 | Docs | U76 states the viewer rule; browser and pins are at their word budgets. Pins §10: the parse time row names U76. Open items: O40 records the viewer answer and moves to SL-26; O46 records it and drops SL-21. Roadmap: SL-21, and rows SL-72 and SL-73. |
-| Impact | `packages/view/` (high risk), `conformance/browser/`, `playwright.config.ts`, `mise.toml`, `knip.json` and `calm/` |
+| Impact | `packages/view/` (high risk), `conformance/browser/`, `playwright.config.ts`, `mise.toml`, `knip.json`, `calm/`, the `hasMagicBytes` export of `packages/assets/src/index.ts`, and three `tsconfig.json` files |
 
 ## 3. Test strategy
 
@@ -85,7 +85,7 @@ No new dependency. esbuild is already a root dev dependency.
 |---|---|---|
 | `renderDocument` | Doc view | `render` in the [renderer interface](../../docs/spec/renderer-api.md#1-module-interface), kept for SL-26 |
 | `tavola-viewer.html` | Standalone viewer | none |
-| `viewer-time-limit` | Parse time limit | `serve-time-limit` |
+| `viewer-time-limit` | Worker, ended at the parse time of pins §10 | `serve-time-limit` |
 
 ## 6. Gates
 
@@ -93,7 +93,7 @@ No new dependency. esbuild is already a root dev dependency.
 |---|---|
 | Simplicity: no structure for a future need | Pass. No theme loader, no `render` options, no embedded entry point. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. DOM calls and esbuild, with no UI framework. |
-| Appetite: forecast of code and config | About 1,250 of 1,250: builders 600, style sheet 250, viewer, Worker and build 250, links, images and config 150. Tests about 610, test data about 400, review fixes about 680. |
+| Appetite: forecast of code and config | About 1,250 of 1,250 at plan time. The verify step counted 1,781: the style sheet took 679, not 250. Simplest cut: move the print and dark rules, about 250 lines, to a later slice. Tests about 610, test data about 400, review fixes about 680. |
 
 ## 7. Read next
 

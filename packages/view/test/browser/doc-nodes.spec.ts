@@ -48,6 +48,12 @@ test("028/S-005 each node type gives its element, and file text never becomes an
     "href",
     "https://example.com/ref",
   );
+  // A remote, a reference and a missing asset image show only their alt text (FR-008).
+  await expect(article.locator("span.tav-image-missing")).toHaveText([
+    "Remote chart",
+    "Reference chart",
+    "Missing chart",
+  ]);
   // A rich block shows its title and a closed source disclosure.
   const figure = article.locator("figure.tav-rich-block");
   await expect(figure).toContainText("Revenue by quarter");
@@ -141,4 +147,5 @@ test("028/S-008 each link kind follows security §3, and a web link opens a new 
   await opened.waitForLoadState();
   expect(await opened.evaluate(() => window.opener)).toBeNull();
   expect(await opened.evaluate(() => document.referrer)).toBe("");
+  await page.screenshot({ path: test.info().outputPath("028-S-008.png") });
 });

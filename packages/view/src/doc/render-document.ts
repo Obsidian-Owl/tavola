@@ -39,7 +39,14 @@ function buildContext(tree: Root, imageUrls: ReadonlyMap<string, string>): Build
     for (const child of readChildren(node)) visit(child);
   };
   visit(tree);
-  return { definitions, footnoteDefinitions, footnoteNumbers: new Map(), headingIds, imageUrls };
+  return {
+    definitions,
+    footnoteDefinitions,
+    footnoteNumbers: new Map(),
+    footnoteLabels: [],
+    headingIds,
+    imageUrls,
+  };
 }
 
 /** The notes at the end: each referenced footnote in number order, with a link back (FR-004). */
@@ -50,7 +57,7 @@ function buildFootnotes(builder: BlockBuilder, context: BuildContext): HTMLEleme
   const list = makeElement("ol");
   // A note can reference another note, so the list grows while it is built.
   for (let number = 1; number <= context.footnoteNumbers.size; number++) {
-    const label = [...context.footnoteNumbers].find(([, value]) => value === number)?.[0] ?? "";
+    const label = context.footnoteLabels[number - 1] ?? "";
     const definition = context.footnoteDefinitions.get(label);
     const note = makeElement("li");
     note.id = `fn-${number}`;

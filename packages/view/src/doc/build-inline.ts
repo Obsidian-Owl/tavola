@@ -32,14 +32,17 @@ function buildFootnoteReference(node: Node, context: BuildContext): globalThis.N
   if (!context.footnoteDefinitions.has(label))
     return [document.createTextNode(`[^${readText(node, "label") ?? ""}]`)];
   let number = context.footnoteNumbers.get(label);
+  const reference = makeElement("sup", "tav-footnote-ref");
+  const link = makeElement("a");
   if (number === undefined) {
     number = context.footnoteNumbers.size + 1;
     context.footnoteNumbers.set(label, number);
+    context.footnoteLabels.push(label);
+    // Only the first reference takes the id, so ids stay unique and the back link goes to it.
+    link.id = `fnref-${number}`;
   }
-  const reference = makeElement("sup", "tav-footnote-ref");
-  const link = makeElement("a", undefined, String(number));
+  link.textContent = String(number);
   link.href = `#fn-${number}`;
-  link.id = `fnref-${number}`;
   link.ariaLabel = `Note ${number}`;
   reference.append(link);
   return [reference];

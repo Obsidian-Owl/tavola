@@ -11,7 +11,7 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 
 ## Phase 0: setup (implementer, no product code)
 
-- [X] T001 Add the Playwright project `view` for `packages/view/test/browser`. Commit as `chore(view): add the view browser test project`. Files: `playwright.config.ts`
+- [X] T001 Add the Playwright project `view` for `packages/view/test/browser`. Commit as `chore(view): add the view browser test project`. Files: `playwright.config.ts`, `conformance/browser/tsconfig.json`
 
 ## Phase 1: red tests (test author)
 
@@ -26,9 +26,9 @@ Each task gives its id, its scenario ids and the files that it changes. Only the
 
 ## Phase 2: code (implementer)
 
-- [X] T010 [S-005, S-006, S-008] Write the builders, the link kinds, the sort and the image check, with unit tests. Files: `packages/view/src/doc/*`, `packages/view/test/unit/*`
+- [X] T010 [S-005, S-006, S-008] Write the builders, the link kinds, the sort and the image check, with unit tests. Files: `packages/view/src/doc/*`, `packages/view/test/unit/*`, `packages/assets/src/index.ts`
 - [X] T011 [S-001 to S-004, S-007] Write the style sheet and `renderDocument`. Files: `packages/view/src/doc/*`, `packages/view/src/index.ts`
-- [X] T012 [S-009, S-010, S-012] Write the viewer page, the parse Worker, the `createScriptURL` rule and the build script with its budgets. Files: `packages/view/src/viewer/*`, `packages/view/src/frames/trusted-types.ts`, `packages/view/scripts/build-viewer.ts`, `packages/view/package.json`, `mise.toml`, `knip.json`
+- [X] T012 [S-009, S-010, S-012] Write the viewer page, the parse Worker, the `createScriptURL` rule and the build script with its budgets. Files: `packages/view/src/viewer/*`, `packages/view/src/frames/trusted-types.ts`, `packages/view/scripts/build-viewer.ts`, `packages/view/package.json`, `packages/view/scripts/tsconfig.json`, `tsconfig.json`, `mise.toml`, `knip.json`
 - [X] T013 Record U76, the O40 and O46 rows, the pins §10 row and the CALM control. Files: `docs/architecture/decision-register.md`, `docs/architecture/open-items.md`, `docs/architecture/pins.md`, `docs/glossary.md`, `calm/tavola.arch.json`
 
 ## Phase 3: checks (verifier)

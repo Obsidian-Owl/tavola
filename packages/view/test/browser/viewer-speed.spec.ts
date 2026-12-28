@@ -70,4 +70,5 @@ test("028/S-012 a text-only file starts no frame and one Worker, and each chunk 
   expect(script.length).toBeGreaterThan(0);
   expect(gzipSync(script).length).toBeLessThanOrEqual(VIEW_BUDGET);
   expect(gzipSync(html).length).toBeLessThanOrEqual(VIEWER_BUDGET);
+  await page.screenshot({ path: test.info().outputPath("028-S-012-budget.png") });
 });

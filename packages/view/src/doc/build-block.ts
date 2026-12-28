@@ -19,6 +19,12 @@ const RICH_BLOCK_NOTES: Record<string, string> = {
 };
 
 /** One builder run: it numbers the tables, for their labels. */
+/** Give an element the id of its node, so that a fragment link reaches it. */
+function setNodeId(element: HTMLElement, node: Node): void {
+  const id = readText(node, "id");
+  if (id !== undefined && id !== "") element.id = id;
+}
+
 export class BlockBuilder {
   #tables = 0;
   readonly #context: BuildContext;
@@ -128,6 +134,7 @@ export class BlockBuilder {
   /** A container shows its label as a paragraph, then its children in place (format §9). */
   #buildContainer(node: Node): HTMLElement {
     const element = makeElement("div", "tav-container");
+    setNodeId(element, node);
     const label = readText(node, "label");
     if (label !== undefined && label !== "")
       element.append(makeElement("p", "tav-container-label", label));
@@ -137,6 +144,7 @@ export class BlockBuilder {
 
   #buildRichBlock(node: Node): HTMLElement {
     const figure = makeElement("figure", "tav-rich-block");
+    setNodeId(figure, node);
     const name = readText(node, "name") ?? "block";
     const params: unknown = Reflect.get(node, "params");
     const title =

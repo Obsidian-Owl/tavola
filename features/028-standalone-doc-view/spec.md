@@ -69,7 +69,7 @@ Each scenario has a layer 5 test in Chromium. The tests open the built `tavola-v
 
 ## 5. Edge cases
 
-- A file over a resource limit shows what `parse` gives, with its `limit.exceeded` diagnostic in the status line.
+- A file over a resource limit shows what `parse` gives, with its `limit.exceeded` diagnostic in the viewer status line.
 - A file that is not UTF-8 shows U+FFFD, as `parse` gives (U50).
 - An image with an asset path that the file does not hold shows its alt text.
 - A heading with an empty `id` gets no contents entry.

@@ -60,7 +60,12 @@ test("028/S-002 a dropped file replaces the open file, and the page title follow
 
 test("028/S-002 a file with no .tavola.md suffix shows as plain Markdown", async ({ page }) => {
   await openViewer(page);
-  await showFile(page, { name: "notes.md", bytes: Buffer.from("# Notes\n\nPlain *text*.\n") });
+  const text = "# Notes\n\nPlain *text*.\n\n```chart\ntitle: Sales\n```\n";
+  await showFile(page, { name: "notes.md", bytes: Buffer.from(text) });
   await expect(page.locator("article.tav-doc h1")).toHaveText("Notes");
   await expect(page.locator("article.tav-doc em")).toHaveText("text");
+  // A rich block is Tavola syntax, so plain Markdown shows the fence as a code block.
+  await expect(page.locator("article.tav-doc figure.tav-rich-block")).toHaveCount(0);
+  await expect(page.locator("article.tav-doc pre code")).toHaveText(/title: Sales/);
+  await page.screenshot({ path: test.info().outputPath("028-S-002-plain.png") });
 });

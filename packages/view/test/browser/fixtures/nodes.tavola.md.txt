@@ -49,6 +49,10 @@ data: []
 
 A [reference link][ref] uses its definition.
 
+A remote image ![Remote chart](https://example.com/chart.png), a reference image ![Reference chart][pic] and a missing asset ![Missing chart](assets/missing.png) show their alt text.
+
+[pic]: https://example.com/pic.png
+
 [ref]: https://example.com/ref
 
 [^one]: The footnote text.

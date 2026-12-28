@@ -119,6 +119,7 @@ test("028/S-009 the viewer CSP is the standalone policy, with hashes of its inli
     "Worker: TypeError",
     "srcdoc: TypeError",
   ]);
+  await page.screenshot({ path: test.info().outputPath("028-S-009.png") });
 });
 
 test("028/S-010 a slow file stops at the parse time limit, the page stays live, and a good file then shows", async ({

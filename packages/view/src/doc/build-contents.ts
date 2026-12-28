@@ -39,7 +39,15 @@ export function buildContents(entries: ContentsEntry[], className: string): HTML
  * last heading whose top is above a line near the top of the viewport.
  */
 export function watchCurrentSection(article: HTMLElement, lists: HTMLElement[]): () => void {
-  const headings = [...article.querySelectorAll<HTMLElement>("h1[id], h2[id], h3[id]")];
+  // Only headings with a contents entry count, so the current section always has a link to mark.
+  const listed = new Set(
+    lists.flatMap((list) =>
+      [...list.querySelectorAll("a")].map((link) => link.getAttribute("href")),
+    ),
+  );
+  const headings = [...article.querySelectorAll<HTMLElement>("h1[id], h2[id], h3[id]")].filter(
+    (heading) => listed.has(`#${heading.id}`),
+  );
   let current: string | undefined;
   const update = (): void => {
     const line = Math.min(120, window.innerHeight / 4);

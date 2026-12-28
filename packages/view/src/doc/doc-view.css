@@ -563,6 +563,11 @@ th[aria-sort="descending"] .tav-sort::after {
     --tav-line: #c9ced6;
     --tav-accent: #1a46a8;
     --tav-accent-soft: #ffffff;
+    --tav-note: #2457c5;
+    --tav-tip: #1d7a4a;
+    --tav-important: #7a3cc5;
+    --tav-warning: #9a6200;
+    --tav-caution: #b3261e;
   }
 
   html {

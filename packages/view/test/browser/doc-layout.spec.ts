@@ -125,7 +125,12 @@ test("028/S-007 print uses light colours, hides the contents and controls, and p
   await expect(page.getByLabel("Open a file")).toBeHidden();
   await expect(page.locator(".tav-toolbar")).toBeHidden();
   const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(background).toMatch(/rgb\(255, 255, 255\)|rgba\(0, 0, 0, 0\)/);
+  expect(background).toBe("rgb(255, 255, 255)");
+  // Alert colours print in their light values.
+  const alertColour = await page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue("--tav-warning").trim(),
+  );
+  expect(alertColour).toBe("#9a6200");
   const text = await page
     .locator("article.tav-doc h1")
     .evaluate((element) => getComputedStyle(element).color);
@@ -146,4 +151,5 @@ test("028/S-007 print uses light colours, hides the contents and controls, and p
     .evaluate((element) => getComputedStyle(element).breakAfter);
   expect(headingBreak).toBe("avoid");
   await page.pdf({ path: test.info().outputPath("028-S-007.pdf") });
+  await page.screenshot({ path: test.info().outputPath("028-S-007.png") });
 });
