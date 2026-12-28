@@ -53,10 +53,20 @@ export class BlockBuilder {
     const heading = makeElement(tag);
     const id = readText(node, "id");
     if (id !== undefined && id !== "") heading.id = id;
-    // The heading id comment is structure, not a hidden comment (security §8).
-    const children = readChildren(node).filter((child) => child.type !== "comment");
-    heading.append(...children.flatMap((child) => buildInline(child, this.#context)));
+    // The core takes the heading id comment out, so each comment left here shows as hidden content.
+    heading.append(...readChildren(node).flatMap((child) => buildInline(child, this.#context)));
+    const alias = this.#buildSlugAlias(node);
+    if (alias !== undefined) heading.prepend(alias);
     return heading;
+  }
+
+  /** The slug stays a link target when an explicit id is set, unless a heading id claims it first. */
+  #buildSlugAlias(node: Node): HTMLElement | undefined {
+    const slug = readText(node, "slug");
+    if (slug === undefined || slug === "" || this.#context.headingIds.has(slug)) return undefined;
+    const alias = makeElement("span", "tav-heading-alias");
+    alias.id = slug;
+    return alias;
   }
 
   #buildList(node: Node): HTMLElement {

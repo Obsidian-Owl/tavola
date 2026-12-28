@@ -2,7 +2,7 @@ import type { Node, Root } from "@tavola/schemas";
 import { BlockBuilder } from "./build-block.ts";
 import { type BuildContext, normaliseLabel } from "./build-context.ts";
 import { buildContents, findContentsEntries, watchCurrentSection } from "./build-contents.ts";
-import { makeElement, readChildren, readText } from "./read-node.ts";
+import { makeElement, readChildren, readPlainText, readText } from "./read-node.ts";
 
 /** What `renderDocument` needs: the tree, and a `blob:` URL for each checked raster asset (FR-008). */
 export interface RenderInput {
@@ -27,6 +27,7 @@ function findFields(tree: Root): Record<string, unknown> {
 function buildContext(tree: Root, imageUrls: ReadonlyMap<string, string>): BuildContext {
   const definitions = new Map<string, string>();
   const footnoteDefinitions = new Map<string, Node>();
+  const headingIds = new Set<string>();
   const visit = (node: Node): void => {
     const label = normaliseLabel(readText(node, "identifier") ?? "");
     // The first definition of a label wins (CommonMark §4.7).
@@ -34,10 +35,11 @@ function buildContext(tree: Root, imageUrls: ReadonlyMap<string, string>): Build
       definitions.set(label, readText(node, "url") ?? "");
     if (node.type === "footnoteDefinition" && !footnoteDefinitions.has(label))
       footnoteDefinitions.set(label, node);
+    if (node.type === "heading") headingIds.add(readText(node, "id") ?? "");
     for (const child of readChildren(node)) visit(child);
   };
   visit(tree);
-  return { definitions, footnoteDefinitions, footnoteNumbers: new Map(), imageUrls };
+  return { definitions, footnoteDefinitions, footnoteNumbers: new Map(), headingIds, imageUrls };
 }
 
 /** The notes at the end: each referenced footnote in number order, with a link back (FR-004). */
@@ -112,9 +114,12 @@ export function renderDocument(element: HTMLElement, input: RenderInput): Render
   const layout = makeElement("div", "tav-layout");
   layout.append(panel, main);
   element.replaceChildren(layout);
+  const topHeading = readChildren(input.tree).find((node) => isTopHeading(node));
   const title =
     typeof fields.title === "string"
       ? fields.title
-      : (article.querySelector("h1")?.textContent ?? "");
+      : topHeading === undefined
+        ? ""
+        : readPlainText(topHeading);
   return { title, destroy: watchCurrentSection(article, [panel, toggle]) };
 }

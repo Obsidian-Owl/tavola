@@ -120,13 +120,21 @@ function clearDocument(): void {
   imageUrls = [];
 }
 
+/** The number of the latest file the reader opened. An older read that ends later is dropped. */
+let latestOpen = 0;
+
 async function openFile(file: File): Promise<void> {
+  latestOpen += 1;
+  const openNumber = latestOpen;
   fileName.textContent = file.name;
   status.textContent = `Reading ${file.name}…`;
   let reply: ParseReply;
   try {
-    reply = await parseInWorker(new Uint8Array(await file.arrayBuffer()), file.name);
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (openNumber !== latestOpen) return;
+    reply = await parseInWorker(bytes, file.name);
   } catch (error) {
+    if (openNumber !== latestOpen) return;
     if (error instanceof Error && error.message === "replaced") return;
     clearDocument();
     view.replaceChildren();

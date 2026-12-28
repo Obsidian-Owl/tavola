@@ -8,6 +8,8 @@ export interface BuildContext {
   footnoteNumbers: Map<string, number>;
   /** Each footnote definition, by its normalised label. */
   footnoteDefinitions: ReadonlyMap<string, Node>;
+  /** The id of each heading, which wins over a heading slug as a link target (fragment §2). */
+  headingIds: ReadonlySet<string>;
   /** The `blob:` URL of each checked raster asset, by its path (FR-008). */
   imageUrls: ReadonlyMap<string, string>;
 }
