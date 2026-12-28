@@ -89,6 +89,8 @@ describe("renderUserDocs", () => {
           heading: "1. `Ids`",
         },
         { id: "R-SYN-002", text: "Long.", heading: "1. `Ids`" },
+        { id: "R-SYN-003", text: "Mark.", heading: "1. `Ids`" },
+        { id: "R-SYN-004", text: "Control.", heading: "1. `Ids`" },
       ],
     };
     const page =
@@ -98,6 +100,8 @@ describe("renderUserDocs", () => {
           cases: [
             caseOf("syn-a-001", "R-SYN-001", "a\u202eb\n"),
             caseOf("syn-b-001", "R-SYN-002", "x".repeat(1001)),
+            caseOf("syn-c-001", "R-SYN-003", "a\u061cb\n"),
+            caseOf("syn-d-001", "R-SYN-004", "a\u0085b\u2028\n"),
           ],
         }),
       ).get("docs/user/requirements/grammar.md") ?? "";

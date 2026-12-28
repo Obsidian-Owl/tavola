@@ -254,12 +254,12 @@ function fence(text: string, language: string): string {
   return `${mark}${language}\n${text}${text.endsWith("\n") ? "" : "\n"}${mark}`;
 }
 
-/** Whether `text` holds a control, direction or lone surrogate character, which a page would hide. */
+/**
+ * Whether `text` holds a character a page would hide: a control other than tab and line feed,
+ * a format or direction mark, a line or paragraph separator, or a lone surrogate.
+ */
 function hidesText(text: string): boolean {
-  // oxlint-disable-next-line no-control-regex
-  return /[\u0000-\u0008\u000b-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\p{Cs}]/u.test(
-    text,
-  );
+  return /(?![\t\n])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}]/u.test(text);
 }
 
 /** A case input that a page can show: no hidden text, and not too long (FR-006). */
