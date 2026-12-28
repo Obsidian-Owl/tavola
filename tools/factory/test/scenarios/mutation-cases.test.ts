@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
@@ -8,14 +8,13 @@ import { REPO_ROOT } from "./names-fixture.ts";
 
 const CONFIG = "stryker.cases.config.json";
 const MAGIC_FILE = "packages/assets/src/has-magic-bytes.ts";
-const MAGIC_START =
-  "export function hasMagicBytes(mediaType: string, bytes: Uint8Array): boolean {\n";
 
-/** The environment of a child process, with no coverage folder, so the gates of factory:test stay the same. */
+/**
+ * The environment of a child process. Its coverage goes to a folder of its own, so the sandbox copy of
+ * the packages stays out of the gates of factory:test.
+ */
 function childEnvironment(): NodeJS.ProcessEnv {
-  const environment = { ...process.env };
-  delete environment.NODE_V8_COVERAGE;
-  return environment;
+  return { ...process.env, NODE_V8_COVERAGE: mkdtempSync(join(tmpdir(), "tavola-coverage-")) };
 }
 
 /** A copy of the parts of the repository that the conformance suite runs on, as a Stryker sandbox holds them. */
@@ -31,21 +30,39 @@ function buildSandbox(): string {
   return sandbox;
 }
 
-function runSetCommand(
+/** Runs Stryker with the cases set on a few lines of one source file, and gives the Stryker report. */
+function runCasesSet(
   sandbox: string,
-  command: string,
-): { status: number | null; output: string } {
-  const run = spawnSync("sh", ["-c", command], {
-    cwd: sandbox,
-    encoding: "utf8",
-    env: childEnvironment(),
-    timeout: 120_000,
-  });
-  return { status: run.status, output: `${run.stdout}\n${run.stderr}` };
+  range: string,
+): { status: number | null; output: string; report: unknown } {
+  const run = spawnSync(
+    "pnpm",
+    ["exec", "stryker", "run", CONFIG, "--mutate", range, "--reporters", "json"],
+    { cwd: sandbox, encoding: "utf8", env: childEnvironment(), timeout: 300_000 },
+  );
+  const path = join(sandbox, "reports/mutation/cases.json");
+  const report: unknown = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : undefined;
+  return { status: run.status, output: `${run.stdout}\n${run.stderr}`, report };
+}
+
+/** The statuses of the mutants of one file in a Stryker report. */
+function findStatuses(report: unknown, file: string): string[] {
+  if (typeof report !== "object" || report === null || !("files" in report)) return [];
+  const files: unknown = report.files;
+  if (typeof files !== "object" || files === null || !(file in files)) return [];
+  const entry: unknown = Object.entries(files).find(([path]) => path === file)?.[1];
+  if (typeof entry !== "object" || entry === null || !("mutants" in entry)) return [];
+  const mutants: unknown = entry.mutants;
+  if (!Array.isArray(mutants)) return [];
+  return mutants.map((mutant: unknown) =>
+    typeof mutant === "object" && mutant !== null && "status" in mutant
+      ? String(mutant.status)
+      : "",
+  );
 }
 
 describe("cases mutation set", () => {
-  it("025/S-006 a change to the asset source reaches the conformance cases of the cases set", () => {
+  it("025/S-006 the cases set kills a mutant of the asset source, so asset mutants reach the cases", () => {
     assert.ok(existsSync(join(REPO_ROOT, CONFIG)), `${CONFIG} holds the cases set`);
     const config = JSON.parse(readFileSync(join(REPO_ROOT, CONFIG), "utf8"));
     const command: string = config.commandRunner?.command ?? "";
@@ -56,17 +73,16 @@ describe("cases mutation set", () => {
     assert.ok(mutate.includes("packages/assets/src/**/*.ts"), "the set mutates the asset source");
 
     const sandbox = buildSandbox();
-    const clean = runSetCommand(sandbox, command);
-    assert.equal(clean.status, 0, `the suite passes with no change\n${clean.output}`);
-
-    const source = readFileSync(join(sandbox, MAGIC_FILE), "utf8");
-    assert.ok(source.includes(MAGIC_START), `${MAGIC_FILE} still holds hasMagicBytes`);
-    writeFileSync(
-      join(sandbox, MAGIC_FILE),
-      source.replace(MAGIC_START, `${MAGIC_START}  return true;\n`),
+    const source = readFileSync(join(sandbox, MAGIC_FILE), "utf8").split("\n");
+    const first = source.findIndex((line) => line.includes('case "image/png":')) + 1;
+    assert.ok(first > 0, `${MAGIC_FILE} still checks PNG magic bytes`);
+    const run = runCasesSet(sandbox, `${MAGIC_FILE}:${first}-${first + 3}`);
+    assert.equal(run.status, 0, run.output);
+    const statuses = findStatuses(run.report, MAGIC_FILE);
+    assert.ok(statuses.length > 0, `Stryker made mutants on the PNG and JPEG lines\n${run.output}`);
+    assert.ok(
+      statuses.includes("Killed"),
+      `a pkg case kills a mutant of the asset source: ${statuses.join(", ")}`,
     );
-    const changed = runSetCommand(sandbox, command);
-    assert.notEqual(changed.status, 0, `the suite fails on the changed source\n${changed.output}`);
-    assert.match(changed.output, /pkg-asset-magic/, "a magic bytes case fails");
   });
 });
