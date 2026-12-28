@@ -5,7 +5,7 @@
 > - **Who:** the project lead, who approves this brief, and the sessions that plan SL-62, SL-63 and the EXP-22 pilot.
 > - **Decision:** the Experiment lane. Three days of effort. No code or config merges to `main`. Slice SL-64.
 
-**Status:** draft. **Read next:** [U70](../../docs/architecture/decision-register.md), [EXP-22](../../docs/architecture/experiments.md#1-product-experiments), [delivery roadmap](../../docs/architecture/delivery-roadmap.md#1-how-to-use-this-roadmap).
+**Status:** current. **Read next:** [U70](../../docs/architecture/decision-register.md), [EXP-22](../../docs/architecture/experiments.md#1-product-experiments), [delivery roadmap](../../docs/architecture/delivery-roadmap.md#1-how-to-use-this-roadmap).
 
 ## 1. Problem
 
@@ -60,4 +60,4 @@ What merges to `main`: this folder with the report, and a goal results row with 
 
 ## 5. Next step
 
-The project lead approves the lane, the appetite and the two groups. Then run `/speckit-specify`.
+The project lead approved the brief and the two groups of pages on 28 December 2026. The [spec](spec.md#3-rules) comes next.

@@ -139,7 +139,7 @@ flowchart LR
 | SL-06 | Plain tools and YAML: EXP-02 and EXP-18 | None | A branch | Both experiments report | Done: [011-plain-tools-yaml](../../features/011-plain-tools-yaml/brief.md#1-problem) |
 | SL-07 | Mermaid subset: EXP-08 | None | A branch | EXP-08 reports, and O17 closes | Done: [012-mermaid-subset-fit](../../features/012-mermaid-subset-fit/report.md#1-runs) |
 | SL-08 | Draft 0.1 decisions: EXP-19, the names on npm and PyPI, and O3, O10, O18, O33, O35 to O38 | SL-04, SL-05, SL-06, SL-07 | `docs/` records | Every M0 row of [roadmap §2.1](roadmap.md#21-milestone-exit-criteria) holds | Not ready |
-| SL-64 | HTML coverage audit: how much of 30 agent-written HTML pages v1 can express, with and without layout blocks (U70) | None | A branch | The report lists the page patterns that it counts. It gives the share that v1 covers with layout blocks and without them. | Ready |
+| SL-64 | HTML coverage audit: how much of 30 agent-written HTML pages v1 can express, with and without layout blocks (U70) | None | A branch | The report lists the page patterns that it counts. It gives the share that v1 covers with layout blocks and without them. | In flight: [023-html-coverage-audit](../../features/023-html-coverage-audit/brief.md#1-problem) |
 
 The repository part of the M0 [platform gate](roadmap.md#22-platform-gates) exists: rulesets, the merge queue, `ci-ok`, zizmor, actionlint and harden-runner. SL-04 gives its calibration factor.
 
