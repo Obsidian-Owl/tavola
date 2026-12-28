@@ -2,6 +2,7 @@ import type { Diagnostic } from "@tavola/core";
 import { describe, expect, it } from "vitest";
 import { toShownText } from "../src/report.ts";
 import { writeAgent } from "../src/write-agent.ts";
+import { writeSarif } from "../src/write-sarif.ts";
 import { writeText } from "../src/write-text.ts";
 
 const HOSTILE = "key\n::error::forged\u001b[31m\u202Eevil";
@@ -41,5 +42,21 @@ describe("toShownText", () => {
       expect(lines.some((line) => line.startsWith("::error::"))).toBe(false);
       expect(report).toContain(SHOWN);
     }
+  });
+});
+
+describe("writeSarif", () => {
+  it("puts the block of a diagnostic in the logical locations of its location", () => {
+    const file = hostileFile();
+    const [diagnostic] = file.diagnostics;
+    if (diagnostic === undefined) throw new Error("no diagnostic");
+    diagnostic.location.block = "sales";
+    diagnostic.location.pointer = "/title";
+    const log: unknown = JSON.parse(writeSarif([file], "0.0.0"));
+    const logical = [{ name: "sales", fullyQualifiedName: "sales/title" }];
+    expect(log).toMatchObject({
+      runs: [{ results: [{ locations: [{ logicalLocations: logical }] }] }],
+    });
+    expect(log).not.toMatchObject({ runs: [{ results: [{ logicalLocations: logical }] }] });
   });
 });

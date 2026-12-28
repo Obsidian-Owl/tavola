@@ -1,5 +1,5 @@
 /** The `sarif` format of `tavola check`: SARIF 2.1.0, as diagnostic §SARIF maps it. */
-import { RULE_ROWS, type RuleRow, toRuleUrl } from "@tavola/core";
+import { type Diagnostic, RULE_ROWS, type RuleRow, toRuleUrl } from "@tavola/core";
 import type { FileReport } from "./report.ts";
 
 const SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json";
@@ -12,6 +12,13 @@ export function toSarifRule(row: RuleRow): object {
     helpUri: toRuleUrl(row.id),
     defaultConfiguration: { level: row.severity },
   };
+}
+
+/** The block of a diagnostic as SARIF logical locations, which belong on a location. */
+function toLogicalLocations(location: Diagnostic["location"]): object {
+  if (location.block === undefined) return {};
+  const fullyQualifiedName = `${location.block}${location.pointer ?? ""}`;
+  return { logicalLocations: [{ name: location.block, fullyQualifiedName }] };
 }
 
 export function writeSarif(files: readonly FileReport[], version: string): string {
@@ -33,6 +40,7 @@ export function writeSarif(files: readonly FileReport[], version: string): strin
         },
         locations: [
           {
+            ...toLogicalLocations(location),
             physicalLocation: {
               artifactLocation: { uri: file.uri },
               region: {
@@ -48,14 +56,6 @@ export function writeSarif(files: readonly FileReport[], version: string): strin
           },
         ],
       };
-      if (location.block !== undefined) {
-        result.logicalLocations = [
-          {
-            name: location.block,
-            fullyQualifiedName: `${location.block}${location.pointer ?? ""}`,
-          },
-        ];
-      }
       if (diagnostic.fingerprint !== undefined) {
         result.partialFingerprints = { "tavolaFingerprint/v1": diagnostic.fingerprint };
       }
