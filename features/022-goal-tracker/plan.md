@@ -36,7 +36,7 @@ flowchart LR
 |---|---|
 | CALM change | None. `tools/**` is outside the model. |
 | Decision records | U67: goal results is the one home of each measured result, a result pull request adds its row, and the case targets live in its §2. |
-| Impact | `tools/factory/src/goals.ts`, `cli.ts`, `tools/factory/test/`. `mise.toml`. New `docs/architecture/goal-results.md` and `goal-tracker.md`. A STANDARD §4 home row, a docs index row, two glossary rows, U67, the size log and the roadmap rows of SL-61 and SL-66. |
+| Impact | `tools/factory/src/goals.ts`, `cli.ts`, `tools/factory/test/`. `mise.toml`. New `docs/architecture/goal-results.md` and `goal-tracker.md`. `tools/factory/src/lexicon.ts`, which now exports `cellsOf`. A STANDARD §4 home row, no docs index row (T006), two glossary rows, U67, the size log and the roadmap rows of SL-61 and SL-66. |
 
 ## 3. Test strategy
 
