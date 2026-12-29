@@ -84,6 +84,26 @@ describe("versions and configuration", () => {
   });
 });
 
+describe("recovered front matter and parse errors", () => {
+  test("a theme asset counts as linked when the version line repeats", () => {
+    const front = FRONT_MATTER.replace("title: Note", 'tavola: "1.0"\ntitle: Note\ntheme: x-brand');
+    const assets =
+      "\n<!-- tavola-assets\nasset assets/x-brand.resolver.json application/json 2 " +
+      "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\ne30=\n-->\n";
+    const rules = validateText(`${front}Text.\n${assets}`).map((line) => line.split(" ")[0]);
+    expect(rules).toContain("meta.version-line");
+    expect(rules).not.toContain("asset.unused");
+  });
+
+  test("a YAML parse error keeps the pointer of its key", () => {
+    const text = FRONT_MATTER + DATASET.replace("title: Sales", 'title: "unclosed');
+    const { diagnostics } = validate(new TextEncoder().encode(text));
+    expect(diagnostics.map(({ rule, location }) => [rule, location.pointer])).toEqual([
+      ["schema.body-parse", "/title"],
+    ]);
+  });
+});
+
 describe("diagnostic text", () => {
   test("a message that quotes a long value stays within the 300 code points of the schema", () => {
     const text =

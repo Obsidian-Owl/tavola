@@ -30,9 +30,10 @@ function findUrl(node: Fields, definitions: ReadonlyMap<unknown, string>): strin
 
 /** The path of the theme asset that the `theme` key names, if any (themes and PDF §3, R-PKG-009). */
 function findThemeAsset(context: Context): string | undefined {
-  const front: (Node & { fields?: Record<string, unknown> }) | undefined =
-    context.tree.children.find((node) => node.type === "frontmatter");
-  const theme = front?.fields?.theme;
+  // The validator's front matter value, which also holds a file with a repeated version line.
+  const value = context.frontMatter?.value;
+  const theme =
+    typeof value === "object" && value !== null ? Reflect.get(value, "theme") : undefined;
   // Only a private `x-` theme can live in the file.
   return typeof theme === "string" && theme.startsWith("x-")
     ? `assets/${theme}.resolver.json`

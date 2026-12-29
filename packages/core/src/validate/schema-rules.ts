@@ -158,6 +158,7 @@ function reportParseError(context: Context, text: YamlText): void {
     message,
   };
   if (error.help !== undefined) finding.help = error.help;
+  if (error.location.pointer !== undefined) finding.pointer = error.location.pointer;
   context.findings.push(withBlock(finding, text));
 }
 
