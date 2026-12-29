@@ -42,13 +42,13 @@ test("028/S-012 the first screen of a long report shows within 2 s at a 4 times 
   for (let open = 0; open < 3; open++)
     // oxlint-disable-next-line no-await-in-loop -- opens at the same time would share the CPU.
     opens.push(await timeFirstScreen(browser, file, 4));
-  const times = opens.map((open) => Math.round(open.ms));
+  const times = opens.map((open) => Math.round(open.milliseconds));
   const middle = median(times);
   testInfo.annotations.push({
     type: "EXP-07 first screen, 4x throttle, ms",
     description: `median ${middle} of ${times.join(", ")}`,
   });
-  const shown = opens.find((open) => Math.round(open.ms) === middle);
+  const shown = opens.find((open) => Math.round(open.milliseconds) === middle);
   if (shown !== undefined) writeFileSync(testInfo.outputPath("028-S-012.png"), shown.screenshot);
   // CI uploads the test output, so each run keeps its times for later study.
   writeFileSync(testInfo.outputPath("028-S-012-times.txt"), `${times.join("\n")}\n`);

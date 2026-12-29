@@ -4,7 +4,7 @@ import { openViewer, pickFile, type ViewerFile, waitForDocument } from "./open-v
 /** One open of a file: its first screen time and the screenshot that proves the first screen. */
 export interface FirstScreen {
   /** Milliseconds from the reader's pick to the first frame after the doc view shows. */
-  ms: number;
+  milliseconds: number;
   screenshot: Buffer;
 }
 
@@ -56,7 +56,7 @@ export async function timeFirstScreen(
     const picked = await page.evaluate(() => Number(Reflect.get(window, "pickedAt")));
     const shown = await page.evaluate(() => Number(Reflect.get(window, "shownAt")));
     expect(picked).not.toBeNaN();
-    return { ms: shown - picked, screenshot: await page.screenshot() };
+    return { milliseconds: shown - picked, screenshot: await page.screenshot() };
   } finally {
     await context.close();
   }
