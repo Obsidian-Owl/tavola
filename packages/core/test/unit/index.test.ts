@@ -3,10 +3,12 @@ import * as core from "../../src/index.ts";
 
 test("@tavola/core exports parse, validate, the rule registry and the Tavola YAML parser", () => {
   expect(Object.keys(core).toSorted()).toEqual([
+    "BUILT_IN_THEMES",
     "FILE_LIMIT",
     "RULE_ROWS",
     "buildFileDiagnostic",
     "findSettingFault",
+    "findThemeSource",
     "parse",
     "parseTavolaYaml",
     "toJsonValue",

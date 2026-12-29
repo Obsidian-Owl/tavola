@@ -47,7 +47,6 @@ addEventListener("message", (event: MessageEvent<unknown>) => {
   // The theme is picked and compiled here, so a theme asset is read under the time limit too.
   const picked = pickTheme(tree, assetBytes);
   const theme = {
-    name: picked.name,
     compiled: compileTheme(picked.contexts),
     fallback: picked.fallback,
   };

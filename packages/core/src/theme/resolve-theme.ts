@@ -82,7 +82,7 @@ const BAND_DEFAULTS: readonly [string, unknown][] = [
 ];
 
 /** The tokens of one token document, by path, each with the pointer of its token object. */
-export function readTokens(
+export function collectTokens(
   document: unknown,
   pointer: string,
   tokens: Map<string, RawToken>,
@@ -115,7 +115,7 @@ export class ThemeFault extends Error {
 }
 
 /** The value at a path of keys in parsed JSON, or undefined where a step is not an object. */
-export function readKey(value: unknown, ...keys: readonly string[]): unknown {
+export function findKey(value: unknown, ...keys: readonly string[]): unknown {
   let current = value;
   for (const key of keys) {
     if (typeof current !== "object" || current === null) return undefined;
@@ -125,7 +125,7 @@ export function readKey(value: unknown, ...keys: readonly string[]): unknown {
 }
 
 /** Parsed JSON as a list. A value that is not an array is an empty list. */
-export function readList(value: unknown): readonly unknown[] {
+export function toList(value: unknown): readonly unknown[] {
   return Array.isArray(value) ? value : [];
 }
 
@@ -134,16 +134,16 @@ function toValue(type: ThemeValue["type"], raw: unknown): ThemeValue {
   if (type === "color") {
     return {
       type,
-      colorSpace: String(readKey(raw, "colorSpace")),
-      components: readList(readKey(raw, "components")).map((component): number | "none" =>
+      colorSpace: String(findKey(raw, "colorSpace")),
+      components: toList(findKey(raw, "components")).map((component): number | "none" =>
         typeof component === "number" ? component : "none",
       ),
-      hex: String(readKey(raw, "hex")).toLowerCase(),
+      hex: String(findKey(raw, "hex")).toLowerCase(),
     };
   }
-  if (type === "dimension") return { type, value: Number(readKey(raw, "value")) };
+  if (type === "dimension") return { type, value: Number(findKey(raw, "value")) };
   if (type === "fontFamily")
-    return { type, names: (typeof raw === "string" ? [raw] : readList(raw)).map(String) };
+    return { type, names: (typeof raw === "string" ? [raw] : toList(raw)).map(String) };
   return { type, value: Number(raw) };
 }
 
@@ -164,6 +164,37 @@ function mixHighlight(accent: ThemeColor, background: ThemeColor): ThemeColor {
   };
 }
 
+/** The fault of an alias whose chain loops or runs past the limit of rule 4. */
+function toChainFault(path: string, pointer: string): ThemeFault {
+  return new ThemeFault(
+    `The alias of \`${path}\` is not valid, because its chain loops or has more than ${ALIAS_LIMIT} steps.`,
+    "Point the alias at a design token with a value.",
+    pointer,
+  );
+}
+
+/** The fault of an alias whose target is absent or of another type, or undefined. */
+function findTargetFault(
+  path: string,
+  target: string,
+  token: RawToken,
+  value: ThemeValue | undefined,
+): ThemeFault | undefined {
+  if (value === undefined) {
+    return new ThemeFault(
+      `The alias \`{${target}}\` of \`${path}\` has no design token to point at.`,
+      "Point the alias at a design token of the theme.",
+      token.pointer,
+    );
+  }
+  if (value.type === token.type) return undefined;
+  return new ThemeFault(
+    `The alias \`{${target}}\` of \`${path}\` is not valid, because it names a \`${value.type}\` token.`,
+    `Point the alias at a \`${token.type}\` token.`,
+    token.pointer,
+  );
+}
+
 /**
  * Resolve every token of one context. It throws a `ThemeFault` for an alias that loops, runs
  * past the chain limit, names no token or names a token of another type.
@@ -179,43 +210,38 @@ export function resolveTokens(tokens: Map<string, RawToken>): ThemeTokens {
     }
   }
   const resolved: ThemeTokens = {};
+  // The aliases from each resolved token to its value, so a cached target still counts (rule 4).
+  const depths = new Map<string, number>();
   const resolve = (path: string, chain: string[]): ThemeValue | undefined => {
     const known = resolved[path];
     if (known !== undefined) return known;
     const token = all.get(path);
     if (token === undefined) return path === "color.highlight" ? findHighlight(chain) : undefined;
     const target = typeof token.raw === "string" ? ALIAS.exec(token.raw)?.[1] : undefined;
-    if (target === undefined) {
-      const value = toValue(token.type, token.raw);
-      resolved[path] = value;
-      return value;
-    }
-    const where = token.pointer;
-    if (chain.includes(path) || chain.length >= ALIAS_LIMIT) {
-      throw new ThemeFault(
-        `The alias of \`${path}\` is not valid, because its chain loops or has more than ${ALIAS_LIMIT} steps.`,
-        "Point the alias at a design token with a value.",
-        where,
-      );
-    }
+    const value =
+      target === undefined
+        ? toValue(token.type, token.raw)
+        : resolveAlias(path, token, target, chain);
+    if (value !== undefined) resolved[path] = value;
+    return value;
+  };
+  // One alias: its target, with the faults of rule 4 and the depth of its chain.
+  const resolveAlias = (
+    path: string,
+    token: RawToken,
+    target: string,
+    chain: string[],
+  ): ThemeValue | undefined => {
+    if (chain.includes(path) || chain.length >= ALIAS_LIMIT)
+      throw toChainFault(path, token.pointer);
     const value = resolve(target, [...chain, path]);
-    if (value === undefined) {
-      // A default that names an absent required token stays absent; rule 11 reports that token.
-      if (token.pointer === "") return undefined;
-      throw new ThemeFault(
-        `The alias \`{${target}}\` of \`${path}\` has no design token to point at.`,
-        "Point the alias at a design token of the theme.",
-        where,
-      );
-    }
-    if (value.type !== token.type) {
-      throw new ThemeFault(
-        `The alias \`{${target}}\` of \`${path}\` is not valid, because it names a \`${value.type}\` token.`,
-        `Point the alias at a \`${token.type}\` token.`,
-        where,
-      );
-    }
-    resolved[path] = value;
+    // A default that names an absent required token stays absent; rule 11 reports that token.
+    if (value === undefined && token.pointer === "") return undefined;
+    const fault = findTargetFault(path, target, token, value);
+    if (fault !== undefined) throw fault;
+    const depth = (depths.get(target) ?? 0) + 1;
+    if (depth > ALIAS_LIMIT) throw toChainFault(path, token.pointer);
+    depths.set(path, depth);
     return value;
   };
   // The `color.highlight` default, when the theme has none: 25% accent on the background.

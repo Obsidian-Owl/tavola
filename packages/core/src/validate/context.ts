@@ -2,6 +2,7 @@
 import type { Diagnostic, Node, Root } from "@tavola/schemas";
 import type { YamlNode } from "../yaml/index.ts";
 import { ASSET_START } from "../parse/split-regions.ts";
+import { toThemeAssetPath } from "../theme/find-theme-source.ts";
 
 /** One problem before it has a severity and a full location. Offsets are UTF-8 bytes. */
 export interface DiagnosticDraft {
@@ -196,7 +197,5 @@ export function findThemeName(context: Context): string | undefined {
 
 /** The path of the theme asset that the `theme` key names, if any (themes and PDF §3, R-PKG-009). */
 export function findThemeAsset(context: Context): string | undefined {
-  const theme = findThemeName(context);
-  // Only a private `x-` theme can live in the file.
-  return theme?.startsWith("x-") === true ? `assets/${theme}.resolver.json` : undefined;
+  return toThemeAssetPath(findThemeName(context));
 }

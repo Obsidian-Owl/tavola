@@ -3,7 +3,7 @@
  * design tokens into CSS custom properties, a Vega-Lite `config` and Mermaid `themeVariables`.
  * No output depends on a library default.
  */
-import type { ThemeColor, ThemeContexts, ThemeTokens, ThemeValue } from "@tavola/core";
+import type { ThemeContexts, ThemeTokens, ThemeValue } from "@tavola/core";
 
 /** The Vega-Lite `config` of one context. The chart code takes it as given. */
 export interface ChartThemeConfig {
@@ -97,31 +97,6 @@ const GENERIC_FONTS = new Set([
 ]);
 
 /** The colour spaces that CSS writes with their own function. Others use `color()`. */
-const FUNCTION_SPACES: Readonly<Record<string, string>> = {
-  hsl: "hsl",
-  hwb: "hwb",
-  lab: "lab",
-  lch: "lch",
-  oklab: "oklab",
-  oklch: "oklch",
-};
-/** A component as CSS reads it: a finite number or `none`. Else undefined. */
-function toComponent(component: number | "none"): string | undefined {
-  if (component === "none") return "none";
-  return Number.isFinite(component) ? String(component) : undefined;
-}
-
-/** The CSS notation of a colour: `hex` for `srgb`, else the notation of its space (FR-005). */
-function toCssColour(color: ThemeColor): string {
-  if (color.colorSpace === "srgb") return color.hex;
-  const parts = color.components.map((component) => toComponent(component));
-  if (parts.some((part) => part === undefined)) return color.hex;
-  const name = FUNCTION_SPACES[color.colorSpace];
-  return name === undefined
-    ? `color(${color.colorSpace} ${parts.join(" ")})`
-    : `${name}(${parts.join(" ")})`;
-}
-
 /** A font list for CSS: each name quoted, except the generic family keywords. */
 function toCssFonts(names: readonly string[]): string {
   return names.map((name) => (GENERIC_FONTS.has(name) ? name : `"${name}"`)).join(", ");
@@ -133,7 +108,7 @@ function toCssValue(value: ThemeValue, path: string): string {
   if (value.type === "dimension") return `${value.value}px`;
   if (value.type === "number")
     return path === "layout.doc-measure" ? `${value.value}ch` : String(value.value);
-  return toCssColour(value);
+  return value.hex;
 }
 
 function getHex(tokens: ThemeTokens, path: string): string {
@@ -225,10 +200,12 @@ export function compileTheme(contexts: ThemeContexts): CompiledTheme {
     const lightValue = light[path];
     if (lightValue?.type !== "color") continue;
     const darkValue = dark?.[path];
+    // Each colour is its `hex`, the value that the contrast gate checked, in any colour space
+    // (FR-005). O63 asks how the CSS could carry the colour in its own space.
     properties[name] =
       darkValue?.type === "color"
-        ? `light-dark(${toCssColour(lightValue)}, ${toCssColour(darkValue)})`
-        : toCssColour(lightValue);
+        ? `light-dark(${lightValue.hex}, ${darkValue.hex})`
+        : lightValue.hex;
   }
   for (const [name, path] of VALUE_PROPERTIES) {
     const value = light[path];

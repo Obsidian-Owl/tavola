@@ -28,7 +28,6 @@ interface ParseReply {
   assets: [string, Uint8Array][];
   /** The theme that the parse Worker picked and compiled (feature 031 FR-006). */
   theme: {
-    name: string;
     compiled: CompiledTheme;
     fallback?: { rule: string; message: string };
   };

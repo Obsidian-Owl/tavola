@@ -7,9 +7,9 @@ import { decodeUtf8 } from "../parse/decode-utf8.ts";
 import { findContrastFaults } from "./contrast.ts";
 import {
   type RawToken,
-  readKey,
-  readList,
-  readTokens,
+  findKey,
+  toList,
+  collectTokens,
   resolveTokens,
   ThemeFault,
 } from "./resolve-theme.ts";
@@ -50,9 +50,9 @@ function parseJson(bytes: Uint8Array): { value: unknown } | undefined {
 /** Rule 7: each `srgb` channel times 255, rounded, equals its `hex` byte. */
 function findHexMismatch(tokens: ReadonlyMap<string, RawToken>): RawToken | undefined {
   for (const token of tokens.values()) {
-    if (token.type !== "color" || readKey(token.raw, "colorSpace") !== "srgb") continue;
-    const hex = String(readKey(token.raw, "hex"));
-    const matches = readList(readKey(token.raw, "components")).every((component, at) => {
+    if (token.type !== "color" || findKey(token.raw, "colorSpace") !== "srgb") continue;
+    const hex = String(findKey(token.raw, "hex"));
+    const matches = toList(findKey(token.raw, "components")).every((component, at) => {
       const channel = typeof component === "number" ? Math.round(component * 255) : 0;
       return channel === Number.parseInt(hex.slice(1 + at * 2, 3 + at * 2), 16);
     });
@@ -64,11 +64,11 @@ function findHexMismatch(tokens: ReadonlyMap<string, RawToken>): RawToken | unde
 /** The raw tokens of the base set, then of one context, later ones winning. */
 function readContext(theme: unknown, name: string): Map<string, RawToken> {
   const tokens = new Map<string, RawToken>();
-  readList(readKey(theme, "sets", "base", "sources")).forEach((source, at) =>
-    readTokens(source, `/sets/base/sources/${at}`, tokens),
+  toList(findKey(theme, "sets", "base", "sources")).forEach((source, at) =>
+    collectTokens(source, `/sets/base/sources/${at}`, tokens),
   );
-  readList(readKey(theme, "modifiers", "mode", "contexts", name)).forEach((document, at) =>
-    readTokens(document, `${CONTEXTS_POINTER}/${name}/${at}`, tokens),
+  toList(findKey(theme, "modifiers", "mode", "contexts", name)).forEach((document, at) =>
+    collectTokens(document, `${CONTEXTS_POINTER}/${name}/${at}`, tokens),
   );
   return tokens;
 }
@@ -127,7 +127,7 @@ export function validateTheme(bytes: Uint8Array): ThemeResult {
   if (mismatch !== undefined) return describeMismatch(mismatch);
   const theme = parsed.value;
   const names = ["light", "dark"].filter(
-    (name) => readKey(theme, "modifiers", "mode", "contexts", name) !== undefined,
+    (name) => findKey(theme, "modifiers", "mode", "contexts", name) !== undefined,
   );
   const resolved: Partial<Record<string, ThemeTokens>> = {};
   for (const name of names) {
