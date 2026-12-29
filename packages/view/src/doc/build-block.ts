@@ -188,7 +188,13 @@ export class BlockBuilder {
     const body = Object.fromEntries(Object.entries(params));
     if (name === "chart") {
       // Pins §10: at most 100 charts in a file; a later chart shows its source as a rich block.
-      if (this.#context.charts.length >= CHART_LIMIT) return undefined;
+      if (this.#context.charts.length >= CHART_LIMIT)
+        return [
+          this.#buildRichBlock(
+            node,
+            "The file has more than 100 charts, so this one shows its source.",
+          ),
+        ];
       const { figure, slot } = buildChartFigure(
         body,
         status === "ok",
@@ -211,7 +217,7 @@ export class BlockBuilder {
     return [figure];
   }
 
-  #buildRichBlock(node: Node): HTMLElement {
+  #buildRichBlock(node: Node, reason?: string): HTMLElement {
     const figure = makeElement("figure", "tav-rich-block");
     setNodeId(figure, node);
     const name = readText(node, "name") ?? "block";
@@ -232,7 +238,7 @@ export class BlockBuilder {
     const note = makeElement(
       "p",
       "tav-rich-block-note",
-      RICH_BLOCK_NOTES[status] ?? RICH_BLOCK_NOTES.unsupported,
+      reason ?? RICH_BLOCK_NOTES[status] ?? RICH_BLOCK_NOTES.unsupported,
     );
     const source = makeElement("details", "tav-rich-block-source");
     const pre = makeElement("pre");

@@ -36,7 +36,11 @@ export function buildCellBudget(): CellBudget {
 }
 
 /** Reads the data of a `dataset` block or of an inline chart `data` mapping, within the budget. */
+const OVER_BUDGET = "The file has more than 2,000,000 CSV cells.";
+
 export function parseBlockData(body: Record<string, unknown>, budget: CellBudget): ChartData {
+  // A spent budget refuses the block before its parse, so later blocks cost nothing.
+  if (budget.left < 0) return { reason: OVER_BUDGET };
   const { fields, csv } = body;
   if (
     typeof csv !== "string" ||
@@ -49,7 +53,7 @@ export function parseBlockData(body: Record<string, unknown>, budget: CellBudget
   const { table, diagnostics } = parseDatasetCsv(csv, Object.fromEntries(Object.entries(fields)));
   if (table !== undefined) {
     budget.left -= table.rows.length * table.columns.length;
-    return budget.left < 0 ? { reason: "The file has more than 2,000,000 CSV cells." } : { table };
+    return budget.left < 0 ? { reason: OVER_BUDGET } : { table };
   }
   return { reason: toDataReason(diagnostics[0]) };
 }

@@ -17,3 +17,9 @@ test("the CSV cell budget of a file holds at its edge and gives a reason past it
 test("one cell past the budget gives the reason", () => {
   expect(parseBlockData(BODY, { left: 3 })).toEqual(REASON);
 });
+
+test("a spent budget refuses a block without parsing it", () => {
+  // Bad CSV would give a CSV reason if the block were parsed.
+  const bad = { fields: { one: "integer" }, csv: 'one\n"open\n' };
+  expect(parseBlockData(bad, { left: -1 })).toEqual(REASON);
+});
