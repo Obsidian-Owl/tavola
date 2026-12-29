@@ -5,7 +5,7 @@
 > - **Who:** the project lead, who reviews this spec, and the sessions that plan SL-22, SL-23, SL-63 and SL-67.
 > - **Decision:** approve the briefs, the builds, the judging and the need classes that turn the builds into a verdict.
 
-**Status:** draft. **Read next:** [brief](brief.md#1-problem), [EXP-23](../../docs/architecture/experiments.md#1-product-experiments), [theme file](../../docs/architecture/themes-and-pdf.md#2-theme-file).
+**Status:** draft. **Read next:** [report](report.md#1-verdict), [brief](brief.md#1-problem), [EXP-23](../../docs/architecture/experiments.md#1-product-experiments), [theme file](../../docs/architecture/themes-and-pdf.md#2-theme-file).
 
 ## 1. Journey
 
