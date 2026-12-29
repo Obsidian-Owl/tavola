@@ -1,0 +1,114 @@
+[
+ {
+  "brief": "B4",
+  "web": "R2",
+  "left": "T1",
+  "right": "R2",
+  "n": 1
+ },
+ {
+  "brief": "B7",
+  "web": "R4",
+  "left": "R4",
+  "right": "T1",
+  "n": 2
+ },
+ {
+  "brief": "B2",
+  "web": "R2",
+  "left": "T1",
+  "right": "R2",
+  "n": 3
+ },
+ {
+  "brief": "B4",
+  "web": "R4",
+  "left": "R4",
+  "right": "T1",
+  "n": 4
+ },
+ {
+  "brief": "B8",
+  "web": "R4",
+  "left": "T1",
+  "right": "R4",
+  "n": 5
+ },
+ {
+  "brief": "B3",
+  "web": "R4",
+  "left": "T1",
+  "right": "R4",
+  "n": 6
+ },
+ {
+  "brief": "B1",
+  "web": "R3",
+  "left": "T1",
+  "right": "R3",
+  "n": 7
+ },
+ {
+  "brief": "B6",
+  "web": "R3",
+  "left": "T1",
+  "right": "R3",
+  "n": 8
+ },
+ {
+  "brief": "B3",
+  "web": "R2",
+  "left": "R2",
+  "right": "T1",
+  "n": 9
+ },
+ {
+  "brief": "B2",
+  "web": "R3",
+  "left": "R3",
+  "right": "T1",
+  "n": 10
+ },
+ {
+  "brief": "B7",
+  "web": "R3",
+  "left": "T1",
+  "right": "R3",
+  "n": 11
+ },
+ {
+  "brief": "B1",
+  "web": "R4",
+  "left": "T1",
+  "right": "R4",
+  "n": 12
+ },
+ {
+  "brief": "B5",
+  "web": "R3",
+  "left": "R3",
+  "right": "T1",
+  "n": 13
+ },
+ {
+  "brief": "B6",
+  "web": "R2",
+  "left": "T1",
+  "right": "R2",
+  "n": 14
+ },
+ {
+  "brief": "B5",
+  "web": "R2",
+  "left": "T1",
+  "right": "R2",
+  "n": 15
+ },
+ {
+  "brief": "B8",
+  "web": "R2",
+  "left": "T1",
+  "right": "R2",
+  "n": 16
+ }
+]
