@@ -1,0 +1,66 @@
+{
+  "B3": [
+    {
+      "op": "after",
+      "target": {
+        "kind": "richBlock",
+        "value": "hot-nights-by-suburb"
+      },
+      "name": "acme.map",
+      "params": {
+        "id": "hot-nights-map",
+        "title": "Hot nights by suburb, 2026, mapped",
+        "description": "Harbour Flats and Central have the most hot nights; Sandy Point and Cape Ross have the fewest.",
+        "data": {
+          "fields": {
+            "suburb": {
+              "type": "string",
+              "title": "Suburb"
+            },
+            "nights": {
+              "type": "integer",
+              "title": "Hot nights, 2026"
+            }
+          },
+          "csv": "suburb,nights\nHarbour Flats,41\nCentral,38\nMillbrook,31\nEastgate,27\nNorthcliff,19\nSandy Point,14\nCape Ross,12\n"
+        },
+        "region": "suburb",
+        "value": "nights",
+        "region-title": "Suburb"
+      }
+    }
+  ],
+  "B5": [
+    {
+      "op": "replace",
+      "target": {
+        "kind": "code",
+        "value": "math"
+      },
+      "name": "acme.math",
+      "params": {
+        "id": "ndcg-formula",
+        "title": "nDCG at rank 10",
+        "description": "nDCG@10 is one over Z times the sum, for i from 1 to 10, of 2 to the rel i minus 1, over log base 2 of i plus 1."
+      }
+    }
+  ],
+  "B7": [
+    {
+      "op": "after",
+      "target": {
+        "kind": "heading",
+        "value": "regions"
+      },
+      "name": "acme.map",
+      "params": {
+        "id": "load-map",
+        "title": "Load by region, 18:00, mapped",
+        "description": "Central carries the highest load, 2,910 MW, and Highlands the lowest, 610 MW.",
+        "data": "snapshot",
+        "region": "region",
+        "value": "load"
+      }
+    }
+  ]
+}

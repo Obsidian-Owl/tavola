@@ -1,0 +1,507 @@
+/* EXP-23 T1/T2 mock style sheet. One versioned style sheet for both views (views-and-deck §8 page contract).
+   The theme sets only the --tav-* custom properties (themes-and-pdf §4), written through the CSSOM by theme.ts.
+   Every rule names the spec line that allows it. "viewer default" marks a value the spec leaves open. */
+
+/* themes-and-pdf §4 last row: the mode context sets color-scheme; light-dark() pairs follow it (VIE-12). */
+:root[data-tav-mode="light"] { color-scheme: light; }
+/* themes-and-pdf §4 last row (dark half of the pair above). */
+:root[data-tav-mode="dark"] { color-scheme: dark; }
+
+/* views-and-deck §8 Column: base size from size.doc-base (themes-and-pdf §2 token size.doc-base). */
+html { font-size: var(--tav-size-doc-base); -webkit-text-size-adjust: 100%; }
+
+/* pins §15 Narrow base size: 16 px below 600 px of viewport width (views-and-deck §8 Column). */
+@media (width < 600px) { html { font-size: 16px; } }
+
+/* themes-and-pdf §2 roles background (page) and text (body text); token font.body. Line height: viewer default (main doc-view.css). */
+body { margin: 0; background: var(--tav-color-background); color: var(--tav-color-text); font-family: var(--tav-font-body); line-height: 1.6; text-rendering: optimizeLegibility; }
+
+/* views-and-deck §8 Contents place: one column below the wide width (pins §15). */
+.tav-layout { display: grid; grid-template-columns: minmax(0, 1fr); }
+
+/* views-and-deck §8 Column: one column; padding in space units (themes-and-pdf §2 token size.space-unit; viewer default multiples). */
+.tav-main { min-width: 0; padding: calc(var(--tav-space-unit) * 5) calc(var(--tav-space-unit) * 2.5) calc(var(--tav-space-unit) * 12); }
+
+/* views-and-deck §8 Contents place: the side panel shows only on a wide screen. */
+.tav-contents-panel { display: none; }
+
+/* views-and-deck §8 Contents place: a sticky side panel at 1200 px or more; pins §15 Contents side panel 280 px. */
+@media (width >= 1200px) {
+  /* views-and-deck §8: two columns only when the panel shows (pins §15 panel width). */
+  .tav-layout:has(> .tav-contents-panel:not([hidden])) { grid-template-columns: 280px minmax(0, 1fr); }
+  /* views-and-deck §8 Contents place: sticky side panel; pins §15 panel width 280 px; padding and size viewer default. */
+  .tav-contents-panel:not([hidden]) { display: block; position: sticky; top: 0; align-self: start; box-sizing: border-box; width: 280px; max-height: 100vh; overflow-y: auto; padding: calc(var(--tav-space-unit) * 5) calc(var(--tav-space-unit) * 2) calc(var(--tav-space-unit) * 4) calc(var(--tav-space-unit) * 3); font-size: 0.8rem; }
+  /* views-and-deck §8 Contents place: the top disclosure is for other screens only. */
+  .tav-contents-toggle { display: none; }
+  /* views-and-deck §8 Column: more top space beside the panel on a wide screen (viewer default). */
+  .tav-main { padding-top: calc(var(--tav-space-unit) * 8); }
+}
+
+/* views-and-deck §8 Contents list: a plain list of links (viewer default list style). */
+.tav-contents-panel ol, .tav-contents-inline ol { list-style: none; margin: 0; padding: 0; }
+
+/* views-and-deck §8 Contents list; themes-and-pdf §2 role text-muted (metadata). Spacing viewer default. */
+.tav-contents-panel a, .tav-contents-inline a { display: block; padding: 0.32em 0.7em; border-left: 2px solid transparent; color: var(--tav-color-text-muted); text-decoration: none; line-height: 1.35; }
+
+/* views-and-deck §8 Contents list hover; themes-and-pdf §2 role text. */
+.tav-contents-panel a:hover, .tav-contents-inline a:hover { color: var(--tav-color-text); }
+
+/* views-and-deck §8 Contents list "marks the current section"; themes-and-pdf §2 role accent "current contents entry". */
+.tav-contents-panel a[aria-current], .tav-contents-inline a[aria-current] { border-left-color: var(--tav-color-accent); color: var(--tav-color-text); font-weight: 600; }
+
+/* views-and-deck §8 Contents list holds levels 1 to 3; level 3 indents (viewer default). */
+.tav-contents-level-3 a { padding-left: 1.7em; }
+
+/* views-and-deck §8 Contents place: a disclosure at the top on other screens; themes-and-pdf §2 roles surface (disclosures) and border (control edges). */
+.tav-contents-toggle { max-width: 960px; margin: 0 auto calc(var(--tav-space-unit) * 3); border: 1px solid var(--tav-color-border); border-radius: 8px; background: var(--tav-color-surface); font-size: 0.85rem; }
+
+/* views-and-deck §8 Contents place (disclosure summary); viewer default spacing. */
+.tav-contents-toggle summary { padding: 0.7em 1em; cursor: pointer; font-weight: 600; }
+
+/* views-and-deck §8 Contents place (disclosure body); viewer default spacing. */
+.tav-contents-inline { padding: 0 0.6em 0.8em; }
+
+/* views-and-deck §8 Wide content: the article spans up to the wide content width (pins §15: 960 px). */
+.tav-doc { max-width: 960px; margin: 0 auto; overflow-wrap: break-word; }
+
+/* views-and-deck §8 Column: text keeps the measure from layout.doc-measure (themes-and-pdf §2 token, in ch); wide content is exempt. */
+.tav-doc > :not(.tav-table-scroll, figure, .tav-code, .tav-grid, section), .tav-footnotes > * { max-width: var(--tav-layout-doc-measure); margin-left: auto; margin-right: auto; }
+
+/* format §6 / views-and-deck §3 Footnote list: the notes are text, so they keep the measure. */
+.tav-doc > .tav-footnotes { max-width: var(--tav-layout-doc-measure); margin-left: auto; margin-right: auto; }
+
+/* views-and-deck §8 Wide content: figures, tables and code use the wide width (pins §15). */
+.tav-doc > :is(.tav-table-scroll, figure, .tav-code, .tav-grid) { max-width: 960px; margin-left: auto; margin-right: auto; }
+
+/* themes-and-pdf §2 token font.heading (heading type). Line height and balance: viewer default. */
+.tav-doc :is(h1, h2, h3, h4, h5, h6) { font-family: var(--tav-font-heading); line-height: 1.2; letter-spacing: -0.01em; scroll-margin-top: calc(var(--tav-space-unit) * 2); text-wrap: balance; }
+
+/* themes-and-pdf §2 token font.heading; H1 size: viewer default type scale. */
+.tav-doc h1 { font-size: 2.4rem; font-weight: 700; margin: 0.2em 0 0.35em; }
+
+/* themes-and-pdf §2 token font.heading; H2 size: viewer default type scale. */
+.tav-doc h2 { font-size: 1.6rem; font-weight: 700; margin: 2.2em 0 0.6em; }
+
+/* themes-and-pdf §2 token font.heading; H3 size: viewer default type scale. */
+.tav-doc h3 { font-size: 1.22rem; font-weight: 650; margin: 1.8em 0 0.5em; }
+
+/* themes-and-pdf §2 token font.heading; H4 to H6 sizes: viewer default type scale. */
+.tav-doc :is(h4, h5, h6) { font-size: 1rem; margin: 1.6em 0 0.4em; }
+
+/* themes-and-pdf §2 role text-muted (metadata) for the lowest heading levels; viewer default. */
+.tav-doc :is(h5, h6) { color: var(--tav-color-text-muted); }
+
+/* Block spacing of the doc view: viewer default (main doc-view.css). */
+.tav-doc :is(p, ul, ol, blockquote) { margin-top: 0; margin-bottom: 1em; }
+
+/* format §6 rule 6 / views-and-deck §3 Front matter row: description under the H1; themes-and-pdf §2 role text-muted. Size viewer default. */
+.tav-doc .tav-description { font-size: 1.2rem; line-height: 1.5; color: var(--tav-color-text-muted); margin-bottom: 1.6em; }
+
+/* themes-and-pdf §2 role link. Underline offset: viewer default. */
+.tav-doc a { color: var(--tav-color-link); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+
+/* themes-and-pdf §2 optional token color.link-visited. */
+.tav-doc a:visited { color: var(--tav-color-link-visited); }
+
+/* themes-and-pdf §2 role focus: keyboard focus ring on tab stops (a slide title that takes focus by script, views-and-deck §8, is not a tab stop). Width and offset: viewer default. */
+:is(a, button, summary, [tabindex]:not([tabindex="-1"])):focus-visible { outline: 2px solid var(--tav-color-focus); outline-offset: 2px; border-radius: 4px; }
+
+/* Lists: viewer default indent (main doc-view.css). */
+.tav-doc :is(ul, ol) { padding-left: 1.5em; }
+
+/* Lists: viewer default item spacing (main doc-view.css). */
+.tav-doc li + li { margin-top: 0.25em; }
+
+/* Task lists: viewer default (main doc-view.css). */
+.tav-doc li.tav-task { list-style: none; margin-left: -1.5em; }
+
+/* Task lists: viewer default (main doc-view.css). */
+.tav-doc li.tav-task input { margin: 0 0.5em 0 0; vertical-align: -0.1em; }
+
+/* views-and-deck §3: a block quote with no marker is a block quote; themes-and-pdf §2 role border (rule) and text. Size viewer default. */
+.tav-doc blockquote { margin-left: 0; margin-right: 0; padding: 0.1em 1.1em; border-left: 3px solid var(--tav-color-border); font-family: var(--tav-font-heading); font-size: 1.25rem; line-height: 1.45; }
+
+/* views-and-deck §4: [!slide] content shows in the doc view with an accent rule; themes-and-pdf §2 role accent. */
+.tav-slide-marker { padding: 0.1em 1.1em; border-left: 3px solid var(--tav-color-accent); margin-bottom: 1em; }
+
+/* views-and-deck §3 Thematic break: a rule; themes-and-pdf §2 role border (rules). */
+.tav-doc hr { border: 0; border-top: 1px solid var(--tav-color-border); margin: 2.5em auto; }
+
+/* themes-and-pdf §2 token font.mono; size viewer default. */
+.tav-doc :is(code, kbd, pre) { font-family: var(--tav-font-mono); font-size: 0.86em; }
+
+/* themes-and-pdf §2 role surface: code blocks (applied to inline code too); viewer default padding. */
+.tav-doc :not(pre) > code { padding: 0.12em 0.36em; border-radius: 4px; background: var(--tav-color-surface); }
+
+/* Keyboard input: themes-and-pdf §2 roles border (control edges) and surface; viewer default (main doc-view.css). */
+.tav-doc kbd { padding: 0.1em 0.4em; border: 1px solid var(--tav-color-border); border-radius: 4px; background: var(--tav-color-surface); }
+
+/* views-and-deck §3 Code block: code; viewer default spacing. */
+.tav-code { position: relative; margin: 0 0 1.4em; }
+
+/* Code language label: themes-and-pdf §2 role text-muted (metadata), token font.mono; viewer default (main doc-view.css). */
+.tav-code-lang { position: absolute; top: 0.5em; right: 0.8em; color: var(--tav-color-text-muted); font-family: var(--tav-font-mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* themes-and-pdf §2 role surface: code blocks. Padding and radius: viewer default. */
+.tav-doc pre { margin: 0; padding: 1em 1.2em; overflow-x: auto; border-radius: 8px; background: var(--tav-color-surface); line-height: 1.5; }
+
+/* format §8: raw HTML shows as text; viewer default wrapping (main doc-view.css). */
+.tav-doc pre.tav-html { white-space: pre-wrap; margin-bottom: 1em; }
+
+/* views-and-deck §8 Wide content: a wide table scrolls in a scroll container that takes keyboard focus. */
+.tav-table-scroll { overflow-x: auto; margin: 0 0 1.6em; }
+
+/* components §3 Display: number columns use digits of equal width; table size viewer default. */
+.tav-doc table { width: 100%; border-collapse: collapse; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+
+/* themes-and-pdf §2 role border: table rules. Cell padding: viewer default. */
+.tav-doc :is(th, td) { padding: 0.6em 0.9em; border-bottom: 1px solid var(--tav-color-border); text-align: left; vertical-align: top; }
+
+/* themes-and-pdf §2 role surface: table headers. */
+.tav-doc th { padding: 0; background: var(--tav-color-surface); font-weight: 600; white-space: nowrap; }
+
+/* GFM alignment / components §3 Display: number and integer columns align right. */
+.tav-doc .tav-align-right { text-align: right; }
+
+/* GFM alignment: centre. */
+.tav-doc .tav-align-center { text-align: center; }
+
+/* components §3 Display: each column header is a sort button with aria-sort; viewer default button reset. */
+.tav-sort { all: unset; box-sizing: border-box; display: block; width: 100%; padding: 0.6em 0.9em; cursor: pointer; text-align: inherit; }
+
+/* components §3 Display: the sort state shows beside the header (aria-sort); themes-and-pdf §2 role text-muted. */
+th[aria-sort="ascending"] .tav-sort::after { content: " ▲"; font-size: 0.7em; color: var(--tav-color-text-muted); }
+
+/* components §3 Display (descending state). */
+th[aria-sort="descending"] .tav-sort::after { content: " ▼"; font-size: 0.7em; color: var(--tav-color-text-muted); }
+
+/* components §3 caption: the title, the description, then "Source"; table caption at the top (viewer default). */
+.tav-doc caption { caption-side: top; text-align: left; padding-bottom: 0.8em; }
+
+/* views-and-deck §3 GitHub alert: callout; layout-blocks §6 titled callout. themes-and-pdf §2 roles accent (rule) and surface. UNSURE: no role names callouts. */
+.tav-alert { margin: 0 auto 1.4em; padding: 0.9em 1.2em; border-left: 3px solid var(--tav-color-accent); border-radius: 0 8px 8px 0; background: var(--tav-color-surface); }
+
+/* Callout content spacing: viewer default. */
+.tav-alert > :last-child { margin-bottom: 0; }
+
+/* layout-blocks §7 Colour: the alert kind name states the tone in text; themes-and-pdf §2 role text-muted. */
+.tav-alert-label { color: var(--tav-color-text-muted); font-weight: 600; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 0.25em; }
+
+/* layout-blocks §6: a titled callout shows its title; token font.heading. */
+.tav-alert-title { font-family: var(--tav-font-heading); font-weight: 700; font-size: 1.08rem; margin-bottom: 0.35em; }
+
+/* format §9 / R-LAY-103: an invalid container shows its label as a paragraph. */
+.tav-container-label { font-weight: 600; }
+
+/* format §9: an invalid container keeps its children in place; viewer default spacing. */
+.tav-container { margin-bottom: 1em; }
+
+/* views-and-deck §3: a paragraph with one image is a figure; viewer default sizing. */
+.tav-doc img { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 6px; }
+
+/* views-and-deck §3 Figure; spacing viewer default. */
+.tav-figure { margin: 0 0 1.6em; }
+
+/* FR-008 on main: an absent image shows its alt text; themes-and-pdf §2 roles border and text-muted. */
+.tav-image-missing { display: inline-block; padding: 0.3em 0.6em; border: 1px dashed var(--tav-color-border); border-radius: 6px; color: var(--tav-color-text-muted); font-size: 0.85em; }
+
+/* components §7 placeholder; themes-and-pdf §2 roles border (frame) and surface. */
+.tav-rich-block { margin: 0 0 1.6em; padding: 1.1em 1.3em; border: 1px solid var(--tav-color-border); border-radius: 8px; background: var(--tav-color-surface); }
+
+/* components §4 title and description: the visible caption of each rich block; viewer default stack. */
+figure > figcaption, .tav-caption { display: grid; gap: 0.15em; }
+
+/* components §4 title: the visible title; token font.heading. Weight viewer default. */
+.tav-rich-block-title { font-family: var(--tav-font-heading); font-weight: 650; font-size: 1.02rem; color: var(--tav-color-text); }
+
+/* components §4 description: the visible caption; themes-and-pdf §2 role text-muted (captions). */
+.tav-rich-block-description, .tav-rich-block-note { color: var(--tav-color-text-muted); font-size: 0.86rem; line-height: 1.45; }
+
+/* components §7 placeholder status line; viewer default spacing. */
+.tav-rich-block-note { margin: 0.6em 0; }
+
+/* components §7 "Show source" disclosure; themes-and-pdf §2 role surface (disclosures). */
+.tav-rich-block-source pre { margin-top: 0.6em; }
+
+/* U54 hidden comment disclosure; themes-and-pdf §2 role border; viewer default (main doc-view.css). */
+.tav-comment { display: inline-block; margin: 0 0 1em; padding: 0.1em 0.6em; border: 1px dashed var(--tav-color-border); border-radius: 6px; }
+
+/* security §3: a link that may not open shows as text; themes-and-pdf §2 role text-muted. */
+.tav-link-text { color: var(--tav-color-text-muted); }
+
+/* Footnote references: viewer default (main doc-view.css). */
+.tav-footnote-ref a { text-decoration: none; font-weight: 600; padding: 0 0.1em; }
+
+/* Footnote list at the end (views-and-deck §3 Footnote definition); themes-and-pdf §2 role text-muted; border role for its rule. */
+.tav-footnotes { margin-top: 3em; padding-top: 1em; border-top: 1px solid var(--tav-color-border); font-size: 0.88rem; color: var(--tav-color-text-muted); }
+
+/* Footnote heading size: viewer default. */
+.tav-doc h2.tav-footnotes-title { font-size: 1.05rem; margin-top: 0; }
+
+/* Footnote back link: viewer default. */
+.tav-footnote-back { margin-left: 0.4em; text-decoration: none; }
+
+/* ---- Rich blocks: chart, diagram, extension, dataset (components §3 to §6, §10) ---- */
+
+/* views-and-deck §8 Wide content: charts, diagrams and tables use up to 960 px. Spacing viewer default. */
+:is(.tav-chart, .tav-diagram, .tav-extension, .tav-dataset, .tav-kpi) { position: relative; margin: 0.4em 0 2em; }
+
+/* components §6: before the engine loads, each block shows its title and description at a set size; plot spacing viewer default. */
+.tav-plot { margin-top: 0.9em; min-height: 2em; }
+
+/* scene-format §4 SVG output; it scales down to the column (viewer default). */
+.tav-scene { position: relative; }
+
+/* scene-format §4 SVG output scales to its column width (viewer default). */
+.tav-scene svg { display: block; max-width: 100%; height: auto; overflow: visible; }
+
+/* components §4 Hover or focus: a plain-text panel; themes-and-pdf §2 roles background, border (control edges) and text. */
+.tav-detail { position: absolute; z-index: 3; pointer-events: none; min-width: 8em; max-width: 18em; padding: 0.5em 0.7em; border: 1px solid var(--tav-color-border); border-radius: 6px; background: var(--tav-color-background); color: var(--tav-color-text); font-size: 0.8rem; line-height: 1.4; }
+
+/* components §4 detail panel: its first line is the x value (viewer default weight). */
+.tav-detail-title { font-weight: 600; }
+
+/* components §4 Screen reader: a polite ARIA live region, not shown on screen. */
+.tav-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* components §4 "Show data" / §9 "Show text"; views-and-deck §8 Chart data: a closed disclosure. Viewer default size. */
+.tav-show { margin-top: 0.6em; font-size: 0.85rem; }
+
+/* components §4 "Show data" control; themes-and-pdf §2 role text-muted. */
+.tav-show > summary { cursor: pointer; color: var(--tav-color-text-muted); width: fit-content; }
+
+/* components §4 "Show data" table spacing: viewer default. */
+.tav-show > .tav-table-scroll, .tav-show > .tav-outline { margin-top: 0.6em; }
+
+/* mermaid-subset §4 outline as a list; viewer default. */
+.tav-outline { padding-left: 1.4em; }
+
+/* components §3 "Show all" and "Copy as CSV" controls; viewer default layout. */
+.tav-controls { display: flex; gap: 0.6em; margin-top: -0.8em; }
+
+/* components §3 controls; themes-and-pdf §2 role border (control edges), text, background. Size viewer default. */
+.tav-button { font: inherit; font-size: 0.8rem; padding: 0.35em 0.8em; border: 1px solid var(--tav-color-border); border-radius: 6px; background: var(--tav-color-background); color: var(--tav-color-text); cursor: pointer; }
+
+/* ---- KPI tiles (layout-blocks §5) ---- */
+
+/* layout-blocks §5: a kpi block is one row of tiles; it wraps on a narrow screen (viewer default track size). */
+.tav-doc .tav-kpi-tiles, .tav-kpi-tiles { list-style: none; margin: 0.9em 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: calc(var(--tav-space-unit) * 1.5); }
+
+/* layout-blocks §5 tile; themes-and-pdf §2 role surface. UNSURE: no role names tiles; surface is the nearest panel role. */
+.tav-kpi-tile { display: flex; flex-direction: column; gap: 0.2em; padding: 1em 1.1em; border-radius: 8px; background: var(--tav-color-surface); }
+
+/* layout-blocks §5 tile label; themes-and-pdf §2 role text-muted. */
+.tav-kpi-label { color: var(--tav-color-text-muted); font-size: 0.82rem; line-height: 1.3; }
+
+/* layout-blocks §5 tile value: "the large figure"; token font.heading; size viewer default. */
+.tav-kpi-value { font-family: var(--tav-font-heading); font-size: 2rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+
+/* layout-blocks §5 change text: carries the direction in text; themes-and-pdf §2 role text. */
+.tav-kpi-change { font-size: 0.85rem; color: var(--tav-color-text); }
+
+/* kpi.schema tone: "It sets a colour beside the change text". UNSURE: no theme token for tones; dot drawn in a viewer default colour pair. */
+.tav-kpi-change[data-tone]::before { content: ""; display: inline-block; width: 0.55em; height: 0.55em; margin-right: 0.4em; border-radius: 50%; vertical-align: 0.05em; background: var(--tav-color-text-muted); }
+
+/* kpi.schema tone good: a colour beside the change (viewer default colour pair, as main's tip colour). UNSURE. */
+.tav-kpi-change[data-tone="good"]::before { background: light-dark(#1d7a4a, #6fd19b); }
+
+/* kpi.schema tone bad: a colour beside the change (viewer default colour pair, as main's caution colour). UNSURE. */
+.tav-kpi-change[data-tone="bad"]::before { background: light-dark(#b3261e, #ff8a80); }
+
+/* ---- Grid and cards (layout-blocks §2) ---- */
+
+/* layout-blocks §2: a grid sets its content side by side; with no columns, the viewer picks a count from cards and width (viewer default 15rem tracks). */
+.tav-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: calc(var(--tav-space-unit) * 2); margin: 0.5em 0 1.8em; }
+
+/* layout-blocks §2 columns attribute asks for 2 columns (views-and-deck §8 widths: medium and wide). */
+@media (width >= 600px) { .tav-grid[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* layout-blocks §2 columns asks for 3; on a medium width (pins §15) the viewer gives 2 (viewer default). UNSURE whether the viewer may lower an asked count. */
+@media (width >= 600px) and (width < 1200px) { .tav-grid:is([data-columns="3"], [data-columns="4"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* layout-blocks §2 columns asks for 3 or 4, given in full at the wide width (pins §15). */
+@media (width >= 1200px) {
+  /* layout-blocks §2 columns=3. */
+  .tav-grid[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* layout-blocks §2 columns=4. */
+  .tav-grid[data-columns="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* layout-blocks §2 columns=1. */
+.tav-grid[data-columns="1"] { grid-template-columns: minmax(0, 1fr); }
+
+/* layout-blocks §2: content before the first card is the grid's lead, which spans the full width. */
+.tav-grid-lead { grid-column: 1 / -1; }
+
+/* layout-blocks §2 card: a heading and the blocks after it; themes-and-pdf §2 role surface. UNSURE: no role names cards. Padding viewer default. */
+.tav-card { min-width: 0; padding: calc(var(--tav-space-unit) * 2) calc(var(--tav-space-unit) * 2.5); border-radius: 8px; background: var(--tav-color-surface); }
+
+/* layout-blocks §2 card heading sits at the top of its card (viewer default spacing). */
+.tav-card > :is(h2, h3, h4, h5, h6):first-child { margin-top: 0; }
+
+/* layout-blocks §2 card content spacing: viewer default. */
+.tav-card > :last-child { margin-bottom: 0; }
+
+/* layout-blocks §2: a rich block in a card keeps its figure spacing tight (viewer default). */
+.tav-card :is(.tav-chart, .tav-kpi, .tav-dataset) { margin-bottom: 0.4em; }
+
+/* ---- Collapsible sections (layout-blocks §3) and contents list (§4) ---- */
+
+/* layout-blocks §3: a details section; themes-and-pdf §2 role border (rules). Spacing viewer default. */
+.tav-section-details { margin: 0 auto 1.2em; border-top: 1px solid var(--tav-color-border); border-bottom: 1px solid var(--tav-color-border); }
+
+/* layout-blocks §3: adjacent details sections share one rule (viewer default). */
+.tav-section-details + .tav-section-details { margin-top: -1.2em; border-top: 0; }
+
+/* layout-blocks §3: the label shows as a summary line. Weight and padding viewer default. */
+.tav-section-details > summary { padding: 0.75em 0; cursor: pointer; font-weight: 600; }
+
+/* layout-blocks §3 body spacing: viewer default. */
+.tav-details-body { padding: 0 0 0.6em; }
+
+/* layout-blocks §4 contents list in the flow; themes-and-pdf §2 role border (rule) for its edge. Spacing viewer default. */
+.tav-toc { margin: 0 auto 2em; padding-left: 1em; border-left: 2px solid var(--tav-color-border); }
+
+/* layout-blocks §4: a label gives the list a title; themes-and-pdf §2 role text-muted (metadata). */
+.tav-toc-label { margin: 0 0 0.3em; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tav-color-text-muted); font-weight: 600; }
+
+/* layout-blocks §4 list of links; viewer default list style. */
+.tav-toc ol { list-style: none; margin: 0; padding: 0; }
+
+/* layout-blocks §4 list of links; spacing viewer default. */
+.tav-toc li { margin: 0.15em 0; }
+
+/* layout-blocks §4: headings to the depth; deeper levels indent (viewer default). */
+.tav-toc :is(.tav-toc-level-3, .tav-toc-level-4, .tav-toc-level-5, .tav-toc-level-6) { padding-left: 1em; }
+
+/* ---- Deck view (views-and-deck §2 to §6, §8; deck-model §1) ---- */
+
+/* views-and-deck §8 page contract: the deck view fills the screen; themes-and-pdf §2 role background (slide background). */
+:root[data-view="deck"] body { overflow: hidden; }
+
+/* views-and-deck §8 Narrow screens: slides show as a vertical list, so the page scrolls. */
+@media (width < 600px) { :root[data-view="deck"] body { overflow: auto; } }
+
+/* views-and-deck §8 Narrow screens: "A control opens the doc view" — shown on narrow screens only (viewer default placement). */
+.tav-doc-control { display: none; }
+
+/* views-and-deck §6: the canvas frame fills the screen; empty bands where the screen is not 16:9. */
+.tav-slide-frame { position: relative; width: 100vw; height: 100vh; overflow: hidden; background: var(--tav-color-background); }
+
+/* views-and-deck §6 / pins §14 Canvas: 1280×720 CSS px, scaled uniformly with transform: scale(). */
+.tav-canvas { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; background: var(--tav-color-background); color: var(--tav-color-text); font-size: var(--tav-size-deck-body); line-height: 1.3; }
+
+/* deck-model §1 region geometry: each region is fixed on the canvas (positions set from the table). */
+.tav-region { position: absolute; box-sizing: border-box; overflow: hidden; }
+
+/* pins §14 Title text: size.deck-title (themes-and-pdf §2 token); token font.heading. */
+.tav-region-title { display: flex; align-items: flex-end; font-family: var(--tav-font-heading); font-size: var(--tav-size-deck-title); }
+
+/* deck-model §1 title region; heading reset (viewer default). */
+.tav-slide-title { margin: 0; font-size: inherit; font-weight: 700; line-height: 1.1; letter-spacing: -0.015em; outline: none; }
+
+/* deck-model §1 `title` layout: subtitle region shows the description; pins §14 Body size; themes-and-pdf §2 role text-muted. */
+.tav-region-subtitle { font-size: var(--tav-size-deck-body); color: var(--tav-color-text-muted); }
+
+/* deck-model §1 `title` layout meta region; pins §14 text minimum 24 px; themes-and-pdf §2 role text-muted (metadata). */
+.tav-region-meta { font-size: var(--tav-size-deck-min); color: var(--tav-color-text-muted); }
+
+/* deck-model §1 regions: paragraphs inside regions (viewer default reset). */
+.tav-region p { margin: 0 0 0.4em; }
+
+
+/* themes-and-pdf §2 role accent: "section slides"; deck-model §1 `section` title region (accent rule; viewer default width). */
+.tav-layout-section .tav-region-title { border-left: 8px solid var(--tav-color-accent); padding-left: 32px; align-items: center; }
+
+/* deck-model §1 `statement` layout: title and line are centred in their regions (viewer default). */
+.tav-layout-statement .tav-region-title { align-items: flex-end; }
+
+/* deck-model §1 footer region: the slide number; pins §14 Footer 16 px; themes-and-pdf §2 role text-muted. */
+.tav-region-footer { font-size: 16px; color: var(--tav-color-text-muted); text-align: right; }
+
+/* pins §14 Body text in text cells: size.deck-body, shrinking only within the steps (deck.ts). */
+.tav-cell-text { font-size: var(--tav-size-deck-body); }
+
+/* views-and-deck §2 row 6: a cell heading at level L + 1; token font.heading; weight viewer default. */
+.tav-cell-heading { margin: 0 0 0.35em; font-family: var(--tav-font-heading); font-size: 1em; font-weight: 700; }
+
+/* views-and-deck §3: lists are text items; viewer default indent. */
+.tav-region :is(ul, ol) { margin: 0; padding-left: 1.1em; }
+
+/* views-and-deck §3 list item spacing on a slide: viewer default. */
+.tav-region li + li { margin-top: 0.3em; }
+
+/* views-and-deck §5: a text cell in a `columns` or `grid` layout; themes-and-pdf §2 role surface. UNSURE: no role names slide cells. */
+:is(.tav-layout-columns, .tav-layout-grid) .tav-cell-text { padding: 32px; border-radius: 12px; background: var(--tav-color-surface); }
+
+/* deck-model §1: the region is the most space a cell gets; a short text cell sits at its top and ends with its content (viewer default). */
+:is(.tav-layout-columns, .tav-layout-grid) .tav-cell-text { height: auto !important; max-height: 512px; }
+
+/* pins §14 Tables, code, chart labels: 24 px on a slide. */
+.tav-region :is(table, pre, code) { font-size: 24px; }
+
+/* deck-model §1: a visual fills its region (viewer default centring). */
+.tav-cell-visual { display: flex; flex-direction: column; justify-content: center; }
+
+/* deck-model §1: an image visual fits its region (viewer default). */
+.tav-cell-visual img { max-width: 100%; max-height: 512px; object-fit: contain; border-radius: 8px; }
+
+/* deck-model §1: a figure visual fills the region (viewer default reset). */
+.tav-cell-visual figure { margin: 0; }
+
+/* pins §14: chart and diagram captions on a slide at the 24 px minimum; themes-and-pdf §2 role text-muted. */
+.tav-region .tav-rich-block-description { font-size: 24px; }
+
+/* pins §14: block titles on a slide at the 24 px minimum (viewer default weight). */
+.tav-region .tav-rich-block-title { font-size: 24px; }
+
+/* layout-blocks §5 kpi as one visual cell on a slide; tiles share the row (viewer default gap). */
+.tav-region .tav-kpi-tiles, .tav-region ul.tav-kpi-tiles { padding: 0; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-top: 24px; }
+
+/* layout-blocks §5 tile on a slide; themes-and-pdf §2 role surface (UNSURE as above). Padding viewer default. */
+.tav-region .tav-kpi-tile { padding: 32px; border-radius: 12px; }
+
+/* layout-blocks §5 the large figure on a slide: viewer default 2× size.deck-title (no pins maximum for visuals). */
+.tav-region .tav-kpi-value { font-size: calc(var(--tav-size-deck-title) * 2); }
+
+/* pins §14 text minimum: tile label and change at 24 px. */
+.tav-region :is(.tav-kpi-label, .tav-kpi-change) { font-size: 24px; }
+
+/* views-and-deck §8 Narrow screens: slides as a vertical list with notes under each slide. */
+@media (width < 600px) {
+  /* views-and-deck §8: a control opens the doc view (narrow screens). Viewer default spacing. */
+  .tav-doc-control { display: block; margin: 16px auto 8px; }
+  /* views-and-deck §8 Narrow screens: vertical list (viewer default spacing). */
+  .tav-deck-list .tav-stage { display: grid; gap: 28px; padding: 12px 12px 48px; }
+  /* views-and-deck §6: each canvas scales uniformly to the list width (16:9 frame); themes-and-pdf §2 role border (frames). */
+  .tav-deck-list .tav-slide-frame { box-sizing: border-box; width: 100%; height: auto; border: 1px solid var(--tav-color-border); border-radius: 8px; }
+  /* views-and-deck §8 Narrow screens: notes under each slide; notes are body text (themes-and-pdf §2 role text). Size viewer default. */
+  .tav-slide-notes { padding: 10px 4px 0; font-size: 0.9rem; }
+}
+
+/* views-and-deck §8: notes show only in the narrow list (and the presenter window, not mocked). */
+@media (width >= 600px) { .tav-slide-notes { display: none; } }
+
+/* views-and-deck §8 Narrow screens: the notes label; themes-and-pdf §2 role text-muted (metadata). */
+.tav-notes-label { margin: 0 0 0.3em; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tav-color-text-muted); }
+
+/* ---- Print (views-and-deck §8 Print; themes-and-pdf §4: print uses the light colour scheme) ---- */
+
+/* views-and-deck §8 Print: the page number prints at the bottom centre; doc PDF 20 mm margin (themes-and-pdf §5). */
+@page { margin: 20mm; @bottom-center { content: counter(page); font-size: 9pt; } }
+
+/* views-and-deck §8 Print: light colour scheme, no contents panel or controls, no break after a heading or inside a figure or row. */
+@media print {
+  /* themes-and-pdf §4: print and PDF use the light colour scheme in v1. */
+  :root { color-scheme: light !important; }
+  /* views-and-deck §8 Print: no contents panel or controls. */
+  .tav-contents-panel, .tav-contents-toggle, .tav-controls, .tav-show, .tav-doc-control { display: none !important; }
+  /* views-and-deck §8 Print: one column. */
+  .tav-layout { display: block; }
+  /* views-and-deck §8 Print breaks: no break after a heading. */
+  .tav-doc :is(h1, h2, h3, h4, h5, h6) { break-after: avoid; }
+  /* views-and-deck §8 Print breaks: no break inside a figure or table row. */
+  .tav-doc :is(figure, tr) { break-inside: avoid; }
+  /* views-and-deck §8 Print links: the address prints after each external link. */
+  .tav-doc :is(a.tav-link-web, a.tav-link-mail)::after { content: " (" attr(href) ")"; font-size: 0.85em; word-break: break-all; }
+}
