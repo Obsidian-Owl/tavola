@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { rmSync } from "node:fs";
+import { chmodSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { run } from "../src/cli.ts";
@@ -7,6 +7,7 @@ import {
   findReportPath,
   listMutationFiles,
   MUTATION_SETS,
+  readEventReport,
   readMutantCount,
   renderScoreTable,
 } from "../src/mutation.ts";
@@ -36,14 +37,14 @@ describe("mutation score table", () => {
     );
     assert.match(table, /^## Mutation score: unit set/m);
     assert.match(table, /limits\.test\.ts/);
-    assert.match(table, /^\| All files \| 60\.0% \| 2 \| 1 \| 1 \| 1 \| 5 \|$/m);
+    assert.match(table, /^\| All files \| 60\.0% \| 2 \| 1 \| 1 \| 1 \| 0 \| 5 \|$/m);
     assert.match(
       table,
-      /^\| `packages\/core\/src\/parse\/a\.ts` \| 50\.0% \| 1 \| 1 \| 1 \| 1 \| 4 \|$/m,
+      /^\| `packages\/core\/src\/parse\/a\.ts` \| 50\.0% \| 1 \| 1 \| 1 \| 1 \| 0 \| 4 \|$/m,
     );
     assert.match(
       table,
-      /^\| `packages\/core\/src\/parse\/b\.ts` \| 100\.0% \| 1 \| 0 \| 0 \| 0 \| 1 \|$/m,
+      /^\| `packages\/core\/src\/parse\/b\.ts` \| 100\.0% \| 1 \| 0 \| 0 \| 0 \| 0 \| 1 \|$/m,
     );
   });
 
@@ -51,7 +52,16 @@ describe("mutation score table", () => {
     const table = renderScoreTable(strykerReport({ "x.ts": ["CompileError"] }), "all");
     assert.match(table, /^## Mutation score: all set/m);
     assert.match(table, /conformance/);
-    assert.match(table, /^\| `x\.ts` \| none \| 0 \| 0 \| 0 \| 0 \| 0 \|$/m);
+    assert.match(table, /^\| `x\.ts` \| none \| 0 \| 0 \| 0 \| 0 \| 0 \| 0 \|$/m);
+  });
+
+  it("counts the mutants that a stopped run did not test, and leaves them out of the score", () => {
+    const table = renderScoreTable(
+      strykerReport({ "a.ts": ["Killed", "Survived", "Pending", "Pending"] }),
+      "unit",
+    );
+    assert.match(table, /\| No coverage \| Not tested \| Mutants \|/);
+    assert.match(table, /^\| `a\.ts` \| 50\.0% \| 1 \| 0 \| 1 \| 0 \| 2 \| 2 \|$/m);
   });
 
   it("rejects a report with no files object", () => {
@@ -135,5 +145,144 @@ describe("mutation file list", () => {
   it("runs each set with its own Stryker config", () => {
     assert.equal(MUTATION_SETS.unit.config, "stryker.config.json");
     assert.equal(MUTATION_SETS.all.config, "stryker.all.config.json");
+  });
+});
+
+/** The files that Stryker's event recorder writes: the plan of every mutant, then one file for each result. */
+function eventFiles(
+  root: string,
+  plan: readonly (readonly [string, string])[],
+  tested: readonly (readonly [string, string, string])[],
+): Record<string, string> {
+  const files: Record<string, string> = {
+    "reports/events/00000-onDryRunCompleted.json": "{}",
+    "reports/events/00001-onMutationTestingPlanReady.json": JSON.stringify({
+      mutantPlans: plan.map(([id, path]) => ({
+        plan: "Run",
+        mutant: { id, fileName: join(root, path) },
+      })),
+    }),
+  };
+  tested.forEach(([id, path, status], index) => {
+    files[`reports/events/${String(index + 2).padStart(5, "0")}-onMutantTested.json`] =
+      JSON.stringify({ id, fileName: join(root, path), status });
+  });
+  return files;
+}
+
+const PLAN = [
+  ["0", "packages/core/src/a.ts"],
+  ["1", "packages/core/src/a.ts"],
+  ["2", "packages/core/src/b.ts"],
+] as const;
+
+describe("mutation report from Stryker events", () => {
+  it("gives each planned mutant its tested status, or Pending, by its repository path", () => {
+    const fixture = new Fixture();
+    fixture.write(
+      eventFiles(fixture.root, PLAN, [
+        ["1", "packages/core/src/a.ts", "Survived"],
+        ["0", "packages/core/src/a.ts", "Killed"],
+      ]),
+    );
+    const report = readEventReport(fixture.root, "reports/events");
+    assert.deepEqual(report, {
+      files: {
+        "packages/core/src/a.ts": {
+          mutants: [
+            { id: "0", status: "Killed" },
+            { id: "1", status: "Survived" },
+          ],
+        },
+        "packages/core/src/b.ts": { mutants: [{ id: "2", status: "Pending" }] },
+      },
+    });
+  });
+
+  it("gives undefined when Stryker stopped before it planned the mutants", () => {
+    const fixture = new Fixture({ "reports/events/00000-onDryRunCompleted.json": "{}" });
+    assert.equal(readEventReport(fixture.root, "reports/events"), undefined);
+    assert.equal(readEventReport(fixture.root, "reports/none"), undefined);
+  });
+});
+
+/** A fake Stryker that writes the given event files and then waits, as a run that is still going. */
+function slowStryker(files: Record<string, string>): string {
+  const writes = Object.entries(files).map(([path, text]) => `printf '%s' '${text}' > '${path}'`);
+  return ["#!/bin/sh", "mkdir -p reports/events", ...writes, "exec sleep 30", ""].join("\n");
+}
+
+/** A temporary repository with one changed core file, the unit config and a fake Stryker. */
+function stoppedRun(events: (root: string) => Record<string, string>): Fixture {
+  const fixture = new Fixture({
+    "packages/core/src/a.ts": "1",
+    "packages/core/src/b.ts": "1",
+    "stryker.config.json": JSON.stringify({
+      jsonReporter: { fileName: "reports/unit.json" },
+      eventReporter: { baseDir: "reports/events" },
+    }),
+  });
+  fixture.write({ "node_modules/.bin/stryker": slowStryker(events(fixture.root)) });
+  chmodSync(join(fixture.root, "node_modules/.bin/stryker"), 0o755);
+  return fixture;
+}
+
+describe("mutation time limit", () => {
+  it("rejects a time limit that is not a positive number of minutes", () => {
+    const root = new Fixture().root;
+    assert.match(run(["mutation", "--minutes", "0"], root).stderr, /positive number of minutes/);
+    assert.match(run(["mutation", "--minutes", "x"], root).stderr, /positive number of minutes/);
+  });
+
+  it("stops Stryker at the limit and scores the tested mutants, saying the score is partial", () => {
+    const fixture = stoppedRun((root) =>
+      eventFiles(root, PLAN, [
+        ["0", "packages/core/src/a.ts", "Killed"],
+        ["1", "packages/core/src/a.ts", "Survived"],
+      ]),
+    );
+    const started = Date.now();
+    const result = run(["mutation", "--set", "unit", "--minutes", "0.02"], fixture.root);
+    assert.ok(Date.now() - started < 20_000, "the run did not stop at its time limit");
+    assert.equal(result.code, 0, result.stderr);
+    assert.match(
+      result.stdout,
+      /stopped at its time limit of 0\.02 minutes, with 2 of 3 mutants tested/,
+    );
+    assert.match(result.stdout, /The score counts only the tested mutants/);
+    assert.match(result.stdout, /^\| All files \| 50\.0% \| 1 \| 0 \| 1 \| 0 \| 1 \| 2 \|$/m);
+    assert.match(
+      result.stdout,
+      /^\| `packages\/core\/src\/b\.ts` \| none \| 0 \| 0 \| 0 \| 0 \| 1 \| 0 \|$/m,
+    );
+  });
+
+  it("passes with no score when Stryker stopped at the limit before it planned the mutants", () => {
+    const fixture = stoppedRun(() => ({ "reports/events/00000-onDryRunCompleted.json": "{}" }));
+    const result = run(["mutation", "--set", "unit", "--minutes", "0.02"], fixture.root);
+    assert.equal(result.code, 0, result.stderr);
+    assert.match(
+      result.stdout,
+      /stopped at its time limit of 0\.02 minutes before it tested a mutant/,
+    );
+    assert.doesNotMatch(result.stdout, /\| All files \|/);
+  });
+
+  it("gives the CI job a Stryker time limit that ends before the job's own timeout", () => {
+    const workflow = readFileSync(
+      join(import.meta.dirname, "../../../.github/workflows/ci.yml"),
+      "utf8",
+    );
+    const job = workflow.slice(
+      workflow.indexOf("\n  mutation:\n"),
+      workflow.indexOf("\n  browser:\n"),
+    );
+    const limit = Number(/test:mutation -- .*--minutes (\d+)/.exec(job)?.[1]);
+    const timeout = Number(/timeout-minutes: (\d+)/.exec(job)?.[1]);
+    assert.equal(limit, 10, "the mutation job does not stop Stryker at the 10 minutes of pins §9");
+    assert.ok(
+      timeout >= limit + 3,
+      `a timeout of ${timeout} minutes leaves no time to set up and report`,
+    );
   });
 });
