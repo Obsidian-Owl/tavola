@@ -83,3 +83,45 @@ test("a field keeps its title, description, number format and categories, and a 
     { row: 1, column: "size" },
   ]);
 });
+
+function buildRecords(count: number): string {
+  return `col\n${"1\n".repeat(count)}`;
+}
+
+function buildNames(count: number): string[] {
+  return Array.from({ length: count }, (_value, position) => `c${String(position)}`);
+}
+
+function buildWideCsv(count: number): string {
+  return `${buildNames(count).join(",")}\n${"1,".repeat(count - 1)}1\n`;
+}
+
+function buildFields(count: number): Record<string, string> {
+  return Object.fromEntries(buildNames(count).map((name) => [name, "integer"]));
+}
+
+function buildLongCsv(length: number): string {
+  return `col\n"${"a".repeat(length)}"\n`;
+}
+
+function findMessage(csv: string, fields: Record<string, string>): string | undefined {
+  return parseDatasetCsv(csv, fields).diagnostics[0]?.message;
+}
+
+test("each dataset limit of pins §10 holds at its edge and gives a problem past it", () => {
+  expect(parseDatasetCsv(buildRecords(10_000), { col: "integer" }).table?.rows).toHaveLength(
+    10_000,
+  );
+  expect(findMessage(buildRecords(10_001), { col: "integer" })).toContain("10,000 records");
+  expect(parseDatasetCsv(buildWideCsv(64), buildFields(64)).diagnostics).toEqual([]);
+  expect(findMessage(buildWideCsv(65), buildFields(65))).toContain("64 columns");
+  expect(parseDatasetCsv(buildLongCsv(2_000), { col: "string" }).diagnostics).toEqual([]);
+  expect(findMessage(buildLongCsv(2_001), { col: "string" })).toContain("2,000 characters");
+  expect(findMessage(buildRecords(270_000), { col: "integer" })).toContain("512 KiB");
+});
+
+test("one quoted field at the 512 KiB text limit gives a problem and does not throw", () => {
+  const csv = `col\n"${'a""'.repeat(174_000)}"\n`;
+  expect(() => parseDatasetCsv(csv, { col: "string" })).not.toThrow();
+  expect(parseDatasetCsv(csv, { col: "string" }).diagnostics).toHaveLength(1);
+});

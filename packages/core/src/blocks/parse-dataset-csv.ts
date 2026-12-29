@@ -2,6 +2,7 @@
  * The dataset CSV reader of docs/spec/dataset-csv.md: the dialect of §1 and the lexical forms of
  * §2. It never guesses a value, and never throws for bad input.
  */
+import { byteLength } from "../validate/context.ts";
 
 /** One typed cell. `null` is the absent value, an empty field. */
 export type DatasetCell = string | number | boolean | null;
@@ -131,10 +132,11 @@ interface RawField {
   quoted: boolean;
 }
 
-/** A quoted field with spaces or tabs around it, or an unquoted field (dataset CSV §1). */
-// Sticky patterns, each tried once at the start of a field, so a read stays linear.
-const QUOTED_FIELD = /"((?:[^"]|"")*)"[ \t]*/uy;
+/** An unquoted field (dataset CSV §1): a sticky pattern tried once at the start of a field. */
 const PLAIN_FIELD = /[^,\r\n]*/uy;
+
+/** The `dataset` block limits of pins §10, checked before the rows are read (security §7). */
+const LIMITS = { bytes: 512 * 1024, records: 10_000, columns: 64, fieldLength: 2_000 };
 
 /** Removes spaces and tabs at both ends of an unquoted field. */
 function trimSpaces(text: string): string {
@@ -150,11 +152,19 @@ function parseRawField(csv: string, index: number): { field: RawField; next: num
   let start = index;
   while (csv[start] === " " || csv[start] === "\t") start += 1;
   if (csv[start] === '"') {
-    QUOTED_FIELD.lastIndex = start;
-    const quoted = QUOTED_FIELD.exec(csv);
-    if (quoted?.[1] !== undefined) {
-      const text = quoted[1].replaceAll('""', '"');
-      return { field: { text, quoted: true }, next: QUOTED_FIELD.lastIndex };
+    // A loop of indexOf, not a pattern with a repeated group, so a long field cannot overflow.
+    let text = "";
+    let from = start + 1;
+    let close = csv.indexOf('"', from);
+    while (close !== -1 && csv[close + 1] === '"') {
+      text += csv.slice(from, close + 1);
+      from = close + 2;
+      close = csv.indexOf('"', from);
+    }
+    if (close !== -1) {
+      let next = close + 1;
+      while (csv[next] === " " || csv[next] === "\t") next += 1;
+      return { field: { text: text + csv.slice(from, close), quoted: true }, next };
     }
   }
   PLAIN_FIELD.lastIndex = index;
@@ -308,14 +318,31 @@ function buildCells(
   });
 }
 
+/** The record, column or field limit of pins §10 that the records go over, if any. */
+function findOverLimit(records: RawField[][]): string | undefined {
+  // The header record comes first, then at most LIMITS.records records.
+  if (records.length > LIMITS.records + 1) return "The CSV has more than 10,000 records.";
+  if ((records[0]?.length ?? 0) > LIMITS.columns) return "The CSV has more than 64 columns.";
+  const long = records.some((record) =>
+    record.some(({ text }) => text.length > LIMITS.fieldLength),
+  );
+  return long ? "A field has more than 2,000 characters." : undefined;
+}
+
 /**
  * Reads the `csv` text of a dataset with its `fields` mapping. Gives a table only when no record
  * has a problem; otherwise gives the diagnostics with their row and column.
  */
 export function parseDatasetCsv(csv: string, fields: Record<string, unknown>): CsvReadResult {
   const diagnosticList = new DiagnosticList();
+  if (byteLength(csv) > LIMITS.bytes) {
+    return { diagnostics: [{ row: 0, column: "", message: "The CSV text is over 512 KiB." }] };
+  }
   const { records, badQuote } = splitRecords(csv);
-  const columns = buildColumns(records[0] ?? [], fields, diagnosticList);
+  const overLimit = findOverLimit(records);
+  if (overLimit !== undefined) return { diagnostics: [{ row: 0, column: "", message: overLimit }] };
+  const header = records[0] ?? [];
+  const columns = buildColumns(header, fields, diagnosticList);
   if (badQuote !== undefined) {
     diagnosticList.add(badQuote, "", "A quote is not closed, or text follows a closing quote.");
   }
