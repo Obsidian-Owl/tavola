@@ -2,6 +2,7 @@ import { appendAll } from "./append-all.ts";
 import type { Node } from "@tavola/schemas";
 import type { BuildContext } from "./build-context.ts";
 import { buildComment, buildInline, buildInlines } from "./build-inline.ts";
+import { buildDetails, buildGrid, buildKpi, buildToc, type LayoutParts } from "./build-layout.ts";
 import { buildTable } from "./build-table.ts";
 import { makeElement, readChildren, readNumber, readText } from "./read-node.ts";
 
@@ -32,6 +33,11 @@ export class BlockBuilder {
 
   constructor(context: BuildContext) {
     this.#context = context;
+    this.#layout = {
+      buildBlock: (node) => this.buildBlock(node),
+      buildBlocks: (node) => this.buildBlocks(node),
+      root: context.root,
+    };
   }
 
   /** Build the children of a node as block elements. */
@@ -138,8 +144,20 @@ export class BlockBuilder {
     return aside;
   }
 
-  /** A container shows its label as a paragraph, then its children in place (format §9). */
+  /** The parts that the layout builders use (feature 034). */
+  readonly #layout: LayoutParts;
+
+  /**
+   * A layout block with `status` `ok` draws as its block (feature 034). Any other container shows
+   * its label as a paragraph, then its children in place (format §9).
+   */
   #buildContainer(node: Node): HTMLElement {
+    if (readText(node, "status") === "ok") {
+      const name = readText(node, "name");
+      if (name === "grid") return buildGrid(node, this.#layout);
+      if (name === "details") return buildDetails(node, this.#layout);
+      if (name === "toc") return buildToc(node, this.#layout);
+    }
     const element = makeElement("div", "tav-container");
     setNodeId(element, node);
     const label = readText(node, "label");
@@ -197,7 +215,10 @@ export class BlockBuilder {
     },
     alert: (node) => [this.#buildAlert(node)],
     container: (node) => [this.#buildContainer(node)],
-    richBlock: (node) => [this.#buildRichBlock(node)],
+    richBlock: (node) =>
+      readText(node, "name") === "kpi" && readText(node, "status") === "ok"
+        ? [buildKpi(node)]
+        : [this.#buildRichBlock(node)],
     html: (node) => [makeElement("pre", "tav-html", readText(node, "value") ?? "")],
     comment: (node) => [buildComment(node)],
     frontmatter: () => [],

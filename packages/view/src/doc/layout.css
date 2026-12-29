@@ -1,0 +1,253 @@
+/* Tavola layout blocks in the doc view (feature 034, layout blocks §7). It reads the tokens of
+   the theme sheet through the short names of doc-view.css. Layout is CSS alone (FR-012). */
+
+/* Off-screen layout blocks skip layout until they near the viewport, so a long file still shows
+   its first screen fast (spec S-010). Script that reads a size still gets a full layout. */
+.tav-doc > :is(.tav-grid, .tav-kpi, .tav-details, .tav-toc) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 16rem;
+}
+
+/* Grid and cards (FR-003 to FR-005). */
+.tav-grid {
+  --tav-columns: 1;
+  display: grid;
+  grid-template-columns: repeat(var(--tav-columns), minmax(0, 1fr));
+  gap: calc(var(--tav-space) * 2);
+  margin-block: calc(var(--tav-space) * 3);
+}
+
+.tav-columns-2 {
+  --tav-columns: 2;
+}
+
+.tav-columns-3 {
+  --tav-columns: 3;
+}
+
+.tav-columns-4 {
+  --tav-columns: 4;
+}
+
+/* A top-level grid of 3 or more columns takes the wide content width (pins §15). */
+.tav-doc > .tav-grid-wide {
+  max-width: var(--tav-wide);
+}
+
+.tav-grid-lead {
+  grid-column: 1 / -1;
+}
+
+.tav-card,
+.tav-cell {
+  min-width: 0;
+  padding: calc(var(--tav-space) * 2.5);
+  border: 1px solid var(--tav-line);
+  border-radius: var(--tav-radius);
+  background: var(--tav-surface);
+  box-shadow: none;
+}
+
+.tav-grid-lead > :first-child,
+.tav-card > :first-child,
+.tav-cell > :first-child {
+  margin-top: 0;
+}
+
+.tav-grid-lead > :last-child,
+.tav-card > :last-child,
+.tav-cell > :last-child {
+  margin-bottom: 0;
+}
+
+.tav-card-highlight {
+  border-color: var(--tav-accent);
+  border-top-width: 4px;
+  background: var(--tav-bg);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--tav-ink) 14%, transparent);
+}
+
+@media (width < 600px) {
+  .tav-grid {
+    --tav-columns: 1;
+  }
+}
+
+/* Collapsible sections (FR-006). */
+.tav-details {
+  margin-block: calc(var(--tav-space) * 2);
+  border: 1px solid var(--tav-line);
+  border-radius: var(--tav-radius);
+}
+
+.tav-details > summary {
+  padding: 0.6em 1em;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.tav-details[open] > summary {
+  border-bottom: 1px solid var(--tav-line);
+}
+
+.tav-details > :not(summary) {
+  margin-inline: 1em;
+}
+
+/* Contents lists (FR-007). */
+.tav-toc {
+  margin-block: calc(var(--tav-space) * 2);
+  padding: 0.8em 1em;
+  border-left: 3px solid var(--tav-accent);
+  background: var(--tav-surface);
+  border-radius: 0 var(--tav-radius) var(--tav-radius) 0;
+}
+
+.tav-toc ol {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.tav-toc-title {
+  margin: 0 0 0.4em;
+  font-weight: 600;
+}
+
+.tav-toc-empty {
+  margin: 0;
+  color: var(--tav-ink-soft);
+}
+
+.tav-toc .tav-contents-level-3 {
+  padding-left: 1em;
+}
+
+.tav-toc .tav-contents-level-4,
+.tav-toc .tav-contents-level-5,
+.tav-toc .tav-contents-level-6 {
+  padding-left: 2em;
+}
+
+/* KPI tiles (FR-008, FR-009). */
+.tav-kpi {
+  margin-block: calc(var(--tav-space) * 3);
+}
+
+.tav-kpi figcaption {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: calc(var(--tav-space) * 1.5);
+}
+
+.tav-kpi-title {
+  font-family: var(--tav-font-heading);
+  font-weight: var(--tav-weight-heading);
+  font-size: 1.1rem;
+}
+
+.tav-kpi-description {
+  color: var(--tav-ink-soft);
+}
+
+.tav-kpi-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: calc(var(--tav-space) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tav-kpi-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+  min-width: 0;
+  padding: calc(var(--tav-space) * 2);
+  border: 1px solid var(--tav-line);
+  border-radius: var(--tav-radius);
+  background: var(--tav-surface);
+}
+
+.tav-kpi-tile p {
+  margin: 0;
+}
+
+.tav-kpi-label {
+  color: var(--tav-ink-soft);
+  font-size: 0.85rem;
+}
+
+.tav-kpi-value {
+  font-family: var(--tav-font-display);
+  font-weight: var(--tav-weight-display);
+  font-size: min(var(--tav-size-display), 2.2rem);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.tav-kpi-change {
+  font-size: 0.85rem;
+}
+
+.tav-kpi-mark {
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 0.4em;
+  border-radius: 50%;
+}
+
+.tav-tone-good {
+  background-color: var(--tav-color-positive);
+}
+
+.tav-tone-bad {
+  background-color: var(--tav-color-negative);
+}
+
+.tav-tone-neutral {
+  background-color: var(--tav-color-text-muted);
+}
+
+.tav-trend {
+  width: 100%;
+  height: 1.6rem;
+  margin-top: 0.3em;
+  overflow: visible;
+}
+
+.tav-trend polyline {
+  fill: none;
+  stroke: var(--tav-accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.tav-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media print {
+  /* Print shows every closed section (security §8), with no script. */
+  .tav-details::details-content {
+    content-visibility: visible;
+    display: block;
+  }
+
+  .tav-card,
+  .tav-kpi-tile {
+    break-inside: avoid;
+  }
+}
+
+.tav-grid-label {
+  font-weight: 600;
+}

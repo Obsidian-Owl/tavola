@@ -14,4 +14,6 @@ export interface BuildContext {
   headingIds: ReadonlySet<string>;
   /** The `blob:` URL of each checked raster asset, by its path (FR-008). */
   imageUrls: ReadonlyMap<string, string>;
+  /** The tree of the document, which a `toc` block lists (feature 034). */
+  root: Node;
 }

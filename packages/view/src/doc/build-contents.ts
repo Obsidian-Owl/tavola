@@ -1,7 +1,7 @@
 import type { Node } from "@tavola/schemas";
 import { makeElement, readChildren, readNumber, readPlainText, readText } from "./read-node.ts";
 
-/** One contents entry: a heading at level 1 to 3 with an id (views and deck §8). */
+/** One contents entry: a heading with an id (views and deck §8, layout blocks §4). */
 interface ContentsEntry {
   id: string;
   depth: number;
@@ -9,16 +9,16 @@ interface ContentsEntry {
 }
 
 /**
- * The contents entries of a tree: each heading in document order, also inside a quote, an alert
- * or a container. Footnote definitions show at the end, so their headings stay out.
+ * The contents entries of a tree: each heading to `maxDepth` in document order, also inside a
+ * quote, an alert or a container. Footnote definitions show at the end, so their headings stay out.
  */
-export function findContentsEntries(root: Node): ContentsEntry[] {
+export function findContentsEntries(root: Node, maxDepth = 3): ContentsEntry[] {
   return readChildren(root).flatMap((node): ContentsEntry[] => {
     if (node.type === "footnoteDefinition") return [];
-    if (node.type !== "heading") return findContentsEntries(node);
+    if (node.type !== "heading") return findContentsEntries(node, maxDepth);
     const depth = readNumber(node, "depth") ?? 0;
     const id = readText(node, "id") ?? "";
-    if (depth > 3 || id === "") return [];
+    if (depth > maxDepth || id === "") return [];
     return [{ id, depth, text: readPlainText(node) }];
   });
 }

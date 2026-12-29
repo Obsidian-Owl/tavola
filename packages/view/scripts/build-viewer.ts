@@ -91,7 +91,7 @@ const script = await bundle("src/viewer/viewer.ts", {
 });
 const css = [
   buildFontFaces(),
-  ...["src/doc/doc-view.css", "src/viewer/viewer.css"].map((file) =>
+  ...["src/doc/doc-view.css", "src/doc/layout.css", "src/viewer/viewer.css"].map((file) =>
     readFileSync(join(PACKAGE, file), "utf8"),
   ),
 ].join("\n");
