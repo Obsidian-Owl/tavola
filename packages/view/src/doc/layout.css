@@ -63,7 +63,7 @@
 .tav-card-highlight {
   border-color: var(--tav-accent);
   border-top-width: 4px;
-  background: var(--tav-bg);
+  background: var(--tav-surface);
   box-shadow: 0 6px 20px color-mix(in srgb, var(--tav-ink) 14%, transparent);
 }
 

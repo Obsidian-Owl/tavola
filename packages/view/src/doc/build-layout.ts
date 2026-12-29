@@ -7,15 +7,10 @@ import { appendAll } from "./append-all.ts";
 import type { Node } from "@tavola/schemas";
 import { buildContents, findContentsEntries } from "./build-contents.ts";
 import { drawTrend } from "./draw-trend.ts";
-import { makeElement, readChildren, readNumber, readText } from "./read-node.ts";
+import { makeElement, readChildren, readNumber, readText, setNodeId } from "./read-node.ts";
 
-/** What a layout builder needs from the block builder. */
-export interface LayoutParts {
-  buildBlock(node: Node): globalThis.Node[];
-  buildBlocks(node: Node): globalThis.Node[];
-  /** The tree of the document, for a `toc` list. */
-  root: Node;
-}
+/** The block builder: it builds one node of the tree as block elements. */
+type BuildBlock = (node: Node) => globalThis.Node[];
 
 /** The value of a container attribute, or undefined. */
 function findAttribute(node: Node, name: string): string | undefined {
@@ -26,18 +21,13 @@ function findAttribute(node: Node, name: string): string | undefined {
   return typeof value === "string" ? value : undefined;
 }
 
-/** Give an element the id of its node, so that a fragment link reaches it. */
-function setId(element: HTMLElement, node: Node): void {
-  const id = readText(node, "id");
-  if (id !== undefined && /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u.test(id)) element.id = id;
-}
-
 /** Split a grid into its lead and its cards, or into cells when it has no card heading (§2). */
 function findGridParts(grid: Node): { lead: Node[]; cells: Node[][]; isCards: boolean } {
   const children = readChildren(grid);
+  // Like core's card count, a heading with no depth is not a card heading.
   const levels = children
     .filter((child) => child.type === "heading")
-    .map((child) => readNumber(child, "depth") ?? 7);
+    .flatMap((child) => readNumber(child, "depth") ?? []);
   if (levels.length === 0)
     return { lead: [], cells: children.map((child) => [child]), isCards: false };
   const level = Math.min(...levels);
@@ -51,7 +41,7 @@ function findGridParts(grid: Node): { lead: Node[]; cells: Node[][]; isCards: bo
 }
 
 /** The lead of a grid: its label, which is document text (format §9), then the blocks before the first card. */
-function buildLead(node: Node, lead: Node[], parts: LayoutParts): HTMLElement | undefined {
+function buildLead(node: Node, lead: Node[], buildBlock: BuildBlock): HTMLElement | undefined {
   const label = readText(node, "label");
   const hasLabel = label !== undefined && label !== "";
   if (lead.length === 0 && !hasLabel) return undefined;
@@ -59,20 +49,20 @@ function buildLead(node: Node, lead: Node[], parts: LayoutParts): HTMLElement | 
   if (hasLabel) element.append(makeElement("p", "tav-grid-label", label));
   appendAll(
     element,
-    lead.flatMap((child) => parts.buildBlock(child)),
+    lead.flatMap((child) => buildBlock(child)),
   );
   return element;
 }
 
 /** A `grid`: the lead at full width, then one card or cell for each part (FR-003 to FR-005). */
-export function buildGrid(node: Node, parts: LayoutParts): HTMLElement {
+export function buildGrid(node: Node, buildBlock: BuildBlock): HTMLElement {
   const { lead, cells, isCards } = findGridParts(node);
   const asked = Number(findAttribute(node, "columns") ?? "0");
   const columns = asked > 0 ? asked : Math.min(cells.length, 3);
   const grid = makeElement("div", `tav-grid tav-columns-${columns}`);
   if (columns >= 3) grid.classList.add("tav-grid-wide");
-  setId(grid, node);
-  const leadElement = buildLead(node, lead, parts);
+  setNodeId(grid, node);
+  const leadElement = buildLead(node, lead, buildBlock);
   if (leadElement !== undefined) grid.append(leadElement);
   const highlight = Number(findAttribute(node, "highlight") ?? "0");
   for (const [index, members] of cells.entries()) {
@@ -80,7 +70,7 @@ export function buildGrid(node: Node, parts: LayoutParts): HTMLElement {
     if (index + 1 === highlight) element.classList.add("tav-card-highlight");
     appendAll(
       element,
-      members.flatMap((child) => parts.buildBlock(child)),
+      members.flatMap((child) => buildBlock(child)),
     );
     grid.append(element);
   }
@@ -88,22 +78,25 @@ export function buildGrid(node: Node, parts: LayoutParts): HTMLElement {
 }
 
 /** A `details` section: a native disclosure, closed unless `open` is `true` (FR-006). */
-export function buildDetails(node: Node, parts: LayoutParts): HTMLElement {
+export function buildDetails(node: Node, buildBlock: BuildBlock): HTMLElement {
   const details = makeElement("details", "tav-details");
-  setId(details, node);
+  setNodeId(details, node);
   details.open = findAttribute(node, "open") === "true";
   details.append(makeElement("summary", undefined, readText(node, "label") ?? ""));
-  appendAll(details, parts.buildBlocks(node));
+  appendAll(
+    details,
+    readChildren(node).flatMap((child) => buildBlock(child)),
+  );
   return details;
 }
 
 /** A `toc`: links to the headings of level 2 to its `depth`, under its label (FR-007). */
-export function buildToc(node: Node, parts: LayoutParts): HTMLElement {
+export function buildToc(node: Node, root: Node): HTMLElement {
   const depth = Number(findAttribute(node, "depth") ?? "2");
   const label = readText(node, "label");
-  const entries = findContentsEntries(parts.root, depth).filter((entry) => entry.depth >= 2);
+  const entries = findContentsEntries(root, depth).filter((entry) => entry.depth >= 2);
   const nav = buildContents(entries, "tav-toc");
-  setId(nav, node);
+  setNodeId(nav, node);
   nav.ariaLabel = label === undefined || label === "" ? "Contents in the document" : label;
   if (label !== undefined && label !== "") nav.prepend(makeElement("p", "tav-toc-title", label));
   if (entries.length === 0) nav.append(makeElement("p", "tav-toc-empty", "No sections to list"));
@@ -115,6 +108,25 @@ function findString(value: unknown, field: string): string | undefined {
   if (typeof value !== "object" || value === null) return undefined;
   const found: unknown = Reflect.get(value, field);
   return typeof found === "string" ? found : undefined;
+}
+
+/**
+ * The caption of a rich block: its `title` and `description` params, with the class names
+ * `<prefix>-title` and `<prefix>-description`. The fallback stands in for a missing title.
+ */
+export function buildCaption(
+  params: unknown,
+  prefix: string,
+  fallback?: string,
+): HTMLElement | undefined {
+  const title = findString(params, "title") ?? fallback;
+  const description = findString(params, "description");
+  if (title === undefined && description === undefined) return undefined;
+  const caption = makeElement("figcaption");
+  if (title !== undefined) caption.append(makeElement("span", `${prefix}-title`, title));
+  if (description !== undefined)
+    caption.append(makeElement("span", `${prefix}-description`, description));
+  return caption;
 }
 
 /** The numbers of a tile `trend`, or none. */
@@ -152,16 +164,9 @@ function buildTile(tile: unknown): HTMLElement {
 export function buildKpi(node: Node): HTMLElement {
   const params: unknown = Reflect.get(node, "params");
   const figure = makeElement("figure", "tav-kpi");
-  setId(figure, node);
-  const title = findString(params, "title");
-  const description = findString(params, "description");
-  if (title !== undefined || description !== undefined) {
-    const caption = makeElement("figcaption");
-    if (title !== undefined) caption.append(makeElement("span", "tav-kpi-title", title));
-    if (description !== undefined)
-      caption.append(makeElement("span", "tav-kpi-description", description));
-    figure.append(caption);
-  }
+  setNodeId(figure, node);
+  const caption = buildCaption(params, "tav-kpi");
+  if (caption !== undefined) figure.append(caption);
   const tiles: unknown =
     typeof params === "object" && params !== null ? Reflect.get(params, "tiles") : [];
   const list = makeElement("ul", "tav-kpi-tiles");

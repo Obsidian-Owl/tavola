@@ -2,9 +2,9 @@ import { appendAll } from "./append-all.ts";
 import type { Node } from "@tavola/schemas";
 import type { BuildContext } from "./build-context.ts";
 import { buildComment, buildInline, buildInlines } from "./build-inline.ts";
-import { buildDetails, buildGrid, buildKpi, buildToc, type LayoutParts } from "./build-layout.ts";
+import { buildCaption, buildDetails, buildGrid, buildKpi, buildToc } from "./build-layout.ts";
 import { buildTable } from "./build-table.ts";
-import { makeElement, readChildren, readNumber, readText } from "./read-node.ts";
+import { makeElement, readChildren, readNumber, readText, setNodeId } from "./read-node.ts";
 
 const ALERT_LABELS: Record<string, string> = {
   note: "Note",
@@ -21,23 +21,12 @@ const RICH_BLOCK_NOTES: Record<string, string> = {
 };
 
 /** One builder run: it numbers the tables, for their labels. */
-/** Give an element the id of its node, so that a fragment link reaches it. */
-function setNodeId(element: HTMLElement, node: Node): void {
-  const id = readText(node, "id");
-  if (id !== undefined && id !== "") element.id = id;
-}
-
 export class BlockBuilder {
   #tables = 0;
   readonly #context: BuildContext;
 
   constructor(context: BuildContext) {
     this.#context = context;
-    this.#layout = {
-      buildBlock: (node) => this.buildBlock(node),
-      buildBlocks: (node) => this.buildBlocks(node),
-      root: context.root,
-    };
   }
 
   /** Build the children of a node as block elements. */
@@ -144,9 +133,6 @@ export class BlockBuilder {
     return aside;
   }
 
-  /** The parts that the layout builders use (feature 034). */
-  readonly #layout: LayoutParts;
-
   /**
    * A layout block with `status` `ok` draws as its block (feature 034). Any other container shows
    * its label as a paragraph, then its children in place (format §9).
@@ -154,9 +140,10 @@ export class BlockBuilder {
   #buildContainer(node: Node): HTMLElement {
     if (readText(node, "status") === "ok") {
       const name = readText(node, "name");
-      if (name === "grid") return buildGrid(node, this.#layout);
-      if (name === "details") return buildDetails(node, this.#layout);
-      if (name === "toc") return buildToc(node, this.#layout);
+      const buildBlock = (child: Node): globalThis.Node[] => this.buildBlock(child);
+      if (name === "grid") return buildGrid(node, buildBlock);
+      if (name === "details") return buildDetails(node, buildBlock);
+      if (name === "toc") return buildToc(node, this.#context.root);
     }
     const element = makeElement("div", "tav-container");
     setNodeId(element, node);
@@ -171,19 +158,7 @@ export class BlockBuilder {
     const figure = makeElement("figure", "tav-rich-block");
     setNodeId(figure, node);
     const name = readText(node, "name") ?? "block";
-    const params: unknown = Reflect.get(node, "params");
-    const title =
-      typeof params === "object" && params !== null ? Reflect.get(params, "title") : undefined;
-    const description =
-      typeof params === "object" && params !== null
-        ? Reflect.get(params, "description")
-        : undefined;
-    const caption = makeElement("figcaption");
-    caption.append(
-      makeElement("span", "tav-rich-block-title", typeof title === "string" ? title : name),
-    );
-    if (typeof description === "string")
-      caption.append(makeElement("span", "tav-rich-block-description", description));
+    const caption = buildCaption(Reflect.get(node, "params"), "tav-rich-block", name);
     const status = readText(node, "status") ?? "unsupported";
     const note = makeElement(
       "p",
@@ -194,7 +169,8 @@ export class BlockBuilder {
     const pre = makeElement("pre");
     pre.append(makeElement("code", undefined, readText(node, "value") ?? ""));
     source.append(makeElement("summary", undefined, `Show source (${name})`), pre);
-    figure.append(caption, note, source);
+    if (caption !== undefined) figure.append(caption);
+    figure.append(note, source);
     return figure;
   }
 
