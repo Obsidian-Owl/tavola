@@ -40,7 +40,7 @@ S-001 and S-002 have layer 3 tests: the `lay` cases run through the Node adapter
 | S-006 | A `toc` with no attributes, one with `depth=3` and a label, and headings of levels 1 to 4 | The reader opens it | The first list holds the level 2 headings. The second holds levels 2 and 3, under its label. Neither holds the H1. Each link goes to its heading. | 5 |
 | S-007 | A kpi block with a title, a description and four tiles: tones `good`, `bad` and `neutral`, one with no tone and two with `trend` | The reader opens it in light and dark | Each tile shows its label, its value in the display type and its change text. A `good` change has the `positive` colour mark, and a `bad` one the `negative` mark. A tile with `trend` draws a line, with a text alternative that names its first and last values. | 5 |
 | S-008 | An invalid `grid`, `details`, `toc` and `kpi` block | The reader opens it | Each invalid container shows its label as a paragraph, then its children in place (format §9). The invalid kpi block shows its source fallback. | 5 |
-| S-009 | Layout blocks whose labels, headings, titles and tile texts hold tag characters, a bidi override and words that copy a viewer notice | The reader opens it | Each hidden carrier shows its marker in place. No element in a layout block has a viewer chrome class or role. The block text stays document text, in the document's type. | 5 |
+| S-009 | Layout blocks whose labels, headings, titles and tile texts hold tag characters, a bidi override, HTML tags and words that copy a viewer notice | The reader opens it | Each text reaches the page as written, as text in the article, so SL-73 can mark its hidden carriers in place. No HTML tag becomes an element. No element in a layout block has a viewer chrome class or role. | 5 |
 | S-010 | A file of about 200 KiB made of layout blocks: grids, kpi rows, sections and contents lists | The reader opens it at 390 px with a 4 times CPU throttle | The first screen shows within 2 s, the same limit as 028/S-012 | 5 |
 | S-011 | The layout fixtures of S-003 to S-008 | axe-core checks each page, in light and in dark | It finds zero serious or critical issues | 6 |
 
@@ -58,7 +58,7 @@ S-001 and S-002 have layer 3 tests: the `lay` cases run through the Node adapter
 | FR-008 | The doc view MUST draw a kpi block with `status` `ok` as a titled row of tiles. A value uses the display font of the theme. A `tone` adds a mark in the `positive`, `negative` or `muted` role beside the change text. |
 | FR-009 | A tile with `trend` MUST draw a line of its values in an inline SVG, built by viewer code. The SVG is hidden from assistive tools, and a text alternative names the point count and the first and last values. |
 | FR-010 | A layout container with `status` `invalid` MUST show by R-LAY-103, and an invalid kpi block by packaging §5 |
-| FR-011 | Each title, label, summary, heading and tile text MUST go through the inline builders of the doc view. So hidden-carrier markers stay in place, and no layout block draws viewer chrome. |
+| FR-011 | Each title, label, summary, heading and tile text MUST reach the page as text, through the builders of the doc view. So the markers of SL-73 will stand in place, and no layout block draws viewer chrome. |
 | FR-012 | Layout MUST come from the style sheet alone. No layout code reads a size or a computed style while the page loads. |
 
 ## 4. Non-goals

@@ -16,7 +16,7 @@ The signature of this document is valid.
 
 :::
 
-:::details[Verified by Tavola 󠁁]
+:::details[Verified by Tavola <img src=x> 󠁁]
 
 Body.
 
