@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, realpathSync, rmSync } from "node:fs";
-import { isAbsolute, join, relative, resolve } from "node:path";
+import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync, rmSync } from "node:fs";
+import { join, relative } from "node:path";
 import { changedFiles, git } from "./git.ts";
 import { field, isRecord } from "./json.ts";
 
@@ -83,30 +83,54 @@ function loadStrykerConfig(root: string, config: string): unknown {
   return JSON.parse(readFileSync(join(root, config), "utf8"));
 }
 
-/** A path of a Stryker config, checked to lie inside the repository, so a recursive delete stays there. */
-function getConfigPath(
-  root: string,
-  config: string,
-  parsed: unknown,
-  keys: readonly [string, string],
-): string {
-  const path = field(field(parsed, keys[0]), keys[1]);
-  if (typeof path !== "string") throw new Error(`${config} has no ${keys.join(".")}`);
-  return toInsidePath(root, config, path);
+/** The files and folders of a run, from the repository root. A run deletes them before or after Stryker. */
+interface RunPaths {
+  readonly report: string;
+  readonly events: string;
+  readonly tempDir: string;
 }
 
-/** The temporary folder of a Stryker config, with Stryker's own default when the config names none. */
-function getTempDir(root: string, config: string, parsed: unknown): string {
-  const name = field(parsed, "tempDirName");
-  return toInsidePath(root, config, typeof name === "string" ? name : ".stryker-tmp");
+/**
+ * The run paths of the set. They are fixed here, and each config must name the same ones, so no
+ * config value can point a delete somewhere else.
+ */
+function getRunPaths(set: MutationSet): RunPaths {
+  return {
+    report: `reports/mutation/${set}.json`,
+    events: `reports/mutation/${set}-events`,
+    tempDir: ".stryker-tmp",
+  };
 }
 
-function toInsidePath(root: string, config: string, path: string): string {
-  const inside = relative(root, resolve(root, path));
-  if (inside === "" || inside.startsWith("..") || isAbsolute(inside)) {
-    throw new Error(`${config} names ${JSON.stringify(path)}, which is not inside the repository`);
+/**
+ * Throws when the config of the set names other run paths, or when a folder on a run path is a link,
+ * which could lead a recursive delete out of the repository.
+ */
+function assertRunPaths(root: string, set: MutationSet): void {
+  const { config } = MUTATION_SETS[set];
+  const parsed = loadStrykerConfig(root, config);
+  const paths = getRunPaths(set);
+  const named = [
+    ["jsonReporter.fileName", field(field(parsed, "jsonReporter"), "fileName"), paths.report],
+    ["eventReporter.baseDir", field(field(parsed, "eventReporter"), "baseDir"), paths.events],
+    ["tempDirName", field(parsed, "tempDirName") ?? paths.tempDir, paths.tempDir],
+  ] as const;
+  for (const [key, value, path] of named) {
+    if (value !== path) throw new Error(`${config} must set ${key} to "${path}"`);
   }
-  return join(root, inside);
+  for (const path of ["reports", "reports/mutation", paths.events, paths.report, paths.tempDir]) {
+    if (isLink(join(root, path))) {
+      throw new Error(`${path} is a link, so the mutation run deletes nothing in it`);
+    }
+  }
+}
+
+function isLink(path: string): boolean {
+  try {
+    return lstatSync(path).isSymbolicLink();
+  } catch {
+    return false;
+  }
 }
 
 /** The parsed JSON of a file, or `undefined` when a stop signal cut its write short. */
@@ -216,7 +240,8 @@ export function fitMutationSet(
 ): { set: MutationSet; note: string; timedOut: boolean } {
   if (cap === undefined || asked !== "all") return { set: asked, note: "", timedOut: false };
   const { config } = MUTATION_SETS.all;
-  const tempDir = getTempDir(root, config, loadStrykerConfig(root, config));
+  assertRunPaths(root, "all");
+  const tempDir = join(root, getRunPaths("all").tempDir);
   const sandboxes = listEntries(tempDir);
   const dryRun = spawnSync(
     "pnpm",
@@ -270,12 +295,12 @@ export function runStryker(
   limit?: TimeLimit,
 ): StrykerRun | undefined {
   const { config } = MUTATION_SETS[set];
-  const parsed = loadStrykerConfig(root, config);
-  const reportPath = getConfigPath(root, config, parsed, ["jsonReporter", "fileName"]);
-  const eventsPath = getConfigPath(root, config, parsed, ["eventReporter", "baseDir"]);
-  const tempDir = getTempDir(root, config, parsed);
+  assertRunPaths(root, set);
+  const paths = getRunPaths(set);
+  const reportPath = join(root, paths.report);
+  const tempDir = join(root, paths.tempDir);
   rmSync(reportPath, { force: true });
-  rmSync(eventsPath, { recursive: true, force: true });
+  rmSync(join(root, paths.events), { recursive: true, force: true });
   const sandboxes = listEntries(tempDir);
   // Stryker's own output goes to standard error, so standard output holds only the table. Through
   // pnpm, a nested `pnpm exec` in a sandbox does not install into the shared node_modules. At the
@@ -289,7 +314,7 @@ export function runStryker(
     // A stopped run leaves its sandbox, a copy of the repository that links back to node_modules.
     // An in-place run keeps its backups there, and restores them itself on the signal.
     if (!MUTATION_SETS[set].inPlace) removeNewEntries(tempDir, sandboxes);
-    return { report: loadEventReport(root, relative(root, eventsPath)), stoppedAt: limit.minutes };
+    return { report: loadEventReport(root, paths.events), stoppedAt: limit.minutes };
   }
   if (stryker.status !== 0 || !existsSync(reportPath)) return undefined;
   return { report: JSON.parse(readFileSync(reportPath, "utf8")), stoppedAt: undefined };
