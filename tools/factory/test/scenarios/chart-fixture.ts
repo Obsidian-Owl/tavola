@@ -12,6 +12,3 @@ export const VEGA_SPEC_ENTRY: string = join(
 
 /** The scene check of `@tavola/view` (feature 033 FR-008). */
 export const SCENE_CHECK_ENTRY: string = join(REPO_ROOT, "packages/view/src/chart/parse-scene.ts");
-
-/** The chart fixtures of the browser tests, which the compiler tests read too. */
-export const CHART_FIXTURES: string = join(REPO_ROOT, "packages/view/test/browser/fixtures/charts");
