@@ -89,7 +89,11 @@ const UNIT_CONFIG = {
  * A repository in a new folder, next to an outside folder with a sentinel file. A run must never
  * delete the sentinel, whatever the config or the links in the repository say.
  */
-function guardedRepository(config: object, links: Record<string, string> = {}) {
+function guardedRepository(
+  config: object,
+  links: Record<string, string> = {},
+  args: readonly string[] = [],
+) {
   const sandbox = mkdtempSync(join(tmpdir(), "factory-guard-"));
   const outside = join(sandbox, "outside");
   mkdirSync(join(outside, "mutation/unit-events"), { recursive: true });
@@ -98,12 +102,19 @@ function guardedRepository(config: object, links: Record<string, string> = {}) {
   const fixture = new Fixture({
     "packages/core/src/a.ts": "1",
     "stryker.config.json": JSON.stringify(config),
+    "stryker.all.config.json": JSON.stringify({
+      jsonReporter: { fileName: "reports/mutation/all.json" },
+      eventReporter: { baseDir: "reports/mutation/all-events" },
+    }),
   });
+  fixture.write({ "node_modules/.bin/stryker": "#!/bin/sh\ntouch stryker-ran\n" });
+  chmodSync(join(fixture.root, "node_modules/.bin/stryker"), 0o755);
   for (const [path, target] of Object.entries(links)) {
     symlinkSync(target === "outside" ? outside : target, join(fixture.root, path));
   }
   return {
-    mutate: () => run(["mutation", "--file", "packages/core/src/a.ts"], fixture.root),
+    root: fixture.root,
+    mutate: () => run(["mutation", ...args, "--file", "packages/core/src/a.ts"], fixture.root),
     sentinels: () =>
       [join(outside, "sentinel"), join(outside, "mutation/unit-events/sentinel")].every((path) =>
         existsSync(path),
@@ -176,6 +187,16 @@ describe("mutation file list", () => {
       assert.throws(repository.mutate, new RegExp(`${path.replace(".", "\\.")} is a link`));
       assert.ok(repository.sentinels(), `a run deleted outside files through ${path}`);
     }
+    // The dry run of the cap checks the paths of the all set before it can leave a sandbox there.
+    const capped = guardedRepository(UNIT_CONFIG, { ".stryker-tmp": "outside" }, [
+      "--set",
+      "all",
+      "--cap",
+      "5",
+    ]);
+    assert.throws(capped.mutate, /\.stryker-tmp is a link/);
+    assert.ok(capped.sentinels(), "the dry run of the cap deleted outside files");
+    assert.ok(!existsSync(join(capped.root, "stryker-ran")), "Stryker ran before the path check");
   });
 
   it("rejects an unknown set, and passes when no core source file changed", () => {
