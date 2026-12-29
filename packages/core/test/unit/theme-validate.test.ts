@@ -56,12 +56,23 @@ describe("validateTheme", () => {
     expect(run(theme).diagnostics[0]?.rule).toBe("theme.value");
   });
 
-  test("an alias chain over the depth limit is a theme.value fault", () => {
+  test("a chain of 17 aliases is a theme.value fault, with each alias after its target", () => {
     const theme = readExample();
-    const group = getBase(theme).diagram;
-    group["link-0"] = { $value: "{color.text}" };
-    for (let at = 1; at <= 20; at++) group[`link-${at}`] = { $value: `{diagram.link-${at - 1}}` };
-    group["node-text"].$value = "{diagram.link-20}";
+    const light = theme.modifiers.mode.contexts.light[0];
+    // `color.text` keeps its value; each later token names the one before it, in file order.
+    const chain = ["color", "chart"].flatMap((group) =>
+      Object.keys(light[group])
+        .filter((name) => name !== "$type")
+        .map((name) => [group, name]),
+    );
+    const reordered: Json = { color: { $type: "color" }, chart: { $type: "color" } };
+    chain.forEach(([group = "", name = ""], at) => {
+      const [previousGroup, previousName] = chain[at - 1] ?? [];
+      reordered[group][name] =
+        at === 0 ? light.color.text : { $value: `{${previousGroup}.${previousName}}` };
+    });
+    theme.modifiers.mode.contexts.light[0] = reordered;
+    expect(chain.length - 1).toBe(17);
     expect(run(theme).diagnostics[0]?.rule).toBe("theme.value");
   });
 
