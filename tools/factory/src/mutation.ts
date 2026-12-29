@@ -60,11 +60,6 @@ const COLUMNS = ["Killed", "Timeout", "Survived", "NoCoverage"] as const;
 /** The status of a planned mutant that a stopped run did not test. */
 const NOT_TESTED = "Pending";
 
-/** The Stryker command of the repository. Its script runs Node itself, so a stop signal reaches Stryker. */
-function strykerPath(root: string): string {
-  return join(root, "node_modules/.bin/stryker");
-}
-
 export function isMutationSet(name: string): name is MutationSet {
   return Object.hasOwn(MUTATION_SETS, name);
 }
@@ -195,8 +190,16 @@ export function fitMutationSet(
 ): { set: MutationSet; note: string } {
   if (cap === undefined || asked !== "all") return { set: asked, note: "" };
   const dryRun = spawnSync(
-    strykerPath(root),
-    ["run", MUTATION_SETS.all.config, "--mutate", files.join(","), "--dryRunOnly"],
+    "pnpm",
+    [
+      "exec",
+      "stryker",
+      "run",
+      MUTATION_SETS.all.config,
+      "--mutate",
+      files.join(","),
+      "--dryRunOnly",
+    ],
     { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", 2] },
   );
   const count = readMutantCount(dryRun.stdout ?? "");
@@ -229,18 +232,38 @@ export function runStryker(
   const eventsPath = findEventsPath(root, config);
   rmSync(reportPath, { force: true });
   rmSync(join(root, eventsPath), { recursive: true, force: true });
-  // Stryker's own output goes to standard error, so standard output holds only the table.
-  const stryker = spawnSync(strykerPath(root), ["run", config, "--mutate", files.join(",")], {
-    cwd: root,
-    stdio: ["ignore", 2, 2],
-    killSignal: "SIGTERM",
-    ...(minutes === undefined ? {} : { timeout: Math.round(minutes * 60_000) }),
-  });
+  const sandboxes = listSandboxes(root, config);
+  // Stryker's own output goes to standard error, so standard output holds only the table. Through
+  // pnpm, a nested `pnpm exec` in a sandbox does not install into the shared node_modules, and
+  // pnpm passes the stop signal on to Stryker.
+  const stryker = spawnSync(
+    "pnpm",
+    ["exec", "stryker", "run", config, "--mutate", files.join(",")],
+    {
+      cwd: root,
+      stdio: ["ignore", 2, 2],
+      killSignal: "SIGTERM",
+      ...(minutes === undefined ? {} : { timeout: Math.round(minutes * 60_000) }),
+    },
+  );
   if (isTimedOut(stryker.error)) {
+    // A stopped run leaves its sandbox, a copy of the repository that links back to node_modules.
+    if (!MUTATION_SETS[set].inPlace) {
+      for (const path of listSandboxes(root, config)) {
+        if (!sandboxes.includes(path)) rmSync(path, { recursive: true, force: true });
+      }
+    }
     return { report: readEventReport(root, eventsPath), stopped: true };
   }
   if (stryker.status !== 0 || !existsSync(reportPath)) return undefined;
   return { report: JSON.parse(readFileSync(reportPath, "utf8")), stopped: false };
+}
+
+/** The sandbox folders in the temporary folder of a Stryker config. */
+function listSandboxes(root: string, config: string): string[] {
+  const name = field(JSON.parse(readFileSync(join(root, config), "utf8")), "tempDirName");
+  const dir = join(root, typeof name === "string" ? name : ".stryker-tmp");
+  return existsSync(dir) ? readdirSync(dir).map((entry) => join(dir, entry)) : [];
 }
 
 function isTimedOut(error: Error | undefined): boolean {
