@@ -5,8 +5,9 @@
     "command": "node --conditions=tavola-source tools/conformance/src/cli.ts run --adapter \"node --conditions=tavola-source tools/conformance/src/node-adapter.ts\""
   },
   "mutate": ["packages/core/src/**/*.ts", "packages/assets/src/**/*.ts"],
-  "reporters": ["json", "progress"],
+  "reporters": ["json", "progress", "event-recorder"],
   "jsonReporter": { "fileName": "reports/mutation/cases.json" },
+  "eventReporter": { "baseDir": "reports/mutation/cases-events" },
   "inPlace": true,
   "disableTypeChecks": false,
   "tempDirName": ".stryker-tmp",
