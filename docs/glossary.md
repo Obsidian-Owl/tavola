@@ -178,7 +178,8 @@ Homes: [validator](architecture/validator.md), [search-and-citations](architectu
 | Validator | The `@tavola/core` code that checks a file in eight ordered stages |
 | Validator stage | Parse, structure, schema, references, content, safety, accessibility, deck fit |
 | Diagnostic | One finding: a rule id, a severity, a message, a location and fixes |
-| Rule registry | The table of every rule id in [rules](spec/rules.md#registry), with its severity, stage and trigger |
+| Rule registry | The [rules](spec/rules.md#registry) table of every rule id |
+| Rule setting | A rule's severity or `off` in [tool configuration](architecture/validator.md#2-where-the-validator-runs) |
 | Rule id | The name of a diagnostic rule, `category.name`, such as `deck.split` |
 | Severity | `error`, `warning` or `note`. [Validator §3](architecture/validator.md#3-diagnostics) gives the meaning of each. |
 | Conformance set | The `error` rules of the [rule registry](spec/rules.md#registry) that the conformance suite tests. Not "core set". |

@@ -51,7 +51,7 @@ v1 ships the packages below. All of them share one version number ([engineering 
 
 | Package | Runtime | Purpose |
 |---|---|---|
-| `@tavola/core`, `@tavola/assets`, `@tavola/schemas` | Browser, Node | Parser, validator, fixes, canonical writer, asset section, JSON Schema checks, Tavola tree and diagnostic types |
+| `@tavola/core`, `@tavola/assets`, `@tavola/schemas` | Browser, Node | Parser, validator, fixes, canonical writer, asset section, JSON Schema checks, Tavola tree and diagnostic types, rule registry rows |
 | `@tavola/view` | Browser | The renderer, its bundle chunks, `tavola-viewer.html` and `tavola-csp.json` |
 | `@tavola/chart`, `@tavola/diagram`, `@tavola/exthost` | Browser | Chart compiler; Mermaid subset check, frame bundle and scene converter; extension host |
 | `@tavola/export-pdf`, `@tavola/cli`, `@tavola/lsp`, `@tavola/index` | Node | PDF export, CLI and binary input, language server, reference indexer and MCP server |
@@ -261,7 +261,7 @@ This table is the one home of the licences. Other files link it.
 | Patents | An OWFa 1.0 commitment for each final version |
 | Name | Register "Tavola" as a trademark after a clearance search in M0. "Tavola-compatible" needs 100% results in the claimed class. |
 
-`LICENSES/` holds each licence text, as REUSE 3.3 sets out. `REUSE.toml` maps each folder to its licence. The root `LICENSE` file repeats the Apache-2.0 text, so that GitHub shows it. The tree types that `@tavola/schemas` builds from `docs/spec/tree-types.md` keep its CC BY 4.0 licence.
+`LICENSES/` holds each licence text, as REUSE 3.3 sets out. `REUSE.toml` maps each folder to its licence. The root `LICENSE` file repeats the Apache-2.0 text, so that GitHub shows it. The tree types that `@tavola/schemas` builds from `docs/spec/tree-types.md` keep its CC BY 4.0 licence. So do the rule registry rows that it builds from `docs/spec/rules.md`.
 
 ### 5.3 Roles
 

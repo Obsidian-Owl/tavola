@@ -81,7 +81,7 @@ S-002 and S-003 run the harness with `--classes validator` on the `val` area, an
 | `ValidateOptions`, `ValidateResult` | Validator | `ParseOptions`, `ParseResult` |
 | `RULE_ROWS`, `RuleRow` | Rule registry | none |
 | `Severity` | Severity | `Diagnostic` |
-| `findSettingFault` | Severity | `assertSetting` |
+| `findSettingFault` | Rule setting | `assertSetting` |
 | `buildFileDiagnostic`, `toRuleUrl` | Diagnostic | `locate` |
 | `tavola check`, `tavola rules`, `tavola explain` | Native binary | `tavola version`, `tavola serve` |
 
