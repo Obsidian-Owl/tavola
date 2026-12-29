@@ -10,12 +10,10 @@
   --tav-radius: var(--tav-size-radius);
   --tav-bg: var(--tav-color-background);
   --tav-surface: var(--tav-color-surface);
-  --tav-surface-strong: color-mix(in srgb, var(--tav-color-surface) 92%, var(--tav-color-text));
   --tav-ink: var(--tav-color-text);
   --tav-ink-soft: var(--tav-color-text-muted);
   --tav-line: color-mix(in srgb, var(--tav-color-border) 45%, var(--tav-color-background));
   --tav-accent: var(--tav-color-accent);
-  --tav-accent-soft: color-mix(in srgb, var(--tav-color-accent) 12%, var(--tav-color-background));
   --tav-note: var(--tav-color-accent);
   --tav-tip: var(--tav-color-positive);
   --tav-important: var(--tav-chart-category-4);
@@ -119,7 +117,7 @@ body {
 .tav-contents-panel a[aria-current],
 .tav-contents-inline a[aria-current] {
   border-left-color: var(--tav-accent);
-  background: var(--tav-accent-soft);
+  background: var(--tav-surface);
   color: var(--tav-ink);
   font-weight: 600;
 }
@@ -279,7 +277,7 @@ summary:focus-visible {
 .tav-doc :not(pre) > code {
   padding: 0.12em 0.36em;
   border-radius: 5px;
-  background: var(--tav-surface-strong);
+  background: var(--tav-surface);
 }
 
 .tav-doc kbd {
@@ -360,7 +358,7 @@ summary:focus-visible {
 
 .tav-doc th {
   padding: 0;
-  background: var(--tav-surface-strong);
+  background: var(--tav-surface);
   font-weight: 650;
   white-space: nowrap;
 }
@@ -619,7 +617,7 @@ th[aria-sort="descending"] .tav-sort::after {
   border-radius: var(--tav-radius);
   background-color: var(--tav-color-title-band);
   background-image: linear-gradient(
-    135deg,
+    135deg in srgb,
     var(--tav-color-title-band),
     var(--tav-color-title-band-end)
   );

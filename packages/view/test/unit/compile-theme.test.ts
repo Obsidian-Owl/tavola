@@ -4,7 +4,12 @@ import { BUILT_IN_THEMES, parse, validateTheme } from "@tavola/core";
 import { expect, test } from "vitest";
 import type { Root } from "@tavola/schemas";
 import { compileTheme } from "../../src/theme/compile-theme.ts";
-import { BUILT_IN_FILES, pickTheme } from "../../src/theme/pick-theme.ts";
+import {
+  BUILT_IN_FILES,
+  pickTheme,
+  THEME_NAME,
+  THEME_NAME_LIMIT,
+} from "../../src/theme/pick-theme.ts";
 
 const SCHEMA = join(import.meta.dirname, "../../../../docs/spec/schemas/theme.schema.json");
 
@@ -53,4 +58,12 @@ test("only a theme name of the front matter pattern reaches the status message",
 
 test("the view has a resolver file for each built-in theme name of core, and no other", () => {
   expect(new Set(BUILT_IN_FILES.keys())).toEqual(new Set(BUILT_IN_THEMES));
+});
+
+test("the status line name check matches the theme name of the front matter schema", () => {
+  const file = join(import.meta.dirname, "../../../../docs/spec/schemas/front-matter.schema.json");
+  const theme = JSON.parse(readFileSync(file, "utf8")).properties.theme;
+  expect(THEME_NAME_LIMIT).toBe(theme.maxLength);
+  // The view writes the schema's groups as non-capturing groups: the same language.
+  expect(THEME_NAME.source.replaceAll("(?:", "(")).toBe(theme.pattern);
 });

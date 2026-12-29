@@ -36,9 +36,10 @@ html {
 .tav-open {
   position: relative;
   padding: 0.45em 0.9em;
+  border: 2px solid var(--tav-accent);
   border-radius: 8px;
-  background: var(--tav-accent);
-  color: var(--tav-bg);
+  background: var(--tav-surface);
+  color: var(--tav-ink);
   font-weight: 600;
   cursor: pointer;
 }

@@ -1,6 +1,7 @@
 /**
- * The theme compiler (themes and PDF §4, feature 031 FR-005). One fixed table turns the resolved
- * design tokens into CSS custom properties, a Vega-Lite `config` and Mermaid `themeVariables`.
+ * The theme compiler (themes and PDF §4, feature 031 FR-005). Two fixed lists turn the resolved
+ * design tokens into CSS custom properties, and two builders give a Vega-Lite `config` and Mermaid
+ * `themeVariables`.
  * No output depends on a library default.
  */
 import type { ThemeContexts, ThemeTokens, ThemeValue } from "@tavola/core";

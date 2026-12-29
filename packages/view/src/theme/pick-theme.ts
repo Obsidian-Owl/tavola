@@ -21,8 +21,9 @@ export const BUILT_IN_FILES: ReadonlyMap<string, unknown> = new Map<string, unkn
   ["tavola-contrast", tavolaContrast],
 ]);
 
-/** The theme name pattern of the front matter schema: only such a name reaches the status line. */
-const THEME_NAME = /^(?:[a-z][a-z0-9]{1,15}\.)?[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+/** The front matter schema's theme name pattern and length: only such a name reaches the status line. */
+export const THEME_NAME: RegExp = /^(?:[a-z][a-z0-9]{1,15}\.)?[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+export const THEME_NAME_LIMIT: number = 64;
 
 function readBuiltIn(name: string): ThemeContexts {
   const result = validateTheme(new TextEncoder().encode(JSON.stringify(BUILT_IN_FILES.get(name))));
@@ -43,7 +44,7 @@ function fallBack(rule: string, message: string): PickedTheme {
 
 /** The theme name for the status line: only a name of the front matter pattern is shown. */
 function describeName(name: string | undefined): string {
-  const isShown = name !== undefined && name.length <= 64 && THEME_NAME.test(name);
+  const isShown = name !== undefined && name.length <= THEME_NAME_LIMIT && THEME_NAME.test(name);
   return isShown ? `The theme \`${name}\`` : "The theme of this file";
 }
 

@@ -192,9 +192,11 @@ test("031/S-010 the title band, display type, status roles and radius follow the
   expect(image).toContain("linear-gradient");
   expect(image).toContain(toComputedColour("#0f1f33"));
   expect(image).toContain(toComputedColour("#1d4e89"));
-  expect(await readStyle(page, "header.tav-title-band h1", "color")).toBe(
-    toComputedColour("#ffffff"),
-  );
+  for (const part of ["h1", ".tav-description", "time"]) {
+    expect(await readStyle(page, `header.tav-title-band ${part}`, "color")).toBe(
+      toComputedColour("#ffffff"),
+    );
+  }
   // The display font differs from the heading font, so the H1 shows that it reads `font.display`.
   expect(await readStyle(page, "header.tav-title-band h1", "font-family")).toContain(
     "Source Serif 4",
