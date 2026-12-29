@@ -5,6 +5,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  realpathSync,
   rmSync,
   symlinkSync,
 } from "node:fs";
@@ -13,7 +14,6 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 import { run } from "../src/cli.ts";
 import {
-  findReportPath,
   listMutationFiles,
   MUTATION_SETS,
   loadEventReport,
@@ -78,6 +78,15 @@ describe("mutation score table", () => {
   });
 });
 
+/** A mutation run of one core file with the given unit config, to call inside assert.throws. */
+function mutateWith(config: object): () => unknown {
+  const root = new Fixture({
+    "packages/core/src/a.ts": "1",
+    "stryker.config.json": JSON.stringify(config),
+  }).root;
+  return () => run(["mutation", "--file", "packages/core/src/a.ts"], root);
+}
+
 describe("mutation file list", () => {
   it("lists the core source files that changed from the base and still exist", () => {
     const fixture = new Fixture({
@@ -118,13 +127,20 @@ describe("mutation file list", () => {
     ]);
   });
 
-  it("reads the report path of a config, and rejects a config with none", () => {
-    const root = new Fixture({
-      "good.json": JSON.stringify({ jsonReporter: { fileName: "reports/x.json" } }),
-      "bad.json": "{}",
-    }).root;
-    assert.equal(findReportPath(root, "good.json"), "reports/x.json");
-    assert.throws(() => findReportPath(root, "bad.json"), /no jsonReporter\.fileName/);
+  it("rejects a config with no report path, or with a path outside the repository", () => {
+    const events = { eventReporter: { baseDir: "reports/events" } };
+    assert.throws(mutateWith(events), /stryker\.config\.json has no jsonReporter\.fileName/);
+    const report = { jsonReporter: { fileName: "reports/unit.json" } };
+    for (const baseDir of ["", ".", "..", "/tmp"]) {
+      assert.throws(
+        mutateWith({ ...report, eventReporter: { baseDir } }),
+        /not inside the repository/,
+      );
+    }
+    assert.throws(
+      mutateWith({ ...report, ...events, tempDirName: ".." }),
+      /not inside the repository/,
+    );
   });
 
   it("rejects an unknown set, and passes when no core source file changed", () => {
@@ -220,7 +236,8 @@ describe("mutation report from Stryker events", () => {
 
   it("gives repository paths when the root is a link to the real folder", () => {
     const fixture = new Fixture();
-    fixture.write(eventFiles(fixture.root, PLAN, []));
+    // Stryker writes real paths, and on macOS the temporary folder is itself a link.
+    fixture.write(eventFiles(realpathSync(fixture.root), PLAN, []));
     const link = join(mkdtempSync(join(tmpdir(), "factory-link-")), "root");
     symlinkSync(fixture.root, link);
     const files = Reflect.get(Object(loadEventReport(link, "reports/events")), "files");
@@ -240,17 +257,21 @@ describe("mutation report from Stryker events", () => {
 });
 
 /**
- * A fake Stryker. Its dry run waits. Its scored run makes a sandbox, writes the given event files
- * and then waits, as a run that is still going.
+ * A fake Stryker. Its dry run makes a sandbox and waits. Its scored run makes a sandbox, writes the
+ * given event files and a marker, and then waits, as a run that is still going. On SIGTERM it
+ * writes another marker.
  */
 function slowStryker(files: Record<string, string>): string {
   const writes = Object.entries(files).map(([path, text]) => `printf '%s' '${text}' > '${path}'`);
   return [
     "#!/bin/sh",
-    'case "$*" in *--dryRunOnly*) exec sleep 30 ;; esac',
+    "trap 'touch reports/terminated; exit 143' TERM",
+    "mkdir -p reports",
+    'case "$*" in *--dryRunOnly*) mkdir -p .stryker-tmp/dry; sleep 30 & wait; exit ;; esac',
     "mkdir -p reports/events .stryker-tmp/new",
     ...writes,
-    "exec sleep 30",
+    "touch reports/scored",
+    "sleep 30 & wait",
     "",
   ].join("\n");
 }
@@ -279,29 +300,41 @@ function stoppedRun(events: (root: string) => Record<string, string>): Fixture {
 describe("mutation time limit", () => {
   it("removes the sandbox of a stopped run and keeps an older one, but not for an in-place set", () => {
     const fixture = stoppedRun(() => ({}));
-    run(["mutation", "--set", "unit", "--minutes", "0.02"], fixture.root);
+    run(["mutation", "--set", "unit", "--minutes", "0.05"], fixture.root);
+    assert.ok(existsSync(join(fixture.root, "reports/scored")), "the scored run did not start");
+    assert.ok(existsSync(join(fixture.root, "reports/terminated")), "Stryker got no SIGTERM");
     assert.ok(
       !existsSync(join(fixture.root, ".stryker-tmp/new")),
       "the new sandbox is still there",
     );
     assert.ok(existsSync(join(fixture.root, ".stryker-tmp/old")), "the older sandbox is gone");
     const inPlace = stoppedRun(() => ({}));
-    const result = run(["mutation", "--set", "cases", "--minutes", "0.02"], inPlace.root);
+    const result = run(["mutation", "--set", "cases", "--minutes", "0.05"], inPlace.root);
     assert.equal(result.code, 0, result.stderr);
+    assert.ok(existsSync(join(inPlace.root, "reports/scored")), "the in-place run did not start");
     assert.ok(existsSync(join(inPlace.root, ".stryker-tmp/new")), "the in-place backups are gone");
   });
 
-  it("counts the dry run of the cap inside the same time limit", () => {
+  it("counts the dry run of the cap inside the same time limit, and runs no mutant after it", () => {
     const fixture = stoppedRun(() => ({}));
     const started = Date.now();
     const result = run(
-      ["mutation", "--set", "all", "--cap", "5", "--minutes", "0.02"],
+      ["mutation", "--set", "all", "--cap", "5", "--minutes", "0.1"],
       fixture.root,
     );
-    assert.ok(Date.now() - started < 10_000, "the dry run and the scored run took two limits");
+    // One limit is 6 s; a second full limit for the scored run would take 12 s.
+    assert.ok(Date.now() - started < 9_000, "the dry run and the scored run took two limits");
     assert.equal(result.code, 0, result.stderr);
-    assert.match(result.stdout, /an unknown number of mutants, over the cap of 5/);
-    assert.match(result.stdout, /before it tested a mutant/);
+    assert.match(
+      result.stdout,
+      /stopped at its time limit of 0\.1 minutes while it counted the mutants of the all set, so no mutant ran/,
+    );
+    assert.ok(!existsSync(join(fixture.root, "reports/scored")), "a scored run started");
+    assert.ok(
+      !existsSync(join(fixture.root, ".stryker-tmp/dry")),
+      "the dry run sandbox is still there",
+    );
+    assert.ok(existsSync(join(fixture.root, ".stryker-tmp/old")), "the older sandbox is gone");
   });
 
   it("rejects a time limit that is not a positive number of minutes", () => {
@@ -318,12 +351,12 @@ describe("mutation time limit", () => {
       ]),
     );
     const started = Date.now();
-    const result = run(["mutation", "--set", "unit", "--minutes", "0.02"], fixture.root);
+    const result = run(["mutation", "--set", "unit", "--minutes", "0.05"], fixture.root);
     assert.ok(Date.now() - started < 20_000, "the run did not stop at its time limit");
     assert.equal(result.code, 0, result.stderr);
     assert.match(
       result.stdout,
-      /stopped at its time limit of 0\.02 minutes, with 2 of 3 mutants tested/,
+      /stopped at its time limit of 0\.05 minutes, with 2 of 3 mutants tested/,
     );
     assert.match(result.stdout, /The score counts only the tested mutants/);
     assert.match(result.stdout, /^\| All files \| 50\.0% \| 1 \| 0 \| 1 \| 0 \| 1 \| 2 \|$/m);
@@ -337,11 +370,11 @@ describe("mutation time limit", () => {
     const fixture = stoppedRun(() => ({ "reports/events/00000-onDryRunCompleted.json": "{}" }));
     // The events of an earlier run must not count.
     fixture.write(eventFiles(fixture.root, PLAN, [["0", "packages/core/src/a.ts", "Killed"]]));
-    const result = run(["mutation", "--set", "unit", "--minutes", "0.02"], fixture.root);
+    const result = run(["mutation", "--set", "unit", "--minutes", "0.05"], fixture.root);
     assert.equal(result.code, 0, result.stderr);
     assert.match(
       result.stdout,
-      /stopped at its time limit of 0\.02 minutes before it tested a mutant/,
+      /stopped at its time limit of 0\.05 minutes before it tested a mutant/,
     );
     assert.doesNotMatch(result.stdout, /\| All files \|/);
   });
