@@ -1,0 +1,28 @@
+{
+  "tests": [
+    { "scenario": "S-001", "layer": 3, "file": "tools/factory/test/scenarios/dataset-csv.test.ts" },
+    { "scenario": "S-002", "layer": 5, "file": "packages/view/test/browser/dataset-table.spec.ts" },
+    { "scenario": "S-003", "layer": 5, "file": "packages/view/test/browser/dataset-table.spec.ts" },
+    { "scenario": "S-004", "layer": 5, "file": "conformance/browser/scene-frame.spec.ts" },
+    {
+      "scenario": "S-005",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/chart-compiler.test.ts"
+    },
+    {
+      "scenario": "S-006",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/chart-compiler.test.ts"
+    },
+    {
+      "scenario": "S-007",
+      "layer": 3,
+      "file": "tools/factory/test/scenarios/chart-compiler.test.ts"
+    },
+    { "scenario": "S-008", "layer": 3, "file": "tools/factory/test/scenarios/scene-check.test.ts" },
+    { "scenario": "S-009", "layer": 5, "file": "packages/view/test/browser/chart-draw.spec.ts" },
+    { "scenario": "S-010", "layer": 5, "file": "packages/view/test/browser/chart-draw.spec.ts" },
+    { "scenario": "S-011", "layer": 5, "file": "packages/view/test/browser/chart-load.spec.ts" },
+    { "scenario": "S-012", "layer": 5, "file": "packages/view/test/browser/chart-load.spec.ts" }
+  ]
+}

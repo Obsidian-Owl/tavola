@@ -5,7 +5,7 @@
 > - **Who:** readers of Tavola files with data, the agents that write them, the sessions of later slices, and the project lead, who reviews this spec.
 > - **Decision:** the CSV reader lives in core, for the view and the validator. Vega runs only in the Scene frame Worker. Chart interaction waits for SL-79 (U82).
 
-**Status:** draft. **Read next:** [brief](brief.md#1-problem), [components §3 and §4](../../docs/architecture/components.md#3-the-dataset-block), [engine config §2](../../docs/spec/engine-config.md#2-vega-lite-and-vega), [scene format](../../docs/spec/scene-format.md#2-scene-types).
+**Status:** current. **Read next:** [brief](brief.md#1-problem), [components §3 and §4](../../docs/architecture/components.md#3-the-dataset-block), [engine config §2](../../docs/spec/engine-config.md#2-vega-lite-and-vega), [scene format](../../docs/spec/scene-format.md#2-scene-types).
 
 ## 1. Journey
 
