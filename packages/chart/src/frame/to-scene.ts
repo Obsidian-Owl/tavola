@@ -7,6 +7,7 @@
 import { Marks } from "vega-scenegraph";
 import {
   CATEGORY_ROLES,
+  SCENE_LIMITS,
   type ColorRole,
   type Paint,
   type Scene,
@@ -35,7 +36,6 @@ export type RoleMap = Map<string, ColorRole>;
 
 /** The marks whose items are data marks, with a row key (components §8). */
 const DATA_MARKS = new Set(["rect", "symbol", "arc", "area"]);
-const LIMITS = { coordinate: 100_000, text: 500, nodes: 10_000 };
 
 function isMapping(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -47,7 +47,7 @@ function getNumber(vegaItem: VegaItem, key: string, fallback = 0): number {
 }
 
 function clampCoordinate(value: number): number {
-  return Math.max(-LIMITS.coordinate, Math.min(LIMITS.coordinate, value));
+  return Math.max(-SCENE_LIMITS.coordinate, Math.min(SCENE_LIMITS.coordinate, value));
 }
 
 /** The colour roles of the theme colours in a spec `config` (themes and PDF §4). */
@@ -123,7 +123,7 @@ class SceneWriter {
   }
 
   push(node: SceneNode): number {
-    if (this.nodes.length >= LIMITS.nodes)
+    if (this.nodes.length >= SCENE_LIMITS.nodes)
       throw new RangeError("The chart has more marks than the viewer can draw.");
     this.nodes.push(node);
     return this.nodes.length - 1;
@@ -220,7 +220,7 @@ function toText(raw: unknown): string {
 }
 
 function writeText(writer: SceneWriter, parent: number, vegaItem: VegaItem): void {
-  const content = toText(vegaItem.text).slice(0, LIMITS.text);
+  const content = toText(vegaItem.text).slice(0, SCENE_LIMITS.content);
   if (content.trim() === "") return;
   let [x, y] = [getNumber(vegaItem, "x"), getNumber(vegaItem, "y")];
   const radius = getNumber(vegaItem, "radius");

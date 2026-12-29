@@ -13,7 +13,7 @@ export {
 } from "./build-chart-spec.ts";
 export { renderCellText } from "./render-cell-text.ts";
 export { type ChartThemeConfig, type ChartThemes, DEFAULT_CHART_THEME } from "./theme.ts";
-export { CATEGORY_ROLES } from "./scene-types.ts";
+export { CATEGORY_ROLES, COLOR_ROLES, SCENE_LIMITS } from "./scene-types.ts";
 export type {
   ColorRole,
   Paint,

@@ -5,6 +5,7 @@
  */
 import type { DatasetCell, DatasetColumn, DatasetTable, NumberFormat } from "@tavola/core";
 import { renderCellText } from "./render-cell-text.ts";
+import { SCENE_LIMITS } from "./scene-types.ts";
 import { buildChartConfig, type ChartThemeConfig, DEFAULT_CHART_THEME } from "./theme.ts";
 
 /** The six chart types of components §4. */
@@ -352,6 +353,8 @@ function addShares(body: ChartBody, points: Point[]): Point[] {
   const keyOf = (point: Point): string => (isPie ? "" : String(point.x));
   for (const point of points)
     totals.set(keyOf(point), (totals.get(keyOf(point)) ?? 0) + Math.max(point.y ?? 0, 0));
+  // A pie with no positive value has nothing to draw: the view shows the failure display.
+  if (isPie && (totals.get("") ?? 0) === 0) throw new ChartBodyError("The pie values sum to 0.");
   return points.map((point) => {
     const total = totals.get(keyOf(point)) ?? 0;
     return { ...point, share: total > 0 ? Math.max(point.y ?? 0, 0) / total : 0 };
@@ -414,6 +417,11 @@ function toFormatColumn(body: ChartBody): Pick<DatasetColumn, "numberFormat"> {
   return body.format === undefined ? {} : { numberFormat: body.format };
 }
 
+/** A detail text cut to the scene text limit, so a long cell cannot fail the scene check. */
+function cutText(text: string): string {
+  return text.slice(0, SCENE_LIMITS.content);
+}
+
 /** The detail of each point: the `x` text, then the series, the value and the share. */
 function buildDetails(body: ChartBody, points: Point[], lang: string): ChartDetail[] {
   return points.map((point) => {
@@ -428,7 +436,10 @@ function buildDetails(body: ChartBody, points: Point[], lang: string): ChartDeta
         value: renderCellText(point.share, {}, lang, { style: "percent", decimals: 1 }),
       });
     }
-    return { title: renderCellText(point.x, body.x, lang), lines };
+    return {
+      title: cutText(renderCellText(point.x, body.x, lang)),
+      lines: lines.map((line) => ({ label: cutText(line.label), value: cutText(line.value) })),
+    };
   });
 }
 

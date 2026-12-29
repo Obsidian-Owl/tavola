@@ -25,3 +25,21 @@ test("folded columns with the same title stay separate series", () => {
     },
   });
 });
+
+test("a pie or donut whose values sum to 0 throws a chart body error", () => {
+  const table: DatasetTable = {
+    columns: [
+      { name: "part", title: "Part", type: "string" },
+      { name: "amount", title: "Amount", type: "number" },
+    ],
+    rows: [
+      ["A", 0],
+      ["B", -2],
+    ],
+  };
+  for (const type of ["pie", "donut"]) {
+    expect(() => buildChartSpec({ type, x: "part", y: "amount" }, table)).toThrow(
+      "The pie values sum to 0.",
+    );
+  }
+});

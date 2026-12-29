@@ -14,8 +14,14 @@ export type ColorRole =
   | "color.accent"
   | `chart.category-${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8}`;
 
-/** The eight category roles, in order. */
-export const CATEGORY_ROLES: readonly ColorRole[] = [
+/** Every colour role, for the scene check. */
+export const COLOR_ROLES: readonly ColorRole[] = [
+  "color.text",
+  "color.text-muted",
+  "color.background",
+  "color.surface",
+  "color.border",
+  "color.accent",
   "chart.category-1",
   "chart.category-2",
   "chart.category-3",
@@ -25,6 +31,22 @@ export const CATEGORY_ROLES: readonly ColorRole[] = [
   "chart.category-7",
   "chart.category-8",
 ];
+
+/** The eight category roles, in order. */
+export const CATEGORY_ROLES: readonly ColorRole[] = COLOR_ROLES.slice(6);
+
+/** The scene limits of pins §10, for the frame that writes a scene and the check that reads it. */
+export const SCENE_LIMITS: Readonly<
+  Record<"bytes" | "nodes" | "depth" | "commands" | "text" | "content" | "coordinate", number>
+> = {
+  bytes: 1024 * 1024,
+  nodes: 10_000,
+  depth: 32,
+  commands: 200_000,
+  text: 100_000,
+  content: 500,
+  coordinate: 100_000,
+};
 
 export type Paint =
   | { kind: "none" }

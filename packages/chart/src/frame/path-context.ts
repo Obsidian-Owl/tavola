@@ -26,11 +26,6 @@ export class PathContext {
   strokeStyle: unknown = "#000000";
   globalAlpha = 1;
   lineWidth = 1;
-  lineCap = "butt";
-  lineJoin = "miter";
-  miterLimit = 10;
-  lineDashOffset = 0;
-  globalCompositeOperation = "source-over";
   commands: PathCommand[] = [];
   /** A plain rectangle, when the only path is one `rect` call. */
   plainRect: { x: number; y: number; width: number; height: number } | undefined;
@@ -150,12 +145,6 @@ export class PathContext {
     } else if (sweep > EPSILON) {
       arcTo(sweep >= Math.PI, { x: x + radius * Math.cos(end), y: y + radius * Math.sin(end) });
     }
-  }
-
-  /** The canvas `arcTo`. Vega's mark paths do not use it, so a line stands in for the corner. */
-  arcTo(x1: number, y1: number, x2: number, y2: number): void {
-    this.lineTo(x1, y1);
-    this.lineTo(x2, y2);
   }
 
   rect(x: number, y: number, width: number, height: number): void {

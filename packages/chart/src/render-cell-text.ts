@@ -34,7 +34,7 @@ function getFormatter(lang: string, format: NumberFormat | undefined): Intl.Numb
 
 /**
  * The text that a person sees for one cell: a number in the document language and the number
- * format of its column, or the lexical form of any other type. An absent value gives "".
+ * format of its column, or as written without one (components §3). An absent value gives "".
  */
 export function renderCellText(
   cell: DatasetCell,
@@ -43,6 +43,7 @@ export function renderCellText(
   format: NumberFormat | undefined = column.numberFormat,
 ): string {
   if (cell === null) return "";
-  if (typeof cell === "number") return getFormatter(lang, format).format(cell);
+  if (typeof cell === "number" && format !== undefined)
+    return getFormatter(lang, format).format(cell);
   return String(cell);
 }
