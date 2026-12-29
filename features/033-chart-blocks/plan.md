@@ -103,7 +103,7 @@ The verify report shows the seven chart fixtures of the six chart types in light
 |---|---|
 | Simplicity: no structure for a future need | Pass. No interaction code, no annotation keys and no extension host. The frame protocol carries one request shape. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. Vega and DOM calls, with no chart wrapper or UI framework. One table builder serves datasets and failed charts. |
-| Appetite: forecast of code and config | Warning. The forecast was about 1,500 of 1,500, and the build came to 3,892, 2.6 times the appetite ([size log](../../docs/architecture/size-log.md#1-rows)). The frame bundle, the path context and the scene check took three times their share, because Vega's scenegraph needs a full canvas stand-in. The cut weighed was to split the dataset table into its own slice, which saves about 300 lines. The decision is pending on a card to the project lead. U82 will record the answer. |
+| Appetite: forecast of code and config | Warning. The forecast was about 1,500 of 1,500, and the build came to 3,892, 2.6 times the appetite ([size log](../../docs/architecture/size-log.md#1-rows)). The frame bundle, the path context and the scene check took three times their share, because Vega's scenegraph needs a full canvas stand-in. The cut weighed was to split the dataset table into its own slice, which saves about 300 lines. The project lead accepted about 3,900 lines (U82). |
 
 ## 7. Read next
 
