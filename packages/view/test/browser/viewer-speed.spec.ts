@@ -41,7 +41,7 @@ test("028/S-012 the first screen of a long report shows within 2 s at a 4 times 
   const opens: FirstScreen[] = [];
   for (let open = 0; open < 3; open++)
     // oxlint-disable-next-line no-await-in-loop -- opens at the same time would share the CPU.
-    opens.push(await timeFirstScreen(browser, file, 4));
+    opens.push(await timeFirstScreen(browser, file));
   const times = opens.map((open) => Math.round(open.milliseconds));
   const middle = median(times);
   testInfo.annotations.push({

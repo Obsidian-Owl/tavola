@@ -10,21 +10,17 @@ export interface FirstScreen {
 
 /**
  * Open `file` once in a new browser context, so no cache from an earlier open helps, at a
- * 390 px viewport and a CPU throttle. The clock runs in the page. It starts at the change event
+ * 390 px viewport and a 4 times CPU throttle. The clock runs in the page. It starts at the change event
  * of the file picker and stops at the first frame after the doc view joins the page. So the time
  * of the test tool, which sends the file bytes over the DevTools protocol, is not counted.
  */
-export async function timeFirstScreen(
-  browser: Browser,
-  file: ViewerFile,
-  throttle: number,
-): Promise<FirstScreen> {
+export async function timeFirstScreen(browser: Browser, file: ViewerFile): Promise<FirstScreen> {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   try {
     const page = await context.newPage();
     await openViewer(page);
     const session = await context.newCDPSession(page);
-    await session.send("Emulation.setCPUThrottlingRate", { rate: throttle });
+    await session.send("Emulation.setCPUThrottlingRate", { rate: 4 });
     await page.evaluate(() => {
       Reflect.set(window, "pickedAt", Number.NaN);
       Reflect.set(window, "shownAt", Number.NaN);

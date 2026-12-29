@@ -42,7 +42,7 @@ Each scenario has a layer 5 test in Chromium. The tests open the built `tavola-v
 | S-009 | The built viewer | A test reads its CSP and runs an HTML sink in the page | The `<meta>` CSP equals FR-009, with hashes that match the inline script and style. The sink throws a Trusted Types error. | 5 |
 | S-010 | The viewer | The reader opens 16,000 `*` pairs, then a good file | The slow file gives the message of FR-010 within 3 s, and page timers never stop for more than 200 ms. The good file then shows. | 5 |
 | S-011 | Files with a PNG asset, an SVG asset and SVG bytes declared as PNG, in the leak harness of SL-16 | The viewer shows each file, and the reader opens the PNG on its own | Only the PNG shows, from a `blob:` URL. No `blob:` or `data:` URL holds the SVG bytes. The net log holds no canary name (LC17, LC18). | 5 |
-| S-012 | A long report of about 200 KiB, and a text-only file | The viewer opens each, with a 4 times CPU throttle at 390 px | The first screen of the long report shows within 2 s. Each time runs in the page, from the pick to the first frame, and the median of three cold opens counts. The text-only file starts no frame and one Worker. Each chunk is within its budget of FR-012. | 5 |
+| S-012 | A long report of about 200 KiB, and a text-only file | The viewer opens each, with a 4 times CPU throttle at 390 px | The first screen of the long report shows within 2 s, timed as [plan §3](plan.md#3-test-strategy) states. The text-only file starts no frame and one Worker. Each chunk is within its budget of FR-012. | 5 |
 
 ## 3. Rules
 
