@@ -15,14 +15,14 @@
 
 | Block | DOM | Notes |
 |---|---|---|
-| `grid` | `div.tav-grid` with `data-columns`, then `div.tav-grid-lead`, then `section.tav-card` or `div.tav-cell` | The builder splits the children at each heading of the card level. `data-columns` is the asked count, or the count of cards up to 3. `.tav-card-highlight` marks the `highlight` card. |
+| `grid` | `div.tav-grid.tav-columns-N`, then `div.tav-grid-lead`, then `section.tav-card` or `div.tav-cell` | The builder splits the children at each heading of the card level. N is the asked count, or the count of cards up to 3, and sets `--tav-columns`. `.tav-grid-wide` marks 3 or more columns. `.tav-card-highlight` marks the `highlight` card. |
 | `details` | `details.tav-details` with `summary` | `open` is a DOM property. A print rule shows `::details-content`. |
 | `toc` | `nav.tav-toc` with a heading paragraph and an `ol` of links | It reuses `findContentsEntries`, with a depth from 2 to 6, and drops level 1. |
-| `kpi` | `figure.tav-kpi`, `figcaption`, then `ul.tav-kpi-tiles` of `li.tav-kpi-tile` | A tile holds label, value, change and trend. A `tone` sets `data-tone`, which the style sheet maps to a status role. |
+| `kpi` | `figure.tav-kpi`, `figcaption`, then `ul.tav-kpi-tiles` of `li.tav-kpi-tile` | A tile holds label, value, change and trend. A `tone` adds a mark with the class `tav-tone-good`, `-bad` or `-neutral`, which the style sheet maps to a status role. |
 
 `draw-trend.ts` scales the values into a 100 by 24 box and builds an `svg` and a `polyline` with `createElementNS`. It sets `viewBox` and `points` through the SVG DOM, so the sink lint needs no exception. A visually hidden span holds the text alternative.
 
-`layout.css` holds every new rule, and `build-viewer.ts` adds it to its style list. Grids use CSS grid with `repeat(var(--columns), minmax(0, 1fr))`. A media query below 600 px sets one column. A top-level grid of 3 or more columns takes the wide content width. No builder reads a size, so S-010 adds no layout pass while the page loads.
+`layout.css` holds every new rule, and `build-viewer.ts` adds it to its style list. Grids use CSS grid with `repeat(var(--tav-columns), minmax(0, 1fr))`. A media query below 600 px sets one column. A top-level grid of 3 or more columns takes the wide content width. No builder reads a size, so S-010 adds no layout pass while the page loads.
 
 ## 2. Architecture
 

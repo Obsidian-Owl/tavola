@@ -13,7 +13,7 @@ Each task gives its id, its scenario ids and the files that it changes. `[P]` ma
 
 - [x] T001 [S-001, S-002] Write R-LAY-207 and R-LAY-505 with their examples, the `trend` schema field, the viewer rules and U83. The glossary is at its word budget, so it gains only the U83 range. Files: `docs/spec/layout-blocks.md`, `docs/spec/schemas/kpi.schema.json`, `docs/architecture/decision-register.md`, `docs/glossary.md`
 - [x] T002 Run `mise run spec:extract`, and commit the new `lay` cases. Files: `conformance/cases/lay/*`
-- [x] T003 Add `@axe-core/playwright` and the layout fixtures. Files: `package.json`, `pnpm-lock.yaml`, `packages/view/test/browser/fixtures/layout-*`, `playwright.config.ts`
+- [x] T003 Add `@axe-core/playwright` and the layout fixtures. Files: `package.json`, `pnpm-lock.yaml`, `packages/view/test/browser/fixtures/layout-*`, `playwright.config.ts`, `mise.toml`. The timing project runs on its own, so red-first can run S-010 while the other browser tests fail.
 
 ## Phase 1: red tests (test author)
 

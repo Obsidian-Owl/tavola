@@ -116,6 +116,12 @@ test("034/S-004 grids keep their column counts, go wide at 3 columns and mark th
   );
   expect(surfaces[1]).not.toBe("none");
   expect(surfaces[0]).toBe("none");
+  // The highlight card keeps the surface fill of the other cards (FR-005).
+  const surface = await readRoleColour(page, "--tav-color-surface");
+  const fills = await plans.evaluateAll((elements) =>
+    elements.map((element) => getComputedStyle(element).backgroundColor),
+  );
+  expect(fills).toEqual([surface, surface, surface]);
   await saveScreenshot(page, "034-S-004");
 });
 
@@ -180,7 +186,11 @@ test("034/S-006 a toc lists the headings from level 2 to its depth, under its la
   for (const link of await second.locator("a").all()) {
     const href = (await link.getAttribute("href")) ?? "";
     expect(href).toMatch(/^#/);
-    await expect(page.locator(`article.tav-doc [id="${href.slice(1)}"]`)).toHaveCount(1);
+    // Each link goes to the heading that it names.
+    const target = page.locator(`article.tav-doc [id="${href.slice(1)}"]`);
+    await expect(target).toHaveCount(1);
+    expect(await target.evaluate((element) => /^H[1-6]$/u.test(element.tagName))).toBe(true);
+    await expect(target).toHaveText((await link.textContent()) ?? "");
   }
   await expect(lists.locator("a", { hasText: "Contents lists" })).toHaveCount(0);
   await second.locator("a", { hasText: "Outlook" }).click();

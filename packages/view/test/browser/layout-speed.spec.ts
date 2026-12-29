@@ -38,8 +38,11 @@ async function timeFirstScreen(browser: Browser, bytes: Buffer): Promise<number>
         new MutationObserver((_changes, observer) => {
           if (document.querySelector("article.tav-doc") === null) return;
           observer.disconnect();
+          // A task queued in the frame callback runs after that frame's layout and paint.
           requestAnimationFrame(() => {
-            document.body.dataset.firstScreen = String(performance.now() - started);
+            setTimeout(() => {
+              document.body.dataset.firstScreen = String(performance.now() - started);
+            }, 0);
           });
         }).observe(document.body, { childList: true, subtree: true });
       },
