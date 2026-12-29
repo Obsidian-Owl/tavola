@@ -130,7 +130,7 @@
 
 /* KPI tiles (FR-008, FR-009). */
 .tav-kpi {
-  margin-block: calc(var(--tav-space) * 3);
+  margin: calc(var(--tav-space) * 3) 0;
 }
 
 .tav-kpi figcaption {
@@ -149,16 +149,19 @@
   color: var(--tav-ink-soft);
 }
 
-.tav-kpi-tiles {
+.tav-kpi > .tav-kpi-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   gap: calc(var(--tav-space) * 2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.tav-kpi-tile {
+/* The two classes outweigh the list item spacing of doc-view.css. */
+.tav-kpi-tiles > .tav-kpi-tile {
+  position: relative;
+  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 0.2em;
