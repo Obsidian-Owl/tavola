@@ -62,9 +62,8 @@ test("an invalid block cannot take a viewer id from a chart or a footnote", asyn
   const svg = page.locator("figure.tav-chart#sales svg[role='graphics-document']");
   await expect(svg).toBeVisible({ timeout: 10_000 });
   await expect(svg).toHaveAccessibleDescription("The chart description.");
-  for (const id of ["tav:chart-description-1", "tav:fn-1"]) {
-    expect(await page.locator(`[id="${id}"]`).count()).toBe(1);
-  }
+  await expect(page.locator('[id="tav:chart-description-1"]')).toHaveCount(1);
+  await expect(page.locator('[id="tav:fn-1"]')).toHaveCount(1);
   await expect(page.locator('[id="tav:fn-1"]')).toHaveJSProperty("tagName", "LI");
   await page.screenshot({ path: test.info().outputPath("033-taken-ids.png") });
 });
