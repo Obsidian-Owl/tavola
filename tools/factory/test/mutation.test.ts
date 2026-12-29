@@ -1,5 +1,14 @@
 import assert from "node:assert/strict";
-import { chmodSync, readFileSync, rmSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { run } from "../src/cli.ts";
@@ -7,7 +16,7 @@ import {
   findReportPath,
   listMutationFiles,
   MUTATION_SETS,
-  readEventReport,
+  loadEventReport,
   readMutantCount,
   renderScoreTable,
 } from "../src/mutation.ts";
@@ -185,7 +194,7 @@ describe("mutation report from Stryker events", () => {
         ["0", "packages/core/src/a.ts", "Killed"],
       ]),
     );
-    const report = readEventReport(fixture.root, "reports/events");
+    const report = loadEventReport(fixture.root, "reports/events");
     assert.deepEqual(report, {
       files: {
         "packages/core/src/a.ts": {
@@ -199,35 +208,102 @@ describe("mutation report from Stryker events", () => {
     });
   });
 
+  it("keeps a mutant Pending when a stop cut its result file short", () => {
+    const fixture = new Fixture();
+    fixture.write(eventFiles(fixture.root, PLAN, [["0", "packages/core/src/a.ts", "Killed"]]));
+    fixture.write({ "reports/events/00003-onMutantTested.json": '{"id":"2","sta' });
+    const files = Reflect.get(Object(loadEventReport(fixture.root, "reports/events")), "files");
+    assert.deepEqual(Reflect.get(files, "packages/core/src/b.ts"), {
+      mutants: [{ id: "2", status: "Pending" }],
+    });
+  });
+
+  it("gives repository paths when the root is a link to the real folder", () => {
+    const fixture = new Fixture();
+    fixture.write(eventFiles(fixture.root, PLAN, []));
+    const link = join(mkdtempSync(join(tmpdir(), "factory-link-")), "root");
+    symlinkSync(fixture.root, link);
+    const files = Reflect.get(Object(loadEventReport(link, "reports/events")), "files");
+    assert.deepEqual(Object.keys(files).toSorted(), [
+      "packages/core/src/a.ts",
+      "packages/core/src/b.ts",
+    ]);
+  });
+
   it("gives undefined when Stryker stopped before it planned the mutants", () => {
     const fixture = new Fixture({ "reports/events/00000-onDryRunCompleted.json": "{}" });
-    assert.equal(readEventReport(fixture.root, "reports/events"), undefined);
-    assert.equal(readEventReport(fixture.root, "reports/none"), undefined);
+    assert.equal(loadEventReport(fixture.root, "reports/events"), undefined);
+    assert.equal(loadEventReport(fixture.root, "reports/none"), undefined);
+    fixture.write({ "reports/events/00001-onMutationTestingPlanReady.json": '{"mutantPl' });
+    assert.equal(loadEventReport(fixture.root, "reports/events"), undefined);
   });
 });
 
-/** A fake Stryker that writes the given event files and then waits, as a run that is still going. */
+/**
+ * A fake Stryker. Its dry run waits. Its scored run makes a sandbox, writes the given event files
+ * and then waits, as a run that is still going.
+ */
 function slowStryker(files: Record<string, string>): string {
   const writes = Object.entries(files).map(([path, text]) => `printf '%s' '${text}' > '${path}'`);
-  return ["#!/bin/sh", "mkdir -p reports/events", ...writes, "exec sleep 30", ""].join("\n");
+  return [
+    "#!/bin/sh",
+    'case "$*" in *--dryRunOnly*) exec sleep 30 ;; esac',
+    "mkdir -p reports/events .stryker-tmp/new",
+    ...writes,
+    "exec sleep 30",
+    "",
+  ].join("\n");
 }
 
-/** A temporary repository with one changed core file, the unit config and a fake Stryker. */
+const CONFIG = JSON.stringify({
+  jsonReporter: { fileName: "reports/unit.json" },
+  eventReporter: { baseDir: "reports/events" },
+});
+
+/** A temporary repository with two core files, the configs of each set, an older sandbox and a fake Stryker. */
 function stoppedRun(events: (root: string) => Record<string, string>): Fixture {
   const fixture = new Fixture({
+    ".gitignore": "reports/\n.stryker-tmp/\nnode_modules/\n",
     "packages/core/src/a.ts": "1",
     "packages/core/src/b.ts": "1",
-    "stryker.config.json": JSON.stringify({
-      jsonReporter: { fileName: "reports/unit.json" },
-      eventReporter: { baseDir: "reports/events" },
-    }),
+    "stryker.config.json": CONFIG,
+    "stryker.all.config.json": CONFIG,
+    "stryker.cases.config.json": CONFIG,
   });
   fixture.write({ "node_modules/.bin/stryker": slowStryker(events(fixture.root)) });
   chmodSync(join(fixture.root, "node_modules/.bin/stryker"), 0o755);
+  mkdirSync(join(fixture.root, ".stryker-tmp/old"), { recursive: true });
   return fixture;
 }
 
 describe("mutation time limit", () => {
+  it("removes the sandbox of a stopped run and keeps an older one, but not for an in-place set", () => {
+    const fixture = stoppedRun(() => ({}));
+    run(["mutation", "--set", "unit", "--minutes", "0.02"], fixture.root);
+    assert.ok(
+      !existsSync(join(fixture.root, ".stryker-tmp/new")),
+      "the new sandbox is still there",
+    );
+    assert.ok(existsSync(join(fixture.root, ".stryker-tmp/old")), "the older sandbox is gone");
+    const inPlace = stoppedRun(() => ({}));
+    const result = run(["mutation", "--set", "cases", "--minutes", "0.02"], inPlace.root);
+    assert.equal(result.code, 0, result.stderr);
+    assert.ok(existsSync(join(inPlace.root, ".stryker-tmp/new")), "the in-place backups are gone");
+  });
+
+  it("counts the dry run of the cap inside the same time limit", () => {
+    const fixture = stoppedRun(() => ({}));
+    const started = Date.now();
+    const result = run(
+      ["mutation", "--set", "all", "--cap", "5", "--minutes", "0.02"],
+      fixture.root,
+    );
+    assert.ok(Date.now() - started < 10_000, "the dry run and the scored run took two limits");
+    assert.equal(result.code, 0, result.stderr);
+    assert.match(result.stdout, /an unknown number of mutants, over the cap of 5/);
+    assert.match(result.stdout, /before it tested a mutant/);
+  });
+
   it("rejects a time limit that is not a positive number of minutes", () => {
     const root = new Fixture().root;
     assert.match(run(["mutation", "--minutes", "0"], root).stderr, /positive number of minutes/);
@@ -259,6 +335,8 @@ describe("mutation time limit", () => {
 
   it("passes with no score when Stryker stopped at the limit before it planned the mutants", () => {
     const fixture = stoppedRun(() => ({ "reports/events/00000-onDryRunCompleted.json": "{}" }));
+    // The events of an earlier run must not count.
+    fixture.write(eventFiles(fixture.root, PLAN, [["0", "packages/core/src/a.ts", "Killed"]]));
     const result = run(["mutation", "--set", "unit", "--minutes", "0.02"], fixture.root);
     assert.equal(result.code, 0, result.stderr);
     assert.match(
