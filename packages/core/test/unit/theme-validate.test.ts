@@ -179,6 +179,29 @@ describe("validateTheme", () => {
     expect(problem?.message.length).toBeLessThan(120);
   });
 
+  test("an alias at the asset size limit gives theme.value, not a throw", () => {
+    const theme = readExample();
+    getBase(theme).diagram["node-fill"].$value = `{color.${"a".repeat(8 * 1024 * 1024)}}`;
+    expect(run(theme).diagnostics[0]?.rule).toBe("theme.value");
+  });
+
+  test("band text below 4.5:1 inside the gradient is a theme.contrast fault", () => {
+    const theme = readExample();
+    const { color } = theme.modifiers.mode.contexts.light[0];
+    // Each stop passes with black text, at 5.25:1 and 7.21:1; the sRGB midpoint is 3.31:1.
+    color["title-band"] = { $value: { colorSpace: "srgb", components: [1, 0, 0], hex: "#ff0000" } };
+    color["title-band-end"] = {
+      $value: { colorSpace: "srgb", components: [0, 0.6902, 0], hex: "#00b000" },
+    };
+    color["title-band-text"] = {
+      $value: { colorSpace: "srgb", components: [0, 0, 0], hex: "#000000" },
+    };
+    const problems = run(theme).diagnostics;
+    expect(problems.map((problem) => problem.rule)).toEqual(["theme.contrast"]);
+    expect(problems[0]?.message).toContain("`color.title-band to color.title-band-end`");
+    expect(problems[0]?.message).toMatch(/3\.\d\d:1/);
+  });
+
   test("a schema message names no key of the file", () => {
     const theme = readExample();
     getBase(theme)["\u202ex\n".repeat(40)] = {};
