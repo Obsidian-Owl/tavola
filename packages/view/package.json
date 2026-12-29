@@ -13,5 +13,14 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     }
+  },
+  "dependencies": {
+    "@tavola/assets": "workspace:*",
+    "@tavola/schemas": "workspace:*"
+  },
+  "devDependencies": {
+    "@tavola/core": "workspace:*",
+    "@types/node": "catalog:",
+    "esbuild": "catalog:"
   }
 }

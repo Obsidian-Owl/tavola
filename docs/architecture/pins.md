@@ -299,7 +299,7 @@ Most rows are the safety ceilings for every viewer (SEC-17, C23). A row named "b
 | External data sources | 10 for each file; fetch timeout 10 s | SEC-07, SEC-17 |
 | Response size of an external data source, `max-bytes` | Default 1 MiB; ceiling 5 MiB | SEC-07 |
 | Cache time of an external data source, `cache-minutes` | Default 60; ceiling 10,080 | SEC-08 |
-| Parse time, second check | 2 s, in a Worker or a thread with a deadline | SEC-17 |
+| Parse time, second check | 2 s, in a Worker or a thread with a deadline | SEC-17, U76 |
 | Serve request line | 48 MiB, which holds a 32 MiB file in base64 and its envelope | SEC-17, U66 |
 | Time to display a block, second check | 3 s for each diagram; 2 s for each chart; 10 s for all blocks | SEC-17 |
 | Skill main files | 4,500 tokens: the `SKILL.md` body 2,000 and `references/vocabulary-card.md` 2,500, counted with the tokenisers of two language model families | AGT-08 |

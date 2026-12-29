@@ -52,8 +52,14 @@ run = "node tools/factory/src/cli.ts mutation"
 
 [tasks."test:browser"]
 description = "Build, then run the browser tests with Playwright in Chromium"
-depends = ["types"]
+depends = ["types", "build:viewer"]
 run = "pnpm exec playwright test"
+
+[tasks."build:viewer"]
+description = "Build the standalone viewer packages/view/dist/tavola-viewer.html, and check its budgets"
+# The parse Worker bundles the built @tavola/core.
+depends = ["types"]
+run = "node packages/view/scripts/build-viewer.ts"
 
 [tasks."build:binary"]
 description = "Build the native tavola binary for this machine in packages/cli/dist"

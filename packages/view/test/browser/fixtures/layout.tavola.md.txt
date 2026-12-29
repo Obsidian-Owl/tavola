@@ -1,0 +1,91 @@
+---
+tavola: "1.0"
+title: Layout
+description: Headings, long sections and a wide table.
+date: 2026-12-28
+---
+
+# Layout
+
+## Section 1<!-- id: section-1 -->
+
+The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. 
+
+The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. 
+
+### Part 1.1
+
+The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. 
+
+#### Detail 1
+
+The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. 
+
+##### Fine print 1
+
+The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. 
+
+## Section 2<!-- id: section-2 -->
+
+The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. 
+
+The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. 
+
+### Part 2.1
+
+The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. 
+
+#### Detail 2
+
+The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. 
+
+##### Fine print 2
+
+The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. 
+
+## Section 3<!-- id: section-3 -->
+
+The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. 
+
+The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. 
+
+### Part 3.1
+
+The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. 
+
+#### Detail 3
+
+The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. 
+
+##### Fine print 3
+
+The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. 
+
+## Section 4<!-- id: section-4 -->
+
+The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. 
+
+The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. 
+
+### Part 4.1
+
+The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. 
+
+#### Detail 4
+
+The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. 
+
+##### Fine print 4
+
+The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. The quarter closed strongly in every region, and the board asked for a short note on each market. 
+
+## Wide table<!-- id: wide -->
+
+| Column heading 0 | Column heading 1 | Column heading 2 | Column heading 3 | Column heading 4 | Column heading 5 | Column heading 6 | Column heading 7 | Column heading 8 | Column heading 9 | Column heading 10 | Column heading 11 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| value 0-0 long text | value 0-1 long text | value 0-2 long text | value 0-3 long text | value 0-4 long text | value 0-5 long text | value 0-6 long text | value 0-7 long text | value 0-8 long text | value 0-9 long text | value 0-10 long text | value 0-11 long text |
+| value 1-0 long text | value 1-1 long text | value 1-2 long text | value 1-3 long text | value 1-4 long text | value 1-5 long text | value 1-6 long text | value 1-7 long text | value 1-8 long text | value 1-9 long text | value 1-10 long text | value 1-11 long text |
+| value 2-0 long text | value 2-1 long text | value 2-2 long text | value 2-3 long text | value 2-4 long text | value 2-5 long text | value 2-6 long text | value 2-7 long text | value 2-8 long text | value 2-9 long text | value 2-10 long text | value 2-11 long text |
+| value 3-0 long text | value 3-1 long text | value 3-2 long text | value 3-3 long text | value 3-4 long text | value 3-5 long text | value 3-6 long text | value 3-7 long text | value 3-8 long text | value 3-9 long text | value 3-10 long text | value 3-11 long text |
+| value 4-0 long text | value 4-1 long text | value 4-2 long text | value 4-3 long text | value 4-4 long text | value 4-5 long text | value 4-6 long text | value 4-7 long text | value 4-8 long text | value 4-9 long text | value 4-10 long text | value 4-11 long text |
+| value 5-0 long text | value 5-1 long text | value 5-2 long text | value 5-3 long text | value 5-4 long text | value 5-5 long text | value 5-6 long text | value 5-7 long text | value 5-8 long text | value 5-9 long text | value 5-10 long text | value 5-11 long text |
