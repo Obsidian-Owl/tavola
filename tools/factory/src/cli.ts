@@ -26,6 +26,7 @@ import {
 } from "./names.ts";
 import { changedFiles } from "./git.ts";
 import {
+  describeStop,
   fitMutationSet,
   isMutationSet,
   type MutationSet,
@@ -90,6 +91,8 @@ interface Options {
   readonly set: string | undefined;
   /** The most mutants that `mutation --set all` runs before it falls back to the unit set. */
   readonly cap: string | undefined;
+  /** The time limit of a `mutation` run, in minutes. */
+  readonly minutes: string | undefined;
 }
 
 /** Input that the command reads from outside its arguments. */
@@ -134,10 +137,11 @@ Commands:
                             With --request-run, first check that the request job of that
                             workflow run passed. Needs GITHUB_REPOSITORY and GH_TOKEN.
   review-scan --file FILE   Fail when the review output matches a secret pattern
-  mutation [--set unit|all|cases] [--cap N] [--base REF | --file FILE]
+  mutation [--set unit|all|cases] [--cap N] [--minutes N] [--base REF | --file FILE]
                             Run Stryker with a test set (default unit), on the source files of
                             the set changed from REF, one FILE or all files. The cases set
                             mutates core and assets, and runs only the conformance cases.
+                            --minutes stops Stryker at N minutes and scores the tested mutants.
                             With --cap, the all set over N mutants runs the unit set instead.
                             Print the score table. Exit 0 for any score.
   review-post --bundle DIR --file FILE [--dry-run]
@@ -287,6 +291,12 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
     if (cap !== undefined && !(Number.isInteger(cap) && cap > 0)) {
       throw new UsageError(`--cap needs a positive whole number, not "${options.cap}"`);
     }
+    const minutes = options.minutes === undefined ? undefined : Number(options.minutes);
+    if (minutes !== undefined && !(Number.isFinite(minutes) && minutes > 0)) {
+      throw new UsageError(
+        `--minutes needs a positive number of minutes, not "${options.minutes}"`,
+      );
+    }
     const files = listFilesWithGit(root, options, asked);
     if (!Array.isArray(files)) return files;
     if (files.length === 0) {
@@ -304,17 +314,20 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
       "commit or stash these changes first, or restore a mutant that a stopped run left with git checkout",
     );
     if (before !== undefined) return before;
-    const strykerReport = runStryker(root, set, files);
+    const stryker = runStryker(root, set, files, minutes);
     const after = guardInPlace(
       root,
       set,
       "Stryker left these changes: restore them with git checkout",
     );
     if (after !== undefined) return after;
-    if (strykerReport === undefined) {
+    if (stryker === undefined) {
       return { code: 1, stdout: "", stderr: "mutation: Stryker failed\n" };
     }
-    return { code: 0, stdout: `${note}${renderScoreTable(strykerReport, set)}`, stderr: "" };
+    const stop =
+      stryker.stopped && minutes !== undefined ? describeStop(stryker.report, minutes) : "";
+    const table = stryker.report === undefined ? "" : renderScoreTable(stryker.report, set);
+    return { code: 0, stdout: `${note}${stop}${table}`, stderr: "" };
   },
 };
 
@@ -406,6 +419,7 @@ function parse(
       "dry-run": { type: "boolean", default: false },
       set: { type: "string" },
       cap: { type: "string" },
+      minutes: { type: "string" },
       help: { type: "boolean", default: false },
     },
   });
@@ -433,6 +447,7 @@ function parse(
       stdin: input.stdin,
       set: values.set,
       cap: values.cap,
+      minutes: values.minutes,
     },
   };
 }
