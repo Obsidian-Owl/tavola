@@ -8,6 +8,7 @@ import {
   realpathSync,
   rmSync,
   symlinkSync,
+  writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -78,13 +79,36 @@ describe("mutation score table", () => {
   });
 });
 
-/** A mutation run of one core file with the given unit config, to call inside assert.throws. */
-function mutateWith(config: object): () => unknown {
-  const root = new Fixture({
+/** The unit config with the run paths that the tool deletes. */
+const UNIT_CONFIG = {
+  jsonReporter: { fileName: "reports/mutation/unit.json" },
+  eventReporter: { baseDir: "reports/mutation/unit-events" },
+};
+
+/**
+ * A repository in a new folder, next to an outside folder with a sentinel file. A run must never
+ * delete the sentinel, whatever the config or the links in the repository say.
+ */
+function guardedRepository(config: object, links: Record<string, string> = {}) {
+  const sandbox = mkdtempSync(join(tmpdir(), "factory-guard-"));
+  const outside = join(sandbox, "outside");
+  mkdirSync(join(outside, "mutation/unit-events"), { recursive: true });
+  writeFileSync(join(outside, "sentinel"), "keep");
+  writeFileSync(join(outside, "mutation/unit-events/sentinel"), "keep");
+  const fixture = new Fixture({
     "packages/core/src/a.ts": "1",
     "stryker.config.json": JSON.stringify(config),
-  }).root;
-  return () => run(["mutation", "--file", "packages/core/src/a.ts"], root);
+  });
+  for (const [path, target] of Object.entries(links)) {
+    symlinkSync(target === "outside" ? outside : target, join(fixture.root, path));
+  }
+  return {
+    mutate: () => run(["mutation", "--file", "packages/core/src/a.ts"], fixture.root),
+    sentinels: () =>
+      [join(outside, "sentinel"), join(outside, "mutation/unit-events/sentinel")].every((path) =>
+        existsSync(path),
+      ),
+  };
 }
 
 describe("mutation file list", () => {
@@ -127,20 +151,31 @@ describe("mutation file list", () => {
     ]);
   });
 
-  it("rejects a config with no report path, or with a path outside the repository", () => {
-    const events = { eventReporter: { baseDir: "reports/events" } };
-    assert.throws(mutateWith(events), /stryker\.config\.json has no jsonReporter\.fileName/);
-    const report = { jsonReporter: { fileName: "reports/unit.json" } };
-    for (const baseDir of ["", ".", "..", "/tmp"]) {
-      assert.throws(
-        mutateWith({ ...report, eventReporter: { baseDir } }),
-        /not inside the repository/,
+  it("rejects a config whose run paths differ from the fixed ones, and deletes nothing", () => {
+    const configs: object[] = [
+      { eventReporter: UNIT_CONFIG.eventReporter },
+      ...["", ".", "..", ".git", "packages", "../outside/mutation/unit-events"].map((baseDir) => ({
+        jsonReporter: UNIT_CONFIG.jsonReporter,
+        eventReporter: { baseDir },
+      })),
+      { ...UNIT_CONFIG, tempDirName: ".." },
+    ];
+    for (const config of configs) {
+      const repository = guardedRepository(config);
+      assert.throws(repository.mutate, /stryker\.config\.json must set /);
+      assert.ok(
+        repository.sentinels(),
+        `a run deleted outside files with ${JSON.stringify(config)}`,
       );
     }
-    assert.throws(
-      mutateWith({ ...report, ...events, tempDirName: ".." }),
-      /not inside the repository/,
-    );
+  });
+
+  it("refuses to delete through a linked reports or temporary folder", () => {
+    for (const path of ["reports", ".stryker-tmp"]) {
+      const repository = guardedRepository(UNIT_CONFIG, { [path]: "outside" });
+      assert.throws(repository.mutate, new RegExp(`${path.replace(".", "\\.")} is a link`));
+      assert.ok(repository.sentinels(), `a run deleted outside files through ${path}`);
+    }
   });
 
   it("rejects an unknown set, and passes when no core source file changed", () => {
@@ -180,8 +215,8 @@ function eventFiles(
   tested: readonly (readonly [string, string, string])[],
 ): Record<string, string> {
   const files: Record<string, string> = {
-    "reports/events/00000-onDryRunCompleted.json": "{}",
-    "reports/events/00001-onMutationTestingPlanReady.json": JSON.stringify({
+    "reports/mutation/unit-events/00000-onDryRunCompleted.json": "{}",
+    "reports/mutation/unit-events/00001-onMutationTestingPlanReady.json": JSON.stringify({
       mutantPlans: plan.map(([id, path]) => ({
         plan: "Run",
         mutant: { id, fileName: join(root, path) },
@@ -189,8 +224,9 @@ function eventFiles(
     }),
   };
   tested.forEach(([id, path, status], index) => {
-    files[`reports/events/${String(index + 2).padStart(5, "0")}-onMutantTested.json`] =
-      JSON.stringify({ id, fileName: join(root, path), status });
+    files[
+      `reports/mutation/unit-events/${String(index + 2).padStart(5, "0")}-onMutantTested.json`
+    ] = JSON.stringify({ id, fileName: join(root, path), status });
   });
   return files;
 }
@@ -210,7 +246,7 @@ describe("mutation report from Stryker events", () => {
         ["0", "packages/core/src/a.ts", "Killed"],
       ]),
     );
-    const report = loadEventReport(fixture.root, "reports/events");
+    const report = loadEventReport(fixture.root, "reports/mutation/unit-events");
     assert.deepEqual(report, {
       files: {
         "packages/core/src/a.ts": {
@@ -227,8 +263,11 @@ describe("mutation report from Stryker events", () => {
   it("keeps a mutant Pending when a stop cut its result file short", () => {
     const fixture = new Fixture();
     fixture.write(eventFiles(fixture.root, PLAN, [["0", "packages/core/src/a.ts", "Killed"]]));
-    fixture.write({ "reports/events/00003-onMutantTested.json": '{"id":"2","sta' });
-    const files = Reflect.get(Object(loadEventReport(fixture.root, "reports/events")), "files");
+    fixture.write({ "reports/mutation/unit-events/00003-onMutantTested.json": '{"id":"2","sta' });
+    const files = Reflect.get(
+      Object(loadEventReport(fixture.root, "reports/mutation/unit-events")),
+      "files",
+    );
     assert.deepEqual(Reflect.get(files, "packages/core/src/b.ts"), {
       mutants: [{ id: "2", status: "Pending" }],
     });
@@ -240,7 +279,10 @@ describe("mutation report from Stryker events", () => {
     fixture.write(eventFiles(realpathSync(fixture.root), PLAN, []));
     const link = join(mkdtempSync(join(tmpdir(), "factory-link-")), "root");
     symlinkSync(fixture.root, link);
-    const files = Reflect.get(Object(loadEventReport(link, "reports/events")), "files");
+    const files = Reflect.get(
+      Object(loadEventReport(link, "reports/mutation/unit-events")),
+      "files",
+    );
     assert.deepEqual(Object.keys(files).toSorted(), [
       "packages/core/src/a.ts",
       "packages/core/src/b.ts",
@@ -248,11 +290,15 @@ describe("mutation report from Stryker events", () => {
   });
 
   it("gives undefined when Stryker stopped before it planned the mutants", () => {
-    const fixture = new Fixture({ "reports/events/00000-onDryRunCompleted.json": "{}" });
-    assert.equal(loadEventReport(fixture.root, "reports/events"), undefined);
+    const fixture = new Fixture({
+      "reports/mutation/unit-events/00000-onDryRunCompleted.json": "{}",
+    });
+    assert.equal(loadEventReport(fixture.root, "reports/mutation/unit-events"), undefined);
     assert.equal(loadEventReport(fixture.root, "reports/none"), undefined);
-    fixture.write({ "reports/events/00001-onMutationTestingPlanReady.json": '{"mutantPl' });
-    assert.equal(loadEventReport(fixture.root, "reports/events"), undefined);
+    fixture.write({
+      "reports/mutation/unit-events/00001-onMutationTestingPlanReady.json": '{"mutantPl',
+    });
+    assert.equal(loadEventReport(fixture.root, "reports/mutation/unit-events"), undefined);
   });
 });
 
@@ -268,7 +314,7 @@ function slowStryker(files: Record<string, string>, dryRun: string): string {
     "trap 'touch reports/terminated; exit 143' TERM",
     "mkdir -p reports",
     `case "$*" in *--dryRunOnly*) mkdir -p .stryker-tmp/dry; ${dryRun}; exit ;; esac`,
-    "mkdir -p reports/events .stryker-tmp/new",
+    "mkdir -p reports/mutation/unit-events .stryker-tmp/new",
     ...writes,
     "touch reports/scored",
     "sleep 30 & wait",
@@ -276,10 +322,13 @@ function slowStryker(files: Record<string, string>, dryRun: string): string {
   ].join("\n");
 }
 
-const CONFIG = JSON.stringify({
-  jsonReporter: { fileName: "reports/unit.json" },
-  eventReporter: { baseDir: "reports/events" },
-});
+/** The config of a set with its fixed run paths. */
+function setConfig(set: string): string {
+  return JSON.stringify({
+    jsonReporter: { fileName: `reports/mutation/${set}.json` },
+    eventReporter: { baseDir: `reports/mutation/${set}-events` },
+  });
+}
 
 /** A temporary repository with two core files, the configs of each set, an older sandbox and a fake Stryker. */
 function stoppedRun(
@@ -290,9 +339,9 @@ function stoppedRun(
     ".gitignore": "reports/\n.stryker-tmp/\nnode_modules/\n",
     "packages/core/src/a.ts": "1",
     "packages/core/src/b.ts": "1",
-    "stryker.config.json": CONFIG,
-    "stryker.all.config.json": CONFIG,
-    "stryker.cases.config.json": CONFIG,
+    "stryker.config.json": setConfig("unit"),
+    "stryker.all.config.json": setConfig("all"),
+    "stryker.cases.config.json": setConfig("cases"),
   });
   fixture.write({ "node_modules/.bin/stryker": slowStryker(events(fixture.root), dryRun) });
   chmodSync(join(fixture.root, "node_modules/.bin/stryker"), 0o755);
@@ -390,7 +439,9 @@ describe("mutation time limit", () => {
   });
 
   it("passes with no score when Stryker stopped at the limit before it planned the mutants", () => {
-    const fixture = stoppedRun(() => ({ "reports/events/00000-onDryRunCompleted.json": "{}" }));
+    const fixture = stoppedRun(() => ({
+      "reports/mutation/unit-events/00000-onDryRunCompleted.json": "{}",
+    }));
     // The events of an earlier run must not count.
     fixture.write(eventFiles(fixture.root, PLAN, [["0", "packages/core/src/a.ts", "Killed"]]));
     const result = run(["mutation", "--set", "unit", "--minutes", "0.05"], fixture.root);
