@@ -97,6 +97,12 @@ describe("diagnostic text", () => {
 });
 
 describe("locations", () => {
+  test("a header in a CRLF file keeps the place of each key", () => {
+    const header = "```mermaid\n---\nid: flow\ntitle: [bad]\n---\nflowchart LR\n  A --> B\n```\n";
+    const text = (FRONT_MATTER + header).replaceAll("\n", "\r\n");
+    expect(validateText(text)).toEqual(["schema.value error 17:8"]);
+  });
+
   test("CRLF line ends give the same lines and columns", () => {
     const text = `${FRONT_MATTER}## Sales {#sales}\n`.replaceAll("\n", "\r\n");
     expect(validateText(text)).toEqual(["id.heading-legacy warning 14:10"]);

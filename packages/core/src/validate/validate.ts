@@ -47,6 +47,21 @@ const SEVERITIES: ReadonlyMap<string, Severity> = new Map(
 const NEWER_MINOR_NOTES = new Set(["meta.unknown-key", "schema.unknown-property", "schema.enum"]);
 const SUPPORTED_MINOR = 0;
 const LINE_END = /\r\n|\r|\n/;
+const LINE_END_PART = /(\r\n|\r|\n)/;
+
+/** Every line of a text, each with its line end; the last may have none. */
+function splitKeepingEnds(text: string): string[] {
+  const parts = text.split(LINE_END_PART);
+  const lines: string[] = [];
+  for (let at = 0; at < parts.length; at += 2)
+    lines.push(`${parts[at] ?? ""}${parts[at + 1] ?? ""}`);
+  return lines;
+}
+
+/** True for a `---` header fence line, with or without its line end. */
+function isFence(line: string | undefined): boolean {
+  return line?.replace(LINE_END, "") === "---";
+}
 
 /** Every node of the tree in document order. An alert title holds inline nodes too. */
 function listNodes(tree: Root): Node[] {
@@ -126,12 +141,13 @@ function findYamlPart(node: BlockNode, body: string, isHeader: boolean): YamlPar
   const position = node.bodyPosition ?? node.position;
   const part = { text: body, start: position.start.offset, line: position.start.line };
   if (!isHeader) return part;
-  const lines = body.split(LINE_END);
+  // Each line with its own line end, so the header keeps the bytes of the file.
+  const lines = splitKeepingEnds(body);
   // A header with no closing line is no header.
-  const close = lines[0] === "---" ? lines.indexOf("---", 1) : -1;
+  const close = isFence(lines[0]) ? lines.findIndex((line, at) => at > 0 && isFence(line)) : -1;
   if (close === -1) return undefined;
-  part.text = lines.slice(1, close).join("\n");
-  part.start += byteLength(body.slice(0, body.search(LINE_END)) + (LINE_END.exec(body)?.[0] ?? ""));
+  part.text = lines.slice(1, close).join("");
+  part.start += byteLength(lines[0] ?? "");
   part.line += 1;
   return part;
 }
