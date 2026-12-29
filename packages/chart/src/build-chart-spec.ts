@@ -195,12 +195,14 @@ function toChartOptions(
 
 /** Epoch milliseconds of a date, datetime, year or yearmonth value (compiler rule 4). */
 function toEpoch(text: string, type: string): number {
-  if (type === "year") return Date.UTC(Number(text), 0, 1);
+  // setUTCFullYear keeps years 0 to 99, which Date.UTC reads as 1900 to 1999.
+  const year = Number(text.slice(0, 4));
+  if (type === "year") return new Date(0).setUTCFullYear(year, 0, 1);
   if (type === "yearmonth")
-    return Date.UTC(Number(text.slice(0, 4)), Number(text.slice(5, 7)) - 1, 1);
+    return new Date(0).setUTCFullYear(year, Number(text.slice(5, 7)) - 1, 1);
   if (type === "date")
-    return Date.UTC(
-      Number(text.slice(0, 4)),
+    return new Date(0).setUTCFullYear(
+      year,
       Number(text.slice(5, 7)) - 1,
       Number(text.slice(8, 10)),
     );
