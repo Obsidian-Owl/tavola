@@ -92,16 +92,16 @@ function getConfigPath(
 ): string {
   const path = field(field(parsed, keys[0]), keys[1]);
   if (typeof path !== "string") throw new Error(`${config} has no ${keys.join(".")}`);
-  return checkInside(root, config, path);
+  return toInsidePath(root, config, path);
 }
 
 /** The temporary folder of a Stryker config, with Stryker's own default when the config names none. */
 function getTempDir(root: string, config: string, parsed: unknown): string {
   const name = field(parsed, "tempDirName");
-  return checkInside(root, config, typeof name === "string" ? name : ".stryker-tmp");
+  return toInsidePath(root, config, typeof name === "string" ? name : ".stryker-tmp");
 }
 
-function checkInside(root: string, config: string, path: string): string {
+function toInsidePath(root: string, config: string, path: string): string {
   const inside = relative(root, resolve(root, path));
   if (inside === "" || inside.startsWith("..") || isAbsolute(inside)) {
     throw new Error(`${config} names ${JSON.stringify(path)}, which is not inside the repository`);
