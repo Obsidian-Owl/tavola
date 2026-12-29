@@ -224,6 +224,11 @@ function isNumericX(body: ChartBody): boolean {
   );
 }
 
+/** A computed fraction to 15 significant digits, so a sum of 0.1 and 0.2 is 0.3. Integers stay exact. */
+function tidyNumber(value: number): number {
+  return Number.isInteger(value) ? value : Number(value.toPrecision(15));
+}
+
 function aggregateValues(values: number[], rows: number, aggregate: Aggregate): number | null {
   if (aggregate === "count") return rows;
   if (values.length === 0) return null;
@@ -240,7 +245,7 @@ function aggregateValues(values: number[], rows: number, aggregate: Aggregate): 
     min: () => sorted[0] ?? 0,
     max: () => sorted.at(-1) ?? 0,
   };
-  return results[aggregate]();
+  return tidyNumber(results[aggregate]());
 }
 
 /** The series name of a cell: none without a series column, and empty for an absent value. */

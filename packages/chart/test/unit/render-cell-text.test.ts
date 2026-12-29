@@ -1,10 +1,10 @@
 import { expect, test } from "vitest";
 import { renderCellText } from "../../src/render-cell-text.ts";
 
-test("a number with no format shows its shortest form to 15 significant digits", () => {
-  expect(renderCellText(0.1 + 0.2, {}, "en")).toBe("0.3");
+test("a number with no format shows exactly, even at the edge of the safe integers", () => {
+  expect(renderCellText(9_007_199_254_740_991, {}, "en")).toBe("9007199254740991");
+  expect(renderCellText(1_234_567_890_123_457, {}, "en")).toBe("1234567890123457");
   expect(renderCellText(1.5, {}, "en")).toBe("1.5");
-  expect(renderCellText(123_456_789_012, {}, "en")).toBe("123456789012");
   expect(renderCellText("text", {}, "en")).toBe("text");
   expect(renderCellText(null, {}, "en")).toBe("");
 });

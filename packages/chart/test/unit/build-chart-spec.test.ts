@@ -96,3 +96,23 @@ test("an area or line with a number x keeps 0 off its x domain", () => {
     expect(JSON.stringify(spec)).not.toContain('"zero":true');
   }
 });
+
+test("a computed sum drops float noise, and an integer sum stays exact", () => {
+  const table: DatasetTable = {
+    columns: [
+      { name: "part", title: "Part", type: "string" },
+      { name: "amount", title: "Amount", type: "number" },
+    ],
+    rows: [
+      ["A", 0.1],
+      ["A", 0.2],
+      ["B", 9_007_199_254_740_990],
+      ["B", 1],
+    ],
+  };
+  const build = buildChartSpec({ type: "bar", x: "part", y: "amount", aggregate: "sum" }, table);
+  expect(build.table.rows).toEqual([
+    ["A", 0.3],
+    ["B", 9_007_199_254_740_991],
+  ]);
+});
