@@ -57,7 +57,7 @@ S-001 to S-005 have layer 3 tests in `tools/factory/test/scenarios/`. A Validato
 | FR-007 | The viewer MUST set theme values only as custom properties of a constructed style sheet, through `CSSStyleDeclaration.setProperty`. It writes no CSS text from the file and no `style` attribute. |
 | FR-008 | Each colour role MUST become a `light-dark()` pair. A theme with no dark context uses `color-scheme: light`, and the viewer hides the Dark choice. The reader's choice of Light, Dark or System sets `data-tav-mode`. Print uses the light context. |
 | FR-009 | The viewer MUST ship Inter, Source Serif 4, Fraunces and JetBrains Mono, as Latin variable `woff2` faces inline. A font name that matches one uses it. Other names use the reader's installed fonts, then the generic family. No font comes from a file. |
-| FR-010 | The doc view MUST draw a title band when the theme sets `title-band`. The band holds the H1, the description and the metadata. A `title-band-end` makes it a two-stop linear gradient, built from the two checked `hex` values. A band that only the light context sets keeps its light colours in dark. |
+| FR-010 | The doc view MUST draw a title band when the theme sets `title-band`. The band holds the H1, the description and the metadata. A `title-band-end` makes it a two-stop linear gradient, built from the two checked `hex` values. A band that only the light context sets keeps its light colours in dark. Links and code in the band use `title-band-text`. |
 | FR-011 | Alerts MUST take their edge colour from the status roles: note from `accent`, tip from `positive`, important from `chart.category-4`, warning from `caution` and caution from `negative`. |
 
 ## 4. Non-goals
