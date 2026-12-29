@@ -127,7 +127,7 @@ A `card` container is not a form, so the validator reports it as `syntax.card-co
 | R-LAY-204 | A `grid` inside another `grid` MUST have `status` `invalid`. The outer `grid` keeps its own status. |
 | R-LAY-205 | A `grid` with more cards or cells than the pins limit MUST have `status` `invalid`. Headings below the card heading level do not count. |
 | R-LAY-206 | A `grid` MAY stand in a list item, a block quote, an alert or a `details` section. |
-| R-LAY-207 | A `grid` with no other faults MUST have `status` `ok` when its `highlight` is a number from 1 to its count of cards or cells. It has no leading zero. Any other `highlight` value MUST give `status` `invalid`. |
+| R-LAY-207 | A `grid` with no other faults MUST have `status` `ok` when its `highlight` value is a decimal number from 1 to its count of cards or cells, with no leading zero. Any other `highlight` value MUST give `status` `invalid`. |
 
 ````example id=lay-grid-001 requirement=R-LAY-201
 :::grid
@@ -683,7 +683,7 @@ A `toc` asks the viewer for a list of links to the headings of the document. The
 
 ## 5. KPI tiles
 
-A `kpi` block is one row of tiles. Its body is a mapping, checked against [kpi.schema.json](schemas/kpi.schema.json). Each tile has a `label` and a `value`, and MAY have a `change`, a `tone` and a `trend`. The `change` text carries the direction. `tone` only adds a colour beside it. A `trend` is a list of 2 to 52 numbers, oldest first, which the viewer draws as a trend line (U83).
+A `kpi` block is one row of tiles. Its body is a mapping, checked against [kpi.schema.json](schemas/kpi.schema.json). Each tile has a `label` and a `value`, and MAY have a `change`, a `tone` and a `trend`. The `change` text carries the direction. `tone` only adds a colour beside it. A `trend` is a list of numbers, oldest first, which the viewer draws as a trend line (U83). The [pins §10](../architecture/pins.md#10-resource-limits) KPI row gives its length.
 
 ```kpi
 id: q4-headlines
@@ -702,7 +702,7 @@ tiles:
 | R-LAY-502 | Every tile `label`, `value` and `change` MUST be a string. A plain scalar keeps its source text ([tavola-grammar §8](tavola-grammar.md#8-tavola-yaml)). |
 | R-LAY-503 | A body with no `tiles`, with more tiles than the schema allows, or with a `tone` outside the schema MUST give `status` `invalid`. |
 | R-LAY-504 | In plain mode, a `kpi` fence MUST stay a `code` node. |
-| R-LAY-505 | A tile `trend` MUST be a list of 2 to 52 numbers to give `status` `ok`. A shorter or longer list, a string item or a mapping MUST give `status` `invalid`. |
+| R-LAY-505 | A tile `trend` MUST be a list of numbers within the pins length to give `status` `ok`. A shorter or longer list, a string item or a mapping MUST give `status` `invalid`. |
 
 ````example id=lay-kpi-001 requirement=R-LAY-501
 ```kpi

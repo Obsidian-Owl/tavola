@@ -268,7 +268,7 @@ Expected parser rules: none.
 
 ### R-LAY-207
 
-A `grid` with no other faults MUST have `status` `ok` when its `highlight` is a number from 1 to its count of cards or cells. It has no leading zero. Any other `highlight` value MUST give `status` `invalid`.
+A `grid` with no other faults MUST have `status` `ok` when its `highlight` value is a decimal number from 1 to its count of cards or cells, with no leading zero. Any other `highlight` value MUST give `status` `invalid`.
 
 Home: [layout-blocks.md §2. Grid and cards](../../spec/layout-blocks.md#2-grid-and-cards).
 
@@ -580,7 +580,7 @@ Expected parser rules: none.
 
 ### R-LAY-505
 
-A tile `trend` MUST be a list of 2 to 52 numbers to give `status` `ok`. A shorter or longer list, a string item or a mapping MUST give `status` `invalid`.
+A tile `trend` MUST be a list of numbers within the pins length to give `status` `ok`. A shorter or longer list, a string item or a mapping MUST give `status` `invalid`.
 
 Home: [layout-blocks.md §5. KPI tiles](../../spec/layout-blocks.md#5-kpi-tiles).
 

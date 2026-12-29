@@ -2,7 +2,7 @@
 
 **Status:** current. **Purpose:** the status and title of the 144 decision ids and of the owner decisions (U ids). **Owner:** specification editor.
 
-This register lists every decision id from the nine analyses, with its final status. It also lists the owner decisions U1 to U45, U48 to U78, U80 and U83. SL-77 holds the number between U78 and U80, and open pull requests hold the two numbers after U80. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C71) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
+This register lists every decision id from the nine analyses, with its final status. It also lists the owner decisions U1 to U45, U48 to U78, U80 and U83. SL-77 holds the number between U78 and U80, and SL-78 and SL-23 hold the two numbers after U80, in that order. The Title column gives the short title that every topic Decisions table uses. The topic files in this folder give the rules and the reasons. Conflict ids (C01 to C71) point to the [conflict log](conflict-log.md). REV ids point to the [archived review](../archive/review.md). The [glossary](../glossary.md) defines every id family.
 
 The owner decision id after U45 is reserved for SL-05, and the next one stays a gap.
 
