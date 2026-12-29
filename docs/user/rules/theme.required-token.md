@@ -11,4 +11,4 @@ After the `light` context resolves, a theme file has no value for a required tok
 
 Home: [themes-and-pdf](../../architecture/themes-and-pdf.md#2-theme-file).
 
-Specified, not built: no case yet.
+Cases: [val-theme-required-001](../../../conformance/cases/val/val-theme-required-001.json), [val-theme-required-002](../../../conformance/cases/val/val-theme-required-002.json), [val-theme-required-003](../../../conformance/cases/val/val-theme-required-003.json).
