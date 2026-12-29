@@ -15,7 +15,7 @@
 
 **Chart compiler.** `@tavola/chart` holds two entry points. The page entry exports `buildChartSpec(block, table, theme)`, `assertLockedSpec(spec)`, `ChartThemeConfig` and `DEFAULT_CHART_THEME`. It does the data work of compiler rules 1 to 3 in plain code, then writes one unit or layered spec for each type. The base style of FR-011 sits under the theme object. `assertLockedSpec` walks the spec against the allow-lists of engine config §2.1, and throws on any other key.
 
-**Frame bundle.** The Worker entry `packages/chart/src/frame/run-vega.ts` takes `{ spec, columns }`. It compiles with Vega-Lite, runs Vega as engine config §2.3 gives, and walks the scenegraph with `toScene`. A path context replays each Vega path generator into scene path commands, so no code reads an SVG path string. `toScene` writes a `details` entry for each data mark from `_row`, the column titles and their number formats. Hex colours that match the theme object become colour roles.
+**Frame bundle.** The Worker entry `packages/chart/src/frame/run-vega.ts` takes `{ spec, columns }`. `buildVegaSpec` compiles it with Vega-Lite. The Worker runs Vega as engine config §2.3 gives, and walks the scenegraph with `toScene`. A path context replays each Vega path generator into scene path commands, so no code reads an SVG path string. `toScene` writes a `details` entry for each data mark from `_row`, the column titles and their number formats. Hex colours that match the theme object become colour roles.
 
 **Drawing.** `packages/view/src/chart/draw-charts.ts` finds each `chart` block. It reserves a slot at the default chart size, and an `IntersectionObserver` starts the draw within one viewport height. One Scene frame serves all charts, one request at a time.
 
@@ -43,7 +43,7 @@ flowchart LR
 | CALM change | `chart` gains decision CMP-04 and the control `locked-profile`, home engine config §2.1. `view` gains decision SEC-13 and the controls `scene-check` (home scene format §3) and `chart-time-limit` under SEC-17 (home pins §10). |
 | Decision records | U82 records the three slices and the roadmap budget. No other decision changes. |
 | Docs | Pins §5: Vega and vega-interpreter move to the newest patch that clears the 7-day release age ([research](research.md#1-findings)). Pins §8: the measured size of `chart.js`. Glossary: Chart theme object. Roadmap: SL-23 Done at the end. |
-| Impact | `packages/chart/` (new), `packages/core/src/blocks/`, `packages/view/`, `conformance/browser/`, `calm/`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `tsconfig.json`, `knip.json`, `mise.toml` |
+| Impact | `packages/chart/` (new), with the Vega modules `vega-dataflow`, `vega-encode`, `vega-parser`, `vega-transforms`, `vega-util`, `vega-view` and `vega-view-transforms`, `packages/core/src/blocks/`, `packages/view/`, `conformance/browser/`, `calm/`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `tsconfig.json`, `knip.json`, `mise.toml` |
 
 ## 3. Test strategy
 
@@ -59,7 +59,7 @@ Layer 3 tests import the built packages through `pathToFileURL`. Layer 5 tests o
 | S-009, S-010 | 5 | `packages/view/test/browser/chart-draw.spec.ts` |
 | S-011, S-012 | 5 | `packages/view/test/browser/chart-load.spec.ts` |
 
-Layer 1 unit tests in `packages/chart/test/unit/` cover the path context and the colour role map. The verify report shows the seven chart types in light and dark at 1,440 px (FR-011).
+Layer 1 unit tests in `packages/chart/test/unit/` cover the path context and the colour role map. A unit test with a fake frame proves the 2 s chart time limit, because no real chart runs that long. The verify report shows the seven chart types in light and dark at 1,440 px (FR-011).
 
 ## 4. Complexity ledger
 
@@ -70,7 +70,7 @@ Layer 1 unit tests in `packages/chart/test/unit/` cover the path context and the
 | A path context for Vega paths | S-008, scene format §2 | A parser of SVG path strings reads text from Vega |
 | One Scene frame, one request at a time, remounted at the time limit | S-012, SEC-17 | One frame for each chart costs a Worker and 280 KiB of script for each |
 | A scene cache for redraw | S-010 | A new Vega run for each chart on each scheme change |
-| A custom Vega build of the needed transforms only, if the budget needs it | S-004, pins §8 | The full `vega` import is about 284 KiB of the 300 KiB budget ([research](research.md#1-findings)) |
+| A Vega build from its needed modules, with `vega` aliased to `vega-util` for Vega-Lite | S-004, pins §8, ENG-05 | The full `vega` import is 284 KiB of the 300 KiB budget, and ships the Unlicense `robust-predicates` ([research](research.md#1-findings)) |
 
 ## 5. Names
 
@@ -80,6 +80,7 @@ Layer 1 unit tests in `packages/chart/test/unit/` cover the path context and the
 | `buildChartSpec` | Chart compiler | `buildRichBlock` |
 | `assertLockedSpec` | Locked Vega-Lite profile | none |
 | `ChartThemeConfig`, `DEFAULT_CHART_THEME` | Theme compiler (its Vega-Lite output) | `Theme` in SL-22 |
+| `buildVegaSpec` | Chart compiler | `buildChartSpec` |
 | `toScene` | Scene | `toScene` in engine config §2.3 |
 | `parseScene` | Scene check | none |
 | `renderChartSvg` | Scene | `renderDocument` |

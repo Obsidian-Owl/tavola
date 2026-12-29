@@ -1,0 +1,10 @@
+---
+tavola: "1.0"
+title: Text only
+description: A file with text and no blocks.
+date: 2026-12-29
+---
+
+# Text only
+
+A short paragraph with no chart, no dataset and no diagram.

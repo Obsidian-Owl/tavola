@@ -6,6 +6,7 @@ packages:
   - tools/conformance
   - tools/spec-extract
   - packages/view
+  - packages/chart
   - tools/factory
 
 # Exact pins for every workspace (ENG-05). Versions: docs/architecture/pins.md.
@@ -36,6 +37,16 @@ catalog:
   oxlint: 1.96.0
   oxlint-tsgolint: 7.0.2009
   typescript: 7.0.2
+  vega: 6.4.3
+  vega-dataflow: 6.1.5
+  vega-encode: 5.2.3
+  vega-interpreter: 2.3.3
+  vega-lite: 6.5.0
+  vega-parser: 7.1.4
+  vega-transforms: 5.2.4
+  vega-util: 2.1.4
+  vega-view: 6.2.2
+  vega-view-transforms: 5.2.3
   vite: 8.4.4
   vitest: 5.1.2
   yaml: 2.9.1

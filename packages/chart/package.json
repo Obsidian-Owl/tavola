@@ -1,0 +1,37 @@
+{
+  "name": "@tavola/chart",
+  "private": true,
+  "license": "Apache-2.0",
+  "version": "0.0.0",
+  "description": "Compiles chart blocks to the locked Vega-Lite profile, and runs Vega in the Scene frame",
+  "type": "module",
+  "engines": {
+    "node": "^24.11.0 || >=26.0.0"
+  },
+  "exports": {
+    ".": {
+      "tavola-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./frame": {
+      "tavola-source": "./src/frame/run-vega.ts",
+      "types": "./dist/frame/run-vega.d.ts",
+      "default": "./dist/frame/run-vega.js"
+    }
+  },
+  "dependencies": {
+    "vega-dataflow": "catalog:",
+    "vega-encode": "catalog:",
+    "vega-interpreter": "catalog:",
+    "vega-lite": "catalog:",
+    "vega-parser": "catalog:",
+    "vega-transforms": "catalog:",
+    "vega-util": "catalog:",
+    "vega-view": "catalog:",
+    "vega-view-transforms": "catalog:"
+  },
+  "devDependencies": {
+    "vega": "catalog:"
+  }
+}
