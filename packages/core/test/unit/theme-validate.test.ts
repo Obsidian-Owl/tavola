@@ -169,6 +169,16 @@ describe("validateTheme", () => {
     expect(run(theme).diagnostics[0]?.rule).toBe("theme.value");
   });
 
+  test("an alias fault message does not quote the alias target", () => {
+    const theme = readExample();
+    const target = `color.${"a".repeat(300)}`;
+    getBase(theme).diagram["node-fill"].$value = `{${target}}`;
+    const [problem] = run(theme).diagnostics;
+    expect(problem?.rule).toBe("theme.value");
+    expect(problem?.message).not.toContain("aaaa");
+    expect(problem?.message.length).toBeLessThan(120);
+  });
+
   test("a schema message names no key of the file", () => {
     const theme = readExample();
     getBase(theme)["\u202ex\n".repeat(40)] = {};
