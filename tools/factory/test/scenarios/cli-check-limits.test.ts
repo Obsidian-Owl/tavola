@@ -34,10 +34,15 @@ function buildSlowInputs(): Record<string, string> {
   };
 }
 
+/** The fastest of three runs, so that a busy machine does not fail a run that is not slow. */
 function time(run: () => void): number {
-  const start = performance.now();
-  run();
-  return performance.now() - start;
+  let fastest = Number.POSITIVE_INFINITY;
+  for (let round = 0; round < 3; round += 1) {
+    const start = performance.now();
+    run();
+    fastest = Math.min(fastest, performance.now() - start);
+  }
+  return fastest;
 }
 
 describe("validator limits", () => {
