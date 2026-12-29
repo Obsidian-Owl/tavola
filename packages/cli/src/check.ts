@@ -2,7 +2,7 @@
  * `tavola check` (validator §2, SL-27 FR-008 to FR-011): validate files, folders or standard
  * input in the Worker of `serve`, with its time limit, and write one report format.
  */
-import { type Dirent, readdirSync, statSync } from "node:fs";
+import { type Dirent, lstatSync, readdirSync, statSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import type { Readable } from "node:stream";
 import { buildFileDiagnostic, type Diagnostic } from "@tavola/core";
@@ -142,7 +142,8 @@ function findConfig(
     const candidate = join(folder, CONFIG_NAME);
     let found: RuleSettings | undefined;
     try {
-      if (statSync(candidate).isFile()) found = readConfig(candidate);
+      // A linked configuration in the tree is skipped, as the folder walk skips links (SEC-01).
+      if (lstatSync(candidate).isFile()) found = readConfig(candidate, true);
     } catch (cause) {
       if (cause instanceof UsageError) throw cause;
     }
