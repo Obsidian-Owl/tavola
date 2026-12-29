@@ -195,7 +195,7 @@ CTHQV8N/HIDaGkh2EkV+oI0G+vqB2vEwOBIfAEd6NUB0xZbwAAAAAElFTkSuQmCC
 -->
 ```
 
-Expected parser rules: `asset.unused`.
+Expected validator rules: `asset.unused`.
 
 ### R-PKG-010
 

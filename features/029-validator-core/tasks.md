@@ -24,9 +24,9 @@ Each task gives its id, its scenario ids and the files that it changes. `[P]` ma
 ## Phase 2: code (implementer)
 
 - [x] T007 [S-004, S-007] Write the rule registry build into the schemas build. Files: `packages/schemas/scripts/build-schemas.ts`, `packages/schemas/src/index.ts`
-- [x] T008 [S-001, S-003] Write the stage runner, the skip set and the location fill, with unit tests. Files: `packages/core/src/validate/validate.ts`, `packages/core/src/validate/locate.ts`, `packages/core/src/index.ts`, `packages/core/test/`
+- [x] T008 [S-001, S-003] Write the stage runner, the skip set and the location fill, with unit tests. Files: `packages/core/src/validate/validate.ts`, `packages/core/src/validate/locate.ts`, `context.ts`, `packages/core/src/index.ts`, `packages/core/test/`
 - [x] T009 [S-002] Write the `syntax`, `meta` and `id` rules, with unit tests. Files: `packages/core/src/validate/syntax-rules.ts`, `meta-rules.ts`, `id-rules.ts`, `packages/core/test/`
-- [x] T010 [S-003] Write the `schema` and `asset` rules, with unit tests. Files: `packages/core/src/validate/schema-rules.ts`, `asset-rules.ts`, `packages/core/test/`
+- [x] T010 [S-003] Write the `schema` and `asset` rules, with unit tests. Files: `packages/core/src/validate/schema-rules.ts`, `asset-rules.ts`, `limit-rules.ts`, `packages/schemas/src/find-schema-mismatches.ts`, `packages/core/test/`
 - [x] T011 [S-002, S-003] Let the Node adapter claim `validator`. Files: `tools/conformance/src/node-adapter.ts`
 - [x] T012 [S-005 to S-009] Write `check`, `rules`, `explain`, the configuration, `--base`, the four writers and the `validate` op. Files: `packages/cli/src/*.ts`
 - [x] T013 Record the CLI rows, the CALM control and decisions, and the glossary rows. Files: `docs/architecture/implementation.md`, `calm/tavola.arch.json`, `docs/glossary.md`

@@ -63,6 +63,8 @@ interface ConformanceCase {
   readonly blocks: readonly { name: unknown; status: unknown }[];
   /** The rule ids that the case expects. */
   readonly rules: ReadonlySet<string>;
+  /** True when the case is for the Validator class alone, so its rules come from `validate`. */
+  readonly isValidator: boolean;
 }
 
 export interface UserDocsInputs {
@@ -196,6 +198,8 @@ function loadCases(root: string): ConformanceCase[] {
         .filter((node) => node.type === "richBlock")
         .map(({ name, status }) => ({ name, status })),
       rules: new Set(objects.flatMap((node) => (typeof node.rule === "string" ? [node.rule] : []))),
+      isValidator:
+        Array.isArray(body.classes) && body.classes.every((name) => name === "validator"),
     };
   });
 }
@@ -381,7 +385,8 @@ function rulesOf(schema: Schema, inputs: UserDocsInputs): Rule[] {
 /** The rule ids that a case expects, as the line under its input (FR-006). */
 function expectedOf(entry: ConformanceCase): string {
   const rules = [...entry.rules].toSorted().map((rule) => code(rule));
-  return `Expected parser rules: ${rules.length === 0 ? "none" : rules.join(", ")}.`;
+  const tool = entry.isValidator ? "validator" : "parser";
+  return `Expected ${tool} rules: ${rules.length === 0 ? "none" : rules.join(", ")}.`;
 }
 
 /** The section with the input of the first case whose rich blocks are all this schema's block, with status `ok`. */

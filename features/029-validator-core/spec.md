@@ -50,14 +50,14 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/`. A Validator
 | FR-005 | A diagnostic of this slice MUST NOT hold `fixes`. SL-74 adds them. |
 | FR-006 | The validator MUST report 34 rules by their registry rows. They are every `meta`, `id` and `asset` rule, and `limit.exceeded`. They also hold every `syntax` and `schema` rule except `syntax.block-unknown-newer` and `schema.diagram-subset`. |
 | FR-007 | Each rule of FR-006 MUST have a Validator class case that reports it. It also needs a case of a near miss with no diagnostic. A case of a rule outside `parse` lists only the `validator` class. Each case cites a requirement id of FR-015. `id.removed` needs a Git base, so S-007 proves it in place of a case. |
-| FR-008 | `tavola-check.json` holds one member, `rules`, an object of rule id to `error`, `warning`, `note` or `off`. It MAY raise a rule, or set a `warning` or `note` to `off`. A change that lowers or turns off a rule of the conformance set MUST stop the run with exit code 2. So MUST an unknown member or rule id. |
+| FR-008 | `tavola-check.json` holds one member, `rules`, an object of rule id to `error`, `warning`, `note` or `off`. [Validator §2](../../docs/architecture/validator.md#2-where-the-validator-runs) says what a setting may change. A setting that lowers or turns off a rule of the conformance set MUST stop the run with exit code 2. So MUST an unknown member or rule id. |
 | FR-009 | `text` gives one line per diagnostic, in the form `file:line:column: severity rule message`, then a summary. `agent` follows [validator §5](../../docs/architecture/validator.md#5-messages). `json` and `jsonl` follow [diagnostic](../../docs/spec/diagnostic.md#field-rules). `sarif` is a SARIF 2.1.0 log with the [mappings](../../docs/spec/diagnostic.md#mappings). |
 | FR-010 | `tavola check` MUST read files, folders and `-` for standard input. A folder gives each `*.tavola.md` file under it, in path order. A path that the CLI cannot read gives exit code 2. |
 | FR-011 | `--base <ref>` MUST read each file at that Git revision, and report `id.removed` for each explicit id that is gone. A file that is new at the head gives no `id.removed`. |
 | FR-012 | `tavola rules` MUST print the registry as text, JSON or SARIF rule entries. `tavola explain <rule>` MUST print the trigger, severity, stage, fix and home of one rule, or exit 2 for an unknown id. |
 | FR-013 | `serve` MUST answer `validate` with `{"tree", "diagnostics"}` of `validate`, in the Worker and with the time limit of `parse` ([SL-13 FR-007](../021-binary-serve-protocol/spec.md#3-rules)). |
 | FR-014 | Every rule MUST run in time linear in the input. An internal error MUST give exit code 3 and name its stage. |
-| FR-015 | A requirement table in [rules](../../docs/spec/rules.md#rule-ids) MUST give the `R-VAL` ids that the cases cite. Its rows cover the stage order, one problem one id, each rule by its row, newer minor versions and locations. |
+| FR-015 | A requirement table in [rules](../../docs/spec/rules.md#validator-requirements) MUST give the `R-VAL` ids that the cases cite. Its rows cover the stage order, one problem one id, each rule by its row, newer minor versions and locations. |
 
 ## 4. Non-goals
 

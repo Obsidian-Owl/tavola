@@ -11,7 +11,7 @@
 
 **Engine.** `packages/core/src/validate/validate.ts` calls `parse`, then runs one function per stage in order. Each stage function takes a shared context and returns diagnostics. The context holds the tree, the byte map, the front matter YAML and a set of skipped nodes. A stage adds a node to the skip set when the [validator §1](../../docs/architecture/validator.md#1-stages) table says that later stages skip it. Stages 6 to 8 are absent, not empty, so SL-74 to SL-76 add files, not hooks.
 
-**Rules.** One module per category holds its checks: `syntax-rules.ts`, `meta-rules.ts`, `id-rules.ts`, `schema-rules.ts` and `asset-rules.ts`. Each check walks the tree once, or scans the text once. A rule never re-parses Markdown. A rule that needs a YAML span re-reads one body with `parseTavolaYaml`, which gives byte spans.
+**Rules.** One module per category holds its checks: `syntax-rules.ts`, `meta-rules.ts`, `id-rules.ts`, `schema-rules.ts`, `asset-rules.ts` and `limit-rules.ts`. `context.ts` holds the shared context. Each check walks the tree once, or scans the text once. A rule never re-parses Markdown. A rule that needs a YAML span re-reads one body with `parseTavolaYaml`, which gives byte spans.
 
 **Locations.** `report.ts` of `parse` already gives lines and code point columns. A new `locate.ts` adds `snippet`, `block`, `pointer`, `url` and `fingerprint`. The fingerprint uses the in-house SHA-256 of `@tavola/assets` (U65).
 
@@ -21,7 +21,7 @@
 
 **Serve.** `serve` maps the `validate` op to the same Worker. The Worker runs `validate` in place of `parse` for that op.
 
-**Cases.** Each new case lists only the `validator` class, because the harness matches the full diagnostic list ([research](research.md#1-decisions)). The Node adapter claims `validator` and answers a `validator` request with `validate`. The example of [conformance §1](../../docs/spec/conformance.md#1-specification-example) changes its classes to `validator` to match. Each case cites one of five `R-VAL` requirement ids in a new table of [rules](../../docs/spec/rules.md#rule-ids), so the coverage run knows it (FR-015). The cases count under the goal tracker's Other row.
+**Cases.** Each new case lists only the `validator` class, because the harness matches the full diagnostic list ([research](research.md#1-decisions)). The Node adapter claims `validator` and answers a `validator` request with `validate`. The example of [conformance §1](../../docs/spec/conformance.md#1-specification-example) changes its classes to `validator` to match. Each case cites one of five `R-VAL` requirement ids in a new table of [rules](../../docs/spec/rules.md#validator-requirements), so the coverage run knows it (FR-015). The cases count under the goal tracker's Other row.
 
 ## 2. Architecture
 
@@ -81,6 +81,7 @@ S-002 and S-003 run the harness with `--classes validator` on the `val` area, an
 | `ValidateOptions`, `ValidateResult` | Validator | `ParseOptions`, `ParseResult` |
 | `RULE_ROWS`, `RuleRow` | Rule registry | none |
 | `Severity` | Severity | `Diagnostic` |
+| `findSettingFault` | Severity | `assertSetting` |
 | `buildFileDiagnostic`, `toRuleUrl` | Diagnostic | `locate` |
 | `tavola check`, `tavola rules`, `tavola explain` | Native binary | `tavola version`, `tavola serve` |
 
