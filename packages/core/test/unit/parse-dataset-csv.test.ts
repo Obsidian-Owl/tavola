@@ -162,3 +162,17 @@ test("a header name over 64 characters or with a control character gives a heade
     expect(result.diagnostics).toMatchObject([{ row: 0, column: name }]);
   }
 });
+
+test("a number keeps its written text where it differs from its shortest form", () => {
+  const result = parseDatasetCsv("aa,bb\n418.0,7\n1e3,2.5\n", { aa: "number", bb: "number" });
+  expect(result.table?.rows).toEqual([
+    [418, 7],
+    [1000, 2.5],
+  ]);
+  expect(result.table?.numberTexts).toEqual(
+    new Map([
+      [0, "418.0"],
+      [2, "1e3"],
+    ]),
+  );
+});

@@ -25,3 +25,15 @@ test("each formula start is guarded, also after white space or a zero-width char
   const guarded = texts.map((text) => (text === "1+1" || text === "a-b" ? text : `'${text}`));
   expect(lines).toEqual(guarded.map((text) => `"${text}"`));
 });
+
+test("a number cell keeps its written text", () => {
+  const table: DatasetTable = {
+    columns: [{ name: "value", title: "Value", type: "number" }],
+    rows: [[418], [1000], [7]],
+    numberTexts: new Map([
+      [0, "418.0"],
+      [1, "1e3"],
+    ]),
+  };
+  expect(toCsvText(table)).toBe(`"value"\r\n"418.0"\r\n"1e3"\r\n"7"\r\n`);
+});

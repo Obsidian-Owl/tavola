@@ -41,6 +41,11 @@ export interface DatasetColumn {
 export interface DatasetTable {
   columns: DatasetColumn[];
   rows: DatasetCell[][];
+  /**
+   * The written text of each number cell that differs from its shortest form, such as `418.0`
+   * or `1e3`, by the key `row * columns.length + column`. A view shows numbers as written.
+   */
+  numberTexts?: Map<number, string>;
 }
 
 /** A problem in the CSV text. `row` counts records after the header from 1; the header is 0. */
@@ -219,9 +224,8 @@ function findText(entry: object, key: string): string | undefined {
   return typeof text === "string" ? text : undefined;
 }
 
-/** The number format option of a field entry. The schema check has already run (FR-001). */
-function findNumberFormat(entry: object): NumberFormat | undefined {
-  const format: unknown = Reflect.get(entry, "number-format");
+/** A `number-format` value of dataset CSV §3, from a field entry or a chart body. */
+export function toNumberFormat(format: unknown): NumberFormat | undefined {
   if (typeof format !== "object" || format === null) return undefined;
   const style = findText(format, "style");
   const decimals: unknown = Reflect.get(format, "decimals");
@@ -246,7 +250,7 @@ function toFieldEntry(entry: unknown): FieldEntry | undefined {
     return undefined;
   }
   const [title, description] = [findText(entry, "title"), findText(entry, "description")];
-  const numberFormat = findNumberFormat(entry);
+  const numberFormat = toNumberFormat(Reflect.get(entry, "number-format"));
   const categories: unknown = Reflect.get(entry, "categories");
   return {
     type,
@@ -305,6 +309,7 @@ function buildCells(
   row: number,
   columns: DatasetColumn[],
   diagnosticList: DiagnosticList,
+  numberTexts: Map<number, string>,
 ): DatasetCell[] | undefined {
   // An empty line is one empty unquoted field: the dialect has no blank records.
   const emptyLine = record.length === 1 && record[0]?.quoted === false && record[0].text === "";
@@ -325,6 +330,9 @@ function buildCells(
     } else if (cell !== null && column.categories?.includes(String(cell)) === false) {
       diagnosticList.add(row, column.name, "The value is not in the categories of its field.");
     }
+    // A table comes only from text with no problem, so record `row` is table row `row - 1`.
+    if (typeof cell === "number" && String(cell) !== text)
+      numberTexts.set((row - 1) * columns.length + position, text);
     return cell ?? null;
   });
 }
@@ -362,10 +370,13 @@ export function parseDatasetCsv(csv: string, fields: Record<string, unknown>): C
     diagnosticList.add(badQuote, "", "A quote is not closed, or text follows a closing quote.");
   }
   const rows: DatasetCell[][] = [];
+  const numberTexts = new Map<number, string>();
   for (const [index, record] of records.slice(1).entries()) {
-    const cells = buildCells(record, index + 1, columns, diagnosticList);
+    const cells = buildCells(record, index + 1, columns, diagnosticList, numberTexts);
     if (cells !== undefined) rows.push(cells);
   }
   const diagnostics = diagnosticList.list;
-  return diagnostics.length === 0 ? { table: { columns, rows }, diagnostics } : { diagnostics };
+  return diagnostics.length === 0
+    ? { table: { columns, rows, numberTexts }, diagnostics }
+    : { diagnostics };
 }

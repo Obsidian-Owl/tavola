@@ -101,11 +101,11 @@ export function buildDatasetTable(table: DatasetTable, options: DatasetTableOpti
         const row = makeElement("tr");
         for (const [index, column] of table.columns.entries()) {
           const cell = makeElement("td", isNumeric(column) ? "tav-number" : undefined);
-          cell.textContent = renderCellText(
-            table.rows[rowIndex]?.[index] ?? null,
-            column,
-            options.lang,
-          );
+          const written = table.numberTexts?.get(rowIndex * table.columns.length + index);
+          cell.textContent =
+            column.numberFormat === undefined && written !== undefined
+              ? written
+              : renderCellText(table.rows[rowIndex]?.[index] ?? null, column, options.lang);
           row.append(cell);
         }
         return row;
