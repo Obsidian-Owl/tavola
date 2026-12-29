@@ -20,6 +20,7 @@ import {
   isNode,
 } from "./context.ts";
 import { reportIds, reportRemovedIds } from "./id-rules.ts";
+import { reportCountLimits } from "./limit-rules.ts";
 import { locate } from "./locate.ts";
 import { reportMeta } from "./meta-rules.ts";
 import { reportImplicitTypes, reportSchemas } from "./schema-rules.ts";
@@ -205,11 +206,24 @@ function finish(
     if (isNewerMinor && NEWER_MINOR_NOTES.has(finding.rule)) severity = "note";
     const configured = options.rules?.[finding.rule];
     if (configured !== undefined) severity = configured;
-    if (severity !== "off") rated.push({ ...finding, severity });
+    if (severity === "off") continue;
+    const shown = { ...finding, severity, message: clip(finding.message) };
+    if (finding.help !== undefined) shown.help = clip(finding.help);
+    rated.push(shown);
   }
   // Array sort is stable, so equal places keep the stage order.
   rated.sort((left, right) => left.start - right.start || compareText(left.rule, right.rule));
   return locate(text, unitBytes, rated);
+}
+
+/** The text limit of `message` and `help` in the diagnostic schema, in code points (pins §10). */
+const TEXT_LIMIT = 300;
+
+/** A message that quotes a long key or value is cut to the text limit, with an ellipsis. */
+function clip(text: string): string {
+  // JSON Schema counts code points, so the cut counts them too.
+  const points = Array.from(text);
+  return points.length <= TEXT_LIMIT ? text : `${points.slice(0, TEXT_LIMIT - 1).join("")}…`;
 }
 
 function compareText(left: string, right: string): number {
@@ -271,6 +285,7 @@ function runStages(context: Context, options: ValidateOptions, isText: boolean):
     reportSyntax(context);
     reportMeta(context);
     reportIds(context);
+    reportCountLimits(context);
     if (options.base !== undefined) {
       const parseOptions: ParseOptions = {};
       if (options.fileName !== undefined) parseOptions.fileName = options.fileName;

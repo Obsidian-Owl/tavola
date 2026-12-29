@@ -68,6 +68,18 @@ describe("versions and configuration", () => {
   });
 });
 
+describe("diagnostic text", () => {
+  test("a message that quotes a long value stays within the 300 code points of the schema", () => {
+    const text =
+      FRONT_MATTER + DATASET.replace("title: Sales", `title: Sales\ndisplay: ${"x".repeat(300)}`);
+    const { diagnostics } = validate(new TextEncoder().encode(text));
+    expect(diagnostics.map(({ rule }) => rule)).toEqual(["schema.enum"]);
+    const message = Array.from(diagnostics[0]?.message ?? "");
+    expect(message).toHaveLength(300);
+    expect(message.at(-1)).toBe("…");
+  });
+});
+
 describe("locations", () => {
   test("CRLF line ends give the same lines and columns", () => {
     const text = `${FRONT_MATTER}## Sales {#sales}\n`.replaceAll("\n", "\r\n");
