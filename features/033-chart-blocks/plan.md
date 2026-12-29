@@ -79,7 +79,7 @@ The verify report shows the seven chart fixtures of the six chart types in light
 | A path context for Vega paths | S-008, scene format §2 | A parser of SVG path strings reads text from Vega |
 | One Scene frame, one request at a time, remounted at the time limit | S-012, SEC-17 | One frame for each chart costs a Worker and 280 KiB of script for each |
 | A scene cache for redraw | S-010 | A new Vega run for each chart on each scheme change |
-| The `chartThemes` option of `renderDocument` | FR-010 | None: SL-22 passes the theme of the file through it, by the boundary that the brief agreed |
+| The `chartThemes` option of `renderDocument` | FR-010 | None: the viewer passes the compiled theme of the file through it. SL-22 merged first, so this slice made the link. |
 | `sideEffects: false` in `@tavola/core` and `@tavola/schemas` | S-004, pins §8 | Without it, esbuild keeps unused core and schema code in `chart.js` and the viewer script |
 | A Vega build from its needed modules, with `vega` aliased to `vega-util` for Vega-Lite | S-004, pins §8, ENG-05 | The full `vega` import is 284 KiB of the 300 KiB budget, and ships the Unlicense `robust-predicates` ([research](research.md#1-findings)) |
 

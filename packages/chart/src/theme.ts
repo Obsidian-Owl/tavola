@@ -1,7 +1,7 @@
 /**
  * The chart theme object (feature 033 FR-010) and the base chart style (FR-011). The theme compiler
- * of SL-22 writes one `ChartThemeConfig` for each colour scheme. Until a file has a theme, charts use
- * `DEFAULT_CHART_THEME`, which matches the doc view tokens.
+ * of the view writes one `ChartThemeConfig` for each colour scheme. A caller that passes no theme
+ * object gets `DEFAULT_CHART_THEME`.
  */
 
 /** The Vega-Lite `config` of one colour scheme. Every colour is 6-digit hex. */
@@ -58,7 +58,7 @@ function buildDefault(
   };
 }
 
-/** The theme objects that match the doc view tokens of `doc-view.css`. */
+/** The theme objects whose colours match the built-in `tavola` theme. */
 export const DEFAULT_CHART_THEME: Readonly<Required<ChartThemes>> = {
   light: buildDefault("#1b1f24", "#4a5260", "#d9dde3", "#ffffff", [
     "#2457c5",

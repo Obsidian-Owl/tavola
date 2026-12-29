@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { readChartFixture } from "./support/chart-fixtures.ts";
 import { buildFrontMatter, openViewer, showFile } from "./support/open-viewer.ts";
 
@@ -122,4 +122,58 @@ test("a heading slug outside the id rule stays the target of its contents link",
   await expect(page.locator('h2[id="résumé"]')).toHaveCount(1);
   await expect(page.locator('h2[id="foo_bar"]')).toHaveCount(1);
   await page.screenshot({ path: test.info().outputPath("033-heading-slugs.png") });
+});
+
+/** The fill of the first data mark, and the first category token, as the browser computes them. */
+async function readColours(page: Page): Promise<{ mark: string; token: string }> {
+  const mark = await page
+    .locator("figure.tav-chart svg [role='graphics-symbol']")
+    .first()
+    .evaluate((element) => getComputedStyle(element).fill);
+  const token = await page.locator("article.tav-doc").evaluate((article) => {
+    const probe = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    probe.style.fill = getComputedStyle(article).getPropertyValue("--tav-chart-category-1").trim();
+    article.append(probe);
+    const colour = getComputedStyle(probe).fill;
+    probe.remove();
+    return colour;
+  });
+  return { mark, token };
+}
+
+test("a chart takes the colours of the file theme and follows the colour scheme switch", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await openViewer(page);
+  const plain = [
+    buildFrontMatter("Plain"),
+    "# Plain",
+    "",
+    buildChart(1).replace("title: Chart 1", "title: Chart 1\ndescription: Units."),
+  ].join("\n");
+  await showFile(page, { name: "plain.tavola.md", bytes: Buffer.from(plain) });
+  await expect(page.locator("figure.tav-chart svg [role='graphics-symbol']")).toHaveCount(1);
+  const builtIn = await readColours(page);
+  expect(builtIn.mark).toBe(builtIn.token);
+
+  const themed = plain
+    .replace("title: Plain", "title: Themed\ntheme: tavola-contrast")
+    .replace("# Plain", "# Themed");
+  await showFile(page, { name: "themed.tavola.md", bytes: Buffer.from(themed) });
+  await expect(page.locator("figure.tav-chart svg [role='graphics-symbol']")).toHaveCount(1);
+  const light = await readColours(page);
+  expect(light.mark).toBe(light.token);
+  expect(light.mark).not.toBe(builtIn.mark);
+
+  const scheme = page.getByRole("radiogroup", { name: "Colour scheme" });
+  await scheme.getByRole("radio", { name: "Dark" }).check();
+  await expect.poll(async () => (await readColours(page)).mark).not.toBe(light.mark);
+  const dark = await readColours(page);
+  expect(dark.mark).toBe(dark.token);
+  await page.screenshot({ path: test.info().outputPath("033-theme-dark.png") });
+
+  await scheme.getByRole("radio", { name: "Light" }).check();
+  await expect.poll(async () => (await readColours(page)).mark).toBe(light.mark);
+  await page.screenshot({ path: test.info().outputPath("033-theme-light.png") });
 });
