@@ -1,0 +1,36 @@
+---
+tavola: "1.0"
+title: Tiles
+---
+
+# Tiles
+
+```kpi
+id: q4
+title: Q4 at a glance
+description: Revenue, churn and cost for the quarter.
+tiles:
+  - label: Revenue
+    value: $4.2M
+    change: +12% on Q3
+    tone: good
+    trend:
+      - 3.1
+      - 3.4
+      - 3.9
+      - 4.2
+  - label: Churn
+    value: 2.1%
+    change: +0.4 points
+    tone: bad
+    trend:
+      - 1.7
+      - 2.1
+  - label: Headcount
+    value: "48"
+    change: No change
+    tone: neutral
+  - label: Cost
+    value: $1.1M
+    change: Flat
+```

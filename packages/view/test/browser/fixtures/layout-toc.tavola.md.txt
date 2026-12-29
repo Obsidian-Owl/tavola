@@ -1,0 +1,28 @@
+---
+tavola: "1.0"
+title: Contents lists
+---
+
+# Contents lists
+
+:::toc
+:::
+
+:::toc[In this report]{depth=3}
+:::
+
+## Summary
+
+Text.
+
+### Detail
+
+Text.
+
+#### Fine print
+
+Text.
+
+## Outlook
+
+Text.

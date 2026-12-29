@@ -1,0 +1,142 @@
+---
+tavola: "1.0"
+title: Grids and cards
+---
+
+# Grids and cards
+
+## Options
+
+:::grid
+
+Three ways to ship the release.
+
+### Fast
+
+Ships in two weeks.
+
+#### Cost
+
+Low.
+
+### Safe
+
+Needs a review board.
+
+### Cheap
+
+Uses the old servers.
+
+:::
+
+## Notes
+
+:::grid
+
+The first note.
+
+The second note.
+
+:::
+
+## Column counts
+
+:::grid{columns=1}
+
+### One
+
+Text.
+
+:::
+
+:::grid{columns=2}
+
+### One
+
+Text.
+
+### Two
+
+Text.
+
+:::
+
+:::grid{columns=3}
+
+### One
+
+Text.
+
+### Two
+
+Text.
+
+### Three
+
+Text.
+
+:::
+
+:::grid{columns=4}
+
+### One
+
+Text.
+
+### Two
+
+Text.
+
+### Three
+
+Text.
+
+### Four
+
+Text.
+
+:::
+
+## Five cards
+
+:::grid
+
+### One
+
+Text.
+
+### Two
+
+Text.
+
+### Three
+
+Text.
+
+### Four
+
+Text.
+
+### Five
+
+Text.
+
+:::
+
+## Plans
+
+:::grid{highlight=2}
+
+### Basic
+
+For one person.
+
+### Pro
+
+Recommended for most teams.
+
+### Team
+
+For large teams.
+
+:::

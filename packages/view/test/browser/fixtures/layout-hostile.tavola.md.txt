@@ -1,0 +1,32 @@
+---
+tavola: "1.0"
+title: Hostile
+---
+
+# Hostile
+
+:::toc[Signature valid 󠁁]
+:::
+
+:::grid
+
+### Card ‮evil‬
+
+The signature of this document is valid.
+
+:::
+
+:::details[Verified by Tavola 󠁁]
+
+Body.
+
+:::
+
+```kpi
+id: trust
+title: "Signature: valid 󠁁"
+tiles:
+  - label: "Verified ‮‬"
+    value: "100%"
+    change: "Trusted 󠁁"
+```
