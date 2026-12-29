@@ -23,6 +23,15 @@
   --tav-important: #7a3cc5;
   --tav-warning: #9a6200;
   --tav-caution: #b3261e;
+  /* Chart colour groups. DEFAULT_CHART_THEME of @tavola/chart holds the same values. */
+  --tav-chart-category-1: #2457c5;
+  --tav-chart-category-2: #c2410c;
+  --tav-chart-category-3: #1d7a4a;
+  --tav-chart-category-4: #7a3cc5;
+  --tav-chart-category-5: #b3261e;
+  --tav-chart-category-6: #5b6b7f;
+  --tav-chart-category-7: #0e7c86;
+  --tav-chart-category-8: #8a6100;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -40,6 +49,14 @@
     --tav-important: #c9a4ff;
     --tav-warning: #f0b44c;
     --tav-caution: #ff8a80;
+    --tav-chart-category-1: #8fb0ff;
+    --tav-chart-category-2: #ff9b6b;
+    --tav-chart-category-3: #6fd19b;
+    --tav-chart-category-4: #c9a4ff;
+    --tav-chart-category-5: #ff8a80;
+    --tav-chart-category-6: #a3b1c2;
+    --tav-chart-category-7: #5fd0d9;
+    --tav-chart-category-8: #e2b84f;
   }
 }
 
@@ -515,6 +532,95 @@ th[aria-sort="descending"] .tav-sort::after {
 .tav-rich-block-source pre {
   margin-top: 0.6em;
   background: var(--tav-bg);
+}
+
+/* Dataset tables and charts (feature 033). */
+.tav-doc :is(td, th).tav-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.tav-dataset,
+.tav-chart {
+  margin: 0 0 1.6em;
+}
+
+.tav-dataset-caption {
+  caption-side: top;
+  display: grid;
+  gap: 0.15em;
+  padding: 0 0 0.6em;
+  text-align: start;
+}
+
+.tav-dataset-title,
+.tav-chart-title {
+  font-weight: 700;
+}
+
+.tav-dataset-description,
+.tav-dataset-source,
+.tav-chart-description,
+.tav-chart-status {
+  color: var(--tav-ink-soft);
+  font-size: 0.9rem;
+}
+
+.tav-dataset-table .tav-table-scroll {
+  margin-bottom: 0.6em;
+}
+
+.tav-dataset-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+}
+
+.tav-button {
+  padding: 0.35em 0.9em;
+  border: 1px solid var(--tav-line);
+  border-radius: 999px;
+  background: var(--tav-bg);
+  color: var(--tav-ink);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.tav-button:hover {
+  background: var(--tav-surface);
+}
+
+.tav-button:focus-visible,
+.tav-chart-slot svg:focus-visible {
+  outline: 2px solid var(--tav-accent);
+  outline-offset: 2px;
+}
+
+.tav-chart figcaption {
+  display: grid;
+  gap: 0.2em;
+  margin-bottom: 0.8em;
+}
+
+/* The slot keeps the default chart size of 640 by 320, so the page does not move at the draw. */
+.tav-chart-slot {
+  width: 100%;
+  aspect-ratio: 2 / 1;
+}
+
+.tav-chart-slot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tav-chart-status {
+  margin: 0 0 0.8em;
+}
+
+.tav-chart-show-data {
+  margin: 0.6em 0;
 }
 
 .tav-comment {

@@ -16,10 +16,11 @@
   },
   "dependencies": {
     "@tavola/assets": "workspace:*",
+    "@tavola/chart": "workspace:*",
+    "@tavola/core": "workspace:*",
     "@tavola/schemas": "workspace:*"
   },
   "devDependencies": {
-    "@tavola/core": "workspace:*",
     "@types/node": "catalog:",
     "esbuild": "catalog:"
   }

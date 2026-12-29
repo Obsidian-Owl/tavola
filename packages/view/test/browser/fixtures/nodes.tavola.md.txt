@@ -42,9 +42,9 @@ A raw <span onclick="alert(1)">span</span> and <img src=x onerror="window.pwned=
 
 <!-- a hidden comment -->
 
-```chart
+```kpi
 title: Revenue by quarter
-data: []
+tiles: []
 ```
 
 A [reference link][ref] uses its definition.

@@ -4,11 +4,17 @@ import { BlockBuilder } from "./build-block.ts";
 import type { BuildContext } from "./build-context.ts";
 import { buildContents, findContentsEntries, watchCurrentSection } from "./build-contents.ts";
 import { makeElement, readChildren, readPlainText, readText } from "./read-node.ts";
+import { type ChartData, parseBlockData, startCharts } from "../chart/draw-charts.ts";
+import type { ChartThemes } from "@tavola/chart";
 
 /** What `renderDocument` needs: the tree, and a `blob:` URL for each checked raster asset (FR-008). */
 export interface RenderInput {
   tree: Root;
   imageUrls: ReadonlyMap<string, string>;
+  /** The frame bundle of `chart.js`. Without it, charts show the failure display. */
+  chartBundle?: string;
+  /** The chart theme objects of the file. Default: the doc view tokens (feature 033 FR-010). */
+  chartThemes?: ChartThemes;
 }
 
 /** A shown document. `destroy` removes its listeners. */
@@ -25,7 +31,31 @@ function findFields(tree: Root): Record<string, unknown> {
     : {};
 }
 
-function buildContext(tree: Root, imageUrls: ReadonlyMap<string, string>): BuildContext {
+/** The read data of each `dataset` block with status ok, by its id. The first block with an id wins. */
+function findDatasets(tree: Root): Map<string, ChartData> {
+  const datasets = new Map<string, ChartData>();
+  const visit = (node: Node): void => {
+    const params: unknown = Reflect.get(node, "params");
+    const isDataset =
+      node.type === "richBlock" &&
+      readText(node, "name") === "dataset" &&
+      readText(node, "status") === "ok";
+    if (isDataset && typeof params === "object" && params !== null) {
+      const id: unknown = Reflect.get(params, "id");
+      if (typeof id === "string" && !datasets.has(id))
+        datasets.set(id, parseBlockData(Object.fromEntries(Object.entries(params))));
+    }
+    for (const child of readChildren(node)) visit(child);
+  };
+  visit(tree);
+  return datasets;
+}
+
+function buildContext(
+  tree: Root,
+  imageUrls: ReadonlyMap<string, string>,
+  lang: string,
+): BuildContext {
   const definitions = new Map<string, string>();
   const footnoteDefinitions = new Map<string, Node>();
   const headingIds = new Set<string>();
@@ -47,6 +77,9 @@ function buildContext(tree: Root, imageUrls: ReadonlyMap<string, string>): Build
     footnoteLabels: [],
     headingIds,
     imageUrls,
+    lang,
+    datasets: findDatasets(tree),
+    charts: [],
   };
 }
 
@@ -107,7 +140,9 @@ function buildArticle(
  */
 export function renderDocument(element: HTMLElement, input: RenderInput): RenderedDocument {
   const fields = findFields(input.tree);
-  const article = buildArticle(input.tree, fields, buildContext(input.tree, input.imageUrls));
+  const lang = typeof fields.lang === "string" ? fields.lang : "";
+  const context = buildContext(input.tree, input.imageUrls, lang);
+  const article = buildArticle(input.tree, fields, context);
   const entries = findContentsEntries(input.tree);
   const panel = buildContents(entries, "tav-contents-panel");
   const toggle = makeElement("details", "tav-contents-toggle");
@@ -129,5 +164,21 @@ export function renderDocument(element: HTMLElement, input: RenderInput): Render
       : topHeading === undefined
         ? ""
         : readPlainText(topHeading);
-  return { title, destroy: watchCurrentSection(article, [panel, toggle]) };
+  const stopSections = watchCurrentSection(article, [panel, toggle]);
+  const stopCharts =
+    context.charts.length === 0 || input.chartBundle === undefined
+      ? () => undefined
+      : startCharts(context.charts, {
+          bundle: input.chartBundle,
+          lang: lang === "" ? "en" : lang,
+          host: element,
+          ...(input.chartThemes === undefined ? {} : { themes: input.chartThemes }),
+        });
+  return {
+    title,
+    destroy: () => {
+      stopSections();
+      stopCharts();
+    },
+  };
 }

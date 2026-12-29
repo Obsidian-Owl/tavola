@@ -3,6 +3,8 @@ import type { Node } from "@tavola/schemas";
 import type { BuildContext } from "./build-context.ts";
 import { buildComment, buildInline, buildInlines } from "./build-inline.ts";
 import { buildTable } from "./build-table.ts";
+import { buildDatasetFigure } from "../chart/build-dataset.ts";
+import { buildChartFigure, DOCUMENT_VIEW_ROWS, parseBlockData } from "../chart/draw-charts.ts";
 import { makeElement, readChildren, readNumber, readText } from "./read-node.ts";
 
 const ALERT_LABELS: Record<string, string> = {
@@ -149,6 +151,31 @@ export class BlockBuilder {
     return element;
   }
 
+  /** A `dataset` or `chart` block, or `undefined` for another block (feature 033). */
+  #buildDataBlock(node: Node, params: unknown): HTMLElement[] | undefined {
+    const name = readText(node, "name");
+    const status = readText(node, "status");
+    if ((name !== "dataset" && name !== "chart") || typeof params !== "object" || params === null)
+      return undefined;
+    const body = Object.fromEntries(Object.entries(params));
+    if (name === "chart") {
+      const { figure, slot } = buildChartFigure(body, status === "ok", this.#context.datasets);
+      setNodeId(figure, node);
+      this.#context.charts.push(slot);
+      return [figure];
+    }
+    if (status !== "ok") return undefined;
+    if (body.display === "none") return [];
+    const figure = buildDatasetFigure(
+      body,
+      this.#context.datasets.get(String(body.id)) ?? parseBlockData(body),
+      this.#context.lang,
+      DOCUMENT_VIEW_ROWS,
+    );
+    setNodeId(figure, node);
+    return [figure];
+  }
+
   #buildRichBlock(node: Node): HTMLElement {
     const figure = makeElement("figure", "tav-rich-block");
     setNodeId(figure, node);
@@ -197,7 +224,8 @@ export class BlockBuilder {
     },
     alert: (node) => [this.#buildAlert(node)],
     container: (node) => [this.#buildContainer(node)],
-    richBlock: (node) => [this.#buildRichBlock(node)],
+    richBlock: (node) =>
+      this.#buildDataBlock(node, Reflect.get(node, "params")) ?? [this.#buildRichBlock(node)],
     html: (node) => [makeElement("pre", "tav-html", readText(node, "value") ?? "")],
     comment: (node) => [buildComment(node)],
     frontmatter: () => [],

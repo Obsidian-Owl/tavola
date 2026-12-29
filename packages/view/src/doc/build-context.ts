@@ -1,4 +1,5 @@
 import type { Node } from "@tavola/schemas";
+import type { ChartSlot, DatasetIndex } from "../chart/draw-charts.ts";
 
 /** What the builders share for one document. */
 export interface BuildContext {
@@ -14,4 +15,10 @@ export interface BuildContext {
   headingIds: ReadonlySet<string>;
   /** The `blob:` URL of each checked raster asset, by its path (FR-008). */
   imageUrls: ReadonlyMap<string, string>;
+  /** The document language, for number text and sorting. */
+  lang: string;
+  /** The read data of each dataset block, by its id. */
+  datasets: DatasetIndex;
+  /** Each chart slot, in document order, for the draw. */
+  charts: ChartSlot[];
 }

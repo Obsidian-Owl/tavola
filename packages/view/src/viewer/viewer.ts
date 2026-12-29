@@ -10,8 +10,11 @@ import { startWorker } from "../frames/trusted-types.ts";
 
 /** The parse Worker bundle. The viewer build defines it. */
 declare const TAVOLA_WORKER_SOURCE: string;
-// One name for the bundle, so the build writes its text once.
+/** The chart frame bundle of `chart.js`. The viewer build defines it. */
+// One name for each bundle, so the build writes its text once.
 const WORKER_BUNDLE: string = TAVOLA_WORKER_SOURCE;
+// The build puts the `chart.js` frame bundle in a data block after the viewer script.
+const CHART_BUNDLE: string = document.querySelector("#tavola-chart-js")?.textContent ?? "";
 
 /** The parse time limit of pins §10. */
 const PARSE_TIME_LIMIT = 2_000;
@@ -158,7 +161,7 @@ async function openFile(file: File): Promise<void> {
   const urls = makeImageUrls(reply);
   imageUrls = [...urls.values()];
   try {
-    shown = renderDocument(view, { tree: reply.tree, imageUrls: urls });
+    shown = renderDocument(view, { tree: reply.tree, imageUrls: urls, chartBundle: CHART_BUNDLE });
   } catch (error) {
     showFailure(error);
     return;
