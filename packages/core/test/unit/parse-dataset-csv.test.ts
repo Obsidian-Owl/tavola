@@ -104,6 +104,10 @@ function buildLongCsv(length: number): string {
   return `col\n"${"a".repeat(length)}"\n`;
 }
 
+function buildEmojiCsv(count: number): string {
+  return `col\n"${"😀".repeat(count)}"\n`;
+}
+
 function findMessage(csv: string, fields: Record<string, string>): string | undefined {
   return parseDatasetCsv(csv, fields).diagnostics[0]?.message;
 }
@@ -118,6 +122,11 @@ test("each dataset limit of pins §10 holds at its edge and gives a problem past
   expect(parseDatasetCsv(buildLongCsv(2_000), { col: "string" }).diagnostics).toEqual([]);
   expect(findMessage(buildLongCsv(2_001), { col: "string" })).toContain("2,000 characters");
   expect(findMessage(buildRecords(270_000), { col: "integer" })).toContain("512 KiB");
+});
+
+test("the field limit counts code points, so 2,000 emoji fit and 2,001 do not", () => {
+  expect(parseDatasetCsv(buildEmojiCsv(2_000), { col: "string" }).diagnostics).toEqual([]);
+  expect(findMessage(buildEmojiCsv(2_001), { col: "string" })).toContain("2,000 characters");
 });
 
 test("one quoted field at the 512 KiB text limit gives a problem and does not throw", () => {

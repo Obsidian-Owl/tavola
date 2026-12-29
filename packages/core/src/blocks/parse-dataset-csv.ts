@@ -335,7 +335,11 @@ function findOverLimit(records: RawField[][]): string | undefined {
   if (records.length > LIMITS.records + 1) return "The CSV has more than 10,000 records.";
   if ((records[0]?.length ?? 0) > LIMITS.columns) return "The CSV has more than 64 columns.";
   const long = records.some((record) =>
-    record.some(({ text }) => text.length > LIMITS.fieldLength),
+    // A field counts code points; only a field over the limit in UTF-16 units needs the count.
+    record.some(
+      ({ text }) =>
+        text.length > LIMITS.fieldLength && Array.from(text).length > LIMITS.fieldLength,
+    ),
   );
   return long ? "A field has more than 2,000 characters." : undefined;
 }
