@@ -1,0 +1,27 @@
+/* oxlint-disable id-length, id-denylist -- a chart body names its axes x and y, and Vega-Lite names its data */
+import { expect, test } from "vitest";
+import type { DatasetTable } from "@tavola/core";
+import { buildChartSpec } from "../../src/build-chart-spec.ts";
+
+test("folded columns with the same title stay separate series", () => {
+  const table: DatasetTable = {
+    columns: [
+      { name: "quarter", title: "Quarter", type: "string" },
+      { name: "east", title: "Amount", type: "number" },
+      { name: "west", title: "Amount", type: "number" },
+    ],
+    rows: [["Q1", 10, 20]],
+  };
+  const { spec } = buildChartSpec(
+    { type: "bar", x: "quarter", y: ["east", "west"], aggregate: "sum" },
+    table,
+  );
+  expect(spec).toMatchObject({
+    data: {
+      values: [
+        { f2: 10, f1: "Amount (east)" },
+        { f2: 20, f1: "Amount (west)" },
+      ],
+    },
+  });
+});

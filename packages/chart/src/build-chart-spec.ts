@@ -252,17 +252,28 @@ function toPoint(x: DatasetCell, series: string | undefined, value: number | nul
   return { x, ...(series === undefined ? {} : { series }), y: value };
 }
 
+/** The series name of each folded `y` column: its title, with its name when titles repeat. */
+function toFoldNames(values: ChartBody["values"]): string[] {
+  const titles = values.map(({ column }) => column.title);
+  return values.map(({ column }) =>
+    titles.indexOf(column.title) === titles.lastIndexOf(column.title)
+      ? column.title
+      : `${column.title} (${column.name})`,
+  );
+}
+
 /** The points of each source row: one for each `y` column, or one for a count. */
 function toRawPoints(body: ChartBody, table: DatasetTable): Point[] {
   const points: Point[] = [];
+  const foldNames = toFoldNames(body.values);
   for (const row of table.rows) {
     const x = row[body.xIndex] ?? null;
     if (x === null) continue;
     const seriesCell = body.series === undefined ? undefined : (row[body.series.index] ?? null);
     if (body.values.length === 0) points.push(toPoint(x, toSeriesName(seriesCell), null));
-    for (const { column, index } of body.values) {
+    for (const [position, { index }] of body.values.entries()) {
       const cell = row[index] ?? null;
-      const series = body.values.length > 1 ? column.title : toSeriesName(seriesCell);
+      const series = body.values.length > 1 ? foldNames[position] : toSeriesName(seriesCell);
       points.push(toPoint(x, series, typeof cell === "number" ? cell : null));
     }
   }
