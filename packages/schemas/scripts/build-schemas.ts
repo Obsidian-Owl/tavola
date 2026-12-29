@@ -38,10 +38,67 @@ function readSchemas(): SchemaSource[] {
     });
 }
 
+/** The local `$defs` schema that a `$ref` of the same file names, if any. */
+function findLocalDef(
+  root: Record<string, unknown>,
+  branch: unknown,
+): Record<string, unknown> | undefined {
+  if (!isRecord(branch) || typeof branch.$ref !== "string") return undefined;
+  const name = /^#\/\$defs\/([^/]+)$/.exec(branch.$ref)?.[1];
+  const defs = root.$defs;
+  const def = name === undefined || !isRecord(defs) ? undefined : defs[name];
+  return isRecord(def) ? def : undefined;
+}
+
+/** The property that every branch requires and fixes with `const` or `enum`, if one does. */
+function findTag(branches: readonly Record<string, unknown>[]): string | undefined {
+  const [first] = branches;
+  const names = isRecord(first?.properties) ? Object.keys(first.properties) : [];
+  return names.find((name) =>
+    branches.every((branch) => {
+      const property = isRecord(branch.properties) ? branch.properties[name] : undefined;
+      const isRequired = Array.isArray(branch.required) && branch.required.includes(name);
+      return isRequired && isRecord(property) && ("const" in property || "enum" in property);
+    }),
+  );
+}
+
+/**
+ * The schema for the checks, with each tagged \`anyOf\` of objects as a \`oneOf\` with an ajv
+ * \`discriminator\`. The branches never overlap, so the result is the same. ajv then reports only
+ * the errors of the branch that the tag picks, so a csv source never gets the image branch's
+ * errors. The types read the schema as written.
+ */
+function toTaggedChecks(root: Record<string, unknown>): Record<string, unknown> {
+  const copy: unknown = structuredClone(root);
+  const visit = (node: unknown): void => {
+    if (Array.isArray(node)) for (const entry of node) visit(entry);
+    if (!isRecord(node)) return;
+    for (const value of Object.values(node)) visit(value);
+    if (!Array.isArray(node.anyOf) || !isRecord(copy)) return;
+    const branches = node.anyOf.map((branch) => findLocalDef(copy, branch));
+    if (branches.some((branch) => branch === undefined || branch.type !== "object")) return;
+    const tag = findTag(branches.filter((branch) => branch !== undefined));
+    if (tag === undefined) return;
+    node.oneOf = node.anyOf;
+    node.type = "object";
+    node.discriminator = { propertyName: tag };
+    delete node.anyOf;
+  };
+  visit(copy);
+  if (!isRecord(copy)) throw new Error("a schema copy is not an object");
+  return copy;
+}
+
 /** The ajv standalone code of every schema, bundled with its runtime helpers into one module. */
 async function buildValidatorSource(schemas: SchemaSource[]): Promise<string> {
-  const ajv = new Ajv2020({ allErrors: true, strict: true, code: { source: true, esm: true } });
-  for (const source of schemas) ajv.addSchema(source.schema);
+  const ajv = new Ajv2020({
+    allErrors: true,
+    strict: true,
+    discriminator: true,
+    code: { source: true, esm: true },
+  });
+  for (const source of schemas) ajv.addSchema(toTaggedChecks(source.schema));
   const exportNames = schemas.map((source, index) => [`schema${index}`, source] as const);
   const standaloneSource = standalone.default(
     ajv,
@@ -229,7 +286,8 @@ function readRuleRows(): RuleRow[] {
 
 function buildRuleSource(): string {
   const rows = readRuleRows().map((row) => `  ${JSON.stringify(row)},`);
-  return `${BANNER}
+  return `${BANNER}// The rows copy cells of docs/spec/rules.md, so they keep its CC BY 4.0 licence.
+
 /** One row of the rule registry: the base severity, and the cells as the registry writes them. */
 export interface RuleRow {
   id: string;

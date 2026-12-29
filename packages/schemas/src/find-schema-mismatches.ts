@@ -20,13 +20,35 @@ interface CheckError {
   keyword: string;
   instancePath: string;
   schemaPath: string;
-  params?: { missingProperty?: unknown; additionalProperty?: unknown };
+  params?: {
+    missingProperty?: unknown;
+    additionalProperty?: unknown;
+    error?: unknown;
+    tag?: unknown;
+    tagValue?: unknown;
+  };
 }
 
 /** The property that one error names, if any. */
 function findProperty(error: CheckError): string | undefined {
   const name = error.params?.missingProperty ?? error.params?.additionalProperty;
   return typeof name === "string" ? name : undefined;
+}
+
+/**
+ * The error that a `discriminator` error stands for. The build gives a tagged union of objects
+ * a discriminator, so ajv checks only the branch that its tag picks. A missing tag is `required`,
+ * a tag of the wrong type is `type`, and a tag that no branch lists is `enum`.
+ */
+function fromTag(error: CheckError): CheckError {
+  if (error.keyword !== "discriminator") return error;
+  const tag = typeof error.params?.tag === "string" ? error.params.tag : "";
+  if (error.params?.error === "tag" && error.params.tagValue === undefined) {
+    return { ...error, keyword: "required", params: { missingProperty: tag } };
+  }
+  const keyword = error.params?.error === "mapping" ? "enum" : "type";
+  const at = `${error.instancePath}/${tag.replaceAll("~", "~0").replaceAll("/", "~1")}`;
+  return { keyword, instancePath: at, schemaPath: error.schemaPath };
 }
 
 /** True when `path` is `base` or a place inside it. */
@@ -38,8 +60,7 @@ function isWithin(path: string, base: string): boolean {
  * The errors that stand for each failing `anyOf` or `oneOf`. ajv lists the errors of its branches
  * just before it, so inner keywords come first. A branch that only misses a property gives that
  * `required` error. Else a branch with errors deeper in the value is the branch that the author
- * meant, so its deeper errors stand, less the `const` tags of branches that the value does not
- * take. Else a branch of the value's type that fails only on its
+ * meant, so its deeper errors stand. Else a branch of the value's type that fails only on its
  * listed values gives that `enum` or `const` error. Else the keyword stands alone.
  */
 function joinBranches(errors: readonly CheckError[]): CheckError[] {
@@ -51,30 +72,13 @@ function joinBranches(errors: readonly CheckError[]): CheckError[] {
     const required = live.find(
       (at) => kept[at]?.keyword === "required" && kept[at]?.instancePath === base,
     );
-    const deeper = dropMissedTags(
-      live.filter((at) => kept[at]?.instancePath !== base),
-      kept,
-    );
+    const deeper = live.filter((at) => kept[at]?.instancePath !== base);
     const stand =
       required === undefined ? (deeper.length > 0 ? deeper : findShaped(live, kept)) : [required];
     for (const at of live) if (!stand.includes(at)) kept[at] = undefined;
     if (stand.length > 0) kept[index] = undefined;
   }
   return kept.filter((error) => error !== undefined);
-}
-
-/**
- * The errors less each `const` error that no other error shares a place with. Such a `const` is
- * the tag of a branch that the value does not take, as `format: image` is for a csv source. An
- * `enum` error at the same place shows that every branch refused the value, so both stand.
- */
-function dropMissedTags(
-  at: readonly number[],
-  kept: readonly (CheckError | undefined)[],
-): number[] {
-  const isShared = (index: number): boolean =>
-    at.some((other) => other !== index && kept[other]?.instancePath === kept[index]?.instancePath);
-  return at.filter((index) => kept[index]?.keyword !== "const" || isShared(index));
 }
 
 /** The value-list errors of branches that match the value's type, when the other branches fail on type. */
@@ -103,7 +107,7 @@ export function findSchemaMismatches(schema: SchemaName, value: unknown): Schema
   if (!Object.hasOwn(COMPILED_CHECKS, schema)) throw new RangeError(`No schema is named ${schema}`);
   const check = COMPILED_CHECKS[schema];
   if (check(value)) return [];
-  return joinBranches(check.errors ?? []).map((error) => {
+  return joinBranches((check.errors ?? []).map(fromTag)).map((error) => {
     const mismatch: SchemaMismatch = { keyword: error.keyword, pointer: error.instancePath };
     const property = findProperty(error);
     if (property !== undefined) mismatch.property = property;
