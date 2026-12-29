@@ -1,0 +1,26 @@
+{
+  "id": "val-meta-unknown-key-002",
+  "requirement": "R-VAL-004",
+  "classes": ["validator"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntavola: \"1.9\"\ntitle: Note\ndescription: A short note for the case.\ndate: 2026-12-29\ncolour: blue\nx-colour: blue\ntopics:\n  - cases\naudience:\n  - testers\n---\n\n# Note\n\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root"
+    },
+    "diagnostics": [
+      {
+        "rule": "meta.unknown-key",
+        "severity": "note",
+        "location": {
+          "startLine": 6,
+          "startColumn": 1
+        }
+      }
+    ]
+  }
+}

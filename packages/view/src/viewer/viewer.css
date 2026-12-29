@@ -36,9 +36,10 @@ html {
 .tav-open {
   position: relative;
   padding: 0.45em 0.9em;
+  border: 2px solid var(--tav-accent);
   border-radius: 8px;
-  background: var(--tav-accent);
-  color: var(--tav-bg);
+  background: var(--tav-surface);
+  color: var(--tav-ink);
   font-weight: 600;
   cursor: pointer;
 }
@@ -54,6 +55,52 @@ html {
   width: 100%;
   opacity: 0;
   cursor: pointer;
+}
+
+/* The colour scheme switch (feature 031 FR-008): three radios in one bordered group. */
+.tav-scheme {
+  display: flex;
+  border: 1px solid var(--tav-line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.tav-scheme-choice {
+  position: relative;
+  padding: 0.35em 0.7em;
+  color: var(--tav-ink-soft);
+  cursor: pointer;
+}
+
+.tav-scheme-choice[hidden] {
+  display: none;
+}
+
+.tav-scheme-choice:has(input:checked) {
+  background: var(--tav-surface);
+  color: var(--tav-ink);
+  font-weight: 600;
+}
+
+.tav-scheme-choice:has(input:focus-visible) {
+  outline: 2px solid var(--tav-color-focus);
+  outline-offset: -2px;
+}
+
+.tav-scheme-choice input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+@media print {
+  .tav-scheme {
+    display: none;
+  }
 }
 
 .tav-status:empty {

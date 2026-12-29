@@ -11,4 +11,4 @@ An unquoted value in a string field has a form of the hazard table in [tavola-gr
 
 Home: [format](../../architecture/format.md#5-tavola-yaml).
 
-Specified, not built: no case yet.
+Cases: [val-id-invalid-003](../../../conformance/cases/val/val-id-invalid-003.json), [val-syntax-yaml-implicit-type-001](../../../conformance/cases/val/val-syntax-yaml-implicit-type-001.json), [val-syntax-yaml-implicit-type-003](../../../conformance/cases/val/val-syntax-yaml-implicit-type-003.json).

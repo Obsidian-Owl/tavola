@@ -38,10 +38,67 @@ function readSchemas(): SchemaSource[] {
     });
 }
 
+/** The local `$defs` schema that a `$ref` of the same file names, if any. */
+function findLocalDef(
+  root: Record<string, unknown>,
+  branch: unknown,
+): Record<string, unknown> | undefined {
+  if (!isRecord(branch) || typeof branch.$ref !== "string") return undefined;
+  const name = /^#\/\$defs\/([^/]+)$/.exec(branch.$ref)?.[1];
+  const defs = root.$defs;
+  const def = name === undefined || !isRecord(defs) ? undefined : defs[name];
+  return isRecord(def) ? def : undefined;
+}
+
+/** The property that every branch requires and fixes with `const` or `enum`, if one does. */
+function findTag(branches: readonly Record<string, unknown>[]): string | undefined {
+  const [first] = branches;
+  const names = isRecord(first?.properties) ? Object.keys(first.properties) : [];
+  return names.find((name) =>
+    branches.every((branch) => {
+      const property = isRecord(branch.properties) ? branch.properties[name] : undefined;
+      const isRequired = Array.isArray(branch.required) && branch.required.includes(name);
+      return isRequired && isRecord(property) && ("const" in property || "enum" in property);
+    }),
+  );
+}
+
+/**
+ * The schema for the checks, with each tagged \`anyOf\` of objects as a \`oneOf\` with an ajv
+ * \`discriminator\`. The branches never overlap, so the result is the same. ajv then reports only
+ * the errors of the branch that the tag picks, so a csv source never gets the image branch's
+ * errors. The types read the schema as written.
+ */
+function toTaggedChecks(root: Record<string, unknown>): Record<string, unknown> {
+  const copy: unknown = structuredClone(root);
+  const visit = (node: unknown): void => {
+    if (Array.isArray(node)) for (const entry of node) visit(entry);
+    if (!isRecord(node)) return;
+    for (const value of Object.values(node)) visit(value);
+    if (!Array.isArray(node.anyOf) || !isRecord(copy)) return;
+    const branches = node.anyOf.map((branch) => findLocalDef(copy, branch));
+    if (branches.some((branch) => branch === undefined || branch.type !== "object")) return;
+    const tag = findTag(branches.filter((branch) => branch !== undefined));
+    if (tag === undefined) return;
+    node.oneOf = node.anyOf;
+    node.type = "object";
+    node.discriminator = { propertyName: tag };
+    delete node.anyOf;
+  };
+  visit(copy);
+  if (!isRecord(copy)) throw new Error("a schema copy is not an object");
+  return copy;
+}
+
 /** The ajv standalone code of every schema, bundled with its runtime helpers into one module. */
 async function buildValidatorSource(schemas: SchemaSource[]): Promise<string> {
-  const ajv = new Ajv2020({ allErrors: false, strict: true, code: { source: true, esm: true } });
-  for (const source of schemas) ajv.addSchema(source.schema);
+  const ajv = new Ajv2020({
+    allErrors: true,
+    strict: true,
+    discriminator: true,
+    code: { source: true, esm: true },
+  });
+  for (const source of schemas) ajv.addSchema(toTaggedChecks(source.schema));
   const exportNames = schemas.map((source, index) => [`schema${index}`, source] as const);
   const standaloneSource = standalone.default(
     ajv,
@@ -81,7 +138,14 @@ export type SchemaName = ${names.join(" | ")};
 /** One ajv standalone check. After a false result, \`errors\` holds the mismatches. */
 export interface CompiledCheck {
   (value: unknown): boolean;
-  errors?: { keyword: string; instancePath: string }[] | null;
+  errors?:
+    | {
+        keyword: string;
+        instancePath: string;
+        schemaPath: string;
+        params?: { missingProperty?: unknown; additionalProperty?: unknown };
+      }[]
+    | null;
 }
 `;
 }
@@ -168,6 +232,82 @@ ${entries.join("\n")}
 `;
 }
 
+/** One row of the rule registry in docs/spec/rules.md. */
+interface RuleRow {
+  id: string;
+  severity: string;
+  severityText: string;
+  stage: string;
+  trigger: string;
+  fix: string;
+  home: string;
+  /** True for an error rule of a category in the conformance set, which no configuration lowers. */
+  isConformance: boolean;
+}
+
+/** The cells of one Markdown table row, split at each pipe that no backslash escapes. */
+function splitCells(line: string): string[] {
+  return line
+    .slice(1, -1)
+    .split(/(?<!\\)\|/)
+    .map((cell) => cell.trim().replaceAll("\\|", "|"));
+}
+
+/** The rule of one registry table line, or none for any other line. */
+function readRuleRow(line: string, conformanceCategories: ReadonlySet<string>): RuleRow[] {
+  const id = /^\| `([a-z][a-z0-9]*\.[a-z0-9-]+)` \|/.exec(line)?.[1];
+  if (id === undefined) return [];
+  const [, severityText = "", stage = "", trigger = "", fix = "", home = ""] = splitCells(line);
+  const severity = /^(error|warning|note)\b/.exec(severityText)?.[1];
+  if (severity === undefined) throw new Error(`rules.md: ${id} has no severity`);
+  const isConformance =
+    severity === "error" && conformanceCategories.has(id.slice(0, id.indexOf(".")));
+  return [{ id, severity, severityText, stage, trigger, fix, home, isConformance }];
+}
+
+/** Each row of the registry tables: a table whose header starts with `Rule id`, under `## Registry`. */
+function readRuleRows(): RuleRow[] {
+  const markdown = readFileSync(join(SPEC_DIR, "rules.md"), "utf8");
+  const start = markdown.indexOf("\n## Registry\n");
+  const end = markdown.indexOf("\n## ", start + 1);
+  if (start === -1) throw new Error("rules.md has no Registry section");
+  const conformanceCategories = new Set(
+    [...markdown.matchAll(/^\| \[`([a-z0-9]+)`\]\(#[a-z-]+\) \| [^|]+ \| Yes \|$/gm)].map(
+      (match) => match[1] ?? "",
+    ),
+  );
+  const rows = markdown
+    .slice(start, end === -1 ? undefined : end)
+    .split("\n")
+    .flatMap((line) => readRuleRow(line, conformanceCategories));
+  if (rows.length === 0) throw new Error("rules.md has no registry rows");
+  return rows;
+}
+
+function buildRuleSource(): string {
+  const rows = readRuleRows().map((row) => `  ${JSON.stringify(row)},`);
+  return `${BANNER}// The rows copy cells of docs/spec/rules.md, so they keep its CC BY 4.0 licence.
+
+/** One row of the rule registry: the base severity, and the cells as the registry writes them. */
+export interface RuleRow {
+  id: string;
+  severity: "error" | "warning" | "note";
+  severityText: string;
+  stage: string;
+  trigger: string;
+  fix: string;
+  home: string;
+  /** True for an error rule of a category in the conformance set, which no configuration lowers. */
+  isConformance: boolean;
+}
+
+/** The rows of the rule registry, in registry order. */
+export const RULE_ROWS: readonly RuleRow[] = Object.freeze([
+${rows.join("\n")}
+] as RuleRow[]);
+`;
+}
+
 const schemas = readSchemas();
 mkdirSync(OUTPUT_DIR, { recursive: true });
 writeFileSync(join(OUTPUT_DIR, "schema-names.ts"), buildSchemaNameSource(schemas));
@@ -175,3 +315,4 @@ writeFileSync(join(OUTPUT_DIR, "checks.ts"), await buildValidatorSource(schemas)
 writeFileSync(join(OUTPUT_DIR, "documents.ts"), buildDocumentSource(schemas));
 writeFileSync(join(OUTPUT_DIR, "tree.ts"), buildTreeSource());
 writeFileSync(join(OUTPUT_DIR, "diagnostic.ts"), await buildDiagnosticSource(schemas));
+writeFileSync(join(OUTPUT_DIR, "rules.ts"), buildRuleSource());

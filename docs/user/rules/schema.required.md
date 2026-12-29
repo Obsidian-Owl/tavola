@@ -11,4 +11,4 @@ A required property is absent, such as `y` of a chart, `accTitle` or `accDescr` 
 
 Home: [components](../../architecture/components.md#2-catalogue-entries-and-versions).
 
-Specified, not built: no case yet.
+Cases: [val-schema-required-001](../../../conformance/cases/val/val-schema-required-001.json).

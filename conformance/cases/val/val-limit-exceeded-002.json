@@ -1,0 +1,26 @@
+{
+  "id": "val-limit-exceeded-002",
+  "requirement": "R-VAL-002",
+  "classes": ["validator"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntavola: \"1.0\"\ntitle: Note\ndescription: A short note for the case.\ndate: 2026-12-29\ntopics:\n  - cases\naudience:\n  - testers\n---\n\n# Note\n\n```kpi\nid: totals\ntiles:\n  - label: T1\n    value: \"1\"\n  - label: T2\n    value: \"2\"\n  - label: T3\n    value: \"3\"\n  - label: T4\n    value: \"4\"\n  - label: T5\n    value: \"5\"\n  - label: T6\n    value: \"6\"\n  - label: T7\n    value: \"7\"\n  - label: T8\n    value: \"8\"\n  - label: T9\n    value: \"9\"\n```\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root"
+    },
+    "diagnostics": [
+      {
+        "rule": "limit.exceeded",
+        "severity": "error",
+        "location": {
+          "startLine": 17,
+          "startColumn": 3
+        }
+      }
+    ]
+  }
+}

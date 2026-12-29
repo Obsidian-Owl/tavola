@@ -1,46 +1,34 @@
-/* Tavola doc view style sheet, version 1 (views and deck §8). SL-22 maps theme files onto these tokens. */
+/* Tavola doc view style sheet, version 1 (views and deck §8). It reads the tokens of the theme sheet. */
+/* The theme sheet sets every --tav-color-*, --tav-font-*, --tav-size-* and --tav-weight-* value
+   (themes and PDF §4, feature 031). The short names below derive from them. */
 :root {
   color-scheme: light dark;
-  --tav-font-body: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-  --tav-font-heading: var(--tav-font-body);
-  --tav-font-mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
-  --tav-size-doc-base: 18px;
-  --tav-measure: 38rem;
+  --tav-measure: var(--tav-layout-doc-measure);
   --tav-wide: 960px;
   --tav-panel: 280px;
-  --tav-space: 8px;
-  --tav-radius: 10px;
-  --tav-bg: #ffffff;
-  --tav-surface: #f6f7f9;
-  --tav-surface-strong: #eceff3;
-  --tav-ink: #1b1f24;
-  --tav-ink-soft: #4a5260;
-  --tav-line: #d9dde3;
-  --tav-accent: #2457c5;
-  --tav-accent-soft: #e8eefb;
-  --tav-note: #2457c5;
-  --tav-tip: #1d7a4a;
-  --tav-important: #7a3cc5;
-  --tav-warning: #9a6200;
-  --tav-caution: #b3261e;
+  --tav-space: var(--tav-space-unit);
+  --tav-radius: var(--tav-size-radius);
+  --tav-bg: var(--tav-color-background);
+  --tav-surface: var(--tav-color-surface);
+  --tav-ink: var(--tav-color-text);
+  --tav-ink-soft: var(--tav-color-text-muted);
+  --tav-line: color-mix(in srgb, var(--tav-color-border) 45%, var(--tav-color-background));
+  --tav-accent: var(--tav-color-accent);
+  --tav-note: var(--tav-color-accent);
+  --tav-tip: var(--tav-color-positive);
+  --tav-important: var(--tav-chart-category-4);
+  --tav-warning: var(--tav-color-caution);
+  --tav-caution: var(--tav-color-negative);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --tav-bg: #121417;
-    --tav-surface: #1b1e23;
-    --tav-surface-strong: #252a31;
-    --tav-ink: #e7e9ec;
-    --tav-ink-soft: #a9b0bb;
-    --tav-line: #353b44;
-    --tav-accent: #8fb0ff;
-    --tav-accent-soft: #1e2a44;
-    --tav-note: #8fb0ff;
-    --tav-tip: #6fd19b;
-    --tav-important: #c9a4ff;
-    --tav-warning: #f0b44c;
-    --tav-caution: #ff8a80;
-  }
+/* The reader's choice (FR-008). A theme with no dark context stays light. */
+:root[data-tav-mode="light"],
+:root[data-tav-dark="none"] {
+  color-scheme: light;
+}
+
+:root[data-tav-mode="dark"]:not([data-tav-dark="none"]) {
+  color-scheme: dark;
 }
 
 html {
@@ -129,7 +117,7 @@ body {
 .tav-contents-panel a[aria-current],
 .tav-contents-inline a[aria-current] {
   border-left-color: var(--tav-accent);
-  background: var(--tav-accent-soft);
+  background: var(--tav-surface);
   color: var(--tav-ink);
   font-weight: 600;
 }
@@ -178,6 +166,7 @@ body {
 
 .tav-doc :is(h1, h2, h3, h4, h5, h6) {
   font-family: var(--tav-font-heading);
+  font-weight: var(--tav-weight-heading);
   line-height: 1.25;
   letter-spacing: -0.01em;
   scroll-margin-top: calc(var(--tav-space) * 2);
@@ -185,15 +174,15 @@ body {
 }
 
 .tav-doc h1 {
+  font-family: var(--tav-font-display);
   font-size: 2.2rem;
-  font-weight: 750;
+  font-weight: var(--tav-weight-display);
   margin-top: 0.4em;
   margin-bottom: 0.3em;
 }
 
 .tav-doc h2 {
   font-size: 1.55rem;
-  font-weight: 700;
   margin-top: 2.2em;
   margin-bottom: 0.6em;
   padding-bottom: 0.3em;
@@ -233,7 +222,7 @@ body {
 }
 
 .tav-doc a {
-  color: var(--tav-accent);
+  color: var(--tav-color-link);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
 }
@@ -242,7 +231,7 @@ body {
 .tav-doc [tabindex]:focus-visible,
 .tav-sort:focus-visible,
 summary:focus-visible {
-  outline: 2px solid var(--tav-accent);
+  outline: 2px solid var(--tav-color-focus);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -288,7 +277,7 @@ summary:focus-visible {
 .tav-doc :not(pre) > code {
   padding: 0.12em 0.36em;
   border-radius: 5px;
-  background: var(--tav-surface-strong);
+  background: var(--tav-surface);
 }
 
 .tav-doc kbd {
@@ -369,7 +358,7 @@ summary:focus-visible {
 
 .tav-doc th {
   padding: 0;
-  background: var(--tav-surface-strong);
+  background: var(--tav-surface);
   font-weight: 650;
   white-space: nowrap;
 }
@@ -423,7 +412,7 @@ th[aria-sort="descending"] .tav-sort::after {
 }
 
 .tav-alert-label {
-  color: var(--tav-alert-colour, var(--tav-note));
+  color: var(--tav-ink);
   font-weight: 700;
   font-size: 0.85rem;
   letter-spacing: 0.02em;
@@ -561,21 +550,9 @@ th[aria-sort="descending"] .tav-sort::after {
 }
 
 @media print {
+  /* Print uses the light context of the theme (FR-008). */
   :root {
-    color-scheme: light;
-    --tav-bg: #ffffff;
-    --tav-surface: #f6f7f9;
-    --tav-surface-strong: #eceff3;
-    --tav-ink: #000000;
-    --tav-ink-soft: #3d434d;
-    --tav-line: #c9ced6;
-    --tav-accent: #1a46a8;
-    --tav-accent-soft: #ffffff;
-    --tav-note: #2457c5;
-    --tav-tip: #1d7a4a;
-    --tav-important: #7a3cc5;
-    --tav-warning: #9a6200;
-    --tav-caution: #b3261e;
+    color-scheme: light !important;
   }
 
   html {
@@ -617,4 +594,44 @@ th[aria-sort="descending"] .tav-sort::after {
   .tav-table-scroll {
     overflow: visible;
   }
+}
+
+/* The title band (FR-010): the H1, the description and the date, on the band colours. */
+.tav-doc .tav-title {
+  margin-bottom: 2em;
+}
+
+.tav-doc .tav-title .tav-description {
+  margin-bottom: 0;
+}
+
+.tav-doc .tav-title time {
+  display: block;
+  margin-top: 0.8em;
+  color: var(--tav-ink-soft);
+  font-size: 0.9rem;
+}
+
+.tav-doc .tav-title-band {
+  padding: calc(var(--tav-space) * 4) calc(var(--tav-space) * 3);
+  border-radius: var(--tav-radius);
+  background-color: var(--tav-color-title-band);
+  background-image: linear-gradient(
+    135deg in srgb,
+    var(--tav-color-title-band),
+    var(--tav-color-title-band-end)
+  );
+  color: var(--tav-color-title-band-text);
+}
+
+/* Every part of the band, links and code too, takes the checked band text colour. */
+.tav-doc .tav-title.tav-title-band * {
+  color: var(--tav-color-title-band-text);
+  outline-color: var(--tav-color-title-band-text);
+}
+
+.tav-doc .tav-title.tav-title-band :not(pre) > code,
+.tav-doc .tav-title.tav-title-band kbd {
+  border-color: currentcolor;
+  background: transparent;
 }

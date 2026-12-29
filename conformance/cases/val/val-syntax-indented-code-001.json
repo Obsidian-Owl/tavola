@@ -1,0 +1,26 @@
+{
+  "id": "val-syntax-indented-code-001",
+  "requirement": "R-VAL-003",
+  "classes": ["validator"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntavola: \"1.0\"\ntitle: Note\ndescription: A short note for the case.\ndate: 2026-12-29\ntopics:\n  - cases\naudience:\n  - testers\n---\n\n# Note\n\nText.\n\n    print(1)\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root"
+    },
+    "diagnostics": [
+      {
+        "rule": "syntax.indented-code",
+        "severity": "note",
+        "location": {
+          "startLine": 16,
+          "startColumn": 1
+        }
+      }
+    ]
+  }
+}

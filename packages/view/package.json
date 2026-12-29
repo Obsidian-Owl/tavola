@@ -19,6 +19,10 @@
     "@tavola/schemas": "workspace:*"
   },
   "devDependencies": {
+    "@fontsource-variable/fraunces": "catalog:",
+    "@fontsource-variable/inter": "catalog:",
+    "@fontsource-variable/jetbrains-mono": "catalog:",
+    "@fontsource-variable/source-serif-4": "catalog:",
     "@tavola/core": "workspace:*",
     "@types/node": "catalog:",
     "esbuild": "catalog:"

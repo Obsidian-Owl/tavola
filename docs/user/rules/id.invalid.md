@@ -11,4 +11,4 @@ An id breaks the id grammar of [format](../../architecture/format.md#7-ids), or 
 
 Home: [format](../../architecture/format.md#7-ids).
 
-Specified, not built: no case yet.
+Cases: [val-id-invalid-001](../../../conformance/cases/val/val-id-invalid-001.json), [val-id-invalid-002](../../../conformance/cases/val/val-id-invalid-002.json), [val-id-invalid-004](../../../conformance/cases/val/val-id-invalid-004.json).

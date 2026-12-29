@@ -168,6 +168,9 @@
         "size": {
           "$ref": "#/$defs/sizeGroup"
         },
+        "weight": {
+          "$ref": "#/$defs/weightGroup"
+        },
         "layout": {
           "$ref": "#/$defs/layoutGroup"
         }
@@ -211,6 +214,24 @@
           "$ref": "#/$defs/colorToken"
         },
         "highlight": {
+          "$ref": "#/$defs/colorToken"
+        },
+        "title-band": {
+          "$ref": "#/$defs/colorToken"
+        },
+        "title-band-end": {
+          "$ref": "#/$defs/colorToken"
+        },
+        "title-band-text": {
+          "$ref": "#/$defs/colorToken"
+        },
+        "positive": {
+          "$ref": "#/$defs/colorToken"
+        },
+        "negative": {
+          "$ref": "#/$defs/colorToken"
+        },
+        "caution": {
           "$ref": "#/$defs/colorToken"
         }
       },
@@ -313,6 +334,9 @@
           "$ref": "#/$defs/fontFamilyToken"
         },
         "mono": {
+          "$ref": "#/$defs/fontFamilyToken"
+        },
+        "display": {
           "$ref": "#/$defs/fontFamilyToken"
         }
       },
@@ -541,6 +565,92 @@
             }
           },
           "additionalProperties": false
+        },
+        "display": {
+          "type": "object",
+          "required": [
+            "$value"
+          ],
+          "properties": {
+            "$value": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/alias"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "value",
+                    "unit"
+                  ],
+                  "properties": {
+                    "value": {
+                      "type": "number",
+                      "minimum": 32,
+                      "maximum": 96
+                    },
+                    "unit": {
+                      "const": "px"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "$type": {
+              "const": "dimension"
+            },
+            "$description": {
+              "type": "string"
+            },
+            "$extensions": {
+              "type": "object"
+            }
+          },
+          "additionalProperties": false
+        },
+        "radius": {
+          "type": "object",
+          "required": [
+            "$value"
+          ],
+          "properties": {
+            "$value": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/alias"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "value",
+                    "unit"
+                  ],
+                  "properties": {
+                    "value": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 16
+                    },
+                    "unit": {
+                      "const": "px"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "$type": {
+              "const": "dimension"
+            },
+            "$description": {
+              "type": "string"
+            },
+            "$extensions": {
+              "type": "object"
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false
@@ -586,10 +696,83 @@
       },
       "additionalProperties": false
     },
+    "weightGroup": {
+      "type": "object",
+      "properties": {
+        "$type": {
+          "const": "number"
+        },
+        "$description": {
+          "type": "string"
+        },
+        "heading": {
+          "type": "object",
+          "required": [
+            "$value"
+          ],
+          "properties": {
+            "$value": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/alias"
+                },
+                {
+                  "type": "number",
+                  "minimum": 100,
+                  "maximum": 900
+                }
+              ]
+            },
+            "$type": {
+              "const": "number"
+            },
+            "$description": {
+              "type": "string"
+            },
+            "$extensions": {
+              "type": "object"
+            }
+          },
+          "additionalProperties": false
+        },
+        "display": {
+          "type": "object",
+          "required": [
+            "$value"
+          ],
+          "properties": {
+            "$value": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/alias"
+                },
+                {
+                  "type": "number",
+                  "minimum": 100,
+                  "maximum": 900
+                }
+              ]
+            },
+            "$type": {
+              "const": "number"
+            },
+            "$description": {
+              "type": "string"
+            },
+            "$extensions": {
+              "type": "object"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
     "alias": {
       "type": "string",
-      "pattern": "^\\{[a-z][a-z0-9-]*(\\.[a-z0-9-]+)+\\}$",
-      "description": "A DTCG alias, such as {color.surface}. Tavola resolves aliases after it applies the `mode` context."
+      "maxLength": 256,
+      "pattern": "^\\{[a-z][a-z0-9-]*\\.[a-z0-9.-]*[a-z0-9-]\\}$",
+      "description": "A DTCG alias, such as {color.surface}, of at most 256 characters. The pattern has no repeated group, so its run time stays linear. Tavola resolves aliases after it applies the `mode` context."
     },
     "colorValue": {
       "type": "object",

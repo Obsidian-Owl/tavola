@@ -11,4 +11,4 @@ A block body or the YAML [front matter](../../architecture/format.md#6-front-mat
 
 Home: [tavola-grammar](../../spec/tavola-grammar.md#4-rich-blocks).
 
-Specified, not built: no case yet.
+Cases: [val-schema-body-parse-001](../../../conformance/cases/val/val-schema-body-parse-001.json), [val-schema-body-parse-002](../../../conformance/cases/val/val-schema-body-parse-002.json), [val-stage-skip-001](../../../conformance/cases/val/val-stage-skip-001.json), [val-stage-skip-002](../../../conformance/cases/val/val-stage-skip-002.json).

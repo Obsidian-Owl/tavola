@@ -214,7 +214,12 @@
           "U50",
           "U55",
           "U65",
-          "SEC-17"
+          "SEC-17",
+          "AGT-01",
+          "AGT-02",
+          "AGT-03",
+          "AGT-05",
+          "U78"
         ]
       },
       "controls": {
@@ -334,7 +339,7 @@
       "unique-id": "schemas",
       "node-type": "service",
       "name": "@tavola/schemas",
-      "description": "JSON Schema checks for all runtimes, built from docs/spec/schemas/, and the Tavola tree and diagnostic types.",
+      "description": "JSON Schema checks for all runtimes, built from docs/spec/schemas/, the Tavola tree and diagnostic types, and the rule registry rows, built from docs/spec/rules.md.",
       "metadata": {
         "tavola-folders": [
           "packages/schemas/**",
@@ -347,7 +352,7 @@
       "unique-id": "view",
       "node-type": "service",
       "name": "@tavola/view",
-      "description": "The renderer: typed DOM builder, frames, policy gate, consent, trust store and fetcher.",
+      "description": "The renderer: typed DOM builder, frames, policy gate, consent, trust store, fetcher and theme compiler.",
       "metadata": {
         "tavola-folders": [
           "packages/view/**"
@@ -357,7 +362,9 @@
           "SEC-03",
           "SEC-08",
           "SEC-17",
-          "U76"
+          "U76",
+          "U80",
+          "VIE-14"
         ]
       },
       "controls": {
@@ -402,6 +409,21 @@
                 "description": "The standalone viewer parses each untrusted file in a Worker and ends it at the parse time limit.",
                 "decision": "SEC-17",
                 "home": "docs/architecture/pins.md#10-resource-limits"
+              }
+            }
+          ]
+        },
+        "typed-theme": {
+          "description": "A theme reaches the page only as typed CSS custom properties, set through the CSSOM. A failed theme gives the built-in look.",
+          "requirements": [
+            {
+              "requirement-url": "https://obsidian-owl.github.io/tavola/calm/controls/decision.requirement.json",
+              "config": {
+                "control-id": "typed-theme",
+                "name": "Typed theme",
+                "description": "A theme reaches the page only as typed CSS custom properties, set through the CSSOM. A failed theme gives the built-in look.",
+                "decision": "VIE-14",
+                "home": "docs/architecture/themes-and-pdf.md#4-theme-compiler"
               }
             }
           ]
@@ -521,14 +543,14 @@
       },
       "controls": {
         "serve-time-limit": {
-          "description": "serve parses each untrusted file in a Worker and ends it at the parse time limit, then answers the next request.",
+          "description": "serve and check run each untrusted file in a Worker and end it at the parse time limit, then go on to the next file.",
           "requirements": [
             {
               "requirement-url": "https://obsidian-owl.github.io/tavola/calm/controls/decision.requirement.json",
               "config": {
                 "control-id": "serve-time-limit",
                 "name": "Serve time limit",
-                "description": "serve parses each untrusted file in a Worker and ends it at the parse time limit, then answers the next request.",
+                "description": "serve and check run each untrusted file in a Worker and end it at the parse time limit, then go on to the next file.",
                 "decision": "SEC-17",
                 "home": "docs/architecture/implementation.md#32-the-binary"
               }

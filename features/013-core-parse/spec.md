@@ -34,7 +34,7 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/`. S-001 to S-
 | S-004 | Files with footnotes, the five alerts and other `[!word]` block quotes | `parse` reads each file | Footnotes give `footnoteReference` and `footnoteDefinition` nodes. Each alert gives an `alert` node of its `kind`. Every other block quote stays a `blockquote`. | 3, from the plan |
 | S-005 | A file that is not valid UTF-8, and files over the body, front matter and nesting limits of [pins §10](../../docs/architecture/pins.md#10-resource-limits) | `parse` reads each file | Each gives the rule, the location and the fallback of FR-008 to FR-010. `parse` never throws. | 3, from the plan |
 | S-006 | A file in `packages/core/src/` that imports `node:fs` or calls `fetch`, and a core test that opens a socket | Lint runs, and the unit tests run | Lint rejects the file. The hermetic test setup fails the test. | 3, from the plan |
-| S-007 | The Node adapter and every case in `conformance/cases/syn/` | The harness runs the `parser` class | The adapter claims `parser`. Every case passes, and the results file records them. | 3, from the plan |
+| S-007 | The Node adapter and every case in `conformance/cases/syn/` | The harness runs the `parser` class | The adapter claims `parser`, and `validator` since SL-27. Every case passes, and the results file records them. | 3, from the plan |
 
 ## 3. Rules
 

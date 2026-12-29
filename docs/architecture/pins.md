@@ -93,6 +93,7 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | Package | Library | Version | Purpose | Id |
 |---|---|---|---|---|
 | `@tavola/core` | `micromark` | 4.0.3 | CommonMark parser | ENG-02 |
+| `@tavola/view` | `@fontsource-variable/` fonts | 5.3.2; `jetbrains-mono` 5.3.1 | Fonts | U80 |
 | `@tavola/core` | `micromark-extension-gfm` | 3.0.0 | GFM syntax for micromark | ENG-02 |
 | `@tavola/core` | `micromark-util-edit-map` (patched) | 1.0.0 | Event edits | U77 |
 | `@tavola/core` | `decode-named-character-reference` | 1.3.0 | Decodes named character references. | ENG-02, U50 |
@@ -235,7 +236,7 @@ The docs name these tools and services. A Tavola release pins none of them. `too
 | `exthost.js` | 40 KiB | None | BRW-04, C64 |
 | `tavola-viewer.html` | 1,250 KiB, all bundle chunks inline | None | BRW-04, C64, U48 |
 
-[Browser §6](browser.md#6-bundle-chunks) gives the load rule of each bundle chunk. CI reads the gzip size of each bundle chunk from the esbuild metafile in each pull request. One byte over the budget fails the pull request (ENG-12). The scene converter takes at most 45 KiB of `diagram.js` (U48).
+[Browser §6](browser.md#6-bundle-chunks) gives the load rule of each bundle chunk. CI reads the gzip size of each bundle chunk from the esbuild metafile. One byte over fails the pull request (ENG-12). The scene converter takes at most 45 KiB of `diagram.js` (U48).
 
 ## 9. Time budgets
 
@@ -406,8 +407,8 @@ Diagnostic messages and search use these limits.
 | Python wrapper | 90% | 85% | No target |
 
 - A pull request MUST NOT lower the line coverage of a package by more than 0.5 percentage points (ENG-10).
-- Stryker runs on the changed files of `@tavola/core`, `@tavola/assets` and `@tavola/schemas` in each pull request, within its [§9](#9-time-budgets) time budget. It reports the score and does not block the merge. A full run happens each Sunday (ENG-10).
-- The mutation scores of this table count the `all` test set: the unit tests, the conformance cases and the scenario tests of the code (U53).
+- Stryker scores the changed files of the first-row packages in each pull request. At its [§9](#9-time-budgets) budget it stops and scores only the tested mutants: a partial score proves no target. A full run happens each Sunday (ENG-10).
+- The mutation scores of this table count the `all` test set: unit tests, conformance cases and the scenario tests of the code (U53).
 - If the mutation score of these three packages stays below 70% for two weeks in M2, the M2 target covers the safety stages only (ENG-10).
 - A visual test fails at a pixel difference of 0.5% or more in any browser engine, in the pinned Playwright image (ENG-12).
 - Each property runs 100 times in each pull request, with a fixed seed in the log (ENG-11).
@@ -485,11 +486,11 @@ The doc view uses these widths ([views and deck §8](views-and-deck.md#8-page-co
 | Entry | Value | Id |
 |---|---|---|
 | Doc view widths | Three widths of the viewport: below 600 px, 600 to 1199 px, and 1200 px or more | VIE-08 |
-| Narrow base size | 16 px below 600 px of viewport width | VIE-08 |
-| Contents side panel | 280 px, at 1200 px of viewport width or more | VIE-08 |
+| Narrow base size | 16 px below 600 px | VIE-08 |
+| Contents side panel | 280 px, at 1200 px or more | VIE-08 |
 | Wide content | Charts, diagrams and tables use up to 960 px | VIE-08 |
 
-A theme sets its `size.*` design tokens in px within these ranges ([themes and PDF §2](themes-and-pdf.md#2-theme-file)).
+Theme ranges ([themes and PDF §2](themes-and-pdf.md#2-theme-file)):
 
 | Design token | Range | Id |
 |---|---|---|
@@ -497,6 +498,8 @@ A theme sets its `size.*` design tokens in px within these ranges ([themes and P
 | `size.deck-title` | 36 to 72 px | VIE-10, C61 |
 | Other `size.deck-*` design tokens | 24 to 72 px | VIE-10, C61 |
 | `size.space-unit` | 4 to 16 px | VIE-10 |
+| `size.display`, `size.radius`, `weight.*` | 32–96 px, 0–16 px, 100–900 | U80 |
+| `layout.doc-measure` | Above 0 `ch` | VIE-10 |
 
 ## Decisions
 

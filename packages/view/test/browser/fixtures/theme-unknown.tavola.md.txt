@@ -1,0 +1,38 @@
+---
+tavola: "1.0"
+title: Note
+description: A short note for the case.
+date: 2026-12-29
+topics:
+  - cases
+audience:
+  - testers
+theme: acme.brand
+---
+
+# Note
+
+Text.
+
+## Plan
+
+> [!NOTE]
+> A note.
+
+> [!TIP]
+> A tip.
+
+> [!IMPORTANT]
+> Important.
+
+> [!WARNING]
+> A warning.
+
+> [!CAUTION]
+> Take care.
+
+```js
+const x = 1;
+```
+
+[A link](https://example.com)

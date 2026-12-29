@@ -11,4 +11,4 @@ No step of the theme resolution finds the `theme` name, so the built-in `tavola`
 
 Home: [themes-and-pdf](../../architecture/themes-and-pdf.md#3-theme-names-and-resolution).
 
-Specified, not built: no case yet.
+Cases: [val-theme-unknown-001](../../../conformance/cases/val/val-theme-unknown-001.json), [val-theme-unknown-002](../../../conformance/cases/val/val-theme-unknown-002.json).

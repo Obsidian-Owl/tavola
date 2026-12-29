@@ -11,4 +11,4 @@ A heading ends with ` {#id}`.
 
 Home: [format](../../architecture/format.md#7-ids).
 
-Specified, not built: no case yet.
+Cases: [val-id-heading-legacy-001](../../../conformance/cases/val/val-id-heading-legacy-001.json), [val-location-001](../../../conformance/cases/val/val-location-001.json).

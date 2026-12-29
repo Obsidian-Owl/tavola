@@ -11,4 +11,4 @@ The file is not valid UTF-8.
 
 Home: [tavola-grammar](../../spec/tavola-grammar.md#2-file-regions).
 
-Cases: [syn-encoding-001](../../../conformance/cases/syn/syn-encoding-001.json).
+Cases: [syn-encoding-001](../../../conformance/cases/syn/syn-encoding-001.json), [val-syntax-encoding-001](../../../conformance/cases/val/val-syntax-encoding-001.json).

@@ -16,7 +16,7 @@ export type BlockKind = "mapping" | "payload" | "unknown";
 type BlockSchema = "chart" | "dataset" | "kpi";
 
 /** The block schema of a built-in name, or undefined for a block with none. */
-function findBlockSchema(name: string): BlockSchema | undefined {
+export function findBlockSchema(name: string): BlockSchema | undefined {
   return name === "chart" || name === "dataset" || name === "kpi" ? name : undefined;
 }
 const LINE_END = /\r\n|\r|\n/;
