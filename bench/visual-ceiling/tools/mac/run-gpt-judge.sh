@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# EXP-23: the GPT judge (FR-011, FR-012). Each packet folder holds exemplar.png and <L>-desktop.png
-# and <L>-phone.png for each build. Run from the clone of the harness branch:
-#   git pull && bash bench/visual-ceiling/tools/mac/run-gpt-judge.sh <packets-folder>
+# EXP-23: the GPT judge (FR-011, FR-012). Each packet folder holds exemplar.jpg and <L>-desktop.jpg
+# and <L>-phone.jpg for each build. Run from the clone of the harness branch:
+#   git pull && bash bench/visual-ceiling/tools/mac/run-gpt-judge.sh
 # Uses the signed-in codex CLI (subscription). Read-only sandbox: the judge only reads images.
 # Flags checked against codex-cli 0.180.0. key.json files are never attached.
 set -euo pipefail
 ROOT="$(git rev-parse --show-toplevel)"
 BENCH="$ROOT/bench/visual-ceiling"
-PACKETS="${1:?packets folder}"
+PACKETS="${1:-$BENCH/judging/packets-blind}"
 OUT="$BENCH/judging/results/gpt"
 EFFORT="${CODEX_EFFORT:-high}"
 mkdir -p "$OUT"
@@ -16,9 +16,9 @@ for dir in "$PACKETS"/*/; do
   run="$(basename "$dir")"
   [ -s "$OUT/$run.json" ] && { echo "skip $run"; continue; }
   # Copy only the images to a fresh folder, so the judge can never read key.json.
-  work="$(mktemp -d)"; cp "$dir"/exemplar.png "$dir"/[A-J]-desktop.png "$dir"/[A-J]-phone.png "$work"/
-  imgs=("$work/exemplar.png")
-  for f in "$work"/[A-J]-desktop.png; do imgs+=("$f" "${f%-desktop.png}-phone.png"); done
+  work="$(mktemp -d)"; cp "$dir"/exemplar.jpg "$dir"/[A-J]-desktop.jpg "$dir"/[A-J]-phone.jpg "$work"/
+  imgs=("$work/exemplar.jpg")
+  for f in "$work"/[A-J]-desktop.jpg; do imgs+=("$f" "${f%-desktop.jpg}-phone.jpg"); done
   prompt="$(cat "$BENCH/prompts/judge.md")"
   n=$(( (${#imgs[@]} - 1) / 2 ))
   [ "$n" = 5 ] && prompt="$(cat "$BENCH/prompts/judge-x.md")"
