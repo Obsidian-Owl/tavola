@@ -1,0 +1,22 @@
+{
+  "id": "lay-highlight-001",
+  "requirement": "R-LAY-207",
+  "classes": ["parser"],
+  "since": "1.0",
+  "source": "docs/spec/layout-blocks.md",
+  "input": {
+    "text": ":::grid{highlight=2}\n\n### Basic\n\n### Pro\n\nRecommended.\n\n### Team\n\n:::\n\n:::grid{highlight=1}\n\nOne cell.\n\nTwo cells.\n\n:::\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "children": [
+        { "type": "container", "name": "grid", "attributes": { "highlight": "2" }, "status": "ok" },
+        { "type": "container", "name": "grid", "attributes": { "highlight": "1" }, "status": "ok" }
+      ]
+    },
+    "diagnostics": []
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "lay-trend-003",
+  "requirement": "R-LAY-505",
+  "classes": ["parser"],
+  "since": "1.0",
+  "source": "docs/spec/layout-blocks.md",
+  "input": {
+    "text": "```kpi\nid: full\ntiles:\n  - label: A\n    value: \"1\"\n    trend: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52]\n```\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root",
+      "children": [{ "type": "richBlock", "name": "kpi", "status": "ok" }]
+    },
+    "diagnostics": []
+  }
+}
