@@ -45,5 +45,7 @@ export function renderCellText(
   if (cell === null) return "";
   if (typeof cell === "number" && format !== undefined)
     return getFormatter(lang, format).format(cell);
+  // 15 significant digits drop the noise of a computed sum, so 0.1 + 0.2 shows as 0.3.
+  if (typeof cell === "number") return String(Number(cell.toPrecision(15)));
   return String(cell);
 }

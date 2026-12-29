@@ -61,3 +61,38 @@ test("the resolved table keeps its column names unique when x is named value or 
     expect(names[0]).toBe(x);
   }
 });
+
+test("a pie or donut with a value below 0 throws a chart body error", () => {
+  const table: DatasetTable = {
+    columns: [
+      { name: "part", title: "Part", type: "string" },
+      { name: "amount", title: "Amount", type: "number" },
+    ],
+    rows: [
+      ["A", 5],
+      ["B", -2],
+    ],
+  };
+  for (const type of ["pie", "donut"]) {
+    expect(() => buildChartSpec({ type, x: "part", y: "amount" }, table)).toThrow(
+      "A pie value is below 0.",
+    );
+  }
+});
+
+test("an area or line with a number x keeps 0 off its x domain", () => {
+  const table: DatasetTable = {
+    columns: [
+      { name: "year", title: "Year", type: "integer" },
+      { name: "amount", title: "Amount", type: "number" },
+    ],
+    rows: [
+      [2001, 5],
+      [2020, 7],
+    ],
+  };
+  for (const type of ["area", "line"]) {
+    const { spec } = buildChartSpec({ type, x: "year", y: "amount" }, table);
+    expect(JSON.stringify(spec)).not.toContain('"zero":true');
+  }
+});

@@ -355,6 +355,9 @@ function addShares(body: ChartBody, points: Point[]): Point[] {
     totals.set(keyOf(point), (totals.get(keyOf(point)) ?? 0) + Math.max(point.y ?? 0, 0));
   // A pie with no positive value has nothing to draw: the view shows the failure display.
   if (isPie && (totals.get("") ?? 0) === 0) throw new ChartBodyError("The pie values sum to 0.");
+  // An arc has no negative size, so a negative value would draw arcs that overlap.
+  if (isPie && points.some((point) => (point.y ?? 0) < 0))
+    throw new ChartBodyError("A pie value is below 0.");
   return points.map((point) => {
     const total = totals.get(keyOf(point)) ?? 0;
     return { ...point, share: total > 0 ? Math.max(point.y ?? 0, 0) / total : 0 };
@@ -481,7 +484,7 @@ function buildDomainChannel(body: ChartBody): Channel {
       field: X,
       type: "quantitative",
       title: body.xTitle,
-      scale: { zero: body.zero && body.type !== "line" },
+      scale: { zero: body.zero && body.type === "scatter" },
       axis,
     };
   }
