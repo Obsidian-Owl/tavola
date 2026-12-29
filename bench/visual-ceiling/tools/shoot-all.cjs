@@ -30,6 +30,14 @@ async function open(browser, rung, opts) {
     if (rung.startsWith("T") || rung.startsWith("X")) await page.waitForFunction(() => document.documentElement.dataset.ready === "true", null, { timeout: 60000 }).catch(() => {});
   }
   await page.waitForTimeout(1500);
+  // Wake scroll-revealed content: step down the page, then back to the top (capture fix, 29 Dec).
+  await page.evaluate(async () => {
+    const step = Math.max(200, innerHeight * 0.6);
+    for (let y = 0; y < document.documentElement.scrollHeight; y += step) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); }
+    scrollTo(0, document.documentElement.scrollHeight); await new Promise((r) => setTimeout(r, 400));
+    scrollTo(0, 0); await new Promise((r) => setTimeout(r, 400));
+  });
+  await page.waitForTimeout(800);
   return { ctx, page };
 }
 
@@ -56,7 +64,7 @@ async function appActions(page, log) {
     fs.mkdirSync(out, { recursive: true });
     // Four screens.
     for (const width of [1440, 390]) for (const scheme of ["light", "dark"]) {
-      const { ctx, page } = await open(browser, rung, { viewport: { width, height: width === 1440 ? 900 : 844 }, colorScheme: scheme, deviceScaleFactor: 1 });
+      const { ctx, page } = await open(browser, rung, { viewport: { width, height: width === 1440 ? 900 : 844 }, colorScheme: scheme, deviceScaleFactor: 1, reducedMotion: process.env.REDUCED === "0" ? "no-preference" : "reduce" });
       const file = path.join(out, `${width}-${scheme}.png`);
       if (DECK && !rung.startsWith("T0")) {
         const shots = [];
