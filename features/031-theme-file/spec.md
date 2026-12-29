@@ -5,7 +5,7 @@
 > - **Who:** writers who want a brand look, readers who need dark or high contrast, the chart, diagram and layout sessions, and the project lead, who reviews this spec.
 > - **Decision:** five optional additions make themes more expressive, and the viewer ships four open fonts under OFL-1.1 (U80). O32 closes.
 
-**Status:** draft. **Read next:** [brief](brief.md#1-problem), [themes and PDF](../../docs/architecture/themes-and-pdf.md#2-theme-file), [theme rules](../../docs/spec/rules.md#theme-rules).
+**Status:** current. **Read next:** [brief](brief.md#1-problem), [themes and PDF](../../docs/architecture/themes-and-pdf.md#2-theme-file), [theme rules](../../docs/spec/rules.md#theme-rules).
 
 ## 1. Journey
 
