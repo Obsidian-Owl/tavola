@@ -5,6 +5,7 @@
  */
 import manifest from "../package.json" with { type: "json" };
 import { runCheck } from "./check.ts";
+import { toShownText } from "./report.ts";
 import { explainRule, writeRules } from "./rules.ts";
 import { serve } from "./serve.ts";
 import { UsageError } from "./usage-error.ts";
@@ -52,11 +53,12 @@ async function main(args: string[]): Promise<number> {
     }
   } catch (cause) {
     if (cause instanceof UsageError) {
-      process.stderr.write(`tavola: ${cause.message}\n`);
+      // A message can quote a path or a configuration key, so its hidden characters show as marks.
+      process.stderr.write(`tavola: ${toShownText(cause.message)}\n`);
       return 2;
     }
     const message = cause instanceof Error ? cause.message : String(cause);
-    process.stderr.write(`tavola: internal error: ${message}\n`);
+    process.stderr.write(`tavola: internal error: ${toShownText(message)}\n`);
     return 3;
   }
   process.stderr.write(USAGE);
