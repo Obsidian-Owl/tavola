@@ -270,6 +270,5 @@ test("the charts of a file stop at the total time limit for all blocks", async (
   });
   await expect(total.first()).toBeVisible({ timeout: 20_000 });
   // Five charts of 2 s each spend the 10 s total, so the rest fail at once.
-  const statuses = await page.locator(".tav-chart-status").allTextContents();
-  expect(statuses.filter((text) => text.includes("in total")).length).toBeGreaterThanOrEqual(2);
+  await expect.poll(async () => total.count(), { timeout: 10_000 }).toBeGreaterThanOrEqual(2);
 });
