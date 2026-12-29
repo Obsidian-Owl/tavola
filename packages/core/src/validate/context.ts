@@ -2,6 +2,7 @@
 import type { Diagnostic, Node, Root } from "@tavola/schemas";
 import type { YamlNode } from "../yaml/index.ts";
 import { ASSET_START } from "../parse/split-regions.ts";
+import { readThemeKey, toThemeAssetPath } from "../theme/get-theme-source.ts";
 
 /** One problem before it has a severity and a full location. Offsets are UTF-8 bytes. */
 export interface DiagnosticDraft {
@@ -56,6 +57,8 @@ export interface Context {
   /** The values that `syntax.yaml-implicit-type` reports, so that no other rule reports them. */
   implicit: Set<unknown>;
   findings: DiagnosticDraft[];
+  /** The bytes of each asset that `parse` read, by its path. */
+  assetBytes: ReadonlyMap<string, Uint8Array>;
 }
 
 /** The code unit at byte `byte`, or the first one after it. */
@@ -181,4 +184,15 @@ export function isNode(value: unknown): value is Node {
 /** True when an `html` node starts with the asset section line of R-PKG-001, not a longer word. */
 export function isAssetSection(value: unknown): boolean {
   return typeof value === "string" && ASSET_START.test(value.split(/\r\n|\r|\n/, 1)[0] ?? "");
+}
+
+/** The `theme` value of the front matter, if it is a string. */
+export function findThemeName(context: Context): string | undefined {
+  // The validator's front matter value, which also holds a file with a repeated version line.
+  return readThemeKey(context.frontMatter?.value);
+}
+
+/** The path of the theme asset that the `theme` key names, if any (themes and PDF §3, R-PKG-009). */
+export function findThemeAsset(context: Context): string | undefined {
+  return toThemeAssetPath(findThemeName(context));
 }

@@ -28,12 +28,17 @@ for (const scheme of ["light", "dark"] as const) {
       const body = await readPixels(page, "article.tav-doc p:not(.tav-description)", "font-size");
       if (width < 600) expect(body).toBe(16);
       else expect(body).toBeGreaterThanOrEqual(14);
-      // One column, within the measure: a line holds at most about 80 characters.
-      const paragraphWidth = await page
+      // One column, within the 70 ch measure of `layout.doc-measure` in the built-in theme.
+      const measure = await page
         .locator("article.tav-doc p:not(.tav-description)")
         .first()
-        .evaluate((element) => element.getBoundingClientRect().width);
-      expect(paragraphWidth / body).toBeLessThanOrEqual(40);
+        .evaluate((element) => {
+          const context = document.createElement("canvas").getContext("2d");
+          if (context === null) return Number.POSITIVE_INFINITY;
+          context.font = getComputedStyle(element).font;
+          return element.getBoundingClientRect().width / context.measureText("0").width;
+        });
+      expect(measure).toBeLessThanOrEqual(70.5);
       const contents = page.getByRole("navigation", { name: "Contents" });
       const disclosure = page.locator("details.tav-contents-toggle");
       if (width >= 1200) {
@@ -126,11 +131,16 @@ test("028/S-007 print uses light colours, hides the contents and controls, and p
   await expect(page.locator(".tav-toolbar")).toBeHidden();
   const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   expect(background).toBe("rgb(255, 255, 255)");
-  // Alert colours print in their light values.
-  const alertColour = await page.evaluate(() =>
-    getComputedStyle(document.documentElement).getPropertyValue("--tav-warning").trim(),
-  );
-  expect(alertColour).toBe("#9a6200");
+  // Alert colours print in their light values: a warning edge takes the light `caution` role.
+  const alertColour = await page.evaluate(() => {
+    const alert = document.createElement("div");
+    alert.className = "tav-alert tav-alert-warning";
+    document.querySelector("article.tav-doc")?.append(alert);
+    const colour = getComputedStyle(alert).borderLeftColor;
+    alert.remove();
+    return colour;
+  });
+  expect(alertColour).toBe("rgb(154, 98, 0)");
   const text = await page
     .locator("article.tav-doc h1")
     .evaluate((element) => getComputedStyle(element).color);

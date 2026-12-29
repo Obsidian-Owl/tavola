@@ -33,17 +33,17 @@ A theme is data. The renderer has one versioned style sheet, and the theme only 
 
 | # | Rule |
 |---|---|
-| 1 | A theme MUST be one DTCG resolver file, at the version in [pins](pins.md#3-standards), named `<theme name>.resolver.json`. The [theme schema](../spec/schemas/theme.schema.json) checks its shape. |
+| 1 | A theme MUST be one DTCG resolver file, at the version in [pins](pins.md#3-standards), named `<theme name>.resolver.json`. The [theme schema](../spec/schemas/theme.schema.json) checks its shape. A string or key MUST NOT be longer than 4,096 characters. |
 | 2 | It MUST have one set, `base`, and one modifier, `mode`. `resolutionOrder` MUST be the base set, then the modifier. |
 | 3 | The `mode` contexts are `light`, the default, and an optional `dark`. |
-| 4 | Tavola resolves aliases after it applies the `mode` context. |
+| 4 | Tavola resolves aliases after it applies the `mode` context. A chain MUST end within 16 aliases, with no loop, at a design token of the same type. |
 | 5 | Design tokens MUST use only the types `color`, `dimension`, `fontFamily` and `number`. |
 | 6 | A colour MAY use any DTCG colour space. It MUST have a 6-digit `hex` fallback, and no `alpha` or an `alpha` of 1. |
 | 7 | For `srgb`, each colour channel times 255, rounded, MUST equal the related `hex` byte. |
-| 8 | Dimensions MUST use `px`. Each `size.*` design token MUST be within its range in [pins §15](pins.md#15-view-and-theme-sizes). So no deck size is below its text minimum in [pins §14](pins.md#14-deck-budgets). |
+| 8 | Dimensions MUST use `px`. Each `size.*` and `weight.*` design token and `layout.doc-measure` MUST be within its range, after aliases resolve, in [pins §15](pins.md#15-view-and-theme-sizes). So no deck size is below its text minimum in [pins §14](pins.md#14-deck-budgets). |
 | 9 | Font names MUST match `^[A-Za-z0-9 -]{1,64}$`. |
 | 10 | Tavola reads only `org.tavola.theme` in `$extensions` of the base set, and ignores other keys. Its one key, `theme-version`, is the theme version in SemVer. |
-| 11 | After the `light` context resolves, the theme MUST have the eight colour roles below, `chart.category-1` to `chart.category-8`, `font.heading` and `font.body`. |
+| 11 | After each `mode` context resolves, the theme MUST have the eight colour roles below, `chart.category-1` to `chart.category-8`, `font.heading` and `font.body`. |
 
 | Colour role | View need |
 |---|---|
@@ -60,22 +60,29 @@ A theme is data. The renderer has one versioned style sheet, and the theme only 
 | Contrast pair, in each context | Minimum | [WCAG](pins.md#3-standards) success criterion |
 |---|---|---|
 | `text` on `background`, on `surface` and on `highlight` | 4.5:1 | 1.4.3 |
-| `text-muted`, `link`, `link-visited` on `background` | 4.5:1 | 1.4.3 |
+| `text-muted`, `link`, `link-visited` on `background` and on `surface` | 4.5:1 | 1.4.3 |
 | `accent`, `focus`, `border` on `background` | 3:1 | 1.4.11 |
 | `chart.category-1` to `-8` on `background` and on `surface` | 3:1 | 1.4.11 |
 | `diagram.node-text` on `diagram.node-fill` | 4.5:1 | 1.4.3 |
+| `title-band-text` on `title-band`, on `title-band-end` and on each sRGB blend between them, when the theme sets `title-band` | 4.5:1 | 1.4.3 |
+| `positive`, `negative` and `caution` on `background` and on `surface` | 3:1 | 1.4.11 |
 
-The contrast gate uses the `hex` value of each colour. A pair below its minimum gives `theme.contrast`. A theme file that breaks its schema or rules 1 to 3 or 5 to 9 gives `theme.value`. An absent design token of rule 11 gives `theme.required-token`. Each is an error, and the viewer then uses the built-in `tavola` theme (VIE-14).
+The contrast gate uses the `hex` value of each colour. A pair below its minimum gives `theme.contrast`. A theme file that breaks its schema or rules 1 to 9 gives `theme.value`. An absent design token of rule 11 gives `theme.required-token`. Each is an error, and the viewer then uses the built-in `tavola` theme (VIE-14).
 
 Validator stage 3, Schema, reports all three, so `view.js` makes this choice at first render ([validator §1](validator.md#1-stages), [C67](conflict-log.md)). The registry gives the [`theme` rules](../spec/rules.md#theme-rules).
 
-**Fonts.** A theme names fonts only. The viewer loads font files only from its own origin, never from a Tavola file (SEC-03). Open item [O32](open-items.md) decides which fonts a theme gets.
+**Fonts.** A theme names fonts only. The viewer ships Inter, Source Serif 4, Fraunces and JetBrains Mono, as Latin variable faces ([U80](decision-register.md#owner-decisions-u)). A font name that matches one gets it. Other names get the reader's installed fonts. No font comes from a Tavola file (SEC-03).
 
 | Optional design token | Default |
 |---|---|
 | `color.link-visited` | `{color.link}` |
 | `color.highlight` (a cited passage that a retrieval link opens) | 25% `accent` mixed into `background`, in sRGB |
 | `font.mono` | `["Consolas", "Menlo", "monospace"]` |
+| `font.display` (the H1, and big numbers) | `{font.heading}` |
+| `weight.heading`, `weight.display` | 650, 700 |
+| `size.display`, `size.radius` (boxes and bar ends) | 48, 10 px |
+| `color.title-band`, `-end`, `-text` (a band behind the title, description and metadata; `-end` makes a two-stop gradient) | No band; `{color.title-band}`; `{color.text}` |
+| `color.positive`, `negative`, `caution` (alert edges and kpi tones) | `{color.accent}` each |
 | `size.doc-base`, `size.space-unit` | 18, 8 px |
 | `size.deck-title`, `size.deck-body`, `size.deck-min` | The Title default, the Body default and the text minimum in [pins §14](pins.md#14-deck-budgets) |
 | `layout.doc-measure` (number, in `ch`) | 70 |
@@ -130,12 +137,17 @@ The theme compiler writes three outputs from one fixed table (VIE-11). No output
 | `font.heading` | `--tav-font-heading` | `title.font` | — |
 | `font.body` | `--tav-font-body` | `font` | `fontFamily` |
 | `font.mono` | `--tav-font-mono` | — | — |
+| `font.display`, `weight.*` | `--tav-font-display`, `--tav-weight-*` | — | — |
+| `color.title-band`, `-end`, `-text`, `positive`, `negative`, `caution` | `--tav-color-*` of the same name | — | — |
+| `size.radius` | `--tav-size-radius` | `bar.cornerRadiusEnd` | — |
 | Sizes and `layout.doc-measure` | `--tav-size-*`, `--tav-space-unit`, `--tav-layout-doc-measure` | — | — |
 | The `mode` context | `color-scheme` | One config for each context | `darkMode` |
 
 Compiler rules:
 
-- CSS custom properties get the `hex` value of an `srgb` colour, and a colour in another colour space in the CSS notation of that space. Vega-Lite and Mermaid always get the `hex` value.
+- CSS custom properties, Vega-Lite and Mermaid get the `hex` value of each colour, which the contrast gate checks. [O63](open-items.md) asks how a colour in another space can reach the CSS safely.
+- Alert edges take the colour roles `positive`, `negative` and `caution`, and two others: note `accent`, tip `positive`, important `chart.category-4`, warning `caution` and caution `negative`.
+- A title band that only the `light` context sets keeps its light colours in dark. A band that `light` does not set is not drawn. Links and code in the band take `title-band-text`.
 - Each colour role becomes a `light-dark()` pair. The page follows `prefers-color-scheme`, and the reader can choose light or dark (VIE-12).
 - After a change of colour scheme, the renderer draws charts and diagrams again with the config of the new context.
 - Print and PDF use the light colour scheme in v1.

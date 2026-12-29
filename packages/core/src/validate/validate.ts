@@ -25,6 +25,7 @@ import { locate } from "./locate.ts";
 import { reportMeta } from "./meta-rules.ts";
 import { reportImplicitTypes, reportSchemas } from "./schema-rules.ts";
 import { reportSyntax } from "./syntax-rules.ts";
+import { reportTheme, reportThemeName } from "./theme-rules.ts";
 
 export type Severity = Diagnostic["severity"];
 
@@ -354,11 +355,12 @@ function toFindings(diagnostics: readonly Diagnostic[]): DiagnosticDraft[] {
 
 /** The context of the later stages, with the front matter and each block read as Tavola YAML. */
 function buildContext(
-  tree: Root,
+  parsed: { tree: Root; assetBytes: ReadonlyMap<string, Uint8Array> },
   text: string,
   unitBytes: Uint32Array,
   findings: DiagnosticDraft[],
 ): Context {
+  const { tree, assetBytes } = parsed;
   const context: Context = {
     text,
     unitBytes,
@@ -368,6 +370,7 @@ function buildContext(
     blocks: [],
     implicit: new Set(),
     findings,
+    assetBytes,
   };
   const frontMatter = buildFrontMatterText(context);
   if (frontMatter !== undefined) context.frontMatter = frontMatter;
@@ -399,8 +402,14 @@ function runStages(context: Context, options: ValidateOptions, isText: boolean):
     }
   });
   if (!isText) return;
-  runStage("Schema", () => reportSchemas(context));
-  runStage("References", () => reportAssets(context));
+  runStage("Schema", () => {
+    reportSchemas(context);
+    reportTheme(context);
+  });
+  runStage("References", () => {
+    reportAssets(context);
+    reportThemeName(context);
+  });
 }
 
 /** Run the rules of one stage. A fault names the stage, for the internal error of FR-014. */
@@ -431,7 +440,8 @@ export function validate(bytes: Uint8Array, options: ValidateOptions = {}): Vali
   const parseOptions: ParseOptions = {};
   if (options.fileName !== undefined) parseOptions.fileName = options.fileName;
   if (options.mode !== undefined) parseOptions.mode = options.mode;
-  const { tree, diagnostics } = runStage("Parse", () => parse(bytes, parseOptions));
+  const parsed = runStage("Parse", () => parse(bytes, parseOptions));
+  const { tree, diagnostics } = parsed;
   const isOverLimit = bytes.length > FILE_LIMIT;
   const { text, unitBytes } = decodeUtf8(isOverLimit ? bytes.subarray(0, 0) : bytes);
   const findings = toFindings(diagnostics);
@@ -441,7 +451,7 @@ export function validate(bytes: Uint8Array, options: ValidateOptions = {}): Vali
   if (major <= SUPPORTED_MAJOR && !isOverLimit) {
     const isText = !diagnostics.some((diagnostic) => diagnostic.rule === "syntax.encoding");
     // Reading the YAML parts starts the Structure stage, and placing the diagnostics ends the run.
-    const context = runStage("Structure", () => buildContext(tree, text, unitBytes, findings));
+    const context = runStage("Structure", () => buildContext(parsed, text, unitBytes, findings));
     runStages(context, options, isText);
   }
   const shown = runStage("Report", () => finish(text, unitBytes, findings, options, isNewerMinor));

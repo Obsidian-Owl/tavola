@@ -255,8 +255,8 @@ Stage 8, Deck fit, runs only with `--profile deck` or in the deck view ([validat
 | Rule id | Severity | Stage | Trigger | Fix | Home |
 |---|---|---|---|---|---|
 | `theme.unknown` | note | References | No step of the theme resolution finds the `theme` name, so the built-in `tavola` theme applies. | — | [themes-and-pdf](../architecture/themes-and-pdf.md#3-theme-names-and-resolution) |
-| `theme.required-token` | error | Schema | After the `light` context resolves, a theme file has no value for a required token. | — | [themes-and-pdf](../architecture/themes-and-pdf.md#2-theme-file) |
-| `theme.value` | error | Schema | A theme file breaks its schema, or rules 1 to 3 or 5 to 9 of the theme file. These rules cover shape, type, range, colour and font name. An absent required token gives `theme.required-token` instead. | — | [themes-and-pdf](../architecture/themes-and-pdf.md#2-theme-file) |
+| `theme.required-token` | error | Schema | After a `mode` context resolves, a theme file has no value for a required token. | — | [themes-and-pdf](../architecture/themes-and-pdf.md#2-theme-file) |
+| `theme.value` | error | Schema | A theme file breaks its schema, or rules 1 to 9 of the theme file. These rules cover shape, aliases, type, range, colour and font name. An absent required token gives `theme.required-token` instead. | — | [themes-and-pdf](../architecture/themes-and-pdf.md#2-theme-file) |
 | `theme.contrast` | error | Schema | The `hex` values of a contrast pair in a theme file are below its minimum, in a `mode` context, so the viewer uses `tavola`. | — | [themes-and-pdf](../architecture/themes-and-pdf.md#2-theme-file) |
 
 ### Policy rules
