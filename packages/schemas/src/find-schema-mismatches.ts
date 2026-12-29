@@ -38,7 +38,8 @@ function isWithin(path: string, base: string): boolean {
  * The errors that stand for each failing `anyOf` or `oneOf`. ajv lists the errors of its branches
  * just before it, so inner keywords come first. A branch that only misses a property gives that
  * `required` error. Else a branch with errors deeper in the value is the branch that the author
- * meant, so its deeper errors stand. Else a branch of the value's type that fails only on its
+ * meant, so its deeper errors stand, less the `const` tags of branches that the value does not
+ * take. Else a branch of the value's type that fails only on its
  * listed values gives that `enum` or `const` error. Else the keyword stands alone.
  */
 function joinBranches(errors: readonly CheckError[]): CheckError[] {
@@ -50,13 +51,30 @@ function joinBranches(errors: readonly CheckError[]): CheckError[] {
     const required = live.find(
       (at) => kept[at]?.keyword === "required" && kept[at]?.instancePath === base,
     );
-    const deeper = live.filter((at) => kept[at]?.instancePath !== base);
+    const deeper = dropMissedTags(
+      live.filter((at) => kept[at]?.instancePath !== base),
+      kept,
+    );
     const stand =
       required === undefined ? (deeper.length > 0 ? deeper : findShaped(live, kept)) : [required];
     for (const at of live) if (!stand.includes(at)) kept[at] = undefined;
     if (stand.length > 0) kept[index] = undefined;
   }
   return kept.filter((error) => error !== undefined);
+}
+
+/**
+ * The errors less each `const` error that no other error shares a place with. Such a `const` is
+ * the tag of a branch that the value does not take, as `format: image` is for a csv source. An
+ * `enum` error at the same place shows that every branch refused the value, so both stand.
+ */
+function dropMissedTags(
+  at: readonly number[],
+  kept: readonly (CheckError | undefined)[],
+): number[] {
+  const isShared = (index: number): boolean =>
+    at.some((other) => other !== index && kept[other]?.instancePath === kept[index]?.instancePath);
+  return at.filter((index) => kept[index]?.keyword !== "const" || isShared(index));
 }
 
 /** The value-list errors of branches that match the value's type, when the other branches fail on type. */
