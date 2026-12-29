@@ -9,7 +9,7 @@
 
 ## 1. Approach
 
-**Typed data.** `packages/core/src/blocks/parse-dataset-csv.ts` exports `parseDatasetCsv(csv, fields)`. One pass over the text follows the dialect and the lexical forms of [dataset CSV](../../docs/spec/dataset-csv.md#1-dialect). It returns `{ columns, rows }` with typed cells, or `{ diagnostics }` with row and column. It never throws for bad input. Dates stay as their lexical text, with an epoch millisecond value beside them for charts.
+**Typed data.** `packages/core/src/blocks/parse-dataset-csv.ts` exports `parseDatasetCsv(csv, fields)`. One pass over the text follows the dialect and the lexical forms of [dataset CSV](../../docs/spec/dataset-csv.md#1-dialect). It returns `{ table: { columns, rows }, diagnostics }` with typed cells, or `{ diagnostics }` with row and column alone. Over a `dataset` limit of pins §10, it gives one diagnostic and no table. It never throws for bad input. Dates stay as their lexical text, with an epoch millisecond value beside them for charts.
 
 **Dataset tables.** `packages/view/src/chart/build-dataset.ts` builds the table of FR-003 from the parsed rows. It reuses the sort button and the compare function of SL-21. Number cells use `Intl.NumberFormat` in the document language. "Copy as CSV" writes the text of FR-004 with `navigator.clipboard.writeText`.
 
@@ -23,7 +23,7 @@ A timer ends a request at the 2 s chart limit, removes the frame and mounts a ne
 
 **Failure display.** Each failure gives one reason, such as "The chart has more marks than the viewer can draw". The block then shows its caption and the data table, from the same table builder.
 
-**Build.** `build-viewer.ts` bundles the frame entry to a string. The viewer page holds it in a `text/plain` data block after the viewer script, so the page never runs it. The view reads the block text and posts it to the frame. The viewer CSP adds the frame boot script hash, because a `srcdoc` frame inherits the page policy ([browser §5.1](../../docs/architecture/browser.md#51-directives-for-each-browser-mode)). The build measures `chart.js` as the frame bundle plus the compiler, and fails above 300 KiB gzip.
+**Build.** `build-viewer.ts` bundles the frame entry to a string. The viewer page holds it in a `text/plain` data block after the viewer script, so the page never runs it. The view reads the block text and posts it to the frame. The viewer CSP adds the frame boot script hash, because a `srcdoc` frame inherits the page policy ([browser §5.1](../../docs/architecture/browser.md#51-directives-for-each-browser-mode)). The build measures `chart.js` as the frame bundle, and fails above 300 KiB gzip. The compiler sits in the viewer script ([browser §6](../../docs/architecture/browser.md#6-bundle-chunks)).
 
 ## 2. Architecture
 
@@ -42,8 +42,9 @@ flowchart LR
 |---|---|
 | CALM change | `chart` gains decision CMP-04 and the control `locked-profile`, home engine config §2.1. `view` gains decision SEC-13 and the controls `scene-check` (home scene format §3) and `chart-time-limit` under SEC-17 (home pins §10). |
 | Decision records | U82 records the three slices and the roadmap budget. No other decision changes. |
-| Docs | Pins §5: Vega and vega-interpreter move to the newest patch that clears the 7-day release age ([research](research.md#1-findings)). Pins §8: the measured size of `chart.js`. Glossary: Chart theme object. Roadmap: SL-23 Done at the end. |
-| Impact | `packages/chart/` (new), with the Vega modules `vega-dataflow`, `vega-encode`, `vega-parser`, `vega-transforms`, `vega-util`, `vega-view` and `vega-view-transforms`, `packages/core/src/blocks/`, `packages/view/`, `conformance/browser/`, `calm/`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `tsconfig.json`, `knip.json`, `mise.toml` |
+| Scene types | They sit in `@tavola/chart` for now, as the only producer. When the diagram converter of SL-24 needs them, they move to a package that both producers share. |
+| Docs | Pins §5: Vega and vega-interpreter move to the newest patch that clears the 7-day release age ([research](research.md#1-findings)). Pins §8: the measured size of `chart.js`. The chart theme takes no glossary row: the glossary is at its word budget, and the Names table maps `ChartThemeConfig` to Theme compiler. Roadmap: SL-23 Done at the end. |
+| Impact | `packages/chart/` (new), with the Vega modules `vega-dataflow`, `vega-encode`, `vega-parser`, `vega-scenegraph`, `vega-transforms`, `vega-util`, `vega-view` and `vega-view-transforms`, `packages/core/src/blocks/`, `packages/view/`, `conformance/browser/`, `calm/`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `tsconfig.json`, `knip.json`, `mise.toml` |
 
 ## 3. Test strategy
 
@@ -65,7 +66,9 @@ The viewer now holds frame code, so three older tests change. A second red commi
 
 - 028/S-009 expects the frame boot script hash in the viewer CSP, and reads the policies in the head only.
 - The 028/S-005 fixture uses a `kpi` block as its rich block, because a `chart` block now draws.
-- The 009 host page imports the frames module, because the view index now imports other packages. The verify report shows the seven chart types in light and dark at 1,440 px (FR-011).
+- The 009 host page imports the frames module, because the view index now imports other packages.
+
+The verify report shows the seven chart fixtures of the six chart types in light and dark at 1,440 px (FR-011).
 
 ## 4. Complexity ledger
 
@@ -76,6 +79,8 @@ The viewer now holds frame code, so three older tests change. A second red commi
 | A path context for Vega paths | S-008, scene format §2 | A parser of SVG path strings reads text from Vega |
 | One Scene frame, one request at a time, remounted at the time limit | S-012, SEC-17 | One frame for each chart costs a Worker and 280 KiB of script for each |
 | A scene cache for redraw | S-010 | A new Vega run for each chart on each scheme change |
+| The `chartThemes` option of `renderDocument` | FR-010 | None: SL-22 passes the theme of the file through it, by the boundary that the brief agreed |
+| `sideEffects: false` in `@tavola/core` and `@tavola/schemas` | S-004, pins §8 | Without it, esbuild keeps unused core and schema code in `chart.js` and the viewer script |
 | A Vega build from its needed modules, with `vega` aliased to `vega-util` for Vega-Lite | S-004, pins §8, ENG-05 | The full `vega` import is 284 KiB of the 300 KiB budget, and ships the Unlicense `robust-predicates` ([research](research.md#1-findings)) |
 
 ## 5. Names
@@ -98,7 +103,7 @@ The viewer now holds frame code, so three older tests change. A second red commi
 |---|---|
 | Simplicity: no structure for a future need | Pass. No interaction code, no annotation keys and no extension host. The frame protocol carries one request shape. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. Vega and DOM calls, with no chart wrapper or UI framework. One table builder serves datasets and failed charts. |
-| Appetite: forecast of code and config | About 1,500 of 1,500. Core parser 250, dataset table 200, compiler 500, frame bundle 250, and scene check, SVG and drawing 300. Simplest cut if over: the redraw cache, which moves to SL-22's switch. Tests about 770, test data about 600, review fixes about 860. |
+| Appetite: forecast of code and config | Warning. The forecast was about 1,500 of 1,500, and the build came to 3,892, 2.6 times the appetite ([size log](../../docs/architecture/size-log.md#1-rows)). The frame bundle, the path context and the scene check took three times their share, because Vega's scenegraph needs a full canvas stand-in. The cut weighed was to split the dataset table into its own slice, which saves about 300 lines. The project lead decides on a card; U82 records the answer. |
 
 ## 7. Read next
 

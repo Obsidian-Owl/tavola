@@ -448,7 +448,7 @@
       "unique-id": "chart",
       "node-type": "service",
       "name": "@tavola/chart",
-      "description": "Compiles chart blocks to the locked Vega-Lite profile.",
+      "description": "Chart compiler, Vega frame bundle and scene converter.",
       "metadata": {
         "tavola-folders": [
           "packages/chart/**"

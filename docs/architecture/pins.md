@@ -230,7 +230,7 @@ The docs name these tools and services. A Tavola release pins none of them. `too
 | Bundle chunk | Budget (gzip) | Measured | Id |
 |---|---|---|---|
 | `view.js` | 120 KiB; warn above 90 KiB | None | BRW-04, C07, C64 |
-| `chart.js` | 300 KiB | 240 KiB | BRW-04, C07, C64 |
+| `chart.js` | 300 KiB | 234 KiB | BRW-04, C07, C64 |
 | `diagram.js` | 750 KiB, with ELK (U48) | 701 KiB with ELK, before the scene converter ([EXP-08](../../features/012-mermaid-subset-fit/report.md#6-cost)) | BRW-04, C07, C64 |
 | `exthost.js` | 40 KiB | None | BRW-04, C64 |
 | `tavola-viewer.html` | 1,250 KiB, all bundle chunks inline | None | BRW-04, C64, U48 |
