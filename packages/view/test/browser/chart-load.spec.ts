@@ -11,8 +11,8 @@ test("033/S-011 charts draw near the viewport only, in a slot that keeps its siz
   await page.setViewportSize({ width: 1440, height: 900 });
   await openViewer(page);
   await showFile(page, readChartFixture("text-only.tavola.md"));
-  // A text-only file starts no Scene frame.
-  await page.waitForTimeout(500);
+  // A text-only file starts no Scene frame, even after the 1 s idle start.
+  await page.waitForTimeout(2_500);
   await expect(page.locator("iframe[title='Tavola scene frame']")).toHaveCount(0);
   await page.screenshot({ path: test.info().outputPath("033-S-011-text.png") });
 

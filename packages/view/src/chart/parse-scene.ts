@@ -179,24 +179,35 @@ function assertShape(value: unknown, path: string, budget: Budget): string {
   return kind;
 }
 
+/** The shape kind and the tree depth of each node read so far, by index. */
+interface Tree {
+  kinds: string[];
+  depths: number[];
+}
+
 const NODE_KEYS = ["parent", "stroke", "translate", "clip", "key", "detail", "focusOrder"];
 
 function assertNode(
   value: unknown,
   index: number,
-  kinds: string[],
+  tree: Tree,
   details: number,
   budget: Budget,
 ): void {
   const path = `nodes[${String(index)}]`;
   const node = assertKeys(value, path, ["shape", "fill", "opacity", "role"], NODE_KEYS);
   const kind = assertShape(node.shape, `${path}.shape`, budget);
-  kinds.push(kind);
+  tree.kinds.push(kind);
   if (index === 0) {
     if (node.parent !== undefined || kind !== "group")
       fault(path, "must be a group with no parent");
-  } else if (kinds[assertIndex(node.parent, `${path}.parent`, index)] !== "group") {
-    fault(`${path}.parent`, "is not an earlier group");
+    tree.depths.push(1);
+  } else {
+    const parent = assertIndex(node.parent, `${path}.parent`, index);
+    if (tree.kinds[parent] !== "group") fault(`${path}.parent`, "is not an earlier group");
+    const depth = (tree.depths[parent] ?? 0) + 1;
+    if (depth > SCENE_LIMITS.depth) fault(path, "passes the depth limit of the scene tree");
+    tree.depths.push(depth);
   }
   assertPaint(node.fill, `${path}.fill`);
   if (node.stroke !== undefined) assertStroke(node.stroke, `${path}.stroke`);
@@ -279,9 +290,9 @@ function assertScene(value: unknown): Scene {
     fault("nodes", `is not a list of 1 to ${String(SCENE_LIMITS.nodes)} nodes`);
   }
   for (const [at, detail] of details.entries()) assertDetail(detail, `details[${String(at)}]`);
-  const kinds: string[] = [];
+  const tree: Tree = { kinds: [], depths: [] };
   const budget: Budget = { commands: 0, characters: 0 };
-  for (const [at, node] of nodes.entries()) assertNode(node, at, kinds, details.length, budget);
+  for (const [at, node] of nodes.entries()) assertNode(node, at, tree, details.length, budget);
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- every key and value now has the type of scene format §2.
   return value as Scene;
 }

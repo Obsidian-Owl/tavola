@@ -67,3 +67,33 @@ test("an invalid block cannot take a viewer id from a chart or a footnote", asyn
   await expect(page.locator('[id="tav:fn-1"]')).toHaveJSProperty("tagName", "LI");
   await page.screenshot({ path: test.info().outputPath("033-taken-ids.png") });
 });
+
+/** A small valid chart block with its own id and title. */
+function buildChart(count: number): string {
+  return [
+    "```chart",
+    `id: chart-${count}`,
+    "type: bar",
+    `title: Chart ${count}`,
+    "data:",
+    "  fields:",
+    "    region: string",
+    "    units: integer",
+    "  csv: |",
+    "    region,units",
+    "    APAC,3",
+    "x: region",
+    "y: units",
+    "```",
+    "",
+  ].join("\n");
+}
+
+test("a file with 101 charts draws 100 and shows the source of the last one", async ({ page }) => {
+  await openViewer(page);
+  const charts = Array.from({ length: 101 }, (_unused, index) => buildChart(index + 1));
+  const text = [buildFrontMatter("Many charts"), "# Many charts", "", ...charts].join("\n");
+  await showFile(page, { name: "many.tavola.md", bytes: Buffer.from(text) });
+  await expect(page.locator("figure.tav-chart")).toHaveCount(100);
+  await expect(page.locator("figure.tav-rich-block#chart-101")).toContainText("Chart 101");
+});

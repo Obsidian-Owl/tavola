@@ -80,7 +80,7 @@ interface Detail { title: string; lines: { label: string; value: string }[] }
 
 | Entry | Rule |
 |---|---|
-| Tree | Node 0 is a `group` with no `parent`. Each other node has a `parent` that is the index of an earlier `group` node. Thus the list is always a tree. |
+| Tree | Node 0 is a `group` with no `parent`. Each other node has a `parent` that is the index of an earlier `group` node. Thus the list is always a tree. The depth limit in pins applies to this tree as well as to the JSON. |
 | Colour roles | The design token names in [themes and PDF](../architecture/themes-and-pdf.md). Colour groups use `chart.category-1` to `chart.category-8` in order. |
 | Numbers | Finite. Coordinates are from −100,000 to 100,000. |
 | Stroke | Width 0–20. A dash pattern has 4 numbers or fewer. |

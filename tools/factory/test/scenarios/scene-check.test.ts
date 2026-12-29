@@ -81,6 +81,23 @@ function buildText(content: string): Record<string, unknown> {
 }
 
 /** One broken copy of the minimal scene for each check of scene format §3. */
+/** A minimal scene with a chain of `count` more groups, each the parent of the next. */
+function buildChain(count: number): string {
+  const scene = buildMinimalScene();
+  let parent = 0;
+  for (let step = 0; step < count; step += 1) {
+    scene.nodes.push({
+      parent,
+      shape: { kind: "group" },
+      fill: { kind: "none" },
+      opacity: 1,
+      role: "none",
+    });
+    parent = scene.nodes.length - 1;
+  }
+  return JSON.stringify(scene);
+}
+
 const BREAKS: [string, (scene: Scene) => void][] = [
   [
     "an unknown key on a node",
@@ -223,6 +240,13 @@ describe("033/S-008 the scene check", () => {
     const json = JSON.stringify(scene);
     assert.ok(json.length < 1024 * 1024, "the scene stays under the 1 MiB size limit");
     assert.match(parseScene(json).reason ?? "", /nodes.*10000 nodes/u);
+  });
+
+  it("033/S-008 holds the node tree to the depth limit, at its edge and past it", async () => {
+    const parseScene = await loadParseScene();
+    // The root is depth 1, so 31 groups in a chain reach depth 32.
+    assert.equal(parseScene(buildChain(31)).reason, undefined);
+    assert.match(parseScene(buildChain(32)).reason ?? "", /depth limit of the scene tree/u);
   });
 
   it("033/S-008 rejects text that is not JSON, and JSON deeper than the depth limit", async () => {

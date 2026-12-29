@@ -25,6 +25,8 @@ const RICH_BLOCK_NOTES: Record<string, string> = {
 /** Give an element the id of its node, so that a fragment link reaches it. */
 /** The id rule of the format. A `tav:` id of the viewer can never match it. */
 const ID_FORM = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
+/** Pins §10: the charts that one file may draw. Diagrams and extension blocks share the 200 rich blocks when they come. */
+const CHART_LIMIT = 100;
 
 /** The id of a node when it keeps the id rule: an invalid block can hold any text. */
 function findNodeId(node: Node): string | undefined {
@@ -168,6 +170,8 @@ export class BlockBuilder {
       return undefined;
     const body = Object.fromEntries(Object.entries(params));
     if (name === "chart") {
+      // Pins §10: at most 100 charts in a file; a later chart shows its source as a rich block.
+      if (this.#context.charts.length >= CHART_LIMIT) return undefined;
       const { figure, slot } = buildChartFigure(
         body,
         status === "ok",
