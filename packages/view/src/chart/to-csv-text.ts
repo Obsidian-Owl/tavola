@@ -1,7 +1,8 @@
 /** "Copy as CSV" text of a dataset table (feature 033 FR-004). */
 import type { DatasetTable } from "@tavola/core";
 
-const FORMULA_START = /^[=+\-@\t\r\n＝＋－＠]/u;
+// A start after white space or a zero-width character counts too: some imports trim them.
+const FORMULA_START = /^[\s\u200B-\u200D\u2060\uFEFF]*[=+\-@\t\r\n＝＋－＠]/u;
 
 function quoteField(text: string): string {
   return `"${text.replaceAll('"', '""')}"`;

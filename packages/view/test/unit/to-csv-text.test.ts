@@ -12,3 +12,16 @@ test("the formula guard covers column names as well as text cells", () => {
   };
   expect(toCsvText(table)).toBe(`"'=1+1","'@total"\r\n"'+cmd","-3"\r\n`);
 });
+
+test("each formula start is guarded, also after white space or a zero-width character", () => {
+  const starts = ["=1", "+1", "-1+cmd", "@A1", "\t1", "\r1", "\n1", "＝1", "＋1", "－1", "＠1"];
+  const hidden = [" =1+1", "\u00A0=1", "\u3000=1", "\u200B=1", "\uFEFF@1"];
+  const texts = [...starts, ...hidden, "1+1", "a-b"];
+  const table: DatasetTable = {
+    columns: [{ name: "text", title: "Text", type: "string" }],
+    rows: texts.map((text) => [text]),
+  };
+  const lines = toCsvText(table).split("\r\n").slice(1, -1);
+  const guarded = texts.map((text) => (text === "1+1" || text === "a-b" ? text : `'${text}`));
+  expect(lines).toEqual(guarded.map((text) => `"${text}"`));
+});
