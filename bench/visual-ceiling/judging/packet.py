@@ -14,17 +14,33 @@ def fit(im, w, hmax):
     im = im.resize((w, h))
     return im.crop((0, 0, w, min(h, hmax)))
 
+COLW, COLH, MAXCOLS = 500, 1700, 3
+
+def columns(im):
+    """The whole page, top to bottom, cut into columns read left to right (same rule for every build)."""
+    im = im.convert("RGB")
+    im = im.resize((COLW, int(im.height * COLW / im.width)))
+    cols = [im.crop((0, y, COLW, min(y + COLH, im.height))) for y in range(0, im.height, COLH)]
+    return cols[:MAXCOLS], len(cols) > MAXCOLS
+
 def composite(media, title):
-    top = fit(Image.open(media / "1440-light.png"), 760, 1500)
-    dark = fit(Image.open(media / "1440-dark.png"), 760, 1500)
+    light, cut = columns(Image.open(media / "1440-light.png"))
+    dark = fit(Image.open(media / "1440-dark.png"), COLW, COLH)
     p1 = fit(Image.open(media / "390-light.png"), 240, 1500)
     p2 = fit(Image.open(media / "390-dark.png"), 240, 1500)
     frames = [fit(Image.open(media / f"clip-{i}.png"), 260, 170) for i in range(1, 7) if (media / f"clip-{i}.png").exists()]
-    c = Image.new("RGB", (W + 40, 1560 + 280 + 40), "white")
+    W2 = 20 + (MAXCOLS + 1) * (COLW + 20)
+    c = Image.new("RGB", (W2, 30 + COLH + 30 + 180), "white")
     d = ImageDraw.Draw(c)
     d.text((20, 4), title, fill="black")
-    c.paste(top, (20, 30)); c.paste(dark, (800, 30))
-    for i, f in enumerate(frames): c.paste(f, (20 + i * 270, 1560) if False else (20 + (i % 6) * 270, 1570))
+    for i, col in enumerate(light):
+        c.paste(col, (20 + i * (COLW + 20), 30))
+    x = 20 + MAXCOLS * (COLW + 20)
+    d.text((x, 16), "desktop dark (top of page)", fill="black")
+    c.paste(dark, (x, 30))
+    if cut:
+        d.text((20, 30 + COLH + 4), "(page continues beyond this point)", fill="black")
+    for i, f in enumerate(frames): c.paste(f, (20 + i * 280, 30 + COLH + 30))
     return c, (p1, p2)
 
 def phone_sheet(p1, p2, title):
@@ -42,7 +58,7 @@ for i, rung in enumerate(order):
     media = bench / "judging" / "media" / brief / rung
     if not (media / "1440-light.png").exists():
         continue
-    c, (p1, p2) = composite(media, f"Build {label}: desktop light | desktop dark | six clip frames along the bottom")
+    c, (p1, p2) = composite(media, f"Build {label}: desktop light, whole page in columns read top to bottom, left to right | desktop dark | six clip frames along the bottom")
     # Shrink the clip frames row into the page: frames are 390x250 scaled to 260 wide.
     c.save(outdir / f"{label}-desktop.png")
     phone_sheet(p1, p2, f"Build {label}: phone light | phone dark").save(outdir / f"{label}-phone.png")

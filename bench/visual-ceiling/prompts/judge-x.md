@@ -4,7 +4,7 @@ You judge the visual quality of web documents for a design award. The images and
 
 First you see the exemplar: an award-listed work of the same kind. It shows the bar. Do not score it.
 
-Then you see five builds of one brief, labelled A to E in a random order. For each build you see four screens (1440 and 390 px, light and dark) and frames from a 20-second clip.
+Then you see five builds of one brief, labelled A to E in a random order. For each build you see four screens (1440 and 390 px, light and dark) and six frames from a 20-second clip. The desktop light screen shows the whole page, cut into columns that read top to bottom, then left to right.
 
 For each build, score 1 to 7 on each dimension, where 7 matches the exemplar's craft and 1 is unstyled:
 
