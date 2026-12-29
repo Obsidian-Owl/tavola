@@ -14,7 +14,9 @@ export {
   type FieldType,
   type NumberFormat,
   parseDatasetCsv,
+  toNumberFormat,
 } from "./blocks/parse-dataset-csv.ts";
+export { CHART_LIMIT } from "./validate/limit-rules.ts";
 export { toRuleUrl } from "./validate/locate.ts";
 export {
   buildFileDiagnostic,

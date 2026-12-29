@@ -1,4 +1,5 @@
 import { appendAll } from "./append-all.ts";
+import { CHART_LIMIT } from "@tavola/core";
 import type { Node } from "@tavola/schemas";
 import type { BuildContext } from "./build-context.ts";
 import { buildComment, buildInline, buildInlines } from "./build-inline.ts";
@@ -25,8 +26,6 @@ const RICH_BLOCK_NOTES: Record<string, string> = {
 /** Give an element the id of its node, so that a fragment link reaches it. */
 /** The id rule of the format. A `tav:` id of the viewer can never match it. */
 const ID_FORM = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
-/** Pins §10: the charts that one file may draw. Diagrams and extension blocks share the 200 rich blocks when they come. */
-const CHART_LIMIT = 100;
 
 /** The id of a node when it keeps the id rule: an invalid block can hold any text. */
 function findNodeId(node: Node): string | undefined {

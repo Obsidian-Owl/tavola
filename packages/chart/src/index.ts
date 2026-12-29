@@ -7,7 +7,6 @@ export {
   buildChartSpec,
   ChartBodyError,
   type ChartBuild,
-  type ChartDetail,
   type ChartOptions,
   type ChartType,
 } from "./build-chart-spec.ts";

@@ -235,3 +235,26 @@ test("a percent stack shares a negative value by its size, as Vega stacks it", (
     "25.0%",
   ]);
 });
+
+test("a pie gives each slice its exact share of the whole", () => {
+  const table: DatasetTable = {
+    columns: [
+      { name: "region", title: "Region", type: "string" },
+      { name: "revenue", title: "Revenue", type: "number" },
+    ],
+    rows: [
+      ["APAC", 176],
+      ["EMEA", 112],
+    ],
+  };
+  const { spec, details } = buildChartSpec({ type: "pie", x: "region", y: "revenue" }, table);
+  const source: unknown = spec.data;
+  const values: unknown =
+    typeof source === "object" && source !== null ? Reflect.get(source, "values") : [];
+  const rows = Array.isArray(values) ? values.filter((row) => typeof row === "object") : [];
+  const shares = rows.map((row: object) =>
+    Object.values(row).filter((cell) => cell === 176 / 288 || cell === 112 / 288),
+  );
+  expect(shares).toEqual([[176 / 288], [112 / 288]]);
+  expect(details.map((detail) => detail.lines.at(-1)?.value)).toEqual(["61.1%", "38.9%"]);
+});

@@ -26,6 +26,5 @@ test("a spec outside the locked profile gives a reason, so no frame request is s
   };
   const body = { type: "bar", x: "region", y: "units" };
   const result = compileChart(body, { table }, DEFAULT_CHART_THEME.light, "en");
-  expect(typeof result).toBe("string");
-  expect(result).not.toBe("");
+  expect(result).toBe("spec.data.url: is a forbidden key (locked Vega-Lite profile)");
 });

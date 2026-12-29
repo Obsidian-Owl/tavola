@@ -29,11 +29,17 @@ export interface ChartThemes {
 
 const FONT = '"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif';
 
+/** The surface colours of one mode: the page, the grid lines and the low end of each scale. */
+interface Surface {
+  background: string;
+  grid: string;
+  low: string;
+}
+
 function buildDefault(
   ink: string,
   inkSoft: string,
-  line: string,
-  background: string,
+  { background, grid, low }: Surface,
   category: string[],
 ): ChartThemeConfig {
   return {
@@ -45,14 +51,14 @@ function buildDefault(
       titleColor: ink,
       domainColor: inkSoft,
       tickColor: inkSoft,
-      gridColor: line,
+      gridColor: grid,
     },
     legend: { titleColor: ink, labelColor: inkSoft },
     range: {
       category,
-      ramp: [line, category[0] ?? ink],
-      heatmap: [line, category[0] ?? ink],
-      diverging: [category[1] ?? ink, line, category[0] ?? ink],
+      ramp: [low, category[0] ?? ink],
+      heatmap: [low, category[0] ?? ink],
+      diverging: [category[1] ?? ink, low, category[0] ?? ink],
     },
     bar: { cornerRadiusEnd: 10 },
   };
@@ -60,26 +66,18 @@ function buildDefault(
 
 /** The theme objects whose colours match the built-in `tavola` theme. */
 export const DEFAULT_CHART_THEME: Readonly<Required<ChartThemes>> = {
-  light: buildDefault("#1b1f24", "#4a5260", "#d9dde3", "#ffffff", [
-    "#2457c5",
-    "#c2410c",
-    "#1d7a4a",
-    "#7a3cc5",
-    "#b3261e",
-    "#5b6b7f",
-    "#0e7c86",
-    "#8a6100",
-  ]),
-  dark: buildDefault("#e7e9ec", "#a9b0bb", "#353b44", "#121417", [
-    "#8fb0ff",
-    "#ff9b6b",
-    "#6fd19b",
-    "#c9a4ff",
-    "#ff8a80",
-    "#a3b1c2",
-    "#5fd0d9",
-    "#e2b84f",
-  ]),
+  light: buildDefault(
+    "#1b1f24",
+    "#4a5260",
+    { background: "#ffffff", grid: "#8a929c", low: "#f6f7f9" },
+    ["#2457c5", "#c2410c", "#1d7a4a", "#7a3cc5", "#b3261e", "#5b6b7f", "#0e7c86", "#8a6100"],
+  ),
+  dark: buildDefault(
+    "#e7e9ec",
+    "#a9b0bb",
+    { background: "#121417", grid: "#6b7480", low: "#1b1e23" },
+    ["#8fb0ff", "#ff9b6b", "#6fd19b", "#c9a4ff", "#ff8a80", "#a3b1c2", "#5fd0d9", "#e2b84f"],
+  ),
 };
 
 /**

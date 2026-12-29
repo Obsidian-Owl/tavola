@@ -8,3 +8,8 @@ test("a number with no format shows exactly, even at the edge of the safe intege
   expect(renderCellText("text", {}, "en")).toBe("text");
   expect(renderCellText(null, {}, "en")).toBe("");
 });
+
+test("a number format follows the document language", () => {
+  expect(renderCellText(1250.5, {}, "de-DE", { decimals: 1 })).toBe("1.250,5");
+  expect(renderCellText(1250.5, {}, "en-AU", { decimals: 1 })).toBe("1,250.5");
+});

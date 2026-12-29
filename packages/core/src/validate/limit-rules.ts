@@ -15,9 +15,12 @@ interface BlockLimit {
   isIn: (name: string) => boolean;
 }
 
+/** The charts that one file may draw (pins §10). The viewer shows the charts past it as code. */
+export const CHART_LIMIT = 100;
+
 const BLOCK_LIMITS: readonly BlockLimit[] = [
   { what: "rich blocks", most: 200, isIn: () => true },
-  { what: "charts", most: 100, isIn: (name) => name === "chart" },
+  { what: "charts", most: CHART_LIMIT, isIn: (name) => name === "chart" },
   { what: "diagrams", most: 50, isIn: (name) => name === "mermaid" },
   { what: "extension blocks", most: 50, isIn: (name) => name.includes(".") },
 ];

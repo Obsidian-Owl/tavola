@@ -3,19 +3,19 @@
  * The chart compiler of feature 033 FR-005: a `chart` block and its resolved table to one spec of
  * the locked Vega-Lite profile. All data work runs here, in plain code (engine config §2.2).
  */
-import type { DatasetCell, DatasetColumn, DatasetTable, NumberFormat } from "@tavola/core";
+import {
+  type DatasetCell,
+  type DatasetColumn,
+  type DatasetTable,
+  type NumberFormat,
+  toNumberFormat,
+} from "@tavola/core";
 import { renderCellText } from "./render-cell-text.ts";
-import { SCENE_LIMITS } from "./scene-types.ts";
+import { SCENE_LIMITS, type SceneDetail } from "./scene-types.ts";
 import { buildChartConfig, type ChartThemeConfig, DEFAULT_CHART_THEME } from "./theme.ts";
 
 /** The six chart types of components §4. */
 export type ChartType = "bar" | "line" | "area" | "scatter" | "pie" | "donut";
-
-/** The hover and label text of one data mark (scene format §2 `Detail`). */
-export interface ChartDetail {
-  title: string;
-  lines: { label: string; value: string }[];
-}
 
 /** What the compiler gives for one chart. */
 export interface ChartBuild {
@@ -24,7 +24,7 @@ export interface ChartBuild {
   /** The resolved table: the rows of the spec, in the same order, for "Show data". */
   table: DatasetTable;
   /** One detail for each spec row, by its `_row`. */
-  details: ChartDetail[];
+  details: SceneDetail[];
   /** The `aria-roledescription` of the chart, such as "bar chart". */
   roleDescription: string;
 }
@@ -108,18 +108,6 @@ function toStack(type: ChartType, stack: unknown): ChartBody["stack"] {
   if (type !== "bar" && type !== "area") return null;
   if (chosen === "percent") return "normalize";
   return chosen === true ? "zero" : null;
-}
-
-function toNumberFormat(value: unknown): NumberFormat | undefined {
-  if (typeof value !== "object" || value === null) return undefined;
-  const style: unknown = Reflect.get(value, "style");
-  const decimals: unknown = Reflect.get(value, "decimals");
-  const currency: unknown = Reflect.get(value, "currency");
-  return {
-    ...(style === "number" || style === "percent" || style === "currency" ? { style } : {}),
-    ...(typeof decimals === "number" ? { decimals } : {}),
-    ...(typeof currency === "string" ? { currency } : {}),
-  };
 }
 
 /** The `y` columns of a chart body: none only for a count. */
@@ -480,9 +468,9 @@ function cutText(text: string): string {
 }
 
 /** The detail of each point: the `x` text, then the series, the value and the share. */
-function buildDetails(body: ChartBody, points: Point[], lang: string): ChartDetail[] {
+function buildDetails(body: ChartBody, points: Point[], lang: string): SceneDetail[] {
   return points.map((point) => {
-    const lines: ChartDetail["lines"] = [];
+    const lines: SceneDetail["lines"] = [];
     if (point.series !== undefined)
       lines.push({ label: body.seriesTitle ?? "Series", value: point.series });
     const value = renderCellText(point.y, toFormatColumn(body), lang);
