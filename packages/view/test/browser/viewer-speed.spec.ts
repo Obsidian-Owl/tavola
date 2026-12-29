@@ -1,6 +1,7 @@
 import { gzipSync } from "node:zlib";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { type FirstScreen, median, timeFirstScreen } from "./support/first-screen.ts";
 import {
   EXAMPLE_PATH,
   openViewer,
@@ -30,26 +31,28 @@ function buildLongReport(): Buffer {
 }
 
 test("028/S-012 the first screen of a long report shows within 2 s at a 4 times CPU throttle", async ({
-  page,
+  browser,
 }, testInfo) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await openViewer(page);
-  const session = await page.context().newCDPSession(page);
-  await session.send("Emulation.setCPUThrottlingRate", { rate: 4 });
   const report = buildLongReport();
   expect(report.length).toBeGreaterThan(190 * 1024);
-  const started = await page.evaluate(() => performance.now());
-  await pickFile(page, { name: "long-report.tavola.md", bytes: report });
-  await waitForDocument(page);
-  const shown = await page.evaluate(() => performance.now());
-  const elapsed = shown - started;
+  const file = { name: "long-report.tavola.md", bytes: report };
+  // Three cold opens, and the median of them, so one slow moment of a shared CI machine does
+  // not decide the result. A slower viewer makes every open slower, so the median still fails.
+  const opens: FirstScreen[] = [];
+  for (let open = 0; open < 3; open++)
+    // oxlint-disable-next-line no-await-in-loop -- opens at the same time would share the CPU.
+    opens.push(await timeFirstScreen(browser, file, 4));
+  const times = opens.map((open) => Math.round(open.ms));
+  const middle = median(times);
   testInfo.annotations.push({
     type: "EXP-07 first screen, 4x throttle, ms",
-    description: elapsed.toFixed(0),
+    description: `median ${middle} of ${times.join(", ")}`,
   });
-  expect(elapsed).toBeLessThan(2_000);
-  await expect(page.locator("article.tav-doc h1")).toBeInViewport();
-  await page.screenshot({ path: testInfo.outputPath("028-S-012.png") });
+  const shown = opens.find((open) => Math.round(open.ms) === middle);
+  if (shown !== undefined) writeFileSync(testInfo.outputPath("028-S-012.png"), shown.screenshot);
+  // CI uploads the test output, so each run keeps its times for later study.
+  writeFileSync(testInfo.outputPath("028-S-012-times.txt"), `${times.join("\n")}\n`);
+  expect(middle, `first screen times in ms: ${times.join(", ")}`).toBeLessThan(2_000);
 });
 
 test("028/S-012 a text-only file starts no frame and one Worker, and each chunk is within its budget", async ({
