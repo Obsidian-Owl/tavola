@@ -97,3 +97,24 @@ test("a file with 101 charts draws 100 and shows the source of the last one", as
   await expect(page.locator("figure.tav-chart")).toHaveCount(100);
   await expect(page.locator("figure.tav-rich-block#chart-101")).toContainText("Chart 101");
 });
+
+test("a heading slug outside the id rule stays the target of its contents link", async ({
+  page,
+}) => {
+  await openViewer(page);
+  const text = [
+    buildFrontMatter("Slugs"),
+    "# Slugs",
+    "",
+    "## 2026 Results",
+    "",
+    "## Résumé",
+    "",
+    "## foo_bar",
+    "",
+  ].join("\n");
+  await showFile(page, { name: "slugs.tavola.md", bytes: Buffer.from(text) });
+  await expect(page.locator('h2[id="2026-results"]')).toHaveCount(1);
+  await expect(page.locator('h2[id="résumé"]')).toHaveCount(1);
+  await expect(page.locator('h2[id="foo_bar"]')).toHaveCount(1);
+});

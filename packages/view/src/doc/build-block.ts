@@ -34,6 +34,23 @@ function findNodeId(node: Node): string | undefined {
   return id !== undefined && ID_FORM.test(id) ? id : undefined;
 }
 
+/**
+ * The id of a heading. A slug or a legacy id has the forms of fragment §2, which the id rule
+ * does not cover, but neither can hold `:`, so neither can take a viewer id such as `tav:fn-1`.
+ */
+function findHeadingId(node: Node): string | undefined {
+  const id = readText(node, "id");
+  const source = readText(node, "idSource");
+  if (
+    id !== undefined &&
+    id !== "" &&
+    !id.includes(":") &&
+    (source === "slug" || source === "legacy")
+  )
+    return id;
+  return findNodeId(node);
+}
+
 function setNodeId(element: HTMLElement, node: Node): void {
   const id = findNodeId(node);
   if (id !== undefined) element.id = id;
@@ -71,7 +88,7 @@ export class BlockBuilder {
     )
       throw new RangeError(tag);
     const heading = makeElement(tag);
-    const id = findNodeId(node);
+    const id = findHeadingId(node);
     if (id !== undefined) heading.id = id;
     // The core takes the heading id comment out, so each comment left here shows as hidden content.
     appendAll(
