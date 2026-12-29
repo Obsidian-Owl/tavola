@@ -7,7 +7,7 @@
 |---|---|---|
 | error | Schema | — |
 
-After the `light` context resolves, a theme file has no value for a required token.
+After a `mode` context resolves, a theme file has no value for a required token.
 
 Home: [themes-and-pdf](../../architecture/themes-and-pdf.md#2-theme-file).
 

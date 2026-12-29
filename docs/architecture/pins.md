@@ -93,6 +93,7 @@ Tavola supports each runtime line until its end of life. The binary moves to a n
 | Package | Library | Version | Purpose | Id |
 |---|---|---|---|---|
 | `@tavola/core` | `micromark` | 4.0.3 | CommonMark parser | ENG-02 |
+| `@tavola/view` | `@fontsource-variable/` fonts | 5.3.2; `jetbrains-mono` 5.3.1 | Fonts | U80 |
 | `@tavola/core` | `micromark-extension-gfm` | 3.0.0 | GFM syntax for micromark | ENG-02 |
 | `@tavola/core` | `micromark-util-edit-map` (patched) | 1.0.0 | Event edits | U77 |
 | `@tavola/core` | `decode-named-character-reference` | 1.3.0 | Decodes named character references. | ENG-02, U50 |
@@ -235,7 +236,7 @@ The docs name these tools and services. A Tavola release pins none of them. `too
 | `exthost.js` | 40 KiB | None | BRW-04, C64 |
 | `tavola-viewer.html` | 1,250 KiB, all bundle chunks inline | None | BRW-04, C64, U48 |
 
-[Browser §6](browser.md#6-bundle-chunks) gives the load rule of each bundle chunk. CI reads the gzip size of each bundle chunk from the esbuild metafile in each pull request. One byte over the budget fails the pull request (ENG-12). The scene converter takes at most 45 KiB of `diagram.js` (U48).
+[Browser §6](browser.md#6-bundle-chunks) gives the load rule of each bundle chunk. CI reads the gzip size of each bundle chunk from the esbuild metafile. One byte over fails the pull request (ENG-12). The scene converter takes at most 45 KiB of `diagram.js` (U48).
 
 ## 9. Time budgets
 

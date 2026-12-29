@@ -36,14 +36,14 @@ A theme is data. The renderer has one versioned style sheet, and the theme only 
 | 1 | A theme MUST be one DTCG resolver file, at the version in [pins](pins.md#3-standards), named `<theme name>.resolver.json`. The [theme schema](../spec/schemas/theme.schema.json) checks its shape. |
 | 2 | It MUST have one set, `base`, and one modifier, `mode`. `resolutionOrder` MUST be the base set, then the modifier. |
 | 3 | The `mode` contexts are `light`, the default, and an optional `dark`. |
-| 4 | Tavola resolves aliases after it applies the `mode` context. |
+| 4 | Tavola resolves aliases after it applies the `mode` context. A chain MUST end within 16 aliases, with no loop, at a design token of the same type. |
 | 5 | Design tokens MUST use only the types `color`, `dimension`, `fontFamily` and `number`. |
 | 6 | A colour MAY use any DTCG colour space. It MUST have a 6-digit `hex` fallback, and no `alpha` or an `alpha` of 1. |
 | 7 | For `srgb`, each colour channel times 255, rounded, MUST equal the related `hex` byte. |
-| 8 | Dimensions MUST use `px`. Each `size.*` design token MUST be within its range in [pins §15](pins.md#15-view-and-theme-sizes). So no deck size is below its text minimum in [pins §14](pins.md#14-deck-budgets). |
+| 8 | Dimensions MUST use `px`. Each `size.*` and `weight.*` design token MUST be within its range, after aliases resolve, in [pins §15](pins.md#15-view-and-theme-sizes). So no deck size is below its text minimum in [pins §14](pins.md#14-deck-budgets). |
 | 9 | Font names MUST match `^[A-Za-z0-9 -]{1,64}$`. |
 | 10 | Tavola reads only `org.tavola.theme` in `$extensions` of the base set, and ignores other keys. Its one key, `theme-version`, is the theme version in SemVer. |
-| 11 | After the `light` context resolves, the theme MUST have the eight colour roles below, `chart.category-1` to `chart.category-8`, `font.heading` and `font.body`. |
+| 11 | After each `mode` context resolves, the theme MUST have the eight colour roles below, `chart.category-1` to `chart.category-8`, `font.heading` and `font.body`. |
 
 | Colour role | View need |
 |---|---|
@@ -67,7 +67,7 @@ A theme is data. The renderer has one versioned style sheet, and the theme only 
 | `title-band-text` on `title-band` and on `title-band-end`, when the theme sets `title-band` | 4.5:1 | 1.4.3 |
 | `positive`, `negative` and `caution` on `background` and on `surface` | 3:1 | 1.4.11 |
 
-The contrast gate uses the `hex` value of each colour. A pair below its minimum gives `theme.contrast`. A theme file that breaks its schema or rules 1 to 3 or 5 to 9 gives `theme.value`. An absent design token of rule 11 gives `theme.required-token`. Each is an error, and the viewer then uses the built-in `tavola` theme (VIE-14).
+The contrast gate uses the `hex` value of each colour. A pair below its minimum gives `theme.contrast`. A theme file that breaks its schema or rules 1 to 9 gives `theme.value`. An absent design token of rule 11 gives `theme.required-token`. Each is an error, and the viewer then uses the built-in `tavola` theme (VIE-14).
 
 Validator stage 3, Schema, reports all three, so `view.js` makes this choice at first render ([validator §1](validator.md#1-stages), [C67](conflict-log.md)). The registry gives the [`theme` rules](../spec/rules.md#theme-rules).
 
@@ -145,7 +145,7 @@ The theme compiler writes three outputs from one fixed table (VIE-11). No output
 
 Compiler rules:
 
-- CSS custom properties get the `hex` value of an `srgb` colour, and a colour in another colour space in the CSS notation of that space. Vega-Lite and Mermaid always get the `hex` value.
+- CSS custom properties, Vega-Lite and Mermaid get the `hex` value of each colour, which the contrast gate checks. [O63](open-items.md) asks how a colour in another space can reach the CSS safely.
 - Each colour role becomes a `light-dark()` pair. The page follows `prefers-color-scheme`, and the reader can choose light or dark (VIE-12).
 - After a change of colour scheme, the renderer draws charts and diagrams again with the config of the new context.
 - Print and PDF use the light colour scheme in v1.

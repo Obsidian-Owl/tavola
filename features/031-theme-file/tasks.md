@@ -26,9 +26,9 @@ Each task gives its id, its scenario ids and the files that it changes. `[P]` ma
 - [x] T007 [S-001 to S-003] Write `validateTheme`, with unit tests for contrast, aliases and colour spaces. Files: `packages/core/src/theme/*`, `packages/core/src/index.ts`, `packages/core/test/unit/theme-*.test.ts`
 - [x] T008 [S-001 to S-004] Hook the theme rules into `validate`, and move `findThemeAsset` to the context. Files: `packages/core/src/validate/*`
 - [x] T009 [S-005] Write `compileTheme` and the two built-in themes. Files: `packages/view/src/theme/*`, `packages/view/src/index.ts`
-- [x] T010 [S-006 to S-012] Apply the theme in the viewer: the Worker check, the constructed sheet, the mode switch, the title band, status roles, radius and the style sheet names. Files: `packages/view/src/viewer/*`, `packages/view/src/doc/*`
+- [x] T010 [S-006 to S-012] Apply the theme in the viewer: the Worker check, the constructed sheet, the colour scheme switch, the title band, status roles, radius and the style sheet names. Files: `packages/view/src/viewer/*`, `packages/view/src/doc/*`
 - [x] T011 [S-009] Inline the four fonts with their notices in the build. Files: `packages/view/scripts/build-viewer.ts`
-- [x] T012 Record U80, the O32 close, engineering §4 step 2, the CALM control and the glossary rows. Files: `docs/architecture/decision-register.md`, `docs/architecture/open-items.md`, `docs/architecture/engineering.md`, `docs/glossary.md`, `calm/tavola.arch.json`
+- [x] T012 Record U80, the O32 close, engineering §4 step 2 and the CALM control. The glossary is at its word budget, so it gains no rows. Files: `docs/architecture/decision-register.md`, `docs/architecture/open-items.md`, `docs/architecture/engineering.md`, `docs/glossary.md`, `calm/tavola.arch.json`
 
 ## Phase 3: checks (verifier)
 

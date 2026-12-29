@@ -9,13 +9,13 @@
 
 ## 1. Approach
 
-`packages/core/src/theme/` holds the theme check. `validateTheme(bytes)` decodes UTF-8 and parses JSON, then runs `findSchemaMismatches("theme", value)`. It then checks rules 2, 6, 7 and 9, which the schema cannot state. It resolves each `mode` context: the base set, then the context, then aliases, with a chain limit of 16. After that it checks rule 11 and the FR-003 pairs. It returns `{ contexts, findings }`. `contexts` holds `light` and maybe `dark`, each a flat map from token path to a typed value.
+`packages/core/src/theme/` holds the theme check. `validateTheme(bytes)` decodes UTF-8 and parses JSON, then runs `findSchemaMismatches("theme", value)`. It then checks rules 2, 6, 7 and 9, which the schema cannot state. It resolves each `mode` context: the base set, then the context, then aliases, with a chain limit of 16. After that it checks rule 11 and the FR-003 pairs. It returns `{ contexts, diagnostics }`. `contexts` holds `light` and maybe `dark`, each a flat map from token path to a typed value.
 
 `packages/core/src/validate/theme-rules.ts` finds the theme asset with `findThemeAsset`, which moves to `context.ts`. It runs `validateTheme` on the asset bytes in the Schema stage, after `reportSchemas`. Each finding sits on the asset entry, with its JSON pointer. `reportThemeName` runs in the References stage, after `reportAssets`, and gives `theme.unknown`. The context gains the asset bytes from `parse`.
 
 `packages/view/src/theme/` holds the compiler and the built-in themes. `compileTheme(contexts)` walks one fixed table. Each row names a token, its default, a CSS custom property, Vega-Lite keys and Mermaid keys. Colours give `hex` to Vega-Lite and Mermaid, and the CSS notation of their space to CSS. A font list gives a quoted family list with generic names left bare. `tavola.resolver.json` holds the values of the SL-21 style sheet. `tavola-contrast.resolver.json` meets 7:1 for text.
 
-The parse Worker runs `validateTheme` on the named asset and posts the contexts and the findings. `viewer.ts` picks the theme by FR-006, compiles it and fills one constructed `CSSStyleSheet` with a single `:root` rule. It sets each custom property with `setProperty` and adopts the sheet. A toolbar group of three radio buttons sets `data-tav-mode`. The style sheet moves to the `--tav-color-*` names, and reads every new token through `var()`.
+The parse Worker follows the name with `findThemeSource` from core, runs `validateTheme` on the asset, compiles the theme and posts it. `viewer.ts` fills one constructed `CSSStyleSheet` with a single `:root` rule. It sets each custom property with `setProperty` and adopts the sheet. A toolbar group of three radio buttons sets `data-tav-mode`. The style sheet moves to the `--tav-color-*` names, and reads every new token through `var()`.
 
 `build-viewer.ts` reads four `woff2` files from `@fontsource-variable/*` dev dependencies. It writes one `@font-face` rule for each, with a `data:` URL, into the hashed inline style. The viewer head gains an HTML comment with the OFL-1.1 notice and source link of each font.
 
@@ -67,7 +67,7 @@ Unit tests in `packages/core/test/unit/` cover contrast ratios, alias loops and 
 | Four font packages as dev dependencies | S-009, U80 | Font files in the repository would need REUSE rows and manual updates |
 | A constructed style sheet | S-006, S-008, FR-007 | `element.style` writes a `style` attribute, which SL-21 FR-001 bans |
 | The check in core, not view | S-001, S-007 | Two checks would drift, and `tavola check` needs it without a page |
-| A toolbar mode switch | S-006, VIE-12 | `prefers-color-scheme` alone gives the reader no choice |
+| A toolbar colour scheme switch | S-006, VIE-12 | `prefers-color-scheme` alone gives the reader no choice |
 
 ## 5. Names
 
@@ -83,7 +83,7 @@ Unit tests in `packages/core/test/unit/` cover contrast ratios, alias loops and 
 |---|---|
 | Simplicity: no structure for a future need | Pass. No theme store, no forced theme, no font loader. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. One table drives all three outputs. |
-| Appetite: forecast of code and config | About 1,410 of 1,410. Tests about 720, test data about 1,150, review fixes about 980. |
+| Appetite: forecast of code and config | Forecast about 1,410 of 1,410. Measured before review: 2,044. The two built-in theme files are 706 lines of JSON that the forecast left out. |
 
 ## 7. Read next
 

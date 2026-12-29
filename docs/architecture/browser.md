@@ -167,7 +167,7 @@ The renderer does not depend on the host page CSP for its own rules (§3). The p
 
 "None" means that the policy omits the directive, so `default-src 'none'` applies. A `srcdoc` frame inherits the host page policy as well as its own. Thus a strict host page MUST allow the frame script hashes as well, and `'wasm-unsafe-eval'` for extension blocks. That value also lets the host page's own scripts compile WebAssembly, but it does not let them run a string as JavaScript.
 
-Open item [O32](open-items.md) decides which theme fonts the `font-src` values serve.
+The `font-src` values serve the four fonts that the viewer ships ([U80](decision-register.md#owner-decisions-u)).
 
 A managed viewer build (v1.1) is the one standalone policy with a `connect-src` directive. It lists exactly the web origins that the organisation's locked policy approves, set at build time ([data policy §6.3](data-policy.md#63-where-the-policy-comes-from)).
 
