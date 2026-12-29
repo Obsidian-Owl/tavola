@@ -11,4 +11,4 @@ A `grid`, `details` or `toc` container has `status` `invalid`, so the viewer sho
 
 Home: [layout blocks](../../spec/layout-blocks.md#1-layout-containers).
 
-Specified, not built: no case yet.
+Cases: [val-syntax-layout-invalid-001](../../../conformance/cases/val/val-syntax-layout-invalid-001.json), [val-syntax-layout-invalid-003](../../../conformance/cases/val/val-syntax-layout-invalid-003.json).

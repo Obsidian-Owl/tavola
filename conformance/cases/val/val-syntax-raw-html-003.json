@@ -1,0 +1,34 @@
+{
+  "id": "val-syntax-raw-html-003",
+  "requirement": "R-VAL-003",
+  "classes": ["validator"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntavola: \"1.0\"\ntitle: Note\ndescription: A short note for the case.\ndate: 2026-12-29\ntopics:\n  - cases\naudience:\n  - testers\n---\n\n# Note\n\nA <sub class=\"x\">2</sub> tag.\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root"
+    },
+    "diagnostics": [
+      {
+        "rule": "syntax.raw-html",
+        "severity": "warning",
+        "location": {
+          "startLine": 14,
+          "startColumn": 3
+        }
+      },
+      {
+        "rule": "syntax.raw-html",
+        "severity": "warning",
+        "location": {
+          "startLine": 14,
+          "startColumn": 19
+        }
+      }
+    ]
+  }
+}

@@ -11,4 +11,4 @@ A `chart` or `dataset` fence is in a plain-mode file, so the block stays code.
 
 Home: [format](../../architecture/format.md#4-rich-blocks).
 
-Specified, not built: no case yet.
+Cases: [val-syntax-mode-undeclared-001](../../../conformance/cases/val/val-syntax-mode-undeclared-001.json).

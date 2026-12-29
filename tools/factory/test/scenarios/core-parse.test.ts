@@ -144,7 +144,7 @@ describe("core parse", () => {
     assertAllPass(suite);
   });
 
-  it("013/S-007 the Node adapter claims parser, and every case of the suite passes", () => {
+  it("013/S-007 the Node adapter claims parser and validator, and every parser case passes", () => {
     const hello = spawnSync(process.execPath, [NODE_ADAPTER], {
       cwd: REPO_ROOT,
       encoding: "utf8",
@@ -153,7 +153,7 @@ describe("core parse", () => {
       timeout: 10_000,
     });
     const answer: { classes: string[] } = JSON.parse(hello.stdout.trim().split("\n")[0] ?? "{}");
-    assert.deepEqual(answer.classes, ["parser"]);
+    assert.deepEqual(answer.classes, ["parser", "validator"]);
     const suite = makeSuite([""]);
     assertAllPass(suite);
     const results = runParserCases(suite);

@@ -11,4 +11,4 @@ The front matter has a key that the specification does not define, at the top le
 
 Home: [format](../../architecture/format.md#6-front-matter).
 
-Specified, not built: no case yet.
+Cases: [val-meta-unknown-key-001](../../../conformance/cases/val/val-meta-unknown-key-001.json), [val-meta-unknown-key-002](../../../conformance/cases/val/val-meta-unknown-key-002.json).

@@ -11,4 +11,4 @@ A `:::` container line is in the body. It has no function in v1. A layout contai
 
 Home: [format](../../architecture/format.md#9-reserved-containers).
 
-Specified, not built: no case yet.
+Cases: [val-syntax-container-reserved-001](../../../conformance/cases/val/val-syntax-container-reserved-001.json).

@@ -1,0 +1,26 @@
+{
+  "id": "val-id-missing-002",
+  "requirement": "R-VAL-003",
+  "classes": ["validator"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntavola: \"1.0\"\ntitle: Note\ndescription: A short note for the case.\ndate: 2026-12-29\nextensions:\n  acme.chart: \"2.1.0 sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\ntopics:\n  - cases\naudience:\n  - testers\n---\n\n# Note\n\n```acme.chart\ntitle: Sales\n```\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root"
+    },
+    "diagnostics": [
+      {
+        "rule": "id.missing",
+        "severity": "error",
+        "location": {
+          "startLine": 16,
+          "startColumn": 1
+        }
+      }
+    ]
+  }
+}

@@ -11,4 +11,4 @@ A plain-mode file has no front matter, so search tools cannot filter it.
 
 Home: [format](../../architecture/format.md#6-front-matter).
 
-Specified, not built: no case yet.
+Cases: [val-meta-front-matter-missing-001](../../../conformance/cases/val/val-meta-front-matter-missing-001.json), [val-syntax-encoding-001](../../../conformance/cases/val/val-syntax-encoding-001.json).

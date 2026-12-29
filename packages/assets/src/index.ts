@@ -10,3 +10,4 @@ export {
   type AssetStatus,
   parseAssetSection,
 } from "./parse-asset-section.ts";
+export { hashSha256 } from "./hash-sha256.ts";
