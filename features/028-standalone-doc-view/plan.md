@@ -54,7 +54,7 @@ flowchart LR
 
 ## 3. Test strategy
 
-Each browser test opens `packages/view/dist/tavola-viewer.html` from a `file:` URL, then sets a file on the picker input. Fixtures sit in `packages/view/test/browser/fixtures/`. S-012 uses the Chrome DevTools Protocol for the CPU throttle.
+Each browser test opens `packages/view/dist/tavola-viewer.html` from a `file:` URL, then sets a file on the picker input. Fixtures sit in `packages/view/test/browser/fixtures/`. S-012 uses the Chrome DevTools Protocol for the CPU throttle. S-012 measures each first screen time in the page, from the change event of the file picker to the first paint after the doc view joins the page. Each open uses a new browser context, and the median of three opens counts. The test tool sends the file over that protocol, so a clock outside the page would count that transfer.
 
 | Scenario | Layer | Test file |
 |---|---|---|
@@ -77,6 +77,7 @@ Layer 1 unit tests in `packages/view/test/unit/` cover the link kinds, the sort 
 | A build script with CSP hashes and budgets | S-009, S-012 | A hand-written CSP breaks at each code change. |
 | A Playwright project for `packages/view/test/browser` | S-001 to S-012 | The `chromium` project tests core only. |
 | A `view-speed` Playwright project, run alone after the others | S-012, R1-SEC-02 | Timing tests that share the CPU with other tests fail at random. |
+| `timeFirstScreen` and `median` in `test/browser/support/first-screen.ts` | S-012, issue 65 | One timed open failed at random on CI. Each of the three timed opens needs a new browser context, and a helper keeps the test body short. |
 
 No new dependency. esbuild is already a root dev dependency.
 
