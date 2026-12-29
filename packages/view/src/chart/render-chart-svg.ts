@@ -3,6 +3,7 @@
  * elements of the six shapes and `clipPath`, and sets only the attributes of scene format §4. Each
  * value comes from numbers, a theme colour or a fixed word. Text goes in through `textContent`.
  */
+import { toCssFontList } from "./to-css-font-list.ts";
 import {
   CATEGORY_ROLES,
   type ChartThemeConfig,
@@ -261,6 +262,7 @@ function labelNode(element: SVGElement, node: SceneNode, scene: Scene): void {
  */
 export function renderChartSvg(scene: Scene, options: ChartSvgOptions): SVGElement {
   const colours = buildRoleColours(options.theme);
+  const font = toCssFontList(options.theme.font);
   const svg = makeSvgElement("svg", [
     ["viewBox", `0 0 ${toNumberText(scene.width)} ${toNumberText(scene.height)}`],
     ["width", toNumberText(scene.width)],
@@ -275,8 +277,7 @@ export function renderChartSvg(scene: Scene, options: ChartSvgOptions): SVGEleme
   const elements: SVGElement[] = [];
   for (const [index, node] of scene.nodes.entries()) {
     const { shape } = node;
-    const element =
-      shape.kind === "group" ? makeSvgElement("g") : buildShape(shape, options.theme.font);
+    const element = shape.kind === "group" ? makeSvgElement("g") : buildShape(shape, font);
     if (shape.kind === "group") {
       if (node.translate !== undefined) {
         setSvgAttribute(
