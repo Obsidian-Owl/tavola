@@ -26,7 +26,13 @@
         "src/viewer/viewer.ts",
         "src/viewer/parse-worker.ts"
       ],
-      "project": ["src/**/*.ts", "scripts/**/*.ts", "test/**/*.ts"]
+      "project": ["src/**/*.ts", "scripts/**/*.ts", "test/**/*.ts"],
+      "ignoreDependencies": [
+        "@fontsource-variable/fraunces",
+        "@fontsource-variable/inter",
+        "@fontsource-variable/jetbrains-mono",
+        "@fontsource-variable/source-serif-4"
+      ]
     },
     "tools/conformance": {
       "entry": ["src/node-adapter.ts", "src/binary-adapter.ts"],

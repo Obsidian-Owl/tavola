@@ -362,7 +362,8 @@
           "SEC-03",
           "SEC-08",
           "SEC-17",
-          "U76"
+          "U76",
+          "U80"
         ]
       },
       "controls": {
@@ -407,6 +408,21 @@
                 "description": "The standalone viewer parses each untrusted file in a Worker and ends it at the parse time limit.",
                 "decision": "SEC-17",
                 "home": "docs/architecture/pins.md#10-resource-limits"
+              }
+            }
+          ]
+        },
+        "typed-theme": {
+          "description": "A theme reaches the page only as typed CSS custom properties, set through the CSSOM. A failed theme gives the built-in look.",
+          "requirements": [
+            {
+              "requirement-url": "https://obsidian-owl.github.io/tavola/calm/controls/decision.requirement.json",
+              "config": {
+                "control-id": "typed-theme",
+                "name": "Typed theme",
+                "description": "A theme reaches the page only as typed CSS custom properties, set through the CSSOM. A failed theme gives the built-in look.",
+                "decision": "VIE-14",
+                "home": "docs/architecture/themes-and-pdf.md#4-theme-compiler"
               }
             }
           ]

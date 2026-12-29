@@ -5,6 +5,8 @@
 import { hasMagicBytes } from "@tavola/assets";
 import { parse } from "@tavola/core";
 import { isRasterAsset } from "../doc/build-link.ts";
+import { compileTheme } from "../theme/compile-theme.ts";
+import { pickTheme } from "../theme/pick-theme.ts";
 import { isWithinPixelLimit } from "./read-image-size.ts";
 
 interface ParseRequest {
@@ -42,5 +44,12 @@ addEventListener("message", (event: MessageEvent<unknown>) => {
     if (!hasMagicBytes(asset.mediaType, assetData)) continue;
     if (isWithinPixelLimit(asset.mediaType, assetData)) images.push([asset.path, assetData]);
   }
-  postMessage({ tree, diagnostics, assets: images });
+  // The theme is picked and compiled here, so a theme asset is read under the time limit too.
+  const picked = pickTheme(tree, assetBytes);
+  const theme = {
+    name: picked.name,
+    compiled: compileTheme(picked.contexts),
+    fallback: picked.fallback,
+  };
+  postMessage({ tree, diagnostics, assets: images, theme });
 });
