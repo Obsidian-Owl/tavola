@@ -407,8 +407,8 @@ Diagnostic messages and search use these limits.
 | Python wrapper | 90% | 85% | No target |
 
 - A pull request MUST NOT lower the line coverage of a package by more than 0.5 percentage points (ENG-10).
-- Stryker runs on the changed files of `@tavola/core`, `@tavola/assets` and `@tavola/schemas` in each pull request, within its [§9](#9-time-budgets) time budget. It reports the score and does not block the merge. A full run happens each Sunday (ENG-10).
-- The mutation scores of this table count the `all` test set: the unit tests, the conformance cases and the scenario tests of the code (U53).
+- Stryker scores the changed files of the first-row packages in each pull request. At its [§9](#9-time-budgets) budget it stops and scores only the tested mutants: a partial score proves no target. A full run happens each Sunday (ENG-10).
+- The mutation scores of this table count the `all` test set: unit tests, conformance cases and the scenario tests of the code (U53).
 - If the mutation score of these three packages stays below 70% for two weeks in M2, the M2 target covers the safety stages only (ENG-10).
 - A visual test fails at a pixel difference of 0.5% or more in any browser engine, in the pinned Playwright image (ENG-12).
 - Each property runs 100 times in each pull request, with a fixed seed in the log (ENG-11).
