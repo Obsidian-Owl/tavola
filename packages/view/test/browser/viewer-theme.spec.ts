@@ -1,6 +1,7 @@
 /* oxlint-disable no-await-in-loop -- browser steps run in order, one after another */
-import { readFileSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { gzipSync } from "node:zlib";
 import { expect, type Page, test } from "@playwright/test";
 import { openViewer, readFixture, showFile, VIEWER_PATH } from "./support/open-viewer.ts";
 
@@ -173,7 +174,8 @@ test("031/S-009 a theme that names bundled fonts gets them, from data URLs", asy
   expect(faces.loaded).toEqual(expect.arrayContaining(["Fraunces", "Inter"]));
   expect(faces.sources.length).toBe(4);
   for (const source of faces.sources) expect(source).toMatch(/^url\("data:font\/woff2;base64,/);
-  expect(statSync(VIEWER_PATH).size).toBeLessThanOrEqual(1_250 * 1024);
+  // Pins §8 budgets are gzip sizes.
+  expect(gzipSync(readFileSync(VIEWER_PATH)).length).toBeLessThanOrEqual(1_250 * 1024);
   await saveScreenshot(page, "031-S-009");
 });
 
