@@ -300,7 +300,8 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
         stderr: "",
       };
     }
-    const { set, note } = fitMutationSet(root, asked, cap, files, limit);
+    const { set, note, timedOut } = fitMutationSet(root, asked, cap, files, limit);
+    if (timedOut) return { code: 0, stdout: note, stderr: "" };
     const before = guardInPlace(
       root,
       set,

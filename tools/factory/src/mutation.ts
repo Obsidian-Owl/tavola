@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, realpathSync, rmSync } from "node:fs";
-import { join, relative } from "node:path";
+import { isAbsolute, join, relative, resolve } from "node:path";
 import { changedFiles, git } from "./git.ts";
 import { field, isRecord } from "./json.ts";
 
@@ -79,19 +79,34 @@ export function listMutationFiles(
   return paths.filter((path) => source.test(path) && existsSync(join(root, path))).toSorted();
 }
 
-/** The path of the JSON report that a Stryker config writes. */
-export function findReportPath(root: string, config: string): string {
-  return findConfigPath(loadStrykerConfig(root, config), config, "jsonReporter", "fileName");
-}
-
 function loadStrykerConfig(root: string, config: string): unknown {
   return JSON.parse(readFileSync(join(root, config), "utf8"));
 }
 
-function findConfigPath(parsed: unknown, config: string, reporter: string, key: string): string {
-  const path = field(field(parsed, reporter), key);
-  if (typeof path !== "string") throw new Error(`${config} has no ${reporter}.${key}`);
-  return path;
+/** A path of a Stryker config, checked to lie inside the repository, so a recursive delete stays there. */
+function getConfigPath(
+  root: string,
+  config: string,
+  parsed: unknown,
+  keys: readonly [string, string],
+): string {
+  const path = field(field(parsed, keys[0]), keys[1]);
+  if (typeof path !== "string") throw new Error(`${config} has no ${keys.join(".")}`);
+  return checkInside(root, config, path);
+}
+
+/** The temporary folder of a Stryker config, with Stryker's own default when the config names none. */
+function getTempDir(root: string, config: string, parsed: unknown): string {
+  const name = field(parsed, "tempDirName");
+  return checkInside(root, config, typeof name === "string" ? name : ".stryker-tmp");
+}
+
+function checkInside(root: string, config: string, path: string): string {
+  const inside = relative(root, resolve(root, path));
+  if (inside === "" || inside.startsWith("..") || isAbsolute(inside)) {
+    throw new Error(`${config} names ${JSON.stringify(path)}, which is not inside the repository`);
+  }
+  return join(root, inside);
 }
 
 /** The parsed JSON of a file, or `undefined` when a stop signal cut its write short. */
@@ -198,27 +213,31 @@ export function fitMutationSet(
   cap: number | undefined,
   files: readonly string[],
   limit?: TimeLimit,
-): { set: MutationSet; note: string } {
-  if (cap === undefined || asked !== "all") return { set: asked, note: "" };
+): { set: MutationSet; note: string; timedOut: boolean } {
+  if (cap === undefined || asked !== "all") return { set: asked, note: "", timedOut: false };
+  const { config } = MUTATION_SETS.all;
+  const tempDir = getTempDir(root, config, loadStrykerConfig(root, config));
+  const sandboxes = listEntries(tempDir);
   const dryRun = spawnSync(
     "pnpm",
-    [
-      "exec",
-      "stryker",
-      "run",
-      MUTATION_SETS.all.config,
-      "--mutate",
-      files.join(","),
-      "--dryRunOnly",
-    ],
+    ["exec", "stryker", "run", config, "--mutate", files.join(","), "--dryRunOnly"],
     { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", 2], ...timeoutOption(limit) },
   );
+  if (limit !== undefined && isTimedOut(dryRun.error)) {
+    removeNewEntries(tempDir, sandboxes);
+    return {
+      set: "unit",
+      note: `The run stopped at its time limit of ${formatMinutes(limit.minutes)} while it counted the mutants of the all set, so no mutant ran.\n`,
+      timedOut: true,
+    };
+  }
   const count = readMutantCount(dryRun.stdout ?? "");
-  if (count !== undefined && count <= cap) return { set: "all", note: "" };
+  if (count !== undefined && count <= cap) return { set: "all", note: "", timedOut: false };
   const made = count === undefined ? "an unknown number of" : String(count);
   return {
     set: "unit",
     note: `The all set would make ${made} mutants, over the cap of ${cap}, so the unit set ran.\n\n`,
+    timedOut: false,
   };
 }
 
@@ -252,11 +271,11 @@ export function runStryker(
 ): StrykerRun | undefined {
   const { config } = MUTATION_SETS[set];
   const parsed = loadStrykerConfig(root, config);
-  const reportPath = join(root, findConfigPath(parsed, config, "jsonReporter", "fileName"));
-  const eventsPath = findConfigPath(parsed, config, "eventReporter", "baseDir");
-  const tempDir = join(root, findTempDir(parsed));
+  const reportPath = getConfigPath(root, config, parsed, ["jsonReporter", "fileName"]);
+  const eventsPath = getConfigPath(root, config, parsed, ["eventReporter", "baseDir"]);
+  const tempDir = getTempDir(root, config, parsed);
   rmSync(reportPath, { force: true });
-  rmSync(join(root, eventsPath), { recursive: true, force: true });
+  rmSync(eventsPath, { recursive: true, force: true });
   const sandboxes = listEntries(tempDir);
   // Stryker's own output goes to standard error, so standard output holds only the table. Through
   // pnpm, a nested `pnpm exec` in a sandbox does not install into the shared node_modules. At the
@@ -269,25 +288,22 @@ export function runStryker(
   if (limit !== undefined && isTimedOut(stryker.error)) {
     // A stopped run leaves its sandbox, a copy of the repository that links back to node_modules.
     // An in-place run keeps its backups there, and restores them itself on the signal.
-    if (!MUTATION_SETS[set].inPlace) {
-      for (const path of listEntries(tempDir)) {
-        if (!sandboxes.includes(path)) rmSync(path, { recursive: true, force: true });
-      }
-    }
-    return { report: loadEventReport(root, eventsPath), stoppedAt: limit.minutes };
+    if (!MUTATION_SETS[set].inPlace) removeNewEntries(tempDir, sandboxes);
+    return { report: loadEventReport(root, relative(root, eventsPath)), stoppedAt: limit.minutes };
   }
   if (stryker.status !== 0 || !existsSync(reportPath)) return undefined;
   return { report: JSON.parse(readFileSync(reportPath, "utf8")), stoppedAt: undefined };
 }
 
-/** The temporary folder of a Stryker config, with Stryker's own default when the config names none. */
-function findTempDir(parsed: unknown): string {
-  const name = field(parsed, "tempDirName");
-  return typeof name === "string" ? name : ".stryker-tmp";
-}
-
 function listEntries(dir: string): string[] {
   return existsSync(dir) ? readdirSync(dir).map((entry) => join(dir, entry)) : [];
+}
+
+/** Removes the entries of a folder that were not there before, such as the sandbox of a stopped run. */
+function removeNewEntries(dir: string, before: readonly string[]): void {
+  for (const path of listEntries(dir)) {
+    if (!before.includes(path)) rmSync(path, { recursive: true, force: true });
+  }
 }
 
 function isTimedOut(error: Error | undefined): boolean {
