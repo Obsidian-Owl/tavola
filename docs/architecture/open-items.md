@@ -1,6 +1,6 @@
 # Open items
 
-**Status:** current. **Purpose:** the open items O1 to O46, O49, O50, O53, O54, O59 and O62, each with one owner role, one due milestone and the gate that needs it. **Owner:** specification editor.
+**Status:** current. **Purpose:** the open items O1 to O46, O49, O50, O53, O54, O59, O62 and O64, each with one owner role, one due milestone and the gate that needs it. **Owner:** specification editor.
 
 Each open item has one owner role and one due milestone. If the owner role cannot close an item by its due milestone, it records a new date here. A closed item names the file that closes it. The [roadmap](roadmap.md) gives the milestones.
 
@@ -58,3 +58,4 @@ The Gates column names the exit criterion or platform gate of [roadmap §2](road
 | O54 | Should a Tavola file have an encrypted form, opened with a passphrase or by named recipients? It would use an open envelope format, such as age, and no new cryptography. Mail filters quarantine files that they cannot scan, so the item also asks how such a file travels (U69). | Security lead | v1.1 | None | Open |
 | O59 | The standalone viewer refuses every AVIF image, because an `ispe` box need not match the coded frame or the grid output. Which check finds the real decode size before a decode, so AVIF images can show (SL-21, pins §10)? | Security lead | M2 | SL-26 | Open |
 | O62 | A wide GFM table over many rows can crash a Chromium tab from a 59 KiB file. The standalone viewer shows at most 200 columns, the CSV dataset limit of pins §10. Should the format set a column limit for every GFM table? | Specification editor | M2 | SL-27 | Open |
+| O64 | Should v1 charts colour marks by value, filter series from the legend, or move? The SL-77 experiment asks for all three. A value colour needs a legend ramp, but a scene has no gradients. Components §4 and §8 rule out the legend filter and motion. | Specification editor | M2 | None | Open |

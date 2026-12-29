@@ -209,11 +209,14 @@ flowchart LR
 ```mermaid
 flowchart LR
   accTitle: M2 slices
-  accDescr: The doc view needs rich blocks and the frame sandbox. Theme, chart, Mermaid, placeholder, browser modes, policy, link check and hidden content slices build on the doc view. The validator needs rich blocks and the binary, and the LSP and Agent Skill build on it. Layout blocks build on the doc view, the theme and their specification contract. The HTML comparison pilot follows the layout blocks. The viewer web app needs the browser modes. The 0.5.0 release follows the renderer slices and the LSP.
+  accDescr: The doc view needs rich blocks and the frame sandbox. Theme, chart, Mermaid, placeholder, browser modes, policy, link check and hidden content slices build on the doc view. Chart interaction, annotations and reference rules follow the chart slice. The validator needs rich blocks and the binary, and the LSP and Agent Skill build on it. Layout blocks build on the doc view, the theme and their specification contract. The HTML comparison pilot follows the layout blocks. The viewer web app needs the browser modes. The 0.5.0 release follows the renderer slices and the LSP.
   S10["SL-10 Rich blocks"] --> S21["SL-21 Doc view"]
   S16["SL-16 Frame sandbox"] --> S21
   S21 --> S22["SL-22 Theme file"]
   S21 --> S23["SL-23 Dataset and chart"]
+  S23 --> S79["SL-79 Chart interaction"]
+  S23 --> S80["SL-80 Chart annotations"]
+  S23 --> S76
   S21 --> S24["SL-24 Mermaid block"]
   S21 --> S25["SL-25 Placeholder and access"]
   S21 --> S26["SL-26 Browser modes"]
@@ -224,7 +227,7 @@ flowchart LR
   S22 & S62 --> S63["SL-63 Layout blocks"]
   S63 --> S67(["SL-67 HTML comparison pilot"])
   S26 --> S37["SL-37 Viewer web app"]
-  S26 & S25 & S30 & S37 & S63 & S72 & S73 --> S31[["SL-31 Release 0.5.0"]]
+  S26 & S25 & S30 & S37 & S63 & S72 & S73 & S79 & S80 --> S31[["SL-31 Release 0.5.0"]]
   S28 --> S31
   S10 --> S27["SL-27 Validator"]
   S13{{"SL-13 Binary"}} --> S27
@@ -241,14 +244,16 @@ flowchart LR
 |---|---|---|---|---|---|
 | SL-21 | Doc view: `@tavola/view` shows a file in the standalone viewer | SL-10, SL-16, SL-55, SL-59 | `packages/view/` | The [doc view contract](views-and-deck.md#8-page-contract-doc-view-and-deck-view) holds in Chromium. EXP-07 reports. The EXP-03 image channels LC17 and LC18 pass in Chromium. | Done: [028-standalone-doc-view](../../features/028-standalone-doc-view/brief.md#1-problem) |
 | SL-22 | Theme file: a DTCG theme styles every page | SL-21, SL-27 | `packages/view/` theme code | The theme cases for the [theme rules](themes-and-pdf.md#2-theme-file) pass, with the contrast gate. Each `theme` rule has a Validator class case (U78). | Ready |
-| SL-23 | Dataset and chart blocks | SL-21 | `packages/chart/` | The [chart](components.md#4-the-chart-block) and [dataset](components.md#3-the-dataset-block) cases pass | Ready |
+| SL-23 | Dataset and chart blocks | SL-21 | `packages/chart/`, the CSV reader in `packages/core/` | The [chart](components.md#4-the-chart-block) and [dataset](components.md#3-the-dataset-block) cases pass, except for SL-79 | In flight: [033-chart-blocks](../../features/033-chart-blocks/brief.md#1-problem) |
+| SL-79 | Chart interaction | SL-23 | Chart code in `packages/view/` | The interactions of components §4 hold | Not ready |
+| SL-80 | Chart annotations (U82) | SL-23 | `packages/chart/`, the `chart` schema | Each new `chart` key has a case | Not ready |
 | SL-24 | Mermaid block | SL-21, SL-07, SL-27 | `packages/diagram/` | The [Mermaid block](components.md#5-the-mermaid-block) cases pass within its chunk budget, O41 is closed, and the elkjs notice of U49 ships. Its two diagram rules have Validator class cases (U78). | Ready |
 | SL-25 | Placeholder, fallback and accessibility | SL-21 | `packages/view/` fallback code | The axe-core gate passes. EXP-11 reports. | Ready |
 | SL-26 | Browser modes: embedded, restricted and three browser engines | SL-21 | `packages/view/` entry points | The [mode tests](browser.md#8-tests-for-each-browser-mode) pass. EXP-03 passes in Firefox and WebKit. O4 closes. | Ready |
 | SL-27 | Validator: diagnostics, SARIF and `tavola check` | SL-10, SL-13, SL-55, SL-59 | Validator code in `packages/core/`, the `check` commands in `packages/cli/` | Each rule of its part of [U78](decision-register.md#owner-decisions-u) has a Validator class case. `id.removed` needs a base file, so scenario S-007 proves it. `syntax.block-unknown-newer` waits for O49. | Done |
 | SL-74 | Fixes and fence repair: `--fix`, `--diff`, `--degrade` and the six repair steps | SL-27 | Fix code in `packages/core/`, the fix flags in `packages/cli/` | Each fix of the [registry](../spec/rules.md#registry) and each [fence repair](validator.md#6-fence-repair) step has a case | Ready |
 | SL-75 | Safety and accessibility rules | SL-27 | Safety and accessibility rule code in `packages/core/` | Each `safety` and `a11y` rule has a Validator class case | Ready |
-| SL-76 | Reference and content rules, with the dataset CSV reader | SL-27 | Reference and content rule code in `packages/core/` | Each `ref` and `content` rule of U78 has a Validator class case | Ready |
+| SL-76 | Reference and content rules, on the CSV reader of SL-23 | SL-27, SL-23 | Reference and content rule code in `packages/core/` | Each `ref` and `content` rule of U78 has a Validator class case | Not ready |
 | SL-28 | LSP | SL-27, SL-74 | `packages/lsp/` | The LSP speed budget of [pins §9](pins.md#9-time-budgets) holds | Not ready |
 | SL-29 | Agent Skill and agent view | SL-27, SL-74 | `skill/tavola/` | The [Agent Skill](validator.md#7-agent-skill) and the [agent view](validator.md#8-agent-view) cases pass | Not ready |
 | SL-30 | Policy and consent: the policy gate, the decision report and the data prompt | SL-21, SL-27 | Policy code in `packages/view/` | The [policy rules](data-policy.md#6-organisation-policy) show their decision report (U11). EXP-04 reports. `policy.unknown-key` has a case (U78). | Ready |
@@ -258,7 +263,7 @@ flowchart LR
 | SL-63 | Layout blocks in the doc view | SL-21, SL-22, SL-62 | Layout code in `packages/view/` | The layout block cases pass in the doc view, with the axe-core gate. The viewer shows a closed section as security §8 says. | Not ready |
 | SL-67 | HTML comparison pilot: EXP-22 on doc-view briefs (U70) | SL-63 | A branch | The pilot report checks the EXP-22 method and gives first scores | Not ready |
 | SL-37 | Viewer web app, straight after the doc view (U71) | SL-26 | The web app folder that its plan names | The Browser Viewer class passes for the app. O6 closes. | Not ready |
-| SL-31 | Release 0.5.0: the M2 platform gate | SL-21 to SL-30, SL-37, SL-63, SL-72 to SL-76 | `.github/` | The M2 rows of the [platform gate](roadmap.md#22-platform-gates) hold | Not ready |
+| SL-31 | Release 0.5.0: the M2 platform gate | SL-21 to SL-30, SL-37, SL-63, SL-72 to SL-76, SL-79, SL-80 | `.github/` | The M2 rows of the [platform gate](roadmap.md#22-platform-gates) hold | Not ready |
 | SL-32 | VS Code client | SL-28 | `packages/vscode/` | O31 closes "yes", and the client ships. Else Dropped. | Not ready |
 
 ## 7. M3: deck, PDF and pre-rendered mode

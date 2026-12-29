@@ -5,7 +5,7 @@
 > - **Who:** readers of Tavola files with data, the agents that write them, and the project lead, who approves this brief.
 > - **Decision:** Feature lane, with an appetite of 1,500 lines of code and config. Chart interaction moves to SL-79. The annotation keys that SL-77 asks for go to SL-80, if the project lead chooses a format change.
 
-**Status:** draft. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [components §3 and §4](../../docs/architecture/components.md#3-the-dataset-block), [engine config §2](../../docs/spec/engine-config.md#2-vega-lite-and-vega), [scene format](../../docs/spec/scene-format.md#2-scene-types).
+**Status:** approved by the project lead on 29 December 2026. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [components §3 and §4](../../docs/architecture/components.md#3-the-dataset-block), [engine config §2](../../docs/spec/engine-config.md#2-vega-lite-and-vega), [scene format](../../docs/spec/scene-format.md#2-scene-types).
 
 ## 1. Problem
 
@@ -61,6 +61,6 @@ The spec freezes at 0.9 (SL-43), so SL-80 can add keys to `chart` 1.0 itself.
 | The style still looks stock | SL-77 shows the same gap | The verify report shows the six types in light and dark beside SL-77's chart exemplars |
 | The diff exceeds the appetite | The review takes too long | Over twice the appetite, go back to the project lead (U36) |
 
-## 6. Next step
+## 6. Approval
 
-The project lead approves the lane, the appetite and the split, and chooses when SL-80 runs. Then run `/speckit-specify`.
+The project lead approved the brief as drafted, with the split, on 29 December 2026. Chart interaction moves to SL-79, and SL-76 uses this slice's reader. The project lead also chose chart annotations as the next slice, SL-80. U82 records both choices. Next: `/speckit-specify`.
