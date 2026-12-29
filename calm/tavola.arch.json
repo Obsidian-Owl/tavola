@@ -361,6 +361,7 @@
         "decisions": [
           "SEC-03",
           "SEC-08",
+          "SEC-13",
           "SEC-17",
           "U76"
         ]
@@ -410,6 +411,36 @@
               }
             }
           ]
+        },
+        "scene-check": {
+          "description": "The renderer checks each scene before it builds SVG, and builds only the elements and attributes of scene format section 4.",
+          "requirements": [
+            {
+              "requirement-url": "https://obsidian-owl.github.io/tavola/calm/controls/decision.requirement.json",
+              "config": {
+                "control-id": "scene-check",
+                "name": "Scene check",
+                "description": "The renderer checks each scene before it builds SVG, and builds only the elements and attributes of scene format section 4.",
+                "decision": "SEC-13",
+                "home": "docs/spec/scene-format.md#3-scene-check"
+              }
+            }
+          ]
+        },
+        "chart-time-limit": {
+          "description": "The renderer ends a chart run in the Scene frame at the chart time limit and shows the failure display.",
+          "requirements": [
+            {
+              "requirement-url": "https://obsidian-owl.github.io/tavola/calm/controls/decision.requirement.json",
+              "config": {
+                "control-id": "chart-time-limit",
+                "name": "Chart time limit",
+                "description": "The renderer ends a chart run in the Scene frame at the chart time limit and shows the failure display.",
+                "decision": "SEC-17",
+                "home": "docs/architecture/pins.md#10-resource-limits"
+              }
+            }
+          ]
         }
       }
     },
@@ -424,8 +455,26 @@
         ],
         "owner-role": "Renderer lead",
         "decisions": [
+          "CMP-04",
           "SEC-13"
         ]
+      },
+      "controls": {
+        "locked-profile": {
+          "description": "The chart compiler checks each spec against the locked Vega-Lite profile before the view sends it to the Scene frame.",
+          "requirements": [
+            {
+              "requirement-url": "https://obsidian-owl.github.io/tavola/calm/controls/decision.requirement.json",
+              "config": {
+                "control-id": "locked-profile",
+                "name": "Locked profile",
+                "description": "The chart compiler checks each spec against the locked Vega-Lite profile before the view sends it to the Scene frame.",
+                "decision": "CMP-04",
+                "home": "docs/spec/engine-config.md#21-the-locked-vega-lite-profile"
+              }
+            }
+          ]
+        }
       }
     },
     {

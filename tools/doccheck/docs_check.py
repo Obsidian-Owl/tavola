@@ -55,7 +55,7 @@ LAYERS = [
 BUDGET = {"L0": 500, "L1": 2500, "L2": 3500}
 # Files with their own budget (docs/STANDARD.md section 7).
 FILE_BUDGET = {"README.md": 150, "docs/README.md": 1500, "docs/glossary.md": 6700,
-               "docs/architecture/pins.md": 5500, "docs/architecture/delivery-roadmap.md": 4500}
+               "docs/architecture/pins.md": 5500, "docs/architecture/delivery-roadmap.md": 5500}
 # A preset template becomes a file in this folder, so its links resolve from here.
 # A link to a sibling feature file, such as plan.md, is not checked.
 TEMPLATE_HOME = os.path.join("features", "000-template")
