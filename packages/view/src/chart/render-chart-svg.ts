@@ -202,8 +202,8 @@ function fitText(content: string, maxWidth: number, font: string): string {
   const context = measure;
   const width = (text: string): number => context.measureText(text).width;
   if (width(content) <= maxWidth) return content;
-  // The longest start that fits with the ellipsis, by halving, in whole code points.
-  const points = [...content];
+  // The longest start that fits with the ellipsis, by halving, in whole graphemes.
+  const points = Array.from(new Intl.Segmenter().segment(content), ({ segment }) => segment);
   let [low, high] = [0, points.length];
   while (low < high) {
     const middle = Math.ceil((low + high) / 2);
