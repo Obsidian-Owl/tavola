@@ -5,7 +5,7 @@
 > - **Who:** writers and agents who lay out reports, readers on wide and narrow screens, the deck session (SL-33) and the project lead.
 > - **Decision:** Feature lane, with an appetite of 950 lines of code and config. It adds two small format items from EXP-23: a highlighted card and a kpi trend line.
 
-**Status:** draft, waiting for the project lead. **Read next:** [layout blocks](../../docs/spec/layout-blocks.md#1-layout-containers), [views and deck §8](../../docs/architecture/views-and-deck.md#8-page-contract-doc-view-and-deck-view), [security §8](../../docs/architecture/security.md#8-hidden-content-and-agent-input).
+**Status:** approved as drafted by the project lead on 30 December 2026. **Read next:** [layout blocks](../../docs/spec/layout-blocks.md#1-layout-containers), [views and deck §8](../../docs/architecture/views-and-deck.md#8-page-contract-doc-view-and-deck-view), [security §8](../../docs/architecture/security.md#8-hidden-content-and-agent-input).
 
 ## 1. Problem
 
@@ -31,7 +31,7 @@ The slice has three parts:
 - **KPI tiles.** A `kpi` block draws a row of tiles, with its title and description. Each tile shows its label, its value in the display type of SL-22, and its change text. A `tone` adds the `positive` or `negative` colour role beside the change text, never in place of it. A `kpi` block with `status` `invalid` keeps its source fallback.
 - **Format items and the axe-core gate.** See the list below. A browser test runs axe-core on each layout fixture, in light and dark, and needs zero serious or critical issues. It adds `@axe-core/playwright` 4.14.1, as [pins §7.1](../../docs/architecture/pins.md#71-pinned-tools) already names.
 
-The two format items, if the project lead chooses them:
+The project lead chose both format items on 30 December 2026:
 
 1. **Highlighted card.** A `grid` takes `highlight=N`, the number of one card, from 1 to the pins limit of 24. That card gets an accent edge and a raised surface. The card's own text states why, such as "Recommended", by the colour rule of layout blocks §7. A bad value gives `status` `invalid`.
 2. **KPI trend.** A tile takes an optional `trend` list of 2 to 52 numbers, oldest first. The viewer draws a small line beside the value, and gives it a text alternative with the first and last values. Viewer code draws it, not the chart engine.
@@ -57,4 +57,4 @@ The two format items, if the project lead chooses them:
 
 ## 5. Approval
 
-Waiting for the project lead: the brief, and the choice of the two format items.
+The project lead approved the brief as drafted, in the Feature lane, on 30 December 2026. They chose both format items, which the plan records in U83. Next: `/speckit-specify`.
