@@ -137,6 +137,9 @@ interface RawField {
 const PLAIN_FIELD = /[^,\r\n]*/uy;
 
 /** The `dataset` block limits of pins §10, checked before the rows are read (security §7). */
+/** Dataset CSV §1: a header name has 1 to 64 characters (pins §10) and no control character. */
+const NAME_LENGTH = 64;
+const CONTROL = /\p{Cc}/u;
 const LIMITS = { bytes: 512 * 1024, records: 10_000, columns: 64, fieldLength: 2_000 };
 
 /** Removes spaces and tabs at both ends of an unquoted field. */
@@ -265,6 +268,16 @@ class DiagnosticList {
   }
 }
 
+const NO_FIELD = "The header name has no field with a type.";
+
+/** The problem with one header name by dataset CSV §1, if it has one. */
+function findNameProblem(name: string, names: Set<string>): string | undefined {
+  if (name === "" || names.has(name)) return "The header has an empty or repeated name.";
+  if (Array.from(name).length > NAME_LENGTH || CONTROL.test(name))
+    return "The header name is over 64 characters or has a control character.";
+  return undefined;
+}
+
 /** The columns of the header record, with a problem for each name that breaks dataset CSV §1. */
 function buildColumns(
   header: RawField[],
@@ -275,11 +288,8 @@ function buildColumns(
   const names = new Set<string>();
   for (const { text: name } of header) {
     const field = Object.hasOwn(fields, name) ? toFieldEntry(fields[name]) : undefined;
-    if (name === "" || names.has(name)) {
-      diagnosticList.add(0, name, "The header has an empty or repeated name.");
-    } else if (field === undefined) {
-      diagnosticList.add(0, name, "The header name has no field with a type.");
-    }
+    const message = findNameProblem(name, names) ?? (field === undefined ? NO_FIELD : undefined);
+    if (message !== undefined) diagnosticList.add(0, name, message);
     names.add(name);
     columns.push({ ...field, name, type: field?.type ?? "string", title: field?.title ?? name });
   }

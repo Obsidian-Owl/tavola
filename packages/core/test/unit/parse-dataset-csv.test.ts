@@ -139,3 +139,17 @@ test("the 512 KiB limit counts UTF-8 bytes and holds at its edge", () => {
   const over = `${edge}a`;
   expect(findMessage(over, { col: "string" })).toContain("512 KiB");
 });
+
+test("a header name over 64 characters or with a control character gives a header problem", () => {
+  const edge = "é".repeat(64);
+  expect(parseDatasetCsv(`${edge}\n1\n`, { [edge]: "integer" }).diagnostics).toEqual([]);
+  const long = "é".repeat(65);
+  expect(parseDatasetCsv(`${long}\n1\n`, { [long]: "integer" }).diagnostics).toMatchObject([
+    { row: 0, column: long },
+  ]);
+  for (const name of ["a\nb", "a\tb", "a\u007Fb"]) {
+    const result = parseDatasetCsv(`"${name}"\n1\n`, { [name]: "integer" });
+    expect(result.table).toBeUndefined();
+    expect(result.diagnostics).toMatchObject([{ row: 0, column: name }]);
+  }
+});
