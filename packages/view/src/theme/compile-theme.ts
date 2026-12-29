@@ -107,7 +107,7 @@ function getHex(tokens: ThemeTokens, path: string): string {
 function getFonts(tokens: ThemeTokens, path: string): string {
   const value = tokens[path];
   if (value?.type !== "fontFamily") throw new Error(`the theme has no font ${path}`);
-  return value.names.join(", ");
+  return toCssFonts(value.names);
 }
 
 function getNumber(tokens: ThemeTokens, path: string): number {
