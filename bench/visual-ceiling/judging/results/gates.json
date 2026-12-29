@@ -1,0 +1,719 @@
+[
+ {
+  "brief": "B1",
+  "rung": "R1",
+  "bytes": 10679,
+  "authorScript": false,
+  "firstRenderMs": 88,
+  "readyMs": 48,
+  "axe": [],
+  "scriptOffTextChars": 2399,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B1",
+  "rung": "R2",
+  "bytes": 372032,
+  "authorScript": false,
+  "firstRenderMs": 388,
+  "readyMs": 358,
+  "axe": [
+   {
+    "id": "aria-prohibited-attr",
+    "impact": "serious",
+    "n": 18
+   },
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 15
+   }
+  ],
+  "scriptOffTextChars": 3380,
+  "scriptOffImages": 8
+ },
+ {
+  "brief": "B1",
+  "rung": "R3",
+  "bytes": 378924,
+  "authorScript": true,
+  "firstRenderMs": 200,
+  "readyMs": 167,
+  "axe": [
+   {
+    "id": "aria-prohibited-attr",
+    "impact": "serious",
+    "n": 5
+   },
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 15
+   }
+  ],
+  "scriptOffTextChars": 3390,
+  "scriptOffImages": 8
+ },
+ {
+  "brief": "B1",
+  "rung": "R4",
+  "bytes": 744787,
+  "authorScript": true,
+  "firstRenderMs": 488,
+  "readyMs": 241,
+  "axe": [
+   {
+    "id": "aria-prohibited-attr",
+    "impact": "serious",
+    "n": 5
+   },
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 16
+   }
+  ],
+  "scriptOffTextChars": 100,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B1",
+  "rung": "T0",
+  "bytes": 439695,
+  "authorScript": false,
+  "firstRenderMs": 72,
+  "readyMs": 177,
+  "axe": [],
+  "scriptOffTextChars": 0,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B1",
+  "rung": "T1",
+  "bytes": 6857031,
+  "authorScript": false,
+  "firstRenderMs": 1216,
+  "readyMs": 1236,
+  "axe": [],
+  "scriptOffTextChars": 0,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B1",
+  "rung": "T2",
+  "bytes": 6857031,
+  "authorScript": false,
+  "firstRenderMs": 756,
+  "readyMs": 774,
+  "axe": [],
+  "scriptOffTextChars": 0,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B2",
+  "rung": "R1",
+  "bytes": 17797,
+  "authorScript": false,
+  "firstRenderMs": 44,
+  "readyMs": 16,
+  "axe": [],
+  "scriptOffTextChars": 2541,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B2",
+  "rung": "R2",
+  "bytes": 52117,
+  "authorScript": false,
+  "firstRenderMs": 132,
+  "readyMs": 106,
+  "axe": [],
+  "scriptOffTextChars": 2093,
+  "scriptOffImages": 4
+ },
+ {
+  "brief": "B2",
+  "rung": "R3",
+  "bytes": 125999,
+  "authorScript": true,
+  "firstRenderMs": 188,
+  "readyMs": 141,
+  "axe": [],
+  "scriptOffTextChars": 2105,
+  "scriptOffImages": 3
+ },
+ {
+  "brief": "B2",
+  "rung": "R4",
+  "bytes": 350492,
+  "authorScript": true,
+  "firstRenderMs": 364,
+  "readyMs": 167,
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 2
+   }
+  ],
+  "scriptOffTextChars": 0,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B2",
+  "rung": "T0",
+  "bytes": 444737,
+  "authorScript": false,
+  "firstRenderMs": 64,
+  "readyMs": 160,
+  "axe": [],
+  "scriptOffTextChars": 0,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B2",
+  "rung": "T1",
+  "bytes": 6863755,
+  "authorScript": false,
+  "firstRenderMs": 1004,
+  "readyMs": 1213,
+  "axe": [],
+  "scriptOffTextChars": 0,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B2",
+  "rung": "T2",
+  "bytes": 6863755,
+  "authorScript": false,
+  "firstRenderMs": 752,
+  "readyMs": 951,
+  "axe": [],
+  "scriptOffTextChars": 0,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B3",
+  "rung": "R1",
+  "bytes": 14416,
+  "authorScript": false,
+  "firstRenderMs": 252,
+  "readyMs": 228,
+  "axe": [],
+  "scriptOffTextChars": 3854,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B3",
+  "rung": "R2",
+  "bytes": 383525,
+  "authorScript": false,
+  "firstRenderMs": 708,
+  "readyMs": 702,
+  "axe": [
+   {
+    "id": "aria-prohibited-attr",
+    "impact": "serious",
+    "n": 14
+   },
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 28
+   }
+  ],
+  "scriptOffTextChars": 4882,
+  "scriptOffImages": 9
+ },
+ {
+  "brief": "B3",
+  "rung": "R3",
+  "bytes": 392970,
+  "authorScript": true,
+  "firstRenderMs": 220,
+  "readyMs": 146,
+  "axe": [
+   {
+    "id": "aria-prohibited-attr",
+    "impact": "serious",
+    "n": 65
+   },
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 28
+   }
+  ],
+  "scriptOffTextChars": 4882,
+  "scriptOffImages": 9
+ },
+ {
+  "brief": "B3",
+  "rung": "R4",
+  "bytes": 667258,
+  "authorScript": true,
+  "firstRenderMs": 656,
+  "readyMs": 45,
+  "axe": [
+   {
+    "id": "aria-prohibited-attr",
+    "impact": "serious",
+    "n": 65
+   },
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 27
+   }
+  ],
+  "scriptOffTextChars": 84,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B3",
+  "rung": "T0",
+  "bytes": 442537,
+  "authorScript": false,
+  "firstRenderMs": 52,
+  "readyMs": 149,
+  "axe": [],
+  "scriptOffTextChars": 0,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B3",
+  "rung": "T1",
+  "bytes": 6860823,
+  "authorScript": false,
+  "firstRenderMs": 848,
+  "readyMs": 866,
+  "axe": [],
+  "scriptOffTextChars": 0,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B3",
+  "rung": "T2",
+  "bytes": 6861409,
+  "authorScript": false,
+  "firstRenderMs": 876,
+  "readyMs": 892,
+  "axe": [],
+  "scriptOffTextChars": 0,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B4",
+  "rung": "R1",
+  "bytes": 1214650,
+  "authorScript": false,
+  "firstRenderMs": 220,
+  "readyMs": 223,
+  "axe": [],
+  "scriptOffTextChars": 751,
+  "scriptOffImages": 44
+ },
+ {
+  "brief": "B4",
+  "rung": "R2",
+  "bytes": 216179,
+  "authorScript": false,
+  "firstRenderMs": 96,
+  "readyMs": 49,
+  "axe": [],
+  "scriptOffTextChars": 80,
+  "scriptOffImages": 2
+ },
+ {
+  "brief": "B4",
+  "rung": "R3",
+  "bytes": 178255,
+  "authorScript": true,
+  "firstRenderMs": 160,
+  "readyMs": 104,
+  "axe": [],
+  "scriptOffTextChars": 74,
+  "scriptOffImages": 17
+ },
+ {
+  "brief": "B4",
+  "rung": "R4",
+  "bytes": 565661,
+  "authorScript": true,
+  "firstRenderMs": 248,
+  "readyMs": 150,
+  "axe": [],
+  "scriptOffTextChars": 0,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B4",
+  "rung": "T0",
+  "bytes": 476038,
+  "authorScript": false,
+  "firstRenderMs": 52,
+  "readyMs": 164,
+  "axe": [],
+  "scriptOffTextChars": 0,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B4",
+  "rung": "T1",
+  "bytes": 6905492,
+  "authorScript": false,
+  "firstRenderMs": 808,
+  "readyMs": 1050,
+  "axe": [],
+  "scriptOffTextChars": 0,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B4",
+  "rung": "T2",
+  "bytes": 6905492,
+  "authorScript": false,
+  "firstRenderMs": 780,
+  "readyMs": 1026,
+  "axe": [],
+  "scriptOffTextChars": 0,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B5",
+  "rung": "R1",
+  "bytes": 8743,
+  "authorScript": false,
+  "firstRenderMs": 64,
+  "readyMs": 22,
+  "axe": [],
+  "scriptOffTextChars": 2640,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B5",
+  "rung": "R2",
+  "bytes": 1030142,
+  "authorScript": false,
+  "firstRenderMs": 276,
+  "readyMs": 286,
+  "axe": [],
+  "scriptOffTextChars": 3339,
+  "scriptOffImages": 4
+ },
+ {
+  "brief": "B5",
+  "rung": "R3",
+  "bytes": 639395,
+  "authorScript": true,
+  "firstRenderMs": 328,
+  "readyMs": 326,
+  "axe": [],
+  "scriptOffTextChars": 3485,
+  "scriptOffImages": 4
+ },
+ {
+  "brief": "B5",
+  "rung": "R4",
+  "bytes": 1251047,
+  "authorScript": true,
+  "firstRenderMs": 436,
+  "readyMs": 265,
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 3
+   }
+  ],
+  "scriptOffTextChars": 0,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B5",
+  "rung": "T0",
+  "bytes": 439280,
+  "authorScript": false,
+  "firstRenderMs": 52,
+  "readyMs": 151,
+  "axe": [],
+  "scriptOffTextChars": 0,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B5",
+  "rung": "T1",
+  "bytes": 6856479,
+  "authorScript": false,
+  "firstRenderMs": 980,
+  "readyMs": 993,
+  "axe": [],
+  "scriptOffTextChars": 0,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B5",
+  "rung": "T2",
+  "bytes": 6856740,
+  "authorScript": false,
+  "firstRenderMs": 808,
+  "readyMs": 832,
+  "axe": [],
+  "scriptOffTextChars": 0,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B6",
+  "rung": "R1",
+  "bytes": 61751,
+  "authorScript": false,
+  "firstRenderMs": 92,
+  "readyMs": 43,
+  "axe": [],
+  "scriptOffTextChars": 1950,
+  "scriptOffImages": 13
+ },
+ {
+  "brief": "B6",
+  "rung": "R2",
+  "bytes": 114731,
+  "authorScript": false,
+  "firstRenderMs": 148,
+  "readyMs": 118,
+  "axe": [],
+  "scriptOffTextChars": 1786,
+  "scriptOffImages": 25
+ },
+ {
+  "brief": "B6",
+  "rung": "R3",
+  "bytes": 186735,
+  "authorScript": true,
+  "firstRenderMs": 140,
+  "readyMs": 129,
+  "axe": [],
+  "scriptOffTextChars": 1454,
+  "scriptOffImages": 16
+ },
+ {
+  "brief": "B6",
+  "rung": "R4",
+  "bytes": 385034,
+  "authorScript": true,
+  "firstRenderMs": 152,
+  "readyMs": 30,
+  "axe": [],
+  "scriptOffTextChars": 0,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B6",
+  "rung": "T0",
+  "bytes": 437880,
+  "authorScript": false,
+  "firstRenderMs": 60,
+  "readyMs": 162,
+  "axe": [],
+  "scriptOffTextChars": 0,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B6",
+  "rung": "T1",
+  "bytes": 6854611,
+  "authorScript": false,
+  "firstRenderMs": 616,
+  "readyMs": 626,
+  "axe": [],
+  "scriptOffTextChars": 0,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B6",
+  "rung": "T2",
+  "bytes": 6854611,
+  "authorScript": false,
+  "firstRenderMs": 700,
+  "readyMs": 715,
+  "axe": [],
+  "scriptOffTextChars": 0,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B7",
+  "rung": "R1",
+  "bytes": 37380,
+  "authorScript": false,
+  "firstRenderMs": 44,
+  "readyMs": 23,
+  "axe": [],
+  "scriptOffTextChars": 10203,
+  "scriptOffImages": 1
+ },
+ {
+  "brief": "B7",
+  "rung": "R2",
+  "bytes": 259633,
+  "authorScript": false,
+  "firstRenderMs": 336,
+  "readyMs": 316,
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 6
+   },
+   {
+    "id": "scrollable-region-focusable",
+    "impact": "serious",
+    "n": 1
+   }
+  ],
+  "scriptOffTextChars": 2345,
+  "scriptOffImages": 3
+ },
+ {
+  "brief": "B7",
+  "rung": "R3",
+  "bytes": 244637,
+  "authorScript": true,
+  "firstRenderMs": 356,
+  "readyMs": 335,
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 5
+   }
+  ],
+  "scriptOffTextChars": 631,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B7",
+  "rung": "R4",
+  "bytes": 575088,
+  "authorScript": true,
+  "firstRenderMs": 352,
+  "readyMs": 190,
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 7
+   }
+  ],
+  "scriptOffTextChars": 0,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B7",
+  "rung": "T0",
+  "bytes": 438800,
+  "authorScript": false,
+  "firstRenderMs": 52,
+  "readyMs": 154,
+  "axe": [],
+  "scriptOffTextChars": 0,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B7",
+  "rung": "T1",
+  "bytes": 6855839,
+  "authorScript": false,
+  "firstRenderMs": 876,
+  "readyMs": 888,
+  "axe": [],
+  "scriptOffTextChars": 0,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B7",
+  "rung": "T2",
+  "bytes": 6856129,
+  "authorScript": false,
+  "firstRenderMs": 656,
+  "readyMs": 666,
+  "axe": [],
+  "scriptOffTextChars": 0,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B8",
+  "rung": "R1",
+  "bytes": 371792,
+  "authorScript": false,
+  "firstRenderMs": 68,
+  "readyMs": 63,
+  "axe": [],
+  "scriptOffTextChars": 14659,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B8",
+  "rung": "R2",
+  "bytes": 154471,
+  "authorScript": false,
+  "firstRenderMs": 148,
+  "readyMs": 98,
+  "axe": [],
+  "scriptOffTextChars": 1055,
+  "scriptOffImages": 5
+ },
+ {
+  "brief": "B8",
+  "rung": "R3",
+  "bytes": 124011,
+  "authorScript": true,
+  "firstRenderMs": 224,
+  "readyMs": 214,
+  "axe": [],
+  "scriptOffTextChars": 193,
+  "scriptOffImages": 2
+ },
+ {
+  "brief": "B8",
+  "rung": "R4",
+  "bytes": 1776543,
+  "authorScript": true,
+  "firstRenderMs": 244,
+  "readyMs": 164,
+  "axe": [],
+  "scriptOffTextChars": 0,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B8",
+  "rung": "T0",
+  "bytes": 437761,
+  "authorScript": false,
+  "firstRenderMs": 56,
+  "readyMs": 155,
+  "axe": [],
+  "scriptOffTextChars": 0,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B8",
+  "rung": "T1",
+  "bytes": 6854455,
+  "authorScript": false,
+  "firstRenderMs": 516,
+  "readyMs": 530,
+  "axe": [],
+  "scriptOffTextChars": 0,
+  "scriptOffImages": 0
+ },
+ {
+  "brief": "B8",
+  "rung": "T2",
+  "bytes": 6854455,
+  "authorScript": false,
+  "firstRenderMs": 688,
+  "readyMs": 706,
+  "axe": [],
+  "scriptOffTextChars": 0,
+  "scriptOffImages": 0
+ }
+]
