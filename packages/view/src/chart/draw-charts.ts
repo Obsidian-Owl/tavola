@@ -265,13 +265,20 @@ export function startCharts(charts: ChartSlot[], options: ChartRunOptions): () =
     },
     { rootMargin: "100% 0px" },
   );
-  for (const chart of charts) observer.observe(chart.figure);
+  // The first screen of text paints before any chart work starts.
+  const idle = requestIdleCallback(
+    () => {
+      for (const chart of charts) observer.observe(chart.figure);
+    },
+    { timeout: 1_000 },
+  );
   const onScheme = (): void => {
     for (const chart of charts) draw(chart);
   };
   dark.addEventListener("change", onScheme);
   return () => {
     stopped = true;
+    cancelIdleCallback(idle);
     observer.disconnect();
     dark.removeEventListener("change", onScheme);
     frameHost.remove();
