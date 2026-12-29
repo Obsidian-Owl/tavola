@@ -486,11 +486,11 @@ The doc view uses these widths ([views and deck §8](views-and-deck.md#8-page-co
 | Entry | Value | Id |
 |---|---|---|
 | Doc view widths | Three widths of the viewport: below 600 px, 600 to 1199 px, and 1200 px or more | VIE-08 |
-| Narrow base size | 16 px below 600 px of viewport width | VIE-08 |
-| Contents side panel | 280 px, at 1200 px of viewport width or more | VIE-08 |
+| Narrow base size | 16 px below 600 px | VIE-08 |
+| Contents side panel | 280 px, at 1200 px or more | VIE-08 |
 | Wide content | Charts, diagrams and tables use up to 960 px | VIE-08 |
 
-Theme size ranges ([themes and PDF §2](themes-and-pdf.md#2-theme-file)):
+Theme ranges ([themes and PDF §2](themes-and-pdf.md#2-theme-file)):
 
 | Design token | Range | Id |
 |---|---|---|
@@ -498,7 +498,8 @@ Theme size ranges ([themes and PDF §2](themes-and-pdf.md#2-theme-file)):
 | `size.deck-title` | 36 to 72 px | VIE-10, C61 |
 | Other `size.deck-*` design tokens | 24 to 72 px | VIE-10, C61 |
 | `size.space-unit` | 4 to 16 px | VIE-10 |
-| `size.display`, `size.radius` | 32–96 px, 0–16 px | U80 |
+| `size.display`, `size.radius`, `weight.*` | 32–96 px, 0–16 px, 100–900 | U80 |
+| `layout.doc-measure` | Above 0 `ch` | VIE-10 |
 
 ## Decisions
 

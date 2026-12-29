@@ -40,7 +40,7 @@ A theme is data. The renderer has one versioned style sheet, and the theme only 
 | 5 | Design tokens MUST use only the types `color`, `dimension`, `fontFamily` and `number`. |
 | 6 | A colour MAY use any DTCG colour space. It MUST have a 6-digit `hex` fallback, and no `alpha` or an `alpha` of 1. |
 | 7 | For `srgb`, each colour channel times 255, rounded, MUST equal the related `hex` byte. |
-| 8 | Dimensions MUST use `px`. Each `size.*` and `weight.*` design token MUST be within its range, after aliases resolve, in [pins §15](pins.md#15-view-and-theme-sizes). So no deck size is below its text minimum in [pins §14](pins.md#14-deck-budgets). |
+| 8 | Dimensions MUST use `px`. Each `size.*` and `weight.*` design token and `layout.doc-measure` MUST be within its range, after aliases resolve, in [pins §15](pins.md#15-view-and-theme-sizes). So no deck size is below its text minimum in [pins §14](pins.md#14-deck-budgets). |
 | 9 | Font names MUST match `^[A-Za-z0-9 -]{1,64}$`. |
 | 10 | Tavola reads only `org.tavola.theme` in `$extensions` of the base set, and ignores other keys. Its one key, `theme-version`, is the theme version in SemVer. |
 | 11 | After each `mode` context resolves, the theme MUST have the eight colour roles below, `chart.category-1` to `chart.category-8`, `font.heading` and `font.body`. |
@@ -60,7 +60,7 @@ A theme is data. The renderer has one versioned style sheet, and the theme only 
 | Contrast pair, in each context | Minimum | [WCAG](pins.md#3-standards) success criterion |
 |---|---|---|
 | `text` on `background`, on `surface` and on `highlight` | 4.5:1 | 1.4.3 |
-| `text-muted`, `link`, `link-visited` on `background` | 4.5:1 | 1.4.3 |
+| `text-muted`, `link`, `link-visited` on `background` and on `surface` | 4.5:1 | 1.4.3 |
 | `accent`, `focus`, `border` on `background` | 3:1 | 1.4.11 |
 | `chart.category-1` to `-8` on `background` and on `surface` | 3:1 | 1.4.11 |
 | `diagram.node-text` on `diagram.node-fill` | 4.5:1 | 1.4.3 |
@@ -79,7 +79,7 @@ Validator stage 3, Schema, reports all three, so `view.js` makes this choice at 
 | `color.highlight` (a cited passage that a retrieval link opens) | 25% `accent` mixed into `background`, in sRGB |
 | `font.mono` | `["Consolas", "Menlo", "monospace"]` |
 | `font.display` (the H1, and big numbers) | `{font.heading}` |
-| `weight.heading`, `weight.display` (numbers from 100 to 900) | 650, 700 |
+| `weight.heading`, `weight.display` | 650, 700 |
 | `size.display`, `size.radius` (boxes and bar ends) | 48, 10 px |
 | `color.title-band`, `-end`, `-text` (a band behind the title, description and metadata; `-end` makes a two-stop gradient) | No band; `{color.title-band}`; `{color.text}` |
 | `color.positive`, `negative`, `caution` (alert edges and kpi tones) | `{color.accent}` each |
@@ -146,6 +146,7 @@ The theme compiler writes three outputs from one fixed table (VIE-11). No output
 Compiler rules:
 
 - CSS custom properties, Vega-Lite and Mermaid get the `hex` value of each colour, which the contrast gate checks. [O63](open-items.md) asks how a colour in another space can reach the CSS safely.
+- Alert edges take the status roles: note `accent`, tip `positive`, important `chart.category-4`, warning `caution` and caution `negative`.
 - A title band that only the `light` context sets keeps its light colours in dark. A band that `light` does not set is not drawn. Links and code in the band take `title-band-text`.
 - Each colour role becomes a `light-dark()` pair. The page follows `prefers-color-scheme`, and the reader can choose light or dark (VIE-12).
 - After a change of colour scheme, the renderer draws charts and diagrams again with the config of the new context.

@@ -11,11 +11,11 @@
 
 `packages/core/src/theme/` holds the theme check. `validateTheme(bytes)` decodes UTF-8 and parses JSON, then runs `findSchemaMismatches("theme", value)`. It then checks rules 2, 6, 7 and 9, which the schema cannot state. It resolves each `mode` context: the base set, then the context, then aliases, with a chain limit of 16. After that it checks rule 11 and the FR-003 pairs. It returns `{ contexts, diagnostics }`. `contexts` holds `light` and maybe `dark`, each a flat map from token path to a typed value.
 
-`packages/core/src/validate/theme-rules.ts` finds the theme asset with `findThemeAsset`, which moves to `context.ts`. It runs `validateTheme` on the asset bytes in the Schema stage, after `reportSchemas`. Each finding sits on the asset entry, with its JSON pointer. `reportThemeName` runs in the References stage, after `reportAssets`, and gives `theme.unknown`. The context gains the asset bytes from `parse`.
+`packages/core/src/validate/theme-rules.ts` follows the theme name with `getThemeSource` from `packages/core/src/theme/`, which the viewer shares. It runs `validateTheme` on the asset bytes in the Schema stage, after `reportSchemas`. Each finding sits on the asset entry, with its JSON pointer. `reportThemeName` runs in the References stage, after `reportAssets`, and gives `theme.unknown`. The context gains the asset bytes from `parse`.
 
-`packages/view/src/theme/` holds the compiler and the built-in themes. `compileTheme(contexts)` walks one fixed table. Each row names a token, its default, a CSS custom property, Vega-Lite keys and Mermaid keys. Colours give `hex` to Vega-Lite and Mermaid, and the CSS notation of their space to CSS. A font list gives a quoted family list with generic names left bare. `tavola.resolver.json` holds the values of the SL-21 style sheet. `tavola-contrast.resolver.json` meets 7:1 for text.
+`packages/view/src/theme/` holds the compiler and the built-in themes. `compileTheme(contexts)` walks one fixed table. Each row names a token, its default, a CSS custom property, Vega-Lite keys and Mermaid keys. Each colour gives its checked `hex` to CSS, Vega-Lite and Mermaid (O63). A font list gives a quoted family list with generic names left bare. `tavola.resolver.json` holds the values of the SL-21 style sheet. `tavola-contrast.resolver.json` meets 7:1 for text.
 
-The parse Worker follows the name with `findThemeSource` from core, runs `validateTheme` on the asset, compiles the theme and posts it. `viewer.ts` fills one constructed `CSSStyleSheet` with a single `:root` rule. It sets each custom property with `setProperty` and adopts the sheet. A toolbar group of three radio buttons sets `data-tav-mode`. The style sheet moves to the `--tav-color-*` names, and reads every new token through `var()`.
+The parse Worker follows the name with `getThemeSource` from core, runs `validateTheme` on the asset, compiles the theme and posts it. `viewer.ts` fills one constructed `CSSStyleSheet` with a single `:root` rule. It sets each custom property with `setProperty` and adopts the sheet. A toolbar group of three radio buttons sets `data-tav-mode`. The style sheet moves to the `--tav-color-*` names, and reads every new token through `var()`.
 
 `build-viewer.ts` reads four `woff2` files from `@fontsource-variable/*` dev dependencies. It writes one `@font-face` rule for each, with a `data:` URL, into the hashed inline style. The viewer head gains an HTML comment with the OFL-1.1 notice and source link of each font.
 
@@ -44,7 +44,7 @@ flowchart LR
 | Item | Value |
 |---|---|
 | CALM change | The `view` node gains the control `typed-theme` under VIE-14: a theme reaches the page only as typed custom properties through the CSSOM. Its home is themes and PDF §4. The `view` node gains decision U80. |
-| Decision records | U80: the five token additions, the four bundled fonts, OFL-1.1 for those fonts only (amends engineering §4 step 2), and the close of O32 with option 2. |
+| Decision records | U80: the five token additions, the four bundled fonts, OFL-1.1 for those fonts only (amends engineering §4 step 2), and the close of O32: the viewer ships the font files. |
 | Docs | Themes and PDF §2 and §4 rows, the theme schema, pins §15 ranges, open items O32, engineering §4 step 2, rules for `theme.contrast` pairs, the generated user docs, and the roadmap row. |
 | Impact | `packages/core/` and `packages/view/` (high risk), `docs/spec/schemas/`, `calm/`, `conformance/cases/val/`, `knip.json` and the lockfile |
 
@@ -83,7 +83,7 @@ Unit tests in `packages/core/test/unit/` cover contrast ratios, alias loops and 
 |---|---|
 | Simplicity: no structure for a future need | Pass. No theme store, no forced theme, no font loader. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. One table drives all three outputs. |
-| Appetite: forecast of code and config | Forecast about 1,410 of 1,410. Measured before review: 2,044. The two built-in theme files are 706 lines of JSON that the forecast left out. |
+| Appetite: forecast of code and config | Forecast about 1,410 of 1,410. Measured before review: 2,044. The brief sized the two built-in theme files at about 170 lines. They grew to 706, because each colour holds its components and `hex` in both contexts. The simplest cut was a light context only for `tavola-contrast`. It was not taken, because readers who need high contrast also use dark mode. |
 
 ## 7. Read next
 

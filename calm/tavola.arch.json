@@ -352,7 +352,7 @@
       "unique-id": "view",
       "node-type": "service",
       "name": "@tavola/view",
-      "description": "The renderer: typed DOM builder, frames, policy gate, consent, trust store and fetcher.",
+      "description": "The renderer: typed DOM builder, frames, policy gate, consent, trust store, fetcher and theme compiler.",
       "metadata": {
         "tavola-folders": [
           "packages/view/**"
@@ -363,7 +363,8 @@
           "SEC-08",
           "SEC-17",
           "U76",
-          "U80"
+          "U80",
+          "VIE-14"
         ]
       },
       "controls": {

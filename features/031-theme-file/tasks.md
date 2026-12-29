@@ -24,7 +24,7 @@ Each task gives its id, its scenario ids and the files that it changes. `[P]` ma
 ## Phase 2: code (implementer)
 
 - [x] T007 [S-001 to S-003] Write `validateTheme`, with unit tests for contrast, aliases and colour spaces. Files: `packages/core/src/theme/*`, `packages/core/src/index.ts`, `packages/core/test/unit/theme-*.test.ts`
-- [x] T008 [S-001 to S-004] Hook the theme rules into `validate`, and move `findThemeAsset` to the context. Files: `packages/core/src/validate/*`
+- [x] T008 [S-001 to S-004] Hook the theme rules into `validate`, and follow the theme name with `getThemeSource`. Files: `packages/core/src/validate/*`
 - [x] T009 [S-005] Write `compileTheme` and the two built-in themes. Files: `packages/view/src/theme/*`, `packages/view/src/index.ts`
 - [x] T010 [S-006 to S-012] Apply the theme in the viewer: the Worker check, the constructed sheet, the colour scheme switch, the title band, status roles, radius and the style sheet names. Files: `packages/view/src/viewer/*`, `packages/view/src/doc/*`
 - [x] T011 [S-009] Inline the four fonts with their notices in the build. Files: `packages/view/scripts/build-viewer.ts`
