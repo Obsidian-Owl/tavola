@@ -91,9 +91,9 @@ test("034/S-004 grids keep their column counts, go wide at 3 columns and mark th
   }
   const five = findGridAfter(page, "Five cards");
   expect(await countColumns(five)).toBe(3);
+  // The title header keeps the text measure. A heading's measure is in its own larger `ch`.
   const measure = await page
-    .locator("article.tav-doc > h2")
-    .first()
+    .locator("article.tav-doc > header.tav-title")
     .evaluate((element) => element.getBoundingClientRect().width);
   const twoWidth = (await findGridAfter(page, "Column counts", 1).boundingBox())?.width ?? 0;
   const fiveWidth = (await five.boundingBox())?.width ?? 0;
