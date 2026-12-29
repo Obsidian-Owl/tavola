@@ -64,18 +64,25 @@ A theme is data. The renderer has one versioned style sheet, and the theme only 
 | `accent`, `focus`, `border` on `background` | 3:1 | 1.4.11 |
 | `chart.category-1` to `-8` on `background` and on `surface` | 3:1 | 1.4.11 |
 | `diagram.node-text` on `diagram.node-fill` | 4.5:1 | 1.4.3 |
+| `title-band-text` on `title-band` and on `title-band-end`, when the theme sets `title-band` | 4.5:1 | 1.4.3 |
+| `positive`, `negative` and `caution` on `background` and on `surface` | 3:1 | 1.4.11 |
 
 The contrast gate uses the `hex` value of each colour. A pair below its minimum gives `theme.contrast`. A theme file that breaks its schema or rules 1 to 3 or 5 to 9 gives `theme.value`. An absent design token of rule 11 gives `theme.required-token`. Each is an error, and the viewer then uses the built-in `tavola` theme (VIE-14).
 
 Validator stage 3, Schema, reports all three, so `view.js` makes this choice at first render ([validator §1](validator.md#1-stages), [C67](conflict-log.md)). The registry gives the [`theme` rules](../spec/rules.md#theme-rules).
 
-**Fonts.** A theme names fonts only. The viewer loads font files only from its own origin, never from a Tavola file (SEC-03). Open item [O32](open-items.md) decides which fonts a theme gets.
+**Fonts.** A theme names fonts only. The viewer ships Inter, Source Serif 4, Fraunces and JetBrains Mono, as Latin variable faces ([U80](decision-register.md#owner-decisions-u)). A font name that matches one gets it. Other names get the reader's installed fonts. No font comes from a Tavola file (SEC-03).
 
 | Optional design token | Default |
 |---|---|
 | `color.link-visited` | `{color.link}` |
 | `color.highlight` (a cited passage that a retrieval link opens) | 25% `accent` mixed into `background`, in sRGB |
 | `font.mono` | `["Consolas", "Menlo", "monospace"]` |
+| `font.display` (the H1, and big numbers) | `{font.heading}` |
+| `weight.heading`, `weight.display` (numbers from 100 to 900) | 650, 700 |
+| `size.display`, `size.radius` (boxes and bar ends) | 48, 10 px |
+| `color.title-band`, `-end`, `-text` (a band behind the title, description and metadata; `-end` makes a two-stop gradient) | No band; `{color.title-band}`; `{color.text}` |
+| `color.positive`, `negative`, `caution` (alert edges and kpi tones) | `{color.accent}` each |
 | `size.doc-base`, `size.space-unit` | 18, 8 px |
 | `size.deck-title`, `size.deck-body`, `size.deck-min` | The Title default, the Body default and the text minimum in [pins §14](pins.md#14-deck-budgets) |
 | `layout.doc-measure` (number, in `ch`) | 70 |
@@ -130,6 +137,9 @@ The theme compiler writes three outputs from one fixed table (VIE-11). No output
 | `font.heading` | `--tav-font-heading` | `title.font` | — |
 | `font.body` | `--tav-font-body` | `font` | `fontFamily` |
 | `font.mono` | `--tav-font-mono` | — | — |
+| `font.display`, `weight.*` | `--tav-font-display`, `--tav-weight-*` | — | — |
+| `color.title-band`, `-end`, `-text`, `positive`, `negative`, `caution` | `--tav-color-*` of the same name | — | — |
+| `size.radius` | `--tav-size-radius` | `bar.cornerRadiusEnd` | — |
 | Sizes and `layout.doc-measure` | `--tav-size-*`, `--tav-space-unit`, `--tav-layout-doc-measure` | — | — |
 | The `mode` context | `color-scheme` | One config for each context | `darkMode` |
 

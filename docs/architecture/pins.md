@@ -489,7 +489,7 @@ The doc view uses these widths ([views and deck §8](views-and-deck.md#8-page-co
 | Contents side panel | 280 px, at 1200 px of viewport width or more | VIE-08 |
 | Wide content | Charts, diagrams and tables use up to 960 px | VIE-08 |
 
-A theme sets its `size.*` design tokens in px within these ranges ([themes and PDF §2](themes-and-pdf.md#2-theme-file)).
+Theme size ranges ([themes and PDF §2](themes-and-pdf.md#2-theme-file)):
 
 | Design token | Range | Id |
 |---|---|---|
@@ -497,6 +497,7 @@ A theme sets its `size.*` design tokens in px within these ranges ([themes and P
 | `size.deck-title` | 36 to 72 px | VIE-10, C61 |
 | Other `size.deck-*` design tokens | 24 to 72 px | VIE-10, C61 |
 | `size.space-unit` | 4 to 16 px | VIE-10 |
+| `size.display`, `size.radius` | 32–96 px, 0–16 px | U80 |
 
 ## Decisions
 
