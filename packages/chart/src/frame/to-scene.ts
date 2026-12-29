@@ -107,6 +107,15 @@ function toPaint(style: unknown, alpha: number, roles: RoleMap): Paint {
   return { kind: "color", rgba: [red, green, blue, Math.round(opacity * Math.min(1, alpha))] };
 }
 
+/**
+ * The node opacity that keeps the alpha of a fill: a theme role has no alpha of its own, so the
+ * node carries it. An RGBA colour holds its alpha already.
+ */
+function toNodeOpacity(fill: Paint, alpha: number, opacity = 1): number {
+  const kept = fill.kind === "role" ? alpha : 1;
+  return Math.max(0, Math.min(1, opacity * kept));
+}
+
 /** Writes scene nodes in tree order, with the parent of each. */
 class SceneWriter {
   readonly nodes: SceneNode[] = [];
@@ -182,12 +191,13 @@ function writeDrawn(
       : { kind: "rect", ...context.plainRect, radius: 0 };
   const stroke =
     strokeState === undefined ? undefined : toStroke(writer, items[0] ?? {}, strokeState);
+  const paint: Paint = fill === undefined ? { kind: "none" } : writer.paint(fill.style, fill.alpha);
   writer.push({
     parent,
     shape,
-    fill: fill === undefined ? { kind: "none" } : writer.paint(fill.style, fill.alpha),
+    fill: paint,
     ...(stroke === undefined ? {} : { stroke }),
-    opacity: 1,
+    opacity: toNodeOpacity(paint, fill?.alpha ?? 1),
     ...(isDataMark ? writer.keyOf(datum) : { role: "none" }),
   });
 }
@@ -284,17 +294,23 @@ function writeSymbol(
     return;
   }
   const stroke = vegaItem.stroke === undefined ? undefined : toStroke(writer, vegaItem);
+  const circleFill = writer.paint(vegaItem.fill, getNumber(vegaItem, "fillOpacity", 1));
   writer.push({
     parent,
     shape: {
       kind: "circle",
       cx: clampCoordinate(getNumber(vegaItem, "x")),
       cy: clampCoordinate(getNumber(vegaItem, "y")),
-      r: Math.sqrt(getNumber(vegaItem, "size", 64) / Math.PI),
+      // Vega draws a circle symbol of area size with the radius sqrt(size) / 2.
+      r: Math.sqrt(getNumber(vegaItem, "size", 64)) / 2,
     },
-    fill: writer.paint(vegaItem.fill, getNumber(vegaItem, "fillOpacity", 1)),
+    fill: circleFill,
     ...(stroke === undefined ? {} : { stroke }),
-    opacity: Math.max(0, Math.min(1, getNumber(vegaItem, "opacity", 1))),
+    opacity: toNodeOpacity(
+      circleFill,
+      getNumber(vegaItem, "fillOpacity", 1),
+      getNumber(vegaItem, "opacity", 1),
+    ),
     ...(isDataMark ? writer.keyOf(vegaItem.datum) : { role: "none" }),
   });
 }

@@ -93,6 +93,8 @@ test("an area or line with a number x keeps 0 off its x domain", () => {
   };
   for (const type of ["area", "line"]) {
     const { spec } = buildChartSpec({ type, x: "year", y: "amount" }, table);
+    // The x scale must say false: with no scale key, Vega-Lite would put 0 on the domain.
+    expect(JSON.stringify(spec)).toContain('"scale":{"zero":false}');
     expect(JSON.stringify(spec)).not.toContain('"zero":true');
   }
 });
