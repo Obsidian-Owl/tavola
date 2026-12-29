@@ -154,6 +154,7 @@ test("a chart takes the colours of the file theme and follows the colour scheme 
   ].join("\n");
   await showFile(page, { name: "plain.tavola.md", bytes: Buffer.from(plain) });
   await expect(page.locator("figure.tav-chart svg [role='graphics-symbol']")).toHaveCount(1);
+  await expect.poll(async () => (await readColours(page)).token).not.toBe("");
   const builtIn = await readColours(page);
   expect(builtIn.mark).toBe(builtIn.token);
 
@@ -161,7 +162,10 @@ test("a chart takes the colours of the file theme and follows the colour scheme 
     .replace("title: Plain", "title: Themed\ntheme: tavola-contrast")
     .replace("# Plain", "# Themed");
   await showFile(page, { name: "themed.tavola.md", bytes: Buffer.from(themed) });
+  await expect(page.locator("article.tav-doc h1")).toHaveText("Themed");
   await expect(page.locator("figure.tav-chart svg [role='graphics-symbol']")).toHaveCount(1);
+  // The chart draws after the text, so the check waits for its mark to take the theme colour.
+  await expect.poll(async () => (await readColours(page)).mark).not.toBe(builtIn.mark);
   const light = await readColours(page);
   expect(light.mark).toBe(light.token);
   expect(light.mark).not.toBe(builtIn.mark);

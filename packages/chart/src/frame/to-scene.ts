@@ -31,8 +31,16 @@ interface VegaMark {
   items: VegaItem[];
 }
 
-/** The colour role of each theme colour, by lowercase hex. */
-export type RoleMap = Map<string, ColorRole>;
+/** The colour roles of each theme colour, by lowercase hex, in config order. Two roles can share a colour. */
+export type RoleMap = Map<string, ColorRole[]>;
+
+/** The roles that each kind of node prefers when its colour stands for more than one role. */
+const TEXT_ROLES: readonly ColorRole[] = ["color.text", "color.text-muted"];
+const LINE_ROLES: readonly ColorRole[] = ["color.border", "color.text-muted"];
+const MARK_ROLES: readonly ColorRole[] = CATEGORY_ROLES;
+const BACKGROUND_ROLES: readonly ColorRole[] = ["color.background"];
+/** A mark edge: the background gap between bars, or the category colour of a line. */
+const EDGE_ROLES: readonly ColorRole[] = [...BACKGROUND_ROLES, ...MARK_ROLES];
 
 /** The marks whose items are data marks, with a row key (components §8). */
 const DATA_MARKS = new Set(["rect", "symbol", "arc", "area"]);
@@ -54,8 +62,9 @@ function clampCoordinate(value: number): number {
 export function buildRoleMap(config: unknown): RoleMap {
   const roles: RoleMap = new Map();
   const add = (colour: unknown, role: ColorRole): void => {
-    if (typeof colour === "string" && !roles.has(colour.toLowerCase()))
-      roles.set(colour.toLowerCase(), role);
+    if (typeof colour !== "string") return;
+    const list = roles.get(colour.toLowerCase()) ?? [];
+    if (!list.includes(role)) roles.set(colour.toLowerCase(), [...list, role]);
   };
   if (!isMapping(config)) return roles;
   const range = isMapping(config.range) ? config.range : {};
@@ -93,11 +102,17 @@ function toChannels(colour: string): number[] | undefined {
 }
 
 /** A Vega colour to a scene paint: a theme role, an RGBA colour, or none. */
-function toPaint(style: unknown, alpha: number, roles: RoleMap): Paint {
+function toPaint(
+  style: unknown,
+  alpha: number,
+  roles: RoleMap,
+  prefer: readonly ColorRole[],
+): Paint {
   if (typeof style !== "string" || style === "transparent" || style === "none")
     return { kind: "none" };
   const lower = style.toLowerCase();
-  const role = roles.get(lower);
+  const list = roles.get(lower) ?? [];
+  const role = list.find((candidate) => prefer.includes(candidate)) ?? list[0];
   if (role !== undefined) return { kind: "role", role };
   const channels = toChannels(lower);
   if (channels === undefined) return { kind: "none" };
@@ -127,8 +142,9 @@ class SceneWriter {
     this.#rows = rows;
   }
 
-  paint(style: unknown, alpha = 1): Paint {
-    return toPaint(style, alpha, this.#roles);
+  /** The paint of a Vega colour. Where the colour has more than one role, a role of `prefer` wins. */
+  paint(style: unknown, alpha: number, prefer: readonly ColorRole[]): Paint {
+    return toPaint(style, alpha, this.#roles, prefer);
   }
 
   push(node: SceneNode): number {
@@ -150,11 +166,16 @@ class SceneWriter {
 function toStroke(
   writer: SceneWriter,
   vegaItem: VegaItem,
+  prefer: readonly ColorRole[],
   state?: { style: unknown; alpha: number; width: number; dash: number[] },
 ): Stroke | undefined {
   const style = state?.style ?? vegaItem.stroke;
   const width = state?.width ?? getNumber(vegaItem, "strokeWidth", 1);
-  const paint = writer.paint(style, state?.alpha ?? getNumber(vegaItem, "strokeOpacity", 1));
+  const paint = writer.paint(
+    style,
+    state?.alpha ?? getNumber(vegaItem, "strokeOpacity", 1),
+    prefer,
+  );
   if (paint.kind === "none" || width <= 0) return undefined;
   const dash =
     state?.dash ??
@@ -190,8 +211,11 @@ function writeDrawn(
       ? { kind: "path", commands: context.commands }
       : { kind: "rect", ...context.plainRect, radius: 0 };
   const stroke =
-    strokeState === undefined ? undefined : toStroke(writer, items[0] ?? {}, strokeState);
-  const paint: Paint = fill === undefined ? { kind: "none" } : writer.paint(fill.style, fill.alpha);
+    strokeState === undefined
+      ? undefined
+      : toStroke(writer, items[0] ?? {}, EDGE_ROLES, strokeState);
+  const paint: Paint =
+    fill === undefined ? { kind: "none" } : writer.paint(fill.style, fill.alpha, MARK_ROLES);
   writer.push({
     parent,
     shape,
@@ -256,14 +280,14 @@ function writeText(writer: SceneWriter, parent: number, vegaItem: VegaItem): voi
       angle: Math.max(-90, Math.min(90, getNumber(vegaItem, "angle"))),
       ...(limit > 0 ? { maxWidth: limit } : {}),
     },
-    fill: writer.paint(vegaItem.fill, getNumber(vegaItem, "fillOpacity", 1)),
+    fill: writer.paint(vegaItem.fill, getNumber(vegaItem, "fillOpacity", 1), TEXT_ROLES),
     opacity: Math.max(0, Math.min(1, getNumber(vegaItem, "opacity", 1))),
     role: "none",
   });
 }
 
 function writeRule(writer: SceneWriter, parent: number, vegaItem: VegaItem): void {
-  const stroke = toStroke(writer, vegaItem);
+  const stroke = toStroke(writer, vegaItem, LINE_ROLES);
   if (stroke === undefined) return;
   const [x1, y1] = [getNumber(vegaItem, "x"), getNumber(vegaItem, "y")];
   writer.push({
@@ -293,8 +317,8 @@ function writeSymbol(
     writeDrawn(writer, parent, "symbol", [vegaItem], vegaItem.datum, isDataMark);
     return;
   }
-  const stroke = vegaItem.stroke === undefined ? undefined : toStroke(writer, vegaItem);
-  const circleFill = writer.paint(vegaItem.fill, getNumber(vegaItem, "fillOpacity", 1));
+  const stroke = vegaItem.stroke === undefined ? undefined : toStroke(writer, vegaItem, EDGE_ROLES);
+  const circleFill = writer.paint(vegaItem.fill, getNumber(vegaItem, "fillOpacity", 1), MARK_ROLES);
   writer.push({
     parent,
     shape: {
@@ -351,9 +375,9 @@ function writeBackground(
   width: number,
   height: number,
 ): void {
-  const fill = writer.paint(vegaItem.fill, getNumber(vegaItem, "fillOpacity", 1));
+  const fill = writer.paint(vegaItem.fill, getNumber(vegaItem, "fillOpacity", 1), BACKGROUND_ROLES);
   const hasStroke = vegaItem.stroke !== undefined && vegaItem.stroke !== null;
-  const stroke = hasStroke ? toStroke(writer, vegaItem) : undefined;
+  const stroke = hasStroke ? toStroke(writer, vegaItem, LINE_ROLES) : undefined;
   if ((fill.kind === "none" && stroke === undefined) || width <= 0 || height <= 0) return;
   writer.push({
     parent,

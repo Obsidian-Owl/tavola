@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 import type { DatasetTable } from "@tavola/core";
 import { buildChartSpec } from "../../src/build-chart-spec.ts";
 import { renderChartScene } from "../../src/frame/run-vega.ts";
+import { DEFAULT_CHART_THEME } from "../../src/theme.ts";
 
 const TABLE: DatasetTable = {
   columns: [
@@ -44,4 +45,25 @@ test("a scatter point keeps its alpha, and a circle of size 48 has the radius Ve
     expect(mark.opacity).toBeLessThan(1);
     if (mark.shape.kind === "circle") expect(mark.shape.r).toBeCloseTo(Math.sqrt(48) / 2, 5);
   }
+});
+
+test("a category colour that equals the muted text keeps each node on its own role", async () => {
+  const light = DEFAULT_CHART_THEME.light;
+  const theme = {
+    ...light,
+    range: { ...light.range, category: [light.axis.labelColor, ...light.range.category.slice(1)] },
+  };
+  const { spec, details } = buildChartSpec({ type: "bar", x: "year", y: "amount" }, TABLE, {
+    theme,
+  });
+  const reply = await renderChartScene({ spec, details });
+  if (!("scene" in reply)) throw new Error(reply.reason);
+  const scene: { nodes: SceneNode[] } = JSON.parse(reply.scene);
+  const bars = scene.nodes.filter((node) => node.role === "symbol");
+  const labels = scene.nodes.filter((node) => node.shape.kind === "text");
+  expect(bars.length).toBe(3);
+  for (const bar of bars) expect(bar.fill.role).toBe("chart.category-1");
+  expect(labels.length).toBeGreaterThan(0);
+  for (const label of labels) expect(label.fill.role).toMatch(/^color\.text/u);
+  expect(labels.some((label) => label.fill.role === "color.text-muted")).toBe(true);
 });
