@@ -144,8 +144,7 @@ describe("tavola check", () => {
 
   it("029/S-006 the configuration raises a rule and turns off a note, but never lowers an error", () => {
     const folder = writeFiles();
-    const note = join(mkdtempSync(join(tmpdir(), "tavola-note-")), "note.tavola.md");
-    writeFileSync(note, `${FRONT_MATTER}Text.\n\n    indented code\n`);
+    const note = join(folder, "note.tavola.md");
     writeFileSync(note, `${FRONT_MATTER}Text.\n\n    indented code\n`);
     const config = join(folder, "tavola-check.json");
     writeFileSync(
