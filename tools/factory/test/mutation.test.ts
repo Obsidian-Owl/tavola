@@ -257,17 +257,17 @@ describe("mutation report from Stryker events", () => {
 });
 
 /**
- * A fake Stryker. Its dry run makes a sandbox and waits. Its scored run makes a sandbox, writes the
+ * A fake Stryker. Its dry run makes a sandbox and runs the given shell commands, which wait by default. Its scored run makes a sandbox, writes the
  * given event files and a marker, and then waits, as a run that is still going. On SIGTERM it
  * writes another marker.
  */
-function slowStryker(files: Record<string, string>): string {
+function slowStryker(files: Record<string, string>, dryRun: string): string {
   const writes = Object.entries(files).map(([path, text]) => `printf '%s' '${text}' > '${path}'`);
   return [
     "#!/bin/sh",
     "trap 'touch reports/terminated; exit 143' TERM",
     "mkdir -p reports",
-    'case "$*" in *--dryRunOnly*) mkdir -p .stryker-tmp/dry; sleep 30 & wait; exit ;; esac',
+    `case "$*" in *--dryRunOnly*) mkdir -p .stryker-tmp/dry; ${dryRun}; exit ;; esac`,
     "mkdir -p reports/events .stryker-tmp/new",
     ...writes,
     "touch reports/scored",
@@ -282,7 +282,10 @@ const CONFIG = JSON.stringify({
 });
 
 /** A temporary repository with two core files, the configs of each set, an older sandbox and a fake Stryker. */
-function stoppedRun(events: (root: string) => Record<string, string>): Fixture {
+function stoppedRun(
+  events: (root: string) => Record<string, string>,
+  dryRun = "sleep 30 & wait",
+): Fixture {
   const fixture = new Fixture({
     ".gitignore": "reports/\n.stryker-tmp/\nnode_modules/\n",
     "packages/core/src/a.ts": "1",
@@ -291,7 +294,7 @@ function stoppedRun(events: (root: string) => Record<string, string>): Fixture {
     "stryker.all.config.json": CONFIG,
     "stryker.cases.config.json": CONFIG,
   });
-  fixture.write({ "node_modules/.bin/stryker": slowStryker(events(fixture.root)) });
+  fixture.write({ "node_modules/.bin/stryker": slowStryker(events(fixture.root), dryRun) });
   chmodSync(join(fixture.root, "node_modules/.bin/stryker"), 0o755);
   mkdirSync(join(fixture.root, ".stryker-tmp/old"), { recursive: true });
   return fixture;
@@ -335,6 +338,26 @@ describe("mutation time limit", () => {
       "the dry run sandbox is still there",
     );
     assert.ok(existsSync(join(fixture.root, ".stryker-tmp/old")), "the older sandbox is gone");
+  });
+
+  it("gives the scored run only the time that the dry run of the cap left", () => {
+    const fixture = stoppedRun(
+      () => ({}),
+      "sleep 4 & wait; echo 'Instrumented 1 source file(s) with 3 mutant(s)'",
+    );
+    const started = Date.now();
+    const result = run(
+      ["mutation", "--set", "all", "--cap", "5", "--minutes", "0.1"],
+      fixture.root,
+    );
+    // The dry run takes 4 s of the 6 s limit; a fresh limit for the scored run would end after 10 s.
+    assert.ok(Date.now() - started < 9_000, "the scored run got a limit of its own");
+    assert.equal(result.code, 0, result.stderr);
+    assert.ok(existsSync(join(fixture.root, "reports/scored")), "the scored run did not start");
+    assert.match(
+      result.stdout,
+      /stopped at its time limit of 0\.1 minutes before it tested a mutant/,
+    );
   });
 
   it("rejects a time limit that is not a positive number of minutes", () => {
