@@ -150,12 +150,25 @@ function buildArticle(
 }
 
 /**
+ * The document language as a locale that `Intl` accepts, or "" for the default. A tag that the
+ * schema allows but `Intl` rejects, such as `en-a`, would throw in every number and sort.
+ */
+export function toLocale(value: unknown): string {
+  if (typeof value !== "string" || value === "") return "";
+  try {
+    return Intl.getCanonicalLocales(value)[0] ?? "";
+  } catch {
+    return "";
+  }
+}
+
+/**
  * Show a parsed document as the doc view in `element` (FR-001). It builds the DOM with
  * `createElement` and `textContent` only, so no file text reaches an HTML sink.
  */
 export function renderDocument(element: HTMLElement, input: RenderInput): RenderedDocument {
   const fields = findFields(input.tree);
-  const lang = typeof fields.lang === "string" ? fields.lang : "";
+  const lang = toLocale(fields.lang);
   const context = buildContext(input.tree, input.imageUrls, lang);
   const article = buildArticle(input.tree, fields, context);
   const entries = findContentsEntries(input.tree);
