@@ -572,8 +572,10 @@ function buildDomainChannel(body: ChartBody): Channel {
 
 function buildValueChannel(body: ChartBody): Channel {
   const format = toAxisFormat(body.stack === "normalize" ? PERCENT : body.format);
+  // A percent stack draws the scaled shares of each `x`: their sum stays finite where values overflow.
+  const isPercent = body.stack === "normalize";
   return {
-    field: Y,
+    field: isPercent ? SHARE : Y,
     type: "quantitative",
     title: body.yTitle,
     axis: { ...(format === undefined ? {} : { format }), tickCount: 5 },

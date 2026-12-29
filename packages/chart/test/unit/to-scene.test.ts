@@ -115,3 +115,30 @@ test("a pie of two huge equal values draws two equal slices", async () => {
   // Each slice is half the circle: one arc ends at the top, the other at the bottom.
   expect(ends).toEqual([32, 272]);
 });
+
+test("a percent stack of two huge equal values draws two equal halves", async () => {
+  const table: DatasetTable = {
+    columns: [
+      { name: "quarter", title: "Quarter", type: "string" },
+      { name: "region", title: "Region", type: "string" },
+      { name: "revenue", title: "Revenue", type: "number" },
+    ],
+    rows: [
+      ["Q1", "APAC", 1e308],
+      ["Q1", "EMEA", 1e308],
+    ],
+  };
+  const body = { type: "bar", x: "quarter", y: "revenue", series: "region", stack: "percent" };
+  const { spec, details } = buildChartSpec(body, table);
+  const reply = await renderChartScene({ spec, details });
+  if (!("scene" in reply)) throw new Error(reply.reason);
+  const scene: { nodes: { role: string; shape: { kind: string; height?: number } }[] } = JSON.parse(
+    reply.scene,
+  );
+  const heights = scene.nodes
+    .filter((node) => node.role === "symbol" && node.shape.kind === "rect")
+    .map((node) => node.shape.height);
+  expect(heights).toHaveLength(2);
+  expect(heights[0]).toBeGreaterThan(0);
+  expect(heights[0]).toBeCloseTo(heights[1] ?? 0, 5);
+});
