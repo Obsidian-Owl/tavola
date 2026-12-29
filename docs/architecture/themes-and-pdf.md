@@ -33,7 +33,7 @@ A theme is data. The renderer has one versioned style sheet, and the theme only 
 
 | # | Rule |
 |---|---|
-| 1 | A theme MUST be one DTCG resolver file, at the version in [pins](pins.md#3-standards), named `<theme name>.resolver.json`. The [theme schema](../spec/schemas/theme.schema.json) checks its shape. |
+| 1 | A theme MUST be one DTCG resolver file, at the version in [pins](pins.md#3-standards), named `<theme name>.resolver.json`. The [theme schema](../spec/schemas/theme.schema.json) checks its shape. A string or key MUST NOT be longer than 4,096 characters. |
 | 2 | It MUST have one set, `base`, and one modifier, `mode`. `resolutionOrder` MUST be the base set, then the modifier. |
 | 3 | The `mode` contexts are `light`, the default, and an optional `dark`. |
 | 4 | Tavola resolves aliases after it applies the `mode` context. A chain MUST end within 16 aliases, with no loop, at a design token of the same type. |
