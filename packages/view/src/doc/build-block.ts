@@ -23,9 +23,18 @@ const RICH_BLOCK_NOTES: Record<string, string> = {
 
 /** One builder run: it numbers the tables, for their labels. */
 /** Give an element the id of its node, so that a fragment link reaches it. */
-function setNodeId(element: HTMLElement, node: Node): void {
+/** The id rule of the format. A `tav:` id of the viewer can never match it. */
+const ID_FORM = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
+
+/** The id of a node when it keeps the id rule: an invalid block can hold any text. */
+function findNodeId(node: Node): string | undefined {
   const id = readText(node, "id");
-  if (id !== undefined && id !== "") element.id = id;
+  return id !== undefined && ID_FORM.test(id) ? id : undefined;
+}
+
+function setNodeId(element: HTMLElement, node: Node): void {
+  const id = findNodeId(node);
+  if (id !== undefined) element.id = id;
 }
 
 export class BlockBuilder {
@@ -60,8 +69,8 @@ export class BlockBuilder {
     )
       throw new RangeError(tag);
     const heading = makeElement(tag);
-    const id = readText(node, "id");
-    if (id !== undefined && id !== "") heading.id = id;
+    const id = findNodeId(node);
+    if (id !== undefined) heading.id = id;
     // The core takes the heading id comment out, so each comment left here shows as hidden content.
     appendAll(
       heading,

@@ -131,3 +131,11 @@ test("a leap day in a year before 0100 is a calendar date", () => {
   expect(parseDatasetCsv("at\n0004-02-29T00:00:00Z\n", { at: "datetime" }).diagnostics).toEqual([]);
   expect(parseDatasetCsv("day\n0001-02-29\n", { day: "date" }).diagnostics).toHaveLength(1);
 });
+
+test("the 512 KiB limit counts UTF-8 bytes and holds at its edge", () => {
+  // 4 + 8,886 × 59 + 10 bytes is exactly 524,288, in 8,887 records of two-byte letters.
+  const edge = `col\n${`${"é".repeat(29)}\n`.repeat(8_886)}aaaaaaaaa\n`;
+  expect(parseDatasetCsv(edge, { col: "string" }).diagnostics).toEqual([]);
+  const over = `${edge}a`;
+  expect(findMessage(over, { col: "string" })).toContain("512 KiB");
+});

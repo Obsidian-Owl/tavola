@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { readChartFixture } from "./support/chart-fixtures.ts";
-import { openViewer, showFile } from "./support/open-viewer.ts";
+import { buildFrontMatter, openViewer, showFile } from "./support/open-viewer.ts";
 
 test("with no chart engine in the page, each chart shows the failure display and its data", async ({
   page,
@@ -19,4 +19,52 @@ test("with no chart engine in the page, each chart shows the failure display and
   await expect(figure.locator("table tbody tr").first()).toBeVisible();
   await expect(page.locator("iframe[title='Tavola scene frame']")).toHaveCount(0);
   await page.screenshot({ path: test.info().outputPath("033-no-engine.png") });
+});
+
+test("an invalid block cannot take a viewer id from a chart or a footnote", async ({ page }) => {
+  await openViewer(page);
+  const text = [
+    buildFrontMatter("Taken ids"),
+    "# Taken ids",
+    "",
+    "```dataset",
+    "id: tav:chart-description-1",
+    "title: Not valid",
+    "```",
+    "",
+    "```dataset",
+    "id: tav:fn-1",
+    "title: Not valid either",
+    "```",
+    "",
+    "A note.[^first]",
+    "",
+    "[^first]: The note text.",
+    "",
+    "```chart",
+    "id: sales",
+    "type: bar",
+    "title: Units by region",
+    "description: The chart description.",
+    "data:",
+    "  fields:",
+    "    region: string",
+    "    units: integer",
+    "  csv: |",
+    "    region,units",
+    "    APAC,3",
+    "x: region",
+    "y: units",
+    "```",
+    "",
+  ].join("\n");
+  await showFile(page, { name: "taken.tavola.md", bytes: Buffer.from(text) });
+  const svg = page.locator("figure.tav-chart#sales svg[role='graphics-document']");
+  await expect(svg).toBeVisible({ timeout: 10_000 });
+  await expect(svg).toHaveAccessibleDescription("The chart description.");
+  for (const id of ["tav:chart-description-1", "tav:fn-1"]) {
+    expect(await page.locator(`[id="${id}"]`).count()).toBe(1);
+  }
+  await expect(page.locator('[id="tav:fn-1"]')).toHaveJSProperty("tagName", "LI");
+  await page.screenshot({ path: test.info().outputPath("033-taken-ids.png") });
 });
