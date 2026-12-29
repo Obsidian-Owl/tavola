@@ -4,7 +4,13 @@ import { BlockBuilder } from "./build-block.ts";
 import type { BuildContext } from "./build-context.ts";
 import { buildContents, findContentsEntries, watchCurrentSection } from "./build-contents.ts";
 import { makeElement, readChildren, readPlainText, readText } from "./read-node.ts";
-import { type ChartData, parseBlockData, startCharts } from "../chart/draw-charts.ts";
+import {
+  buildCellBudget,
+  type CellBudget,
+  type ChartData,
+  parseBlockData,
+  startCharts,
+} from "../chart/draw-charts.ts";
 import type { ChartThemes } from "@tavola/chart";
 
 /** What `renderDocument` needs: the tree, and a `blob:` URL for each checked raster asset (FR-008). */
@@ -31,9 +37,13 @@ function findFields(tree: Root): Record<string, unknown> {
     : {};
 }
 
-/** The read data of each `dataset` block with status ok, by its id. The first block with an id wins. */
-function findDatasets(tree: Root): Map<string, ChartData> {
+/** The read data of each `dataset` block with status ok, by its node and by its id. */
+function findDatasets(
+  tree: Root,
+  budget: CellBudget,
+): Pick<BuildContext, "datasets" | "datasetBlocks"> {
   const datasets = new Map<string, ChartData>();
+  const datasetBlocks = new WeakMap<Node, ChartData>();
   const visit = (node: Node): void => {
     const params: unknown = Reflect.get(node, "params");
     const isDataset =
@@ -41,14 +51,16 @@ function findDatasets(tree: Root): Map<string, ChartData> {
       readText(node, "name") === "dataset" &&
       readText(node, "status") === "ok";
     if (isDataset && typeof params === "object" && params !== null) {
+      const read = parseBlockData(Object.fromEntries(Object.entries(params)), budget);
+      datasetBlocks.set(node, read);
       const id: unknown = Reflect.get(params, "id");
-      if (typeof id === "string" && !datasets.has(id))
-        datasets.set(id, parseBlockData(Object.fromEntries(Object.entries(params))));
+      // The first block with an id wins.
+      if (typeof id === "string" && !datasets.has(id)) datasets.set(id, read);
     }
     for (const child of readChildren(node)) visit(child);
   };
   visit(tree);
-  return datasets;
+  return { datasets, datasetBlocks };
 }
 
 function buildContext(
@@ -59,6 +71,7 @@ function buildContext(
   const definitions = new Map<string, string>();
   const footnoteDefinitions = new Map<string, Node>();
   const headingIds = new Set<string>();
+  const cellBudget = buildCellBudget();
   const visit = (node: Node): void => {
     const label = readText(node, "identifier") ?? "";
     // The first definition of a label wins (CommonMark §4.7).
@@ -78,7 +91,8 @@ function buildContext(
     headingIds,
     imageUrls,
     lang,
-    datasets: findDatasets(tree),
+    ...findDatasets(tree, cellBudget),
+    cellBudget,
     charts: [],
   };
 }

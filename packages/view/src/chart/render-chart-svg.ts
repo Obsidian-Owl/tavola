@@ -46,6 +46,7 @@ type SvgAttribute =
   | "dominant-baseline"
   | "role"
   | "aria-label"
+  | "aria-describedby"
   | "aria-roledescription"
   | "tabindex"
   | "clip-path"
@@ -174,11 +175,42 @@ function buildShape(shape: Exclude<Shape, { kind: "group" }>, font: string): SVG
           `rotate(${number(shape.angle)} ${number(shape.x)} ${number(shape.y)})`,
         );
       }
-      text.textContent = shape.content;
+      text.textContent =
+        shape.maxWidth === undefined
+          ? shape.content
+          : fitText(
+              shape.content,
+              shape.maxWidth,
+              `${WEIGHTS[shape.weight]} ${number(shape.size)}px ${font}`,
+            );
       return text;
     }
   }
   return makeSvgElement("g");
+}
+
+let measure: CanvasRenderingContext2D | null | undefined;
+
+/**
+ * The text cut to `maxWidth` with an ellipsis, as scene format §2 asks of the renderer. It measures
+ * in the given CSS font, and keeps the text whole where the page has no 2D canvas.
+ */
+function fitText(content: string, maxWidth: number, font: string): string {
+  measure ??= document.createElement("canvas").getContext("2d");
+  if (measure === null) return content;
+  measure.font = font;
+  const context = measure;
+  const width = (text: string): number => context.measureText(text).width;
+  if (width(content) <= maxWidth) return content;
+  // The longest start that fits with the ellipsis, by halving, in whole code points.
+  const points = [...content];
+  let [low, high] = [0, points.length];
+  while (low < high) {
+    const middle = Math.ceil((low + high) / 2);
+    if (width(`${points.slice(0, middle).join("")}…`) <= maxWidth) low = middle;
+    else high = middle - 1;
+  }
+  return `${points.slice(0, low).join("")}…`;
 }
 
 /** What the SVG builder needs besides the scene. */
@@ -188,6 +220,8 @@ export interface ChartSvgOptions {
   theme: ChartThemeConfig;
   /** A prefix for the clip ids, unique in the page. */
   idPrefix: string;
+  /** The id of the chart description, the accessible description of the root (FR-009). */
+  describedBy?: string | undefined;
 }
 
 function paintNode(
@@ -236,6 +270,8 @@ export function renderChartSvg(scene: Scene, options: ChartSvgOptions): SVGEleme
     ["aria-label", options.title],
     ["tabindex", "0"],
   ]);
+  if (options.describedBy !== undefined)
+    setSvgAttribute(svg, "aria-describedby", options.describedBy);
   const elements: SVGElement[] = [];
   for (const [index, node] of scene.nodes.entries()) {
     const { shape } = node;

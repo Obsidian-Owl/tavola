@@ -2,26 +2,9 @@
  * The scene check of feature 033 FR-008 (scene format §3): scene JSON from a frame to a checked
  * scene, or one reason. Only a checked scene reaches the SVG builder.
  */
-import type { Scene } from "@tavola/chart";
+import { COLOR_ROLES, SCENE_LIMITS, type Scene } from "@tavola/chart";
 
-/** The scene limits of pins §10. */
-const BYTE_LIMIT = 1024 * 1024;
-const NODE_LIMIT = 10_000;
-const DEPTH_LIMIT = 32;
-const COMMAND_LIMIT = 200_000;
-const TEXT_LIMIT = 100_000;
-const CONTENT_LIMIT = 500;
-const COORDINATE_LIMIT = 100_000;
-
-const ROLES = new Set([
-  "color.text",
-  "color.text-muted",
-  "color.background",
-  "color.surface",
-  "color.border",
-  "color.accent",
-  ...Array.from({ length: 8 }, (_slot, at) => `chart.category-${String(at + 1)}`),
-]);
+const ROLES = new Set<string>(COLOR_ROLES);
 
 /** The fault of a scene outside scene format §2. Its message is the reason. */
 class SceneFault extends Error {}
@@ -55,8 +38,8 @@ function assertKeys(
 function assertNumber(
   value: unknown,
   path: string,
-  low = -COORDINATE_LIMIT,
-  high = COORDINATE_LIMIT,
+  low = -SCENE_LIMITS.coordinate,
+  high = SCENE_LIMITS.coordinate,
 ): number {
   if (typeof value !== "number" || !Number.isFinite(value) || value < low || value > high) {
     fault(path, `is not a number from ${String(low)} to ${String(high)}`);
@@ -76,7 +59,7 @@ function assertOneOf<T extends string>(value: unknown, path: string, allowed: re
   return found;
 }
 
-function assertText(value: unknown, path: string, limit = CONTENT_LIMIT): string {
+function assertText(value: unknown, path: string, limit = SCENE_LIMITS.content): string {
   if (typeof value !== "string" || value.length > limit)
     fault(path, `is not text of ${String(limit)} characters or fewer`);
   return value;
@@ -153,7 +136,7 @@ function assertTextShape(shape: Mapping, path: string, budget: Budget): void {
   assertNumber(shape.x, `${path}.x`);
   assertNumber(shape.y, `${path}.y`);
   budget.characters += assertText(shape.content, `${path}.content`).length;
-  if (budget.characters > TEXT_LIMIT) fault(path, "passes the text limit of the scene");
+  if (budget.characters > SCENE_LIMITS.text) fault(path, "passes the text limit of the scene");
   assertOneOf(shape.font, `${path}.font`, ["body", "heading", "mono"]);
   assertNumber(shape.size, `${path}.size`, 6, 96);
   assertOneOf(shape.weight, `${path}.weight`, ["regular", "semibold", "bold"]);
@@ -188,7 +171,8 @@ function assertShape(value: unknown, path: string, budget: Budget): string {
     const commands = value.commands;
     if (!Array.isArray(commands)) fault(`${path}.commands`, "is not a list");
     budget.commands += commands.length;
-    if (budget.commands > COMMAND_LIMIT) fault(path, "passes the path command limit of the scene");
+    if (budget.commands > SCENE_LIMITS.commands)
+      fault(path, "passes the path command limit of the scene");
     for (const [at, command] of commands.entries())
       assertCommand(command, `${path}.commands[${String(at)}]`);
   } else assertTextShape(value, path, budget);
@@ -251,7 +235,8 @@ function assertMarkKeys(node: Record<string, unknown>, details: number, path: st
     fault(`${path}.key`, "is not r and a row index");
   }
   if (node.detail !== undefined) assertIndex(node.detail, `${path}.detail`, details);
-  if (node.focusOrder !== undefined) assertIndex(node.focusOrder, `${path}.focusOrder`, NODE_LIMIT);
+  if (node.focusOrder !== undefined)
+    assertIndex(node.focusOrder, `${path}.focusOrder`, SCENE_LIMITS.nodes);
 }
 
 function assertDetail(value: unknown, path: string): void {
@@ -288,10 +273,10 @@ function assertScene(value: unknown): Scene {
   assertNumber(scene.width, "width", 1);
   assertNumber(scene.height, "height", 1);
   const { nodes, details } = scene;
-  if (!Array.isArray(details) || details.length > NODE_LIMIT)
+  if (!Array.isArray(details) || details.length > SCENE_LIMITS.nodes)
     fault("details", "is not a list within the node limit");
-  if (!Array.isArray(nodes) || nodes.length === 0 || nodes.length > NODE_LIMIT) {
-    fault("nodes", `is not a list of 1 to ${String(NODE_LIMIT)} nodes`);
+  if (!Array.isArray(nodes) || nodes.length === 0 || nodes.length > SCENE_LIMITS.nodes) {
+    fault("nodes", `is not a list of 1 to ${String(SCENE_LIMITS.nodes)} nodes`);
   }
   for (const [at, detail] of details.entries()) assertDetail(detail, `details[${String(at)}]`);
   const kinds: string[] = [];
@@ -303,10 +288,13 @@ function assertScene(value: unknown): Scene {
 
 /** Checks scene JSON from a frame. Gives the scene, or the reason that it fails. Never throws. */
 export function parseScene(json: string): { scene: Scene } | { reason: string } {
-  if (json.length > BYTE_LIMIT || new TextEncoder().encode(json).length > BYTE_LIMIT) {
+  if (
+    json.length > SCENE_LIMITS.bytes ||
+    new TextEncoder().encode(json).length > SCENE_LIMITS.bytes
+  ) {
     return { reason: "The scene is larger than 1 MiB." };
   }
-  if (findDepth(json) > DEPTH_LIMIT)
+  if (findDepth(json) > SCENE_LIMITS.depth)
     return { reason: "The scene is nested more than 32 levels deep." };
   let value: unknown;
   try {

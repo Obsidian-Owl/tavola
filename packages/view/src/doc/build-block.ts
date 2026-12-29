@@ -159,7 +159,12 @@ export class BlockBuilder {
       return undefined;
     const body = Object.fromEntries(Object.entries(params));
     if (name === "chart") {
-      const { figure, slot } = buildChartFigure(body, status === "ok", this.#context.datasets);
+      const { figure, slot } = buildChartFigure(
+        body,
+        status === "ok",
+        this.#context.datasets,
+        this.#context.cellBudget,
+      );
       setNodeId(figure, node);
       this.#context.charts.push(slot);
       return [figure];
@@ -168,7 +173,7 @@ export class BlockBuilder {
     if (body.display === "none") return [];
     const figure = buildDatasetFigure(
       body,
-      this.#context.datasets.get(String(body.id)) ?? parseBlockData(body),
+      this.#context.datasetBlocks.get(node) ?? parseBlockData(body, this.#context.cellBudget),
       this.#context.lang,
       DOCUMENT_VIEW_ROWS,
     );

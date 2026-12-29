@@ -4,14 +4,8 @@
  * asks one Scene frame for its scene, one chart at a time. A scheme change draws from the cache.
  */
 import { type DatasetTable, parseDatasetCsv } from "@tavola/core";
-import {
-  assertLockedSpec,
-  buildChartSpec,
-  type ChartBuild,
-  type ChartThemes,
-  DEFAULT_CHART_THEME,
-  type Scene,
-} from "@tavola/chart";
+import { type ChartBuild, type ChartThemes, DEFAULT_CHART_THEME, type Scene } from "@tavola/chart";
+import { compileChart } from "./compile-chart.ts";
 import { type MountedFrame, mountFrame } from "../frames/mount.ts";
 import { findReplyWithin } from "./find-reply-within.ts";
 import { makeElement } from "../doc/read-node.ts";
@@ -21,9 +15,6 @@ import { renderChartSvg } from "./render-chart-svg.ts";
 
 /** The chart time limit of pins §10. */
 const CHART_TIME_LIMIT = 2_000;
-/** The chart limits of pins §10. */
-const MARK_LIMIT = 10_000;
-const SERIES_LIMIT = 50;
 /** The doc view and placeholder row limits of pins §10. */
 export const DOCUMENT_VIEW_ROWS = 25;
 const PLACEHOLDER_ROWS = 10;
@@ -34,8 +25,18 @@ export type ChartData = { table: DatasetTable } | { reason: string };
 /** A dataset block of the file, by its id. */
 export type DatasetIndex = ReadonlyMap<string, ChartData>;
 
-/** Reads the data of a `dataset` block or of an inline chart `data` mapping. */
-export function parseBlockData(body: Record<string, unknown>): ChartData {
+/** The CSV cells that a file may still read: pins §10 allows 2,000,000 for each file. */
+export interface CellBudget {
+  left: number;
+}
+
+/** A new cell budget for one file. */
+export function buildCellBudget(): CellBudget {
+  return { left: 2_000_000 };
+}
+
+/** Reads the data of a `dataset` block or of an inline chart `data` mapping, within the budget. */
+export function parseBlockData(body: Record<string, unknown>, budget: CellBudget): ChartData {
   const { fields, csv } = body;
   if (
     typeof csv !== "string" ||
@@ -46,8 +47,13 @@ export function parseBlockData(body: Record<string, unknown>): ChartData {
     return { reason: "The data has no fields and CSV text." };
   }
   const { table, diagnostics } = parseDatasetCsv(csv, Object.fromEntries(Object.entries(fields)));
-  if (table !== undefined) return { table };
+  if (table !== undefined) {
+    budget.left -= table.rows.length * table.columns.length;
+    return budget.left < 0 ? { reason: "The file has more than 2,000,000 CSV cells." } : { table };
+  }
   const [first] = diagnostics;
+  // A limit names no column: its message is the reason.
+  if (first !== undefined && first.column === "") return { reason: first.message };
   return {
     reason: `The data has an error at row ${String(first?.row ?? 0)}, column ${first?.column ?? ""}.`,
   };
@@ -58,6 +64,7 @@ function findChartData(
   body: Record<string, unknown>,
   valid: boolean,
   datasets: DatasetIndex,
+  budget: CellBudget,
 ): ChartData {
   const reference = body.data;
   if (!valid) return { reason: "The chart body does not match the chart schema." };
@@ -69,7 +76,7 @@ function findChartData(
     );
   }
   if (typeof reference === "object" && reference !== null)
-    return parseBlockData(Object.fromEntries(Object.entries(reference)));
+    return parseBlockData(Object.fromEntries(Object.entries(reference)), budget);
   return { reason: "The chart has no data." };
 }
 
@@ -85,19 +92,29 @@ interface ChartSlot {
   scene?: Scene;
 }
 
+let descriptionCount = 0;
+
 /** The chart figure and its slot, before the draw (FR-009, FR-013). */
 export function buildChartFigure(
   body: Record<string, unknown>,
   valid: boolean,
   datasets: DatasetIndex,
+  budget: CellBudget,
 ): { figure: HTMLElement; slot: ChartSlot } {
   const figure = makeElement("figure", "tav-chart");
   const title = typeof body.title === "string" ? body.title : "Chart";
   figure.ariaLabel = title;
   const caption = makeElement("figcaption");
   caption.append(makeElement("span", "tav-chart-title", title));
-  if (typeof body.description === "string")
-    caption.append(makeElement("span", "tav-chart-description", body.description));
+  if (typeof body.description === "string") {
+    const description = makeElement("span", "tav-chart-description", body.description);
+    // A file id cannot hold ":", so this id never meets an id of the file.
+    descriptionCount += 1;
+    description.id = `tav:chart-description-${String(descriptionCount)}`;
+    caption.append(description);
+    // The description is the accessible description of the figure and its SVG (FR-009).
+    figure.ariaDescribedByElements = [description];
+  }
   const slot = makeElement("div", "tav-chart-slot");
   const showData = makeElement("button", "tav-button tav-chart-show-data", "Show data");
   showData.type = "button";
@@ -105,7 +122,7 @@ export function buildChartFigure(
   figure.append(caption, slot, showData);
   return {
     figure,
-    slot: { figure, slot, showData, body, source: findChartData(body, valid, datasets) },
+    slot: { figure, slot, showData, body, source: findChartData(body, valid, datasets, budget) },
   };
 }
 
@@ -140,24 +157,6 @@ function enableShowData(chart: ChartSlot, build: ChartBuild, lang: string): void
     } else table.hidden = !table.hidden;
     button.ariaExpanded = String(!table.hidden);
   });
-}
-
-/** Compiles and checks one chart in the page. Gives the build, or the reason that it fails. */
-function compileChart(chart: ChartSlot, themes: ChartThemes, lang: string): ChartBuild | string {
-  if (!("table" in chart.source)) return chart.source.reason;
-  try {
-    const build = buildChartSpec(chart.body, chart.source.table, { theme: themes.light, lang });
-    const groups = new Set(
-      build.table.rows.map((row) => (build.table.columns.length > 2 ? row[1] : null)),
-    );
-    if (build.details.length > MARK_LIMIT)
-      return "The chart has more marks than the viewer can draw.";
-    if (groups.size > SERIES_LIMIT) return "The chart has more series than the viewer can draw.";
-    assertLockedSpec(build.spec);
-    return build;
-  } catch (error) {
-    return error instanceof Error ? error.message : "The chart could not be compiled.";
-  }
 }
 
 function isSceneReply(reply: unknown): reply is { scene: string } {
@@ -210,7 +209,9 @@ export function startCharts(charts: ChartSlot[], options: ChartRunOptions): () =
       title: typeof chart.body.title === "string" ? chart.body.title : "Chart",
       roleDescription: chart.build.roleDescription,
       theme: pickTheme(),
-      idPrefix: `tav-chart-${String(charts.indexOf(chart))}`,
+      // A file id cannot hold ":", so a clip id never meets an id of the file.
+      idPrefix: `tav:chart-${String(charts.indexOf(chart))}`,
+      describedBy: chart.figure.querySelector(".tav-chart-description")?.id,
     });
     chart.slot.replaceChildren(svg);
   };
@@ -241,7 +242,7 @@ export function startCharts(charts: ChartSlot[], options: ChartRunOptions): () =
     enableShowData(chart, build, options.lang);
   };
   const start = (chart: ChartSlot): void => {
-    const build = compileChart(chart, themes, options.lang);
+    const build = compileChart(chart.body, chart.source, themes.light, options.lang);
     if (typeof build === "string") {
       showFailure(chart, build, options.lang);
       return;

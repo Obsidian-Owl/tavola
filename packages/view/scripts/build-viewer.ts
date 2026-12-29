@@ -22,7 +22,23 @@ const VIEWER_BUDGET = 1_250 * KIB;
 const CHART_BUDGET = 300 * KIB;
 const CHART_ROOT = join(PACKAGE, "../chart");
 /** The packages that the chart frame bundle may hold: the Vega modules and their own dependencies (ENG-05). */
-const FRAME_PACKAGES = /^(?:vega-[a-z-]+|d3-[a-z-]+|internmap|topojson-client)$/u;
+const FRAME_PACKAGES = new Set([
+  ...["array", "color", "dsv", "ease", "format", "geo", "interpolate", "path", "scale"].map(
+    (name) => `d3-${name}`,
+  ),
+  ...["scale-chromatic", "shape", "time", "time-format", "timer"].map((name) => `d3-${name}`),
+  "internmap",
+  "topojson-client",
+  ...["canvas", "dataflow", "encode", "event-selector", "expression", "format", "functions"].map(
+    (name) => `vega-${name}`,
+  ),
+  ...["interpreter", "lite", "loader", "parser", "runtime", "scale", "scenegraph"].map(
+    (name) => `vega-${name}`,
+  ),
+  ...["selections", "statistics", "time", "transforms", "util", "view", "view-transforms"].map(
+    (name) => `vega-${name}`,
+  ),
+]);
 
 interface BundleOptions {
   define?: Record<string, string>;
@@ -66,8 +82,7 @@ function assertFramePackages(metafile: Metafile): void {
   const outside = new Set<string>();
   for (const input of Object.keys(metafile.inputs)) {
     const match = /node_modules\/((?:@[^/]+\/)?[^/]+)\/(?!.*node_modules)/u.exec(input);
-    if (match?.[1] !== undefined && !FRAME_PACKAGES.test(match[1]) && match[1] !== "vega-lite")
-      outside.add(match[1]);
+    if (match?.[1] !== undefined && !FRAME_PACKAGES.has(match[1])) outside.add(match[1]);
   }
   if (outside.size > 0)
     throw new Error(
@@ -94,7 +109,6 @@ const script = escapeCloseTags(
 );
 // The frame bundle sits in a data block, which the page never runs: the view posts its text to the frame.
 const chartBlock = escapeCloseTags(chartSource);
-const compilerScript = await bundle("../chart/src/index.ts");
 const css = ["src/doc/doc-view.css", "src/viewer/viewer.css"]
   .map((file) => readFileSync(join(PACKAGE, file), "utf8"))
   .join("\n");
@@ -135,8 +149,8 @@ mkdirSync(join(PACKAGE, "dist"), { recursive: true });
 writeFileSync(OUTPUT, html);
 const viewSize = gzipSync(script).length;
 const viewerSize = gzipSync(html).length;
-// `chart.js` is the frame bundle and the compiler of the page (feature 033 plan §1).
-const chartSize = gzipSync(chartSource).length + gzipSync(compilerScript).length;
+// In the standalone viewer, `chart.js` is the frame bundle only: the compiler sits in the viewer script.
+const chartSize = gzipSync(chartSource).length;
 const kib = (size: number): string => (size / KIB).toFixed(1);
 console.log(
   `viewer script ${kib(viewSize)} KiB gzip (budget 120); chart.js ${kib(chartSize)} KiB gzip (budget 300); viewer file ${kib(viewerSize)} KiB gzip (budget 1,250)`,
