@@ -128,7 +128,6 @@ export function placeIn(text: YamlText, node: YamlNode | undefined): [number, nu
   return placeSpan(text, node.byteStart, node.byteEnd);
 }
 
-/** The pointer of one more key or index. */
 /** The unescaped parts of a JSON Pointer. The empty pointer has none. */
 export function splitPointer(pointer: string): string[] {
   return pointer
@@ -137,6 +136,7 @@ export function splitPointer(pointer: string): string[] {
     .map((part) => part.replaceAll("~1", "/").replaceAll("~0", "~"));
 }
 
+/** The pointer of one more key or index. */
 export function joinPointer(pointer: string, part: string): string {
   return `${pointer}/${part.replaceAll("~", "~0").replaceAll("/", "~1")}`;
 }

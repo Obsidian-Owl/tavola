@@ -50,6 +50,11 @@ describe("tavola check", () => {
     assert.equal(runCli(["check", warning]).status, 0, "a warning exits 0 at --fail-on error");
     assert.equal(runCli(["check", "--fail-on", "warning", warning]).status, 1);
     assert.equal(runCli(["check", "--fail-on", "note", clean]).status, 0);
+    const note = join(mkdtempSync(join(tmpdir(), "tavola-note-")), "note.tavola.md");
+    writeFileSync(note, `${FRONT_MATTER}Text.\n\n    indented code\n`);
+    assert.equal(runCli(["check", note]).status, 0, "a note exits 0 at --fail-on error");
+    assert.equal(runCli(["check", "--fail-on", "warning", note]).status, 0);
+    assert.equal(runCli(["check", "--fail-on", "note", note]).status, 1, "a note fails at note");
     assert.equal(runCli(["check", join(folder, "absent.tavola.md")]).status, 2);
     assert.equal(runCli(["check", "--format", "yaml", clean]).status, 2);
 
@@ -139,7 +144,8 @@ describe("tavola check", () => {
 
   it("029/S-006 the configuration raises a rule and turns off a note, but never lowers an error", () => {
     const folder = writeFiles();
-    const note = join(folder, "note.tavola.md");
+    const note = join(mkdtempSync(join(tmpdir(), "tavola-note-")), "note.tavola.md");
+    writeFileSync(note, `${FRONT_MATTER}Text.\n\n    indented code\n`);
     writeFileSync(note, `${FRONT_MATTER}Text.\n\n    indented code\n`);
     const config = join(folder, "tavola-check.json");
     writeFileSync(

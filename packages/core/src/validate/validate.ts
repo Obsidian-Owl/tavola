@@ -214,9 +214,16 @@ function mapLines(
     inText += byteLength(line);
     cursor = lineEnd.at + lineEnd.length;
   }
+  // The marks rise in inText, so a binary search finds the last one at or before a byte.
   return (byte) => {
-    let mark = marks[0] ?? { inText: start, inFile: start };
-    for (const each of marks) if (each.inText <= byte) mark = each;
+    let low = 0;
+    let high = marks.length - 1;
+    while (low < high) {
+      const middle = Math.ceil((low + high) / 2);
+      if ((marks[middle]?.inText ?? 0) <= byte) low = middle;
+      else high = middle - 1;
+    }
+    const mark = marks[low] ?? { inText: start, inFile: start };
     return mark.inFile + byte - mark.inText;
   };
 }

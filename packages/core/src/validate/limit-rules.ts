@@ -1,11 +1,11 @@
 /**
- * The count limits of a file in pins §10: rich blocks, the diagram text and assets. The Structure stage meets
- * them, so it reports `limit.exceeded` once for each limit, at the first block or asset over it.
+ * The block limits of a file in pins §10: rich block counts and the diagram text. The Structure
+ * stage meets them, so it reports `limit.exceeded` once for each limit, at the first block over it.
+ * Parse reports the asset limits.
  */
 import type { Node } from "@tavola/schemas";
 import type { Context } from "./context.ts";
 
-const MIB = 1024 * 1024;
 const LIMIT_HELP = "Split the file, or remove some blocks or assets.";
 
 /** A limit on the rich blocks of a file. Each block that `isIn` takes counts once. */
@@ -24,11 +24,6 @@ const BLOCK_LIMITS: readonly BlockLimit[] = [
 
 /** The diagram ceiling of pins §10, in characters of the diagram text after the header. */
 const DIAGRAM_TEXT = 20_000;
-
-/** The asset limits of pins §10, counted in file order by the declared `size` (R-PKG-011). */
-const ASSET_COUNT = 100;
-const ASSET_SIZE = 8 * MIB;
-const ASSET_TOTAL = 22 * MIB;
 
 function reportBlocks(context: Context): void {
   const counts = BLOCK_LIMITS.map(() => 0);
@@ -60,32 +55,7 @@ function reportBlocks(context: Context): void {
   }
 }
 
-function reportAssetLimits(context: Context): void {
-  let total = 0;
-  for (const [index, entry] of (context.tree.assets ?? []).entries()) {
-    total += entry.size;
-    const over =
-      index >= ASSET_COUNT
-        ? `more than ${String(ASSET_COUNT)} assets`
-        : entry.size > ASSET_SIZE
-          ? "an asset over 8 MiB"
-          : total > ASSET_TOTAL
-            ? "assets over 22 MiB in total"
-            : undefined;
-    if (over === undefined) continue;
-    context.findings.push({
-      rule: "limit.exceeded",
-      start: entry.position.start.offset,
-      end: entry.position.end.offset,
-      message: `The file has ${over}.`,
-      help: LIMIT_HELP,
-    });
-    return;
-  }
-}
-
-/** `limit.exceeded` for the block and asset counts of the file. */
+/** `limit.exceeded` for the block counts of the file. Parse reports the asset limits. */
 export function reportCountLimits(context: Context): void {
   reportBlocks(context);
-  reportAssetLimits(context);
 }

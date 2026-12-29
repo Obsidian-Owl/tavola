@@ -37,7 +37,7 @@ Each scenario has a layer 3 test in `tools/factory/test/scenarios/`. A Validator
 | S-006 | A `tavola-check.json` that raises a warning, turns off a note, and tries to lower a conformance error | `tavola check` runs with that file | The first two apply. The third gives exit code 2 and names the rule. | 3, from the plan |
 | S-007 | A Git repository where a commit removes a heading id | `tavola check --base HEAD~1` runs, then `tavola rules --format json` and `tavola explain id.missing` | `id.removed` names the gone id. `rules` prints every registry row, and `explain` prints its trigger. | 3, from the plan |
 | S-008 | `serve --stdio` | The caller sends `validate` with `text` | The result holds the tree and the diagnostics that `validate` gives. `fix` still gives `op.unsupported`. | 3, from the plan |
-| S-009 | Large files built to be slow for each new rule, and an O46 file | `validate` runs on the first, and `tavola check` on the last | The fastest of three `validate` runs takes at most three times the fastest of three `parse` runs, plus 0.5 s. The O46 file gives `limit.exceeded` within 3 s, plus 1.5 s to start Node and the Worker, at the parse time limit of [pins §10](../../docs/architecture/pins.md#10-resource-limits). | 3, from the plan |
+| S-009 | Large files built to be slow for each new rule, such as many findings in quoted blocks, and an O46 file | `validate` runs on the first, and `tavola check` on the last | The fastest of three `validate` runs takes at most three times the fastest of three `parse` runs, plus 0.5 s. The O46 file gives `limit.exceeded` within 3 s, plus 1.5 s to start Node and the Worker, at the parse time limit of [pins §10](../../docs/architecture/pins.md#10-resource-limits). | 3, from the plan |
 
 ## 3. Rules
 

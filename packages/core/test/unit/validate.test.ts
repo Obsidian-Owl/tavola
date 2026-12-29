@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { findSettingFault, type ValidateOptions, validate } from "../../src/index.ts";
 
@@ -71,6 +72,18 @@ const withSources = (body: string): string =>
   FRONT_MATTER.replace("---\n\n# Note", `sources:\n${body}---\n\n# Note`);
 
 describe("values over a pins limit", () => {
+  test("an asset over the count limit gives one limit.exceeded, from parse", () => {
+    const path = new URL(
+      "../../../../conformance/cases/pkg/pkg-asset-limit-001.json",
+      import.meta.url,
+    );
+    const parsed: unknown = JSON.parse(readFileSync(path, "utf8"));
+    const text: unknown = Reflect.get(Reflect.get(Object(parsed), "input") ?? {}, "text");
+    if (typeof text !== "string") throw new TypeError("the case has no input text");
+    const rules = validateText(text).filter((line) => line.startsWith("limit.exceeded"));
+    expect(rules).toEqual(["limit.exceeded error 206:1"]);
+  });
+
   test("each mapped limit gives limit.exceeded, not a schema rule", () => {
     const many = Array.from({ length: 11 }, (_value, index) => source(index)).join("");
     expect(validateText(withSources(many))).toEqual(["limit.exceeded error 11:3"]);

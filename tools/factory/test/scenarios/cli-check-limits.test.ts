@@ -19,6 +19,13 @@ const FRONT_MATTER =
   "topics:\n  - cases\naudience:\n  - testers\n---\n\n# Note\n\n";
 const COUNT = 20_000;
 
+/** Eight datasets in block quotes, each with 4,900 unknown keys, within the YAML node limit. */
+function buildQuotedBlocks(): string {
+  const keys = Array.from({ length: 4900 }, (_unused, index) => `> k${index}: 1\n`).join("");
+  const block = (index: number): string => `> \`\`\`dataset\n> id: q${index}\n${keys}> \`\`\`\n\n`;
+  return Array.from({ length: 8 }, (_unused, index) => block(index)).join("");
+}
+
 /** Inputs that a rule with a nested loop over nodes, keys or ids would make slow. */
 function buildSlowInputs(): Record<string, string> {
   const keys = Array.from({ length: COUNT }, (_unused, index) => `key-${index}: ${index}\n`).join(
@@ -31,6 +38,7 @@ function buildSlowInputs(): Record<string, string> {
     "missing assets": FRONT_MATTER + "![a](assets/a.png)\n\n".repeat(COUNT),
     "block ids": `${FRONT_MATTER}${"```dataset\nid: same\ntitle: T\nfields:\n  a: string\ncsv: |\n  a\n  x\n```\n\n".repeat(COUNT / 10)}`,
     "legacy ids": FRONT_MATTER + "## A {#same}\n\n".repeat(COUNT),
+    "keys of quoted blocks": FRONT_MATTER + buildQuotedBlocks(),
   };
 }
 
