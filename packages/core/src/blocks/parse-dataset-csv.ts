@@ -94,8 +94,9 @@ function isCalendarDate(text: string): boolean {
     return false;
   }
   const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
-  const stamp = new Date(Date.UTC(year, month - 1, day));
-  stamp.setUTCFullYear(year);
+  // setUTCFullYear sets the year, month and day together, so years 0 to 99 keep their leap days.
+  const stamp = new Date(0);
+  stamp.setUTCFullYear(year, month - 1, day);
   return stamp.getUTCMonth() === month - 1 && stamp.getUTCDate() === day;
 }
 

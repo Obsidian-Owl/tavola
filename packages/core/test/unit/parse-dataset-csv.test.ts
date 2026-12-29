@@ -125,3 +125,9 @@ test("one quoted field at the 512 KiB text limit gives a problem and does not th
   expect(() => parseDatasetCsv(csv, { col: "string" })).not.toThrow();
   expect(parseDatasetCsv(csv, { col: "string" }).diagnostics).toHaveLength(1);
 });
+
+test("a leap day in a year before 0100 is a calendar date", () => {
+  expect(parseDatasetCsv("day\n0000-02-29\n", { day: "date" }).diagnostics).toEqual([]);
+  expect(parseDatasetCsv("at\n0004-02-29T00:00:00Z\n", { at: "datetime" }).diagnostics).toEqual([]);
+  expect(parseDatasetCsv("day\n0001-02-29\n", { day: "date" }).diagnostics).toHaveLength(1);
+});
