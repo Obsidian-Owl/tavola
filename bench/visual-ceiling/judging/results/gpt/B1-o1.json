@@ -1,0 +1,21 @@
+{
+  "scores": {
+    "A": [6, 6, 6, 5, 6, 6, 4],
+    "B": [1, 1, 2, 2, 1, 1, 1],
+    "C": [6, 6, 6, 6, 6, 6, 5],
+    "D": [4, 4, 4, 4, 4, 3, 3],
+    "E": [4, 4, 4, 4, 4, 3, 3],
+    "F": [3, 4, 3, 1, 3, 2, 2],
+    "G": [6, 6, 6, 6, 6, 6, 5]
+  },
+  "rank": ["G", "C", "A", "D", "E", "F", "B"],
+  "notes": {
+    "A": "Distinctive maritime illustration, elegant editorial typography and coordinated colour create a compelling board paper, though the interaction states remain relatively understated.",
+    "B": "Browser-default typography, cramped tables and minimal visual hierarchy leave the document looking largely unstyled despite its useful inline bars.",
+    "C": "Refined chart presentation, active navigation states and thoughtful theme controls complement a cohesive editorial identity across both screen sizes.",
+    "D": "Readable typography and functional charts provide a solid foundation, although duplicated navigation and generic styling limit its character.",
+    "E": "The presentation appears visually indistinguishable from D in the supplied captures, making their forced ranking arbitrary.",
+    "F": "Consistent document styling and clear headings are undermined by repeated rendering placeholders where the essential data graphics should appear.",
+    "G": "The strongest overall treatment combines distinctive maritime branding with detailed quarterly breakdowns, richer chart controls and carefully coordinated interaction states."
+  }
+}

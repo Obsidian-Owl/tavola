@@ -1,0 +1,21 @@
+{
+  "scores": {
+    "A": [3, 2, 2, 3, 2, 4, 1],
+    "B": [7, 6, 6, 6, 7, 7, 5],
+    "C": [3, 4, 3, 3, 4, 3, 2],
+    "D": [3, 4, 3, 3, 4, 3, 2],
+    "E": [3, 3, 3, 4, 4, 2, 3],
+    "F": [6, 7, 7, 6, 7, 7, 6],
+    "G": [7, 7, 7, 6, 7, 7, 5]
+  },
+  "rank": ["G", "F", "B", "C", "D", "E", "A"],
+  "notes": {
+    "A": "Beautiful landscape illustrations give the handbook character, but default-looking typography, cramped spacing and weak hierarchy undermine the experience.",
+    "B": "Expressive illustrations, confident typography and carefully coordinated section colours create a delightful and cohesive handbook across both themes.",
+    "C": "Warm editorial typography and restrained colours support comfortable reading, although duplicated navigation and repetitive layouts weaken the hierarchy.",
+    "D": "The understated editorial treatment is consistent and readable, with the same visible strengths and navigation redundancies as C.",
+    "E": "Clear tables, differentiated callouts and visible navigation states provide utility, but the generic document-viewer styling offers little distinctive character.",
+    "F": "A memorable mascot, sophisticated typographic contrasts, thoughtful annotations and a disciplined two-column layout give the handbook exceptional personality and clarity.",
+    "G": "Bold floral artwork, precise typography, consistent colour coding and beautifully adapted mobile layouts deliver the strongest overall visual identity."
+  }
+}

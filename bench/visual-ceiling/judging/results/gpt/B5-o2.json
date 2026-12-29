@@ -1,0 +1,21 @@
+{
+  "scores": {
+    "A": [3, 3, 3, 4, 3, 2, 3],
+    "B": [3, 4, 3, 4, 3, 2, 3],
+    "C": [5, 6, 5, 5, 5, 5, 4],
+    "D": [6, 6, 6, 6, 6, 5, 6],
+    "E": [3, 3, 3, 1, 3, 2, 2],
+    "F": [1, 2, 2, 2, 1, 1, 1],
+    "G": [5, 6, 6, 5, 5, 5, 5]
+  },
+  "rank": ["D", "G", "C", "B", "A", "E", "F"],
+  "notes": {
+    "A": "Readable editorial structure and functional charts are undermined by exposed mathematical markup, clipped mobile tables and generic styling.",
+    "B": "The typeset display equation improves the academic presentation, although raw inline mathematics and cramped mobile data remain distracting.",
+    "C": "Elegant typography, thoughtful marginalia and annotated charts establish a cohesive identity, but the empty opening graphic and expanded mobile navigation weaken the entrance.",
+    "D": "The strongest composition combines an immediately legible crossover graphic, refined typography, responsive tables and purposeful interactive data exploration.",
+    "E": "Consistent viewer styling and orderly section headings are overshadowed by missing charts, unrendered mathematics and a truncated mobile table.",
+    "F": "Browser-default typography, poorly constrained desktop lines and densely packed tables with fluorescent highlights leave the document feeling unfinished.",
+    "G": "Refined editorial styling, compact mobile navigation and responsive section highlighting create a polished reading experience, though the opening chart appears empty in the stills."
+  }
+}

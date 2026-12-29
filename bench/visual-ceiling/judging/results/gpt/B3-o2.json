@@ -1,0 +1,21 @@
+{
+  "scores": {
+    "A": [2, 3, 3, 1, 3, 2, 2],
+    "B": [4, 4, 4, 5, 4, 4, 4],
+    "C": [7, 7, 7, 7, 6, 7, 7],
+    "D": [7, 7, 7, 7, 7, 7, 6],
+    "E": [4, 4, 4, 4, 4, 4, 4],
+    "F": [7, 7, 7, 7, 7, 7, 5],
+    "G": [1, 2, 2, 2, 1, 1, 1]
+  },
+  "rank": ["D", "C", "F", "B", "E", "A", "G"],
+  "notes": {
+    "A": "Consistent document styling and responsive navigation are undermined by repeated placeholder panels replacing every substantive graphic.",
+    "B": "Warm typography, legible charts and responsive heat tiles create a coherent report, though the composition remains conventional.",
+    "C": "Distinctive editorial typography, atmospheric imagery and progressive chart reveals create a compelling narrative, with slightly crowded mobile controls.",
+    "D": "Exceptional typographic composition, disciplined spacing, expressive data graphics and responsive chart states deliver the strongest overall experience.",
+    "E": "Clear charts and restrained styling make the report approachable, although repetitive layouts and a cramped mobile scatterplot limit its impact.",
+    "F": "The beautifully integrated nocturnal identity and editorial graphics rival the strongest builds, while the clip demonstrates less detailed interaction feedback.",
+    "G": "Native-looking typography, tightly packed tables and minimal visual hierarchy leave the document feeling largely unstyled."
+  }
+}

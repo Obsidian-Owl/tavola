@@ -1,0 +1,21 @@
+{
+  "scores": {
+    "A": [4, 4, 4, 4, 4, 2, 3],
+    "B": [6, 6, 6, 6, 6, 6, 4],
+    "C": [1, 1, 2, 2, 1, 1, 1],
+    "D": [4, 4, 4, 4, 4, 2, 3],
+    "E": [3, 3, 3, 1, 3, 2, 2],
+    "F": [6, 6, 6, 6, 6, 6, 5],
+    "G": [6, 6, 6, 7, 6, 6, 5]
+  },
+  "rank": ["G", "F", "B", "A", "D", "E", "C"],
+  "notes": {
+    "A": "Clear charts and consistent responsive typography make the report readable, though duplicated navigation and generic styling weaken its identity.",
+    "B": "Expressive editorial typography, bespoke maritime illustration and carefully annotated charts create a distinctive, cohesive board report.",
+    "C": "Default-looking typography, cramped tables and rudimentary data bars leave the report visually underdeveloped.",
+    "D": "The restrained document layout and legible charts are effective but visually indistinguishable from A in the supplied captures.",
+    "E": "Orderly typography and subtle navigation states are undermined by repeated unsupported-chart placeholders.",
+    "F": "Strong art direction and refined chart presentation are complemented by visible navigation feedback and informative tooltip states.",
+    "G": "The strongest build combines a memorable maritime identity with detailed graphics, quarter selectors, monthly comparisons and polished interactive states."
+  }
+}

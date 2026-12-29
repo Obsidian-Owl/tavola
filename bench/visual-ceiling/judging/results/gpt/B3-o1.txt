@@ -1,0 +1,21 @@
+{
+  "scores": {
+    "A": [7, 7, 6, 7, 6, 7, 5],
+    "B": [7, 7, 6, 7, 6, 7, 6],
+    "C": [3, 3, 3, 1, 3, 2, 2],
+    "D": [4, 4, 4, 4, 4, 3, 4],
+    "E": [4, 4, 4, 5, 4, 4, 4],
+    "F": [7, 7, 6, 7, 7, 7, 7],
+    "G": [1, 2, 2, 2, 1, 1, 1]
+  },
+  "rank": ["F", "B", "A", "E", "D", "C", "G"],
+  "notes": {
+    "A": "Expressive typography, atmospheric imagery and sophisticated charts establish a distinctive editorial identity, though the scrolling sequence leaves considerable empty space.",
+    "B": "The elegant editorial composition and cohesive heat palette are complemented by visible interactive chart feedback in the clip.",
+    "C": "Consistent document styling and clear navigation provide structure, but repeated placeholder panels leave the visual storytelling largely unrealized.",
+    "D": "Readable typography and conventional charts communicate the findings effectively, although repetitive styling and independently scaled monthly charts weaken the presentation.",
+    "E": "The additional colour-coded suburb tiles enrich an otherwise conventional report, though their arrangement conveys little geographical information.",
+    "F": "Exceptional typographic character, coordinated data graphics, thoughtful theme controls and responsive chart states create the most complete editorial experience.",
+    "G": "Browser-default typography, cramped tables and minimal compositional styling offer little visual distinction despite the useful inline data bars."
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "scores": {
+    "A": [3, 4, 4, 1, 4, 2, 3],
+    "B": [1, 2, 2, 3, 2, 1, 1],
+    "C": [4, 4, 4, 4, 4, 3, 3],
+    "D": [6, 6, 7, 7, 7, 6, 5],
+    "E": [4, 4, 4, 4, 4, 3, 3],
+    "F": [6, 6, 6, 6, 6, 6, 4],
+    "G": [7, 7, 6, 6, 7, 7, 4]
+  },
+  "rank": ["D", "G", "F", "C", "E", "A", "B"],
+  "notes": {
+    "A": "Readable typography and consistent navigation are undermined by conspicuous placeholders for every major data graphic.",
+    "B": "The compact report communicates substantial information, but browser-default styling and poor desktop space utilisation leave it visually unfinished.",
+    "C": "A competent document layout with useful metrics and charts suffers from repetitive content and a nearly illegible mobile system diagram.",
+    "D": "Exceptional responsive diagrams, purposeful colour coding, precise spacing and coordinated timeline states make this the strongest overall experience.",
+    "E": "Visually indistinguishable from C in the supplied captures, with the same restrained presentation and mobile diagram limitations.",
+    "F": "A polished technical report with striking illustration and coherent responsive layouts, though its uniform timeline markers weaken event hierarchy.",
+    "G": "Distinctive editorial typography, a memorable fractured-card illustration and disciplined red accents give this build the strongest visual identity."
+  }
+}

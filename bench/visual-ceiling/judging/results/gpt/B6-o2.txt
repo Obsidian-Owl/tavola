@@ -1,0 +1,21 @@
+{
+  "scores": {
+    "A": [3, 4, 3, 3, 4, 2, 2],
+    "B": [7, 6, 7, 6, 7, 7, 5],
+    "C": [6, 6, 6, 6, 6, 6, 5],
+    "D": [3, 4, 3, 3, 4, 2, 2],
+    "E": [3, 2, 2, 3, 2, 4, 1],
+    "F": [7, 7, 6, 6, 7, 7, 5],
+    "G": [2, 3, 3, 3, 3, 1, 2]
+  },
+  "rank": ["B", "F", "C", "A", "D", "E", "G"],
+  "notes": {
+    "A": "Warm editorial typography and restrained styling support readability, but redundant navigation and limited visual character weaken the experience.",
+    "B": "Expressive illustrations, confident typography and varied section compositions create an exceptionally cohesive and engaging handbook across both themes.",
+    "C": "A distinctive floral identity, systematic color coding and disciplined alignment deliver a polished experience, although the repeated section layouts become predictable.",
+    "D": "The understated palette and readable serif headings are competent, but repetitive contents and conventional document styling leave little distinctive personality.",
+    "E": "Beautiful panoramic illustrations establish a memorable atmosphere, but cramped tables, default-looking typography and poorly utilized desktop space undermine the composition.",
+    "F": "The exuberant book mascot, sophisticated typographic contrasts and meticulously coordinated details give the handbook a memorable identity from cover to footer.",
+    "G": "Readable tables and clear callouts provide functional structure, but generic application chrome and sparse document styling offer minimal brand expression."
+  }
+}

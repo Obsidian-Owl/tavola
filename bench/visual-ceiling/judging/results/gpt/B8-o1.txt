@@ -1,0 +1,21 @@
+{
+  "scores": {
+    "A": [3, 4, 4, 3, 4, 2, 2],
+    "B": [1, 1, 2, 2, 1, 1, 2],
+    "C": [6, 6, 6, 6, 6, 5, 5],
+    "D": [3, 4, 4, 3, 4, 2, 2],
+    "E": [6, 6, 6, 4, 6, 7, 6],
+    "F": [7, 6, 7, 6, 7, 7, 6],
+    "G": [3, 4, 3, 2, 3, 2, 2]
+  },
+  "rank": ["F", "E", "C", "A", "D", "G", "B"],
+  "notes": {
+    "A": "Clear typography and orderly tables make the information readable, although repetitive panels and limited visual feedback leave the planner feeling static.",
+    "B": "Default browser styling, cramped controls and weak hierarchy undermine the otherwise substantial planning functionality.",
+    "C": "A confident recommendation panel, proportional cost graphic and highlighted comparison column create a cohesive, highly legible interface across screen sizes.",
+    "D": "The restrained document layout is readable but visually indistinguishable from A, making their ranking an arbitrary tiebreak.",
+    "E": "Distinctive pixel-art landscapes, thoughtful day-to-night variations and responsive recommendation changes give this compact planner exceptional character.",
+    "F": "Beautifully integrated landscape illustrations, expressive typography, precise spacing and coordinated pricing updates deliver the strongest overall experience.",
+    "G": "Consistent document typography and striped tables provide structure, but the visible rendering fallback and unrelated viewer controls diminish the finish."
+  }
+}
