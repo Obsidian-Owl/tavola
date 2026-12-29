@@ -8,6 +8,7 @@ export * from "./yaml/index.ts";
 export { toRuleUrl } from "./validate/locate.ts";
 export {
   buildFileDiagnostic,
+  findSettingFault,
   type Severity,
   type ValidateOptions,
   type ValidateResult,

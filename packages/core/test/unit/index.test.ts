@@ -6,6 +6,7 @@ test("@tavola/core exports parse, validate, the rule registry and the Tavola YAM
     "FILE_LIMIT",
     "RULE_ROWS",
     "buildFileDiagnostic",
+    "findSettingFault",
     "parse",
     "parseTavolaYaml",
     "toJsonValue",

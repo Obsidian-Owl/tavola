@@ -286,6 +286,24 @@ function finish(
   return locate(text, unitBytes, rated);
 }
 
+function isSetting(value: unknown): value is keyof typeof RANK {
+  return typeof value === "string" && Object.hasOwn(RANK, value);
+}
+
+/**
+ * Why a rule setting is refused, or undefined when it is allowed. A setting names a rule id and
+ * one of `error`, `warning`, `note` or `off`. It never lowers a conformance rule (validator §2).
+ */
+export function findSettingFault(rule: string, setting: unknown): string | undefined {
+  const severity = SEVERITIES.get(rule);
+  if (severity === undefined) return `${rule} is not a rule id`;
+  if (!isSetting(setting)) return `${rule} is not set to error, warning, note or off`;
+  const isLowered = RANK[setting] < RANK[severity];
+  return CONFORMANCE.has(rule) && isLowered
+    ? `${rule} is a conformance rule, so it cannot be lowered`
+    : undefined;
+}
+
 /** The severity of a rule, after newer minor versions and the configuration. */
 function rate(rule: string, options: ValidateOptions, isNewerMinor: boolean): Severity | "off" {
   const severity: Severity =
@@ -415,7 +433,10 @@ export function validate(bytes: Uint8Array, options: ValidateOptions = {}): Vali
   // A newer major version, or a file over the file limit, gets only the Parse stage (R-VAL-001).
   if (major <= SUPPORTED_MAJOR && !isOverLimit) {
     const isText = !diagnostics.some((diagnostic) => diagnostic.rule === "syntax.encoding");
-    runStages(buildContext(tree, text, unitBytes, findings), options, isText);
+    // Reading the YAML parts starts the Structure stage, and placing the diagnostics ends the run.
+    const context = runStage("Structure", () => buildContext(tree, text, unitBytes, findings));
+    runStages(context, options, isText);
   }
-  return { tree, diagnostics: finish(text, unitBytes, findings, options, isNewerMinor) };
+  const shown = runStage("Report", () => finish(text, unitBytes, findings, options, isNewerMinor));
+  return { tree, diagnostics: shown };
 }

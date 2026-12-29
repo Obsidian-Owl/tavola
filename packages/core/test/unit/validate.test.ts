@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { type ValidateOptions, validate } from "../../src/index.ts";
+import { findSettingFault, type ValidateOptions, validate } from "../../src/index.ts";
 
 const FRONT_MATTER =
   '---\ntavola: "1.0"\ntitle: Note\ndescription: A short note for the case.\ndate: 2026-12-29\n' +
@@ -62,6 +62,31 @@ describe("syntax.yaml-implicit-type", () => {
   });
 });
 
+/** One csv source of a front matter `sources` list. */
+const source = (index: number, extra = ""): string =>
+  `  s${index}:\n    format: csv\n    url: https://data.example/s${index}.csv\n` +
+  `    purpose: Sales by each quarter.\n${extra}    blocks:\n      - d${index}\n`;
+/** The front matter with these `sources` entries. */
+const withSources = (body: string): string =>
+  FRONT_MATTER.replace("---\n\n# Note", `sources:\n${body}---\n\n# Note`);
+
+describe("values over a pins limit", () => {
+  test("each mapped limit gives limit.exceeded, not a schema rule", () => {
+    const many = Array.from({ length: 11 }, (_value, index) => source(index)).join("");
+    expect(validateText(withSources(many))).toEqual(["limit.exceeded error 11:3"]);
+    const bytes = source(0, "    max-bytes: 5242881\n");
+    expect(validateText(withSources(bytes))).toEqual(["limit.exceeded error 15:16"]);
+    const minutes = source(0, "    cache-minutes: 10081\n");
+    expect(validateText(withSources(minutes))).toEqual(["limit.exceeded error 15:20"]);
+    const fields = Array.from({ length: 65 }, (_value, index) => `  f${index}: string\n`).join("");
+    const dataset = DATASET.replace("  quarter: string\n", fields).replace(
+      "quarter\n  Q1",
+      "f0\n  x",
+    );
+    expect(validateText(FRONT_MATTER + dataset)).toEqual(["limit.exceeded error 18:3"]);
+  });
+});
+
 describe("versions and configuration", () => {
   test("a setting never lowers or turns off a conformance rule, and an inherited key is no setting", () => {
     const text = FRONT_MATTER + DATASET.replace("id: sales\n", "");
@@ -73,6 +98,26 @@ describe("versions and configuration", () => {
     ]);
     const inherited: Record<string, "off"> = Object.create({ "id.missing": "off" });
     expect(validateText(text, { rules: inherited })).toEqual(["id.missing error 14:1"]);
+  });
+
+  test("a fault while the diagnostics are placed names the Report stage", () => {
+    const rules = {};
+    Object.defineProperty(rules, "id.missing", {
+      enumerable: true,
+      get: () => {
+        throw new Error("boom");
+      },
+    });
+    const text = FRONT_MATTER + DATASET.replace("id: sales\n", "");
+    expect(() => validateText(text, { rules })).toThrow("the Report stage failed: boom");
+  });
+
+  test("a setting fault names an unknown id, a wrong value and a lowered conformance rule", () => {
+    expect(findSettingFault("id.nope", "off")).toBe("id.nope is not a rule id");
+    expect(findSettingFault("id.missing", "loud")).toContain("is not set to");
+    expect(findSettingFault("id.missing", "warning")).toContain("cannot be lowered");
+    expect(findSettingFault("id.missing", "error")).toBeUndefined();
+    expect(findSettingFault("syntax.mode-undeclared", "off")).toBeUndefined();
   });
 
   test("a newer major version gives only the parse diagnostics", () => {

@@ -7,9 +7,9 @@ import { skipPrefix } from "../parse/find-alerts.ts";
 import type { BuildNode } from "../parse/tree-node.ts";
 
 /** The most cards or cells in one `grid` (pins §10, "Layout blocks"). */
-export const GRID_CARD_LIMIT: number = 24;
+const GRID_CARD_LIMIT = 24;
 /** The most `toc` blocks in one file (pins §10, "Layout blocks"). */
-export const TOC_LIMIT: number = 4;
+const TOC_LIMIT = 4;
 const COLUMNS = new Set(["1", "2", "3", "4"]);
 const OPEN = new Set(["true", "false"]);
 const DEPTHS = new Set(["2", "3", "4", "5", "6"]);
@@ -66,7 +66,7 @@ function setAlertTitle(text: string, alert: BuildNode): void {
 }
 
 /** The number of cards of a grid, or of cells when it has no direct child heading (R-LAY-205). */
-export function countCards(grid: Pick<BuildNode, "children">): number {
+function countCards(grid: BuildNode): number {
   const children = grid.children ?? [];
   let level = Number.POSITIVE_INFINITY;
   for (const child of children) {

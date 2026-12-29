@@ -94,8 +94,7 @@ export function isId(value: unknown): value is string {
 export function findYamlNode(root: YamlNode | undefined, pointer: string): YamlNode | undefined {
   let node = root;
   if (pointer === "") return node;
-  for (const raw of pointer.split("/").slice(1)) {
-    const part = raw.replaceAll("~1", "/").replaceAll("~0", "~");
+  for (const part of splitPointer(pointer)) {
     if (node?.kind === "mapping") {
       node = node.entries.find((entry) => entry.keyString === part)?.value;
     } else if (node?.kind === "sequence") {
@@ -112,10 +111,7 @@ export function findYamlKey(root: YamlNode | undefined, pointer: string): YamlNo
   const cut = pointer.lastIndexOf("/");
   const parent = findYamlNode(root, pointer.slice(0, cut));
   if (parent?.kind !== "mapping") return undefined;
-  const part = pointer
-    .slice(cut + 1)
-    .replaceAll("~1", "/")
-    .replaceAll("~0", "~");
+  const part = splitPointer(pointer).at(-1);
   return parent.entries.find((entry) => entry.keyString === part)?.key;
 }
 
@@ -133,6 +129,14 @@ export function placeIn(text: YamlText, node: YamlNode | undefined): [number, nu
 }
 
 /** The pointer of one more key or index. */
+/** The unescaped parts of a JSON Pointer. The empty pointer has none. */
+export function splitPointer(pointer: string): string[] {
+  return pointer
+    .split("/")
+    .slice(1)
+    .map((part) => part.replaceAll("~1", "/").replaceAll("~0", "~"));
+}
+
 export function joinPointer(pointer: string, part: string): string {
   return `${pointer}/${part.replaceAll("~", "~0").replaceAll("/", "~1")}`;
 }

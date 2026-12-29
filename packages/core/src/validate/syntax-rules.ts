@@ -1,7 +1,5 @@
 /** The Structure stage rules of the `syntax` category (rules §syntax rules) that read the tree. */
 import type { Node } from "@tavola/schemas";
-import { countCards, GRID_CARD_LIMIT, TOC_LIMIT } from "../blocks/build-layout-blocks.ts";
-import type { BuildNode } from "../parse/tree-node.ts";
 import {
   byteLength,
   type Context,
@@ -75,18 +73,8 @@ function reportCode(context: Context, node: Fields): DiagnosticDraft | undefined
   return undefined;
 }
 
-/** The fields of a tree node that `countCards` reads. */
-function toCardNode(node: Node): BuildNode {
-  const depth: unknown = Reflect.get(node, "depth");
-  return { type: node.type, startUnit: 0, endUnit: 0, depth };
-}
-
 /** `container` nodes: reserved containers, `card` containers and layout faults. */
-function reportContainer(
-  context: Context,
-  node: Fields,
-  tocCount: number,
-): DiagnosticDraft | undefined {
+function reportContainer(context: Context, node: Fields): DiagnosticDraft | undefined {
   const name = typeof node.name === "string" ? node.name : "";
   if (name === "card") {
     return atFirstLine(
@@ -106,31 +94,22 @@ function reportContainer(
   }
   if (node.status !== "invalid") return undefined;
   // A block over its layout limit is one more invalid layout block (rules §one problem, one id).
-  const isOverLimit =
-    (name === "toc" && tocCount > TOC_LIMIT) ||
-    (name === "grid" &&
-      countCards({ children: (node.children ?? []).map(toCardNode) }) > GRID_CARD_LIMIT);
-  const limit = name === "toc" ? `${TOC_LIMIT} \`toc\` blocks` : `${GRID_CARD_LIMIT} cards`;
-  const reason = isOverLimit ? `is over the limit of ${limit}` : "is not valid";
   return atFirstLine(
     context,
     node,
     "syntax.layout-invalid",
-    `The \`${name}\` block ${reason}, so its content shows in place.`,
+    `The \`${name}\` block is not valid or is over its limit, so its content shows in place.`,
   );
 }
 
 /** The `syntax` rules of the Structure stage, in one pass over the nodes. */
 export function reportSyntax(context: Context): void {
-  let tocCount = 0;
   for (const node of context.nodes) {
     const fields: Fields = node;
     let finding: DiagnosticDraft | undefined;
     if (node.type === "code") finding = reportCode(context, fields);
-    else if (node.type === "container") {
-      if (fields.name === "toc") tocCount += 1;
-      finding = reportContainer(context, fields, tocCount);
-    } else if (node.type === "heading" && !SETEXT_START.test(getSource(context, node))) {
+    else if (node.type === "container") finding = reportContainer(context, fields);
+    else if (node.type === "heading" && !SETEXT_START.test(getSource(context, node))) {
       finding = at(
         node,
         "syntax.setext-heading",

@@ -13,6 +13,7 @@ import {
   findYamlNode,
   isId,
   joinPointer,
+  splitPointer,
   placeIn,
   placeSpan,
   type YamlText,
@@ -37,7 +38,6 @@ const HAZARDS = [
  */
 const PINS_LIMITS: readonly [string, RegExp][] = [
   ["maxItems", /^\/tiles$/],
-  ["maxLength", /(?:^|\/)csv$/],
   ["maxProperties", /(?:^|\/)fields$/],
   ["maxProperties", /^\/sources$/],
   ["maximum", /^\/sources\/[^/]+\/(?:max-bytes|cache-minutes)$/],
@@ -50,8 +50,7 @@ function isPinsLimit(keyword: string, pointer: string): boolean {
 /** The part of a typed value at a pointer. */
 function findValue(value: unknown, pointer: string): unknown {
   let part = value;
-  for (const raw of pointer.split("/").slice(1)) {
-    const key = raw.replaceAll("~1", "/").replaceAll("~0", "~");
+  for (const key of splitPointer(pointer)) {
     if (typeof part !== "object" || part === null || !Object.hasOwn(part, key)) return undefined;
     part = Reflect.get(part, key);
   }
@@ -160,7 +159,7 @@ function reportParseError(context: Context, text: YamlText): void {
 
 /** The name of the property that a pointer ends at. */
 function lastPart(pointer: string): string {
-  return (pointer.split("/").at(-1) ?? "").replaceAll("~1", "/").replaceAll("~0", "~");
+  return splitPointer(pointer).at(-1) ?? "";
 }
 
 /** True when the id or meta rules report this place, by the one problem, one id table. */
