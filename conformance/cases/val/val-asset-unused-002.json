@@ -1,0 +1,17 @@
+{
+  "id": "val-asset-unused-002",
+  "requirement": "R-VAL-003",
+  "classes": ["validator"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntavola: \"1.0\"\ntitle: Note\ndescription: A short note for the case.\ndate: 2026-12-29\ntopics:\n  - cases\naudience:\n  - testers\n---\n\n# Note\n\n![Logo](assets/logo.png)\n\n<!-- tavola-assets\nasset assets/logo.png image/png 96 sha256:f2461ebe740b01e2584968defb66fad4dca7c28ed9a06049db6a91f5536d0d3e\niVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAJ0lEQVR42mOQt8og\nCTHQV8N/HIDaGkh2EkV+oI0G+vqB2vEwOBIfAEd6NUB0xZbwAAAAAElFTkSuQmCC\n-->\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root"
+    },
+    "diagnostics": []
+  }
+}

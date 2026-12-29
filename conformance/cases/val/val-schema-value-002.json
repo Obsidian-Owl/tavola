@@ -1,0 +1,26 @@
+{
+  "id": "val-schema-value-002",
+  "requirement": "R-VAL-003",
+  "classes": ["validator"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntavola: \"1.0\"\ntitle: Note\ndescription: A short note for the case.\ndate: 2026-12-29\ntopics:\n  - cases\naudience:\n  - testers\n---\n\n# Note\n\n```mermaid\n---\nid: flow\ntitle: [not, a, string]\n---\nflowchart LR\n  A --> B\n```\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root"
+    },
+    "diagnostics": [
+      {
+        "rule": "schema.value",
+        "severity": "error",
+        "location": {
+          "startLine": 17,
+          "startColumn": 8
+        }
+      }
+    ]
+  }
+}

@@ -11,4 +11,4 @@ In Tavola mode, a dotted fence name is not a key of `extensions`, so the block s
 
 Home: [format](../../architecture/format.md#4-rich-blocks).
 
-Specified, not built: no case yet.
+Cases: [val-syntax-extension-undeclared-001](../../../conformance/cases/val/val-syntax-extension-undeclared-001.json).

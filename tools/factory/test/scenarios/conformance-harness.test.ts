@@ -147,7 +147,7 @@ describe("conformance harness", () => {
       protocol: 1,
       implementation: "tavola-core",
       version,
-      classes: ["parser"],
+      classes: ["parser", "validator"],
     });
   });
 

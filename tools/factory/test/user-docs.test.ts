@@ -28,6 +28,7 @@ function caseOf(id: string, requirement: string, text: string): Inputs["cases"][
     text,
     blocks: [],
     rules: new Set<string>(),
+    isValidator: false,
   };
 }
 

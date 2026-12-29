@@ -11,4 +11,4 @@ An asset has no link from the body, and is not the theme asset that the `theme` 
 
 Home: [packaging](../../architecture/packaging.md#3-asset-section).
 
-Specified, not built: no case yet.
+Cases: [val-asset-unused-001](../../../conformance/cases/val/val-asset-unused-001.json).

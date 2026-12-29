@@ -1,0 +1,26 @@
+{
+  "id": "val-limit-exceeded-003",
+  "requirement": "R-VAL-003",
+  "classes": ["validator"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntavola: \"1.0\"\ntitle: Note\ndescription: A short note for the case.\ndate: 2026-12-29\ntopics:\n  - cases\naudience:\n  - testers\n---\n\n# Note\n\n```mermaid\n---\nid: d1\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d2\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d3\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d4\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d5\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d6\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d7\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d8\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d9\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d10\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d11\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d12\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d13\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d14\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d15\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d16\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d17\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d18\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d19\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d20\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d21\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d22\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d23\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d24\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d25\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d26\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d27\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d28\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d29\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d30\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d31\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d32\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d33\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d34\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d35\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d36\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d37\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d38\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d39\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d40\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d41\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d42\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d43\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d44\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d45\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d46\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d47\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d48\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d49\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d50\n---\nflowchart LR\n  A --> B\n```\n\n```mermaid\n---\nid: d51\n---\nflowchart LR\n  A --> B\n```\n\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root"
+    },
+    "diagnostics": [
+      {
+        "rule": "limit.exceeded",
+        "severity": "error",
+        "location": {
+          "startLine": 414,
+          "startColumn": 1
+        }
+      }
+    ]
+  }
+}

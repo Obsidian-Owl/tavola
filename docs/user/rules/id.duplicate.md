@@ -11,4 +11,4 @@ Two explicit ids in one document are equal. The first one wins.
 
 Home: [format](../../architecture/format.md#7-ids).
 
-Specified, not built: no case yet.
+Cases: [val-id-duplicate-001](../../../conformance/cases/val/val-id-duplicate-001.json).

@@ -11,4 +11,4 @@ A heading uses the setext form, against writer rule W04.
 
 Home: [format](../../architecture/format.md#11-canonical-writer-rules).
 
-Specified, not built: no case yet.
+Cases: [val-syntax-setext-heading-001](../../../conformance/cases/val/val-syntax-setext-heading-001.json).

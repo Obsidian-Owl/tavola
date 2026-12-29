@@ -1,0 +1,26 @@
+{
+  "id": "val-meta-front-matter-missing-001",
+  "requirement": "R-VAL-003",
+  "classes": ["validator"],
+  "since": "1.0",
+  "input": {
+    "text": "# Note\n\nText.\n",
+    "fileName": "case.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root"
+    },
+    "diagnostics": [
+      {
+        "rule": "meta.front-matter-missing",
+        "severity": "warning",
+        "location": {
+          "startLine": 1,
+          "startColumn": 1
+        }
+      }
+    ]
+  }
+}

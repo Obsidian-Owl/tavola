@@ -51,7 +51,7 @@ v1 ships the packages below. All of them share one version number ([engineering 
 
 | Package | Runtime | Purpose |
 |---|---|---|
-| `@tavola/core`, `@tavola/assets`, `@tavola/schemas` | Browser, Node | Parser, validator, fixes, canonical writer, asset section, JSON Schema checks, Tavola tree and diagnostic types |
+| `@tavola/core`, `@tavola/assets`, `@tavola/schemas` | Browser, Node | Parser, validator, fixes, canonical writer, asset section, JSON Schema checks, Tavola tree and diagnostic types, rule registry rows |
 | `@tavola/view` | Browser | The renderer, its bundle chunks, `tavola-viewer.html` and `tavola-csp.json` |
 | `@tavola/chart`, `@tavola/diagram`, `@tavola/exthost` | Browser | Chart compiler; Mermaid subset check, frame bundle and scene converter; extension host |
 | `@tavola/export-pdf`, `@tavola/cli`, `@tavola/lsp`, `@tavola/index` | Node | PDF export, CLI and binary input, language server, reference indexer and MCP server |
@@ -73,7 +73,7 @@ The native binary, `tavola`, is a Node single executable application. It holds t
 | Response | `{"id": 7, "ok": true, "result": {…}}`, with the same `id`, in request order |
 | Error | `{"id": 7, "ok": false, "error": {"code": "…", "message": "…"}}`. `id` is `null` when the line has no valid `id` (U66). |
 | Error codes | `request.invalid`: a line that is not a request, including an unknown `op`. `request.too-large`: a line over its limit. `op.unsupported`: an operation that this version cannot run yet. `parse.timeout`: a parse past its time limit. `parse.failed`: any other fault. These are not rule ids. |
-| Limits | Each parse runs in a Worker. At the parse time limit of [pins §10](pins.md#10-resource-limits), `serve` ends the Worker and answers `parse.timeout`. Pins §10 also gives the serve request line limit. |
+| Limits | Each parse runs in a Worker. At the parse time limit of [pins §10](pins.md#10-resource-limits), `serve` ends the Worker and answers `parse.timeout`. `check` ends it too, reports `limit.exceeded` for that file and goes on to the next. Pins §10 also gives the serve request line limit. |
 | Process | A wrapper keeps one binary process open. A request line that is not a valid request gives an error response, and the process stays alive. |
 | Version check | A wrapper requires the same `MAJOR.MINOR` from `tavola version --json` as its own version. |
 
@@ -261,7 +261,7 @@ This table is the one home of the licences. Other files link it.
 | Patents | An OWFa 1.0 commitment for each final version |
 | Name | Register "Tavola" as a trademark after a clearance search in M0. "Tavola-compatible" needs 100% results in the claimed class. |
 
-`LICENSES/` holds each licence text, as REUSE 3.3 sets out. `REUSE.toml` maps each folder to its licence. The root `LICENSE` file repeats the Apache-2.0 text, so that GitHub shows it. The tree types that `@tavola/schemas` builds from `docs/spec/tree-types.md` keep its CC BY 4.0 licence.
+`LICENSES/` holds each licence text, as REUSE 3.3 sets out. `REUSE.toml` maps each folder to its licence. The root `LICENSE` file repeats the Apache-2.0 text, so that GitHub shows it. The tree types that `@tavola/schemas` builds from `docs/spec/tree-types.md` keep its CC BY 4.0 licence. So do the rule registry rows that it builds from `docs/spec/rules.md`.
 
 ### 5.3 Roles
 

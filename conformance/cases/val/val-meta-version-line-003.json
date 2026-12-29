@@ -1,0 +1,34 @@
+{
+  "id": "val-meta-version-line-003",
+  "requirement": "R-VAL-003",
+  "classes": ["validator"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntavola: \"1.0\"\ntavola: \"1.0\"\ndescription: A short note for the case.\ndate: 2026-12-29\ntopics:\n  - cases\naudience:\n  - testers\n---\n\n# Note\n\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root"
+    },
+    "diagnostics": [
+      {
+        "rule": "meta.field-required",
+        "severity": "error",
+        "location": {
+          "startLine": 1,
+          "startColumn": 1
+        }
+      },
+      {
+        "rule": "meta.version-line",
+        "severity": "warning",
+        "location": {
+          "startLine": 3,
+          "startColumn": 1
+        }
+      }
+    ]
+  }
+}

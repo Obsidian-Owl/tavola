@@ -1,0 +1,26 @@
+{
+  "id": "val-schema-value-006",
+  "requirement": "R-VAL-002",
+  "classes": ["validator"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntavola: \"1.0\"\ntitle: Note\ndescription: A short note for the case.\ndate: 2026-12-29\ntopics:\n  - cases\naudience:\n  - testers\nsources:\n  pic:\n    format: image\n    url: http://x.example/a.png\n    purpose: A product photo here.\n---\n\n# Note\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root"
+    },
+    "diagnostics": [
+      {
+        "rule": "schema.value",
+        "severity": "error",
+        "location": {
+          "startLine": 13,
+          "startColumn": 10
+        }
+      }
+    ]
+  }
+}

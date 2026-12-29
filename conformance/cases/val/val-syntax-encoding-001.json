@@ -1,0 +1,33 @@
+{
+  "id": "val-syntax-encoding-001",
+  "requirement": "R-VAL-003",
+  "classes": ["validator"],
+  "since": "1.0",
+  "input": {
+    "path": "conformance/files/syn-encoding-001.bin"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root"
+    },
+    "diagnostics": [
+      {
+        "rule": "meta.front-matter-missing",
+        "severity": "warning",
+        "location": {
+          "startLine": 1,
+          "startColumn": 1
+        }
+      },
+      {
+        "rule": "syntax.encoding",
+        "severity": "error",
+        "location": {
+          "startLine": 1,
+          "startColumn": 6
+        }
+      }
+    ]
+  }
+}

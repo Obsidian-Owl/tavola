@@ -62,7 +62,7 @@ tavola check [options] <path>...        files, folders, or "-" for standard inpu
   --base <git-ref>                      compare ids with a base revision (rule id.removed)
   --max-diagnostics <n>                 default: the pins limit for agent, no limit for other formats
 tavola lsp                              LSP server on standard input and output
-tavola rules [--format json|sarif]      print the rule registry
+tavola rules [--format text|json|sarif] print the rule registry
 tavola explain <rule>                   print the long help for one rule
 
 Exit codes

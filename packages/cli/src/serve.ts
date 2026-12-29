@@ -1,11 +1,12 @@
 /**
  * `tavola serve --stdio`: one JSON request on each line in, one JSON response on each line out
- * (implementation §3.2). Each parse runs in a Worker with the parse time limit of pins §10.
+ * (implementation §3.2). Each parse or validate runs in a Worker with the parse time limit of
+ * pins §10. `check` runs its files in the same Worker.
  */
 import { once } from "node:events";
 import type { Readable, Writable } from "node:stream";
 import { Worker } from "node:worker_threads";
-import { type Request, type RequestId, readRequest } from "./request.ts";
+import { type RequestId, readRequest } from "./request.ts";
 
 /** The parse time limit of pins §10 (FR-007). */
 const PARSE_TIME_LIMIT = 2000;
@@ -16,7 +17,16 @@ const NEWLINE = 0x0a;
 /** The Worker source that the build bundles in. From source, the Worker runs its own file. */
 declare const TAVOLA_WORKER_SOURCE: string | undefined;
 
-type Outcome =
+/** What the Worker runs: `validate` takes the base and rule options of `check`. */
+export interface WorkerJob {
+  op: "parse" | "validate";
+  bytes: Uint8Array;
+  fileName?: string;
+  base?: Uint8Array;
+  rules?: Record<string, string>;
+}
+
+export type Outcome =
   | { kind: "result"; result: unknown }
   | { kind: "timeout" }
   | { kind: "failed"; message: string };
@@ -67,7 +77,7 @@ function readReply(reply: unknown): Outcome {
  * Keeps one Worker ready, and starts a new one at once after a timeout or a fault. The time
  * limit starts only when the Worker is ready, so start-up never counts against a parse (FR-007).
  */
-class ParseRunner {
+export class ParseRunner {
   private slot: Slot = startWorker();
 
   private replace(): void {
@@ -75,7 +85,7 @@ class ParseRunner {
     this.slot = startWorker();
   }
 
-  async run(request: Request): Promise<Outcome> {
+  async run(job: WorkerJob): Promise<Outcome> {
     if (this.slot.ended) this.replace();
     const fault = await this.slot.ready;
     if (fault !== undefined) {
@@ -97,12 +107,8 @@ class ParseRunner {
       };
       const timer = setTimeout(() => finish({ kind: "timeout" }, false), PARSE_TIME_LIMIT);
       worker.once("message", onMessage).once("error", onError).once("exit", onExit);
-      const message =
-        request.fileName === undefined
-          ? { bytes: request.bytes }
-          : { bytes: request.bytes, fileName: request.fileName };
       // oxlint-disable-next-line unicorn/require-post-message-target-origin -- a worker_threads Worker has no origin.
-      worker.postMessage(message);
+      worker.postMessage(job);
     });
   }
 
@@ -118,12 +124,14 @@ function failure(id: RequestId | null, code: string, message: string): object {
 async function answer(runner: ParseRunner, line: string): Promise<object> {
   const request = readRequest(line);
   if (!request.ok) return failure(request.id, "request.invalid", request.message);
-  if (request.op !== "parse") {
-    return failure(request.id, "op.unsupported", `${request.op} needs the validator of SL-27`);
+  if (request.op === "fix") {
+    return failure(request.id, "op.unsupported", "fix needs the fixes of SL-74");
   }
   let outcome: Outcome;
   try {
-    outcome = await runner.run(request);
+    const job: WorkerJob = { op: request.op, bytes: request.bytes };
+    if (request.fileName !== undefined) job.fileName = request.fileName;
+    outcome = await runner.run(job);
   } catch (cause) {
     // A fault in the runner keeps the request id, so the caller can match the answer.
     return failure(

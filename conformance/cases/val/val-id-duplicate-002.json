@@ -1,0 +1,17 @@
+{
+  "id": "val-id-duplicate-002",
+  "requirement": "R-VAL-003",
+  "classes": ["validator"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntavola: \"1.0\"\ntitle: Note\ndescription: A short note for the case.\ndate: 2026-12-29\ntopics:\n  - cases\naudience:\n  - testers\n---\n\n# Note\n\n## Sales\n\n```dataset\nid: sales\ntitle: Sales by quarter\nfields:\n  quarter: string\n  revenue: number\ncsv: |\n  quarter,revenue\n  Q1,10\n  Q2,12\n```\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root"
+    },
+    "diagnostics": []
+  }
+}

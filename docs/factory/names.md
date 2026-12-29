@@ -48,7 +48,7 @@ The table is open. A specific verb that is not in it, such as `present*`, is all
 | Verb | Meaning | Result |
 |---|---|---|
 | `parse*` | Text or bytes to a typed value | The value, such as the tree of `parse` ([implementation §2](../architecture/implementation.md#2-one-core)). It does not throw for bad input. |
-| `validate*` | Check a value against the rules | `Diagnostic[]`. An empty list means valid. It does not throw. |
+| `validate*` | Check a value against the rules | `Diagnostic[]`, alone or with the value that it read, such as the tree of `validate`. An empty list means valid. It does not throw for bad input. |
 | `assert*` | Stop on a broken precondition or bad argument | Throws. Returns nothing, or its input with a narrower type. |
 | `check*` | Run one factory gate, in `tools/factory` only | A gate result with its list of problems |
 | `verify*` | Verify a signature or an attestation, or run the factory verify step | A verification result |

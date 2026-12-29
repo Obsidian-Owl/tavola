@@ -1,0 +1,50 @@
+{
+  "id": "val-meta-field-required-002",
+  "requirement": "R-VAL-003",
+  "classes": ["validator"],
+  "since": "1.0",
+  "input": {
+    "text": "# Note\n\nText.\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root"
+    },
+    "diagnostics": [
+      {
+        "rule": "meta.field-required",
+        "severity": "error",
+        "location": {
+          "startLine": 1,
+          "startColumn": 1
+        }
+      },
+      {
+        "rule": "meta.field-required",
+        "severity": "error",
+        "location": {
+          "startLine": 1,
+          "startColumn": 1
+        }
+      },
+      {
+        "rule": "meta.field-required",
+        "severity": "error",
+        "location": {
+          "startLine": 1,
+          "startColumn": 1
+        }
+      },
+      {
+        "rule": "meta.field-required",
+        "severity": "error",
+        "location": {
+          "startLine": 1,
+          "startColumn": 1
+        }
+      }
+    ]
+  }
+}

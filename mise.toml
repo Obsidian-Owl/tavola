@@ -25,8 +25,9 @@ description = "Format TypeScript and JSON files in place"
 run = "pnpm exec biome format --write ."
 
 [tasks.lint]
-description = "Lint with type-aware oxlint rules"
-run = "pnpm exec oxlint --type-aware --deny-warnings"
+description = "Make the generated sources of @tavola/schemas, then lint with type-aware oxlint rules"
+# Type-aware rules need the generated tree types, or every tree type reads as an error type.
+run = "node packages/schemas/scripts/build-schemas.ts && pnpm exec oxlint --type-aware --deny-warnings"
 
 [tasks.types]
 description = "Make the generated sources of @tavola/schemas, then type check every workspace package with tsc"
