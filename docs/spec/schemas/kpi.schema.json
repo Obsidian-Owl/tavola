@@ -56,6 +56,13 @@
         "tone": {
           "enum": ["good", "bad", "neutral"],
           "description": "Whether the change is good or bad news. It sets a colour beside the change text."
+        },
+        "trend": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 52,
+          "items": { "type": "number" },
+          "description": "The values behind the tile, oldest first. The viewer draws them as a trend line (U83)."
         }
       }
     }

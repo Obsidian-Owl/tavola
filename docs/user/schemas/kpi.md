@@ -50,4 +50,4 @@ tiles:
 
 ## Notes for tools
 
-Every tile value is a string, so a plain scalar such as 4.20 keeps its source text. The schema uses anyOf only, never oneOf, not or if. The tile limit equals a resource limit in pins (docs/architecture/pins.md section 10), so a longer list gives limit.exceeded only.
+Every tile label, value and change is a string, so a plain scalar such as 4.20 keeps its source text. A trend holds numbers. The schema uses anyOf only, never oneOf, not or if. The tile limit equals a resource limit in pins (docs/architecture/pins.md section 10), so a longer list gives limit.exceeded only.
