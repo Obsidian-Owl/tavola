@@ -1,5 +1,5 @@
 /**
- * The count limits of a file in pins §10: rich blocks and assets. The Structure stage meets
+ * The count limits of a file in pins §10: rich blocks, the diagram text and assets. The Structure stage meets
  * them, so it reports `limit.exceeded` once for each limit, at the first block or asset over it.
  */
 import type { Node } from "@tavola/schemas";
@@ -22,6 +22,9 @@ const BLOCK_LIMITS: readonly BlockLimit[] = [
   { what: "extension blocks", most: 50, isIn: (name) => name.includes(".") },
 ];
 
+/** The diagram ceiling of pins §10, in characters of the diagram text after the header. */
+const DIAGRAM_TEXT = 20_000;
+
 /** The asset limits of pins §10, counted in file order by the declared `size` (R-PKG-011). */
 const ASSET_COUNT = 100;
 const ASSET_SIZE = 8 * MIB;
@@ -31,8 +34,17 @@ function reportBlocks(context: Context): void {
   const counts = BLOCK_LIMITS.map(() => 0);
   for (const node of context.nodes) {
     if (node.type !== "richBlock") continue;
-    const { name } = node as Node & { name?: unknown };
+    const { name, payload } = node as Node & { name?: unknown; payload?: unknown };
     if (typeof name !== "string") continue;
+    if (typeof payload === "string" && Array.from(payload).length > DIAGRAM_TEXT) {
+      context.findings.push({
+        rule: "limit.exceeded",
+        start: node.position.start.offset,
+        end: node.position.end.offset,
+        message: `The diagram text is over ${String(DIAGRAM_TEXT)} characters.`,
+        help: "Split the diagram into smaller diagrams.",
+      });
+    }
     for (const [index, limit] of BLOCK_LIMITS.entries()) {
       if (!limit.isIn(name)) continue;
       counts[index] = (counts[index] ?? 0) + 1;

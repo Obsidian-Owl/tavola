@@ -14,6 +14,7 @@ import {
   isId,
   joinPointer,
   placeIn,
+  placeSpan,
   type YamlText,
 } from "./context.ts";
 
@@ -150,13 +151,8 @@ function reportParseError(context: Context, text: YamlText): void {
   } else if (reason !== null) {
     message = `The ${reason[1]} is not valid, because ${reason[2]}.`;
   }
-  const isExact = text.isExact;
-  const finding: DiagnosticDraft = {
-    rule: error.rule,
-    start: isExact ? error.location.byteStart : text.start,
-    end: isExact ? error.location.byteEnd : text.start,
-    message,
-  };
+  const [start, end] = placeSpan(text, error.location.byteStart, error.location.byteEnd);
+  const finding: DiagnosticDraft = { rule: error.rule, start, end, message };
   if (error.help !== undefined) finding.help = error.help;
   if (error.location.pointer !== undefined) finding.pointer = error.location.pointer;
   context.findings.push(withBlock(finding, text));

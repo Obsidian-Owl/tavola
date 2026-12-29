@@ -25,6 +25,8 @@ export interface YamlText {
   start: number;
   /** False when the text is not a copy of the file bytes, such as a body in a block quote. */
   isExact: boolean;
+  /** For a text that is not exact, the file byte of each text byte, when each line maps. */
+  toFile?: (byte: number) => number;
   /** The parse error of the text, which the Schema stage reports. */
   error?: Diagnostic;
   isJson: boolean;
@@ -117,10 +119,17 @@ export function findYamlKey(root: YamlNode | undefined, pointer: string): YamlNo
   return parent.entries.find((entry) => entry.keyString === part)?.key;
 }
 
-/** The byte span of a YAML node of a text, or the text start when the text is not exact. */
+/** The file byte span of a byte span of a text, or the text start when it does not map. */
+export function placeSpan(text: YamlText, start: number, end: number): [number, number] {
+  if (text.isExact) return [start, end];
+  if (text.toFile === undefined) return [text.start, text.start];
+  return [text.toFile(start), text.toFile(end)];
+}
+
+/** The file byte span of a YAML node of a text. */
 export function placeIn(text: YamlText, node: YamlNode | undefined): [number, number] {
-  if (node === undefined || !text.isExact) return [text.start, text.start];
-  return [node.byteStart, node.byteEnd];
+  if (node === undefined) return [text.start, text.start];
+  return placeSpan(text, node.byteStart, node.byteEnd);
 }
 
 /** The pointer of one more key or index. */

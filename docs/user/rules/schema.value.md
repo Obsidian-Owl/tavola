@@ -11,4 +11,4 @@ A value breaks the type, pattern or range of its schema, such as `slide-level: 5
 
 Home: [components](../../architecture/components.md#2-catalogue-entries-and-versions).
 
-Cases: [val-schema-value-001](../../../conformance/cases/val/val-schema-value-001.json), [val-schema-value-002](../../../conformance/cases/val/val-schema-value-002.json), [val-schema-value-003](../../../conformance/cases/val/val-schema-value-003.json).
+Cases: [val-schema-value-001](../../../conformance/cases/val/val-schema-value-001.json), [val-schema-value-002](../../../conformance/cases/val/val-schema-value-002.json), [val-schema-value-003](../../../conformance/cases/val/val-schema-value-003.json), [val-schema-value-004](../../../conformance/cases/val/val-schema-value-004.json).

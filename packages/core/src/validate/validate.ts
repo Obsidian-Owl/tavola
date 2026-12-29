@@ -179,7 +179,53 @@ function buildBlockText(context: Context, node: BlockNode): BlockText | undefine
   if (isUnknown && !hasHeader && result.root?.kind !== "mapping") {
     return buildNoHeader(node, part.start);
   }
-  return toBlockText(context, node, part, result);
+  return toBlockText(context, node, part, result, body);
+}
+
+/** A text line's first byte, and the file byte where that line's text starts. */
+interface LineMark {
+  inText: number;
+  inFile: number;
+}
+
+/**
+ * The file byte of each byte of a block text that a container cut, such as a body in a block
+ * quote. Each text line must end its file line; the prefix before it is the container's.
+ */
+function mapLines(
+  context: Context,
+  text: string,
+  start: number,
+): ((byte: number) => number) | undefined {
+  let cursor = findUnit(context, start);
+  while (cursor > 0 && !isLineEnd(context.text[cursor - 1])) cursor -= 1;
+  const marks: LineMark[] = [];
+  let inText = start;
+  for (const line of splitKeepingEnds(text)) {
+    const body = line.replace(LINE_END, "");
+    const lineEnd = findLineEnd(context.text, cursor);
+    if (!context.text.slice(cursor, lineEnd.at).endsWith(body)) return undefined;
+    marks.push({ inText, inFile: context.unitBytes[lineEnd.at - body.length] ?? 0 });
+    inText += byteLength(line);
+    cursor = lineEnd.at + lineEnd.length;
+  }
+  return (byte) => {
+    let mark = marks[0] ?? { inText: start, inFile: start };
+    for (const each of marks) if (each.inText <= byte) mark = each;
+    return mark.inFile + byte - mark.inText;
+  };
+}
+
+function isLineEnd(unit: string | undefined): boolean {
+  return unit === "\n" || unit === "\r";
+}
+
+/** The code unit where the line that starts at `from` ends, and the length of its line end. */
+function findLineEnd(text: string, from: number): { at: number; length: number } {
+  let at = from;
+  while (at < text.length && !isLineEnd(text[at])) at += 1;
+  const length = text.startsWith("\r\n", at) ? 2 : at < text.length ? 1 : 0;
+  return { at, length };
 }
 
 function toBlockText(
@@ -187,15 +233,21 @@ function toBlockText(
   node: BlockNode,
   { text, start }: YamlPart,
   result: ReturnType<typeof parseTavolaYaml>,
+  body: string,
 ): BlockText {
   const from = findUnit(context, start);
+  const isExact = context.text.slice(from, from + text.length) === text;
   const block: BlockText = {
     node,
     start,
-    isExact: context.text.slice(from, from + text.length) === text,
+    isExact,
     isJson: /^[ \t\n\r]*\{/.test(text),
     value: node.params,
   };
+  // The parts of a header count from the body start, as `findYamlPart` gives them.
+  const bodyStart = (node.bodyPosition ?? node.position).start.offset;
+  const toFile = isExact ? undefined : mapLines(context, body, bodyStart);
+  if (toFile !== undefined) block.toFile = toFile;
   if (result.root !== undefined) block.root = result.root;
   const [error] = result.diagnostics;
   if (error !== undefined) block.error = error;

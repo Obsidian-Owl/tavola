@@ -8,6 +8,7 @@ import {
   isId,
   isIdText,
   getSource,
+  placeIn,
 } from "./context.ts";
 
 /** The value of a `heading-id` comment: the text between `<!--` and `-->`. */
@@ -112,8 +113,7 @@ function reportBlock(context: Context, block: BlockText): IdPlace | undefined {
   }
   if (context.implicit.has(entry.value)) return undefined;
   const id = node.params?.id;
-  const start = block.isExact ? entry.value.byteStart : block.start;
-  const end = block.isExact ? entry.value.byteEnd : block.start;
+  const [start, end] = placeIn(block, entry.value);
   if (!isId(id)) {
     const shown = entry.value.kind === "scalar" ? entry.value.source : "";
     context.findings.push({

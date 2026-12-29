@@ -128,9 +128,9 @@ describe("locations", () => {
     expect(validateText(text)).toEqual(["id.heading-legacy warning 14:10"]);
   });
 
-  test("a block in a block quote places its problems at the body start", () => {
+  test("a block in a block quote places its problems at the value", () => {
     const text = `${FRONT_MATTER}> \`\`\`dataset\n> id: Sales\n> title: Sales\n> fields:\n>   q: string\n> csv: |\n>   q\n>   x\n> \`\`\`\n`;
-    expect(validateText(text)).toEqual(["id.invalid error 15:1"]);
+    expect(validateText(text)).toEqual(["id.invalid error 15:7"]);
   });
 
   test("a file that is not UTF-8 gets no Schema or References stage", () => {
