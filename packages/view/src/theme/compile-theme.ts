@@ -96,7 +96,6 @@ const GENERIC_FONTS = new Set([
   "-apple-system",
 ]);
 
-/** The colour spaces that CSS writes with their own function. Others use `color()`. */
 /** A font list for CSS: each name quoted, except the generic family keywords. */
 function toCssFonts(names: readonly string[]): string {
   return names.map((name) => (GENERIC_FONTS.has(name) ? name : `"${name}"`)).join(", ");

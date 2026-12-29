@@ -13,7 +13,7 @@ async function readStyle(page: Page, selector: string, property: string): Promis
     .evaluate((element, name) => getComputedStyle(element).getPropertyValue(name), property);
 }
 
-test("a link and code in the title band take the band text colour, not the link colour", async ({
+test("a link, code and the date in the title band take the band text colour, not the link colour", async ({
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "light" });
@@ -29,6 +29,7 @@ test("a link and code in the title band take the band text colour, not the link 
   expect(await readStyle(page, `${band} h1 a`, "color")).toBe(white);
   expect(await readStyle(page, `${band} h1 code`, "color")).toBe(white);
   expect(await readStyle(page, `${band} h1 code`, "background-color")).toBe("rgba(0, 0, 0, 0)");
+  expect(await readStyle(page, `${band} time`, "color")).toBe(white);
   // A link outside the band keeps the theme's link colour.
   expect(await readStyle(page, "article.tav-doc > p a", "color")).not.toBe(white);
 });

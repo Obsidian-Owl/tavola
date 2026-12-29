@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { parse, validateTheme } from "@tavola/core";
+import { BUILT_IN_THEMES, parse, validateTheme } from "@tavola/core";
 import { expect, test } from "vitest";
 import type { Root } from "@tavola/schemas";
 import { compileTheme } from "../../src/theme/compile-theme.ts";
-import { pickTheme } from "../../src/theme/pick-theme.ts";
+import { BUILT_IN_FILES, pickTheme } from "../../src/theme/pick-theme.ts";
 
 const SCHEMA = join(import.meta.dirname, "../../../../docs/spec/schemas/theme.schema.json");
 
@@ -49,4 +49,8 @@ test("only a theme name of the front matter pattern reaches the status message",
     const message = pickTheme(toTree(hostile), new Map()).fallback?.message ?? "";
     expect(message).toBe("The theme of this file has no built-in theme or theme asset.");
   }
+});
+
+test("the view has a resolver file for each built-in theme name of core, and no other", () => {
+  expect(new Set(BUILT_IN_FILES.keys())).toEqual(new Set(BUILT_IN_THEMES));
 });

@@ -627,13 +627,13 @@ th[aria-sort="descending"] .tav-sort::after {
 }
 
 /* Every part of the band, links and code too, takes the checked band text colour. */
-.tav-doc .tav-title-band * {
+.tav-doc .tav-title.tav-title-band * {
   color: var(--tav-color-title-band-text);
   outline-color: var(--tav-color-title-band-text);
 }
 
-.tav-doc .tav-title-band :not(pre) > code,
-.tav-doc .tav-title-band kbd {
+.tav-doc .tav-title.tav-title-band :not(pre) > code,
+.tav-doc .tav-title.tav-title-band kbd {
   border-color: currentcolor;
   background: transparent;
 }
