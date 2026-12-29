@@ -23,7 +23,7 @@ A timer ends a request at the 2 s chart limit, removes the frame and mounts a ne
 
 **Failure display.** Each failure gives one reason, such as "The chart has more marks than the viewer can draw". The block then shows its caption and the data table, from the same table builder.
 
-**Build.** `build-viewer.ts` bundles the frame entry to a string, and the viewer page holds it as a constant. The viewer CSP adds the frame boot script hash, because a `srcdoc` frame inherits the page policy ([browser §5.1](../../docs/architecture/browser.md#51-directives-for-each-browser-mode)). The build measures `chart.js` as the frame bundle plus the compiler, and fails above 300 KiB gzip.
+**Build.** `build-viewer.ts` bundles the frame entry to a string. The viewer page holds it in a `text/plain` data block after the viewer script, so the page never runs it. The view reads the block text and posts it to the frame. The viewer CSP adds the frame boot script hash, because a `srcdoc` frame inherits the page policy ([browser §5.1](../../docs/architecture/browser.md#51-directives-for-each-browser-mode)). The build measures `chart.js` as the frame bundle plus the compiler, and fails above 300 KiB gzip.
 
 ## 2. Architecture
 
@@ -59,7 +59,13 @@ Layer 3 tests import the built packages through `pathToFileURL`. Layer 5 tests o
 | S-009, S-010 | 5 | `packages/view/test/browser/chart-draw.spec.ts` |
 | S-011, S-012 | 5 | `packages/view/test/browser/chart-load.spec.ts` |
 
-Layer 1 unit tests in `packages/chart/test/unit/` cover the path context and the colour role map. A unit test with a fake frame proves the 2 s chart time limit, because no real chart runs that long. The verify report shows the seven chart types in light and dark at 1,440 px (FR-011).
+Layer 1 unit tests in `packages/chart/test/unit/` cover the path context and the colour role map. A unit test with a fake frame proves the 2 s chart time limit, because no real chart runs that long.
+
+The viewer now holds frame code, so three older tests change. A second red commit holds the test file changes:
+
+- 028/S-009 expects the frame boot script hash in the viewer CSP, and reads the policies in the head only.
+- The 028/S-005 fixture uses a `kpi` block as its rich block, because a `chart` block now draws.
+- The 009 host page imports the frames module, because the view index now imports other packages. The verify report shows the seven chart types in light and dark at 1,440 px (FR-011).
 
 ## 4. Complexity ledger
 
