@@ -16,24 +16,39 @@ export interface FileReport {
 const HIDDEN =
   /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}\p{Co}\p{Cn}\p{Default_Ignorable_Code_Point}\u2800]/gu;
 
+/** The `[` of the legacy `##[command]` form, which the Actions runner finds anywhere in a line. */
+const LEGACY_COMMAND = /##\[/g;
+
 /**
  * File text for a terminal or a log: each hidden code point shows as a marker such as
  * `⟦U+001B⟧`, so a file cannot write escapes, new lines or workflow commands into a report.
+ * The `[` of each `##[` shows as a marker too, for the legacy command form.
  */
 export function toShownText(text: string): string {
-  return text.replaceAll(HIDDEN, (char) => {
-    const code = (char.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, "0");
-    return `⟦U+${code}⟧`;
-  });
+  return text
+    .replaceAll(HIDDEN, (char) => {
+      const code = (char.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, "0");
+      return `⟦U+${code}⟧`;
+    })
+    .replaceAll(LEGACY_COMMAND, "##⟦U+005B⟧");
 }
 
 /**
- * A file path for the start of a report line. A path that starts with `:` gets `./` first, so a
- * file named `::error::x.tavola.md` cannot start a workflow command (SEC-01).
+ * A file path for the start of a report line. The Actions runner trims leading white space and
+ * then reads `::` as a workflow command. So a path that starts with white space or `:` gets `./`
+ * first (SEC-01).
  */
 export function toShownPath(uri: string): string {
   const shown = toShownText(uri);
-  return shown.startsWith(":") ? `./${shown}` : shown;
+  return /^[\s\u0085:]/u.test(shown) ? `./${shown}` : shown;
+}
+
+/**
+ * JSON text for standard output. A `##[` can stand only in a string, so `\u005b` there keeps the
+ * value and stops the legacy command form.
+ */
+export function toShownJson(json: string): string {
+  return json.replaceAll(LEGACY_COMMAND, "##\\u005b");
 }
 
 export interface Summary {

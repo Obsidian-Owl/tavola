@@ -2,6 +2,7 @@ import type { Diagnostic } from "@tavola/core";
 import { describe, expect, it } from "vitest";
 import { toShownText } from "../src/report.ts";
 import { writeAgent } from "../src/write-agent.ts";
+import { writeJson, writeJsonLines } from "../src/write-json.ts";
 import { writeSarif } from "../src/write-sarif.ts";
 import { writeText } from "../src/write-text.ts";
 
@@ -48,14 +49,43 @@ describe("toShownText", () => {
   });
 });
 
+/** The hostile file under another path. */
+function withUri(uri: string): ReturnType<typeof hostileFile> {
+  return { ...hostileFile(), uri };
+}
+
 describe("a file named like a workflow command", () => {
-  it("never starts a text or agent report line with its name", () => {
-    const file = { ...hostileFile(), uri: "::error::forged.tavola.md" };
-    for (const report of [writeText([file]), writeAgent([file])]) {
-      const lines = report.trimEnd().split("\n");
-      expect(lines.some((line) => line.startsWith("::"))).toBe(false);
-      expect(report).toContain("./::error::forged.tavola.md:2:1");
+  it("never starts a text or agent line with `::`, even after white space", () => {
+    for (const uri of [
+      "::error::a.tavola.md",
+      " ::error::b.tavola.md",
+      "\u00A0::error::c.tavola.md",
+      "\u3000::notice::d.tavola.md",
+    ]) {
+      for (const report of [writeText([withUri(uri)]), writeAgent([withUri(uri)])]) {
+        const lines = report.trimEnd().split("\n");
+        expect(lines.some((line) => /^[\s\u0085]*::/u.test(line))).toBe(false);
+        expect(report).toContain(`./${uri}:2:1`);
+      }
     }
+  });
+
+  it("never writes the legacy `##[` form, in a path or in file text, in any format", () => {
+    const file = withUri("x##[error]e.tavola.md");
+    const [diagnostic] = file.diagnostics;
+    if (diagnostic === undefined) throw new Error("no diagnostic");
+    diagnostic.message = "The front matter key `##[warning]forged key` is not known.";
+    const reports = [
+      writeText([file]),
+      writeAgent([file]),
+      writeJson([file]),
+      writeJsonLines([file]),
+      writeSarif([file], "0.0.0"),
+    ];
+    for (const report of reports) expect(report).not.toContain("##[");
+    expect(reports[0]).toContain("x##⟦U+005B⟧error]e.tavola.md:2:1");
+    const json: unknown = JSON.parse(reports[2] ?? "");
+    expect(json).toMatchObject({ files: [{ uri: "x##[error]e.tavola.md" }] });
   });
 });
 
