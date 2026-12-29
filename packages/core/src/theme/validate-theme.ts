@@ -61,27 +61,56 @@ function findHexMismatch(tokens: ReadonlyMap<string, RawToken>): RawToken | unde
   return undefined;
 }
 
+/** The documents of the base set and of each named context, each with its pointer. */
+function listDocuments(theme: unknown, names: readonly string[]): [unknown, string][] {
+  const base = toList(findKey(theme, "sets", "base", "sources")).map(
+    (source, at): [unknown, string] => [source, `/sets/base/sources/${at}`],
+  );
+  const contexts = names.flatMap((name) =>
+    toList(findKey(theme, "modifiers", "mode", "contexts", name)).map(
+      (document, at): [unknown, string] => [document, `${CONTEXTS_POINTER}/${name}/${at}`],
+    ),
+  );
+  return [...base, ...contexts];
+}
+
+/** Rule 7 on every document before any merge, so a colour that a context hides is still checked. */
+function findWrittenHexMismatch(theme: unknown, names: readonly string[]): RawToken | undefined {
+  for (const [document, pointer] of listDocuments(theme, names)) {
+    const tokens = new Map<string, RawToken>();
+    collectTokens(document, pointer, tokens);
+    const mismatched = findHexMismatch(tokens);
+    if (mismatched !== undefined) return mismatched;
+  }
+  return undefined;
+}
+
 /** The raw tokens of the base set, then of one context, later ones winning. */
 function readContext(theme: unknown, name: string): Map<string, RawToken> {
   const tokens = new Map<string, RawToken>();
-  toList(findKey(theme, "sets", "base", "sources")).forEach((source, at) =>
-    collectTokens(source, `/sets/base/sources/${at}`, tokens),
-  );
-  toList(findKey(theme, "modifiers", "mode", "contexts", name)).forEach((document, at) =>
-    collectTokens(document, `${CONTEXTS_POINTER}/${name}/${at}`, tokens),
-  );
+  for (const [document, pointer] of listDocuments(theme, [name]))
+    collectTokens(document, pointer, tokens);
   return tokens;
 }
 
-/** Rule 11 and the contrast gate for one resolved context. */
-function findContextDiagnostics(name: string, tokens: ThemeTokens): ThemeDiagnostic[] {
+/**
+ * Rule 11 and the contrast gate for one resolved context. Each diagnostic points at its token:
+ * where the theme writes it, else where the context would hold it.
+ */
+function findContextDiagnostics(
+  name: string,
+  tokens: ThemeTokens,
+  written: ReadonlyMap<string, RawToken>,
+): ThemeDiagnostic[] {
+  const toPointer = (path: string): string =>
+    written.get(path)?.pointer ?? `${CONTEXTS_POINTER}/${name}/0/${path.replaceAll(".", "/")}`;
   const missing = REQUIRED.filter((path) => tokens[path] === undefined);
   if (missing.length > 0) {
     return missing.map((path) => ({
       rule: "theme.required-token",
       message: `The \`${name}\` context of the theme has no \`${path}\` design token.`,
       help: `Add \`${path}\` to the base set or to the \`${name}\` context.`,
-      pointer: `${CONTEXTS_POINTER}/${name}`,
+      pointer: toPointer(path),
     }));
   }
   return findContrastFaults(tokens).map((fault) => ({
@@ -90,7 +119,7 @@ function findContextDiagnostics(name: string, tokens: ThemeTokens): ThemeDiagnos
       `The colour \`${fault.foreground}\` on \`${fault.background}\` in \`${name}\` has a contrast ` +
       `of ${fault.ratio.toFixed(2)}:1, and it needs ${fault.minimum}:1.`,
     help: `Change one colour of the pair until it reaches ${fault.minimum}:1.`,
-    pointer: `${CONTEXTS_POINTER}/${name}`,
+    pointer: toPointer(fault.foreground),
   }));
 }
 
@@ -130,17 +159,19 @@ export function validateTheme(bytes: Uint8Array): ThemeResult {
   const names = ["light", "dark"].filter(
     (name) => findKey(theme, "modifiers", "mode", "contexts", name) !== undefined,
   );
+  const mismatched = findWrittenHexMismatch(theme, names);
+  if (mismatched !== undefined) {
+    return toValueDiagnostic(
+      "The `srgb` components of a colour are not equal to its `hex` value.",
+      "Make each component times 255, rounded, equal the related `hex` byte.",
+      mismatched.pointer,
+    );
+  }
   const resolved: Partial<Record<string, ThemeTokens>> = {};
+  const written: Partial<Record<string, Map<string, RawToken>>> = {};
   for (const name of names) {
     const tokens = readContext(theme, name);
-    const mismatched = findHexMismatch(tokens);
-    if (mismatched !== undefined) {
-      return toValueDiagnostic(
-        "The `srgb` components of a colour are not equal to its `hex` value.",
-        "Make each component times 255, rounded, equal the related `hex` byte.",
-        mismatched.pointer,
-      );
-    }
+    written[name] = tokens;
     try {
       resolved[name] = resolveTokens(tokens);
     } catch (fault) {
@@ -148,7 +179,9 @@ export function validateTheme(bytes: Uint8Array): ThemeResult {
       return toValueDiagnostic(fault.message, fault.help, fault.pointer);
     }
   }
-  const diagnostics = names.flatMap((name) => findContextDiagnostics(name, resolved[name] ?? {}));
+  const diagnostics = names.flatMap((name) =>
+    findContextDiagnostics(name, resolved[name] ?? {}, written[name] ?? new Map()),
+  );
   if (diagnostics.length > 0) return { diagnostics };
   const contexts: ThemeContexts = { light: resolved.light ?? {} };
   if (resolved.dark !== undefined) contexts.dark = resolved.dark;

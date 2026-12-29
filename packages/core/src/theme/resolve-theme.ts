@@ -62,7 +62,7 @@ const DEFAULTS: readonly [string, ThemeValue["type"], unknown][] = [
  * value; this table checks the value an alias resolves to. A low bound of 0 for the measure is
  * exclusive.
  */
-const RANGES: readonly [string, number, number][] = [
+export const RANGES: readonly [string, number, number][] = [
   ["size.doc-base", 14, 24],
   ["size.deck-title", 36, 72],
   ["size.deck-body", 24, 72],
@@ -132,14 +132,7 @@ export function toList(value: unknown): readonly unknown[] {
 /** A raw `$value` that the theme schema has checked, as a typed value. */
 function toValue(type: ThemeValue["type"], raw: unknown): ThemeValue {
   if (type === "color") {
-    return {
-      type,
-      colorSpace: String(findKey(raw, "colorSpace")),
-      components: toList(findKey(raw, "components")).map((component): number | "none" =>
-        typeof component === "number" ? component : "none",
-      ),
-      hex: String(findKey(raw, "hex")).toLowerCase(),
-    };
+    return { type, hex: String(findKey(raw, "hex")).toLowerCase() };
   }
   if (type === "dimension") return { type, value: Number(findKey(raw, "value")) };
   if (type === "fontFamily")
@@ -156,12 +149,7 @@ function mixHighlight(accent: ThemeColor, background: ThemeColor): ThemeColor {
     return Math.round(mixed);
   });
   const hex = `#${channels.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
-  return {
-    type: "color",
-    colorSpace: "srgb",
-    components: channels.map((channel) => Math.round((channel / 255) * 10_000) / 10_000),
-    hex,
-  };
+  return { type: "color", hex };
 }
 
 /** The fault of an alias whose chain loops or runs past the limit of rule 4. */
@@ -176,20 +164,19 @@ function toChainFault(path: string, pointer: string): ThemeFault {
 /** The fault of an alias whose target is absent or of another type, or undefined. */
 function findTargetFault(
   path: string,
-  target: string,
   token: RawToken,
   value: ThemeValue | undefined,
 ): ThemeFault | undefined {
   if (value === undefined) {
     return new ThemeFault(
-      `The alias \`{${target}}\` of \`${path}\` has no design token to point at.`,
+      `The alias of \`${path}\` has no design token to point at.`,
       "Point the alias at a design token of the theme.",
       token.pointer,
     );
   }
   if (value.type === token.type) return undefined;
   return new ThemeFault(
-    `The alias \`{${target}}\` of \`${path}\` is not valid, because it names a \`${value.type}\` token.`,
+    `The alias of \`${path}\` is not valid, because it names a \`${value.type}\` token.`,
     `Point the alias at a \`${token.type}\` token.`,
     token.pointer,
   );
@@ -210,6 +197,9 @@ export function resolveTokens(tokens: Map<string, RawToken>): ThemeTokens {
     }
   }
   const resolved: ThemeTokens = {};
+  // The pointer of the first of these tokens that the theme writes: a default has none.
+  const findWrittenPointer = (steps: readonly string[]): string =>
+    steps.map((step) => all.get(step)?.pointer ?? "").find(Boolean) ?? "";
   // The aliases from each resolved token to its value, so a cached target still counts (rule 4).
   const depths = new Map<string, number>();
   const resolve = (path: string, chain: string[]): ThemeValue | undefined => {
@@ -233,14 +223,15 @@ export function resolveTokens(tokens: Map<string, RawToken>): ThemeTokens {
     chain: string[],
   ): ThemeValue | undefined => {
     if (chain.includes(path) || chain.length >= ALIAS_LIMIT)
-      throw toChainFault(path, token.pointer);
+      throw toChainFault(path, findWrittenPointer([path, target, ...chain.toReversed()]));
     const value = resolve(target, [...chain, path]);
     // A default that names an absent required token stays absent; rule 11 reports that token.
     if (value === undefined && token.pointer === "") return undefined;
-    const fault = findTargetFault(path, target, token, value);
+    const fault = findTargetFault(path, token, value);
     if (fault !== undefined) throw fault;
     const depth = (depths.get(target) ?? 0) + 1;
-    if (depth > ALIAS_LIMIT) throw toChainFault(path, token.pointer);
+    if (depth > ALIAS_LIMIT)
+      throw toChainFault(path, findWrittenPointer([path, target, ...chain.toReversed()]));
     depths.set(path, depth);
     return value;
   };

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { getContrastRatio } from "../../src/theme/contrast.ts";
+import { RANGES } from "../../src/theme/resolve-theme.ts";
 import { validateTheme } from "../../src/theme/validate-theme.ts";
 
 const SCHEMA = join(import.meta.dirname, "../../../../docs/spec/schemas/theme.schema.json");
@@ -17,6 +18,43 @@ function readExample(): Json {
 
 function run(theme: unknown): ReturnType<typeof validateTheme> {
   return validateTheme(new TextEncoder().encode(JSON.stringify(theme)));
+}
+
+/**
+ * The example with `aliases` aliases in a row across the light `color` and `chart` tokens, in
+ * file order: the first token keeps its value, and each next one names the one before it. The
+ * chain ends at `last` when it is given; the tokens after the chain keep their values.
+ */
+function buildChain(aliases: number, last?: string): Json {
+  const theme = readExample();
+  const light = theme.modifiers.mode.contexts.light[0];
+  const tokens = ["color", "chart"]
+    .flatMap((group) =>
+      Object.keys(light[group])
+        .filter((name) => name !== "$type")
+        .map((name) => `${group}.${name}`),
+    )
+    .filter((path) => path !== last);
+  const chain = [
+    ...tokens.slice(0, last === undefined ? aliases + 1 : aliases),
+    ...(last === undefined ? [] : [last]),
+  ];
+  const reordered: Json = { color: { $type: "color" }, chart: { $type: "color" } };
+  const read = (path: string): Json => {
+    const [group = "", name = ""] = path.split(".");
+    return light[group][name];
+  };
+  const write = (path: string, token: Json): void => {
+    const [group = "", name = ""] = path.split(".");
+    reordered[group][name] = token;
+  };
+  chain.forEach((path, at) =>
+    write(path, at === 0 ? read(path) : { $value: `{${chain[at - 1]}}` }),
+  );
+  for (const path of tokens.filter((step) => !chain.includes(step))) write(path, read(path));
+  theme.modifiers.mode.contexts.light[0] = reordered;
+  expect(chain.length - 1).toBe(aliases);
+  return theme;
 }
 
 /** The base set source that holds the `diagram` group. */
@@ -57,23 +95,51 @@ describe("validateTheme", () => {
   });
 
   test("a chain of 17 aliases is a theme.value fault, with each alias after its target", () => {
-    const theme = readExample();
-    const light = theme.modifiers.mode.contexts.light[0];
-    // `color.text` keeps its value; each later token names the one before it, in file order.
-    const chain = ["color", "chart"].flatMap((group) =>
-      Object.keys(light[group])
-        .filter((name) => name !== "$type")
-        .map((name) => [group, name]),
-    );
-    const reordered: Json = { color: { $type: "color" }, chart: { $type: "color" } };
-    chain.forEach(([group = "", name = ""], at) => {
-      const [previousGroup, previousName] = chain[at - 1] ?? [];
-      reordered[group][name] =
-        at === 0 ? light.color.text : { $value: `{${previousGroup}.${previousName}}` };
-    });
-    theme.modifiers.mode.contexts.light[0] = reordered;
-    expect(chain.length - 1).toBe(17);
+    const theme = buildChain(17);
     expect(run(theme).diagnostics[0]?.rule).toBe("theme.value");
+  });
+
+  test("a chain of exactly 16 aliases resolves", () => {
+    const result = run(buildChain(16));
+    expect(result.diagnostics.filter((problem) => problem.rule === "theme.value")).toEqual([]);
+  });
+
+  test("a chain fault reached through a default points at a token that the theme writes", () => {
+    // `diagram.edge` has the default `{color.text-muted}`: make `text-muted` end a 16-alias chain.
+    const theme = buildChain(16, "color.text-muted");
+    delete getBase(theme).diagram.edge;
+    const [problem] = run(theme).diagnostics;
+    expect(problem?.rule).toBe("theme.value");
+    expect(problem?.pointer).not.toBe("");
+  });
+
+  test("a base colour with a wrong hex is a fault even when each context replaces it", () => {
+    const theme = readExample();
+    const base = getBase(theme);
+    base.color ??= { $type: "color" };
+    base.color.text = { $value: { colorSpace: "srgb", components: [0, 0, 0], hex: "#ffffff" } };
+    const [problem] = run(theme).diagnostics;
+    expect(problem?.rule).toBe("theme.value");
+    expect(problem?.pointer).toBe("/sets/base/sources/0/color/text");
+  });
+
+  test("the alias ranges match the ranges of the theme schema", () => {
+    const schema = JSON.parse(readFileSync(SCHEMA, "utf8")).$defs;
+    const groups: Record<string, string> = {
+      size: "sizeGroup",
+      weight: "weightGroup",
+      layout: "layoutGroup",
+    };
+    for (const [path, low, high] of RANGES) {
+      const [group = "", name = ""] = path.split(".");
+      const literal = schema[groups[group] ?? ""].properties[name].properties.$value.anyOf[1];
+      const bounds = literal.properties?.value ?? literal;
+      expect([
+        path,
+        bounds.minimum ?? bounds.exclusiveMinimum,
+        bounds.maximum ?? Number.POSITIVE_INFINITY,
+      ]).toEqual([path, low, high]);
+    }
   });
 
   test("an alias can name the default highlight when the theme has none", () => {
@@ -111,7 +177,7 @@ describe("validateTheme", () => {
     expect(problem?.message).toBe("A value of the theme file is not allowed by the theme schema.");
   });
 
-  test("a colour in another space keeps its components, and `none` stays", () => {
+  test("a colour in another space resolves to its checked hex", () => {
     const theme = readExample();
     theme.modifiers.mode.contexts.light[0].color.accent.$value = {
       colorSpace: "oklch",
@@ -120,10 +186,7 @@ describe("validateTheme", () => {
     };
     const result = run(theme);
     expect(result.diagnostics).toEqual([]);
-    expect(result.contexts?.light["color.accent"]).toMatchObject({
-      colorSpace: "oklch",
-      components: [0.5, 0.2, "none"],
-    });
+    expect(result.contexts?.light["color.accent"]).toEqual({ type: "color", hex: "#2457c5" });
   });
 
   test("an srgb colour whose hex does not match its components is a theme.value fault", () => {

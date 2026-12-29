@@ -20,6 +20,14 @@
           "startLine": 18,
           "startColumn": 1
         }
+      },
+      {
+        "rule": "theme.contrast",
+        "severity": "error",
+        "location": {
+          "startLine": 18,
+          "startColumn": 1
+        }
       }
     ]
   }

@@ -19,7 +19,7 @@ const PAIRS: readonly PairRule[] = [
   },
   {
     foregrounds: ["color.text-muted", "color.link", "color.link-visited"],
-    backgrounds: ["color.background"],
+    backgrounds: ["color.background", "color.surface"],
     minimum: 4.5,
   },
   {

@@ -23,8 +23,15 @@ const STATUS_RULES: Readonly<Record<string, string>> = {
 export type ThemeSource =
   | { kind: "built-in"; name: string }
   | { kind: "asset"; path: string }
-  | { kind: "asset-fault"; path: string; rule: string }
+  | { kind: "asset-fault"; rule: string }
   | { kind: "unknown" };
+
+/** The `theme` value of parsed front matter fields, when it is a string. */
+export function readThemeKey(fields: unknown): string | undefined {
+  const name =
+    typeof fields === "object" && fields !== null ? Reflect.get(fields, "theme") : undefined;
+  return typeof name === "string" ? name : undefined;
+}
 
 /** The asset path of a theme name. Only a private `x-` theme can live in the file. */
 export function toThemeAssetPath(name: string | undefined): string | undefined {
@@ -32,7 +39,7 @@ export function toThemeAssetPath(name: string | undefined): string | undefined {
 }
 
 /** Follow a `theme` name to its source. No name means the built-in `tavola` theme. */
-export function findThemeSource(
+export function getThemeSource(
   name: string | undefined,
   assets: readonly AssetRef[] | undefined,
 ): ThemeSource {
@@ -42,5 +49,5 @@ export function findThemeSource(
   const entry = assets?.find((asset) => asset.path === path);
   if (path === undefined || entry === undefined) return { kind: "unknown" };
   if (entry.status === "ok") return { kind: "asset", path };
-  return { kind: "asset-fault", path, rule: STATUS_RULES[entry.status] ?? "asset.mismatch" };
+  return { kind: "asset-fault", rule: STATUS_RULES[entry.status] ?? "asset.mismatch" };
 }

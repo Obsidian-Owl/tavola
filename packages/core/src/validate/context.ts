@@ -2,7 +2,7 @@
 import type { Diagnostic, Node, Root } from "@tavola/schemas";
 import type { YamlNode } from "../yaml/index.ts";
 import { ASSET_START } from "../parse/split-regions.ts";
-import { toThemeAssetPath } from "../theme/find-theme-source.ts";
+import { readThemeKey, toThemeAssetPath } from "../theme/get-theme-source.ts";
 
 /** One problem before it has a severity and a full location. Offsets are UTF-8 bytes. */
 export interface DiagnosticDraft {
@@ -189,10 +189,7 @@ export function isAssetSection(value: unknown): boolean {
 /** The `theme` value of the front matter, if it is a string. */
 export function findThemeName(context: Context): string | undefined {
   // The validator's front matter value, which also holds a file with a repeated version line.
-  const value = context.frontMatter?.value;
-  const theme =
-    typeof value === "object" && value !== null ? Reflect.get(value, "theme") : undefined;
-  return typeof theme === "string" ? theme : undefined;
+  return readThemeKey(context.frontMatter?.value);
 }
 
 /** The path of the theme asset that the `theme` key names, if any (themes and PDF §3, R-PKG-009). */

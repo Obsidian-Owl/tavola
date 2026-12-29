@@ -17,8 +17,9 @@ export {
 export type * from "./theme/theme-types.ts";
 export {
   BUILT_IN_THEMES,
-  findThemeSource,
+  getThemeSource,
+  readThemeKey,
   type ThemeSource,
-} from "./theme/find-theme-source.ts";
+} from "./theme/get-theme-source.ts";
 export { validateTheme } from "./theme/validate-theme.ts";
 export { type Diagnostic, RULE_ROWS, type RuleRow } from "@tavola/schemas";

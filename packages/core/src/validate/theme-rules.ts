@@ -2,13 +2,13 @@
  * The `theme` rules (themes and PDF §2 and §3, feature 031): the theme file checks of the Schema
  * stage, and `theme.unknown` of the References stage.
  */
-import { findThemeSource } from "../theme/find-theme-source.ts";
+import { getThemeSource } from "../theme/get-theme-source.ts";
 import { validateTheme } from "../theme/validate-theme.ts";
 import { type Context, findThemeName, findYamlNode, placeIn } from "./context.ts";
 
 /** `theme.value`, `theme.required-token` and `theme.contrast` of the theme asset, on its entry (FR-002). */
 export function reportTheme(context: Context): void {
-  const source = findThemeSource(findThemeName(context), context.tree.assets);
+  const source = getThemeSource(findThemeName(context), context.tree.assets);
   if (source.kind !== "asset") return;
   const entry = context.tree.assets?.find((asset) => asset.path === source.path);
   const bytes = context.assetBytes.get(source.path);
@@ -30,7 +30,7 @@ export function reportThemeName(context: Context): void {
   const name = findThemeName(context);
   const { frontMatter } = context;
   if (name === undefined || frontMatter === undefined) return;
-  if (findThemeSource(name, context.tree.assets).kind !== "unknown") return;
+  if (getThemeSource(name, context.tree.assets).kind !== "unknown") return;
   const [start, end] = placeIn(frontMatter, findYamlNode(frontMatter.root, "/theme"));
   context.findings.push({
     rule: "theme.unknown",

@@ -1,10 +1,8 @@
 /** The typed design tokens of a checked theme file (themes and PDF §2). */
 
-/** A colour in any DTCG colour space, with its 6-digit `hex` fallback. */
+/** A colour by its checked 6-digit `hex` value. Other colour spaces wait for O63. */
 export interface ThemeColor {
   type: "color";
-  colorSpace: string;
-  components: (number | "none")[];
   hex: string;
 }
 
