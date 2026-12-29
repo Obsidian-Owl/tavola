@@ -1,0 +1,30 @@
+---
+tavola: "1.0"
+title: Sections
+---
+
+# Sections
+
+:::details[Method]
+
+We sampled thirty pages from the archive.
+
+:::
+
+:::details[Results]{open=true}
+
+The results stand open from the start.
+
+:::
+
+::::grid
+
+### Card
+
+:::details[Inside a card]
+
+Text that sits in a card section.
+
+:::
+
+::::

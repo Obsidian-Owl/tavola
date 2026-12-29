@@ -269,7 +269,7 @@ The reference laptop and the reference phone are 2024 devices. Open item O20 nam
 
 ## 10. Resource limits
 
-Most rows are the safety ceilings for every viewer (SEC-17, C23). A row named "block schema" gives the stricter limit of one block schema (C23). The "One problem, one id" table of [rule ids](../spec/rules.md#rule-ids) gives the rule that each limit reports. [Security §7](security.md#7-resource-limits) gives the rules of these limits, and what a viewer shows when content passes one.
+Most rows are safety ceilings for every viewer (SEC-17, C23). A "block schema" row gives one block schema's stricter limit (C23). The "One problem, one id" table of [rule ids](../spec/rules.md#rule-ids) gives the rule that each limit reports. [Security §7](security.md#7-resource-limits) gives the rules of these limits, and what a viewer shows when content passes one.
 
 | Entry | Limit | Id |
 |---|---|---|
@@ -342,7 +342,7 @@ Field lengths are schema limits, not safety ceilings. A field length counts char
 | Column `title` | 1 to 80 | `schema.value` | CMP-07 |
 | Column `description` | 1 to 300 | `schema.value` | CMP-07 |
 | Column `categories` | At most 100 values, each 1 to 200 | `schema.value` | CMP-07 |
-| KPI `title`, `description`; tile `label`, `value`, `change` | 1 to 120; 1 to 500; 1 to 60; 1 to 24; 1 to 60 | `schema.value` | U74 |
+| KPI `title`, `description`; tile `label`, `value`, `change`, `trend` | 1 to 120; 1 to 500; 1 to 60; 1 to 24; 1 to 60; 2 to 52 | `schema.value` | U74, U83 |
 | Data source `url` | At most 2,048 | `schema.value` | SEC-07 |
 | Data source `purpose` | 10 to 200 | `schema.value` | SEC-07 |
 

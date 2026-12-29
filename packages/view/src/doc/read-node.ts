@@ -39,3 +39,9 @@ export function makeElement<Tag extends keyof HTMLElementTagNameMap>(
   if (text !== undefined) element.textContent = text;
   return element;
 }
+
+/** Give an element the id of its node, so that a fragment link reaches it. Core checks the id. */
+export function setNodeId(element: HTMLElement, node: Node): void {
+  const id = readText(node, "id");
+  if (id !== undefined && id !== "") element.id = id;
+}

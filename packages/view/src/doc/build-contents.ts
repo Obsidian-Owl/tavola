@@ -1,7 +1,7 @@
 import type { Node } from "@tavola/schemas";
 import { makeElement, readChildren, readNumber, readPlainText, readText } from "./read-node.ts";
 
-/** One contents entry: a heading at level 1 to 3 with an id (views and deck §8). */
+/** One contents entry: a heading with an id (views and deck §8, layout blocks §4). */
 interface ContentsEntry {
   id: string;
   depth: number;
@@ -9,16 +9,16 @@ interface ContentsEntry {
 }
 
 /**
- * The contents entries of a tree: each heading in document order, also inside a quote, an alert
- * or a container. Footnote definitions show at the end, so their headings stay out.
+ * The contents entries of a tree: each heading to `maxDepth` in document order, also inside a
+ * quote, an alert or a container. Footnote definitions show at the end, so their headings stay out.
  */
-export function findContentsEntries(root: Node): ContentsEntry[] {
+export function findContentsEntries(root: Node, maxDepth = 3): ContentsEntry[] {
   return readChildren(root).flatMap((node): ContentsEntry[] => {
     if (node.type === "footnoteDefinition") return [];
-    if (node.type !== "heading") return findContentsEntries(node);
+    if (node.type !== "heading") return findContentsEntries(node, maxDepth);
     const depth = readNumber(node, "depth") ?? 0;
     const id = readText(node, "id") ?? "";
-    if (depth > 3 || id === "") return [];
+    if (depth > maxDepth || id === "") return [];
     return [{ id, depth, text: readPlainText(node) }];
   });
 }
@@ -65,21 +65,28 @@ export function watchCurrentSection(article: HTMLElement, lists: HTMLElement[]):
     if (id === undefined) return;
     for (const link of linksByHref.get(`#${id}`) ?? []) link.ariaCurrent = value;
   };
+  // Headings in one grid sit side by side, so only grids and lone headings rise in page order.
+  const groups = groupHeadings(headings);
   let current: string | undefined;
   const update = (): void => {
     const line = Math.min(120, window.innerHeight / 4);
-    // Heading tops rise in document order, so a binary search finds the last one above the line.
+    const isAbove = (element: Element | undefined): boolean =>
+      (element?.getBoundingClientRect().top ?? 0) <= line;
+    // A binary search finds the last group whose top is above the line.
     let low = 0;
-    let high = headings.length - 1;
+    let high = groups.length - 1;
     let found = 0;
     while (low <= high) {
       const middle = (low + high) >>> 1;
-      if ((headings[middle]?.getBoundingClientRect().top ?? 0) <= line) {
+      if (isAbove(groups[middle]?.anchor)) {
         found = middle;
         low = middle + 1;
       } else high = middle - 1;
     }
-    const id = headings[found]?.id;
+    // In that group, the last heading above the line wins, else the group before it.
+    const group = groups[found];
+    const inGroup = group?.headings.findLast((heading) => isAbove(heading));
+    const id = (inGroup ?? groups[found - 1]?.headings.at(-1) ?? group?.headings[0])?.id;
     if (id === current) return;
     mark(current, null);
     mark(id, "true");
@@ -98,4 +105,25 @@ export function watchCurrentSection(article: HTMLElement, lists: HTMLElement[]):
     window.removeEventListener("resize", onScroll);
     cancelAnimationFrame(frame);
   };
+}
+
+/** Headings with the outermost grid that holds them, or with themselves when no grid does. */
+interface HeadingGroup {
+  anchor: HTMLElement;
+  headings: HTMLElement[];
+}
+
+function groupHeadings(headings: HTMLElement[]): HeadingGroup[] {
+  const groups: HeadingGroup[] = [];
+  for (const heading of headings) {
+    let anchor: HTMLElement = heading;
+    for (let grid = heading.closest<HTMLElement>(".tav-grid"); grid !== null; ) {
+      anchor = grid;
+      grid = grid.parentElement?.closest<HTMLElement>(".tav-grid") ?? null;
+    }
+    const last = groups.at(-1);
+    if (last?.anchor === anchor) last.headings.push(heading);
+    else groups.push({ anchor, headings: [heading] });
+  }
+  return groups;
 }

@@ -8,6 +8,7 @@
     "node": "^24.11.0 || >=26.0.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "catalog:",
     "@biomejs/biome": "catalog:",
     "@finos/calm-cli": "catalog:",
     "@playwright/test": "catalog:",

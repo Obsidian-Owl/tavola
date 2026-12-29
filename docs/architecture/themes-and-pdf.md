@@ -50,9 +50,9 @@ A theme is data. The renderer has one versioned style sheet, and the theme only 
 | `text` | Body text in both views |
 | `text-muted` | Captions, metadata, axis labels, diagram edges |
 | `background` | Page and slide background |
-| `surface` | Code blocks, table headers, disclosures, diagram nodes |
+| `surface` | Code blocks, table headers, disclosures, diagram nodes, grid cards, kpi tiles |
 | `border` | Table rules, figure frames, control edges |
-| `accent` | Accent rule of `[!slide]` blocks, section slides, current contents entry |
+| `accent` | Accent rule of `[!slide]` blocks and the highlighted grid card, section slides, current contents entry |
 | `link` | Links |
 | `focus` | Keyboard focus ring |
 | `chart.category-1` to `-8` | Categorical series in charts |

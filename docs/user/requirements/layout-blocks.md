@@ -266,6 +266,38 @@ Cases: [lay-grid-008](../../../conformance/cases/lay/lay-grid-008.json).
 
 Expected parser rules: none.
 
+### R-LAY-207
+
+A `grid` with no other faults MUST have `status` `ok` when its `highlight` value is a decimal number from 1 to its count of cards or cells, with no leading zero. Any other `highlight` value MUST give `status` `invalid`.
+
+Home: [layout-blocks.md §2. Grid and cards](../../spec/layout-blocks.md#2-grid-and-cards).
+
+Cases: [lay-highlight-001](../../../conformance/cases/lay/lay-highlight-001.json), [lay-highlight-002](../../../conformance/cases/lay/lay-highlight-002.json).
+
+```markdown
+:::grid{highlight=2}
+
+### Basic
+
+### Pro
+
+Recommended.
+
+### Team
+
+:::
+
+:::grid{highlight=1}
+
+One cell.
+
+Two cells.
+
+:::
+```
+
+Expected parser rules: none.
+
 ## 3. Collapsible sections
 
 ### R-LAY-301
@@ -541,6 +573,34 @@ id: q4
 tiles:
   - label: Revenue
     value: $4.2M
+```
+````
+
+Expected parser rules: none.
+
+### R-LAY-505
+
+A tile `trend` MUST be a list of numbers within the pins length to give `status` `ok`. A shorter or longer list, a string item or a mapping MUST give `status` `invalid`.
+
+Home: [layout-blocks.md §5. KPI tiles](../../spec/layout-blocks.md#5-kpi-tiles).
+
+Cases: [lay-trend-001](../../../conformance/cases/lay/lay-trend-001.json), [lay-trend-002](../../../conformance/cases/lay/lay-trend-002.json), [lay-trend-003](../../../conformance/cases/lay/lay-trend-003.json).
+
+````markdown
+```kpi
+id: revenue
+tiles:
+  - label: Revenue
+    value: $4.2M
+    trend:
+      - 3.1
+      - 3.4
+      - 4.2
+  - label: Churn
+    value: 2.1%
+    trend:
+      - 2
+      - 2
 ```
 ````
 

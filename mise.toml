@@ -54,7 +54,8 @@ run = "node tools/factory/src/cli.ts mutation"
 [tasks."test:browser"]
 description = "Build, then run the browser tests with Playwright in Chromium"
 depends = ["types", "build:viewer"]
-run = "pnpm exec playwright test"
+# The timing project runs second, alone. Both runs go, so each reports its failures.
+run = "pnpm exec playwright test --project chromium --project conformance --project view; first=$?; pnpm exec playwright test --project view-speed && exit $first"
 
 [tasks."build:viewer"]
 description = "Build the standalone viewer packages/view/dist/tavola-viewer.html, and check its budgets"

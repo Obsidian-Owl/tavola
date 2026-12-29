@@ -1,0 +1,51 @@
+---
+tavola: "1.0"
+title: Invalid blocks
+---
+
+# Invalid blocks
+
+:::grid{columns=9}
+
+### Wide card
+
+Grid text.
+
+:::
+
+:::details[Open me]{open=yes}
+
+Section text.
+
+:::
+
+:::toc[Contents here]
+
+Toc text.
+
+:::
+
+```kpi
+id: broken
+tiles:
+  - label: Revenue
+    value: $4.2M
+    tone: up
+```
+
+## Valid blocks
+
+:::grid
+
+### Valid card
+
+Card text.
+
+:::
+
+```kpi
+id: fine
+tiles:
+  - label: Revenue
+    value: $4.2M
+```

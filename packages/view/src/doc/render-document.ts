@@ -49,6 +49,7 @@ function buildContext(tree: Root, imageUrls: ReadonlyMap<string, string>): Build
     footnoteLabels: [],
     headingIds,
     imageUrls,
+    root: tree,
   };
 }
 

@@ -72,9 +72,10 @@ test("a titled callout shows its title, and a layout container shows its label t
   await expect(alert.locator("p.tav-alert-label")).toHaveText("Warning");
   await expect(alert.locator("p.tav-alert-title")).toHaveText("Migration risk");
   await expect(alert.locator("p").last()).toHaveText("The cut-over needs a weekend.");
-  const grid = page.locator("div.tav-container");
-  await expect(grid.locator("p.tav-container-label")).toHaveText("Regions");
-  await expect(grid.locator("h3")).toHaveText(["APAC", "EMEA"]);
+  // A valid grid draws as a grid (feature 034), and keeps its label as text.
+  const grid = page.locator("div.tav-grid");
+  await expect(grid.locator("p.tav-grid-label")).toHaveText("Regions");
+  await expect(grid.locator("section.tav-card h3")).toHaveText(["APAC", "EMEA"]);
 });
 
 /** The first 24 bytes of a PNG: the signature and an IHDR that declares the size. */
@@ -257,4 +258,22 @@ test("a contents link puts its heading below the sticky toolbar", async ({ page 
     .locator("h2#part-30")
     .evaluate((element) => element.getBoundingClientRect().top);
   expect(headingTop).toBeGreaterThanOrEqual(toolbarBottom);
+});
+
+test("the contents panel marks the later card heading when cards sit side by side", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await openViewer(page);
+  const filler = Array.from({ length: 30 }, () => "Text.\n").join("\n");
+  const text = `${buildFrontMatter("Cards")}\n# Cards\n\n## Before\n\n${filler}\n:::grid\n\n## North\n\n${filler}\n### North detail\n\n${filler}\n## South\n\nShort.\n\n:::\n\n## After\n\n${filler}\n## Later\n\n${filler}\n## Last\n\n${filler}${filler}`;
+  await pickFile(page, toFile("cards.tavola.md", text));
+  await waitForDocument(page);
+  // Scroll so both card tops are above the line, but North detail is below it. With eight
+  // headings, a search that assumes page order reads North detail first and marks North.
+  await page.evaluate(() => {
+    const south = document.querySelector("#south");
+    if (south !== null) window.scrollBy(0, south.getBoundingClientRect().top - 60);
+  });
+  await expect(page.locator(".tav-contents-panel a[aria-current='true']")).toHaveText("South");
 });

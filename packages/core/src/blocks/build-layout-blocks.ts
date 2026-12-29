@@ -88,13 +88,24 @@ function isAllowed(node: BuildNode, name: string, allowed: ReadonlySet<string>):
   return value === undefined || (typeof value === "string" && allowed.has(value));
 }
 
-/** R-LAY-201 to R-LAY-205. */
+/** R-LAY-207: an absent `highlight`, or a number from 1 to `count` with no leading zero. */
+function isHighlightValid(node: BuildNode, count: number): boolean {
+  const { attributes } = node;
+  if (typeof attributes !== "object" || attributes === null) return true;
+  if (!Object.hasOwn(attributes, "highlight")) return true;
+  const value: unknown = Reflect.get(attributes, "highlight");
+  return typeof value === "string" && /^[1-9]\d?$/.test(value) && Number(value) <= count;
+}
+
+/** R-LAY-201 to R-LAY-205 and R-LAY-207. */
 function isGridValid(node: BuildNode, isInGrid: boolean): boolean {
+  const count = countCards(node);
   return (
     (node.children ?? []).length > 0 &&
     !isInGrid &&
     isAllowed(node, "columns", COLUMNS) &&
-    countCards(node) <= GRID_CARD_LIMIT
+    count <= GRID_CARD_LIMIT &&
+    isHighlightValid(node, count)
   );
 }
 

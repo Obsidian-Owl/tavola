@@ -3,7 +3,7 @@
   "$id": "https://obsidian-owl.github.io/tavola/schemas/1.0/kpi.schema.json",
   "$comment": "Draft address until the M0 exit sets the project domain (U10, ENG-19). Owner: docs/architecture/format.md.",
   "title": "Tavola kpi block body, version 1.0",
-  "description": "Body of a kpi block: one row of KPI tiles (U68, U74). Every tile value is a string, so a plain scalar such as 4.20 keeps its source text. The schema uses anyOf only, never oneOf, not or if. The tile limit equals a resource limit in pins (docs/architecture/pins.md section 10), so a longer list gives limit.exceeded only.",
+  "description": "Body of a kpi block: one row of KPI tiles (U68, U74). Every tile label, value and change is a string, so a plain scalar such as 4.20 keeps its source text. A trend holds numbers. The schema uses anyOf only, never oneOf, not or if. The tile limit equals a resource limit in pins (docs/architecture/pins.md section 10), so a longer list gives limit.exceeded only.",
   "type": "object",
   "additionalProperties": false,
   "required": ["id", "tiles"],
@@ -56,6 +56,13 @@
         "tone": {
           "enum": ["good", "bad", "neutral"],
           "description": "Whether the change is good or bad news. It sets a colour beside the change text."
+        },
+        "trend": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 52,
+          "items": { "type": "number" },
+          "description": "The values behind the tile, oldest first. The viewer draws them as a trend line (U83)."
         }
       }
     }

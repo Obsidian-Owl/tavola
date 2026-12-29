@@ -117,7 +117,7 @@ Body.
 
 A `grid` sets its content side by side. The card heading level is the level of the highest heading among the grid's direct children. Each heading at that level starts a card, which holds the heading and the blocks up to the next such heading. Content before the first card is the grid's lead, which spans the full width. With no direct child heading, each direct child is one cell.
 
-A `card` container is not a form, so the validator reports it as `syntax.card-container`. The `columns` attribute asks for a column count. With no `columns`, the viewer picks one from the card count and the width. The [pins §10](../architecture/pins.md#10-resource-limits) row "Layout blocks" gives the most cards or cells in one grid.
+A `card` container is not a form, so the validator reports it as `syntax.card-container`. The `columns` attribute asks for a column count. With no `columns`, the viewer picks one from the card count and the width. The `highlight` attribute names one card by its number, counted from 1, or one cell when the grid has no card. The viewer marks that card, and the card's own text says why (U83). The [pins §10](../architecture/pins.md#10-resource-limits) row "Layout blocks" gives the most cards or cells in one grid.
 
 | Id | Requirement |
 |---|---|
@@ -127,6 +127,7 @@ A `card` container is not a form, so the validator reports it as `syntax.card-co
 | R-LAY-204 | A `grid` inside another `grid` MUST have `status` `invalid`. The outer `grid` keeps its own status. |
 | R-LAY-205 | A `grid` with more cards or cells than the pins limit MUST have `status` `invalid`. Headings below the card heading level do not count. |
 | R-LAY-206 | A `grid` MAY stand in a list item, a block quote, an alert or a `details` section. |
+| R-LAY-207 | A `grid` with no other faults MUST have `status` `ok` when its `highlight` value is a decimal number from 1 to its count of cards or cells, with no leading zero. Any other `highlight` value MUST give `status` `invalid`. |
 
 ````example id=lay-grid-001 requirement=R-LAY-201
 :::grid
@@ -393,6 +394,72 @@ Inner.
 []
 ````
 
+````example id=lay-highlight-001 requirement=R-LAY-207
+:::grid{highlight=2}
+
+### Basic
+
+### Pro
+
+Recommended.
+
+### Team
+
+:::
+
+:::grid{highlight=1}
+
+One cell.
+
+Two cells.
+
+:::
+.
+{"type": "root", "children": [
+  {"type": "container", "name": "grid", "attributes": {"highlight": "2"}, "status": "ok"},
+  {"type": "container", "name": "grid", "attributes": {"highlight": "1"}, "status": "ok"}
+]}
+.
+[]
+````
+
+````example id=lay-highlight-002 requirement=R-LAY-207
+:::grid{highlight=0}
+
+### A
+
+:::
+
+:::grid{highlight=3}
+
+### A
+
+### B
+
+:::
+
+:::grid{highlight=two}
+
+### A
+
+:::
+
+:::grid{highlight="01"}
+
+### A
+
+:::
+.
+{"type": "root", "children": [
+  {"type": "container", "name": "grid", "status": "invalid"},
+  {"type": "container", "name": "grid", "status": "invalid"},
+  {"type": "container", "name": "grid", "status": "invalid"},
+  {"type": "container", "name": "grid", "status": "invalid"}
+]}
+.
+[]
+````
+
 The outer `details` has four colons. With equal colons, the first `:::` line would close the outer container (R-SYN-601). The last `:::` line would then be a paragraph. So a writer gives an outer container more colons than any container inside it.
 
 ## 3. Collapsible sections
@@ -616,7 +683,7 @@ A `toc` asks the viewer for a list of links to the headings of the document. The
 
 ## 5. KPI tiles
 
-A `kpi` block is one row of tiles. Its body is a mapping, checked against [kpi.schema.json](schemas/kpi.schema.json). Each tile has a `label` and a `value`, and MAY have a `change` and a `tone`. The `change` text carries the direction. `tone` only adds a colour beside it.
+A `kpi` block is one row of tiles. Its body is a mapping, checked against [kpi.schema.json](schemas/kpi.schema.json). Each tile has a `label` and a `value`, and MAY have a `change`, a `tone` and a `trend`. The `change` text carries the direction. `tone` only adds a colour beside it. A `trend` is a list of numbers, oldest first, which the viewer draws as a trend line (U83). The [pins §10](../architecture/pins.md#10-resource-limits) KPI row gives its length.
 
 ```kpi
 id: q4-headlines
@@ -635,6 +702,7 @@ tiles:
 | R-LAY-502 | Every tile `label`, `value` and `change` MUST be a string. A plain scalar keeps its source text ([tavola-grammar §8](tavola-grammar.md#8-tavola-yaml)). |
 | R-LAY-503 | A body with no `tiles`, with more tiles than the schema allows, or with a `tone` outside the schema MUST give `status` `invalid`. |
 | R-LAY-504 | In plain mode, a `kpi` fence MUST stay a `code` node. |
+| R-LAY-505 | A tile `trend` MUST be a list of numbers within the pins length to give `status` `ok`. A shorter or longer list, a string item or a mapping MUST give `status` `invalid`. |
 
 ````example id=lay-kpi-001 requirement=R-LAY-501
 ```kpi
@@ -726,6 +794,99 @@ tiles:
 ```
 .
 {"type": "root", "mode": "plain", "children": [{"type": "code", "lang": "kpi"}]}
+.
+[]
+````
+
+````example id=lay-trend-001 requirement=R-LAY-505
+```kpi
+id: revenue
+tiles:
+  - label: Revenue
+    value: $4.2M
+    trend:
+      - 3.1
+      - 3.4
+      - 4.2
+  - label: Churn
+    value: 2.1%
+    trend:
+      - 2
+      - 2
+```
+.
+{"type": "root", "children": [
+  {"type": "richBlock", "name": "kpi", "status": "ok", "params": {
+    "id": "revenue", "tiles": [
+      {"label": "Revenue", "value": "$4.2M", "trend": [3.1, 3.4, 4.2]},
+      {"label": "Churn", "value": "2.1%", "trend": [2, 2]}
+    ]
+  }}
+]}
+.
+[]
+````
+
+````example id=lay-trend-002 requirement=R-LAY-505
+```kpi
+id: one
+tiles:
+  - label: A
+    value: "1"
+    trend:
+      - 1
+```
+
+```kpi
+id: text
+tiles:
+  - label: A
+    value: "1"
+    trend:
+      - 1
+      - "2"
+```
+
+```kpi
+id: shape
+tiles:
+  - label: A
+    value: "1"
+    trend:
+      first: 1
+      last: 2
+```
+
+```kpi
+id: long
+tiles:
+  - label: A
+    value: "1"
+    trend: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53]
+```
+.
+{"type": "root", "children": [
+  {"type": "richBlock", "name": "kpi", "status": "invalid"},
+  {"type": "richBlock", "name": "kpi", "status": "invalid"},
+  {"type": "richBlock", "name": "kpi", "status": "invalid"},
+  {"type": "richBlock", "name": "kpi", "status": "invalid"}
+]}
+.
+[]
+````
+
+````example id=lay-trend-003 requirement=R-LAY-505
+```kpi
+id: full
+tiles:
+  - label: A
+    value: "1"
+    trend: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52]
+```
+.
+{"type": "root", "children": [
+  {"type": "richBlock", "name": "kpi", "status": "ok"}
+]}
 .
 []
 ````
@@ -834,4 +995,5 @@ These rules bind SL-63, SL-33 and each viewer. No parser case tests them.
 - **Fallback.** A layout block with `status` `invalid` shows by R-LAY-103. A `kpi` block with `status` `invalid` shows by [packaging §5](../architecture/packaging.md#5-unknown-content-and-fallback).
 - **Document text.** A title, label, summary or tile text is document text, in the document's type. [Security §8](../architecture/security.md#8-hidden-content-and-agent-input) keeps notices about the whole document out of layout blocks, and keeps its hidden-carrier markers in place inside them.
 - **Deck.** [Views-and-deck §5](../architecture/views-and-deck.md#5-cells-and-layouts) says how each layout block forms slide cells.
-- **Colour.** A `tone` never carries meaning alone. The `change` text, the alert kind name or the title states it.
+- **Colour.** A `tone` or a `highlight` never carries meaning alone. The `change` text, the alert kind name, the title or the card's text states it.
+- **Trend line.** A viewer draws a `trend` as a line with a text alternative that names the point count and the first and last values.
