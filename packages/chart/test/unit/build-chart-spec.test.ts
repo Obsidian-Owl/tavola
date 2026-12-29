@@ -156,6 +156,22 @@ test("a mean or an even median of values near the largest double stays finite", 
   }
 });
 
+test("a sum whose running total passes the largest double keeps a finite result", () => {
+  const columns: DatasetTable["columns"] = [
+    { name: "part", title: "Part", type: "string" },
+    { name: "amount", title: "Amount", type: "number" },
+  ];
+  const rows: DatasetTable["rows"] = [
+    ["A", 1e308],
+    ["A", 1e308],
+    ["A", -1e308],
+  ];
+  const body = { type: "bar", x: "part", y: "amount", aggregate: "sum" } as const;
+  expect(buildChartSpec(body, { columns, rows }).table.rows[0]).toEqual(["A", 1e308]);
+  const over = { columns, rows: rows.slice(0, 2) };
+  expect(() => buildChartSpec(body, over)).toThrow("A sum is beyond the largest number.");
+});
+
 test("pie shares of values near the largest double stay correct", () => {
   const table: DatasetTable = {
     columns: [

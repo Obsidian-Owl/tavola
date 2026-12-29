@@ -74,6 +74,7 @@ Layer 3 tests run in `tools/factory/test/scenarios`. Layer 5 tests open the buil
 - A chart that names a dataset id that the file does not hold shows the failure display, with the reason.
 - A CSV value in a wrong form fails only its block. Other blocks still draw.
 - A pie whose values sum to 0 shows the failure display.
+- A sum beyond the largest double shows the failure display. A sum whose running total only passes it keeps its finite result.
 - A `dataset` with `display: none` and no chart that uses it shows nothing. SL-76 reports `ref.dataset-unused`.
 - A file of a newer minor version with an unknown chart `type` shows the failure display.
 

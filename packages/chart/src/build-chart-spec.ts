@@ -229,22 +229,31 @@ function tidyNumber(value: number): number {
   return Number.isInteger(value) ? value : Number(value.toPrecision(15));
 }
 
+/**
+ * The sum of the values. A sum whose running total passes the largest double is taken again on the
+ * values scaled down by a power of two, which is exact, so a finite result stays finite.
+ */
+function sumValues(values: readonly number[]): number {
+  const plain = values.reduce((total, value) => total + value, 0);
+  if (Number.isFinite(plain)) return plain;
+  const scale = 2 ** Math.ceil(Math.log2(values.length));
+  const sum = values.reduce((total, value) => total + value / scale, 0) * scale;
+  if (!Number.isFinite(sum)) throw new ChartBodyError("A sum is beyond the largest number.");
+  return sum;
+}
+
 function aggregateValues(values: number[], rows: number, aggregate: Aggregate): number | null {
   if (aggregate === "count") return rows;
   if (values.length === 0) return null;
   const sorted = values.toSorted((left, right) => left - right);
-  // Only arithmetic on two or more values rounds; a lone value, a min or a max stays exact.
-  const sum =
-    values.length === 1
-      ? (values[0] ?? 0)
-      : tidyNumber(values.reduce((total, value) => total + value, 0));
   const middle = Math.floor(sorted.length / 2);
   const results: Record<Exclude<Aggregate, "count">, () => number> = {
-    sum: () => sum,
+    // Only arithmetic on two or more values rounds; a lone value, a min or a max stays exact.
+    sum: () => (values.length === 1 ? (values[0] ?? 0) : tidyNumber(sumValues(values))),
     // Each value is divided first, so two values near the largest double do not overflow.
     mean: () =>
       values.length === 1
-        ? sum
+        ? (values[0] ?? 0)
         : tidyNumber(values.reduce((total, value) => total + value / values.length, 0)),
     median: () =>
       sorted.length % 2 === 1
