@@ -31,6 +31,14 @@ describe("syntax.yaml-implicit-type", () => {
     expect(validateText(text)).toEqual([]);
   });
 
+  test("a hazard form over the length limit also gives schema.value", () => {
+    const text = FRONT_MATTER + DATASET.replace("title: Sales", `title: 0x${"1".repeat(120)}`);
+    expect(validateText(text)).toEqual([
+      "schema.value error 16:8",
+      "syntax.yaml-implicit-type warning 16:8",
+    ]);
+  });
+
   test("a value in a JSON body keeps its JSON type and gives no warning", () => {
     const body =
       '{"id": "sales", "title": "Sales", "fields": {"quarter": "string"}, "csv": "quarter\\nQ1\\n"}';

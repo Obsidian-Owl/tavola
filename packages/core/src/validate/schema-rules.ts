@@ -17,6 +17,9 @@ import {
   type YamlText,
 } from "./context.ts";
 
+/** The schema keywords that bound a text's length, which a hazard form can break on its own. */
+const LENGTH_KEYWORDS = new Set(["minLength", "maxLength"]);
+
 /** The forms of the hazard table of grammar §8. The word forms take the YAML 1.1 cases only. */
 const HAZARDS = [
   /^(?:[yYnN]|[yY]es|YES|[nN]o|NO|[tT]rue|TRUE|[fF]alse|FALSE|[oO]n|ON|[oO]ff|OFF)$/,
@@ -220,7 +223,10 @@ function toFinding(
     return toPropertyFinding(text, mismatch, what);
   }
   const node = findYamlNode(text.root, pointer);
-  if (node !== undefined && context.implicit.has(node)) return undefined;
+  // A hazard form stands for the pattern rule of its key, but not for a length limit.
+  if (node !== undefined && context.implicit.has(node) && !LENGTH_KEYWORDS.has(keyword)) {
+    return undefined;
+  }
   const [start, end] = placeIn(text, node);
   const name = lastPart(pointer);
   if (keyword === "enum" || keyword === "const") {
