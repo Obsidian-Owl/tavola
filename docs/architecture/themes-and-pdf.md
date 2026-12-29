@@ -146,6 +146,7 @@ The theme compiler writes three outputs from one fixed table (VIE-11). No output
 Compiler rules:
 
 - CSS custom properties, Vega-Lite and Mermaid get the `hex` value of each colour, which the contrast gate checks. [O63](open-items.md) asks how a colour in another space can reach the CSS safely.
+- A title band that only the `light` context sets keeps its light colours in dark. A band that `light` does not set is not drawn.
 - Each colour role becomes a `light-dark()` pair. The page follows `prefers-color-scheme`, and the reader can choose light or dark (VIE-12).
 - After a change of colour scheme, the renderer draws charts and diagrams again with the config of the new context.
 - Print and PDF use the light colour scheme in v1.
