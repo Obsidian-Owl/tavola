@@ -86,7 +86,7 @@ jobs:
           install_args: node pnpm
       - run: mise run install
       # U53: the all set, with a cap that keeps the run inside the 10 minute budget of pins §9.
-      # Over the cap the unit set runs, and --minutes stops it at that budget with a partial score.
+      # Over the cap, the unit set runs. In both cases, --minutes stops Stryker at that budget with a partial score.
       - name: Mutation score of the changed core files
         run: mise run test:mutation -- --set all --cap 700 --base "$BASE" --minutes 10 >> "${GITHUB_STEP_SUMMARY}"
 

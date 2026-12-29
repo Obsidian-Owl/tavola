@@ -286,7 +286,10 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
     const asked = options.set ?? "unit";
     if (!isMutationSet(asked))
       throw new UsageError(`unknown set "${asked}": use unit, all or cases`);
-    const { cap, minutes } = readMutationLimits(options);
+    const { cap, minutes } = toMutationLimits(options);
+    // One deadline covers the dry run that counts the mutants for the cap and the scored run.
+    const limit =
+      minutes === undefined ? undefined : { minutes, endsAt: Date.now() + minutes * 60_000 };
     const files = listFilesWithGit(root, options, asked);
     if (!Array.isArray(files)) return files;
     if (files.length === 0) {
@@ -297,14 +300,14 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
         stderr: "",
       };
     }
-    const { set, note } = fitMutationSet(root, asked, cap, files);
+    const { set, note } = fitMutationSet(root, asked, cap, files, limit);
     const before = guardInPlace(
       root,
       set,
       "commit or stash these changes first, or restore a mutant that a stopped run left with git checkout",
     );
     if (before !== undefined) return before;
-    const stryker = runStryker(root, set, files, minutes);
+    const stryker = runStryker(root, set, files, limit);
     const after = guardInPlace(
       root,
       set,
@@ -314,12 +317,12 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
     if (stryker === undefined) {
       return { code: 1, stdout: "", stderr: "mutation: Stryker failed\n" };
     }
-    return { code: 0, stdout: `${note}${renderStrykerRun(stryker, set, minutes)}`, stderr: "" };
+    return { code: 0, stdout: `${note}${renderStrykerRun(stryker, set)}`, stderr: "" };
   },
 };
 
 /** The mutant cap and the time limit of `mutation`, each `undefined` when not given. */
-function readMutationLimits(options: Options): {
+function toMutationLimits(options: Options): {
   cap: number | undefined;
   minutes: number | undefined;
 } {

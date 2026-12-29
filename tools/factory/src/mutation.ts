@@ -81,38 +81,48 @@ export function listMutationFiles(
 
 /** The path of the JSON report that a Stryker config writes. */
 export function findReportPath(root: string, config: string): string {
-  return readConfigPath(root, config, "jsonReporter", "fileName");
+  return findConfigPath(loadStrykerConfig(root, config), config, "jsonReporter", "fileName");
 }
 
-/** The folder where the event recorder of a Stryker config writes one file for each event. */
-function findEventsPath(root: string, config: string): string {
-  return readConfigPath(root, config, "eventReporter", "baseDir");
+function loadStrykerConfig(root: string, config: string): unknown {
+  return JSON.parse(readFileSync(join(root, config), "utf8"));
 }
 
-function readConfigPath(root: string, config: string, reporter: string, key: string): string {
-  const path = field(field(JSON.parse(readFileSync(join(root, config), "utf8")), reporter), key);
+function findConfigPath(parsed: unknown, config: string, reporter: string, key: string): string {
+  const path = field(field(parsed, reporter), key);
   if (typeof path !== "string") throw new Error(`${config} has no ${reporter}.${key}`);
   return path;
+}
+
+/** The parsed JSON of a file, or `undefined` when a stop signal cut its write short. */
+function loadEventFile(path: string): unknown {
+  try {
+    return JSON.parse(readFileSync(path, "utf8"));
+  } catch {
+    return undefined;
+  }
 }
 
 /**
  * A Stryker JSON report from the event files of a run that may have stopped: each planned mutant,
  * with its tested status or `Pending`. It gives `undefined` when the run stopped before the plan.
  */
-export function readEventReport(root: string, folder: string): unknown {
+export function loadEventReport(root: string, folder: string): unknown {
   const dir = join(root, folder);
   const names = existsSync(dir) ? readdirSync(dir).toSorted() : [];
   const planName = names.find((name) => name.endsWith("-onMutationTestingPlanReady.json"));
-  if (planName === undefined) return undefined;
+  const plans =
+    planName === undefined ? undefined : field(loadEventFile(join(dir, planName)), "mutantPlans");
+  if (!Array.isArray(plans)) return undefined;
   const status = new Map<string, string>();
   for (const name of names.filter((each) => each.endsWith("-onMutantTested.json"))) {
-    const result: unknown = JSON.parse(readFileSync(join(dir, name), "utf8"));
-    status.set(String(field(result, "id")), String(field(result, "status")));
+    const result = loadEventFile(join(dir, name));
+    if (result !== undefined)
+      status.set(String(field(result, "id")), String(field(result, "status")));
   }
-  const plans = field(JSON.parse(readFileSync(join(dir, planName), "utf8")), "mutantPlans");
   const files: Record<string, { mutants: { id: string; status: string }[] }> = {};
   const roots = [root, realpathSync(root)];
-  for (const plan of Array.isArray(plans) ? plans : []) {
+  for (const plan of plans) {
     const id = String(field(field(plan, "mutant"), "id"));
     const path = toRepositoryPath(roots, String(field(field(plan, "mutant"), "fileName")));
     files[path] ??= { mutants: [] };
@@ -187,6 +197,7 @@ export function fitMutationSet(
   asked: MutationSet,
   cap: number | undefined,
   files: readonly string[],
+  limit?: TimeLimit,
 ): { set: MutationSet; note: string } {
   if (cap === undefined || asked !== "all") return { set: asked, note: "" };
   const dryRun = spawnSync(
@@ -200,7 +211,7 @@ export function fitMutationSet(
       files.join(","),
       "--dryRunOnly",
     ],
-    { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", 2] },
+    { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", 2], ...timeoutOption(limit) },
   );
   const count = readMutantCount(dryRun.stdout ?? "");
   if (count !== undefined && count <= cap) return { set: "all", note: "" };
@@ -211,10 +222,22 @@ export function fitMutationSet(
   };
 }
 
-/** The JSON report of a Stryker run, and whether the time limit stopped the run first. */
+/** The time limit of one mutation command, which the dry run of the cap and the scored run share. */
+export interface TimeLimit {
+  readonly minutes: number;
+  /** The time it ends, in milliseconds since the epoch. */
+  readonly endsAt: number;
+}
+
+/** The spawn option that stops a child at the end of the limit. A timeout of 0 would mean none. */
+function timeoutOption(limit: TimeLimit | undefined): { timeout?: number } {
+  return limit === undefined ? {} : { timeout: Math.max(1, Math.round(limit.endsAt - Date.now())) };
+}
+
+/** The JSON report of a Stryker run, and the minutes of the time limit that stopped it, if one did. */
 export interface StrykerRun {
   readonly report: unknown;
-  readonly stopped: boolean;
+  readonly stoppedAt: number | undefined;
 }
 
 /**
@@ -225,44 +248,45 @@ export function runStryker(
   root: string,
   set: MutationSet,
   files: readonly string[],
-  minutes?: number,
+  limit?: TimeLimit,
 ): StrykerRun | undefined {
   const { config } = MUTATION_SETS[set];
-  const reportPath = join(root, findReportPath(root, config));
-  const eventsPath = findEventsPath(root, config);
+  const parsed = loadStrykerConfig(root, config);
+  const reportPath = join(root, findConfigPath(parsed, config, "jsonReporter", "fileName"));
+  const eventsPath = findConfigPath(parsed, config, "eventReporter", "baseDir");
+  const tempDir = join(root, findTempDir(parsed));
   rmSync(reportPath, { force: true });
   rmSync(join(root, eventsPath), { recursive: true, force: true });
-  const sandboxes = listSandboxes(root, config);
+  const sandboxes = listEntries(tempDir);
   // Stryker's own output goes to standard error, so standard output holds only the table. Through
-  // pnpm, a nested `pnpm exec` in a sandbox does not install into the shared node_modules, and
-  // pnpm passes the stop signal on to Stryker.
+  // pnpm, a nested `pnpm exec` in a sandbox does not install into the shared node_modules. At the
+  // limit, spawnSync sends SIGTERM, which pnpm passes on to Stryker.
   const stryker = spawnSync(
     "pnpm",
     ["exec", "stryker", "run", config, "--mutate", files.join(",")],
-    {
-      cwd: root,
-      stdio: ["ignore", 2, 2],
-      killSignal: "SIGTERM",
-      ...(minutes === undefined ? {} : { timeout: Math.round(minutes * 60_000) }),
-    },
+    { cwd: root, stdio: ["ignore", 2, 2], ...timeoutOption(limit) },
   );
-  if (isTimedOut(stryker.error)) {
+  if (limit !== undefined && isTimedOut(stryker.error)) {
     // A stopped run leaves its sandbox, a copy of the repository that links back to node_modules.
+    // An in-place run keeps its backups there, and restores them itself on the signal.
     if (!MUTATION_SETS[set].inPlace) {
-      for (const path of listSandboxes(root, config)) {
+      for (const path of listEntries(tempDir)) {
         if (!sandboxes.includes(path)) rmSync(path, { recursive: true, force: true });
       }
     }
-    return { report: readEventReport(root, eventsPath), stopped: true };
+    return { report: loadEventReport(root, eventsPath), stoppedAt: limit.minutes };
   }
   if (stryker.status !== 0 || !existsSync(reportPath)) return undefined;
-  return { report: JSON.parse(readFileSync(reportPath, "utf8")), stopped: false };
+  return { report: JSON.parse(readFileSync(reportPath, "utf8")), stoppedAt: undefined };
 }
 
-/** The sandbox folders in the temporary folder of a Stryker config. */
-function listSandboxes(root: string, config: string): string[] {
-  const name = field(JSON.parse(readFileSync(join(root, config), "utf8")), "tempDirName");
-  const dir = join(root, typeof name === "string" ? name : ".stryker-tmp");
+/** The temporary folder of a Stryker config, with Stryker's own default when the config names none. */
+function findTempDir(parsed: unknown): string {
+  const name = field(parsed, "tempDirName");
+  return typeof name === "string" ? name : ".stryker-tmp";
+}
+
+function listEntries(dir: string): string[] {
   return existsSync(dir) ? readdirSync(dir).map((entry) => join(dir, entry)) : [];
 }
 
@@ -271,15 +295,15 @@ function isTimedOut(error: Error | undefined): boolean {
 }
 
 /** The score table of a Stryker run, after a note on the tested share when the time limit stopped it. */
-export function renderStrykerRun(
-  stryker: StrykerRun,
-  set: MutationSet,
-  minutes: number | undefined,
-): string {
+export function renderStrykerRun(stryker: StrykerRun, set: MutationSet): string {
   const stop =
-    stryker.stopped && minutes !== undefined ? describeStop(stryker.report, minutes) : "";
+    stryker.stoppedAt === undefined ? "" : renderStopNote(stryker.report, stryker.stoppedAt);
   const table = stryker.report === undefined ? "" : renderScoreTable(stryker.report, set);
   return `${stop}${table}`;
+}
+
+function formatMinutes(minutes: number): string {
+  return minutes === 1 ? "1 minute" : `${minutes} minutes`;
 }
 
 function formatCount(value: number): string {
@@ -287,9 +311,9 @@ function formatCount(value: number): string {
 }
 
 /** The note above the table of a run that the time limit stopped, with the tested share of its mutants. */
-function describeStop(report: unknown, minutes: number): string {
+function renderStopNote(report: unknown, minutes: number): string {
   if (report === undefined) {
-    return `The run stopped at its time limit of ${minutes} minutes before it tested a mutant, so it has no score.\n`;
+    return `The run stopped at its time limit of ${formatMinutes(minutes)} before it tested a mutant, so it has no score.\n`;
   }
   const files = field(report, "files");
   const mutants = Object.values(isRecord(files) ? files : {}).flatMap((file) => {
@@ -297,5 +321,5 @@ function describeStop(report: unknown, minutes: number): string {
     return Array.isArray(list) ? list : [];
   });
   const tested = mutants.filter((mutant) => field(mutant, "status") !== NOT_TESTED).length;
-  return `The run stopped at its time limit of ${minutes} minutes, with ${formatCount(tested)} of ${formatCount(mutants.length)} mutants tested. The score counts only the tested mutants.\n\n`;
+  return `The run stopped at its time limit of ${formatMinutes(minutes)}, with ${formatCount(tested)} of ${formatCount(mutants.length)} mutants tested. The score counts only the tested mutants.\n\n`;
 }
