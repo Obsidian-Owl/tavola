@@ -5,7 +5,7 @@
 > - **Who:** writers who want a brand look, readers who need dark or high contrast, the SL-23, SL-24 and SL-63 sessions, and the project lead.
 > - **Decision:** Feature lane, with an appetite of 1,100 lines of code and config. The slice starts its spec after SL-27 merges, because the theme rules plug into its validator.
 
-**Status:** draft. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [themes and PDF §2 to §4](../../docs/architecture/themes-and-pdf.md#2-theme-file), [theme schema](../../docs/spec/schemas/theme.schema.json), [theme rules](../../docs/spec/rules.md#theme-rules).
+**Status:** approved by the project lead on 29 December 2026. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [themes and PDF §2 to §4](../../docs/architecture/themes-and-pdf.md#2-theme-file), [theme schema](../../docs/spec/schemas/theme.schema.json), [theme rules](../../docs/spec/rules.md#theme-rules).
 
 ## 1. Problem
 
@@ -45,6 +45,6 @@ The slice has three parts:
 | The visual experiment finds gaps in the theme format | Themes look plainer than HTML | SL-77 findings go to the project lead as cards. This slice ships the format as written. |
 | The diff exceeds the appetite | The review takes too long | Over twice the appetite, go back to the project lead (U36) |
 
-## 5. Next step
+## 5. Approval
 
-The project lead approves the lane and the appetite. Then the slice Status goes to In flight, and `/speckit-specify` runs once SL-27 merges.
+The project lead approved the brief as drafted, in the Feature lane, on 29 December 2026. A choice on a more expressive theme format is still open. Next: `/speckit-specify`, once SL-27 merges.

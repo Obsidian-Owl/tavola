@@ -236,7 +236,7 @@ flowchart LR
 | Id | Slice: the outcome | Needs | Owns | Done when | Status |
 |---|---|---|---|---|---|
 | SL-21 | Doc view: `@tavola/view` shows a file in the standalone viewer | SL-10, SL-16, SL-55, SL-59 | `packages/view/` | The [doc view contract](views-and-deck.md#8-page-contract-doc-view-and-deck-view) holds in Chromium. EXP-07 reports. The EXP-03 image channels LC17 and LC18 pass in Chromium. | Done: [028-standalone-doc-view](../../features/028-standalone-doc-view/brief.md#1-problem) |
-| SL-22 | Theme file: a DTCG theme styles every page | SL-21 | `packages/view/` theme code | The theme cases for the [theme rules](themes-and-pdf.md#2-theme-file) pass, with the contrast gate | Ready |
+| SL-22 | Theme file: a DTCG theme styles every page | SL-21 | `packages/view/` theme code | The theme cases for the [theme rules](themes-and-pdf.md#2-theme-file) pass, with the contrast gate | In flight: [031-theme-file](../../features/031-theme-file/brief.md#1-problem) |
 | SL-23 | Dataset and chart blocks | SL-21 | `packages/chart/` | The [chart](components.md#4-the-chart-block) and [dataset](components.md#3-the-dataset-block) cases pass | Ready |
 | SL-24 | Mermaid block | SL-21, SL-07 | `packages/diagram/` | The [Mermaid block](components.md#5-the-mermaid-block) cases pass within its chunk budget, O41 is closed, and the elkjs notice of U49 ships | Ready |
 | SL-25 | Placeholder, fallback and accessibility | SL-21 | `packages/view/` fallback code | The axe-core gate passes. EXP-11 reports. | Ready |
