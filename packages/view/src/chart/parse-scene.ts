@@ -29,8 +29,8 @@ function assertKeys(
   if (!isMapping(value)) fault(path, "is not a mapping");
   for (const key of required) if (!Object.hasOwn(value, key)) fault(path, `has no ${key}`);
   for (const key of Object.keys(value)) {
-    if (!required.includes(key) && !optional.includes(key))
-      fault(path, `has the unknown key ${key}`);
+    // The key comes from the frame, so the reason names only the path.
+    if (!required.includes(key) && !optional.includes(key)) fault(path, "has an unknown key");
   }
   return value;
 }
@@ -183,6 +183,8 @@ function assertShape(value: unknown, path: string, budget: Budget): string {
 interface Tree {
   kinds: string[];
   depths: number[];
+  /** The detail index of each data mark so far. One detail serves one mark, so a label is never copied. */
+  details: Set<number>;
 }
 
 const NODE_KEYS = ["parent", "stroke", "translate", "clip", "key", "detail", "focusOrder"];
@@ -215,6 +217,11 @@ function assertNode(
   if (node.translate !== undefined || node.clip !== undefined) assertPlacement(node, kind, path);
   assertOneOf(node.role, `${path}.role`, ["none", "object", "symbol"]);
   assertMarkKeys(node, details, path);
+  if (typeof node.detail === "number") {
+    if (tree.details.has(node.detail))
+      fault(`${path}.detail`, "names a detail that another node names");
+    tree.details.add(node.detail);
+  }
 }
 
 function assertStroke(value: unknown, path: string): void {
@@ -290,7 +297,7 @@ function assertScene(value: unknown): Scene {
     fault("nodes", `is not a list of 1 to ${String(SCENE_LIMITS.nodes)} nodes`);
   }
   for (const [at, detail] of details.entries()) assertDetail(detail, `details[${String(at)}]`);
-  const tree: Tree = { kinds: [], depths: [] };
+  const tree: Tree = { kinds: [], depths: [], details: new Set() };
   const budget: Budget = { commands: 0, characters: 0 };
   for (const [at, node] of nodes.entries()) assertNode(node, at, tree, details.length, budget);
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- every key and value now has the type of scene format §2.

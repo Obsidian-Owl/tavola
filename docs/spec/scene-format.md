@@ -111,7 +111,7 @@ The renderer checks each scene before it draws anything:
 
 1. Parse the JSON within the byte and depth limits in [pins](../architecture/pins.md#10-resource-limits).
 2. Reject a key that the types do not define, and a value of the wrong type.
-3. Check the tree, each `detail` index, the counts and each numeric range.
+3. Check the tree, each `detail` index, the counts and each numeric range. One `detail` entry serves one node only.
 4. On a failure, show the block placeholder with the reason.
 
 The indexer runs the pinned module of an extension block, and adds each `content` string of its scene to the index text of the block. Validators never run a module. [Search and citations](../architecture/search-and-citations.md#23-index-text-of-an-extension-block) gives the full rule (C48). Thus a reader and an agent see the same words.
