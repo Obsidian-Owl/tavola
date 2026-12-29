@@ -1,0 +1,2 @@
+EXP-23 pairs: 1R 2L 3R 4L 5R 6L 7R 8R 9L 10L 11R 12R 13L 14R 15R 16R
+Picked 2026-12-29T20:42Z on the reworked Blind pairs page (plain side-by-side screenshots; A = left, B = right). T1 picked 1 of 16 (pair 6, B3 vs R4). Agreement with each judge's two orders: Claude 15/16, GPT 15/16.
