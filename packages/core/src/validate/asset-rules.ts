@@ -1,6 +1,6 @@
 /** The References stage rules of the `asset` category that `parse` leaves to the validator. */
 import type { Node } from "@tavola/schemas";
-import { type Context, isAssetSection } from "./context.ts";
+import { type Context, findThemeAsset, isAssetSection } from "./context.ts";
 
 const ASSET_LINK = "assets/";
 
@@ -26,18 +26,6 @@ function findUrl(node: Fields, definitions: ReadonlyMap<unknown, string>): strin
     return definitions.get(node.identifier);
   }
   return undefined;
-}
-
-/** The path of the theme asset that the `theme` key names, if any (themes and PDF §3, R-PKG-009). */
-function findThemeAsset(context: Context): string | undefined {
-  // The validator's front matter value, which also holds a file with a repeated version line.
-  const value = context.frontMatter?.value;
-  const theme =
-    typeof value === "object" && value !== null ? Reflect.get(value, "theme") : undefined;
-  // Only a private `x-` theme can live in the file.
-  return typeof theme === "string" && theme.startsWith("x-")
-    ? `assets/${theme}.resolver.json`
-    : undefined;
 }
 
 /** `asset.missing` for each `assets/` link with no entry. It returns every linked path. */

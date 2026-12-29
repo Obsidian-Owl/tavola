@@ -12,6 +12,7 @@ test("@tavola/core exports parse, validate, the rule registry and the Tavola YAM
     "toJsonValue",
     "toRuleUrl",
     "validate",
+    "validateTheme",
   ]);
 });
 

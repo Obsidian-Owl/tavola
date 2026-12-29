@@ -14,4 +14,6 @@ export {
   type ValidateResult,
   validate,
 } from "./validate/validate.ts";
+export type * from "./theme/theme-types.ts";
+export { validateTheme } from "./theme/validate-theme.ts";
 export { type Diagnostic, RULE_ROWS, type RuleRow } from "@tavola/schemas";

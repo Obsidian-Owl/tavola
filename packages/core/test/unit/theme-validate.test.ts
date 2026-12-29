@@ -1,0 +1,105 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, test } from "vitest";
+import { getContrastRatio } from "../../src/theme/contrast.ts";
+import { validateTheme } from "../../src/theme/validate-theme.ts";
+
+const SCHEMA = join(import.meta.dirname, "../../../../docs/spec/schemas/theme.schema.json");
+
+/** Parsed JSON that a test changes in place. */
+// oxlint-disable-next-line typescript/no-explicit-any -- a test edits the example at known paths
+type Json = any;
+
+/** A fresh copy of the theme example of the schema. */
+function readExample(): Json {
+  return JSON.parse(readFileSync(SCHEMA, "utf8")).examples[0];
+}
+
+function run(theme: unknown): ReturnType<typeof validateTheme> {
+  return validateTheme(new TextEncoder().encode(JSON.stringify(theme)));
+}
+
+/** The base set source that holds the `diagram` group. */
+function getBase(theme: Json): Json {
+  return theme.sets.base.sources[0];
+}
+
+describe("getContrastRatio", () => {
+  test("gives the WCAG 2.2 ratio, the same in either order", () => {
+    expect(getContrastRatio("#000000", "#ffffff")).toBe(21);
+    expect(getContrastRatio("#ffffff", "#ffffff")).toBe(1);
+    expect(getContrastRatio("#767676", "#ffffff")).toBeCloseTo(4.54, 2);
+    expect(getContrastRatio("#ffffff", "#767676")).toBeCloseTo(4.54, 2);
+  });
+});
+
+describe("validateTheme", () => {
+  test("resolves the example, and an alias takes the value of its target", () => {
+    const result = run(readExample());
+    expect(result.diagnostics).toEqual([]);
+    const light = result.contexts?.light ?? {};
+    expect(light["diagram.node-text"]).toEqual(light["color.text"]);
+  });
+
+  test("a loop of aliases is a theme.value fault", () => {
+    const theme = readExample();
+    getBase(theme).diagram["node-fill"].$value = "{diagram.group-fill}";
+    getBase(theme).diagram["group-fill"].$value = "{diagram.node-fill}";
+    const [problem] = run(theme).diagnostics;
+    expect(problem?.rule).toBe("theme.value");
+    expect(run(theme).contexts).toBeUndefined();
+  });
+
+  test("an alias to a token of another type is a theme.value fault", () => {
+    const theme = readExample();
+    getBase(theme).diagram["node-fill"].$value = "{size.doc-base}";
+    expect(run(theme).diagnostics[0]?.rule).toBe("theme.value");
+  });
+
+  test("an alias chain over the depth limit is a theme.value fault", () => {
+    const theme = readExample();
+    const group = getBase(theme).diagram;
+    group["link-0"] = { $value: "{color.text}" };
+    for (let at = 1; at <= 20; at++) group[`link-${at}`] = { $value: `{diagram.link-${at - 1}}` };
+    group["node-text"].$value = "{diagram.link-20}";
+    expect(run(theme).diagnostics[0]?.rule).toBe("theme.value");
+  });
+
+  test("a colour in another space keeps its components, and `none` stays", () => {
+    const theme = readExample();
+    theme.modifiers.mode.contexts.light[0].color.accent.$value = {
+      colorSpace: "oklch",
+      components: [0.5, 0.2, "none"],
+      hex: "#2457c5",
+    };
+    const result = run(theme);
+    expect(result.diagnostics).toEqual([]);
+    expect(result.contexts?.light["color.accent"]).toMatchObject({
+      colorSpace: "oklch",
+      components: [0.5, 0.2, "none"],
+    });
+  });
+
+  test("an srgb colour whose hex does not match its components is a theme.value fault", () => {
+    const theme = readExample();
+    theme.modifiers.mode.contexts.light[0].color.text.$value.hex = "#ff0000";
+    expect(run(theme).diagnostics[0]?.rule).toBe("theme.value");
+  });
+
+  test("text below 4.5:1 on its background is a theme.contrast fault", () => {
+    const theme = readExample();
+    theme.modifiers.mode.contexts.light[0].color.text.$value = {
+      colorSpace: "srgb",
+      components: [0.8, 0.8, 0.8],
+      hex: "#cccccc",
+    };
+    const result = run(theme);
+    expect(result.diagnostics.map((diagnostic) => diagnostic.rule)).toContain("theme.contrast");
+    expect(result.contexts).toBeUndefined();
+  });
+
+  test("bytes that are not UTF-8 or not JSON are a theme.value fault", () => {
+    expect(validateTheme(new Uint8Array([0xff, 0xfe])).diagnostics[0]?.rule).toBe("theme.value");
+    expect(validateTheme(new TextEncoder().encode("{")).diagnostics[0]?.rule).toBe("theme.value");
+  });
+});

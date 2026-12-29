@@ -56,6 +56,8 @@ export interface Context {
   /** The values that `syntax.yaml-implicit-type` reports, so that no other rule reports them. */
   implicit: Set<unknown>;
   findings: DiagnosticDraft[];
+  /** The bytes of each asset that `parse` read, by its path. */
+  assetBytes: ReadonlyMap<string, Uint8Array>;
 }
 
 /** The code unit at byte `byte`, or the first one after it. */
@@ -181,4 +183,20 @@ export function isNode(value: unknown): value is Node {
 /** True when an `html` node starts with the asset section line of R-PKG-001, not a longer word. */
 export function isAssetSection(value: unknown): boolean {
   return typeof value === "string" && ASSET_START.test(value.split(/\r\n|\r|\n/, 1)[0] ?? "");
+}
+
+/** The `theme` value of the front matter, if it is a string. */
+export function findThemeName(context: Context): string | undefined {
+  // The validator's front matter value, which also holds a file with a repeated version line.
+  const value = context.frontMatter?.value;
+  const theme =
+    typeof value === "object" && value !== null ? Reflect.get(value, "theme") : undefined;
+  return typeof theme === "string" ? theme : undefined;
+}
+
+/** The path of the theme asset that the `theme` key names, if any (themes and PDF §3, R-PKG-009). */
+export function findThemeAsset(context: Context): string | undefined {
+  const theme = findThemeName(context);
+  // Only a private `x-` theme can live in the file.
+  return theme?.startsWith("x-") === true ? `assets/${theme}.resolver.json` : undefined;
 }
