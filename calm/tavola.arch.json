@@ -996,7 +996,7 @@
     },
     {
       "unique-id": "chart-uses-scene-frame",
-      "description": "The chart compiler sends checked chart data to the Worker.",
+      "description": "The chart frame bundle runs Vega on the checked spec in the Worker.",
       "relationship-type": {
         "connects": {
           "source": {

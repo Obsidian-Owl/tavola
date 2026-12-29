@@ -155,9 +155,10 @@ Only pinned extensions run. The pin and the extension policy decide whether code
 
 Trusted viewer code applies fixed limits, with a fallback for each limit (SEC-17). [Pins](pins.md#10-resource-limits) gives each value.
 
-- `@tavola/core` applies each limit before Mermaid, Vega or an extension sees data. Until SL-76, only the viewer counts the CSV cells of a file.
+- `@tavola/core` applies each limit before Mermaid, Vega or an extension sees data. The one exception is the CSV cell count of a file: until SL-76, only the viewer applies it (C73).
 - The schema of a block type MAY set a stricter limit, never a looser one (C23).
 - Size and count limits are conformance tests. Time limits are only a second check, because they depend on the device.
+- The doc view draws each chart as it nears the viewport, so only the 2 s limit of each chart applies there. The 10 s total for all blocks applies where blocks draw together, as in an export.
 - The body byte limit is the main parse limit. The parse time limit is a second check.
 - A value over a limit gives `limit.exceeded` (error) and the fallback in the table below. The [one problem, one id](../spec/rules.md#rule-ids) table gives the cases that a schema rule reports instead, such as a field length.
 - The table below is the one home of what a block over a limit shows (C58). Other files link it. [Components](components.md#7-placeholder) gives the placeholder.

@@ -41,7 +41,7 @@ flowchart LR
 | Item | Value |
 |---|---|
 | CALM change | `chart` gains decision CMP-04 and the control `locked-profile`, home engine config §2.1. `view` gains decision SEC-13 and the controls `scene-check` (home scene format §3) and `chart-time-limit` under SEC-17 (home pins §10). |
-| Decision records | U82 records the three slices, the roadmap budget and the home of the chart compiler until SL-26. No other decision changes. |
+| Decision records | U82 records the three slices and the roadmap budget. C72 records the home of the chart compiler until SL-26, and C73 the CSV cell count. No other decision changes. |
 | Scene types | They sit in `@tavola/chart` for now, as the only producer. When the diagram converter of SL-24 needs them, they move to a package that both producers share. |
 | Docs | Pins §5: Vega and vega-interpreter move to the newest patch that clears the 7-day release age ([research](research.md#1-findings)). Pins §8: the measured size of `chart.js`. `ChartThemeConfig` is the output of the Theme compiler, a glossary term, so it needs no new row. Roadmap: SL-23 Done at the end. |
 | Impact | `packages/chart/` (new), with the Vega modules `vega-dataflow`, `vega-encode`, `vega-parser`, `vega-scenegraph`, `vega-transforms`, `vega-util`, `vega-view` and `vega-view-transforms`, `packages/core/src/blocks/`, `packages/view/`, `conformance/browser/`, `calm/`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `tsconfig.json`, `knip.json`, `mise.toml` |

@@ -9,7 +9,7 @@
 
 ## Content quality
 
-- [x] The spec names the published contracts only (`readDatasetCsv`, `ChartThemeConfig`, `chart.js`), as the docs do.
+- [x] The spec names the published contracts only (`parseDatasetCsv`, `ChartThemeConfig`, `chart.js`), as the docs do.
 - [x] It serves readers and agents, and stays inside the brief.
 - [x] Every mandatory section is complete.
 
