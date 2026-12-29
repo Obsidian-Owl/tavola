@@ -72,9 +72,10 @@ test("a titled callout shows its title, and a layout container shows its label t
   await expect(alert.locator("p.tav-alert-label")).toHaveText("Warning");
   await expect(alert.locator("p.tav-alert-title")).toHaveText("Migration risk");
   await expect(alert.locator("p").last()).toHaveText("The cut-over needs a weekend.");
-  const grid = page.locator("div.tav-container");
-  await expect(grid.locator("p.tav-container-label")).toHaveText("Regions");
-  await expect(grid.locator("h3")).toHaveText(["APAC", "EMEA"]);
+  // A valid grid draws as a grid (feature 034), and keeps its label as text.
+  const grid = page.locator("div.tav-grid");
+  await expect(grid.locator("p.tav-grid-label")).toHaveText("Regions");
+  await expect(grid.locator("section.tav-card h3")).toHaveText(["APAC", "EMEA"]);
 });
 
 /** The first 24 bytes of a PNG: the signature and an IHDR that declares the size. */
