@@ -38,7 +38,7 @@ function findNodeId(node: Node): string | undefined {
  * The id of a heading. A slug or a legacy id has the forms of fragment §2, which the id rule
  * does not cover, but neither can hold `:`, so neither can take a viewer id such as `tav:fn-1`.
  */
-function findHeadingId(node: Node): string | undefined {
+export function findHeadingId(node: Node): string | undefined {
   const id = readText(node, "id");
   const source = readText(node, "idSource");
   if (
