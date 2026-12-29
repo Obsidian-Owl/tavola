@@ -13,10 +13,17 @@ function toIntlOptions(format: NumberFormat | undefined): Intl.NumberFormatOptio
 }
 
 const formatters = new Map<string, Intl.NumberFormat>();
+/** The key of each format object, so the cells of a column build their key once (first screen time). */
+const formatKeys = new WeakMap<NumberFormat, string>();
 
 /** One `Intl.NumberFormat` for each language and format, made once. */
-function getFormatter(lang: string, format: NumberFormat | undefined): Intl.NumberFormat {
-  const key = `${lang} ${JSON.stringify(format ?? {})}`;
+function getFormatter(lang: string, format: NumberFormat): Intl.NumberFormat {
+  let formatKey = formatKeys.get(format);
+  if (formatKey === undefined) {
+    formatKey = JSON.stringify(format);
+    formatKeys.set(format, formatKey);
+  }
+  const key = `${lang} ${formatKey}`;
   let formatter = formatters.get(key);
   if (formatter === undefined) {
     let locale: string | undefined;
