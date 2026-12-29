@@ -48,6 +48,17 @@ describe("toShownText", () => {
   });
 });
 
+describe("a file named like a workflow command", () => {
+  it("never starts a text or agent report line with its name", () => {
+    const file = { ...hostileFile(), uri: "::error::forged.tavola.md" };
+    for (const report of [writeText([file]), writeAgent([file])]) {
+      const lines = report.trimEnd().split("\n");
+      expect(lines.some((line) => line.startsWith("::"))).toBe(false);
+      expect(report).toContain("./::error::forged.tavola.md:2:1");
+    }
+  });
+});
+
 describe("writeSarif", () => {
   it("puts the block of a diagnostic in the logical locations of its location", () => {
     const file = hostileFile();

@@ -4,7 +4,7 @@
  * parse time limit (SL-13 FR-007, SL-27 FR-013).
  */
 import { parentPort } from "node:worker_threads";
-import { findSettingFault, parse, type ValidateOptions, validate } from "@tavola/core";
+import { parse, type ValidateOptions, validate } from "@tavola/core";
 import { isSetting, type RuleSettings } from "./check-config.ts";
 
 interface Job {
@@ -21,7 +21,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function toRules(rules: Record<string, unknown>): RuleSettings {
   const settings: RuleSettings = {};
   for (const [id, setting] of Object.entries(rules)) {
-    if (isSetting(setting) && findSettingFault(id, setting) === undefined) settings[id] = setting;
+    if (isSetting(setting)) settings[id] = setting;
   }
   return settings;
 }

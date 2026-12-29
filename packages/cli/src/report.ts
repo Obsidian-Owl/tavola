@@ -27,6 +27,15 @@ export function toShownText(text: string): string {
   });
 }
 
+/**
+ * A file path for the start of a report line. A path that starts with `:` gets `./` first, so a
+ * file named `::error::x.tavola.md` cannot start a workflow command (SEC-01).
+ */
+export function toShownPath(uri: string): string {
+  const shown = toShownText(uri);
+  return shown.startsWith(":") ? `./${shown}` : shown;
+}
+
 export interface Summary {
   errors: number;
   warnings: number;

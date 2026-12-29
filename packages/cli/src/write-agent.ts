@@ -4,7 +4,7 @@
  * the agent diagnostics limit of pins §10, and the summary counts every diagnostic.
  */
 import type { Diagnostic } from "@tavola/core";
-import { type FileReport, summarise, toShownText, writeSummary } from "./report.ts";
+import { type FileReport, summarise, toShownPath, toShownText, writeSummary } from "./report.ts";
 
 /** The agent diagnostics limit of pins §10 (AGT-05). */
 const AGENT_LIMIT = 20;
@@ -47,7 +47,7 @@ export function writeAgent(files: readonly FileReport[]): string {
     const inside = toShownText(
       [location.block && `block ${location.block}`, location.pointer].filter(Boolean).join(", "),
     );
-    const place = `${toShownText(uri)}:${location.startLine}:${location.startColumn}`;
+    const place = `${toShownPath(uri)}:${location.startLine}:${location.startColumn}`;
     lines.push(
       `${diagnostic.severity}[${diagnostic.rule}] ${place}${inside === "" ? "" : ` (${inside})`}`,
       `  ${toShownText(diagnostic.message)}`,
