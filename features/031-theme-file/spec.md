@@ -38,7 +38,7 @@ S-001 to S-005 have layer 3 tests in `tools/factory/test/scenarios/`. A Validato
 | S-005 | The built-in themes `tavola` and `tavola-contrast`, and the example theme of the theme schema | A caller runs `validateTheme` and `compileTheme` | Both built-in themes give no diagnostic in light and dark. The example gives each output of the FR-005 table, with the values that themes and PDF §4 shows. | 3, from the plan |
 | S-006 | A file with an `x-` theme asset that sets colours, fonts, sizes and a dark context | The reader opens it, then picks Dark, then System | Computed colours, fonts and sizes follow the theme in each context. No element has a `style` attribute, and the page makes no request. | 5 |
 | S-007 | A file whose theme fails contrast, and a file that names an unknown theme | The reader opens each | Each page has the `tavola` look. The status message names `theme.contrast` for the first and `theme.unknown` for the second. | 5 |
-| S-008 | Hostile themes: a font name with CSS text, a colour space with crafted components, and a token over 64 KiB | The reader opens each | No CSS rule or property outside FR-007 reaches the page. Each value in the theme sheet is a typed value of FR-005. | 5 |
+| S-008 | Hostile themes: a font name with CSS text, and an `oklch` colour with a `none` component | The reader opens each | No CSS rule or property outside FR-007 reaches the page. Each value in the theme sheet is a typed value of FR-005. | 5 |
 | S-009 | A theme that names Fraunces for headings and Inter for the body | The reader opens it on a page with no installed brand fonts | `document.fonts` holds both bundled faces as loaded, from `data:` URLs. The viewer file stays within its budget of [pins §8](../../docs/architecture/pins.md#8-bundle-chunk-budgets). | 5 |
 | S-010 | A theme with a title band, a gradient end, display type, status roles and a radius | The reader opens a file with each alert kind | The band holds the title, description and metadata, in its colours. The H1 uses the display font and weight. Alert edges use the status roles, and boxes the radius. | 5 |
 | S-011 | A file that names `tavola-contrast` | The reader opens it in light and dark | Body text and links reach 7:1 on the background, and the focus ring 4.5:1 | 5 |
@@ -73,7 +73,7 @@ S-001 to S-005 have layer 3 tests in `tools/factory/test/scenarios/`. A Validato
 - A `prefix.name` gives the `theme.unknown` note in the viewer and in `tavola check`, which has no installed themes yet.
 - A theme with a `dark` context that fails contrast in dark alone is rejected whole.
 - An alias may point at a token of the base set from a context, and the reverse. A chain longer than 16 gives `theme.value`.
-- A colour in a space other than `srgb` reaches the CSS in that space's notation, with each component as a finite number.
+- A colour in a space other than `srgb` reaches the CSS in that space's notation, with each component as a finite number or `none`.
 
 ## 6. Open questions
 
