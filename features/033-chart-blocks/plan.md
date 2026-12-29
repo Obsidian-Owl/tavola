@@ -11,7 +11,7 @@
 
 **Typed data.** `packages/core/src/blocks/parse-dataset-csv.ts` exports `parseDatasetCsv(csv, fields)`. One pass over the text follows the dialect and the lexical forms of [dataset CSV](../../docs/spec/dataset-csv.md#1-dialect). It returns `{ table: { columns, rows }, diagnostics }` with typed cells, or `{ diagnostics }` with row and column alone. Over a `dataset` limit of pins §10, it gives one diagnostic and no table. It never throws for bad input. Dates stay as their lexical text, with an epoch millisecond value beside them for charts.
 
-**Dataset tables.** `packages/view/src/chart/build-dataset.ts` builds the table of FR-003 from the parsed rows. It reuses the sort button and the compare function of SL-21. Number cells use `Intl.NumberFormat` in the document language. "Copy as CSV" writes the text of FR-004 with `navigator.clipboard.writeText`.
+**Dataset tables.** `packages/view/src/chart/build-dataset.ts` builds the table of FR-003 from the parsed rows. It sorts each column by its typed value, with absent values last. Number cells use `Intl.NumberFormat` in the document language. "Copy as CSV" writes the text of FR-004 with `navigator.clipboard.writeText`.
 
 **Chart compiler.** `@tavola/chart` holds two entry points. The page entry exports `buildChartSpec(block, table, theme)`, `assertLockedSpec(spec)`, `ChartThemeConfig` and `DEFAULT_CHART_THEME`. It does the data work of compiler rules 1 to 3 in plain code, then writes one unit or layered spec for each type. The base style of FR-011 sits under the theme object. `assertLockedSpec` walks the spec against the allow-lists of engine config §2.1, and throws on any other key.
 
@@ -62,11 +62,12 @@ Layer 3 tests import the built packages through `pathToFileURL`. Layer 5 tests o
 
 Layer 1 unit tests in `packages/chart/test/unit/` cover the path context and the colour role map. A unit test with a fake frame proves the 2 s chart time limit, because no real chart runs that long.
 
-The viewer now holds frame code, so three older tests change. A second red commit holds the test file changes:
+The viewer now holds frame code, so four older tests change. A second red commit holds the first three test file changes:
 
 - 028/S-009 expects the frame boot script hash in the viewer CSP, and reads the policies in the head only.
 - The 028/S-005 fixture uses a `kpi` block as its rich block, because a `chart` block now draws.
 - The 009 host page imports the frames module, because the view index now imports other packages.
+- 031/S-009 reads the gzip size of the viewer file, because the frame bundle makes the raw file larger than the gzip budget of [pins §8](../../docs/architecture/pins.md#8-bundle-chunk-budgets). This change came with the merge of SL-22, after the red commits, so its spec row changed with it.
 
 The verify report shows the seven chart fixtures of the six chart types in light and dark at 1,440 px (FR-011).
 
@@ -77,7 +78,7 @@ The verify report shows the seven chart fixtures of the six chart types in light
 | Package `@tavola/chart`, with a page entry and a Worker entry | S-004 to S-007, BRW-04 | Chart code in `@tavola/view` breaks the CALM node and the `chart.js` bundle chunk |
 | Dependencies `vega`, `vega-lite`, `vega-interpreter` | S-004, SEC-13 | No chart engine; the pins already name these three |
 | A path context for Vega paths | S-008, scene format §2 | A parser of SVG path strings reads text from Vega |
-| One Scene frame, one request at a time, remounted at the time limit | S-012, SEC-17 | One frame for each chart costs a Worker and 280 KiB of script for each |
+| One Scene frame, one request at a time, remounted at the time limit | S-012, SEC-17 | One frame for each chart costs a Worker and the whole frame bundle of [pins §8](../../docs/architecture/pins.md#8-bundle-chunk-budgets) for each |
 | A scene cache for redraw | S-010 | A new Vega run for each chart on each scheme change |
 | The `chartThemes` option of `renderDocument` | FR-010 | None: the viewer passes the compiled theme of the file through it. SL-22 merged first, so this slice made the link. |
 | `sideEffects: false` in `@tavola/core` and `@tavola/schemas` | S-004, pins §8 | Without it, esbuild keeps unused core and schema code in `chart.js` and the viewer script |

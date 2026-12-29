@@ -465,7 +465,7 @@
       "unique-id": "chart",
       "node-type": "service",
       "name": "@tavola/chart",
-      "description": "Chart compiler, Vega frame bundle and scene converter.",
+      "description": "Chart compiler, which runs in the page as trusted code. Its frame bundle, with Vega and the scene converter, runs only in the Scene frame.",
       "metadata": {
         "tavola-folders": [
           "packages/chart/**"
@@ -1157,7 +1157,8 @@
           "container": "zone-trusted",
           "nodes": [
             "core",
-            "view"
+            "view",
+            "chart"
           ]
         }
       }
