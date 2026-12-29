@@ -25,7 +25,7 @@ What red means here:
 - A v1 document is clean, readable and accessible. It is not yet a crafted piece. Judges call it a tidy template.
 - The gap is not script. Plain HTML and CSS with no script scored 5.95, the same as React.
 - The weakest score is brand and character: 2.42 for T1, against about 6 for the web builds. Layout, type and data graphics sit near 3.5.
-- An exploratory theme with display type, brand fonts and a cover image closes about a third of the gap (§7).
+- In an exploratory run, the five theme items that SL-22 has now merged close about 20% of the gap to R2. A cover image takes that to about 28% (§7).
 
 So v1 can carry the content of these documents. To look like the best web pages, it needs art direction that the v1 theme and layout rules do not allow. §6 lists the changes and the slice that would own each.
 
@@ -88,7 +88,7 @@ S-003. Every T1 and T2 style rule and behaviour cites the spec line that allows 
 | Valid as a viewer default | 94 | 4 | 98 |
 | Invalid, removed before judging | 3 | 3 | 6 |
 
-The six removed items were a large block quote, two fixed tone colours, a measure in the wrong unit, a larger title slide and a 22 px deck chart label. The detail is in `mock/AUDIT.md`.
+The audit removed a large block quote, two fixed tone colours, a measure in the wrong unit, a larger title slide and a small deck label. The detail is in `mock/AUDIT.md`.
 
 ## 5. Scores and agreement
 
@@ -144,24 +144,25 @@ Most app needs are Out: they need input, live data or stored state. That matches
 
 ### 6.1 Gaps where a planned chart lacks only its marks
 
-A planned chart draws, but its annotation, band or label does not. One change to the SL-23 chart profile closes all five. With it, documents reach 75% reachable.
+A planned chart draws, but its annotation, band or label does not. SL-80, chart annotations (U82), is approved and would close all five. With it, documents reach 75% reachable.
 
 | Need | Missing mark | Owner |
 |---|---|---|
-| B1 N06 | Annotation on a two-series line | SL-23 |
-| B2 N06 | Shaded band on a line | SL-23 |
-| B3 N03 | Annotation on a bar | SL-23 |
-| B3 N06 | Point labels on a scatter | SL-23 |
-| B5 N06 | Annotation on a multi-series line | SL-23 |
+| B1 N06 | Annotation on a two-series line | SL-80 |
+| B2 N06 | Shaded band on a line | SL-80 |
+| B3 N03 | Annotation on a bar | SL-80 |
+| B3 N06 | Point labels on a scatter | SL-80 |
+| B5 N06 | Annotation on a multi-series line | SL-80 |
 
-Proposed change: add an `annotate` key to the chart profile for a text mark, a reference line and a band, keyed to data values.
+The change: chart keys for a text mark, a reference line and a band, keyed to data values.
 
 ### 6.2 Other gaps and their proposed changes
 
 | Owner | Needs | Proposed change |
 |---|---|---|
-| SL-23 charts | B1 N07, B2 N07, B3 N04, B3 N08, B5 N07, B5 N14, B1 N16 | Reference marks and bands, a trend line, a peak mark and shared scales for small multiples. Legend filter and entry motion stay later. |
-| SL-63 layout | B1 N12, B4 N09, B8 N01, B2 N05, B4 N10, B3 N12 | A kpi sparkline, a highlighted or recommended card, and a timeline block. A sticky step figure is a large change, so it waits for evidence. |
+| SL-80 or a later chart slice | B1 N07, B2 N07, B3 N04, B3 N08, B5 N07, B5 N14, B1 N16 | Reference marks and bands, a trend line, a peak mark and shared scales for small multiples. Legend filter and entry motion stay later. |
+| SL-63 layout | B1 N12, B4 N09, B8 N01 | Being built (U83): a kpi `trend` sparkline and a highlighted card, which also marks a recommended plan. |
+| Layout, no slice yet | B2 N05, B4 N10, B3 N12 | A timeline block. A sticky step figure is a large change, so it waits for evidence. |
 | SL-33 deck | B4 N02, B4 N12, B4 N13 | A title slide background image or gradient token. Transitions and builds stay out of v1. |
 | SL-21 viewer | B2 N10, B5 N08, B5 N10, B6 N12, B2 N16 | Syntax colour, figure numbers, side notes and a copy-link control on headings. |
 | SL-24 diagrams | B2 N04 | One highlight style for a node, without opening `style` or `classDef`. |
@@ -172,7 +173,7 @@ The only document need that is Out is B2 N13: linking two blocks needs author sc
 
 ## 7. Exploratory themes
 
-Outside the design, at the coordinator's ask. X1 is T1 plus five theme items: open fonts, display type, a title band with a gradient, status colours and corner radius. X2 adds a cover image. Two judges scored B1, B3 and B5 in two orders.
+Outside the design, at the coordinator's ask. X1 is T1 plus five theme items: open fonts, display type, a title band with a gradient, status colours and corner radius. X2 adds a cover image. The Claude judge alone scored B1, B3 and B5, in two orders, from the whole-page packets.
 
 | Build | Mean of 6 |
 |---|---|
@@ -182,7 +183,7 @@ Outside the design, at the coordinator's ask. X1 is T1 plus five theme items: op
 | X1 | 3.11 |
 | T1 | 2.58 |
 
-These are Claude scores from the whole-page packets. The order was the same in all 6 judgements. SL-22 has since added the five items. They lift T1 by about 0.5 to 0.75, a third of the way to R2. What is left is chart styling, one generic body layout, little art direction and raw LaTeX.
+The order was the same in all 6 judgements. The gap from T1 to R2 is 2.70. X1 closes 0.53 of it (20%), and X2 closes 0.75 (28%). SL-22 has since merged the five X1 items, not the cover image. What is left is chart styling, one generic body layout, little art direction and raw LaTeX.
 
 ## 8. Method notes
 
