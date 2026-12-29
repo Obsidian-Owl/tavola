@@ -45,3 +45,5 @@ Run it with `node shoot.cjs <viewer.html> ../T/doc.tavola.md screens` from a fol
 ## What the viewer did not show
 
 There were no console errors and no status message. The kpi block shows its YAML source. The mermaid system diagram shows a placeholder titled "mermaid" (not its accTitle). The error-rate chart shows a placeholder. The toc label is dropped. Theme x-kestrel is not applied.
+
+**Correction (2026-12-29).** The parent session re-rendered T0 from `main` at 0210572 (same viewer bytes). The labels of `toc` and `details` blocks DO show: each is a bold paragraph, `p.tav-container-label`, at the top of its container. Earlier lines here that say a label is dropped are wrong. Details sections show open, because the viewer draws no layout blocks yet.

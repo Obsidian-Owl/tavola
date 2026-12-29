@@ -45,3 +45,5 @@ Run it with `node shoot.cjs <viewer.html> ../T/doc.tavola.md screens` from a fol
 ## What the viewer did not show
 
 There were no console errors and no status message. The kpi block shows YAML source. 4 charts and the sortable dataset show placeholders. The 2 grids are linear. The details labels "How the feed moves" and "Controls" are dropped. Theme x-wattle (dark in both modes) is not applied, so 1440-light is light.
+
+**Correction (2026-12-29).** The parent session re-rendered T0 from `main` at 0210572 (same viewer bytes). The labels of `toc` and `details` blocks DO show: each is a bold paragraph, `p.tav-container-label`, at the top of its container. Earlier lines here that say a label is dropped are wrong. Details sections show open, because the viewer draws no layout blocks yet.

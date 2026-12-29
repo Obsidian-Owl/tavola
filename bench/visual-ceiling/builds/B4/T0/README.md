@@ -45,3 +45,5 @@ Run it with `node shoot.cjs <viewer.html> ../T/doc.tavola.md screens` from a fol
 ## What the viewer did not show
 
 There were no console errors and no status message. No deck view: the file shows as a document. The view markers show as literal "[!slide]" text. 2 kpi blocks show YAML source. 2 mermaid diagrams and 1 chart show placeholders. Grids are linear. The mail autolink shows as "mailto:launch@lumen.example". The JPEG asset shows correctly. Theme x-lumen is not applied.
+
+**Correction (2026-12-29).** The parent session re-rendered T0 from `main` at 0210572 (same viewer bytes). The labels of `toc` and `details` blocks DO show: each is a bold paragraph, `p.tav-container-label`, at the top of its container. Earlier lines here that say a label is dropped are wrong. Details sections show open, because the viewer draws no layout blocks yet.
