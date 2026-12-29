@@ -13,8 +13,10 @@ import { buildDatasetTable } from "./build-dataset.ts";
 import { parseScene } from "./parse-scene.ts";
 import { renderChartSvg } from "./render-chart-svg.ts";
 
-/** The chart time limit of pins §10. */
+/** The chart time limit of pins §10, and the limit for all blocks of a file. */
 const CHART_TIME_LIMIT = 2_000;
+const TOTAL_TIME_LIMIT = 10_000;
+const TOTAL_TIME_REASON = "The charts of this file took too long to draw in total.";
 /** The doc view and placeholder row limits of pins §10. */
 export const DOCUMENT_VIEW_ROWS = 25;
 const PLACEHOLDER_ROWS = 10;
@@ -233,17 +235,28 @@ export function startCharts(charts: ChartSlot[], options: ChartRunOptions): () =
     });
     chart.slot.replaceChildren(svg);
   };
+  // The frame time that the charts of this file have used, against the total limit.
+  let spent = 0;
   const request = async (chart: ChartSlot, build: ChartBuild): Promise<void> => {
+    const limit = Math.min(CHART_TIME_LIMIT, TOTAL_TIME_LIMIT - spent);
+    if (limit <= 0) {
+      showFailure(chart, TOTAL_TIME_REASON, options.lang);
+      return;
+    }
     frame ??= mountFrame(frameHost, "scene", options.bundle);
+    const started = performance.now();
     const reply = await findReplyWithin(
       frame.then((mounted) => mounted.request({ spec: build.spec, details: build.details })),
-      CHART_TIME_LIMIT,
+      limit,
     );
+    spent += performance.now() - started;
     if (stopped) return;
     if (reply === undefined) {
       // The frame may still run Vega, so it goes, and the next chart gets a fresh one.
       resetFrame();
-      showFailure(chart, "The chart took too long to draw.", options.lang);
+      const reason =
+        limit < CHART_TIME_LIMIT ? TOTAL_TIME_REASON : "The chart took too long to draw.";
+      showFailure(chart, reason, options.lang);
       return;
     }
     if (!isSceneReply(reply)) {

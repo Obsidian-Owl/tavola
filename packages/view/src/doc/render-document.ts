@@ -49,14 +49,15 @@ function findDatasets(
   const datasetBlocks = new WeakMap<Node, ChartData>();
   const visit = (node: Node): void => {
     const params: unknown = Reflect.get(node, "params");
-    const isDataset =
-      node.type === "richBlock" &&
-      readText(node, "name") === "dataset" &&
-      readText(node, "status") === "ok";
+    const isDataset = node.type === "richBlock" && readText(node, "name") === "dataset";
     if (isDataset && typeof params === "object" && params !== null) {
-      const read = parseBlockData(Object.fromEntries(Object.entries(params)), budget);
-      datasetBlocks.set(node, read);
       const id: unknown = Reflect.get(params, "id");
+      // A dataset that fails its schema still holds its id, so a chart names the real fault.
+      const isValid = readText(node, "status") === "ok";
+      const read: ChartData = isValid
+        ? parseBlockData(Object.fromEntries(Object.entries(params)), budget)
+        : { reason: "The dataset does not match the dataset schema." };
+      if (isValid) datasetBlocks.set(node, read);
       // The first block with an id wins.
       if (typeof id === "string" && !datasets.has(id)) datasets.set(id, read);
     }

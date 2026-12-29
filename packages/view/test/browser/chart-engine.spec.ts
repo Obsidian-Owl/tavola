@@ -181,3 +181,95 @@ test("a chart takes the colours of the file theme and follows the colour scheme 
   await expect.poll(async () => (await readColours(page)).mark).toBe(light.mark);
   await page.screenshot({ path: test.info().outputPath("033-theme-light.png") });
 });
+
+/** In each scene frame, the Worker that runs Vega never answers. */
+async function silenceSceneWorkers(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    if (window === window.top) return;
+    class SilentWorker extends EventTarget {
+      postMessage(): void {}
+      terminate(): void {}
+    }
+    Reflect.set(window, "Worker", SilentWorker);
+  });
+}
+
+test("a frame that never replies stops at the chart time limit, and the next chart gets a fresh frame", async ({
+  page,
+}) => {
+  await silenceSceneWorkers(page);
+  await page.addInitScript(() => {
+    if (window !== window.top) return;
+    const frames = new Set<Element>();
+    Reflect.set(window, "sceneFrames", frames);
+    new MutationObserver(() => {
+      for (const frame of document.querySelectorAll("iframe[title='Tavola scene frame']"))
+        frames.add(frame);
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await openViewer(page);
+  await showFile(page, readChartFixture("chart-types.tavola.md"));
+  const figures = page.locator("figure.tav-chart");
+  await expect(figures.first().locator(".tav-chart-status")).toHaveText(
+    "The viewer cannot show this chart. The chart took too long to draw.",
+    { timeout: 10_000 },
+  );
+  await expect(figures.first().locator("table tbody tr").first()).toBeVisible();
+  await expect(figures.nth(1).locator(".tav-chart-status")).toHaveText(
+    "The viewer cannot show this chart. The chart took too long to draw.",
+    { timeout: 10_000 },
+  );
+  // Each timed-out frame went, so at most one frame stays, and the second chart had a new one.
+  await expect(page.locator("iframe[title='Tavola scene frame']")).toHaveCount(1);
+  const made = await page.evaluate(() => {
+    const frames: unknown = Reflect.get(window, "sceneFrames");
+    return frames instanceof Set ? frames.size : 0;
+  });
+  expect(made).toBeGreaterThanOrEqual(2);
+});
+
+test("a chart that names a dataset with a schema fault gives that fault as its reason", async ({
+  page,
+}) => {
+  await openViewer(page);
+  const text = [
+    buildFrontMatter("Bad dataset"),
+    "# Bad dataset",
+    "",
+    "```dataset",
+    "id: sales",
+    "title: No fields",
+    "```",
+    "",
+    "```chart",
+    "id: units",
+    "type: bar",
+    "title: Units by region",
+    "description: The chart description.",
+    "data: sales",
+    "x: region",
+    "y: units",
+    "```",
+    "",
+  ].join("\n");
+  await showFile(page, { name: "bad-dataset.tavola.md", bytes: Buffer.from(text) });
+  await expect(page.locator("figure.tav-chart .tav-chart-status")).toHaveText(
+    "The viewer cannot show this chart. The dataset does not match the dataset schema.",
+  );
+});
+
+test("the charts of a file stop at the total time limit for all blocks", async ({ page }) => {
+  test.setTimeout(60_000);
+  await silenceSceneWorkers(page);
+  // A tall page puts every chart near the viewport, so each one asks the frame in turn.
+  await page.setViewportSize({ width: 1_280, height: 12_000 });
+  await openViewer(page);
+  await showFile(page, readChartFixture("chart-types.tavola.md"));
+  const total = page.locator(".tav-chart-status", {
+    hasText: "The charts of this file took too long to draw in total.",
+  });
+  await expect(total.first()).toBeVisible({ timeout: 20_000 });
+  // Five charts of 2 s each spend the 10 s total, so the rest fail at once.
+  const statuses = await page.locator(".tav-chart-status").allTextContents();
+  expect(statuses.filter((text) => text.includes("in total")).length).toBeGreaterThanOrEqual(2);
+});
