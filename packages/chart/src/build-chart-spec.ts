@@ -362,10 +362,18 @@ function buildPoints(body: ChartBody, table: DatasetTable): Point[] {
 function addShares(body: ChartBody, points: Point[]): Point[] {
   const isPie = body.type === "pie" || body.type === "donut";
   if (!isPie && body.stack !== "normalize") return points;
-  const totals = new Map<string, number>();
   const keyOf = (point: Point): string => (isPie ? "" : String(point.x));
+  // Each value is scaled by the largest of its group first, so the total cannot overflow.
+  const largest = new Map<string, number>();
   for (const point of points)
-    totals.set(keyOf(point), (totals.get(keyOf(point)) ?? 0) + Math.max(point.y ?? 0, 0));
+    largest.set(keyOf(point), Math.max(largest.get(keyOf(point)) ?? 0, point.y ?? 0));
+  const scaled = (point: Point): number => {
+    const top = largest.get(keyOf(point)) ?? 0;
+    return top > 0 ? Math.max(point.y ?? 0, 0) / top : 0;
+  };
+  const totals = new Map<string, number>();
+  for (const point of points)
+    totals.set(keyOf(point), (totals.get(keyOf(point)) ?? 0) + scaled(point));
   // A pie with no positive value has nothing to draw: the view shows the failure display.
   if (isPie && (totals.get("") ?? 0) === 0) throw new ChartBodyError("The pie values sum to 0.");
   // An arc has no negative size, so a negative value would draw arcs that overlap.
@@ -373,7 +381,7 @@ function addShares(body: ChartBody, points: Point[]): Point[] {
     throw new ChartBodyError("A pie value is below 0.");
   return points.map((point) => {
     const total = totals.get(keyOf(point)) ?? 0;
-    return { ...point, share: total > 0 ? Math.max(point.y ?? 0, 0) / total : 0 };
+    return { ...point, share: total > 0 ? scaled(point) / total : 0 };
   });
 }
 

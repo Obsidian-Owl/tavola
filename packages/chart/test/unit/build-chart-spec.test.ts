@@ -153,3 +153,18 @@ test("a mean or an even median of values near the largest double stays finite", 
     expect(build.table.rows[0]).toEqual(["A", 1e308]);
   }
 });
+
+test("pie shares of values near the largest double stay correct", () => {
+  const table: DatasetTable = {
+    columns: [
+      { name: "part", title: "Part", type: "string" },
+      { name: "amount", title: "Amount", type: "number" },
+    ],
+    rows: [
+      ["A", 1e308],
+      ["B", 1e308],
+    ],
+  };
+  const build = buildChartSpec({ type: "pie", x: "part", y: "amount" }, table);
+  expect(build.details.map(({ lines }) => lines.at(-1)?.value)).toEqual(["50.0%", "50.0%"]);
+});
