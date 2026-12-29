@@ -3,7 +3,7 @@ import { openViewer, pickFile, type ViewerFile, waitForDocument } from "./open-v
 
 /** One open of a file: its first screen time and the screenshot that proves the first screen. */
 export interface FirstScreen {
-  /** Milliseconds from the reader's pick to the first frame after the doc view shows. */
+  /** Milliseconds from the reader's pick to the first paint after the doc view shows. */
   milliseconds: number;
   screenshot: Buffer;
 }
@@ -11,7 +11,7 @@ export interface FirstScreen {
 /**
  * Open `file` once in a new browser context, so no cache from an earlier open helps, at a
  * 390 px viewport and a 4 times CPU throttle. The clock runs in the page. It starts at the change event
- * of the file picker and stops at the first frame after the doc view joins the page. So the time
+ * of the file picker and stops at the first paint after the doc view joins the page. So the time
  * of the test tool, which sends the file bytes over the DevTools protocol, is not counted.
  */
 export async function timeFirstScreen(browser: Browser, file: ViewerFile): Promise<FirstScreen> {
