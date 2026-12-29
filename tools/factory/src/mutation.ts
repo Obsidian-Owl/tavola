@@ -85,7 +85,7 @@ export function findReportPath(root: string, config: string): string {
 }
 
 /** The folder where the event recorder of a Stryker config writes one file for each event. */
-export function findEventsPath(root: string, config: string): string {
+function findEventsPath(root: string, config: string): string {
   return readConfigPath(root, config, "eventReporter", "baseDir");
 }
 
@@ -270,8 +270,24 @@ function isTimedOut(error: Error | undefined): boolean {
   return error !== undefined && field(error, "code") === "ETIMEDOUT";
 }
 
+/** The score table of a Stryker run, after a note on the tested share when the time limit stopped it. */
+export function renderStrykerRun(
+  stryker: StrykerRun,
+  set: MutationSet,
+  minutes: number | undefined,
+): string {
+  const stop =
+    stryker.stopped && minutes !== undefined ? describeStop(stryker.report, minutes) : "";
+  const table = stryker.report === undefined ? "" : renderScoreTable(stryker.report, set);
+  return `${stop}${table}`;
+}
+
+function formatCount(value: number): string {
+  return value.toLocaleString("en-AU");
+}
+
 /** The note above the table of a run that the time limit stopped, with the tested share of its mutants. */
-export function describeStop(report: unknown, minutes: number): string {
+function describeStop(report: unknown, minutes: number): string {
   if (report === undefined) {
     return `The run stopped at its time limit of ${minutes} minutes before it tested a mutant, so it has no score.\n`;
   }
@@ -281,6 +297,5 @@ export function describeStop(report: unknown, minutes: number): string {
     return Array.isArray(list) ? list : [];
   });
   const tested = mutants.filter((mutant) => field(mutant, "status") !== NOT_TESTED).length;
-  const count = (value: number) => value.toLocaleString("en-AU");
-  return `The run stopped at its time limit of ${minutes} minutes, with ${count(tested)} of ${count(mutants.length)} mutants tested. The score counts only the tested mutants.\n\n`;
+  return `The run stopped at its time limit of ${minutes} minutes, with ${formatCount(tested)} of ${formatCount(mutants.length)} mutants tested. The score counts only the tested mutants.\n\n`;
 }

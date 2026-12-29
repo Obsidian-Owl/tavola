@@ -26,14 +26,13 @@ import {
 } from "./names.ts";
 import { changedFiles } from "./git.ts";
 import {
-  describeStop,
   fitMutationSet,
   isMutationSet,
   type MutationSet,
   findTreeChanges,
   listMutationFiles,
   MUTATION_SETS,
-  renderScoreTable,
+  renderStrykerRun,
   runStryker,
 } from "./mutation.ts";
 import { type GitHubApi, restApi } from "./github.ts";
@@ -287,16 +286,7 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
     const asked = options.set ?? "unit";
     if (!isMutationSet(asked))
       throw new UsageError(`unknown set "${asked}": use unit, all or cases`);
-    const cap = options.cap === undefined ? undefined : Number(options.cap);
-    if (cap !== undefined && !(Number.isInteger(cap) && cap > 0)) {
-      throw new UsageError(`--cap needs a positive whole number, not "${options.cap}"`);
-    }
-    const minutes = options.minutes === undefined ? undefined : Number(options.minutes);
-    if (minutes !== undefined && !(Number.isFinite(minutes) && minutes > 0)) {
-      throw new UsageError(
-        `--minutes needs a positive number of minutes, not "${options.minutes}"`,
-      );
-    }
+    const { cap, minutes } = readMutationLimits(options);
     const files = listFilesWithGit(root, options, asked);
     if (!Array.isArray(files)) return files;
     if (files.length === 0) {
@@ -324,12 +314,25 @@ const COMMANDS: Readonly<Record<string, Handler>> = {
     if (stryker === undefined) {
       return { code: 1, stdout: "", stderr: "mutation: Stryker failed\n" };
     }
-    const stop =
-      stryker.stopped && minutes !== undefined ? describeStop(stryker.report, minutes) : "";
-    const table = stryker.report === undefined ? "" : renderScoreTable(stryker.report, set);
-    return { code: 0, stdout: `${note}${stop}${table}`, stderr: "" };
+    return { code: 0, stdout: `${note}${renderStrykerRun(stryker, set, minutes)}`, stderr: "" };
   },
 };
+
+/** The mutant cap and the time limit of `mutation`, each `undefined` when not given. */
+function readMutationLimits(options: Options): {
+  cap: number | undefined;
+  minutes: number | undefined;
+} {
+  const cap = options.cap === undefined ? undefined : Number(options.cap);
+  if (cap !== undefined && !(Number.isInteger(cap) && cap > 0)) {
+    throw new UsageError(`--cap needs a positive whole number, not "${options.cap}"`);
+  }
+  const minutes = options.minutes === undefined ? undefined : Number(options.minutes);
+  if (minutes !== undefined && !(Number.isFinite(minutes) && minutes > 0)) {
+    throw new UsageError(`--minutes needs a positive number of minutes, not "${options.minutes}"`);
+  }
+  return { cap, minutes };
+}
 
 /** The files to mutate, or a plain message when git cannot list them. */
 function listFilesWithGit(
