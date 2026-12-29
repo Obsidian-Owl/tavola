@@ -5,7 +5,7 @@
 > - **Who:** writers who want a brand look, readers who need dark or high contrast, the chart, diagram and layout sessions, and the project lead.
 > - **Decision:** Feature lane, with an appetite of 1,410 lines of code and config. It adds five expressive theme items, and the viewer ships open fonts (O32). The spec starts after SL-27 merges.
 
-**Status:** amended after the format choice of 29 December 2026; waits for approval of the amended text. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [themes and PDF §2 to §4](../../docs/architecture/themes-and-pdf.md#2-theme-file), [theme schema](../../docs/spec/schemas/theme.schema.json), [theme rules](../../docs/spec/rules.md#theme-rules).
+**Status:** approved as amended by the project lead on 29 December 2026. **Read next:** [factory lanes](../../docs/factory/README.md#2-lanes), [themes and PDF §2 to §4](../../docs/architecture/themes-and-pdf.md#2-theme-file), [theme schema](../../docs/spec/schemas/theme.schema.json), [theme rules](../../docs/spec/rules.md#theme-rules).
 
 ## 1. Problem
 
@@ -57,4 +57,4 @@ The slice has three parts and one format change:
 
 ## 5. Approval
 
-The project lead approved the first draft, in the Feature lane, on 29 December 2026. They then chose all five expressive theme items. The amended text waits for approval. Next: `/speckit-specify`, once SL-27 merges.
+The project lead approved the first draft, in the Feature lane, on 29 December 2026. They then chose all five expressive theme items, and approved the amended text. It allows OFL-1.1 for the bundled fonts only, which the plan records in U80. Next: `/speckit-specify`, once SL-27 merges.
