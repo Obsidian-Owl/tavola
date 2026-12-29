@@ -201,7 +201,7 @@ const BAND_PATHS = new Set(["color.title-band", "color.title-band-end", "color.t
  * A band set in light only keeps its light colours in dark, so its text keeps the contrast
  * that the light gate checked. A band that light does not set is not drawn.
  */
-function compileColours(light: ThemeTokens, dark: ThemeTokens | undefined): Record<string, string> {
+function compileColours({ light, dark }: ThemeContexts): Record<string, string> {
   const properties: Record<string, string> = {};
   const darkBand = dark?.["color.title-band"] !== undefined;
   for (const [name, path] of COLOUR_PROPERTIES) {
@@ -219,7 +219,7 @@ function compileColours(light: ThemeTokens, dark: ThemeTokens | undefined): Reco
 /** Compile the resolved contexts of a checked theme (FR-005). */
 export function compileTheme(contexts: ThemeContexts): CompiledTheme {
   const { light, dark } = contexts;
-  const properties = compileColours(light, dark);
+  const properties = compileColours(contexts);
   for (const [name, path] of VALUE_PROPERTIES) {
     const value = light[path];
     if (value !== undefined) properties[name] = toCssValue(value, path);
