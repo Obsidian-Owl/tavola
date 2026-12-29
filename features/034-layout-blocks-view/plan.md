@@ -78,7 +78,7 @@ Fixtures are `layout-*.tavola.md.txt` files in `packages/view/test/browser/fixtu
 |---|---|
 | Simplicity: no structure for a future need | Pass. No deck cells and no layout engine in script. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. Native `details`, CSS grid and the SVG DOM, with no wrapper. |
-| Appetite: forecast of code and config | Forecast 950 of 950, as in the brief. The spec adds no part. |
+| Appetite: forecast of code and config | Forecast 950 of 950, as in the brief. Measured before review: 544 code and config, 481 tests and 440 test data. CSS was 253 of the 544. |
 
 ## 7. Read next
 
