@@ -1,7 +1,7 @@
 # B3 Data story
 
 - **Kind:** document
-- **Exemplar:** 1,374 Days: My Life With Long Covid, by Pentagram, Decimal and The New York Times. Webby Awards 2024 and 2025 nominee, Best Data Visualization. Listing: https://winners.webbyawards.com/2024/websites-and-mobile-sites/features-design/best-data-visualization/289771/1374-days-my-life-with-long-covid. Seen 2026-12-29.
+- **Exemplar:** Energy Profits: History-making profits. World-ending emissions., by Jory&Co. Webby Awards 2024 winner, Best Data Visualization. Work: https://energy-profits.org/. Seen 2026-12-29. It replaced "1,374 Days" by The New York Times, whose page refused the screen browser; builders never saw either.
 - **Builder:** Claude Code
 
 ## Content

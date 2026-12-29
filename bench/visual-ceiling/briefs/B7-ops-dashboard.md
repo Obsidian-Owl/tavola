@@ -1,7 +1,7 @@
 # B7 Live operations dashboard
 
 - **Kind:** app control
-- **Exemplar:** NBC Big Board by Code and Theory, Webby Awards 2025 winner, Best Data Visualization. Listing: https://winners.webbyawards.com/2025/websites-and-mobile-sites/features-design/best-data-visualization/338330/nbc-big-board---powering-data-journalism. Seen 2026-12-29.
+- **Exemplar:** Climate TRACE Air pollution, by Earth Genome. Webby Awards 2026 nominee, Best Data Visualization. Work: https://climatetrace.org/air-pollution/. Seen 2026-12-29. It replaced NBC Big Board, whose work link is a Vimeo video that refused the screen browser; builders never saw either.
 - **Builder:** Claude Code
 
 ## Content
