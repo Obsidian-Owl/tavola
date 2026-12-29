@@ -18,7 +18,7 @@ import { type Regions, splitRegions } from "./split-regions.ts";
 import type { BuildNode } from "./tree-node.ts";
 
 /** The resource limits of pins §10 that `parse` applies. */
-const FILE_LIMIT = 32 * 1024 * 1024;
+export const FILE_LIMIT: number = 32 * 1024 * 1024;
 const BODY_LIMIT = 512 * 1024;
 const FRONT_MATTER_LIMIT = 64 * 1024;
 

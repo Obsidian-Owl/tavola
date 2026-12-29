@@ -30,7 +30,7 @@ export interface Regions {
 }
 
 const SIGNATURE_CANDIDATE = /^# -----BEGIN (?:TAVOLA |C2PA MANIFEST)/;
-const ASSET_START = /^<!-- tavola-assets[ \t]*$/;
+export const ASSET_START: RegExp = /^<!-- tavola-assets[ \t]*$/;
 
 /** The line that starts at `start`. */
 function findLine(text: string, start: number): Line {

@@ -1,0 +1,26 @@
+{
+  "id": "val-stage-skip-002",
+  "requirement": "R-VAL-001",
+  "classes": ["validator"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntitle: \"unclosed\n---\n\n# Note\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root"
+    },
+    "diagnostics": [
+      {
+        "rule": "schema.body-parse",
+        "severity": "error",
+        "location": {
+          "startLine": 2,
+          "startColumn": 8
+        }
+      }
+    ]
+  }
+}

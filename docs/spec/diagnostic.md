@@ -169,7 +169,7 @@ error[fence.document-wrapper] wrapped.tavola.md:1:1
 | `message` and `help` | `message`, with the help on a new line after "Help:" | `message.text`, with the help at the end |
 | `location` bytes | `range`, with 0-based lines, in the negotiated position encoding; UTF-8 when the client offers it | `region.byteOffset` and `region.byteLength` |
 | `location` lines and columns | None. The `range` lines are these lines minus 1, and the `range` characters come from the bytes (row above). | `startLine`, `startColumn`, `endLine`, `endColumn`; `run.columnKind` is `unicodeCodePoints` |
-| `location.block` and `pointer` | The `data` member | `logicalLocations[0]`: `name` is the block id; `fullyQualifiedName` is the id plus the pointer |
+| `location.block` and `pointer` | The `data` member | `locations[0].logicalLocations[0]`: `name` is the block id; `fullyQualifiedName` is the id plus the pointer |
 | `location.snippet` | None | `region.snippet.text` |
 | `related` | `relatedInformation` | `relatedLocations` |
 | `url` | `codeDescription.href` | `rules[].helpUri` |

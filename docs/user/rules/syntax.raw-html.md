@@ -11,4 +11,4 @@ Raw HTML is in the body, other than an HTML comment and the four mapped tags of 
 
 Home: [format](../../architecture/format.md#8-raw-html-and-comments).
 
-Specified, not built: no case yet.
+Cases: [val-syntax-raw-html-001](../../../conformance/cases/val/val-syntax-raw-html-001.json), [val-syntax-raw-html-003](../../../conformance/cases/val/val-syntax-raw-html-003.json).

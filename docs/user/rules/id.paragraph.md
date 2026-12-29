@@ -11,4 +11,4 @@ An id comment stands at the end of a paragraph. Paragraphs have no ids in v1.
 
 Home: [format](../../architecture/format.md#7-ids).
 
-Specified, not built: no case yet.
+Cases: [val-id-paragraph-001](../../../conformance/cases/val/val-id-paragraph-001.json).

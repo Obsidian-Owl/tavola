@@ -214,7 +214,12 @@
           "U50",
           "U55",
           "U65",
-          "SEC-17"
+          "SEC-17",
+          "AGT-01",
+          "AGT-02",
+          "AGT-03",
+          "AGT-05",
+          "U78"
         ]
       },
       "controls": {
@@ -334,7 +339,7 @@
       "unique-id": "schemas",
       "node-type": "service",
       "name": "@tavola/schemas",
-      "description": "JSON Schema checks for all runtimes, built from docs/spec/schemas/, and the Tavola tree and diagnostic types.",
+      "description": "JSON Schema checks for all runtimes, built from docs/spec/schemas/, the Tavola tree and diagnostic types, and the rule registry rows, built from docs/spec/rules.md.",
       "metadata": {
         "tavola-folders": [
           "packages/schemas/**",
@@ -521,14 +526,14 @@
       },
       "controls": {
         "serve-time-limit": {
-          "description": "serve parses each untrusted file in a Worker and ends it at the parse time limit, then answers the next request.",
+          "description": "serve and check run each untrusted file in a Worker and end it at the parse time limit, then go on to the next file.",
           "requirements": [
             {
               "requirement-url": "https://obsidian-owl.github.io/tavola/calm/controls/decision.requirement.json",
               "config": {
                 "control-id": "serve-time-limit",
                 "name": "Serve time limit",
-                "description": "serve parses each untrusted file in a Worker and ends it at the parse time limit, then answers the next request.",
+                "description": "serve and check run each untrusted file in a Worker and end it at the parse time limit, then go on to the next file.",
                 "decision": "SEC-17",
                 "home": "docs/architecture/implementation.md#32-the-binary"
               }

@@ -174,16 +174,20 @@ describe("021 binary and serve protocol", () => {
     assert.equal(await session.close(), 0);
   });
 
-  it("021/S-005 serve answers validate and fix with op.unsupported", async () => {
+  it("021/S-005 serve answers fix with op.unsupported, and validate since SL-27", async () => {
     const session = new ServeSession();
-    for (const op of ["validate", "fix"]) {
-      session.write(`${JSON.stringify({ id: op, op, input: { text: "# a\n" } })}\n`);
-      // oxlint-disable-next-line no-await-in-loop -- one request at a time.
-      const response = await session.next();
-      assert.equal(response.id, op);
-      assert.equal(response.ok, false);
-      assert.equal(errorCode(response), "op.unsupported");
-    }
+    session.write(`${JSON.stringify({ id: "fix", op: "fix", input: { text: "# a\n" } })}\n`);
+    session.write(
+      `${JSON.stringify({ id: "validate", op: "validate", input: { text: "# a\n" } })}\n`,
+    );
+    const fix = await session.next();
+    const validate = await session.next();
+    // Close first, so a failed check below never leaves serve running.
     assert.equal(await session.close(), 0);
+    assert.equal(fix.id, "fix");
+    assert.equal(fix.ok, false);
+    assert.equal(errorCode(fix), "op.unsupported");
+    assert.equal(validate.id, "validate");
+    assert.equal(validate.ok, true, JSON.stringify(validate));
   });
 });

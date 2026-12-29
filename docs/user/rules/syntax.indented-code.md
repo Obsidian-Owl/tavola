@@ -11,4 +11,4 @@ A code block uses indentation, not a fence, against writer rule W10.
 
 Home: [format](../../architecture/format.md#11-canonical-writer-rules).
 
-Specified, not built: no case yet.
+Cases: [val-syntax-indented-code-001](../../../conformance/cases/val/val-syntax-indented-code-001.json).

@@ -11,4 +11,4 @@ The decoded length or the SHA-256 of one asset does not match its header line (R
 
 Home: [assets section](../../spec/assets-section.md#3-asset-section-rules).
 
-Cases: [pkg-asset-limit-003](../../../conformance/cases/pkg/pkg-asset-limit-003.json), [pkg-asset-magic-001](../../../conformance/cases/pkg/pkg-asset-magic-001.json), [pkg-asset-magic-002](../../../conformance/cases/pkg/pkg-asset-magic-002.json), [pkg-asset-mismatch-001](../../../conformance/cases/pkg/pkg-asset-mismatch-001.json), [pkg-asset-mismatch-002](../../../conformance/cases/pkg/pkg-asset-mismatch-002.json).
+Cases: [pkg-asset-limit-003](../../../conformance/cases/pkg/pkg-asset-limit-003.json), [pkg-asset-magic-001](../../../conformance/cases/pkg/pkg-asset-magic-001.json), [pkg-asset-magic-002](../../../conformance/cases/pkg/pkg-asset-magic-002.json), [pkg-asset-mismatch-001](../../../conformance/cases/pkg/pkg-asset-mismatch-001.json), [pkg-asset-mismatch-002](../../../conformance/cases/pkg/pkg-asset-mismatch-002.json), [val-asset-mismatch-001](../../../conformance/cases/val/val-asset-mismatch-001.json).

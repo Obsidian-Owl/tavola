@@ -11,4 +11,4 @@ The front matter has no `topics` or no `audience`.
 
 Home: [format](../../architecture/format.md#6-front-matter).
 
-Specified, not built: no case yet.
+Cases: [val-meta-self-describing-001](../../../conformance/cases/val/val-meta-self-describing-001.json).

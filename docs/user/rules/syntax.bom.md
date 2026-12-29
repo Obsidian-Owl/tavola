@@ -11,4 +11,4 @@ A UTF-8 byte order mark stands at byte 0.
 
 Home: [format](../../architecture/format.md#6-front-matter).
 
-Cases: [syn-front-matter-bom-001](../../../conformance/cases/syn/syn-front-matter-bom-001.json).
+Cases: [syn-front-matter-bom-001](../../../conformance/cases/syn/syn-front-matter-bom-001.json), [val-syntax-bom-001](../../../conformance/cases/val/val-syntax-bom-001.json).

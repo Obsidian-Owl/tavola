@@ -1,0 +1,26 @@
+{
+  "id": "val-syntax-layout-invalid-003",
+  "requirement": "R-VAL-002",
+  "classes": ["validator"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntavola: \"1.0\"\ntitle: Note\ndescription: A short note for the case.\ndate: 2026-12-29\ntopics:\n  - cases\naudience:\n  - testers\n---\n\n# Note\n\n:::toc\n:::\n\n:::toc\n:::\n\n:::toc\n:::\n\n:::toc\n:::\n\n:::toc\n:::\n\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root"
+    },
+    "diagnostics": [
+      {
+        "rule": "syntax.layout-invalid",
+        "severity": "warning",
+        "location": {
+          "startLine": 26,
+          "startColumn": 1
+        }
+      }
+    ]
+  }
+}
