@@ -136,3 +136,20 @@ test("a lone value, a min and a max keep every digit of the source", () => {
   const min = buildChartSpec({ type: "bar", x: "part", y: "amount", aggregate: "min" }, table);
   expect(min.table.rows[1]).toEqual(["B", 0.123_456_789_012_345_66]);
 });
+
+test("a mean or an even median of values near the largest double stays finite", () => {
+  const table: DatasetTable = {
+    columns: [
+      { name: "part", title: "Part", type: "string" },
+      { name: "amount", title: "Amount", type: "number" },
+    ],
+    rows: [
+      ["A", 1e308],
+      ["A", 1e308],
+    ],
+  };
+  for (const aggregate of ["mean", "median"]) {
+    const build = buildChartSpec({ type: "bar", x: "part", y: "amount", aggregate }, table);
+    expect(build.table.rows[0]).toEqual(["A", 1e308]);
+  }
+});

@@ -241,11 +241,15 @@ function aggregateValues(values: number[], rows: number, aggregate: Aggregate): 
   const middle = Math.floor(sorted.length / 2);
   const results: Record<Exclude<Aggregate, "count">, () => number> = {
     sum: () => sum,
-    mean: () => (values.length === 1 ? sum : tidyNumber(sum / values.length)),
+    // Each value is divided first, so two values near the largest double do not overflow.
+    mean: () =>
+      values.length === 1
+        ? sum
+        : tidyNumber(values.reduce((total, value) => total + value / values.length, 0)),
     median: () =>
       sorted.length % 2 === 1
         ? (sorted[middle] ?? 0)
-        : tidyNumber(((sorted[middle - 1] ?? 0) + (sorted[middle] ?? 0)) / 2),
+        : tidyNumber((sorted[middle - 1] ?? 0) / 2 + (sorted[middle] ?? 0) / 2),
     min: () => sorted[0] ?? 0,
     max: () => sorted.at(-1) ?? 0,
   };
