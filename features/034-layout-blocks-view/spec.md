@@ -5,7 +5,7 @@
 > - **Who:** writers and agents who lay out reports, readers on wide and narrow screens, the deck session (SL-33) and the project lead.
 > - **Decision:** two format items join the layout blocks: `highlight` on a `grid` and `trend` on a kpi tile (U83). Layout is CSS only, with no size reads in script.
 
-**Status:** draft. **Read next:** [brief](brief.md#1-problem), [layout blocks](../../docs/spec/layout-blocks.md#1-layout-containers), [views and deck §8](../../docs/architecture/views-and-deck.md#8-page-contract-doc-view-and-deck-view).
+**Status:** current. **Read next:** [brief](brief.md#1-problem), [layout blocks](../../docs/spec/layout-blocks.md#1-layout-containers), [views and deck §8](../../docs/architecture/views-and-deck.md#8-page-contract-doc-view-and-deck-view).
 
 ## 1. Journey
 
