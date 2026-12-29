@@ -26,6 +26,31 @@ test("folded columns with the same title stay separate series", () => {
   });
 });
 
+test("a made series name that meets another title gets a number, so no columns merge", () => {
+  const table: DatasetTable = {
+    columns: [
+      { name: "quarter", title: "Quarter", type: "string" },
+      { name: "a", title: "Sales", type: "number" },
+      { name: "b", title: "Sales", type: "number" },
+      { name: "c", title: "Sales (a)", type: "number" },
+    ],
+    rows: [["Q1", 10, 20, 30]],
+  };
+  const { spec } = buildChartSpec(
+    { type: "bar", x: "quarter", y: ["a", "b", "c"], aggregate: "sum" },
+    table,
+  );
+  expect(spec).toMatchObject({
+    data: {
+      values: [
+        { f2: 10, f1: "Sales (a) 2" },
+        { f2: 20, f1: "Sales (b)" },
+        { f2: 30, f1: "Sales (a)" },
+      ],
+    },
+  });
+});
+
 test("a pie or donut whose values sum to 0 throws a chart body error", () => {
   const table: DatasetTable = {
     columns: [

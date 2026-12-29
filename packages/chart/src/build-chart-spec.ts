@@ -275,14 +275,24 @@ function toPoint(x: DatasetCell, series: string | undefined, value: number | nul
   return { x, ...(series === undefined ? {} : { series }), y: value };
 }
 
-/** The series name of each folded `y` column: its title, with its name when titles repeat. */
+/**
+ * The series name of each folded `y` column: its title, with its name when titles repeat. A made
+ * name that meets another title or name gets a number, so each column stays its own series.
+ */
 function toFoldNames(values: ChartBody["values"]): string[] {
   const titles = values.map(({ column }) => column.title);
-  return values.map(({ column }) =>
-    titles.indexOf(column.title) === titles.lastIndexOf(column.title)
-      ? column.title
-      : `${column.title} (${column.name})`,
-  );
+  const used = new Set<string>();
+  return values.map(({ column }) => {
+    const isUnique = titles.indexOf(column.title) === titles.lastIndexOf(column.title);
+    const base = isUnique ? column.title : `${column.title} (${column.name})`;
+    // A title stands for itself; a made name must also miss every title.
+    const taken = (candidate: string): boolean =>
+      used.has(candidate) || (candidate !== column.title && titles.includes(candidate));
+    let name = base;
+    for (let count = 2; taken(name); count += 1) name = `${base} ${String(count)}`;
+    used.add(name);
+    return name;
+  });
 }
 
 /** The points of each source row: one for each `y` column, or one for a count. */
