@@ -132,7 +132,9 @@ interface RawField {
 }
 
 /** A quoted field with spaces or tabs around it, or an unquoted field (dataset CSV §1). */
-const FIELD = /[ \t]*"((?:[^"]|"")*)"[ \t]*|([^,\r\n]*)/uy;
+// Sticky patterns, each tried once at the start of a field, so a read stays linear.
+const QUOTED_FIELD = /"((?:[^"]|"")*)"[ \t]*/uy;
+const PLAIN_FIELD = /[^,\r\n]*/uy;
 
 /** Removes spaces and tabs at both ends of an unquoted field. */
 function trimSpaces(text: string): string {
@@ -145,13 +147,19 @@ function trimSpaces(text: string): string {
 
 /** Reads one field at `index`: the field, and the index after it. */
 function parseRawField(csv: string, index: number): { field: RawField; next: number } {
-  FIELD.lastIndex = index;
-  const match = FIELD.exec(csv);
-  const next = FIELD.lastIndex;
-  if (match?.[1] !== undefined) {
-    return { field: { text: match[1].replaceAll('""', '"'), quoted: true }, next };
+  let start = index;
+  while (csv[start] === " " || csv[start] === "\t") start += 1;
+  if (csv[start] === '"') {
+    QUOTED_FIELD.lastIndex = start;
+    const quoted = QUOTED_FIELD.exec(csv);
+    if (quoted?.[1] !== undefined) {
+      const text = quoted[1].replaceAll('""', '"');
+      return { field: { text, quoted: true }, next: QUOTED_FIELD.lastIndex };
+    }
   }
-  return { field: { text: trimSpaces(match?.[2] ?? ""), quoted: false }, next };
+  PLAIN_FIELD.lastIndex = index;
+  const plain = PLAIN_FIELD.exec(csv)?.[0] ?? "";
+  return { field: { text: trimSpaces(plain), quoted: false }, next: PLAIN_FIELD.lastIndex };
 }
 
 /** The records of RFC 4180 text, or the 0-based record where a quote breaks the dialect. */
