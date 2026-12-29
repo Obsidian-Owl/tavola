@@ -443,17 +443,25 @@ function buildDetails(body: ChartBody, points: Point[], lang: string): ChartDeta
   });
 }
 
+/** The first of `base`, `base_2`, `base_3` and so on that no column holds yet, so header names stay unique. */
+function toFreeName(base: string, columns: DatasetColumn[]): string {
+  const taken = new Set(columns.map(({ name }) => name));
+  let name = base;
+  for (let count = 2; taken.has(name); count += 1) name = `${base}_${count}`;
+  return name;
+}
+
 /** The resolved table of "Show data": `x`, the series and the value, as the spec rows hold them. */
 function buildResolvedTable(body: ChartBody, points: Point[]): DatasetTable {
+  const columns: DatasetColumn[] = [{ ...body.x, title: body.xTitle }];
+  if (body.seriesTitle !== undefined)
+    columns.push({ name: toFreeName("series", columns), type: "string", title: body.seriesTitle });
   const valueColumn: DatasetColumn = {
-    name: "value",
+    name: toFreeName("value", columns),
     type: body.aggregate === "count" ? "integer" : "number",
     title: body.yTitle,
     ...(body.format === undefined ? {} : { numberFormat: body.format }),
   };
-  const columns: DatasetColumn[] = [{ ...body.x, title: body.xTitle }];
-  if (body.seriesTitle !== undefined)
-    columns.push({ name: "series", type: "string", title: body.seriesTitle });
   columns.push(valueColumn);
   const rows = points.map((point) =>
     body.seriesTitle === undefined ? [point.x, point.y] : [point.x, point.series ?? null, point.y],

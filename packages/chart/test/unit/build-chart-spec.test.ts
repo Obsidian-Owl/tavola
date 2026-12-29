@@ -43,3 +43,21 @@ test("a pie or donut whose values sum to 0 throws a chart body error", () => {
     );
   }
 });
+
+test("the resolved table keeps its column names unique when x is named value or series", () => {
+  const table: DatasetTable = {
+    columns: [
+      { name: "series", title: "Group", type: "string" },
+      { name: "value", title: "Label", type: "string" },
+      { name: "east", title: "East", type: "number" },
+      { name: "west", title: "West", type: "number" },
+    ],
+    rows: [["G", "A", 1, 2]],
+  };
+  for (const x of ["series", "value"]) {
+    const build = buildChartSpec({ type: "bar", x, y: ["east", "west"], aggregate: "sum" }, table);
+    const names = build.table.columns.map(({ name }) => name);
+    expect(new Set(names).size).toBe(names.length);
+    expect(names[0]).toBe(x);
+  }
+});
