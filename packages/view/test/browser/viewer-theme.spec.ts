@@ -1,9 +1,10 @@
+/* oxlint-disable no-await-in-loop -- browser steps run in order, one after another */
 import { statSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 import { openViewer, readFixture, showFile, VIEWER_PATH } from "./support/open-viewer.ts";
 
 /** The computed `rgb()` form of a 6-digit hex colour. */
-function toRgb(hex: string): string {
+function toComputedColour(hex: string): string {
   const [red, green, blue] = [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16));
   return `rgb(${red}, ${green}, ${blue})`;
 }
@@ -15,16 +16,18 @@ async function readStyle(page: Page, selector: string, property: string): Promis
     .evaluate((element, name) => getComputedStyle(element).getPropertyValue(name), property);
 }
 
+/** The WCAG 2.2 relative luminance of a computed `rgb()` colour. */
+function luminance(computed: string): number {
+  const channels = (computed.match(/\d+/g) ?? []).slice(0, 3).map((part) => Number(part) / 255);
+  const [red = 0, green = 0, blue = 0] = channels.map((channel) =>
+    channel <= 0.040_45 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4,
+  );
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
 /** The WCAG 2.2 contrast ratio of two computed `rgb()` colours. */
 function computeRatio(first: string, second: string): number {
-  const luminance = (rgb: string): number => {
-    const channels = (rgb.match(/\d+/g) ?? []).slice(0, 3).map((part) => Number(part) / 255);
-    const [red = 0, green = 0, blue = 0] = channels.map((channel) =>
-      channel <= 0.040_45 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4,
-    );
-    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
-  };
-  const [high, low] = [luminance(first), luminance(second)].toSorted((a, b) => b - a);
+  const [high, low] = [luminance(first), luminance(second)].toSorted((left, right) => right - left);
   return ((high ?? 0) + 0.05) / ((low ?? 0) + 0.05);
 }
 
@@ -50,9 +53,9 @@ test("031/S-006 a theme asset sets colours, fonts and sizes, and the reader pick
   await page.setViewportSize({ width: 1440, height: 900 });
   const requests = await openViewer(page);
   await showFile(page, readFixture("theme-brand.tavola.md"));
-  expect(await readStyle(page, "body", "background-color")).toBe(toRgb("#fbfaf7"));
+  expect(await readStyle(page, "body", "background-color")).toBe(toComputedColour("#fbfaf7"));
   expect(await readStyle(page, "article.tav-doc p:not(.tav-description)", "color")).toBe(
-    toRgb("#1b1f24"),
+    toComputedColour("#1b1f24"),
   );
   expect(await readStyle(page, "body", "font-family")).toContain("Inter");
   expect(await readStyle(page, "article.tav-doc h2", "font-family")).toContain("Fraunces");
@@ -61,14 +64,14 @@ test("031/S-006 a theme asset sets colours, fonts and sizes, and the reader pick
 
   const scheme = page.getByRole("radiogroup", { name: "Colour scheme" });
   await scheme.getByRole("radio", { name: "Dark" }).check();
-  expect(await readStyle(page, "body", "background-color")).toBe(toRgb("#121417"));
+  expect(await readStyle(page, "body", "background-color")).toBe(toComputedColour("#121417"));
   expect(await readStyle(page, "article.tav-doc p:not(.tav-description)", "color")).toBe(
-    toRgb("#e7e9ec"),
+    toComputedColour("#e7e9ec"),
   );
   await scheme.getByRole("radio", { name: "System" }).check();
-  expect(await readStyle(page, "body", "background-color")).toBe(toRgb("#fbfaf7"));
+  expect(await readStyle(page, "body", "background-color")).toBe(toComputedColour("#fbfaf7"));
   await page.emulateMedia({ colorScheme: "dark" });
-  expect(await readStyle(page, "body", "background-color")).toBe(toRgb("#121417"));
+  expect(await readStyle(page, "body", "background-color")).toBe(toComputedColour("#121417"));
 
   expect(await page.locator("[style]").count()).toBe(0);
   expect(requests).toEqual([]);
@@ -84,9 +87,9 @@ test("031/S-007 a theme that fails, or a name that no step finds, gives the buil
     ["theme-unknown.tavola.md", "theme.unknown"],
   ] as const) {
     await showFile(page, readFixture(fixture));
-    expect(await readStyle(page, "body", "background-color")).toBe(toRgb("#ffffff"));
+    expect(await readStyle(page, "body", "background-color")).toBe(toComputedColour("#ffffff"));
     expect(await readStyle(page, "article.tav-doc p:not(.tav-description)", "color")).toBe(
-      toRgb("#1b1f24"),
+      toComputedColour("#1b1f24"),
     );
     await expect(page.getByRole("status")).toContainText(rule);
   }
@@ -128,7 +131,7 @@ test("031/S-009 a theme that names bundled fonts gets them, from data URLs", asy
     const sources = [...document.styleSheets].flatMap((sheet) =>
       [...sheet.cssRules]
         .filter((rule) => rule instanceof CSSFontFaceRule)
-        .map((rule) => (rule as CSSFontFaceRule).style.getPropertyValue("src")),
+        .map((rule) => rule.style.getPropertyValue("src")),
     );
     return {
       loaded: [...document.fonts]
@@ -156,9 +159,11 @@ test("031/S-010 the title band, display type, status roles and radius follow the
   await expect(band.locator("time")).toHaveAttribute("datetime", "2026-12-29");
   const image = await readStyle(page, "header.tav-title-band", "background-image");
   expect(image).toContain("linear-gradient");
-  expect(image).toContain(toRgb("#0f1f33"));
-  expect(image).toContain(toRgb("#1d4e89"));
-  expect(await readStyle(page, "header.tav-title-band h1", "color")).toBe(toRgb("#ffffff"));
+  expect(image).toContain(toComputedColour("#0f1f33"));
+  expect(image).toContain(toComputedColour("#1d4e89"));
+  expect(await readStyle(page, "header.tav-title-band h1", "color")).toBe(
+    toComputedColour("#ffffff"),
+  );
   expect(await readStyle(page, "header.tav-title-band h1", "font-family")).toContain("Fraunces");
   expect(await readStyle(page, "header.tav-title-band h1", "font-weight")).toBe("800");
   for (const [kind, hex] of [
@@ -168,7 +173,9 @@ test("031/S-010 the title band, display type, status roles and radius follow the
     ["warning", "#8a6100"],
     ["caution", "#b3261e"],
   ] as const) {
-    expect(await readStyle(page, `.tav-alert-${kind}`, "border-left-color")).toBe(toRgb(hex));
+    expect(await readStyle(page, `.tav-alert-${kind}`, "border-left-color")).toBe(
+      toComputedColour(hex),
+    );
     expect(await readStyle(page, `.tav-alert-${kind}`, "border-top-right-radius")).toBe("4px");
   }
 });
@@ -199,10 +206,10 @@ test("031/S-012 print uses the light context of the theme", async ({ page }) => 
     .getByRole("radiogroup", { name: "Colour scheme" })
     .getByRole("radio", { name: "Dark" })
     .check();
-  expect(await readStyle(page, "body", "background-color")).toBe(toRgb("#121417"));
+  expect(await readStyle(page, "body", "background-color")).toBe(toComputedColour("#121417"));
   await page.emulateMedia({ media: "print" });
-  expect(await readStyle(page, "body", "background-color")).toBe(toRgb("#fbfaf7"));
+  expect(await readStyle(page, "body", "background-color")).toBe(toComputedColour("#fbfaf7"));
   expect(await readStyle(page, "article.tav-doc p:not(.tav-description)", "color")).toBe(
-    toRgb("#1b1f24"),
+    toComputedColour("#1b1f24"),
   );
 });
