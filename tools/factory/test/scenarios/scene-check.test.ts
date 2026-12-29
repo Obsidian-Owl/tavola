@@ -179,12 +179,6 @@ const BREAKS: [string, (scene: Scene) => void][] = [
     },
   ],
   [
-    "more than 10,000 nodes",
-    (scene) => {
-      for (let index = 0; index < 10_000; index += 1) scene.nodes.push(buildText("x"));
-    },
-  ],
-  [
     "a key that names no row",
     (scene) => {
       getNode(scene, 1).key = "javascript:alert(1)";
@@ -212,6 +206,23 @@ describe("033/S-008 the scene check", () => {
         `${name} gives a reason`,
       );
     }
+  });
+
+  it("033/S-008 rejects more than 10,000 nodes by the node limit, under the size limit", async () => {
+    const parseScene = await loadParseScene();
+    const scene = buildMinimalScene();
+    const group = {
+      parent: 0,
+      shape: { kind: "group" },
+      fill: { kind: "none" },
+      opacity: 1,
+      role: "none",
+    };
+    for (let index = scene.nodes.length; index <= 10_000; index += 1)
+      scene.nodes.push({ ...group });
+    const json = JSON.stringify(scene);
+    assert.ok(json.length < 1024 * 1024, "the scene stays under the 1 MiB size limit");
+    assert.match(parseScene(json).reason ?? "", /nodes.*10000 nodes/u);
   });
 
   it("033/S-008 rejects text that is not JSON, and JSON deeper than the depth limit", async () => {

@@ -34,6 +34,8 @@ const ATTRIBUTES = new Set([
   "role",
   "aria-label",
   "aria-roledescription",
+  // The root points at the description in the figure caption (FR-009).
+  "aria-describedby",
   "tabindex",
   "clip-path",
   // The renderer makes the id of each clipPath, and the viewBox of the root from numbers.
@@ -92,6 +94,10 @@ test("033/S-009 each chart has graphics roles, mark labels, legends, direct labe
     const svg = figure.locator("svg[role='graphics-document']");
     await expect(svg).toHaveAttribute("aria-roledescription", kind);
     await expect(svg).toHaveAttribute("aria-label", title);
+    // The description in the caption is the accessible description of the chart.
+    const description = (await figure.locator(".tav-chart-description").textContent()) ?? "";
+    expect(description.length).toBeGreaterThan(0);
+    await expect(svg).toHaveAccessibleDescription(description);
     // Each data mark is a graphics symbol, labelled from its scene detail.
     const marks = svg.locator("[role='graphics-symbol']");
     expect(await marks.count()).toBeGreaterThan(1);

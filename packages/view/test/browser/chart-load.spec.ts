@@ -20,7 +20,9 @@ test("033/S-011 charts draw near the viewport only, in a slot that keeps its siz
   const figure = page.locator("figure.tav-chart#late-bar");
   await expect(figure).toBeAttached();
   await expect(figure.locator("figcaption")).toContainText("Units by region");
-  await page.waitForTimeout(500);
+  // Longer than the 1 s idle start: a viewer that drew every chart at once would have a frame now.
+  await page.waitForTimeout(2_500);
+  await expect(page.locator("iframe[title='Tavola scene frame']")).toHaveCount(0);
   await expect(figure.locator("svg")).toHaveCount(0);
   const before = await figure.boundingBox();
   expect(before?.height ?? 0).toBeGreaterThan(100);
@@ -46,7 +48,7 @@ test("033/S-012 a chart over the mark limit, and a chart with absent data, show 
   await many.scrollIntoViewIfNeeded();
   const status = many.locator(".tav-chart-status");
   await expect(status).toBeVisible({ timeout: 5000 });
-  await expect(status).toContainText(/\S/);
+  await expect(status).toContainText("more marks than the viewer can draw");
   await expect(many.locator("figcaption")).toContainText("Many points");
   await expect(many.locator("figcaption")).toContainText("more points than the viewer draws");
   await expect(many.locator("svg")).toHaveCount(0);
@@ -58,7 +60,11 @@ test("033/S-012 a chart over the mark limit, and a chart with absent data, show 
   await showFile(page, readChartFixture("chart-unknown-data.tavola.md"));
   const lost = page.locator("figure.tav-chart#lost");
   await expect(lost.locator(".tav-chart-status")).toBeVisible({ timeout: 5000 });
+  await expect(lost.locator(".tav-chart-status")).toContainText("no-such-dataset");
   await expect(lost.locator("figcaption")).toContainText("Units by region");
+  await expect(lost.locator("figcaption")).toContainText(
+    "names a dataset id that the file does not hold",
+  );
   await expect(lost.locator("svg")).toHaveCount(0);
   // The page stays usable: the contents list still works.
   await expect(page.locator("article.tav-doc h1")).toHaveText("Unknown data");

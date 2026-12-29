@@ -225,6 +225,28 @@ describe("033/S-005 chart data work", () => {
       null,
       "the sort sits in the rows, never in a sort array",
     );
+    // File order B, C, A differs from both value orders, so each sort value shows.
+    const mixed = toTable(
+      parseDatasetCsv,
+      { region: "string", revenue: "number" },
+      "region,revenue\nB,2\nC,3\nA,1\n",
+    );
+    const orders: [string, string[]][] = [
+      ["data", ["B", "C", "A"]],
+      ["ascending", ["A", "B", "C"]],
+      ["descending", ["C", "B", "A"]],
+    ];
+    for (const [sort, regions] of orders) {
+      const spec = chart.buildChartSpec(
+        { ...BASE, type: "bar", x: "region", y: "revenue", sort },
+        mixed,
+      ).spec;
+      assert.deepEqual(
+        readPoints(spec, ["x", undefined, "y"]).map(([region]) => region),
+        regions,
+        `sort ${sort}`,
+      );
+    }
   });
 
   it("033/S-005 a percent stack normalises, a pie gets its shares, and dates become epoch milliseconds", async () => {

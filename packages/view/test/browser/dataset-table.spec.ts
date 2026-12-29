@@ -36,13 +36,14 @@ test("033/S-002 a dataset shows a caption, formats, alignment and a three-step s
   expect(captionText.indexOf("Revenue and margin")).toBeLessThan(captionText.indexOf("Source:"));
   await expect(table.locator("thead")).toContainText("Revenue (AUD m)");
   // Number formats in the document language, en-AU: group separators, decimals and percent.
-  const apac = table.locator("tbody tr").first();
+  const apac = table.locator("tbody tr").filter({ hasText: "APAC" });
   await expect(apac).toContainText("1,250.5");
   await expect(apac).toContainText("18%");
   const revenueCell = apac.locator("td").filter({ hasText: "1,250.5" });
   await expect(revenueCell).toHaveCSS("text-align", "right");
   await expect(revenueCell).toHaveCSS("font-variant-numeric", "tabular-nums");
-  expect(await readFirstColumn(table)).toEqual(["APAC", "EMEA", "Americas", "Pacific"]);
+  // File order differs from both sort orders, so each press shows a distinct order.
+  expect(await readFirstColumn(table)).toEqual(["EMEA", "APAC", "Americas", "Pacific"]);
 
   const revenueHeader = table.locator("thead th").filter({ hasText: "Revenue (AUD m)" });
   await pressHeader(table, "Revenue (AUD m)");
@@ -53,7 +54,7 @@ test("033/S-002 a dataset shows a caption, formats, alignment and a three-step s
   expect(await readFirstColumn(table)).toEqual(["APAC", "EMEA", "Americas", "Pacific"]);
   await pressHeader(table, "Revenue (AUD m)");
   await expect(revenueHeader).not.toHaveAttribute("aria-sort", /ascending|descending/);
-  expect(await readFirstColumn(table)).toEqual(["APAC", "EMEA", "Americas", "Pacific"]);
+  expect(await readFirstColumn(table)).toEqual(["EMEA", "APAC", "Americas", "Pacific"]);
 
   // A categories field sorts by its list order, and the sort is stable.
   await pressHeader(table, "Size");
@@ -82,11 +83,11 @@ function buildLongDataset(rowCount: number): ViewerFile {
     "id: long",
     "title: Long dataset",
     "fields:",
-    "  name: string",
+    '  "@name": string',
     "  amount: integer",
     "  flag: boolean",
     "csv: |",
-    "  name,amount,flag",
+    "  @name,amount,flag",
     ...rows.map((row) => row.slice(2)),
     "```",
     "",
@@ -100,7 +101,8 @@ function quote(value: string): string {
 }
 
 function buildExpectedCsv(rowCount: number): string {
-  const lines = [["name", "amount", "flag"].map(quote).join(",")];
+  // A header name gets the formula guard too.
+  const lines = [["'@name", "amount", "flag"].map(quote).join(",")];
   for (let index = 0; index < rowCount; index += 1) {
     const name = NAMES[index % NAMES.length] ?? "x";
     const guarded = /^[=+\-@\t\r\n＝＋－＠]/u.test(name) ? `'${name}` : name;

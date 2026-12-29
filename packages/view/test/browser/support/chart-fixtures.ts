@@ -11,9 +11,10 @@ export function readChartFixture(name: string): ViewerFile {
 
 /** A file with one scatter chart of `count` points, built in memory so that no large fixture sits on disk. */
 export function buildScatterFile(count: number): ViewerFile {
+  // Two `y` columns give two marks for each record, so `count` marks fit in the record limit.
   const rows = Array.from(
-    { length: count },
-    (_value, index) => `    ${index},${(index * 7) % 101}`,
+    { length: Math.ceil(count / 2) },
+    (_value, index) => `    ${index},${(index * 7) % 101},${(index * 13) % 97}`,
   );
   const text = [
     "---",
@@ -33,12 +34,13 @@ export function buildScatterFile(count: number): ViewerFile {
     "data:",
     "  fields:",
     "    x: integer",
-    "    y: integer",
+    "    low: integer",
+    "    high: integer",
     "  csv: |",
-    "    x,y",
+    "    x,low,high",
     ...rows,
     "x: x",
-    "y: y",
+    "y: [low, high]",
     "```",
     "",
   ].join("\n");

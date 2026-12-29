@@ -124,7 +124,7 @@ The renderer builds SVG with `createElementNS`, and sets text only with `textCon
 |---|---|
 | Geometry | `x`, `y`, `width`, `height`, `rx`, `cx`, `cy`, `r`, `x1`, `y1`, `x2`, `y2`, `d`, `transform` (`translate` and `rotate` only) |
 | Paint and text | `fill`, `fill-opacity`, `stroke`, `stroke-width`, `stroke-dasharray`, `opacity`, `font-family` (theme fonts only), `font-size`, `font-weight`, `text-anchor`, `dominant-baseline` |
-| Semantics | `role`, `aria-label`, `aria-roledescription`, `tabindex`, `clip-path` (a local id that the renderer made) |
+| Semantics | `role`, `aria-label`, `aria-roledescription`, `aria-describedby` (on the root: the renderer-made id of the chart description), `tabindex`, `clip-path` (a local id that the renderer made) |
 | Frame | `viewBox` on the `svg` element, from the scene width and height; `id` on a `clipPath`, which the renderer makes |
 
 - The renderer makes each `d` value from structured path commands, never from a string in the scene.
