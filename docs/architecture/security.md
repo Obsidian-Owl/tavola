@@ -155,9 +155,10 @@ Only pinned extensions run. The pin and the extension policy decide whether code
 
 Trusted viewer code applies fixed limits, with a fallback for each limit (SEC-17). [Pins](pins.md#10-resource-limits) gives each value.
 
-- `@tavola/core` applies each limit before Mermaid, Vega or an extension sees data.
+- `@tavola/core` applies each limit before Mermaid, Vega or an extension sees data. Only the viewer applies the CSV cell count of a file until SL-76 (C73), and the chart mark and series counts (C74).
 - The schema of a block type MAY set a stricter limit, never a looser one (C23).
 - Size and count limits are conformance tests. Time limits are only a second check, because they depend on the device.
+- The doc view draws each chart as it nears the viewport. The frame time of every chart counts against the total for all blocks.
 - The body byte limit is the main parse limit. The parse time limit is a second check.
 - A value over a limit gives `limit.exceeded` (error) and the fallback in the table below. The [one problem, one id](../spec/rules.md#rule-ids) table gives the cases that a schema rule reports instead, such as a field length.
 - The table below is the one home of what a block over a limit shows (C58). Other files link it. [Components](components.md#7-placeholder) gives the placeholder.
@@ -178,13 +179,14 @@ Trusted viewer code applies fixed limits, with a fallback for each limit (SEC-17
 | Raster image: pixels on each side, total pixels | Placeholder |
 | CSV dataset: bytes, rows, columns, cells, characters in a table cell | The block shows its source as code. |
 | CSV cells for each file | Extra datasets show their source as code. |
-| Chart: marks, series | The block shows its source as code. |
+| Chart: marks, series | The chart failure display (C74) |
 | Layout blocks: cards in a `grid`, `toc` blocks for each file | The block shows by its fallback ([R-LAY-103](../spec/layout-blocks.md#1-layout-containers)). |
 | Diagram: characters, nodes, edges | The block shows its source as code. |
 | Extension: module size, memory, time | Placeholder with the reason |
 | Scene: bytes, nodes, depth | Placeholder |
 | External data sources: count, response size, time | Static data |
-| Display time: each diagram, each chart, all blocks | Placeholder with "Try again" |
+| Display time: each diagram, all blocks | Placeholder with "Try again" |
+| Display time: each chart, all charts of a file | The chart failure display (C74) |
 | Signature payload on line 2 | Line 2 is a normal YAML comment, so the file is `unsigned` ([signature line §1](../spec/signature-line.md#1-grammar)). |
 | Index text of a block | The indexer keeps the index text up to the limit ([search and citations §2.2](search-and-citations.md#22-index-text)). |
 

@@ -1,0 +1,18 @@
+---
+tavola: "1.0"
+title: Unknown data
+description: A chart that names a dataset that the file does not hold.
+date: 2026-12-29
+---
+
+# Unknown data
+
+```chart
+id: lost
+type: bar
+title: Units by region
+description: The chart names a dataset id that the file does not hold.
+data: no-such-dataset
+x: region
+y: units
+```

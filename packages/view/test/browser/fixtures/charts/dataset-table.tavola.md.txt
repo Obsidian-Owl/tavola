@@ -1,0 +1,40 @@
+---
+tavola: "1.0"
+title: Dataset table
+description: A dataset with formats, categories and absent values.
+date: 2026-12-29
+lang: en-AU
+---
+
+# Dataset table
+
+```dataset
+id: regions
+title: Revenue by region, 2026
+description: Revenue and margin for each region.
+source: Example Pty Ltd management accounts
+fields:
+  region: string
+  size:
+    type: string
+    title: Size
+    categories: [small, medium, large]
+  revenue:
+    type: number
+    title: Revenue (AUD m)
+    number-format:
+      style: number
+      decimals: 1
+  margin:
+    type: number
+    title: Margin
+    number-format:
+      style: percent
+      decimals: 0
+csv: |
+  region,size,revenue,margin
+  EMEA,medium,412,0.12
+  APAC,large,1250.5,0.18
+  Americas,small,98.25,
+  Pacific,large,,0.2
+```

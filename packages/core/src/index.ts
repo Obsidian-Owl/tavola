@@ -5,6 +5,18 @@
  */
 export { FILE_LIMIT, type ParseOptions, type ParseResult, parse } from "./parse/parse.ts";
 export * from "./yaml/index.ts";
+export {
+  type CsvDiagnostic,
+  type CsvReadResult,
+  type DatasetCell,
+  type DatasetColumn,
+  type DatasetTable,
+  type FieldType,
+  type NumberFormat,
+  parseDatasetCsv,
+  toNumberFormat,
+} from "./blocks/parse-dataset-csv.ts";
+export { CHART_LIMIT } from "./validate/limit-rules.ts";
 export { toRuleUrl } from "./validate/locate.ts";
 export {
   buildFileDiagnostic,

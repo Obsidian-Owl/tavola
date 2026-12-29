@@ -4,24 +4,11 @@
  * `themeVariables`.
  * No output depends on a library default.
  */
+import type { ChartThemeConfig } from "@tavola/chart";
 import type { ThemeContexts, ThemeTokens, ThemeValue } from "@tavola/core";
 
-/** The Vega-Lite `config` of one context. The chart code takes it as given. */
-export interface ChartThemeConfig {
-  background: string;
-  font: string;
-  title: { color: string; font: string };
-  axis: {
-    labelColor: string;
-    titleColor: string;
-    domainColor: string;
-    tickColor: string;
-    gridColor: string;
-  };
-  legend: { titleColor: string; labelColor: string };
-  range: { category: string[]; ramp: string[]; heatmap: string[]; diverging: string[] };
-  bar: { cornerRadiusEnd: number };
-}
+// The chart package owns the chart theme object (feature 033 FR-010); the compiler fills it.
+export type { ChartThemeConfig };
 
 /** The Mermaid `themeVariables` of one context, for `theme: "base"`. */
 export type DiagramThemeVariables = Record<string, string | boolean>;

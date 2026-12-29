@@ -80,7 +80,7 @@ interface Detail { title: string; lines: { label: string; value: string }[] }
 
 | Entry | Rule |
 |---|---|
-| Tree | Node 0 is a `group` with no `parent`. Each other node has a `parent` that is the index of an earlier `group` node. Thus the list is always a tree. |
+| Tree | Node 0 is a `group` with no `parent`. Each other node has a `parent` that is the index of an earlier `group` node. Thus the list is always a tree. The depth limit in pins applies to this tree as well as to the JSON. |
 | Colour roles | The design token names in [themes and PDF](../architecture/themes-and-pdf.md). Colour groups use `chart.category-1` to `chart.category-8` in order. |
 | Numbers | Finite. Coordinates are from −100,000 to 100,000. |
 | Stroke | Width 0–20. A dash pattern has 4 numbers or fewer. |
@@ -111,7 +111,7 @@ The renderer checks each scene before it draws anything:
 
 1. Parse the JSON within the byte and depth limits in [pins](../architecture/pins.md#10-resource-limits).
 2. Reject a key that the types do not define, and a value of the wrong type.
-3. Check the tree, each `detail` index, the counts and each numeric range.
+3. Check the tree, each `detail` index, the counts and each numeric range. One `detail` entry serves one node only.
 4. On a failure, show the block placeholder with the reason.
 
 The indexer runs the pinned module of an extension block, and adds each `content` string of its scene to the index text of the block. Validators never run a module. [Search and citations](../architecture/search-and-citations.md#23-index-text-of-an-extension-block) gives the full rule (C48). Thus a reader and an agent see the same words.
@@ -124,7 +124,8 @@ The renderer builds SVG with `createElementNS`, and sets text only with `textCon
 |---|---|
 | Geometry | `x`, `y`, `width`, `height`, `rx`, `cx`, `cy`, `r`, `x1`, `y1`, `x2`, `y2`, `d`, `transform` (`translate` and `rotate` only) |
 | Paint and text | `fill`, `fill-opacity`, `stroke`, `stroke-width`, `stroke-dasharray`, `opacity`, `font-family` (theme fonts only), `font-size`, `font-weight`, `text-anchor`, `dominant-baseline` |
-| Semantics | `role`, `aria-label`, `aria-roledescription`, `tabindex`, `clip-path` (a local id that the renderer made) |
+| Semantics | `role`, `aria-label`, `aria-roledescription`, `aria-describedby` (on the root: the renderer-made id of the chart description), `tabindex`, `clip-path` (a local id that the renderer made) |
+| Frame | `viewBox` on the `svg` element, from the scene width and height; `id` on a `clipPath`, which the renderer makes |
 
 - The renderer makes each `d` value from structured path commands, never from a string in the scene.
 - The renderer makes each `transform` value from numbers.

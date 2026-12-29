@@ -12,7 +12,8 @@ const HOST_ORIGIN = "https://host.invalid";
 const VIEW_DIST = join(import.meta.dirname, "../../../packages/view/dist");
 
 // The host page script: it exposes the view to the test, keeps the longest gap between timer ticks and counts broadcasts from frames.
-const HOST_SCRIPT = `import { mountFrame } from "/view/index.js";
+// It imports the frames module, because the package index also imports other packages, which a page without a bundler cannot find.
+const HOST_SCRIPT = `import { mountFrame } from "/view/frames/mount.js";
 const host = { mountFrame, lastTick: performance.now(), longestGap: 0, broadcasts: 0, violations: [] };
 setInterval(() => {
   const now = performance.now();

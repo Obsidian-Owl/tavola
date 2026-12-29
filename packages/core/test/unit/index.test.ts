@@ -1,18 +1,21 @@
 import { expect, test } from "vitest";
 import * as core from "../../src/index.ts";
 
-test("@tavola/core exports parse, validate, the rule registry and the Tavola YAML parser", () => {
+test("@tavola/core exports parse, validate, the rule registry, the Tavola YAML parser and the dataset CSV reader", () => {
   expect(Object.keys(core).toSorted()).toEqual([
     "BUILT_IN_THEMES",
+    "CHART_LIMIT",
     "FILE_LIMIT",
     "RULE_ROWS",
     "buildFileDiagnostic",
     "findSettingFault",
     "getThemeSource",
     "parse",
+    "parseDatasetCsv",
     "parseTavolaYaml",
     "readThemeKey",
     "toJsonValue",
+    "toNumberFormat",
     "toRuleUrl",
     "validate",
     "validateTheme",

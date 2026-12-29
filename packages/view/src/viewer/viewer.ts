@@ -12,8 +12,13 @@ import { applyTheme, schemeSwitch } from "./apply-theme.ts";
 
 /** The parse Worker bundle. The viewer build defines it. */
 declare const TAVOLA_WORKER_SOURCE: string;
-// One name for the bundle, so the build writes its text once.
+/** The chart frame bundle of `chart.js`. The viewer build defines it. */
+// One name for each bundle, so the build writes its text once.
 const WORKER_BUNDLE: string = TAVOLA_WORKER_SOURCE;
+// The build puts the `chart.js` frame bundle in a data block after the viewer script.
+/** The frame bundle of the data block, or none when the page lacks it. */
+const CHART_BUNDLE: string | undefined =
+  document.querySelector("#tavola-chart-js")?.textContent || undefined;
 /** The compiled built-in `tavola` theme, for the page before a file opens. The build defines it. */
 declare const TAVOLA_DEFAULT_THEME: CompiledTheme;
 
@@ -183,6 +188,8 @@ async function openFile(file: File): Promise<void> {
     shown = renderDocument(view, {
       tree: reply.tree,
       imageUrls: urls,
+      ...(CHART_BUNDLE === undefined ? {} : { chartBundle: CHART_BUNDLE }),
+      chartThemes: reply.theme.compiled.vegaLite,
       titleBand: "--tav-color-title-band" in reply.theme.compiled.properties,
     });
   } catch (error) {

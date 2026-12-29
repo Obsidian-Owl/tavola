@@ -1,8 +1,11 @@
 import { appendAll } from "./append-all.ts";
+import { CHART_LIMIT } from "@tavola/core";
 import type { Node } from "@tavola/schemas";
 import type { BuildContext } from "./build-context.ts";
 import { buildComment, buildInline, buildInlines } from "./build-inline.ts";
 import { buildTable } from "./build-table.ts";
+import { buildDatasetFigure } from "../chart/build-dataset.ts";
+import { buildChartFigure, DOCUMENT_VIEW_ROWS, parseBlockData } from "../chart/draw-charts.ts";
 import { makeElement, readChildren, readNumber, readText } from "./read-node.ts";
 
 const ALERT_LABELS: Record<string, string> = {
@@ -21,9 +24,35 @@ const RICH_BLOCK_NOTES: Record<string, string> = {
 
 /** One builder run: it numbers the tables, for their labels. */
 /** Give an element the id of its node, so that a fragment link reaches it. */
-function setNodeId(element: HTMLElement, node: Node): void {
+/** The id rule of the format. A `tav:` id of the viewer can never match it. */
+const ID_FORM = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
+
+/** The id of a node when it keeps the id rule: an invalid block can hold any text. */
+function findNodeId(node: Node): string | undefined {
   const id = readText(node, "id");
-  if (id !== undefined && id !== "") element.id = id;
+  return id !== undefined && ID_FORM.test(id) ? id : undefined;
+}
+
+/**
+ * The id of a heading. A slug or a legacy id has the forms of fragment §2, which the id rule
+ * does not cover, but neither can hold `:`, so neither can take a viewer id such as `tav:fn-1`.
+ */
+export function findHeadingId(node: Node): string | undefined {
+  const id = readText(node, "id");
+  const source = readText(node, "idSource");
+  if (
+    id !== undefined &&
+    id !== "" &&
+    !id.includes(":") &&
+    (source === "slug" || source === "legacy")
+  )
+    return id;
+  return findNodeId(node);
+}
+
+function setNodeId(element: HTMLElement, node: Node): void {
+  const id = findNodeId(node);
+  if (id !== undefined) element.id = id;
 }
 
 export class BlockBuilder {
@@ -58,8 +87,8 @@ export class BlockBuilder {
     )
       throw new RangeError(tag);
     const heading = makeElement(tag);
-    const id = readText(node, "id");
-    if (id !== undefined && id !== "") heading.id = id;
+    const id = findHeadingId(node);
+    if (id !== undefined) heading.id = id;
     // The core takes the heading id comment out, so each comment left here shows as hidden content.
     appendAll(
       heading,
@@ -149,7 +178,45 @@ export class BlockBuilder {
     return element;
   }
 
-  #buildRichBlock(node: Node): HTMLElement {
+  /** A `dataset` or `chart` block, or `undefined` for another block (feature 033). */
+  #buildDataBlock(node: Node, params: unknown): HTMLElement[] | undefined {
+    const name = readText(node, "name");
+    const status = readText(node, "status");
+    if ((name !== "dataset" && name !== "chart") || typeof params !== "object" || params === null)
+      return undefined;
+    const body = Object.fromEntries(Object.entries(params));
+    if (name === "chart") {
+      // Pins §10: at most 100 charts in a file; a later chart shows its source as a rich block.
+      if (this.#context.charts.length >= CHART_LIMIT)
+        return [
+          this.#buildRichBlock(
+            node,
+            "The file has more than 100 charts, so this one shows its source.",
+          ),
+        ];
+      const { figure, slot } = buildChartFigure(
+        body,
+        status === "ok",
+        this.#context.datasets,
+        this.#context.cellBudget,
+      );
+      setNodeId(figure, node);
+      this.#context.charts.push(slot);
+      return [figure];
+    }
+    if (status !== "ok") return undefined;
+    if (body.display === "none") return [];
+    const figure = buildDatasetFigure(
+      body,
+      this.#context.datasetBlocks.get(node) ?? parseBlockData(body, this.#context.cellBudget),
+      this.#context.lang,
+      DOCUMENT_VIEW_ROWS,
+    );
+    setNodeId(figure, node);
+    return [figure];
+  }
+
+  #buildRichBlock(node: Node, reason?: string): HTMLElement {
     const figure = makeElement("figure", "tav-rich-block");
     setNodeId(figure, node);
     const name = readText(node, "name") ?? "block";
@@ -170,7 +237,7 @@ export class BlockBuilder {
     const note = makeElement(
       "p",
       "tav-rich-block-note",
-      RICH_BLOCK_NOTES[status] ?? RICH_BLOCK_NOTES.unsupported,
+      reason ?? RICH_BLOCK_NOTES[status] ?? RICH_BLOCK_NOTES.unsupported,
     );
     const source = makeElement("details", "tav-rich-block-source");
     const pre = makeElement("pre");
@@ -197,7 +264,8 @@ export class BlockBuilder {
     },
     alert: (node) => [this.#buildAlert(node)],
     container: (node) => [this.#buildContainer(node)],
-    richBlock: (node) => [this.#buildRichBlock(node)],
+    richBlock: (node) =>
+      this.#buildDataBlock(node, Reflect.get(node, "params")) ?? [this.#buildRichBlock(node)],
     html: (node) => [makeElement("pre", "tav-html", readText(node, "value") ?? "")],
     comment: (node) => [buildComment(node)],
     frontmatter: () => [],

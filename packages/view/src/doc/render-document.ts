@@ -4,11 +4,24 @@ import { BlockBuilder } from "./build-block.ts";
 import type { BuildContext } from "./build-context.ts";
 import { buildContents, findContentsEntries, watchCurrentSection } from "./build-contents.ts";
 import { makeElement, readChildren, readPlainText, readText } from "./read-node.ts";
+import {
+  buildCellBudget,
+  type CellBudget,
+  type ChartData,
+  parseBlockData,
+  showChartFailures,
+  startCharts,
+} from "../chart/draw-charts.ts";
+import type { ChartThemes } from "@tavola/chart";
 
 /** What `renderDocument` needs: the tree, and a `blob:` URL for each checked raster asset (FR-008). */
 export interface RenderInput {
   tree: Root;
   imageUrls: ReadonlyMap<string, string>;
+  /** The frame bundle of `chart.js`. Without it, charts show the failure display. */
+  chartBundle?: string;
+  /** The chart theme objects of the file. Default: the colours of the built-in `tavola` theme (feature 033 FR-010). */
+  chartThemes?: ChartThemes;
   /** Draw the title band of feature 031 FR-010: the theme sets `color.title-band`. */
   titleBand?: boolean;
 }
@@ -27,10 +40,42 @@ function findFields(tree: Root): Record<string, unknown> {
     : {};
 }
 
-function buildContext(tree: Root, imageUrls: ReadonlyMap<string, string>): BuildContext {
+/** The read data of each `dataset` block with status ok, by its node and by its id. */
+function findDatasets(
+  tree: Root,
+  budget: CellBudget,
+): Pick<BuildContext, "datasets" | "datasetBlocks"> {
+  const datasets = new Map<string, ChartData>();
+  const datasetBlocks = new WeakMap<Node, ChartData>();
+  const visit = (node: Node): void => {
+    const params: unknown = Reflect.get(node, "params");
+    const isDataset = node.type === "richBlock" && readText(node, "name") === "dataset";
+    if (isDataset && typeof params === "object" && params !== null) {
+      const id: unknown = Reflect.get(params, "id");
+      // A dataset that fails its schema still holds its id, so a chart names the real fault.
+      const isValid = readText(node, "status") === "ok";
+      const read: ChartData = isValid
+        ? parseBlockData(Object.fromEntries(Object.entries(params)), budget)
+        : { reason: "The dataset does not match the dataset schema." };
+      if (isValid) datasetBlocks.set(node, read);
+      // The first block with an id wins.
+      if (typeof id === "string" && !datasets.has(id)) datasets.set(id, read);
+    }
+    for (const child of readChildren(node)) visit(child);
+  };
+  visit(tree);
+  return { datasets, datasetBlocks };
+}
+
+function buildContext(
+  tree: Root,
+  imageUrls: ReadonlyMap<string, string>,
+  lang: string,
+): BuildContext {
   const definitions = new Map<string, string>();
   const footnoteDefinitions = new Map<string, Node>();
   const headingIds = new Set<string>();
+  const cellBudget = buildCellBudget();
   const visit = (node: Node): void => {
     const label = readText(node, "identifier") ?? "";
     // The first definition of a label wins (CommonMark §4.7).
@@ -49,6 +94,10 @@ function buildContext(tree: Root, imageUrls: ReadonlyMap<string, string>): Build
     footnoteLabels: [],
     headingIds,
     imageUrls,
+    lang,
+    ...findDatasets(tree, cellBudget),
+    cellBudget,
+    charts: [],
   };
 }
 
@@ -124,12 +173,26 @@ function buildArticle(
 }
 
 /**
+ * The document language as a locale that `Intl` accepts, or "" for the default. A tag that the
+ * schema allows but `Intl` rejects, such as `en-a`, would throw in every number and sort.
+ */
+export function toLocale(value: unknown): string {
+  if (typeof value !== "string" || value === "") return "";
+  try {
+    return Intl.getCanonicalLocales(value)[0] ?? "";
+  } catch {
+    return "";
+  }
+}
+
+/**
  * Show a parsed document as the doc view in `element` (FR-001). It builds the DOM with
  * `createElement` and `textContent` only, so no file text reaches an HTML sink.
  */
 export function renderDocument(element: HTMLElement, input: RenderInput): RenderedDocument {
   const fields = findFields(input.tree);
-  const context = buildContext(input.tree, input.imageUrls);
+  const lang = toLocale(fields.lang);
+  const context = buildContext(input.tree, input.imageUrls, lang);
   const article = buildArticle(input.tree, fields, context, input.titleBand === true);
   const entries = findContentsEntries(input.tree);
   const panel = buildContents(entries, "tav-contents-panel");
@@ -152,5 +215,22 @@ export function renderDocument(element: HTMLElement, input: RenderInput): Render
       : topHeading === undefined
         ? ""
         : readPlainText(topHeading);
-  return { title, destroy: watchCurrentSection(article, [panel, toggle]) };
+  const stopSections = watchCurrentSection(article, [panel, toggle]);
+  if (input.chartBundle === undefined) showChartFailures(context.charts, lang === "" ? "en" : lang);
+  const stopCharts =
+    context.charts.length === 0 || input.chartBundle === undefined
+      ? () => undefined
+      : startCharts(context.charts, {
+          bundle: input.chartBundle,
+          lang: lang === "" ? "en" : lang,
+          host: element,
+          ...(input.chartThemes === undefined ? {} : { themes: input.chartThemes }),
+        });
+  return {
+    title,
+    destroy: () => {
+      stopSections();
+      stopCharts();
+    },
+  };
 }

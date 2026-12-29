@@ -16,6 +16,8 @@
   },
   "dependencies": {
     "@tavola/assets": "workspace:*",
+    "@tavola/chart": "workspace:*",
+    "@tavola/core": "workspace:*",
     "@tavola/schemas": "workspace:*"
   },
   "devDependencies": {
@@ -23,7 +25,6 @@
     "@fontsource-variable/inter": "catalog:",
     "@fontsource-variable/jetbrains-mono": "catalog:",
     "@fontsource-variable/source-serif-4": "catalog:",
-    "@tavola/core": "workspace:*",
     "@types/node": "catalog:",
     "esbuild": "catalog:"
   }

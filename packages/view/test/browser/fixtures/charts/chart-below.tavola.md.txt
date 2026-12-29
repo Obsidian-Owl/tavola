@@ -1,0 +1,145 @@
+---
+tavola: "1.0"
+title: Chart below the fold
+description: A long text with one chart two screens down.
+date: 2026-12-29
+---
+
+# Chart below the fold
+
+Paragraph 1 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 2 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 3 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 4 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 5 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 6 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 7 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 8 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 9 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 10 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 11 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 12 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 13 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 14 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 15 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 16 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 17 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 18 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 19 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 20 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 21 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 22 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 23 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 24 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 25 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 26 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 27 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 28 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 29 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 30 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 31 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 32 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 33 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 34 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 35 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 36 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 37 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 38 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 39 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 40 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 41 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 42 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 43 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 44 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 45 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 46 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 47 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 48 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 49 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 50 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 51 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 52 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 53 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 54 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 55 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 56 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 57 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 58 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 59 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+Paragraph 60 of the long text before the chart. It holds plain words only, so the page grows tall.
+
+```chart
+id: late-bar
+type: bar
+title: Units by region
+description: APAC sold 12 units and EMEA sold 9 units in the year.
+data:
+  fields:
+    region: string
+    units: integer
+  csv: |
+    region,units
+    APAC,12
+    EMEA,9
+x: region
+y: units
+```

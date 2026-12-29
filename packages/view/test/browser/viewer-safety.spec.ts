@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { BOOT_SCRIPT } from "../../src/frames/boot.ts";
 import {
   buildFrontMatter,
   openViewer,
@@ -21,17 +22,20 @@ function readInline(html: string, tag: string): string[] {
   );
 }
 
-test("028/S-009 the viewer CSP is the standalone policy, with hashes of its inline script and style", async ({
+test("028/S-009 the viewer CSP is the standalone policy, with hashes of its inline script, style and frame boot script", async ({
   page,
 }) => {
   const html = readFileSync(VIEWER_PATH, "utf8");
   const scripts = readInline(html, "script");
   const styles = readInline(html, "style");
-  expect(scripts).toHaveLength(1);
+  // The viewer script, then the `chart.js` data block, which the page never runs.
+  expect(scripts).toHaveLength(2);
+  expect(html).toContain('<script type="text/plain" id="tavola-chart-js">');
   expect(styles).toHaveLength(1);
   const expected = [
     "default-src 'none'",
-    `script-src ${hashOf(scripts[0] ?? "")} 'wasm-unsafe-eval'`,
+    // A srcdoc frame inherits the viewer policy, so it allows the frame boot script too (browser §5.1).
+    `script-src ${hashOf(scripts[0] ?? "")} ${hashOf(BOOT_SCRIPT)} 'wasm-unsafe-eval'`,
     `style-src ${hashOf(styles[0] ?? "")}`,
     "img-src blob: data:",
     "font-src data:",
@@ -45,12 +49,14 @@ test("028/S-009 the viewer CSP is the standalone policy, with hashes of its inli
   expect(html.startsWith('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">')).toBe(
     true,
   );
+  // Only the head counts: the viewer script holds the frame page text, with the frame policy of browser §5.1.
+  const head = html.slice(0, html.indexOf("<script"));
   const policies = [
-    ...html.matchAll(/http-equiv="Content-Security-Policy" content="([^"]*)"/g),
+    ...head.matchAll(/http-equiv="Content-Security-Policy" content="([^"]*)"/g),
   ].map((match) => match[1]);
   expect(policies).toEqual([expected]);
-  expect(html).not.toContain("unsafe-inline");
-  expect(html).not.toContain(" 'unsafe-eval'");
+  expect(head).not.toContain("unsafe-inline");
+  expect(head).not.toContain(" 'unsafe-eval'");
   // The browser enforces it: no violation on load and use, and each HTML sink throws (O40).
   const violations: string[] = [];
   page.on("console", (message) => {

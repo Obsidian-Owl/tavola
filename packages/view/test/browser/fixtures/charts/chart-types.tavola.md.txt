@@ -1,0 +1,136 @@
+---
+tavola: "1.0"
+title: Chart types
+description: One chart of each type, from one dataset and inline data.
+date: 2026-12-29
+lang: en-AU
+---
+
+# Chart types
+
+```dataset
+id: sales
+title: Sales by quarter and region, 2026
+display: none
+fields:
+  quarter: string
+  region: string
+  revenue:
+    type: number
+    title: Revenue (AUD m)
+  cost:
+    type: number
+    title: Cost (AUD m)
+csv: |
+  quarter,region,revenue,cost
+  Q1,APAC,120,80
+  Q1,EMEA,100,70
+  Q2,APAC,140,85
+  Q2,EMEA,104,72
+  Q3,APAC,158,90
+  Q3,EMEA,108,75
+  Q4,APAC,176,96
+  Q4,EMEA,112,77
+```
+
+```chart
+id: bar-sorted
+type: bar
+title: Revenue by region, 2026
+description: APAC earned the most revenue in 2026, with 594 AUD million across four quarters.
+data: sales
+x: region
+y: revenue
+aggregate: sum
+horizontal: true
+sort: descending
+```
+
+```chart
+id: bar-stacked
+type: bar
+title: Revenue by quarter and region
+description: Revenue rose in every quarter, and APAC gave more than EMEA in each one.
+data: sales
+x: quarter
+y: revenue
+series: region
+stack: true
+```
+
+```chart
+id: line-two
+type: line
+title: Revenue and cost by quarter
+description: Revenue grew faster than cost, so the gap widened from 70 to 115 AUD million.
+data: sales
+x: quarter
+y: [revenue, cost]
+aggregate: sum
+```
+
+```chart
+id: area-stacked
+type: area
+title: Revenue by quarter, stacked by region
+description: The stacked total rose from 220 to 288 AUD million over the year.
+data: sales
+x: quarter
+y: revenue
+series: region
+```
+
+```chart
+id: scatter
+type: scatter
+title: Cost against revenue
+description: Cost rose with revenue in each region and quarter of the year.
+data:
+  fields:
+    revenue: number
+    cost: number
+  csv: |
+    revenue,cost
+    120,80
+    100,70
+    140,85
+    158,90
+    176,96
+x: revenue
+y: cost
+zero: false
+```
+
+```chart
+id: pie
+type: pie
+title: Revenue share by region, Q4
+description: APAC gave 176 of the 288 AUD million in Q4, and EMEA gave 112.
+data:
+  fields:
+    region: string
+    revenue: number
+  csv: |
+    region,revenue
+    APAC,176
+    EMEA,112
+x: region
+y: revenue
+```
+
+```chart
+id: donut
+type: donut
+title: Cost share by region, Q4
+description: APAC had 96 of the 173 AUD million of cost in Q4, and EMEA had 77.
+data:
+  fields:
+    region: string
+    cost: number
+  csv: |
+    region,cost
+    APAC,96
+    EMEA,77
+x: region
+y: cost
+```
