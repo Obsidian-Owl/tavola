@@ -143,6 +143,29 @@ function describeMismatch(mismatch: SchemaMismatch): ThemeResult {
   );
 }
 
+/** The longest string or key that a theme file may hold (themes and PDF §2 rule 1). */
+const STRING_LIMIT = 4096;
+
+/**
+ * Whether any string or key of parsed JSON is longer than the limit. It runs before the schema,
+ * so no schema pattern reads a long string. It walks with its own stack, so depth cannot throw.
+ */
+function hasLongString(value: unknown): boolean {
+  const pending: unknown[] = [value];
+  while (pending.length > 0) {
+    const next = pending.pop();
+    if (typeof next === "string") {
+      if (next.length > STRING_LIMIT) return true;
+    } else if (typeof next === "object" && next !== null) {
+      for (const [key, child] of Object.entries(next)) {
+        if (key.length > STRING_LIMIT) return true;
+        pending.push(child);
+      }
+    }
+  }
+  return false;
+}
+
 /** Check a theme file and resolve its contexts (FR-001). */
 export function validateTheme(bytes: Uint8Array): ThemeResult {
   const parsed = parseJson(bytes);
@@ -150,6 +173,13 @@ export function validateTheme(bytes: Uint8Array): ThemeResult {
     return toValueDiagnostic(
       "The theme file is not valid JSON in UTF-8.",
       "Write the theme file as one JSON object in UTF-8.",
+      "",
+    );
+  }
+  if (hasLongString(parsed.value)) {
+    return toValueDiagnostic(
+      `A string of the theme file is longer than ${STRING_LIMIT.toLocaleString("en-AU")} characters.`,
+      "Shorten each name, alias and value of the theme file.",
       "",
     );
   }

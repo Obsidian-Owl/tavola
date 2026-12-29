@@ -181,8 +181,45 @@ describe("validateTheme", () => {
 
   test("an alias at the asset size limit gives theme.value, not a throw", () => {
     const theme = readExample();
-    getBase(theme).diagram["node-fill"].$value = `{color.${"a".repeat(8 * 1024 * 1024)}}`;
+    // Many dots: the old pattern's repeated group ran out of stack on this input.
+    getBase(theme).diagram["node-fill"].$value = `{color${".b".repeat(4_000_000)}}`;
     expect(run(theme).diagnostics[0]?.rule).toBe("theme.value");
+  });
+
+  test("a theme name at the asset size limit gives theme.value, not a throw", () => {
+    const theme = readExample();
+    theme.name = `a${"-a".repeat(4_000_000)}`;
+    expect(run(theme).diagnostics[0]?.rule).toBe("theme.value");
+  });
+
+  test("a string of 4,096 characters passes the length check, and one more does not", () => {
+    const theme = readExample();
+    theme.description = "a".repeat(4096);
+    expect(run(theme).diagnostics.map((problem) => problem.message)).not.toContain(
+      "A string of the theme file is longer than 4,096 characters.",
+    );
+    theme.description = "a".repeat(4097);
+    expect(run(theme).diagnostics[0]?.message).toBe(
+      "A string of the theme file is longer than 4,096 characters.",
+    );
+  });
+
+  test("band text below 4.5:1 near a quarter of the gradient is a theme.contrast fault", () => {
+    const theme = readExample();
+    const { color } = theme.modifiers.mode.contexts.light[0];
+    // The stops give 4.81:1 and 11.28:1, the midpoint 4.95:1, and a quarter of the way 4.21:1.
+    color["title-band"] = {
+      $value: { colorSpace: "srgb", components: [0.8431, 0.0471, 0.8], hex: "#d70ccc" },
+    };
+    color["title-band-end"] = {
+      $value: { colorSpace: "srgb", components: [0.2824, 0.851, 0.2549], hex: "#48d941" },
+    };
+    color["title-band-text"] = {
+      $value: { colorSpace: "srgb", components: [0, 0, 0], hex: "#000000" },
+    };
+    const problems = run(theme).diagnostics;
+    expect(problems.map((problem) => problem.rule)).toEqual(["theme.contrast"]);
+    expect(problems[0]?.message).toMatch(/4\.[0-4]\d:1/);
   });
 
   test("band text below 4.5:1 inside the gradient is a theme.contrast fault", () => {
