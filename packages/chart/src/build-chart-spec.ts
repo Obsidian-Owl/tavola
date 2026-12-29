@@ -233,19 +233,23 @@ function aggregateValues(values: number[], rows: number, aggregate: Aggregate): 
   if (aggregate === "count") return rows;
   if (values.length === 0) return null;
   const sorted = values.toSorted((left, right) => left - right);
-  const sum = values.reduce((total, value) => total + value, 0);
+  // Only arithmetic on two or more values rounds; a lone value, a min or a max stays exact.
+  const sum =
+    values.length === 1
+      ? (values[0] ?? 0)
+      : tidyNumber(values.reduce((total, value) => total + value, 0));
   const middle = Math.floor(sorted.length / 2);
   const results: Record<Exclude<Aggregate, "count">, () => number> = {
     sum: () => sum,
-    mean: () => sum / values.length,
+    mean: () => (values.length === 1 ? sum : tidyNumber(sum / values.length)),
     median: () =>
       sorted.length % 2 === 1
         ? (sorted[middle] ?? 0)
-        : ((sorted[middle - 1] ?? 0) + (sorted[middle] ?? 0)) / 2,
+        : tidyNumber(((sorted[middle - 1] ?? 0) + (sorted[middle] ?? 0)) / 2),
     min: () => sorted[0] ?? 0,
     max: () => sorted.at(-1) ?? 0,
   };
-  return tidyNumber(results[aggregate]());
+  return results[aggregate]();
 }
 
 /** The series name of a cell: none without a series column, and empty for an absent value. */

@@ -116,3 +116,23 @@ test("a computed sum drops float noise, and an integer sum stays exact", () => {
     ["B", 9_007_199_254_740_991],
   ]);
 });
+
+test("a lone value, a min and a max keep every digit of the source", () => {
+  const table: DatasetTable = {
+    columns: [
+      { name: "part", title: "Part", type: "string" },
+      { name: "amount", title: "Amount", type: "number" },
+    ],
+    rows: [
+      ["A", 0.123_456_789_012_345_66],
+      ["B", 0.123_456_789_012_345_66],
+      ["B", 0.5],
+    ],
+  };
+  for (const aggregate of ["sum", "mean", "median", "min", "max"]) {
+    const build = buildChartSpec({ type: "bar", x: "part", y: "amount", aggregate }, table);
+    expect(build.table.rows[0]).toEqual(["A", 0.123_456_789_012_345_66]);
+  }
+  const min = buildChartSpec({ type: "bar", x: "part", y: "amount", aggregate: "min" }, table);
+  expect(min.table.rows[1]).toEqual(["B", 0.123_456_789_012_345_66]);
+});
