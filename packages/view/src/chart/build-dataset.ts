@@ -5,6 +5,7 @@
 import type { DatasetCell, DatasetColumn, DatasetTable } from "@tavola/core";
 import { renderCellText } from "@tavola/chart";
 import { makeElement } from "../doc/read-node.ts";
+import { toCsvText } from "./to-csv-text.ts";
 
 type Order = "ascending" | "descending" | "none";
 
@@ -29,7 +30,6 @@ const NEXT_ORDER: Record<Order, Order> = {
   ascending: "descending",
   descending: "none",
 };
-const FORMULA_START = /^[=+\-@\t\r\n＝＋－＠]/u;
 
 /** An up-sort comparison of two non-absent cells of one column (components §3). */
 function buildCompare(
@@ -63,24 +63,6 @@ function sortRows(table: DatasetTable, column: number, order: Order, lang: strin
     if (left === null || right === null) return (left === null ? 1 : 0) - (right === null ? 1 : 0);
     return sign * compare(left, right);
   });
-}
-
-function quoteField(text: string): string {
-  return `"${text.replaceAll('"', '""')}"`;
-}
-
-/** The CSV text of FR-004: RFC 4180 with each field quoted, and the formula guard of components §3. */
-function toCsvText(table: DatasetTable): string {
-  const lines = [table.columns.map((column) => quoteField(column.name)).join(",")];
-  for (const row of table.rows) {
-    const fields = table.columns.map((column, index) => {
-      const cell = row[index] ?? null;
-      const text = cell === null ? "" : String(cell);
-      return quoteField(column.type === "string" && FORMULA_START.test(text) ? `'${text}` : text);
-    });
-    lines.push(fields.join(","));
-  }
-  return `${lines.join("\r\n")}\r\n`;
 }
 
 function buildCaption(caption: TableCaption): HTMLTableCaptionElement {
