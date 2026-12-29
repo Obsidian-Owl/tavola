@@ -10,28 +10,30 @@
   },
   "exports": {
     ".": {
-      "tavola-source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
     "./frame": {
-      "tavola-source": "./src/frame/run-vega.ts",
       "types": "./dist/frame/run-vega.d.ts",
       "default": "./dist/frame/run-vega.js"
     }
   },
+  "sideEffects": false,
   "dependencies": {
+    "@tavola/core": "workspace:*",
     "vega-dataflow": "catalog:",
     "vega-encode": "catalog:",
     "vega-interpreter": "catalog:",
     "vega-lite": "catalog:",
     "vega-parser": "catalog:",
+    "vega-scenegraph": "catalog:",
     "vega-transforms": "catalog:",
     "vega-util": "catalog:",
     "vega-view": "catalog:",
     "vega-view-transforms": "catalog:"
   },
   "devDependencies": {
-    "vega": "catalog:"
+    "vega": "catalog:",
+    "@types/node": "catalog:"
   }
 }

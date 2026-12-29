@@ -18,6 +18,10 @@
       "entry": ["src/cli.ts", "src/parse-worker.ts", "test/**/*.test.ts"],
       "project": ["src/**/*.ts", "scripts/**/*.ts", "test/**/*.ts"]
     },
+    "packages/chart": {
+      "entry": ["src/frame/vega-shim.ts", "test/**/*.test.ts"],
+      "project": ["src/**/*.ts", "test/**/*.ts"]
+    },
     "packages/view": {
       "entry": [
         "test/**/*.test.ts",

@@ -43,6 +43,7 @@ catalog:
   vega-interpreter: 2.3.3
   vega-lite: 6.5.0
   vega-parser: 7.1.4
+  vega-scenegraph: 5.3.2
   vega-transforms: 5.2.4
   vega-util: 2.1.4
   vega-view: 6.2.2
