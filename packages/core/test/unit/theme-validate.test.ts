@@ -96,6 +96,21 @@ describe("validateTheme", () => {
     expect(problem?.pointer).toBe("/sets/base/sources/0/size/doc-base");
   });
 
+  test("an alias below the range of its token is a theme.value fault", () => {
+    const theme = readExample();
+    getBase(theme).size.radius = { $value: { value: 0, unit: "px" } };
+    getBase(theme).size["doc-base"].$value = "{size.radius}";
+    expect(run(theme).diagnostics[0]?.rule).toBe("theme.value");
+  });
+
+  test("a schema message names no key of the file", () => {
+    const theme = readExample();
+    getBase(theme)["\u202ex\n".repeat(40)] = {};
+    const [problem] = run(theme).diagnostics;
+    expect(problem?.rule).toBe("theme.value");
+    expect(problem?.message).toBe("A value of the theme file is not allowed by the theme schema.");
+  });
+
   test("a colour in another space keeps its components, and `none` stays", () => {
     const theme = readExample();
     theme.modifiers.mode.contexts.light[0].color.accent.$value = {

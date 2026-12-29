@@ -1,0 +1,52 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { parse, validateTheme } from "@tavola/core";
+import { expect, test } from "vitest";
+import type { Root } from "@tavola/schemas";
+import { compileTheme } from "../../src/theme/compile-theme.ts";
+import { pickTheme } from "../../src/theme/pick-theme.ts";
+
+const SCHEMA = join(import.meta.dirname, "../../../../docs/spec/schemas/theme.schema.json");
+
+/** A DTCG colour token of a hex value, as the theme file holds it. */
+function toColour(hex: string): Record<string, unknown> {
+  const components = [1, 3, 5].map(
+    (at) => Math.round((Number.parseInt(hex.slice(at, at + 2), 16) / 255) * 10_000) / 10_000,
+  );
+  return { $value: { colorSpace: "srgb", components, hex } };
+}
+
+test("a title band that only the light context sets keeps its light colours in dark", () => {
+  const theme = JSON.parse(readFileSync(SCHEMA, "utf8")).examples[0];
+  const { light, dark } = theme.modifiers.mode.contexts;
+  light[0].color["title-band"] = toColour("#000000");
+  light[0].color["title-band-text"] = toColour("#ffffff");
+  dark[0].color["title-band-text"] = toColour("#000000");
+  const result = validateTheme(new TextEncoder().encode(JSON.stringify(theme)));
+  expect(result.diagnostics).toEqual([]);
+  const { properties } = compileTheme(result.contexts ?? { light: {} });
+  expect(properties["--tav-color-title-band"]).toBe("#000000");
+  expect(properties["--tav-color-title-band-text"]).toBe("#ffffff");
+});
+
+test("a title band that only the dark context sets is not drawn", () => {
+  const theme = JSON.parse(readFileSync(SCHEMA, "utf8")).examples[0];
+  theme.modifiers.mode.contexts.dark[0].color["title-band"] = toColour("#000000");
+  const result = validateTheme(new TextEncoder().encode(JSON.stringify(theme)));
+  const { properties } = compileTheme(result.contexts ?? { light: {} });
+  expect(properties["--tav-color-title-band"]).toBeUndefined();
+});
+
+/** The tree of a file whose front matter names a theme, as a JSON string in YAML. */
+function toTree(theme: string): Root {
+  const text = `---\ntavola: "1.0"\ntheme: ${JSON.stringify(theme)}\n---\n\nText.\n`;
+  return parse(new TextEncoder().encode(text)).tree;
+}
+
+test("only a theme name of the front matter pattern reaches the status message", () => {
+  expect(pickTheme(toTree("x-brand"), new Map()).fallback?.message).toContain("`x-brand`");
+  for (const hostile of ["x-\u202ebrand", "x-brand\nmore", `x-${"a".repeat(70)}`]) {
+    const message = pickTheme(toTree(hostile), new Map()).fallback?.message ?? "";
+    expect(message).toBe("The theme of this file has no built-in theme or theme asset.");
+  }
+});

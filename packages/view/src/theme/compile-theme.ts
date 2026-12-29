@@ -192,21 +192,34 @@ function buildDiagramVariables(tokens: ThemeTokens, isDark: boolean): DiagramThe
   };
 }
 
-/** Compile the resolved contexts of a checked theme (FR-005). */
-export function compileTheme(contexts: ThemeContexts): CompiledTheme {
-  const { light, dark } = contexts;
+/** The title band roles. They go together, from the contexts that set `color.title-band`. */
+const BAND_PATHS = new Set(["color.title-band", "color.title-band-end", "color.title-band-text"]);
+
+/**
+ * The colour roles as custom properties. Each colour is its `hex`, the value that the contrast
+ * gate checked, in any colour space (FR-005); O63 asks how the CSS could carry its own space.
+ * A band set in light only keeps its light colours in dark, so its text keeps the contrast
+ * that the light gate checked. A band that light does not set is not drawn.
+ */
+function compileColours(light: ThemeTokens, dark: ThemeTokens | undefined): Record<string, string> {
   const properties: Record<string, string> = {};
+  const darkBand = dark?.["color.title-band"] !== undefined;
   for (const [name, path] of COLOUR_PROPERTIES) {
     const lightValue = light[path];
+    const darkValue = BAND_PATHS.has(path) && !darkBand ? undefined : dark?.[path];
     if (lightValue?.type !== "color") continue;
-    const darkValue = dark?.[path];
-    // Each colour is its `hex`, the value that the contrast gate checked, in any colour space
-    // (FR-005). O63 asks how the CSS could carry the colour in its own space.
     properties[name] =
       darkValue?.type === "color"
         ? `light-dark(${lightValue.hex}, ${darkValue.hex})`
         : lightValue.hex;
   }
+  return properties;
+}
+
+/** Compile the resolved contexts of a checked theme (FR-005). */
+export function compileTheme(contexts: ThemeContexts): CompiledTheme {
+  const { light, dark } = contexts;
+  const properties = compileColours(light, dark);
   for (const [name, path] of VALUE_PROPERTIES) {
     const value = light[path];
     if (value !== undefined) properties[name] = toCssValue(value, path);

@@ -94,22 +94,23 @@ function findContextDiagnostics(name: string, tokens: ThemeTokens): ThemeDiagnos
   }));
 }
 
-/** The `theme.value` diagnostic of the first theme schema mismatch. */
+/**
+ * The `theme.value` diagnostic of the first theme schema mismatch. The message names only what
+ * the schema gives, never a key of the file, which can hold any text; the pointer holds the place.
+ */
 function describeMismatch(mismatch: SchemaMismatch): ThemeResult {
   const { keyword, pointer, property } = mismatch;
-  const at = pointer === "" ? "/" : pointer;
   if (keyword === "required" && property !== undefined) {
     return toValueDiagnostic(
-      `The theme file has no \`${property}\` at \`${at}\`.`,
+      `The theme file has no \`${property}\` where the theme schema needs it.`,
       `Add \`${property}\` as the theme schema gives it.`,
       pointer,
     );
   }
-  const where = property === undefined ? pointer : `${pointer}/${property}`;
   return toValueDiagnostic(
-    `The theme file value at \`${where === "" ? "/" : where}\` is not allowed by the theme schema.`,
+    "A value of the theme file is not allowed by the theme schema.",
     "Correct the value to match the theme schema.",
-    where,
+    property === undefined ? pointer : `${pointer}/${property}`,
   );
 }
 
