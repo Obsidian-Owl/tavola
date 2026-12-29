@@ -204,6 +204,14 @@ describe("validateTheme", () => {
     );
   });
 
+  test("a key longer than 4,096 characters gives the length fault", () => {
+    const theme = readExample();
+    getBase(theme)["k".repeat(4097)] = {};
+    expect(run(theme).diagnostics[0]?.message).toBe(
+      "A string of the theme file is longer than 4,096 characters.",
+    );
+  });
+
   test("band text below 4.5:1 near a quarter of the gradient is a theme.contrast fault", () => {
     const theme = readExample();
     const { color } = theme.modifiers.mode.contexts.light[0];
