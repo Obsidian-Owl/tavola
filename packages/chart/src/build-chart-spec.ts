@@ -360,16 +360,20 @@ function buildPoints(body: ChartBody, table: DatasetTable): Point[] {
 
 /** The share of each point: of the whole for a pie, of its `x` total for a percent stack. */
 /**
- * Each value, at least 0, divided by the largest of its group, so a total of the values cannot
+ * The size of each value divided by the largest size of its group, so a total of the sizes cannot
  * overflow even near the largest double.
  */
-function buildScale(points: Point[], keyOf: (point: Point) => string): (point: Point) => number {
+function buildScale(
+  points: Point[],
+  keyOf: (point: Point) => string,
+  sizeOf: (point: Point) => number,
+): (point: Point) => number {
   const largest = new Map<string, number>();
   for (const point of points)
-    largest.set(keyOf(point), Math.max(largest.get(keyOf(point)) ?? 0, point.y ?? 0));
+    largest.set(keyOf(point), Math.max(largest.get(keyOf(point)) ?? 0, sizeOf(point)));
   return (point) => {
     const top = largest.get(keyOf(point)) ?? 0;
-    return top > 0 ? Math.max(point.y ?? 0, 0) / top : 0;
+    return top > 0 ? sizeOf(point) / top : 0;
   };
 }
 
@@ -377,7 +381,10 @@ function addShares(body: ChartBody, points: Point[]): Point[] {
   const isPie = body.type === "pie" || body.type === "donut";
   if (!isPie && body.stack !== "normalize") return points;
   const keyOf = (point: Point): string => (isPie ? "" : String(point.x));
-  const scaled = buildScale(points, keyOf);
+  // A Vega normalize stack sizes each part by its absolute value; a pie counts values above 0.
+  const sizeOf = (point: Point): number =>
+    isPie ? Math.max(point.y ?? 0, 0) : Math.abs(point.y ?? 0);
+  const scaled = buildScale(points, keyOf, sizeOf);
   const totals = new Map<string, number>();
   for (const point of points)
     totals.set(keyOf(point), (totals.get(keyOf(point)) ?? 0) + scaled(point));

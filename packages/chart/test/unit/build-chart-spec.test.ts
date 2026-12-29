@@ -170,3 +170,27 @@ test("pie shares of values near the largest double stay correct", () => {
   const build = buildChartSpec({ type: "pie", x: "part", y: "amount" }, table);
   expect(build.details.map(({ lines }) => lines.at(-1)?.value)).toEqual(["50.0%", "50.0%"]);
 });
+
+test("a percent stack shares a negative value by its size, as Vega stacks it", () => {
+  const table: DatasetTable = {
+    columns: [
+      { name: "quarter", title: "Quarter", type: "string" },
+      { name: "east", title: "East", type: "number" },
+      { name: "west", title: "West", type: "number" },
+    ],
+    rows: [
+      ["Q1", 10, -5],
+      ["Q2", -3, -1],
+    ],
+  };
+  const build = buildChartSpec(
+    { type: "bar", x: "quarter", y: ["east", "west"], stack: "percent" },
+    table,
+  );
+  expect(build.details.map(({ lines }) => lines.at(-1)?.value)).toEqual([
+    "66.7%",
+    "33.3%",
+    "75.0%",
+    "25.0%",
+  ]);
+});
