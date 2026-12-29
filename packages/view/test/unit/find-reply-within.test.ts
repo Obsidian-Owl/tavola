@@ -12,7 +12,7 @@ afterEach(() => {
 test("a frame that never replies gives no reply once the chart time limit passes", async () => {
   const pending = findReplyWithin(new Promise(() => {}), 2_000);
   let settled = false;
-  void pending.then(() => {
+  void pending.finally(() => {
     settled = true;
   });
   await vi.advanceTimersByTimeAsync(1_999);

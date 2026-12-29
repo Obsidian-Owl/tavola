@@ -1,3 +1,4 @@
+/* oxlint-disable id-length -- scene format §2 names the coordinates x and y */
 import { expect, test } from "vitest";
 import { PathContext } from "../../src/frame/path-context.ts";
 
