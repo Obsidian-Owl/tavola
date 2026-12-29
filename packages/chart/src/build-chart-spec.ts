@@ -406,12 +406,49 @@ function addShares(body: ChartBody, points: Point[]): Point[] {
   });
 }
 
-/** The d3 format of an axis for a number format of dataset CSV §3. */
+/** The d3 format of an axis for a number format of dataset CSV §3. `$` writes the locale currency. */
 function toAxisFormat(format: NumberFormat | undefined): string | undefined {
   if (format === undefined) return undefined;
   if (format.style === "percent") return `.${String(format.decimals ?? 0)}%`;
-  if (format.decimals === undefined) return format.style === "currency" ? ",.2f" : undefined;
+  if (format.style === "currency") return `$,.${String(format.decimals ?? 2)}f`;
+  if (format.decimals === undefined) return undefined;
   return `,.${String(format.decimals)}f`;
+}
+
+/** The text of the parts of `parts` with one of `types`, joined. */
+function joinParts(parts: Intl.NumberFormatPart[], types: string[]): string {
+  return parts
+    .filter((part) => types.includes(part.type))
+    .map((part) => part.value)
+    .join("");
+}
+
+/**
+ * The Vega number locale of the document language, so axis ticks use the separators and the
+ * currency of the value labels. The grouping is always three digits.
+ */
+function toNumberLocale(lang: string, format: NumberFormat | undefined): Record<string, unknown> {
+  let locale = "en";
+  try {
+    locale = Intl.NumberFormat.supportedLocalesOf([lang])[0] ?? "en";
+  } catch {
+    // A language tag that is not well formed falls back to English.
+  }
+  const parts = new Intl.NumberFormat(locale).formatToParts(12_345.6);
+  const currency = format?.style === "currency" ? format.currency : undefined;
+  let affixes = ["", ""];
+  if (currency !== undefined) {
+    const money = new Intl.NumberFormat(locale, { style: "currency", currency }).formatToParts(1);
+    const first = money.findIndex((part) => part.type === "integer");
+    const marks = ["currency", "literal"];
+    affixes = [joinParts(money.slice(0, first), marks), joinParts(money.slice(first), marks)];
+  }
+  return {
+    decimal: joinParts(parts, ["decimal"]) || ".",
+    thousands: joinParts(parts, ["group"]),
+    grouping: [3],
+    currency: affixes,
+  };
 }
 
 const PERCENT: NumberFormat = { style: "percent", decimals: 0 };
@@ -619,7 +656,8 @@ function buildCartesianLayers(body: ChartBody): Record<string, unknown>[] {
 }
 
 function buildPieLayers(body: ChartBody): Record<string, unknown>[] {
-  const theta = { field: Y, type: "quantitative", stack: "zero", title: body.yTitle };
+  // The shares are scaled, so their stack stays finite where the values would overflow.
+  const theta = { field: SHARE, type: "quantitative", stack: "zero", title: body.yTitle };
   const color = {
     field: X,
     type: "nominal",
@@ -675,10 +713,13 @@ export function buildChartSpec(
   const lang = options.lang ?? "en";
   const points = buildPoints(chart, table);
   const isPie = chart.type === "pie" || chart.type === "donut";
-  const config = buildChartConfig(
-    { ...theme, bar: { cornerRadiusEnd: clampRadius(chart, points, theme.bar.cornerRadiusEnd) } },
-    chart.horizontal ? "x" : "y",
-  );
+  const config = {
+    ...buildChartConfig(
+      { ...theme, bar: { cornerRadiusEnd: clampRadius(chart, points, theme.bar.cornerRadiusEnd) } },
+      chart.horizontal ? "x" : "y",
+    ),
+    locale: { number: toNumberLocale(lang, chart.format) },
+  };
   const layers = isPie ? buildPieLayers(chart) : buildCartesianLayers(chart);
   const units = layers.length === 1 ? (layers[0] ?? {}) : { layer: layers };
   const spec = {

@@ -67,3 +67,51 @@ test("a category colour that equals the muted text keeps each node on its own ro
   for (const label of labels) expect(label.fill.role).toMatch(/^color\.text/u);
   expect(labels.some((label) => label.fill.role === "color.text-muted")).toBe(true);
 });
+
+test("axis ticks use the separators and the currency of the document language", async () => {
+  const table: DatasetTable = {
+    columns: [
+      { name: "region", title: "Region", type: "string" },
+      { name: "revenue", title: "Revenue", type: "number" },
+    ],
+    rows: [
+      ["APAC", 1_250.5],
+      ["EMEA", 2_400],
+    ],
+  };
+  const body = {
+    type: "bar",
+    x: "region",
+    y: "revenue",
+    "number-format": { style: "currency", currency: "EUR" },
+  };
+  const { spec, details } = buildChartSpec(body, table, { lang: "de-DE" });
+  const reply = await renderChartScene({ spec, details });
+  if (!("scene" in reply)) throw new Error(reply.reason);
+  const scene: { nodes: { shape: { kind: string; content?: string } }[] } = JSON.parse(reply.scene);
+  const texts = scene.nodes.map((node) => node.shape.content);
+  expect(texts).toContain("2.000,00\u00A0€");
+});
+
+test("a pie of two huge equal values draws two equal slices", async () => {
+  const table: DatasetTable = {
+    columns: [
+      { name: "region", title: "Region", type: "string" },
+      { name: "revenue", title: "Revenue", type: "number" },
+    ],
+    rows: [
+      ["APAC", 1e308],
+      ["EMEA", 1e308],
+    ],
+  };
+  const { spec, details } = buildChartSpec({ type: "pie", x: "region", y: "revenue" }, table);
+  const reply = await renderChartScene({ spec, details });
+  if (!("scene" in reply)) throw new Error(reply.reason);
+  const scene: { nodes: { role: string; shape: { commands?: { to?: { y: number } }[] } }[] } =
+    JSON.parse(reply.scene);
+  const ends = scene.nodes
+    .filter((node) => node.role === "symbol")
+    .map((node) => node.shape.commands?.[1]?.to?.y);
+  // Each slice is half the circle: one arc ends at the top, the other at the bottom.
+  expect(ends).toEqual([32, 272]);
+});
