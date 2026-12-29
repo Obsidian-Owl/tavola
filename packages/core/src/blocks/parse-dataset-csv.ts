@@ -177,7 +177,7 @@ function splitRecords(csv: string): SplitResult {
     const { field, next } = parseRawField(csv, index);
     record.push(field);
     const after = csv[next];
-    if (!field.quoted && field.text.startsWith('"')) {
+    if (!field.quoted && field.text.includes('"')) {
       return { records, badQuote: records.length };
     }
     index = next + 1;

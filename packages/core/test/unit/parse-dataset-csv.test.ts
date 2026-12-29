@@ -15,6 +15,10 @@ test("a quote that is not closed, or text after a closing quote, gives a problem
   expect(parseDatasetCsv('col\n"x"y\n', { col: "string" }).diagnostics[0]).toMatchObject({
     row: 1,
   });
+  expect(parseDatasetCsv('col\na"b\n', { col: "string" }).diagnostics[0]).toMatchObject({
+    row: 1,
+  });
+  expect(parseDatasetCsv('col\n"a""b"\n', { col: "string" }).table?.rows).toEqual([['a"b']]);
 });
 
 test("a repeated header, an empty header and a field with no header each give a problem", () => {
