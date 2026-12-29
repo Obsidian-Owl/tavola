@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Incident review: checkout outage, 3 November 2026 · Kestrel Pay</title>
+<style>
+:root {
+  --paper:#fcfcf9; --ink:#181917; --body:#3f4140; --muted:#646660;
+  --line:#d6d7d1; --grid:#d9dad4; --surface:#fff; --wash:#f6f6f2;
+  --accent:#ef4223; --red:#be2c11; --tint:#ffebe5; --green:#247758;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+}
+@media(prefers-color-scheme:dark){
+  :root {
+    --paper:#141514; --ink:#f4f4ef; --body:#d6d7d3; --muted:#adafaa;
+    --line:#3a3c39; --grid:#454745; --surface:#212321; --wash:#1a1c1a;
+    --accent:#ff6748; --red:#ff846c; --tint:#41251e; --green:#6bd5aa;
+  }
+}
+* {box-sizing:border-box}
+html {scroll-padding-top:24px}
+body {margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ol,dl,dd,figure,pre {margin:0}
+a {color:inherit;text-decoration:none}
+svg {display:block}
+.icon {width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;flex:none}
+.sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap {width:min(1200px,88%);margin:auto}
+::selection {background:#ffb7a7;color:#171816}
+:focus-visible {outline:2px solid var(--accent);outline-offset:5px}
+header {border-bottom:1px solid var(--line)}
+.mast,.identity,nav,.state,.meta,.by,.badge,.meta span,.by span,.section-head,.legend,.legend span,dt,footer,.brand {display:flex;align-items:center}
+.mast {height:78px;gap:34px;font-size:14px;font-weight:500}
+.brand {font-size:23px;letter-spacing:-1.12px;gap:9px;font-weight:700;line-height:1}
+.brand svg {width:35px;height:32px;color:var(--accent)}
+.identity {margin-right:auto;gap:22px}
+.identity>span {padding-left:22px;border-left:1px solid var(--line);font-size:16px;letter-spacing:-.35px;color:var(--muted)}
+nav {gap:30px;height:100%}
+nav a {height:100%;display:grid;place-items:center;color:var(--body);position:relative}
+nav a:after {content:"";position:absolute;inset:auto 0 -1px;height:2px;background:var(--accent);transform:scaleX(0);transition:transform .2s}
+nav a:hover:after,nav a:focus-visible:after {transform:scaleX(1)}
+.state {gap:8px;border-left:1px solid var(--line);padding-left:30px}
+.state:before {content:"";width:8px;height:8px;border-radius:50%;background:var(--green)}
+.lead {display:grid;grid-template-columns:58% 42%;position:relative;align-items:center;padding:clamp(48px,4.6vw,68px) 0}
+.meta,.by {gap:22px;color:var(--body);font-size:15px;letter-spacing:-.2px}
+.meta span,.by span {gap:8px}
+.meta .badge {gap:7px;padding:5px 10px;border-radius:5px;background:#da3519;color:white;font:700 13px/1.35 var(--mono);letter-spacing:.025em}
+.badge svg {width:14px;height:14px}
+.meta .icon,.by .icon {color:var(--muted)}
+h1 {font-size:clamp(48px,5.77vw,81px);line-height:1.04;margin:24px 0 20px;letter-spacing:-.042em;font-weight:600}
+.summary {font-size:clamp(17px,1.45vw,21px);line-height:1.49;color:var(--body);letter-spacing:-.02em;max-width:29em;text-wrap:balance}
+.summary strong {font-weight:600;color:var(--ink);white-space:nowrap}
+.by {margin-top:30px;font-size:14px;color:var(--muted);gap:16px}
+.by span:first-child {font-weight:500;color:var(--ink)}
+.by span+span {border-left:1px solid var(--line);padding-left:16px}
+.art {position:absolute;width:43%;top:50%;right:-1%;transform:translateY(-50%)}
+.art svg {width:100%;height:auto;overflow:visible}
+.impact {display:grid;grid-template-columns:repeat(5,1fr);border-block:1px solid var(--line);padding:32px 0}
+.impact>div {padding-left:clamp(18px,2.65vw,38px);border-left:1px solid var(--line)}
+.impact>div:first-child {padding:0;border:0}
+dt {gap:8px;font-size:15px;color:var(--body);font-weight:500;letter-spacing:-.02em}
+dt .icon {color:var(--accent);width:21px;height:21px;stroke-width:1.85}
+dd {font-variant-numeric:tabular-nums;font-size:clamp(36px,3.5vw,50px);line-height:1.05;letter-spacing:-.04em;font-weight:500;margin-top:13px}
+dd small {font-size:.52em;letter-spacing:-.035em}
+dd .note {font-size:13px;color:var(--muted);letter-spacing:-.01em;line-height:1.25;max-width:10ch;align-self:center}
+dd.refund {display:flex;align-items:baseline;gap:.16em}
+dd.refund .note {margin-left:5px}
+.chapter {margin-block:64px}
+.section-head {justify-content:space-between;gap:18px;margin-bottom:26px;flex-wrap:wrap}
+h2,h3 {letter-spacing:-.033em;line-height:1.15;font-weight:600}
+h2 {font-size:clamp(32px,2.8vw,40px);display:flex;align-items:center;gap:16px}
+h2 .num {font:500 15px var(--mono);color:var(--red);letter-spacing:0;align-self:flex-start;margin-top:.32em}
+h3 {font-size:24px}
+.legend {gap:22px;color:var(--muted);font-size:14px}
+.legend span {gap:8px}
+.legend i {width:26px;border-top:1.5px solid var(--body);position:relative}
+.legend i:after {content:"";position:absolute;top:-4px;right:0;width:6px;height:6px;transform:rotate(45deg);border-top:1.5px solid;border-right:1.5px solid}
+.legend .push {border-top-style:dashed;border-width:2px}
+.legend .fault {width:16px;height:16px;border:0;border-radius:50%;background:#d93619}
+.legend .fault:after {content:"!";inset:0;width:auto;height:auto;transform:none;border:0;color:white;text-align:center;font:700 12px/16px Arial}
+.map {position:relative;height:362px;border:1px solid var(--line);border-radius:12px;background:radial-gradient(var(--grid) .85px, transparent 1px) center/16px 16px,var(--wash)}
+.wires {position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--body);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.wires path {marker-end:url(#arrow)}
+.wires .dashed {stroke-dasharray:4 5;stroke:var(--muted)}
+.wires circle {fill:var(--body);stroke:none}
+.wires .affected {stroke:var(--accent);marker-end:url(#red-arrow);stroke-width:2}
+.handset {display:none}
+.node {position:absolute;left:var(--x);top:var(--y,35.833%);transform:translate(-50%,-50%);width:15%;height:84px;display:flex;gap:8px;justify-content:center;align-items:center;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:9px;box-shadow:0 3px 0 #1616100a;font-weight:500;letter-spacing:-.025em;font-size:clamp(14px,1.22vw,16px)}
+.node .icon {width:26px;height:26px}
+.web {--x:11%}.api {--x:30.5%}.checkout,.config {--x:50%}
+.token,.risk {--x:69.5%}.vault,.store {--x:89%}
+.token,.vault {--y:17.778%}.risk,.store {--y:53.889%}
+.config {--y:83.333%}
+.token {color:var(--red);border:1.5px solid var(--accent);background:var(--tint);font-weight:600;cursor:help;z-index:1;transition:box-shadow .2s}
+.token:before {content:"!";position:absolute;top:-9px;right:-8px;display:grid;place-items:center;border-radius:50%;font:700 13px/1 Arial;width:21px;height:21px;background:#df3517;color:#fff}
+.tooltip {position:absolute;background:var(--ink);color:var(--paper);padding:10px 14px;font:13px/1.5 var(--mono);letter-spacing:0;white-space:nowrap;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s,transform .18s,visibility .18s;border-radius:6px;z-index:6}
+.token .icon {transition:opacity .16s,transform .2s}
+.token .tooltip {
+  inset:9px auto auto 50%;width:min(110px,98%);padding:0;background:transparent;color:var(--red);
+  text-align:center;translate:-50% 0;transform:translateY(4px);font:600 13px/1.3 var(--mono);
+}
+.token .tooltip:after {
+  content:"";display:block;margin-top:4px;height:6px;
+  background:linear-gradient(currentColor,currentColor) left/10% 100% no-repeat,color-mix(in srgb,currentColor 20%,transparent);
+  mask:repeating-linear-gradient(to right,black 0 8%,transparent 8% 10%);
+}
+.token:is(:hover,:focus) .icon {opacity:0;transform:translateY(-4px)}
+.token:is(:hover,:focus) {box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 17%,transparent)}
+.token:is(:hover,:focus) .tooltip {visibility:visible;opacity:1;transform:none}
+.wires path {transition:stroke-width .22s,stroke .22s,opacity .22s}
+.config {transition:border-color .22s}
+.config .icon,.change-id {transition:opacity .18s}
+.change-id {position:absolute;top:13px;opacity:0;color:var(--red);font:600 13px/24px var(--mono);letter-spacing:0}
+.map:has(.token:is(:hover,:focus)) .config .icon {opacity:0}
+.map:has(.token:is(:hover,:focus)) .change-id {opacity:1}
+.map:has(.token:is(:hover,:focus)) .config {border-color:var(--accent)}
+.map:has(.token:is(:hover,:focus)) .feed {stroke:var(--red);stroke-width:2;marker-end:url(#red-arrow)}
+.map:has(.token:is(:hover,:focus)) :is(.dashed:not(.feed),.branch) {opacity:.6}
+.map:has(.token:is(:hover,:focus)) .affected {stroke-width:2.5}
+.review {display:grid;grid-template-columns:41% 1fr;gap:5.5%;align-items:start}
+.zone {font:14px var(--mono);color:var(--muted);letter-spacing:0}
+.hint {font-size:14px;color:var(--muted);margin-bottom:10px}
+.hint .icon {display:inline;vertical-align:-.25em;margin-right:9px;color:var(--red)}
+.hint a {color:var(--red);text-decoration:underline;text-underline-offset:3px}
+.jump {display:none}
+.events {list-style:none;padding:0;position:relative}
+.events:before,.events:after {position:absolute;content:"";left:6px;top:27px;bottom:20px;width:2px;background:var(--line)}
+.events:after {background:var(--accent);transform-origin:top}
+.events li {position:relative;padding-left:25px}
+.events li:last-child:after {content:"";pointer-events:none;position:absolute;top:27px;bottom:0;left:0;width:14px;background:var(--paper);z-index:1}
+.events label {display:grid;grid-template-columns:auto 1fr;gap:18px;padding:15px 12px;border-radius:7px;cursor:pointer;letter-spacing:-.01em;color:var(--body);transition:background .16s}
+.events label:before {content:"";position:absolute;left:2px;top:22px;width:6px;height:6px;border:2px solid var(--accent);background:var(--paper);border-radius:50%;z-index:2;box-shadow:0 0 0 4px var(--paper);transition:background .16s,box-shadow .16s}
+.events label span {text-wrap:pretty}
+.events label:after {content:"";position:absolute;inset:0 auto 0 -6px;width:32px}
+.events .landmark:before {background:var(--ink);border-color:var(--ink);border-radius:0;transform:rotate(45deg)}
+.events li:last-child label:before {border-color:var(--green);background:var(--green)}
+.events label:hover {background:var(--wash);color:var(--ink)}
+.events label:hover time {color:var(--red)}
+.events label:hover:before {box-shadow:0 0 0 4px var(--paper),0 0 0 6px var(--tint)}
+.events li:last-child label:has(:checked):before {background:var(--green);border-color:var(--green)}
+@media(min-width:951px){
+  .events li+li {margin-top:7px}
+}
+.events label:has(:checked) {background:var(--tint);color:var(--ink)}
+.events li label:has(:checked):before {border-color:var(--ink);background:var(--ink);box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--accent)}
+.events label:has(:focus-visible) {outline:2px solid var(--accent)}
+.events time {font:600 16px/24px var(--mono);color:var(--ink)}
+.events label:has(:checked) time {color:var(--red)}
+.chart {position:sticky;top:32px;min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:30px}
+.chart h3 {margin-bottom:10px}
+.peak {position:absolute;right:30px;top:25px;line-height:1.15;color:var(--muted);font-size:14px}
+.peak strong {font-size:30px;letter-spacing:-.045em;color:var(--red);margin-left:3px}
+.chart .legend {font-size:13px;gap:12px}
+.chart .legend>span {gap:7px}
+.swatch {width:16px;height:12px;background:var(--tint);border:1px solid var(--accent);border-top:0}
+.plot {container-type:inline-size;position:relative;margin:86px 14px 50px 40px;height:248px;font:13px var(--mono);color:var(--muted)}
+.plot svg {z-index:1;pointer-events:none;inset:0;width:100%;height:100%;overflow:visible;position:absolute}
+/* Bracket the exact incident interval even where it runs close to the last sample. */
+.shade {background:var(--tint);position:absolute;inset:0 1.9231% 0 7.6923%;border-inline:1px solid color-mix(in srgb,var(--accent) 52%,transparent)}
+.shade:after {content:"";position:absolute;inset:calc(100% + 4px) -1px auto;height:4px;border:solid var(--accent);border-width:0 1px 1px}
+
+.level {position:absolute;top:var(--y);width:100%;height:1px;background:var(--line)}
+.level span {position:absolute;right:calc(100% + 10px);transform:translateY(-50%)}
+.tick {position:absolute;left:var(--x);top:calc(100% + 16px);transform:translateX(-50%)}
+.point {position:absolute;left:var(--x);top:var(--y);width:min(9.6cqw,40px);height:40px;transform:translate(-50%,-50%);display:grid;place-items:center;cursor:crosshair;z-index:2}
+.point:before {content:"";width:7px;height:7px;border-radius:50%;background:var(--surface);border:2.5px solid var(--accent);transition:box-shadow .18s}
+.point .tooltip {
+  top:calc(50% + 27px);left:50%;transform:translateX(calc(-50% + var(--tip,0%))) translateY(-4px);
+  display:grid;text-align:center;gap:1px;line-height:1.3;padding:6px 10px;
+  box-shadow:0 3px 9px #0002;
+}
+.point:after {content:"";position:absolute;top:calc(50% + 9px);height:19px;border-left:1px solid var(--ink);opacity:0;transition:opacity .18s}
+.point.side .tooltip {top:auto;bottom:calc(50% - 8px)}
+.point.side {--reach:36px}
+/* Clear the slope by just over one five-minute interval. */
+.point.edge {--reach:calc(10cqw + 12px)}
+.point.end .tooltip {top:auto;bottom:calc(50% + 86px);--tip:-26%}
+.point.end:after {top:auto;bottom:calc(50% + 9px);height:78px}
+.peak-mark {--tip:clamp(0px,32px - 6.6cqw,18px)}
+.point.peak-mark .tooltip {top:calc(50% + 42px)}
+.point.peak-mark:after {height:34px}
+.point.left .tooltip {left:calc(50% + var(--reach));--tip:50%}
+.point.right .tooltip {left:calc(50% - var(--reach));--tip:-50%}
+.point.side:after {top:50%;height:0;width:calc(var(--reach) - 9px);border-top:1px solid var(--ink)}
+.point.left:after {left:calc(50% + 9px)}
+.point.right:after {right:calc(50% + 9px)}
+.point:is(:hover,:focus):after {opacity:1}
+.point:is(:hover,:focus):before {outline:2px solid var(--surface);outline-offset:-1px}
+.point .tooltip b {font-size:17px;letter-spacing:-.025em}
+.point.peak-mark:before {background:var(--accent);box-shadow:0 0 0 4px var(--tint)}
+.point:focus-visible {outline:none}
+.plot .point:focus-visible:before {outline:2px solid var(--ink);outline-offset:4px}
+.point:is(:hover,:focus) {z-index:7}
+.point:is(:hover,:focus):before {background:var(--accent);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 25%,transparent)}
+.point:is(:hover,:focus) .tooltip {opacity:1;visibility:visible;transform:translateX(calc(-50% + var(--tip,0%)))}
+.plot:has(.point:hover) .point:focus:not(:hover) .tooltip,.plot:has(.point:hover) .point:focus:not(:hover):after {opacity:0;visibility:hidden}
+.plot:has(.point:hover) .point:focus:not(:hover,.peak-mark):before {background:var(--surface);box-shadow:none;outline:0}
+.event-line {position:absolute;left:var(--x);inset-block:0;--colour:var(--body);width:0;border-left:1px dashed var(--colour);display:none}
+.event-line b {
+  position:absolute;bottom:calc(100% + 16px);left:-1px;transform:translateX(-50%);
+  white-space:nowrap;font:500 14px/1.25 "Helvetica Neue",Helvetica,Arial,sans-serif;text-align:center;
+  background:var(--flag,transparent);color:var(--label,var(--colour));
+  box-shadow:0 0 0 5px var(--flag,transparent);border-radius:1px;
+}
+.event-line b:before {content:attr(data-time);display:block;font:600 13px/1.5 var(--mono)}
+.event-line:before {content:"";position:absolute;top:0;left:-.5px;transform:translate(-50%,-50%) rotate(45deg);width:var(--pin,7px);height:var(--pin,7px);background:var(--colour)}
+.found b {transform:translateX(-84%);text-align:right}
+.revert b {transform:translateX(-16%);text-align:left}
+.key {display:block}
+/* The three landmarks always own the upper caption row. */
+.review:has(#at1358:checked) .merge,.review:has(#at1402:checked) .start,
+.review:has(#at1406:checked) .alert,.review:has(#at1411:checked) .join,
+.review:has(#at1423:checked) .risk-out,.review:has(#at1431:checked) .found,
+.review:has(#at1438:checked) .revert,.review:has(#at1449:checked) .close {
+  display:block;--colour:var(--ink);border-left:2px solid var(--colour);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--ink) 8%,transparent);
+  --flag:var(--ink);--label:var(--surface);--pin:10px;
+}
+/* Keep extra captions below the ticks and their pointers clear of the measured rates. */
+.event-line:not(.key):before {transform:translate(-50%,-100%);clip-path:polygon(0 0,100% 0,50% 100%)}
+.event-line:not(.key) b {
+  bottom:auto;top:calc(100% + 49px);display:flex;gap:8px;align-items:center;
+  transform:translateX(var(--align,-50%));padding:0 4px;
+}
+.event-line:not(.key) b:before {border-right:1px solid color-mix(in srgb,currentColor 40%,transparent);padding-right:8px}
+.review:has(label:not(.landmark) :checked) .plot {margin-bottom:88px}
+.review:has(#at1449:checked) .close:before {background:var(--green)}
+.chart-controls {position:relative;font-size:14px;border-top:1px solid var(--line)}
+.reset {position:absolute;top:4px;right:0;min-height:44px;display:none;cursor:pointer;background:none;border:none;padding:0;font:inherit;font-weight:500;color:var(--red);text-decoration:underline;text-underline-offset:3px}
+.review:has(.events input:checked) .reset {display:block}
+.data summary {cursor:pointer;width:fit-content;padding:15px 0 7px;font-weight:500}
+.data summary:hover {color:var(--red)}
+.data table {font:14px/1.3 var(--mono)}
+.data td,.data th {padding-block:8px}
+.data td:last-child,.data th:last-child {text-align:right}
+.cause {padding:28px 32px;border-left:4px solid var(--accent);background:var(--tint);display:grid;grid-template-columns:22% 1fr;gap:20px}
+.cause h3 {display:flex;align-items:center;align-self:start;gap:12px}
+.cause .icon {color:var(--red)}
+.cause strong {white-space:nowrap}
+.cause p {text-wrap:balance;font-size:18px;line-height:1.55;letter-spacing:-.02em;max-width:46em}
+.fix {display:grid;grid-template-columns:1.8fr 1fr;gap:5%;align-items:stretch}
+table {border-collapse:collapse;width:100%;text-align:left}
+td,th {border-bottom:1px solid var(--line);padding:18px 16px 18px 0}
+td:last-child,th:last-child {padding-right:0}
+th {font-size:14px;font-weight:500;color:var(--muted);padding-top:0}
+.nowrap {white-space:nowrap}
+.fix td:first-child {width:5%;color:var(--red);font:14px var(--mono)}
+.fix td:nth-child(3) {width:18%}
+.fix :is(th,td):last-child {white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.example {display:flex;flex-direction:column;background:#1c1e1d;border:1px solid #41443e;border-radius:10px;overflow:hidden;color:#fafaf8}
+.example figcaption {display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #424340;font-size:15px;padding:15px 22px}
+.example figcaption span {font:12px var(--mono);color:#c7c9c4}
+pre {margin:auto 0;padding:20px 22px;line-height:1.8}
+code {display:block;font:15px/1.8 var(--mono);color:#eceeea}
+code .setting {color:inherit;display:inline-block;width:calc(100% + 44px);margin-inline:-22px;padding-left:22px;background:#ff977b14;box-shadow:inset 3px 0 #ff977b}
+code span {color:#ff977b}code b {font-weight:400;color:#a6e4c5}
+footer {justify-content:space-between;gap:12px;padding:30px 0 42px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+footer a {color:var(--ink);display:flex;align-items:center;gap:10px}
+footer a:hover,nav a:hover {color:var(--red)}
+@media(prefers-reduced-motion:no-preference) {
+  html {scroll-behavior:smooth}
+  .fracture {animation:split 1.15s cubic-bezier(.2,.75,.25,1) backwards}
+  .token:is(:hover,:focus) .tooltip:after {animation:shrink .55s .08s steps(9) backwards}
+  .map:has(.token:is(:hover,:focus)) .feed {animation:push .72s ease-out}
+  @keyframes push {from {stroke-dashoffset:45}}
+  @keyframes shrink {from {background-size:100% 100%,auto} to {background-size:10% 100%,auto}}
+  .events li label:has(:checked):before {animation:select .3s ease-out}
+  .event-line:not(.key) b {animation:appear .2s ease-out}
+  @keyframes select {from {scale:.6} 65% {scale:1.15}}
+  .core {animation:rise .95s cubic-bezier(.2,.75,.25,1) backwards}
+  .debris {animation:appear .6s .25s backwards}
+  @keyframes split {from {transform:translate(var(--dx),var(--dy))}}
+  @keyframes rise {from {transform:translateY(24px)}}
+  @keyframes appear {from {opacity:0}}
+  @supports (animation-timeline:view()){
+    .events {view-timeline:--draw block;view-timeline-inset:0 12%}
+    .events:after {animation:draw linear both;animation-timeline:--draw;animation-range:entry-crossing 0% entry-crossing 100%}
+    @keyframes draw {from {transform:scaleY(0)} to {transform:scaleY(1)}}
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:after,*:before {animation:none!important;transition:none!important}
+}
+@media(max-width:1130px){
+  .wrap {width:92%}
+  .mast {gap:24px}
+  nav {gap:22px}
+  .state {padding-left:24px}
+  .impact>div {padding-left:1.7vw}
+  dt {font-size:14px;gap:7px}
+  .peak {right:20px;top:19px}
+  .review {gap:3%;grid-template-columns:43% 1fr}
+  .chart {padding:24px 20px}
+  .events label {gap:12px;font-size:15px}
+  .events li {padding-left:21px}
+  .fix {gap:3%;font-size:15px}
+}
+@media(max-width:950px){
+  .identity {gap:14px}
+  .identity>span {padding-left:14px;font-size:14px}
+  .mast {gap:16px;font-size:13px}
+  nav {gap:16px}
+  .state {padding-left:16px}
+  .brand {font-size:20px}
+  .brand svg {width:29px}
+  .by,.meta {font-size:13px;gap:12px}
+  .by span+span {padding-left:12px}
+  dt {font-size:13px;gap:5px}
+  dt .icon {width:17px;height:17px}
+  .impact {grid-template-columns:.82fr 1fr 1fr 1.12fr 1.06fr}
+  .node {font-size:13px}
+  .summary {padding-right:18px}
+  .review {grid-template-columns:minmax(0,1fr);gap:24px}
+  .events label {font-size:16px;gap:22px}
+  .events li:has(:checked) label {padding-right:50px}
+  .events label:has(:checked)+.jump {
+    position:absolute;right:0;top:50%;transform:translateY(-50%);display:grid;
+    place-items:center;min-width:46px;min-height:44px;color:var(--red);
+  }
+  .jump .icon {width:22px;height:22px}
+  .jump:hover {color:var(--ink)}
+  .chart {position:relative;top:auto;padding:30px}
+  .peak {right:30px;top:25px}
+  .fix {grid-template-columns:1.45fr 1fr}
+  .cause {grid-template-columns:1fr;gap:12px}
+}
+@media(max-width:800px){
+  .wrap {width:89.74%}
+  .mast {height:auto;flex-wrap:wrap;gap:0}
+  nav {order:3;width:100%;height:44px;border-top:1px solid var(--line);justify-content:space-between;font-size:14px}
+  nav a {min-width:48px}
+  .identity {height:58px}
+  .lead {display:flex;flex-direction:column;padding:28px 0 9px;align-items:flex-start}
+  h1 {font-size:clamp(35px,10.95vw,64px);margin:18px 0 16px}
+  .summary {padding:0;max-width:36em;font-size:clamp(16px,4.32vw,18px)}
+  .by {margin-top:18px;flex-wrap:wrap;row-gap:6px}
+  .art {position:static;transform:none;align-self:center;width:min(91%,400px);margin:9px 0}
+  .impact {grid-template-columns:1fr 1fr;row-gap:0;padding:0}
+  .impact>div {padding:17px 0 17px 20px}
+  .impact>div:nth-child(odd) {border-left:0;padding:17px 0}
+  .impact>div:nth-child(n+3) {border-top:1px solid var(--line)}
+  .impact>div:last-child {grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+  dd {font-size:36px;margin-top:8px}
+  dd.refund {font-size:22px;margin:0;letter-spacing:-.03em}
+  dd.refund small {font-size:15px}
+  dd.refund .note {max-width:none;margin-left:6px;font-size:12px}
+  dt {font-size:14px;gap:7px}
+  .chapter {margin-block:44px}
+  .section-head {margin-bottom:22px}
+  h2 {gap:11px}
+  h2 .num {font-size:13px}
+  .legend {gap:17px;font-size:13px}
+  .legend i {width:19px}
+  .map {height:542px}
+  .wide {display:none}
+  .handset {display:block}
+  .node {width:38%;height:72px;font-size:14px;gap:6px}
+  .node .icon {width:22px;height:22px}
+  .web,.api {--x:26%}
+  .config {--x:74%}
+  .token,.risk,.vault,.store {width:36%}
+  .token,.vault {--x:28%}
+  .risk,.store {--x:72%}
+  .checkout {--x:50%;--y:47.778%}
+  .web,.config {--y:11.4815%}
+  .api {--y:28.889%}
+  .token,.risk {--y:68.519%}
+  .vault,.store {--y:89.63%}
+  .change-id {top:9px;font-size:clamp(11px,3.1vw,13px)}
+  .token .tooltip {top:7px;font-size:clamp(11px,3.1vw,13px);width:min(104px,98%)}
+  .fix {grid-template-columns:1fr;gap:26px}
+}
+@media(max-width:580px){
+  .summary {text-wrap:pretty}
+  .brand {gap:6px;font-size:18px;letter-spacing:-.8px}
+  .identity {gap:11px}
+  .identity>span {padding-left:11px;font-size:13px}
+  .state {border:0;padding:0;gap:6px;font-size:12px}
+  .state:before {width:7px;height:7px}
+  .meta {font-size:13px;gap:14px}
+  .meta .badge {padding:4px 7px;font-size:12px}
+  .meta span {gap:5px}
+  .by {font-size:13px;gap:9px}
+  .by span+span {padding-left:8px}
+  .by span {gap:4px}
+  dt {font-size:13px;gap:5px}
+  .impact>div:nth-child(even) {padding-left:14px}
+  .legend {gap:14px;font-size:13px;flex-wrap:wrap}
+  .legend span {gap:5px}
+  .events label {padding:13px 4px 13px 9px;font-size:15px;gap:12px}
+  .hint {font-size:13px;margin-bottom:6px}
+  .events time {font-size:14px;line-height:22px}
+  .events label:before {top:19px}
+  .events:before,.events:after,.events li:last-child:after {top:24px}
+  .chart {padding:22px 14px}
+  .chart h3 {font-size:21px}
+  .peak {top:23px;right:14px;font-size:12px}
+  .peak strong {font-size:20px}
+  .plot {margin:78px 12px 47px 32px;height:200px;font-size:12px}
+  .level span {right:calc(100% + 6px)}
+  .event-line b,.event-line b:before {font-size:12px}
+  .found b {transform:translateX(-88%)}
+  .revert b {transform:translateX(-18%)}
+  .tick {font-size:clamp(10px,2.95vw,12px)}
+  .point:before {width:6px;height:6px;border-width:2px}
+  .point .tooltip {font-size:12px;padding:6px 9px}
+  .point .tooltip b {font-size:15px}
+  .chart-controls {font-size:13px}
+  .cause {padding:22px 20px}
+  .cause p {font-size:16px;text-wrap:pretty}
+  .fix table {font-size:14px}
+  .fix :is(td,th):first-child {display:none}
+  .fix td,.fix th {padding-right:14px;vertical-align:top}
+  .fix td:nth-child(3) {width:auto}
+  .fix td:last-child,.fix th:last-child {padding-right:0;text-align:right;width:1%;white-space:nowrap}
+  .fix td:nth-child(2) {text-wrap:pretty}
+  footer {font-size:12px}
+}
+@media(max-width:400px){
+  .legend {gap:12px}
+}
+@media(max-width:370px){
+  .mast {column-gap:4px}
+  .identity>span {font-size:12px}
+  .meta {flex-wrap:wrap;gap:8px;font-size:12px}
+  .by span+span {border:none;padding:0}
+  .chart h3 {font-size:18px}
+  .peak strong {font-size:17px}
+  .chart .legend {font-size:12px}
+  .event-line b,.event-line b:before,.level {font-size:11px}
+  .impact>div:nth-child(even) {padding-left:10px}
+  .impact dt {min-height:2.85em;text-wrap:balance}
+  .impact>div:last-child dt {min-height:0}
+  dd.refund .note {max-width:10ch}
+  #system .legend {font-size:12px;gap:9px}
+  #system .legend i:not(.fault) {width:15px}
+  .node {font-size:12px}
+  .fix td,.fix th {padding-right:8px;font-size:13px}
+  .events label {gap:8px}
+}
+</style>
+</head>
+<body id="overview">
+<svg class="sr" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <path id="kestrel" d="M1 5h33L17 19H9l9-8H6zm9 15h8l11-9h10L17 30z"/>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></symbol>
+    <symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v1M16 5a3 3 0 0 1 0 6m2 3q4 1 4 6"/></symbol>
+    <symbol id="timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="8.5"/><path d="M12 5V2m-2 0h4m4 5 2-2m-8 8.5 3.5-3.5"/></symbol>
+    <symbol id="failed" viewBox="0 0 24 24"><path d="M11 19H4a2 2 0 0 1-2-2V7q0-2 2-2h16q2 0 2 2v5M2 10h20m-7 5 6 6m0-6-6 6"/></symbol>
+    <symbol id="pulse" viewBox="0 0 24 24"><path d="M1.5 12h5l3-9 5 18 3-9h5"/></symbol>
+    <symbol id="shop" viewBox="0 0 24 24"><path d="M4 12v9h16v-9M2 9l2-6h16l2 6M2 9q0 6 5 2 2 3 5 0 2 3 5 0 5 4 5-2M9 21v-6h6v6"/></symbol>
+    <symbol id="refund" viewBox="0 0 24 24"><path d="M3 4v5h5M3.5 9A9 9 0 1 1 3 15m11-6h-3a1.5 1.5 0 0 0 0 3h2a1.5 1.5 0 0 1 0 3h-3m2-8v2m0 6v2"/></symbol>
+    <symbol id="browser" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20M5 6.5h.1m2.5 0h.1"/></symbol>
+    <symbol id="gateway" viewBox="0 0 24 24"><path d="M3 7h17m-4-4 4 4-4 4m5 6H4m4-4-4 4 4 4"/></symbol>
+    <symbol id="checkout-icon" viewBox="0 0 24 24"><path d="M2 3h3l3 13h11l3-10H6m4 5 2 2 4-4"/><circle cx="9" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></symbol>
+    <symbol id="key" viewBox="0 0 24 24"><path d="M10 11A6 6 0 1 1 14 15L8 21H3v-5z"/><circle cx="16.2" cy="7.8" r="1"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="m12 2 9 4v5q-1 7-9 11-8-4-9-11V6zM8 12l3 3 5-6"/></symbol>
+    <symbol id="db" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8.5" ry="3.5"/><path d="M3.5 5.5v13a8.5 3.5 0 0 0 17 0v-13m-17 6.5a8.5 3.5 0 0 0 17 0"/></symbol>
+    <symbol id="store-icon" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="controls" viewBox="0 0 24 24"><path d="M3 5h4m4 0h10M3 12h11m4 0h3M3 19h6m4 0h8"/><circle cx="9" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="11" cy="19" r="2"/></symbol>
+    <symbol id="cursor" viewBox="0 0 24 24"><path d="M5 5l16 6-7 3-3 7zM14 14l6 6"/></symbol>
+    <symbol id="to-plot" viewBox="0 0 24 24"><path d="M3 4v16h18M6 14l4-6 4 3 6-7M20 9V4h-5"/></symbol>
+  </defs>
+</svg>
+<header>
+  <div class="wrap mast">
+    <div class="identity">
+      <a class="brand" href="#overview"><svg viewBox="0 0 40 34" fill="currentColor" aria-hidden="true"><use href="#kestrel"/></svg>Kestrel Pay</a>
+      <span>Incident review</span>
+    </div>
+    <nav aria-label="Report sections">
+      <a href="#overview">Overview</a><a href="#system">System</a><a href="#timeline">Timeline</a><a href="#actions">Actions</a>
+    </nav>
+    <span class="state">Closed</span>
+  </div>
+</header>
+<main class="wrap">
+  <div class="lead">
+    <div>
+      <div class="meta">
+        <span class="badge"><svg viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M0 8h3v5H0zm5-3h3v8H5zm5-4h3v12h-3z"/></svg>SEV-1</span>
+        <span><svg class="icon" aria-hidden="true"><use href="#calendar"/></svg><time datetime="2026-11-03">3 November 2026</time></span>
+        <span><svg class="icon" aria-hidden="true"><use href="#clock"/></svg>47 minutes</span>
+      </div>
+      <h1>Checkout outage</h1>
+      <p class="summary">Card checkout failed from <span class="nowrap">14:02 to 14:49 AEDT</span>. <span class="nowrap">At the peak, <strong>38%</strong></span> of payment attempts failed. <span class="nowrap">A config push</span> cut the <span class="nowrap">token service’s</span> <span class="nowrap">connection pool</span> from <strong>200 to 20</strong>.</p>
+      <div class="by"><span><svg class="icon" aria-hidden="true"><use href="#people"/></svg>Platform team</span><span>For engineering and support leads</span></div>
+    </div>
+    <div class="art" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 400" fill="none">
+        <defs>
+          <pattern id="dots" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".85" fill="currentColor"/></pattern>
+          <pattern id="hash" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 0v4" stroke="#20211c" stroke-width="1.6"/></pattern>
+          <pattern id="screen" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".65" fill="#611000"/></pattern>
+          <rect id="plate" width="320" height="200" rx="18"/>
+          <path id="half-l" d="M18 0H193l-36 39 20-2-56 61 40-10-48 47 18 3-46 62H18Q0 200 0 182V18Q0 0 18 0Z"/>
+          <path id="half-r" d="M193 0h109q18 0 18 18v164q0 18-18 18H85l46-62-18-3 48-47-40 10 56-61-20 2Z"/>
+          <g id="four" fill="#fff9f0"><circle r="5"/><circle cx="16" r="5"/><circle cx="32" r="5"/><circle cx="48" r="5"/></g>
+          <g id="plus" stroke="currentColor" stroke-width="1.2"><path d="M-5 0H5M0-5V5"/></g>
+          <g id="solder" fill="#fcfcf7"><circle r="2"/><circle cx="9" r="2"/><circle cx="18" r="2"/><circle cx="27" r="2"/><circle cx="36" r="2"/></g>
+        </defs>
+        <rect x="2" y="28" width="514" height="344" fill="url(#dots)" opacity=".24"/>
+        <g opacity=".6">
+          <use href="#plus" x="37" y="47"/><use href="#plus" x="488" y="47"/><use href="#plus" x="37" y="353"/><use href="#plus" x="488" y="353"/>
+          <path d="M10 300 427 94M94 318 507 114M55 126l385 226M112 55l394 231M44 167v110m435-153v110M202 261v116M316 39v118" stroke="currentColor" stroke-dasharray="4 5" opacity=".65"/>
+        </g>
+        <g transform="matrix(.89 -.44 .82 .48 37 276)" stroke="currentColor" stroke-width="1.4">
+          <use href="#plate" fill="url(#dots)" fill-opacity=".42" stroke-dasharray="5 5"/>
+        </g>
+        <g transform="matrix(.89 -.44 .82 .48 37 247)" stroke="#191a17" stroke-width="1.6">
+          <use href="#plate" transform="translate(-10 11)" fill="#f3f3ec"/>
+          <use href="#plate" transform="translate(-10 11)" fill="url(#hash)"/>
+          <use href="#plate" fill="#fafaf5"/>
+          <rect x="8" y="8" width="304" height="184" rx="13" stroke-dasharray="3 4"/>
+          <path d="M15 131h30l50 50h130l32-32h63m-302-7h22l51 50m186-10 20-20h23M254 10v155l-26 26"/>
+          <g fill="#191a17"><circle cx="30" cy="164" r="6"/><circle cx="288" cy="181" r="6"/><circle cx="125" cy="181" r="3"/><circle cx="197" cy="181" r="3"/></g>
+        </g>
+        <g class="core">
+          <g transform="matrix(.89 -.44 .82 .48 37 209)" stroke="#191a17" stroke-width="1.5">
+            <use href="#plate" transform="translate(-7 8)" fill="#171815"/>
+            <use href="#plate" fill="#292a27" stroke="currentColor"/>
+            <g stroke="#dbdcd4" fill="none" stroke-width="1.2">
+              <rect x="7" y="7" width="306" height="186" rx="13"/>
+              <path d="M12 139h33l37 37h93l51-51h84m-298 5h41l38 38h77l52-52h90M10 148h28l37 37h106l51-51h78M41 149v29h22m247-34h-73l-42 42h88l26-26m-26-16 22-22V90m-82 85h48l16-16h22"/>
+            </g>
+            <g stroke="none"><use href="#solder" x="80" y="146"/><use href="#solder" x="84" y="154"/><use href="#solder" x="240" y="151"/></g>
+            <rect x="126" y="52" width="68" height="84" rx="4" fill="#292a27" stroke="white"/>
+            <path d="M139 52v84m12-84v84m12-84v84m12-84v84m12-84v84" stroke="#ff6949" stroke-width="3"/>
+          </g>
+        </g>
+        <g class="fracture" style="--dx:27px;--dy:24px">
+          <g transform="matrix(.89 -.44 .82 .48 10 175)" stroke="#1c1c18" stroke-width="1.7" stroke-linejoin="round">
+            <use href="#half-l" transform="translate(-9 10)" fill="#191915"/>
+            <use href="#half-l" transform="translate(-6 7)" fill="#fff9f0"/>
+            <use href="#half-l" transform="translate(-4 5)" fill="#191915"/>
+            <use href="#half-l" fill="#ff4926"/>
+            <path d="M193 0l-36 39 20-2-56 61 40-10-48 47 18 3-46 62H59l40-56-8-3 40-37-34 8 54-65-15 1 42-48Z" stroke="none" fill="url(#screen)" opacity=".65"/>
+            <g transform="translate(27 53)" stroke-width="1.35">
+              <rect width="53" height="41" rx="7" fill="#fff7e6"/>
+              <path d="M0 13h17l5-5V0m9 0v8l5 5h17m0 14H36l-5 6v8m-9 0v-8l-5-6H0m17-14v14m19-14v14M0 20h17m19 0h17"/>
+            </g>
+            <path d="M90 70q4 4 0 9m5-13q7 8 0 17m5-21q10 12 0 25m5-29q14 16 0 33" stroke="#fff9ef" stroke-width="3.2" stroke-linecap="round"/>
+            <use href="#four" x="29" y="138" stroke="none"/>
+            <path d="M27 167h44m-44 8h29" stroke="#fff8ef" stroke-width="3"/>
+          </g>
+        </g>
+        <g class="fracture" style="--dx:-27px;--dy:46px">
+          <g transform="matrix(.89 -.44 .82 .48 64 153)" stroke="#1c1c18" stroke-width="1.7" stroke-linejoin="round">
+            <use href="#half-r" transform="translate(-9 10)" fill="#191915"/>
+            <use href="#half-r" transform="translate(-6 7)" fill="#fff9f0"/>
+            <use href="#half-r" transform="translate(-4 5)" fill="#191915"/>
+            <use href="#half-r" fill="#ff4926"/>
+            <path d="M193 0h16l-27 30 16-3-44 54 30-11-42 59 12 2-55 69H85l46-62-18-3 48-47-40 10 56-61-20 2Z" fill="url(#screen)" opacity=".6" stroke="none"/>
+            <g stroke="none">
+              <use href="#kestrel" transform="translate(234 20) scale(1.55)" fill="#fff9ef"/>
+              <use href="#four" x="142" y="138"/><use href="#four" x="211" y="138"/>
+            </g>
+            <g stroke="#fff9ef" stroke-width="2.5"><circle cx="267" cy="169" r="13"/><circle cx="283" cy="169" r="13"/></g>
+          </g>
+        </g>
+        <g class="debris" stroke="#211b17" fill="#ff4926" stroke-linejoin="round">
+          <path d="M169 67l16 5-3-14zM216 55l4-17 6 5zM120 82l-10 4 8-12zM266 248l13-8 1 15zM301 270l8 2-2 6zM211 112l11 1-4-12zM251 189l8-12 3 9z"/>
+          <path d="M145 59l8-4-3 9zM217 76l-7-2 2-4zM278 225l7-2-1 6zM328 245l-6-3 9-3z" fill="currentColor" stroke="none"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <h2 class="sr">Impact</h2>
+  <dl class="impact">
+    <div><dt><svg class="icon" aria-hidden="true"><use href="#timer"/></svg>Duration</dt><dd>47 <small>min</small></dd></div>
+    <div><dt><svg class="icon" aria-hidden="true"><use href="#failed"/></svg>Failed payments</dt><dd>61,240</dd></div>
+    <div><dt><svg class="icon" aria-hidden="true"><use href="#pulse"/></svg>Peak failure rate</dt><dd>38%</dd></div>
+    <div><dt><svg class="icon" aria-hidden="true"><use href="#shop"/></svg>Merchants affected</dt><dd>4,912</dd></div>
+    <div><dt><svg class="icon" aria-hidden="true"><use href="#refund"/></svg>Refunds owed</dt><dd class="refund"><small>AUD</small> 0<span class="note">No double charges</span></dd></div>
+  </dl>
+
+  <section class="chapter" id="system" aria-labelledby="system-title">
+    <div class="section-head">
+      <h2 id="system-title"><span class="num">01</span>System diagram</h2>
+      <div class="legend" aria-hidden="true"><span><i></i>Request</span><span><i class="push"></i>Config push</span><span><i class="fault"></i>Failing service</span></div>
+    </div>
+    <figure class="map">
+      <figcaption class="sr">The web app calls the API gateway. The gateway calls the checkout service. Checkout calls the token service and the risk service. The token service reads the vault database. Risk reads the feature store. The config service pushes config to every service.</figcaption>
+      <svg class="wires" aria-hidden="true">
+        <defs>
+          <marker id="arrow" orient="auto" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="12" refX="8" refY="6"><path style="marker-end:none" d="M1 1.5 8 6l-7 4.5" stroke="var(--body)" stroke-width="1.5" fill="none"/></marker>
+          <marker id="red-arrow" orient="auto" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="12" refX="8" refY="6"><path style="marker-end:none" d="M1 1.5 8 6l-7 4.5" stroke="var(--accent)" stroke-width="2" fill="none"/></marker>
+        </defs>
+      </svg>
+      <svg class="wires wide" viewBox="0 0 1000 360" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M185 129H226"/><path d="M380 129H421"/>
+        <path class="affected" d="M596 129V74Q596 64 606 64H616"/>
+        <path d="M575 129H596V184Q596 194 606 194H616"/>
+        <circle cx="596" cy="129" r="3"/>
+        <path d="M770 64H811"/><path d="M770 194H811"/>
+        <path class="dashed" d="M425 300H317Q305 300 305 288V175"/>
+        <path class="dashed" d="M500 258V175"/>
+        <path class="dashed" d="M695 300V240"/>
+        <circle class="branch" cx="695" cy="300" r="3"/>
+        <path class="dashed feed" d="M575 300H974Q984 300 984 290V139Q984 129 974 129H705Q695 129 695 119V110"/>
+      </svg>
+      <svg class="wires handset" viewBox="0 0 350 540" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M91 98V116"/><path d="M91 192V197Q91 204 98 204H145Q152 204 152 211V218"/>
+        <path class="affected" d="M175 314H107Q98 314 98 323V330"/>
+        <path d="M175 294V314H243Q252 314 252 323V330"/>
+        <circle cx="175" cy="314" r="3"/>
+        <path d="M98 406V444"/><path d="M252 406V444"/>
+        <path class="dashed" d="M259 98V156H162"/>
+        <path class="dashed" d="M259 156V197Q259 204 252 204H205Q198 204 198 211V218"/>
+        <circle class="branch" cx="259" cy="156" r="3"/>
+        <path class="dashed" d="M325.5 62H329Q337 62 337 70V361Q337 370 328 370H319"/>
+        <path class="dashed feed" d="M259 26V21Q259 13 251 13H21Q13 13 13 21V361Q13 370 22 370H31"/>
+      </svg>
+      <div class="node web"><svg class="icon" aria-hidden="true"><use href="#browser"/></svg>Web app</div>
+      <div class="node api"><svg class="icon" aria-hidden="true"><use href="#gateway"/></svg>API gateway</div>
+      <div class="node checkout"><svg class="icon" aria-hidden="true"><use href="#checkout-icon"/></svg>Checkout service</div>
+      <div class="node token" tabindex="0" aria-label="Token service, failing" aria-describedby="pool" role="group"><svg class="icon" aria-hidden="true"><use href="#key"/></svg>Token service<span class="tooltip" role="tooltip" id="pool">Pool 200 → 20</span></div>
+      <div class="node vault"><svg class="icon" aria-hidden="true"><use href="#db"/></svg>Vault database</div>
+      <div class="node risk"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg>Risk service</div>
+      <div class="node store"><svg class="icon" aria-hidden="true"><use href="#store-icon"/></svg>Feature store</div>
+      <div class="node config"><svg class="icon" aria-hidden="true"><use href="#controls"/></svg><span class="change-id" aria-hidden="true">Change 4471</span>Config service</div>
+    </figure>
+  </section>
+
+  <section class="chapter" id="timeline" aria-labelledby="timeline-title">
+    <div class="section-head"><h2 id="timeline-title"><span class="num">02</span>Timeline <span class="zone">AEDT</span></h2></div>
+    <form class="review">
+      <div class="history">
+        <p class="hint"><svg class="icon" aria-hidden="true"><use href="#cursor"/></svg>Select an event to highlight it on the <a href="#chart">chart</a>.</p>
+        <ol class="events" aria-label="Select an event to highlight its time on the error rate chart">
+          <li><label><input class="sr" type="radio" name="event" id="at1358"><time>13:58</time><span>Config change 4471 merged. One shared key sets the pool size for all services.</span></label><a class="jump" href="#chart" aria-label="View selected event on chart"><svg class="icon" aria-hidden="true"><use href="#to-plot"/></svg></a></li>
+          <li><label><input class="sr" type="radio" name="event" id="at1402"><time>14:02</time><span>Token service restarts with a pool of 20. Errors start.</span></label><a class="jump" href="#chart" aria-label="View selected event on chart"><svg class="icon" aria-hidden="true"><use href="#to-plot"/></svg></a></li>
+          <li><label class="landmark"><input class="sr" type="radio" name="event" id="at1406"><time>14:06</time><span>First alert. Checkout error rate above 5%.</span></label><a class="jump" href="#chart" aria-label="View selected event on chart"><svg class="icon" aria-hidden="true"><use href="#to-plot"/></svg></a></li>
+          <li><label><input class="sr" type="radio" name="event" id="at1411"><time>14:11</time><span>On-call engineer joins. Suspects the risk service.</span></label><a class="jump" href="#chart" aria-label="View selected event on chart"><svg class="icon" aria-hidden="true"><use href="#to-plot"/></svg></a></li>
+          <li><label><input class="sr" type="radio" name="event" id="at1423"><time>14:23</time><span>Risk service ruled out. Token service latency at 9 s.</span></label><a class="jump" href="#chart" aria-label="View selected event on chart"><svg class="icon" aria-hidden="true"><use href="#to-plot"/></svg></a></li>
+          <li><label class="landmark"><input class="sr" type="radio" name="event" id="at1431"><time>14:31</time><span>Config change 4471 found in the deploy log.</span></label><a class="jump" href="#chart" aria-label="View selected event on chart"><svg class="icon" aria-hidden="true"><use href="#to-plot"/></svg></a></li>
+          <li><label class="landmark"><input class="sr" type="radio" name="event" id="at1438"><time>14:38</time><span>Revert pushed.</span></label><a class="jump" href="#chart" aria-label="View selected event on chart"><svg class="icon" aria-hidden="true"><use href="#to-plot"/></svg></a></li>
+          <li><label><input class="sr" type="radio" name="event" id="at1449"><time>14:49</time><span>Error rate back under 0.1%. Incident closed.</span></label><a class="jump" href="#chart" aria-label="View selected event on chart"><svg class="icon" aria-hidden="true"><use href="#to-plot"/></svg></a></li>
+        </ol>
+      </div>
+
+      <figure class="chart" id="chart" aria-labelledby="chart-title">
+        <h3 id="chart-title">Error rate by minute</h3>
+        <div class="peak">Peak <strong>38%</strong></div>
+        <div class="legend"><span><span class="swatch"></span>Incident window · 14:02–14:49 AEDT</span></div>
+        <div class="plot">
+          <div class="shade"></div>
+          <div class="level" style="--y:0%"><span>40%</span></div>
+          <div class="level" style="--y:25%"><span>30%</span></div>
+          <div class="level" style="--y:50%"><span>20%</span></div>
+          <div class="level" style="--y:75%"><span>10%</span></div>
+          <div class="level" style="--y:100%"><span>0%</span></div>
+          <span class="tick" style="--x:3.8462%">14:00</span>
+          <span class="tick" style="--x:23.0769%">14:10</span>
+          <span class="tick" style="--x:42.3077%">14:20</span>
+          <span class="tick" style="--x:61.5385%">14:30</span>
+          <span class="tick" style="--x:80.7692%">14:40</span>
+          <span class="tick" style="--x:100%">14:50</span>
+          <svg viewBox="0 0 52 40" preserveAspectRatio="none" aria-hidden="true">
+            <defs><linearGradient id="area" x2="0" y2="1"><stop stop-color="var(--accent)" stop-opacity=".12"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+            <path d="M2 39.9 7 28 12 9 17 2 22 4 27 5 32 7 37 10 42 31 47 38.8 52 39.9V40H2Z" fill="url(#area)"/>
+            <polyline points="2,39.9 7,28 12,9 17,2 22,4 27,5 32,7 37,10 42,31 47,38.8 52,39.9" vector-effect="non-scaling-stroke" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"/>
+          </svg>
+          <div class="event-line merge" style="--x:0%;--align:0%"><b data-time="13:58">Config merged</b></div>
+          <div class="event-line start" style="--x:7.6923%;--align:-10%"><b data-time="14:02">Errors start</b></div>
+          <div class="event-line key alert" style="--x:15.3846%"><b data-time="14:06">Alert</b></div>
+          <div class="event-line join" style="--x:25%;--align:-34%"><b data-time="14:11">On-call joins</b></div>
+          <div class="event-line risk-out" style="--x:48.0769%"><b data-time="14:23">Risk ruled out</b></div>
+          <div class="event-line key found" style="--x:63.4615%"><b data-time="14:31">Cause found</b></div>
+          <div class="event-line key revert" style="--x:76.9231%"><b data-time="14:38">Revert</b></div>
+          <div class="event-line close" style="--x:98.0769%;--align:-98%"><b data-time="14:49">Closed</b></div>
+          <span class="point side left edge" role="img" tabindex="0" aria-label="14:00, 0.1%" style="--x:3.8462%;--y:99.75%"><span class="tooltip">14:00 <b>0.1%</b></span></span>
+          <span class="point side left" role="img" tabindex="0" aria-label="14:05, 12%" style="--x:13.4615%;--y:70%"><span class="tooltip">14:05 <b>12%</b></span></span>
+          <span class="point" role="img" tabindex="0" aria-label="14:10, 31%" style="--x:23.0769%;--y:22.5%;--tip:49%"><span class="tooltip">14:10 <b>31%</b></span></span>
+          <span class="point peak-mark" role="img" tabindex="0" aria-label="14:15, 38%" style="--x:32.6923%;--y:5%"><span class="tooltip">14:15 <b>38%</b></span></span>
+          <span class="point" role="img" tabindex="0" aria-label="14:20, 36%" style="--x:42.3077%;--y:10%"><span class="tooltip">14:20 <b>36%</b></span></span>
+          <span class="point" role="img" tabindex="0" aria-label="14:25, 35%" style="--x:51.9231%;--y:12.5%"><span class="tooltip">14:25 <b>35%</b></span></span>
+          <span class="point" role="img" tabindex="0" aria-label="14:30, 33%" style="--x:61.5385%;--y:17.5%;--tip:-26%"><span class="tooltip">14:30 <b>33%</b></span></span>
+          <span class="point" role="img" tabindex="0" aria-label="14:35, 30%" style="--x:71.1538%;--y:25%;--tip:-49%"><span class="tooltip">14:35 <b>30%</b></span></span>
+          <span class="point side right" role="img" tabindex="0" aria-label="14:40, 9%" style="--x:80.7692%;--y:77.5%"><span class="tooltip">14:40 <b>9%</b></span></span>
+          <span class="point side right edge" role="img" tabindex="0" aria-label="14:45, 1.2%" style="--x:90.3846%;--y:97%"><span class="tooltip">14:45 <b>1.2%</b></span></span>
+          <span class="point end" role="img" tabindex="0" aria-label="14:50, 0.1%" style="--x:100.0000%;--y:99.75%"><span class="tooltip">14:50 <b>0.1%</b></span></span>
+        </div>
+        <div class="chart-controls">
+          <button class="reset" type="reset">Clear selection</button>
+          <details class="data">
+            <summary>View error rates</summary>
+            <table>
+              <thead><tr><th scope="col">Time (AEDT)</th><th scope="col">Error rate</th></tr></thead>
+              <tbody>
+                <tr><td>14:00</td><td>0.1%</td></tr>
+                <tr><td>14:05</td><td>12%</td></tr>
+                <tr><td>14:10</td><td>31%</td></tr>
+                <tr><td>14:15</td><td>38%</td></tr>
+                <tr><td>14:20</td><td>36%</td></tr>
+                <tr><td>14:25</td><td>35%</td></tr>
+                <tr><td>14:30</td><td>33%</td></tr>
+                <tr><td>14:35</td><td>30%</td></tr>
+                <tr><td>14:40</td><td>9%</td></tr>
+                <tr><td>14:45</td><td>1.2%</td></tr>
+                <tr><td>14:50</td><td>0.1%</td></tr>
+              </tbody>
+            </table>
+          </details>
+        </div>
+      </figure>
+    </form>
+  </section>
+  <aside class="cause" aria-labelledby="cause-title">
+    <h3 id="cause-title"><svg class="icon" aria-hidden="true"><use href="#controls"/></svg>Root cause</h3>
+    <p>Config change <strong>4471</strong> used one pool key for all services. It cut the token service’s pool from the required <strong>200 connections</strong> to <strong>20</strong>. No check compared the new value with each service’s floor.</p>
+  </aside>
+  <section class="chapter" id="actions" aria-labelledby="actions-title">
+    <div class="section-head"><h2 id="actions-title"><span class="num">03</span>What we change</h2></div>
+    <div class="fix">
+      <table aria-label="Actions, owners and due dates">
+        <thead><tr><th scope="col">#</th><th scope="col">Action</th><th scope="col">Owner</th><th scope="col">Due date</th></tr></thead>
+        <tbody>
+          <tr><td>01</td><td>Each service owns its pool key.</td><td>Platform</td><td>20 November</td></tr>
+          <tr><td>02</td><td>Config push checks <span class="nowrap">per-service</span> floors.</td><td>Platform</td><td>1 December</td></tr>
+          <tr><td>03</td><td>Alert on token service latency above 1 s.</td><td>Payments</td><td>10 November</td></tr>
+        </tbody>
+      </table>
+      <figure class="example">
+        <figcaption>Example of the fix <span>YAML</span></figcaption>
+        <pre><code><span>token-service</span>:
+  <span>pool</span>:
+<span class="setting">    <span>size</span>: <b>200</b></span>
+    <span>floor</span>: <b>150</b></code></pre>
+      </figure>
+    </div>
+  </section>
+</main>
+<footer class="wrap"><span>Kestrel Pay · Platform team</span><a href="#overview">Back to top <span aria-hidden="true">↑</span></a></footer>
+</body>
+</html>

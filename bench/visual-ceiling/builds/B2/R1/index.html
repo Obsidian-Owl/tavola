@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Incident review: checkout outage, 3 November 2026 | Kestrel Pay</title>
+</head>
+<body>
+  <header id="top">
+    <p>
+      <strong>Kestrel Pay</strong> &ensp; / &ensp; Incident review<br>
+      <small>By the platform team for engineering and support leads</small>
+    </p>
+    <h1>Checkout outage</h1>
+    <p><mark><strong>SEV-1</strong></mark> &ensp; · &ensp; <time datetime="2026-11-03">3&nbsp;November&nbsp;2026</time> &ensp; · &ensp; <strong><time datetime="PT47M">47&nbsp;minutes</time></strong></p>
+    <p>
+      Card checkout failed from <time datetime="14:02">14:02</time> to <time datetime="14:49">14:49</time>&nbsp;AEDT.<br>
+      At the peak, <strong>38%</strong> of payment attempts failed.
+    </p>
+    <p>
+      Config push <strong>4471</strong> caused the outage.<br>
+      It cut the token service’s pool from <strong>200</strong> to <strong>20</strong> connections.
+    </p>
+  </header>
+  <main>
+    <section id="impact">
+      <h2>Impact</h2>
+      <table aria-label="Checkout impact">
+        <tbody>
+          <tr>
+            <td><strong><data value="61240">61,240</data></strong><br>Failed payments&emsp;</td>
+            <td><strong><data value="4912">4,912</data></strong><br>Merchants affected</td>
+          </tr>
+          <tr>
+            <td><strong>38%</strong><br>Peak failure rate&emsp;</td>
+            <td><strong><time datetime="PT47M">47&nbsp;minutes</time></strong><br>Duration</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr><td colspan="2"><p><strong>AUD&nbsp;0</strong> in refunds owed &ensp;·&ensp; No double charges</p></td></tr>
+        </tfoot>
+      </table>
+    </section>
+    <nav aria-label="In this review">
+      <a href="#diagram">System</a> &ensp;
+      <a href="#timeline">Timeline</a> &ensp;
+      <a href="#chart">Error&nbsp;rate</a> &ensp;
+      <a href="#cause">Cause</a> &ensp;
+      <a href="#actions">Actions</a>
+    </nav>
+    <section id="diagram">
+      <h2>System <small>at <time datetime="14:23">14:23</time> AEDT</small></h2>
+      <figure>
+        <table aria-label="Checkout dependencies and findings">
+          <caption>
+            <strong>Web app</strong><br>
+            <small>↓ calls</small><br>
+            <strong>API gateway</strong><br>
+            <small>↓ calls</small><br>
+            <strong>Checkout service</strong>
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col" id="token-service" title="Config change 4471 cut the pool from 200 connections to 20. Latency reached 9 s at 14:23 AEDT.">
+                <small>↙ calls</small><br>
+                <mark>Token service</mark><br>
+                <small>9&nbsp;s latency</small><br>
+                <small>↓ reads</small>
+              </th>
+              <th scope="col">
+                <small>calls ↘</small><br>
+                Risk service<br>
+                <small>Ruled out</small><br>
+                <small>↓ reads</small>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>&emsp;Vault database&emsp;</td>
+              <td>&emsp;Feature store&emsp;</td>
+            </tr>
+          </tbody>
+        </table>
+        <figcaption>
+          <p><strong>Config service</strong> → pushes to every service<br>
+          Token service pool &ensp; 200 → <strong>20</strong> connections</p>
+        </figcaption>
+      </figure>
+    </section>
+    <section id="timeline">
+      <h2>Timeline <small>(AEDT)</small></h2>
+      <p>Select a time or event to mark it in the <a href="#chart">rate table</a>.</p>
+      <table aria-label="Incident timeline in AEDT">
+        <tbody>
+          <tr>
+            <th scope="row"><label for="event-1358" id="event-1358-time" title="Mark 13:58 in the error rate table"><time datetime="13:58">13:58</time>&nbsp;<span aria-hidden="true">↓</span></label>&ensp;</th>
+            <td><label for="event-1358" id="event-1358-text">Config change 4471 merged.<br><small>One shared key set all service pool sizes.</small></label></td>
+          </tr>
+          <tr>
+            <th scope="row"><label for="event-1402" id="event-1402-time" title="Mark 14:02 in the error rate table"><time datetime="14:02">14:02</time>&nbsp;<span aria-hidden="true">↓</span></label>&ensp;</th>
+            <td><label for="event-1402" id="event-1402-text">The token service restarted.<br><small>Errors began with a pool of 20 connections.</small></label></td>
+          </tr>
+          <tr>
+            <th scope="row"><label for="event-1406" id="event-1406-time" title="Mark 14:06 in the error rate table"><time datetime="14:06">14:06</time>&nbsp;<span aria-hidden="true">↓</span></label>&ensp;</th>
+            <td><label for="event-1406" id="event-1406-text"><strong>First alert.</strong><br><small>The checkout error rate exceeded 5%.</small></label></td>
+          </tr>
+          <tr>
+            <th scope="row"><label for="event-1411" id="event-1411-time" title="Mark 14:11 in the error rate table"><time datetime="14:11">14:11</time>&nbsp;<span aria-hidden="true">↓</span></label>&ensp;</th>
+            <td><label for="event-1411" id="event-1411-text">The on-call engineer joined.<br><small>They suspected the risk service.</small></label></td>
+          </tr>
+          <tr>
+            <th scope="row"><label for="event-1423" id="event-1423-time" title="Mark 14:23 in the error rate table"><time datetime="14:23">14:23</time>&nbsp;<span aria-hidden="true">↓</span></label>&ensp;</th>
+            <td><label for="event-1423" id="event-1423-text">The team ruled out the risk service.<br><small>Token service latency reached 9&nbsp;s.</small></label></td>
+          </tr>
+          <tr>
+            <th scope="row"><label for="event-1431" id="event-1431-time" title="Mark 14:31 in the error rate table"><time datetime="14:31">14:31</time>&nbsp;<span aria-hidden="true">↓</span></label>&ensp;</th>
+            <td><label for="event-1431" id="event-1431-text"><strong>Cause found.</strong><br><small>The deploy log showed change 4471.</small></label></td>
+          </tr>
+          <tr>
+            <th scope="row"><label for="event-1438" id="event-1438-time" title="Mark 14:38 in the error rate table"><time datetime="14:38">14:38</time>&nbsp;<span aria-hidden="true">↓</span></label>&ensp;</th>
+            <td><label for="event-1438" id="event-1438-text"><strong>Revert pushed.</strong><br><small>The next reading was 9% at <time datetime="14:40">14:40</time>.</small></label></td>
+          </tr>
+          <tr>
+            <th scope="row"><label for="event-1449" id="event-1449-time" title="Mark 14:49 in the error rate table"><time datetime="14:49">14:49</time>&nbsp;<span aria-hidden="true">↓</span></label>&ensp;</th>
+            <td><label for="event-1449" id="event-1449-text">Incident closed.<br><small>The error rate fell below 0.1%.</small></label></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section id="chart">
+      <h2>Error rate by minute</h2>
+      <p>
+        Outage <mark><time datetime="14:02">14:02</time>–<time datetime="14:49">14:49</time></mark> AEDT &ensp;·&ensp; <strong>38%</strong> peak at <time datetime="14:15">14:15</time>
+      </p>
+      <p id="readings">
+        Readings every five minutes. Alert above <strong>5%</strong>.<br>
+        <small>Meter colours show which readings exceeded the threshold.</small>
+      </p>
+      <table aria-label="Checkout error rates and events in AEDT" aria-describedby="readings">
+        <caption>
+          <input type="radio" name="event" id="event-1358" value="13:58" aria-labelledby="event-1358-time event-1358-text">
+          <label for="event-1358"><time datetime="13:58">13:58</time> &nbsp;Change 4471 merged before the first reading</label>
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Time</th>
+            <th scope="col">Rate</th>
+            <th scope="col">0–40%</th>
+            <th scope="col" id="event-column">Between readings</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr id="point-1400" title="14:00 AEDT · 0.1% of payment attempts failed">
+            <th scope="row"><time datetime="14:00">14:00</time>&ensp;</th>
+            <td>0.1%&ensp;</td>
+            <td><meter title="14:00 AEDT · 0.1% of payment attempts failed" min="0" max="40" low="5" high="5" optimum="0" value="0.1" aria-label="Error rate at 14:00 AEDT" aria-valuetext="0.1% of payment attempts failed">0.1%</meter>&ensp;</td>
+            <td headers="event-column" title="14:02 AEDT · Errors began with 20 token service connections.">
+              <input type="radio" name="event" id="event-1402" value="14:02" aria-labelledby="event-1402-time event-1402-text">
+              <label for="event-1402"><mark><time datetime="14:02">14:02</time></mark> &nbsp;Errors began</label>
+            </td>
+          </tr>
+          <tr id="point-1405" title="14:05 AEDT · 12% of payment attempts failed">
+            <th scope="row"><time datetime="14:05">14:05</time>&ensp;</th>
+            <td>12%&ensp;</td>
+            <td><meter title="14:05 AEDT · 12% of payment attempts failed" min="0" max="40" low="5" high="5" optimum="0" value="12" aria-label="Error rate at 14:05 AEDT" aria-valuetext="12% of payment attempts failed">12%</meter>&ensp;</td>
+            <td headers="event-column" title="14:06 AEDT · First alert for a checkout error rate above 5%.">
+              <input type="radio" name="event" id="event-1406" value="14:06" aria-labelledby="event-1406-time event-1406-text">
+              <label for="event-1406"><time datetime="14:06">14:06</time> &nbsp;<strong>First alert</strong></label>
+            </td>
+          </tr>
+          <tr id="point-1410" title="14:10 AEDT · 31% of payment attempts failed">
+            <th scope="row"><time datetime="14:10">14:10</time>&ensp;</th>
+            <td>31%&ensp;</td>
+            <td><meter title="14:10 AEDT · 31% of payment attempts failed" min="0" max="40" low="5" high="5" optimum="0" value="31" aria-label="Error rate at 14:10 AEDT" aria-valuetext="31% of payment attempts failed">31%</meter>&ensp;</td>
+            <td headers="event-column" title="14:11 AEDT · The on-call engineer suspected the risk service.">
+              <input type="radio" name="event" id="event-1411" value="14:11" aria-labelledby="event-1411-time event-1411-text">
+              <label for="event-1411"><time datetime="14:11">14:11</time> &nbsp;On-call joined</label>
+            </td>
+          </tr>
+          <tr id="point-1415" title="14:15 AEDT · 38% of payment attempts failed · Peak failure rate">
+            <th scope="row"><time datetime="14:15">14:15</time>&ensp;</th>
+            <td><strong>38%</strong>&ensp;</td>
+            <td colspan="2"><meter title="14:15 AEDT · 38% of payment attempts failed · Peak failure rate" min="0" max="40" low="5" high="5" optimum="0" value="38" aria-label="Error rate at 14:15 AEDT" aria-valuetext="38% of payment attempts failed">38%</meter>&emsp; <strong>← Peak</strong></td>
+          </tr>
+          <tr id="point-1420" title="14:20 AEDT · 36% of payment attempts failed">
+            <th scope="row"><time datetime="14:20">14:20</time>&ensp;</th>
+            <td>36%&ensp;</td>
+            <td><meter title="14:20 AEDT · 36% of payment attempts failed" min="0" max="40" low="5" high="5" optimum="0" value="36" aria-label="Error rate at 14:20 AEDT" aria-valuetext="36% of payment attempts failed">36%</meter>&ensp;</td>
+            <td headers="event-column" title="14:23 AEDT · Risk ruled out. Token service latency reached 9 s.">
+              <input type="radio" name="event" id="event-1423" value="14:23" aria-labelledby="event-1423-time event-1423-text">
+              <label for="event-1423"><time datetime="14:23">14:23</time> &nbsp;Risk ruled out</label>
+            </td>
+          </tr>
+          <tr id="point-1425" title="14:25 AEDT · 35% of payment attempts failed">
+            <th scope="row"><time datetime="14:25">14:25</time>&ensp;</th>
+            <td>35%&ensp;</td>
+            <td><meter title="14:25 AEDT · 35% of payment attempts failed" min="0" max="40" low="5" high="5" optimum="0" value="35" aria-label="Error rate at 14:25 AEDT" aria-valuetext="35% of payment attempts failed">35%</meter>&ensp;</td>
+            <td title=""></td>
+          </tr>
+          <tr id="point-1430" title="14:30 AEDT · 33% of payment attempts failed">
+            <th scope="row"><time datetime="14:30">14:30</time>&ensp;</th>
+            <td>33%&ensp;</td>
+            <td><meter title="14:30 AEDT · 33% of payment attempts failed" min="0" max="40" low="5" high="5" optimum="0" value="33" aria-label="Error rate at 14:30 AEDT" aria-valuetext="33% of payment attempts failed">33%</meter>&ensp;</td>
+            <td headers="event-column" title="14:31 AEDT · The team found config change 4471 in the deploy log.">
+              <input type="radio" name="event" id="event-1431" value="14:31" aria-labelledby="event-1431-time event-1431-text">
+              <label for="event-1431"><time datetime="14:31">14:31</time> &nbsp;<strong>Cause found</strong></label>
+            </td>
+          </tr>
+          <tr id="point-1435" title="14:35 AEDT · 30% of payment attempts failed">
+            <th scope="row"><time datetime="14:35">14:35</time>&ensp;</th>
+            <td>30%&ensp;</td>
+            <td><meter title="14:35 AEDT · 30% of payment attempts failed" min="0" max="40" low="5" high="5" optimum="0" value="30" aria-label="Error rate at 14:35 AEDT" aria-valuetext="30% of payment attempts failed">30%</meter>&ensp;</td>
+            <td headers="event-column" title="14:38 AEDT · Revert pushed between the 14:35 reading (30%) and the 14:40 reading (9%).">
+              <input type="radio" name="event" id="event-1438" value="14:38" aria-labelledby="event-1438-time event-1438-text">
+              <label for="event-1438"><time datetime="14:38">14:38</time> &nbsp;<strong>Revert pushed</strong></label>
+            </td>
+          </tr>
+          <tr id="point-1440" title="14:40 AEDT · 9% of payment attempts failed">
+            <th scope="row"><time datetime="14:40">14:40</time>&ensp;</th>
+            <td>9%&ensp;</td>
+            <td><meter title="14:40 AEDT · 9% of payment attempts failed" min="0" max="40" low="5" high="5" optimum="0" value="9" aria-label="Error rate at 14:40 AEDT" aria-valuetext="9% of payment attempts failed">9%</meter>&ensp;</td>
+            <td title=""></td>
+          </tr>
+          <tr id="point-1445" title="14:45 AEDT · 1.2% of payment attempts failed">
+            <th scope="row"><time datetime="14:45">14:45</time>&ensp;</th>
+            <td>1.2%&ensp;</td>
+            <td><meter title="14:45 AEDT · 1.2% of payment attempts failed" min="0" max="40" low="5" high="5" optimum="0" value="1.2" aria-label="Error rate at 14:45 AEDT" aria-valuetext="1.2% of payment attempts failed">1.2%</meter>&ensp;</td>
+            <td headers="event-column" title="14:49 AEDT · The error rate fell below 0.1%. Incident closed.">
+              <input type="radio" name="event" id="event-1449" value="14:49" aria-labelledby="event-1449-time event-1449-text">
+              <label for="event-1449"><mark><time datetime="14:49">14:49</time></mark> &nbsp;Closed</label>
+            </td>
+          </tr>
+          <tr id="point-1450" title="14:50 AEDT · 0.1% of payment attempts failed">
+            <th scope="row"><time datetime="14:50">14:50</time>&ensp;</th>
+            <td>0.1%&ensp;</td>
+            <td><meter title="14:50 AEDT · 0.1% of payment attempts failed" min="0" max="40" low="5" high="5" optimum="0" value="0.1" aria-label="Error rate at 14:50 AEDT" aria-valuetext="0.1% of payment attempts failed">0.1%</meter>&ensp;</td>
+            <td title=""></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section id="cause">
+      <h2>Root cause</h2>
+      <p><strong>One shared key set every service’s pool size.</strong></p>
+      <p>
+        The token service needs <strong>200 connections</strong>.<br>
+        Change 4471 set the pool to <mark><strong>20 connections</strong></mark>.
+      </p>
+      <p>No check compared the size with each service’s floor.</p>
+      <h3>Example of the fix</h3>
+      <pre><code class="language-yaml">token-service:
+  pool:
+    size: <strong>200</strong>
+    floor: <strong>150</strong></code></pre>
+    </section>
+    <section id="actions">
+      <h2>What we change</h2>
+      <table aria-label="Corrective actions by due date">
+        <thead>
+          <tr><th scope="col">Due date</th><th scope="col">Owner</th><th scope="col">Action</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><time datetime="11-10">10&nbsp;November</time></th>
+            <td>&nbsp;&nbsp;Payments&nbsp;&nbsp;</td>
+            <td>Alert on token service latency above 1&nbsp;s.</td>
+          </tr>
+          <tr>
+            <th scope="row"><time datetime="11-20">20&nbsp;November</time></th>
+            <td>&nbsp;&nbsp;Platform&nbsp;&nbsp;</td>
+            <td>Give each service its&nbsp;own&nbsp;pool&nbsp;key.</td>
+          </tr>
+          <tr>
+            <th scope="row"><time datetime="12-01">1&nbsp;December</time></th>
+            <td>&nbsp;&nbsp;Platform&nbsp;&nbsp;</td>
+            <td>Check each pool floor on&nbsp;every&nbsp;config&nbsp;push.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+  <footer>
+    <p><a href="#top">↑ Back to top</a> &ensp; · &ensp; <a href="#impact">Impact</a> &ensp; · &ensp; <a href="#timeline">Timeline</a></p>
+  </footer>
+</body>
+</html>
