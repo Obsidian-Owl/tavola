@@ -545,6 +545,12 @@ th[aria-sort="descending"] .tav-sort::after {
   margin: 0 0 1.6em;
 }
 
+/* The browser skips the layout of a table off screen, so a long file shows its first screen sooner. */
+.tav-dataset {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
+
 .tav-dataset-caption {
   caption-side: top;
   display: grid;
