@@ -14,8 +14,10 @@ export function toTrendPoints(values: readonly number[]): [number, number][] {
   const low = Math.min(...values);
   const high = Math.max(...values);
   const step = values.length > 1 ? WIDTH / (values.length - 1) : 0;
+  // Halves keep the range finite for values near the largest number (FR-009 allows any number).
+  const range = high / 2 - low / 2;
   return values.map((value, index) => {
-    const share = high === low ? 0.5 : (value - low) / (high - low);
+    const share = range === 0 ? 0.5 : (value / 2 - low / 2) / range;
     return [index * step, MARGIN + (1 - share) * (HEIGHT - 2 * MARGIN)];
   });
 }

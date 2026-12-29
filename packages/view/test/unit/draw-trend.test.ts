@@ -19,4 +19,8 @@ describe("toTrendPoints", () => {
     expect(points.map(([, down]) => down)).toEqual([22, 2, 12]);
     expect(points.at(-1)?.[0]).toBe(100);
   });
+
+  it("draws values near the largest number without overflow", () => {
+    expect(toTrendPoints([-1e308, 0, 1e308]).map(([, down]) => down)).toEqual([22, 12, 2]);
+  });
 });
