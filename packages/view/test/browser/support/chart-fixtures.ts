@@ -11,7 +11,10 @@ export function readChartFixture(name: string): ViewerFile {
 
 /** A file with one scatter chart of `count` points, built in memory so that no large fixture sits on disk. */
 export function buildScatterFile(count: number): ViewerFile {
-  const rows = Array.from({ length: count }, (_, index) => `    ${index},${(index * 7) % 101}`);
+  const rows = Array.from(
+    { length: count },
+    (_value, index) => `    ${index},${(index * 7) % 101}`,
+  );
   const text = [
     "---",
     'tavola: "1.0"',
