@@ -14,6 +14,7 @@
       "default": "./dist/index.js"
     }
   },
+  "sideEffects": false,
   "dependencies": {
     "@tavola/assets": "workspace:*",
     "@tavola/schemas": "workspace:*",
