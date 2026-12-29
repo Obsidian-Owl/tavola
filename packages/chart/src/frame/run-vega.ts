@@ -88,6 +88,8 @@ if (
   typeof Reflect.get(globalThis, "importScripts") === "function"
 ) {
   globalThis.addEventListener("message", (event: MessageEvent) => {
+    // Only the frame that made this Worker can post to it, and its messages have an empty origin.
+    if (event.origin !== "") return;
     void answerMessage(event);
   });
 }
