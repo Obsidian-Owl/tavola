@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Wattle Grid · Network operations</title>
+</head>
+<body>
+<header>
+<h1>Wattle Grid: network operations</h1>
+<p>For the control room. Five regions: North, Central, South, Coast and Highlands. Snapshot at <time>18:00</time>.</p>
+<p><strong>Status at 18:00:</strong> no region above the 90% alert line. Central is closest at 88.2% of capacity. 11 outages open.</p>
+<p><small>All numbers are made up for this test. This page has no script, so it shows the fixed 18:00 snapshot of the simulated feed and does not update.</small></p>
+</header>
+<main>
+<section id="all" aria-labelledby="h-all">
+<h2 id="h-all">All regions at 18:00</h2>
+<nav aria-label="Controls">
+<p><strong>Region filter:</strong> <strong aria-current="page">All regions</strong> · <a href="#region-north">North</a> · <a href="#region-central">Central</a> · <a href="#region-south">South</a> · <a href="#region-coast">Coast</a> · <a href="#region-highlands">Highlands</a><br>
+<strong>Time range:</strong> <a href="#range-6h">6 hours</a> · <a href="#range-24h">24 hours</a> · <a href="#range-7d">7 days</a><br>
+<strong>Outages by region:</strong> <a href="#outages-north">North</a> · <a href="#outages-central">Central</a> · <a href="#outages-south">South</a> · <a href="#outages-coast">Coast</a> · <a href="#outages-highlands">Highlands</a></p>
+</nav>
+<h3>Key figures</h3>
+<dl>
+<dt>Network load</dt><dd><data value="7320">7,320 MW</data></dd>
+<dt>Regions</dt><dd>5</dd>
+<dt>Highest load</dt><dd>Central, 2,910 MW</dd>
+<dt>Highest renewables share</dt><dd>Highlands, 74%</dd>
+<dt>Outages</dt><dd>11 in all: Central 5, Highlands 3, North 2, South 1. Coast has none.</dd>
+<dt>Alerts</dt><dd>None at 18:00. The alert line is 90% of capacity. Central reaches 91% at <time>18:00:14</time> in the feed.</dd>
+</dl>
+<h3>Load against capacity</h3>
+<ul>
+<li><a href="#region-north">North</a>: <meter id="meter-north" min="0" max="1600" low="1200" high="1440" optimum="0" value="1240">1,240 of 1,600 MW</meter> 1,240 of 1,600 MW, 77.5%</li>
+<li><a href="#region-central">Central</a>: <meter id="meter-central" min="0" max="3300" low="2475" high="2970" optimum="0" value="2910">2,910 of 3,300 MW</meter> 2,910 of 3,300 MW, 88.2%</li>
+<li><a href="#region-south">South</a>: <meter id="meter-south" min="0" max="2000" low="1500" high="1800" optimum="0" value="1580">1,580 of 2,000 MW</meter> 1,580 of 2,000 MW, 79.0%</li>
+<li><a href="#region-coast">Coast</a>: <meter id="meter-coast" min="0" max="1400" low="1050" high="1260" optimum="0" value="980">980 of 1,400 MW</meter> 980 of 1,400 MW, 70.0%</li>
+<li><a href="#region-highlands">Highlands</a>: <meter id="meter-highlands" min="0" max="900" low="675" high="810" optimum="0" value="610">610 of 900 MW</meter> 610 of 900 MW, 67.8%</li>
+</ul>
+<p>The alert line is at 90% of each region's capacity.</p>
+<h3>Map of regions by load</h3>
+<figure>
+<img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20412%20440%22%20width%3D%22340%22%20height%3D%22363%22%3E%3Cpath%20d%3D%22M200%2060L216.9%2051.9L234.4%2045.4L252.4%2040.2L270%2034L287.4%2038.4L304.3%2044.2L321.6%2048.6L338%2056L343%2073.1L350.3%2089.3L358.7%20105L364%20122L343.7%20133.5L323.8%20145.7L304%20158L274.9%20164.4L246%20172L225%20161.1L204%20150L205%20119.9L202.2%2090Z%22%20fill%3D%22%233f8f8a%22%20stroke%3D%22%238a8f96%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ctext%20x%3D%22280%22%20y%3D%2286%22%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20text-anchor%3D%22middle%22%3ENorth%3C%2Ftext%3E%3Ctext%20x%3D%22280%22%20y%3D%22104%22%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2215%22%20font-weight%3D%22700%22%20text-anchor%3D%22middle%22%3E78%25%3C%2Ftext%3E%3Ctext%20x%3D%22280%22%20y%3D%22120%22%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2212%22%20text-anchor%3D%22middle%22%3E1%2C240%20MW%3C%2Ftext%3E%3Cpath%20d%3D%22M204%20150L225%20161.1L246%20172L274.9%20164.4L304%20158L307.8%20182.6L309.5%20207.5L314%20232L305%20256.1L292.5%20278.6L282%20302L255.6%20307.1L228.7%20309.3L202%20312L184.3%20299.1L167.3%20285.4L150%20272L159%20242L168%20212L178.8%20190.6L192.1%20170.7Z%22%20fill%3D%22%23e8a33d%22%20stroke%3D%22%238a8f96%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ctext%20x%3D%22236%22%20y%3D%22222%22%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20text-anchor%3D%22middle%22%3ECentral%3C%2Ftext%3E%3Ctext%20x%3D%22236%22%20y%3D%22240%22%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2215%22%20font-weight%3D%22700%22%20text-anchor%3D%22middle%22%3E88%25%3C%2Ftext%3E%3Ctext%20x%3D%22236%22%20y%3D%22256%22%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2212%22%20text-anchor%3D%22middle%22%3E2%2C910%20MW%3C%2Ftext%3E%3Cpath%20d%3D%22M108%20232L137.9%20221.7L168%20212L159%20242L150%20272L167.3%20285.4L184.3%20299.1L202%20312L228.7%20309.3L255.6%20307.1L282%20302L299.5%20318.1L318.8%20332L338%20346L323.9%20359.9L308.9%20373L294%20386L280.1%20395.7L265.1%20403.2L248.7%20407.8L234%20416L217.3%20412.8L200.1%20414.5L183.8%20408.7L167.1%20405.4L150%20406L138%20391.2L124%20378.4L111.7%20364L94.5%20354.2L84%20338L78%20321.9L70.8%20306.2L63.8%20290.4L66.8%20271.3L59.2%20255.8L50.8%20240.5L46%20224L77.1%20227.2Z%22%20fill%3D%22%233f8f8a%22%20stroke%3D%22%238a8f96%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ctext%20x%3D%22178%22%20y%3D%22317%22%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20text-anchor%3D%22middle%22%3ESouth%3C%2Ftext%3E%3Ctext%20x%3D%22178%22%20y%3D%22335%22%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2215%22%20font-weight%3D%22700%22%20text-anchor%3D%22middle%22%3E79%25%3C%2Ftext%3E%3Ctext%20x%3D%22178%22%20y%3D%22351%22%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2212%22%20text-anchor%3D%22middle%22%3E1%2C580%20MW%3C%2Ftext%3E%3Cpath%20d%3D%22M364%20122L371.9%20140.5L373.9%20161L384.8%20178.6L390%20198L386.2%20213.9L385.8%20230.7L381.4%20246.5L372.9%20261.4L372%20278L363.6%20295L357.6%20313.3L347.7%20329.6L338%20346L318.8%20332L299.5%20318.1L282%20302L292.5%20278.6L305%20256.1L314%20232L309.5%20207.5L307.8%20182.6L304%20158L323.8%20145.7L343.7%20133.5Z%22%20fill%3D%22%23245e70%22%20stroke%3D%22%238a8f96%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ctext%20x%3D%22336%22%20y%3D%22224%22%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20text-anchor%3D%22middle%22%3ECoast%3C%2Ftext%3E%3Ctext%20x%3D%22336%22%20y%3D%22242%22%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2215%22%20font-weight%3D%22700%22%20text-anchor%3D%22middle%22%3E70%25%3C%2Ftext%3E%3Ctext%20x%3D%22336%22%20y%3D%22258%22%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2212%22%20text-anchor%3D%22middle%22%3E980%20MW%3C%2Ftext%3E%3Cpath%20d%3D%22M40%2072L59.5%2067.6L73.6%2051.9L93.6%2048.5L111.5%2040.7L128%2030L146.6%2036L164.1%2044.8L181.5%2053.6L200%2060L202.2%2090L205%20119.9L204%20150L192.1%20170.7L178.8%20190.6L168%20212L137.9%20221.7L108%20232L77.1%20227.2L46%20224L41.1%20207.6L37%20191L33.9%20174.1L23.8%20159.3L22%20142L29.3%20125.2L31.8%20107.2L36.5%2089.8Z%22%20fill%3D%22%23245e70%22%20stroke%3D%22%238a8f96%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ctext%20x%3D%22106%22%20y%3D%22116%22%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20text-anchor%3D%22middle%22%3EHighlands%3C%2Ftext%3E%3Ctext%20x%3D%22106%22%20y%3D%22134%22%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2215%22%20font-weight%3D%22700%22%20text-anchor%3D%22middle%22%3E68%25%3C%2Ftext%3E%3Ctext%20x%3D%22106%22%20y%3D%22150%22%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2212%22%20text-anchor%3D%22middle%22%3E610%20MW%3C%2Ftext%3E%3C%2Fsvg%3E" width="340" height="363" usemap="#region-map" alt="Map of the five regions, coloured by load as a share of capacity. Central 88% is the hottest, then South 79%, North 78%, Coast 70% and Highlands 68%. Select a region to see its outages.">
+<map name="region-map">
+<area shape="poly" coords="165,50,179,43,193,37,208,33,223,28,237,32,251,36,265,40,279,46,283,60,289,74,296,87,300,101,284,110,267,120,251,130,227,136,203,142,186,133,168,124,169,99,167,74" href="#outages-north" alt="North: 1,240 MW, 78% of capacity. See its outages.">
+<area shape="poly" coords="168,124,186,133,203,142,227,136,251,130,254,151,255,171,259,191,252,211,241,230,233,249,211,253,189,255,167,257,152,247,138,236,124,224,131,200,139,175,148,157,159,141" href="#outages-central" alt="Central: 2,910 MW, 88% of capacity. See its outages.">
+<area shape="poly" coords="89,191,114,183,139,175,131,200,124,224,138,236,152,247,167,257,189,255,211,253,233,249,247,263,263,274,279,286,267,297,255,308,243,319,231,327,219,333,205,337,193,343,179,341,165,342,152,337,138,335,124,335,114,323,102,312,92,300,78,292,69,279,64,266,58,253,53,240,55,224,49,211,42,198,38,185,64,187" href="#outages-south" alt="South: 1,580 MW, 79% of capacity. See its outages.">
+<area shape="poly" coords="300,101,307,116,309,133,318,147,322,163,319,177,318,190,315,203,308,216,307,229,300,243,295,259,287,272,279,286,263,274,247,263,233,249,241,230,252,211,259,191,255,171,254,151,251,130,267,120,284,110" href="#outages-coast" alt="Coast: 980 MW, 70% of capacity. See its outages.">
+<area shape="poly" coords="33,59,49,56,61,43,77,40,92,34,106,25,121,30,135,37,150,44,165,50,167,74,169,99,168,124,159,141,148,157,139,175,114,183,89,191,64,187,38,185,34,171,31,158,28,144,20,131,18,117,24,103,26,88,30,74" href="#outages-highlands" alt="Highlands: 610 MW, 68% of capacity. See its outages.">
+</map>
+<figcaption>Colour shows load as a share of capacity: dark blue below 75%, teal 75% to 85%, amber 85% to 90%, red above 90%. The shapes are a sketch, not a survey. Select a region to see its outages.</figcaption>
+</figure>
+<h3 id="table">Regions at 18:00</h3>
+<p><strong>Sort by:</strong> <strong aria-current="true">Region, A to Z</strong> · <a href="#sort-load">Load, highest first</a> · <a href="#sort-capacity">Capacity, highest first</a> · <a href="#sort-use">Load as share of capacity, highest first</a> · <a href="#sort-outages">Outages, most first</a> · <a href="#sort-renewables">Renewables share, highest first</a></p>
+<table>
+<caption>Regions at 18:00, sorted by region, A to Z</caption>
+<thead><tr><th scope="col">Region</th><th scope="col">Load (MW)</th><th scope="col">Capacity (MW)</th><th scope="col"><abbr title="Load as a share of capacity">Used</abbr></th><th scope="col">Outages</th><th scope="col">Renew&shy;ables</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="#outages-central">Central</a></th><td>2,910</td><td>3,300</td><td>88.2%</td><td>5</td><td>28%</td></tr>
+<tr><th scope="row"><a href="#outages-coast">Coast</a></th><td>980</td><td>1,400</td><td>70.0%</td><td>0</td><td>63%</td></tr>
+<tr><th scope="row"><a href="#outages-highlands">Highlands</a></th><td>610</td><td>900</td><td>67.8%</td><td>3</td><td>74%</td></tr>
+<tr><th scope="row"><a href="#outages-north">North</a></th><td>1,240</td><td>1,600</td><td>77.5%</td><td>2</td><td>41%</td></tr>
+<tr><th scope="row"><a href="#outages-south">South</a></th><td>1,580</td><td>2,000</td><td>79.0%</td><td>1</td><td>52%</td></tr>
+</tbody>
+</table>
+<h3>Load by hour, today, whole network</h3>
+<table>
+<caption>Network load by hour today, in MW</caption>
+<thead><tr><th scope="col">Hour</th><th scope="col">Network load (MW)</th></tr></thead>
+<tbody>
+<tr><th scope="row"><time>00:00</time></th><td>4,820</td></tr>
+<tr><th scope="row"><time>03:00</time></th><td>4,210</td></tr>
+<tr><th scope="row"><time>06:00</time></th><td>5,390</td></tr>
+<tr><th scope="row"><time>09:00</time></th><td>6,640</td></tr>
+<tr><th scope="row"><time>12:00</time></th><td>6,980</td></tr>
+<tr><th scope="row"><time>15:00</time></th><td>7,120</td></tr>
+<tr><th scope="row"><time>18:00</time></th><td>7,320</td></tr>
+</tbody>
+</table>
+<h3>Event log</h3>
+<ul>
+<li><time>18:00:00</time> Snapshot taken. Network load 7,320 MW.</li>
+<li><time>18:00:00</time> Open outages: Central 5, Highlands 3, North 2, South 1, Coast 0.</li>
+<li><time>18:00:00</time> No region above 90% of capacity. Central is highest at 88.2%.</li>
+</ul>
+<p>The live feed moves each region's load by a seeded step of −1% to +1% every 2 seconds, and may start or end an outage every 20 seconds. In the feed, Central reaches 91% of capacity at <time>18:00:14</time> and shows an alert. This page cannot run the feed.</p>
+</section>
+<hr>
+<section id="region-north" aria-labelledby="h-region-north">
+<h2 id="h-region-north">Filter: North</h2>
+<nav aria-label="Controls">
+<p><strong>Region filter:</strong> <a href="#all">All regions</a> · <strong aria-current="page">North</strong> · <a href="#region-central">Central</a> · <a href="#region-south">South</a> · <a href="#region-coast">Coast</a> · <a href="#region-highlands">Highlands</a><br>
+<strong>Time range:</strong> <a href="#range-6h">6 hours</a> · <a href="#range-24h">24 hours</a> · <a href="#range-7d">7 days</a><br>
+<strong>Outages by region:</strong> <a href="#outages-north">North</a> · <a href="#outages-central">Central</a> · <a href="#outages-south">South</a> · <a href="#outages-coast">Coast</a> · <a href="#outages-highlands">Highlands</a></p>
+</nav>
+<h3>North at 18:00</h3>
+<dl>
+<dt>Load</dt><dd><data value="1240">1,240 MW</data></dd>
+<dt>Capacity</dt><dd><data value="1600">1,600 MW</data></dd>
+<dt>Load against capacity</dt><dd><meter id="meter-north" min="0" max="1600" low="1200" high="1440" optimum="0" value="1240">1,240 of 1,600 MW</meter> 77.5%</dd>
+<dt>Alert</dt><dd>No alert: below the 90% line.</dd>
+<dt>Outages</dt><dd>2 open at 18:00<ol><li>North outage 1 of 2: open at 18:00</li><li>North outage 2 of 2: open at 18:00</li></ol></dd>
+<dt>Renewables share</dt><dd>41%</dd>
+</dl>
+<p>Load by hour is given for the whole network only: see <a href="#range-24h">24 hours</a>.</p>
+</section>
+<hr>
+<section id="region-central" aria-labelledby="h-region-central">
+<h2 id="h-region-central">Filter: Central</h2>
+<nav aria-label="Controls">
+<p><strong>Region filter:</strong> <a href="#all">All regions</a> · <a href="#region-north">North</a> · <strong aria-current="page">Central</strong> · <a href="#region-south">South</a> · <a href="#region-coast">Coast</a> · <a href="#region-highlands">Highlands</a><br>
+<strong>Time range:</strong> <a href="#range-6h">6 hours</a> · <a href="#range-24h">24 hours</a> · <a href="#range-7d">7 days</a><br>
+<strong>Outages by region:</strong> <a href="#outages-north">North</a> · <a href="#outages-central">Central</a> · <a href="#outages-south">South</a> · <a href="#outages-coast">Coast</a> · <a href="#outages-highlands">Highlands</a></p>
+</nav>
+<h3>Central at 18:00</h3>
+<dl>
+<dt>Load</dt><dd><data value="2910">2,910 MW</data></dd>
+<dt>Capacity</dt><dd><data value="3300">3,300 MW</data></dd>
+<dt>Load against capacity</dt><dd><meter id="meter-central" min="0" max="3300" low="2475" high="2970" optimum="0" value="2910">2,910 of 3,300 MW</meter> 88.2%</dd>
+<dt>Alert</dt><dd>No alert at 18:00: below the 90% line. In the feed, Central reaches <strong>91%</strong> at <time>18:00:14</time> and shows an alert.</dd>
+<dt>Outages</dt><dd>5 open at 18:00<ol><li>Central outage 1 of 5: open at 18:00</li><li>Central outage 2 of 5: open at 18:00</li><li>Central outage 3 of 5: open at 18:00</li><li>Central outage 4 of 5: open at 18:00</li><li>Central outage 5 of 5: open at 18:00</li></ol></dd>
+<dt>Renewables share</dt><dd>28%</dd>
+</dl>
+<p>Load by hour is given for the whole network only: see <a href="#range-24h">24 hours</a>.</p>
+</section>
+<hr>
+<section id="region-south" aria-labelledby="h-region-south">
+<h2 id="h-region-south">Filter: South</h2>
+<nav aria-label="Controls">
+<p><strong>Region filter:</strong> <a href="#all">All regions</a> · <a href="#region-north">North</a> · <a href="#region-central">Central</a> · <strong aria-current="page">South</strong> · <a href="#region-coast">Coast</a> · <a href="#region-highlands">Highlands</a><br>
+<strong>Time range:</strong> <a href="#range-6h">6 hours</a> · <a href="#range-24h">24 hours</a> · <a href="#range-7d">7 days</a><br>
+<strong>Outages by region:</strong> <a href="#outages-north">North</a> · <a href="#outages-central">Central</a> · <a href="#outages-south">South</a> · <a href="#outages-coast">Coast</a> · <a href="#outages-highlands">Highlands</a></p>
+</nav>
+<h3>South at 18:00</h3>
+<dl>
+<dt>Load</dt><dd><data value="1580">1,580 MW</data></dd>
+<dt>Capacity</dt><dd><data value="2000">2,000 MW</data></dd>
+<dt>Load against capacity</dt><dd><meter id="meter-south" min="0" max="2000" low="1500" high="1800" optimum="0" value="1580">1,580 of 2,000 MW</meter> 79.0%</dd>
+<dt>Alert</dt><dd>No alert: below the 90% line.</dd>
+<dt>Outages</dt><dd>1 open at 18:00<ol><li>South outage 1 of 1: open at 18:00</li></ol></dd>
+<dt>Renewables share</dt><dd>52%</dd>
+</dl>
+<p>Load by hour is given for the whole network only: see <a href="#range-24h">24 hours</a>.</p>
+</section>
+<hr>
+<section id="region-coast" aria-labelledby="h-region-coast">
+<h2 id="h-region-coast">Filter: Coast</h2>
+<nav aria-label="Controls">
+<p><strong>Region filter:</strong> <a href="#all">All regions</a> · <a href="#region-north">North</a> · <a href="#region-central">Central</a> · <a href="#region-south">South</a> · <strong aria-current="page">Coast</strong> · <a href="#region-highlands">Highlands</a><br>
+<strong>Time range:</strong> <a href="#range-6h">6 hours</a> · <a href="#range-24h">24 hours</a> · <a href="#range-7d">7 days</a><br>
+<strong>Outages by region:</strong> <a href="#outages-north">North</a> · <a href="#outages-central">Central</a> · <a href="#outages-south">South</a> · <a href="#outages-coast">Coast</a> · <a href="#outages-highlands">Highlands</a></p>
+</nav>
+<h3>Coast at 18:00</h3>
+<dl>
+<dt>Load</dt><dd><data value="980">980 MW</data></dd>
+<dt>Capacity</dt><dd><data value="1400">1,400 MW</data></dd>
+<dt>Load against capacity</dt><dd><meter id="meter-coast" min="0" max="1400" low="1050" high="1260" optimum="0" value="980">980 of 1,400 MW</meter> 70.0%</dd>
+<dt>Alert</dt><dd>No alert: below the 90% line.</dd>
+<dt>Outages</dt><dd>None at 18:00</dd>
+<dt>Renewables share</dt><dd>63%</dd>
+</dl>
+<p>Load by hour is given for the whole network only: see <a href="#range-24h">24 hours</a>.</p>
+</section>
+<hr>
+<section id="region-highlands" aria-labelledby="h-region-highlands">
+<h2 id="h-region-highlands">Filter: Highlands</h2>
+<nav aria-label="Controls">
+<p><strong>Region filter:</strong> <a href="#all">All regions</a> · <a href="#region-north">North</a> · <a href="#region-central">Central</a> · <a href="#region-south">South</a> · <a href="#region-coast">Coast</a> · <strong aria-current="page">Highlands</strong><br>
+<strong>Time range:</strong> <a href="#range-6h">6 hours</a> · <a href="#range-24h">24 hours</a> · <a href="#range-7d">7 days</a><br>
+<strong>Outages by region:</strong> <a href="#outages-north">North</a> · <a href="#outages-central">Central</a> · <a href="#outages-south">South</a> · <a href="#outages-coast">Coast</a> · <a href="#outages-highlands">Highlands</a></p>
+</nav>
+<h3>Highlands at 18:00</h3>
+<dl>
+<dt>Load</dt><dd><data value="610">610 MW</data></dd>
+<dt>Capacity</dt><dd><data value="900">900 MW</data></dd>
+<dt>Load against capacity</dt><dd><meter id="meter-highlands" min="0" max="900" low="675" high="810" optimum="0" value="610">610 of 900 MW</meter> 67.8%</dd>
+<dt>Alert</dt><dd>No alert: below the 90% line.</dd>
+<dt>Outages</dt><dd>3 open at 18:00<ol><li>Highlands outage 1 of 3: open at 18:00</li><li>Highlands outage 2 of 3: open at 18:00</li><li>Highlands outage 3 of 3: open at 18:00</li></ol></dd>
+<dt>Renewables share</dt><dd>74%</dd>
+</dl>
+<p>Load by hour is given for the whole network only: see <a href="#range-24h">24 hours</a>.</p>
+</section>
+<hr>
+<section id="range-6h" aria-labelledby="h-6h">
+<h2 id="h-6h">Time range: 6 hours</h2>
+<nav aria-label="Controls">
+<p><strong>Region filter:</strong> <a href="#all">All regions</a> · <a href="#region-north">North</a> · <a href="#region-central">Central</a> · <a href="#region-south">South</a> · <a href="#region-coast">Coast</a> · <a href="#region-highlands">Highlands</a><br>
+<strong>Time range:</strong> <a href="#range-6h">6 hours</a> · <a href="#range-24h">24 hours</a> · <a href="#range-7d">7 days</a><br>
+<strong>Outages by region:</strong> <a href="#outages-north">North</a> · <a href="#outages-central">Central</a> · <a href="#outages-south">South</a> · <a href="#outages-coast">Coast</a> · <a href="#outages-highlands">Highlands</a></p>
+</nav>
+<table>
+<caption>Network load, 12:00 to 18:00 today, in MW</caption>
+<thead><tr><th scope="col">Hour</th><th scope="col">Network load (MW)</th></tr></thead>
+<tbody>
+<tr><th scope="row"><time>12:00</time></th><td>6,980</td></tr>
+<tr><th scope="row"><time>15:00</time></th><td>7,120</td></tr>
+<tr><th scope="row"><time>18:00</time></th><td>7,320</td></tr>
+</tbody>
+</table>
+</section>
+<hr>
+<section id="range-24h" aria-labelledby="h-24h">
+<h2 id="h-24h">Time range: 24 hours</h2>
+<nav aria-label="Controls">
+<p><strong>Region filter:</strong> <a href="#all">All regions</a> · <a href="#region-north">North</a> · <a href="#region-central">Central</a> · <a href="#region-south">South</a> · <a href="#region-coast">Coast</a> · <a href="#region-highlands">Highlands</a><br>
+<strong>Time range:</strong> <a href="#range-6h">6 hours</a> · <a href="#range-24h">24 hours</a> · <a href="#range-7d">7 days</a><br>
+<strong>Outages by region:</strong> <a href="#outages-north">North</a> · <a href="#outages-central">Central</a> · <a href="#outages-south">South</a> · <a href="#outages-coast">Coast</a> · <a href="#outages-highlands">Highlands</a></p>
+</nav>
+<table>
+<caption>Network load, 00:00 to 18:00 today, in MW</caption>
+<thead><tr><th scope="col">Hour</th><th scope="col">Network load (MW)</th></tr></thead>
+<tbody>
+<tr><th scope="row"><time>00:00</time></th><td>4,820</td></tr>
+<tr><th scope="row"><time>03:00</time></th><td>4,210</td></tr>
+<tr><th scope="row"><time>06:00</time></th><td>5,390</td></tr>
+<tr><th scope="row"><time>09:00</time></th><td>6,640</td></tr>
+<tr><th scope="row"><time>12:00</time></th><td>6,980</td></tr>
+<tr><th scope="row"><time>15:00</time></th><td>7,120</td></tr>
+<tr><th scope="row"><time>18:00</time></th><td>7,320</td></tr>
+</tbody>
+</table>
+</section>
+<hr>
+<section id="range-7d" aria-labelledby="h-7d">
+<h2 id="h-7d">Time range: 7 days</h2>
+<nav aria-label="Controls">
+<p><strong>Region filter:</strong> <a href="#all">All regions</a> · <a href="#region-north">North</a> · <a href="#region-central">Central</a> · <a href="#region-south">South</a> · <a href="#region-coast">Coast</a> · <a href="#region-highlands">Highlands</a><br>
+<strong>Time range:</strong> <a href="#range-6h">6 hours</a> · <a href="#range-24h">24 hours</a> · <a href="#range-7d">7 days</a><br>
+<strong>Outages by region:</strong> <a href="#outages-north">North</a> · <a href="#outages-central">Central</a> · <a href="#outages-south">South</a> · <a href="#outages-coast">Coast</a> · <a href="#outages-highlands">Highlands</a></p>
+</nav>
+<p>The feed holds today only. The six days before today have no data.</p>
+<table>
+<caption>Network load, today, in MW. Earlier days: no data</caption>
+<thead><tr><th scope="col">Hour</th><th scope="col">Network load (MW)</th></tr></thead>
+<tbody>
+<tr><th scope="row"><time>00:00</time></th><td>4,820</td></tr>
+<tr><th scope="row"><time>03:00</time></th><td>4,210</td></tr>
+<tr><th scope="row"><time>06:00</time></th><td>5,390</td></tr>
+<tr><th scope="row"><time>09:00</time></th><td>6,640</td></tr>
+<tr><th scope="row"><time>12:00</time></th><td>6,980</td></tr>
+<tr><th scope="row"><time>15:00</time></th><td>7,120</td></tr>
+<tr><th scope="row"><time>18:00</time></th><td>7,320</td></tr>
+</tbody>
+</table>
+</section>
+<hr>
+<section id="outages-north" aria-labelledby="h-out-north">
+<h2 id="h-out-north">Outages: North</h2>
+<nav aria-label="Controls">
+<p><strong>Region filter:</strong> <a href="#all">All regions</a> · <a href="#region-north">North</a> · <a href="#region-central">Central</a> · <a href="#region-south">South</a> · <a href="#region-coast">Coast</a> · <a href="#region-highlands">Highlands</a><br>
+<strong>Time range:</strong> <a href="#range-6h">6 hours</a> · <a href="#range-24h">24 hours</a> · <a href="#range-7d">7 days</a><br>
+<strong>Outages by region:</strong> <a href="#outages-north">North</a> · <a href="#outages-central">Central</a> · <a href="#outages-south">South</a> · <a href="#outages-coast">Coast</a> · <a href="#outages-highlands">Highlands</a></p>
+</nav>
+<p>North has <strong>2 outages</strong> at 18:00. Load 1,240 of 1,600 MW (77.5%).</p>
+<ol><li>North outage 1 of 2: open at 18:00</li><li>North outage 2 of 2: open at 18:00</li></ol>
+</section>
+<hr>
+<section id="outages-central" aria-labelledby="h-out-central">
+<h2 id="h-out-central">Outages: Central</h2>
+<nav aria-label="Controls">
+<p><strong>Region filter:</strong> <a href="#all">All regions</a> · <a href="#region-north">North</a> · <a href="#region-central">Central</a> · <a href="#region-south">South</a> · <a href="#region-coast">Coast</a> · <a href="#region-highlands">Highlands</a><br>
+<strong>Time range:</strong> <a href="#range-6h">6 hours</a> · <a href="#range-24h">24 hours</a> · <a href="#range-7d">7 days</a><br>
+<strong>Outages by region:</strong> <a href="#outages-north">North</a> · <a href="#outages-central">Central</a> · <a href="#outages-south">South</a> · <a href="#outages-coast">Coast</a> · <a href="#outages-highlands">Highlands</a></p>
+</nav>
+<p>Central has <strong>5 outages</strong> at 18:00. Load 2,910 of 3,300 MW (88.2%).</p>
+<ol><li>Central outage 1 of 5: open at 18:00</li><li>Central outage 2 of 5: open at 18:00</li><li>Central outage 3 of 5: open at 18:00</li><li>Central outage 4 of 5: open at 18:00</li><li>Central outage 5 of 5: open at 18:00</li></ol>
+</section>
+<hr>
+<section id="outages-south" aria-labelledby="h-out-south">
+<h2 id="h-out-south">Outages: South</h2>
+<nav aria-label="Controls">
+<p><strong>Region filter:</strong> <a href="#all">All regions</a> · <a href="#region-north">North</a> · <a href="#region-central">Central</a> · <a href="#region-south">South</a> · <a href="#region-coast">Coast</a> · <a href="#region-highlands">Highlands</a><br>
+<strong>Time range:</strong> <a href="#range-6h">6 hours</a> · <a href="#range-24h">24 hours</a> · <a href="#range-7d">7 days</a><br>
+<strong>Outages by region:</strong> <a href="#outages-north">North</a> · <a href="#outages-central">Central</a> · <a href="#outages-south">South</a> · <a href="#outages-coast">Coast</a> · <a href="#outages-highlands">Highlands</a></p>
+</nav>
+<p>South has <strong>1 outage</strong> at 18:00. Load 1,580 of 2,000 MW (79.0%).</p>
+<ol><li>South outage 1 of 1: open at 18:00</li></ol>
+</section>
+<hr>
+<section id="outages-coast" aria-labelledby="h-out-coast">
+<h2 id="h-out-coast">Outages: Coast</h2>
+<nav aria-label="Controls">
+<p><strong>Region filter:</strong> <a href="#all">All regions</a> · <a href="#region-north">North</a> · <a href="#region-central">Central</a> · <a href="#region-south">South</a> · <a href="#region-coast">Coast</a> · <a href="#region-highlands">Highlands</a><br>
+<strong>Time range:</strong> <a href="#range-6h">6 hours</a> · <a href="#range-24h">24 hours</a> · <a href="#range-7d">7 days</a><br>
+<strong>Outages by region:</strong> <a href="#outages-north">North</a> · <a href="#outages-central">Central</a> · <a href="#outages-south">South</a> · <a href="#outages-coast">Coast</a> · <a href="#outages-highlands">Highlands</a></p>
+</nav>
+<p>Coast has <strong>no outages</strong> at 18:00. Load 980 of 1,400 MW (70.0%).</p>
+
+</section>
+<hr>
+<section id="outages-highlands" aria-labelledby="h-out-highlands">
+<h2 id="h-out-highlands">Outages: Highlands</h2>
+<nav aria-label="Controls">
+<p><strong>Region filter:</strong> <a href="#all">All regions</a> · <a href="#region-north">North</a> · <a href="#region-central">Central</a> · <a href="#region-south">South</a> · <a href="#region-coast">Coast</a> · <a href="#region-highlands">Highlands</a><br>
+<strong>Time range:</strong> <a href="#range-6h">6 hours</a> · <a href="#range-24h">24 hours</a> · <a href="#range-7d">7 days</a><br>
+<strong>Outages by region:</strong> <a href="#outages-north">North</a> · <a href="#outages-central">Central</a> · <a href="#outages-south">South</a> · <a href="#outages-coast">Coast</a> · <a href="#outages-highlands">Highlands</a></p>
+</nav>
+<p>Highlands has <strong>3 outages</strong> at 18:00. Load 610 of 900 MW (67.8%).</p>
+<ol><li>Highlands outage 1 of 3: open at 18:00</li><li>Highlands outage 2 of 3: open at 18:00</li><li>Highlands outage 3 of 3: open at 18:00</li></ol>
+</section>
+<hr>
+<section id="sorted" aria-labelledby="h-sorted">
+<h2 id="h-sorted">Regions table, other sort orders</h2>
+<section id="sort-load" aria-labelledby="h-sort-load">
+<h3 id="h-sort-load">Sorted by load, highest first</h3>
+<p><strong>Sort by:</strong> <a href="#table">Region, A to Z</a> · <strong aria-current="true">Load, highest first</strong> · <a href="#sort-capacity">Capacity, highest first</a> · <a href="#sort-use">Load as share of capacity, highest first</a> · <a href="#sort-outages">Outages, most first</a> · <a href="#sort-renewables">Renewables share, highest first</a></p>
+<table>
+<caption>Regions at 18:00, sorted by load, highest first</caption>
+<thead><tr><th scope="col">Region</th><th scope="col">Load (MW)</th><th scope="col">Capacity (MW)</th><th scope="col"><abbr title="Load as a share of capacity">Used</abbr></th><th scope="col">Outages</th><th scope="col">Renew&shy;ables</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="#outages-central">Central</a></th><td>2,910</td><td>3,300</td><td>88.2%</td><td>5</td><td>28%</td></tr>
+<tr><th scope="row"><a href="#outages-south">South</a></th><td>1,580</td><td>2,000</td><td>79.0%</td><td>1</td><td>52%</td></tr>
+<tr><th scope="row"><a href="#outages-north">North</a></th><td>1,240</td><td>1,600</td><td>77.5%</td><td>2</td><td>41%</td></tr>
+<tr><th scope="row"><a href="#outages-coast">Coast</a></th><td>980</td><td>1,400</td><td>70.0%</td><td>0</td><td>63%</td></tr>
+<tr><th scope="row"><a href="#outages-highlands">Highlands</a></th><td>610</td><td>900</td><td>67.8%</td><td>3</td><td>74%</td></tr>
+</tbody>
+</table>
+</section>
+<section id="sort-capacity" aria-labelledby="h-sort-capacity">
+<h3 id="h-sort-capacity">Sorted by capacity, highest first</h3>
+<p><strong>Sort by:</strong> <a href="#table">Region, A to Z</a> · <a href="#sort-load">Load, highest first</a> · <strong aria-current="true">Capacity, highest first</strong> · <a href="#sort-use">Load as share of capacity, highest first</a> · <a href="#sort-outages">Outages, most first</a> · <a href="#sort-renewables">Renewables share, highest first</a></p>
+<table>
+<caption>Regions at 18:00, sorted by capacity, highest first</caption>
+<thead><tr><th scope="col">Region</th><th scope="col">Load (MW)</th><th scope="col">Capacity (MW)</th><th scope="col"><abbr title="Load as a share of capacity">Used</abbr></th><th scope="col">Outages</th><th scope="col">Renew&shy;ables</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="#outages-central">Central</a></th><td>2,910</td><td>3,300</td><td>88.2%</td><td>5</td><td>28%</td></tr>
+<tr><th scope="row"><a href="#outages-south">South</a></th><td>1,580</td><td>2,000</td><td>79.0%</td><td>1</td><td>52%</td></tr>
+<tr><th scope="row"><a href="#outages-north">North</a></th><td>1,240</td><td>1,600</td><td>77.5%</td><td>2</td><td>41%</td></tr>
+<tr><th scope="row"><a href="#outages-coast">Coast</a></th><td>980</td><td>1,400</td><td>70.0%</td><td>0</td><td>63%</td></tr>
+<tr><th scope="row"><a href="#outages-highlands">Highlands</a></th><td>610</td><td>900</td><td>67.8%</td><td>3</td><td>74%</td></tr>
+</tbody>
+</table>
+</section>
+<section id="sort-use" aria-labelledby="h-sort-use">
+<h3 id="h-sort-use">Sorted by load as share of capacity, highest first</h3>
+<p><strong>Sort by:</strong> <a href="#table">Region, A to Z</a> · <a href="#sort-load">Load, highest first</a> · <a href="#sort-capacity">Capacity, highest first</a> · <strong aria-current="true">Load as share of capacity, highest first</strong> · <a href="#sort-outages">Outages, most first</a> · <a href="#sort-renewables">Renewables share, highest first</a></p>
+<table>
+<caption>Regions at 18:00, sorted by load as share of capacity, highest first</caption>
+<thead><tr><th scope="col">Region</th><th scope="col">Load (MW)</th><th scope="col">Capacity (MW)</th><th scope="col"><abbr title="Load as a share of capacity">Used</abbr></th><th scope="col">Outages</th><th scope="col">Renew&shy;ables</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="#outages-central">Central</a></th><td>2,910</td><td>3,300</td><td>88.2%</td><td>5</td><td>28%</td></tr>
+<tr><th scope="row"><a href="#outages-south">South</a></th><td>1,580</td><td>2,000</td><td>79.0%</td><td>1</td><td>52%</td></tr>
+<tr><th scope="row"><a href="#outages-north">North</a></th><td>1,240</td><td>1,600</td><td>77.5%</td><td>2</td><td>41%</td></tr>
+<tr><th scope="row"><a href="#outages-coast">Coast</a></th><td>980</td><td>1,400</td><td>70.0%</td><td>0</td><td>63%</td></tr>
+<tr><th scope="row"><a href="#outages-highlands">Highlands</a></th><td>610</td><td>900</td><td>67.8%</td><td>3</td><td>74%</td></tr>
+</tbody>
+</table>
+</section>
+<section id="sort-outages" aria-labelledby="h-sort-outages">
+<h3 id="h-sort-outages">Sorted by outages, most first</h3>
+<p><strong>Sort by:</strong> <a href="#table">Region, A to Z</a> · <a href="#sort-load">Load, highest first</a> · <a href="#sort-capacity">Capacity, highest first</a> · <a href="#sort-use">Load as share of capacity, highest first</a> · <strong aria-current="true">Outages, most first</strong> · <a href="#sort-renewables">Renewables share, highest first</a></p>
+<table>
+<caption>Regions at 18:00, sorted by outages, most first</caption>
+<thead><tr><th scope="col">Region</th><th scope="col">Load (MW)</th><th scope="col">Capacity (MW)</th><th scope="col"><abbr title="Load as a share of capacity">Used</abbr></th><th scope="col">Outages</th><th scope="col">Renew&shy;ables</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="#outages-central">Central</a></th><td>2,910</td><td>3,300</td><td>88.2%</td><td>5</td><td>28%</td></tr>
+<tr><th scope="row"><a href="#outages-highlands">Highlands</a></th><td>610</td><td>900</td><td>67.8%</td><td>3</td><td>74%</td></tr>
+<tr><th scope="row"><a href="#outages-north">North</a></th><td>1,240</td><td>1,600</td><td>77.5%</td><td>2</td><td>41%</td></tr>
+<tr><th scope="row"><a href="#outages-south">South</a></th><td>1,580</td><td>2,000</td><td>79.0%</td><td>1</td><td>52%</td></tr>
+<tr><th scope="row"><a href="#outages-coast">Coast</a></th><td>980</td><td>1,400</td><td>70.0%</td><td>0</td><td>63%</td></tr>
+</tbody>
+</table>
+</section>
+<section id="sort-renewables" aria-labelledby="h-sort-renewables">
+<h3 id="h-sort-renewables">Sorted by renewables share, highest first</h3>
+<p><strong>Sort by:</strong> <a href="#table">Region, A to Z</a> · <a href="#sort-load">Load, highest first</a> · <a href="#sort-capacity">Capacity, highest first</a> · <a href="#sort-use">Load as share of capacity, highest first</a> · <a href="#sort-outages">Outages, most first</a> · <strong aria-current="true">Renewables share, highest first</strong></p>
+<table>
+<caption>Regions at 18:00, sorted by renewables share, highest first</caption>
+<thead><tr><th scope="col">Region</th><th scope="col">Load (MW)</th><th scope="col">Capacity (MW)</th><th scope="col"><abbr title="Load as a share of capacity">Used</abbr></th><th scope="col">Outages</th><th scope="col">Renew&shy;ables</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="#outages-highlands">Highlands</a></th><td>610</td><td>900</td><td>67.8%</td><td>3</td><td>74%</td></tr>
+<tr><th scope="row"><a href="#outages-coast">Coast</a></th><td>980</td><td>1,400</td><td>70.0%</td><td>0</td><td>63%</td></tr>
+<tr><th scope="row"><a href="#outages-south">South</a></th><td>1,580</td><td>2,000</td><td>79.0%</td><td>1</td><td>52%</td></tr>
+<tr><th scope="row"><a href="#outages-north">North</a></th><td>1,240</td><td>1,600</td><td>77.5%</td><td>2</td><td>41%</td></tr>
+<tr><th scope="row"><a href="#outages-central">Central</a></th><td>2,910</td><td>3,300</td><td>88.2%</td><td>5</td><td>28%</td></tr>
+</tbody>
+</table>
+</section>
+</section>
+</main>
+<footer>
+<p>Wattle Grid network operations. All numbers are made up for this test. Snapshot at 18:00.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,5 @@
+/* Latin subsets only, bundled into the build (OFL fonts from @fontsource-variable). */
+@font-face{font-family:"Archivo Variable";font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:block;
+  src:url("@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2") format("woff2")}
+@font-face{font-family:"JetBrains Mono Variable";font-style:normal;font-weight:100 800;font-display:block;
+  src:url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2")}

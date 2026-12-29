@@ -1,0 +1,77 @@
+/* R4 additions on top of the shared design system in styles.css */
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+.big .w{display:inline-block; white-space:pre}
+.big .w.hl{color:var(--teal); font-style:italic}
+
+/* nav pill via shared layout animation */
+.nav a{position:relative}
+.nav a .n{font:500 11px var(--f-mono); color:var(--muted); margin-right:6px; position:relative}
+.nav a .nav-pill{position:absolute; inset:0; border-radius:999px; background:var(--ink); z-index:-1; margin:0}
+.nav ol li{isolation:isolate}
+.nav a.active{color:var(--paper)}
+.nav a.active .n{color:color-mix(in srgb, var(--paper) 60%, transparent)}
+.nav a span:not(.n):not(.nav-pill){font:inherit; color:inherit; margin:0}
+
+/* quarter focus control */
+.seg-ctl{display:inline-flex; gap:2px; padding:4px; border-radius:999px; background:var(--paper-2); border:1px solid var(--line); align-self:flex-start}
+.seg-ctl button{position:relative; border:0; background:none; font:600 13px var(--f-sans); color:var(--ink-2); padding:7px 16px; border-radius:999px; cursor:pointer}
+.seg-ctl button .t{position:relative; z-index:1}
+.seg-ctl button.on{color:var(--paper)}
+.seg-pill{position:absolute; inset:0; border-radius:999px; background:var(--ink)}
+.q-detail{display:flex; flex-direction:column; gap:20px}
+.v-muted{color:var(--muted); font-size:30px !important}
+.q-months{list-style:none; margin:0; padding:16px 0 0; border-top:1px solid var(--line); display:grid; gap:12px}
+.q-months li{display:grid; grid-template-columns:76px 1fr 48px; align-items:center; gap:10px; font-size:14px}
+.q-months .m{color:var(--ink-2)}
+.q-months .mb{height:6px; border-radius:3px; background:color-mix(in srgb, var(--line) 60%, transparent); overflow:hidden}
+.q-months .mb i{display:block; height:100%; background:var(--teal); transform-origin:left; border-radius:3px}
+.q-months .mv{text-align:right; font-weight:600}
+.band-r4{fill:color-mix(in srgb, var(--teal) 8%, transparent)}
+.ax-on{fill:var(--ink); font-weight:700}
+.guide-on{opacity:.5}
+.spark-hl{fill:none; stroke:var(--ink); stroke-width:1.5}
+
+/* bars */
+.bars.has-focus .bar:not(.on) .bar-f{opacity:.45}
+.bar.on{background:var(--paper-2)}
+.bar.on .bar-f{background:var(--flare)}
+.bar-f{transition:background .2s, opacity .2s}
+.bar-tip.r4{opacity:1; translate:none; z-index:3}
+.bar-tip.r4 em{font-style:normal; color:color-mix(in srgb, var(--paper) 70%, transparent)}
+@media (min-width:621px){
+  .bar-tip.r4{right:auto; top:2px; left:calc(182px + (100% - 274px) * var(--v) / 150); translate:-50% -100%}
+  .bar-tip.r4::after{content:""; position:absolute; left:50%; bottom:-5px; width:10px; height:10px; background:inherit; transform:translateX(-50%) rotate(45deg); border-radius:2px}
+  .panel .sub{margin-bottom:36px}
+}
+@media (max-width:620px){ .bar-tip.r4{left:10px; right:auto; top:auto; bottom:calc(100% - 4px)} }
+
+/* donut */
+.donut-track-r4{fill:none; stroke:var(--paper-2); stroke-width:40}
+.slice{cursor:default; outline:none; transition:filter .2s}
+.slice.on{filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}
+.donut-c div{opacity:1}
+.legend li{grid-template-columns:12px 1fr 70px 44px; cursor:default}
+.legend li b{text-align:right}
+.legend li.on{background:var(--paper-2)}
+.lg-bar{height:4px; border-radius:2px; background:color-mix(in srgb, var(--line) 50%, transparent); overflow:hidden}
+.lg-bar span{display:block; height:100%; background:var(--c); transform-origin:left}
+.donut-wrap.focus .legend li:not(.on){opacity:.5}
+.legend li{transition:opacity .2s, background .2s}
+
+/* tooltip */
+.htip{transition:none}
+.htip.on{opacity:1}
+
+.kpi{will-change:transform}
+.asks li{cursor:default}
+@media (max-width:620px){
+  .seg-ctl{grid-column:1/-1}
+  .q-detail{grid-column:1/-1}
+  .rev-side{display:flex !important; flex-direction:column}
+}
+
+.head-grid{display:grid; grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); gap:56px; align-items:end}
+.head-grid .big-sub{margin:0 0 10px; padding:4px 0 4px 26px; border-left:2px solid var(--flare); max-width:none}
+@media (max-width:900px){ .head-grid{grid-template-columns:1fr; gap:24px} }
+
+@media (min-width:621px){ .panel .sub{margin-bottom:46px} }

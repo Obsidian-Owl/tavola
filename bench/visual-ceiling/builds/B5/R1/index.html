@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Sparse retrieval beats dense retrieval on short technical queries · Tern Lab</title>
+<meta name="description" content="R. Okafor and M. Lindqvist, Tern Lab. 30 November 2026.">
+</head>
+<body>
+<header id="top">
+  <p><small>Tern Lab · Research paper</small></p>
+  <h1>Sparse retrieval beats dense retrieval on short technical queries</h1>
+  <address><b>R. Okafor</b> and <b>M. Lindqvist</b><br>Tern Lab</address>
+  <p><time datetime="2026-11-30">30 November 2026</time></p>
+</header>
+<hr>
+<nav aria-labelledby="contents">
+  <h2 id="contents">Contents</h2>
+  <ul>
+    <li><a href="#abstract">Abstract</a></li>
+    <li><a href="#s1">1. Introduction</a></li>
+    <li><a href="#s2">2. Method</a></li>
+    <li><a href="#s3">3. Results</a>
+      <ul>
+        <li><a href="#table-1">Table 1</a></li>
+        <li><a href="#figure-1">Figure 1</a></li>
+        <li><a href="#figure-2">Figure 2</a></li>
+      </ul></li>
+    <li><a href="#s4">4. Limits</a></li>
+    <li><a href="#s5">5. Conclusion</a></li>
+    <li><a href="#references">References</a></li>
+    <li><a href="#notes">Notes</a></li>
+  </ul>
+</nav>
+<hr>
+<main>
+<article>
+<section id="abstract" aria-labelledby="h-abstract">
+  <figure>
+    <h2 id="h-abstract">Abstract</h2>
+    <p>We compare BM25 with two dense retrievers on 4,800 short technical queries.<sup><a href="#fn-1" id="fnref-1" aria-label="Note 1">1</a></sup> BM25 wins on queries of four words or fewer, with nDCG@10 of 0.612 against 0.574. Dense retrieval wins on longer queries. A hybrid with weight 0.35 on BM25 beats both on every length.</p>
+  </figure>
+</section>
+
+<section id="s1" aria-labelledby="h-s1">
+  <h2 id="h-s1">1. Introduction</h2>
+  <p>Short queries name exact terms, such as error codes and function names. Dense models blur exact terms <a href="#ref-1" id="cite-1" title="Thakur et al., BEIR, 2021">[1]</a>. We ask where the crossover sits.</p>
+</section>
+
+<section id="s2" aria-labelledby="h-s2">
+  <h2 id="h-s2">2. Method</h2>
+  <p>We score with nDCG at rank 10:</p>
+  <p id="eq-1"><math display="block"><mrow><mtext>nDCG@10</mtext><mo>=</mo><mfrac><mn>1</mn><mi>Z</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>10</mn></munderover><mfrac><mrow><msup><mn>2</mn><msub><mi>rel</mi><mi>i</mi></msub></msup><mo>−</mo><mn>1</mn></mrow><mrow><msub><mi>log</mi><mn>2</mn></msub><mo>⁡</mo><mo stretchy="false">(</mo><mi>i</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></mfrac><mspace width="3em"/><mtext>(1)</mtext></mrow></math></p>
+  <p>The hybrid score is <math><mrow><mi>s</mi><mo>=</mo><mi>α</mi><mspace width="0.1667em"/><msub><mi>s</mi><mtext>bm25</mtext></msub><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy="false">)</mo><mspace width="0.1667em"/><msub><mi>s</mi><mtext>dense</mtext></msub></mrow></math>, with <math><mi>α</mi><mo>=</mo><mn>0.35</mn></math> chosen on a held-out set.</p>
+</section>
+
+<section id="s3" aria-labelledby="h-s3">
+  <h2 id="h-s3">3. Results</h2>
+  <figure id="table-1">
+  <table>
+    <caption><b>Table 1.</b> nDCG@10 by query length in words. <strong>Bold</strong> marks the best value in each column; <u>underline</u> marks the best single model.</caption>
+    <thead>
+      <tr><th scope="col" rowspan="2">Model</th><th scope="colgroup" colspan="4">Words</th><th scope="col" rowspan="2">All</th></tr>
+      <tr><th scope="col">1–2</th><th scope="col">3–4</th><th scope="col">5–8</th><th scope="col">9+</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">BM25</th><td><u>0.641</u></td><td><u>0.588</u></td><td>0.522</td><td>0.471</td><td>0.561</td></tr>
+      <tr><th scope="row">Dense A</th><td>0.583</td><td>0.566</td><td>0.579</td><td>0.590</td><td><u>0.578</u></td></tr>
+      <tr><th scope="row">Dense B</th><td>0.569</td><td>0.551</td><td><u>0.584</u></td><td><u>0.603</u></td><td>0.575</td></tr>
+      <tr><th scope="row">Hybrid</th><td><strong>0.668</strong></td><td><strong>0.627</strong></td><td><strong>0.611</strong></td><td><strong>0.617</strong></td><td><strong>0.633</strong></td></tr>
+    </tbody>
+  </table>
+  </figure>
+
+  <p>Figure 1 plots nDCG@10 by query length for each model. The BM25 and Dense A lines cross between 4 and 5 words.</p>
+  <figure id="figure-1">
+  <table>
+    <caption><b>Figure 1.</b> nDCG@10 by query length for each model, given as a table. The BM25 and Dense A lines cross between 4 and 5 words: <mark>BM25 leads Dense A at 3–4 words and trails it at 5–8 words.</mark> Dense B scores best of the single models on 9+ words, at 0.603. Point to a value for its detail.</caption>
+    <thead>
+      <tr><th scope="col">Query length (words)</th><th scope="col">BM25</th><th scope="col">Dense A</th><th scope="col">Dense B</th><th scope="col">Hybrid</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">1–2</th><td title="BM25, 1–2 words: nDCG@10 0.641">0.641</td><td title="Dense A, 1–2 words: nDCG@10 0.583">0.583</td><td title="Dense B, 1–2 words: nDCG@10 0.569">0.569</td><td title="Hybrid, 1–2 words: nDCG@10 0.668">0.668</td></tr>
+      <tr><th scope="row">3–4</th><td id="f1-bm25-1" title="BM25, 3–4 words: nDCG@10 0.588, ahead of Dense A (0.566)"><mark>0.588</mark></td><td title="Dense A, 3–4 words: nDCG@10 0.566"><mark>0.566</mark></td><td title="Dense B, 3–4 words: nDCG@10 0.551">0.551</td><td title="Hybrid, 3–4 words: nDCG@10 0.627">0.627</td></tr>
+      <tr><th scope="row">5–8</th><td title="BM25, 5–8 words: nDCG@10 0.522, behind Dense A (0.579)"><mark>0.522</mark></td><td title="Dense A, 5–8 words: nDCG@10 0.579"><mark>0.579</mark></td><td title="Dense B, 5–8 words: nDCG@10 0.584">0.584</td><td title="Hybrid, 5–8 words: nDCG@10 0.611">0.611</td></tr>
+      <tr><th scope="row">9+</th><td title="BM25, 9+ words: nDCG@10 0.471">0.471</td><td title="Dense A, 9+ words: nDCG@10 0.590">0.590</td><td title="Dense B, 9+ words: nDCG@10 0.603, best single model">0.603</td><td title="Hybrid, 9+ words: nDCG@10 0.617">0.617</td></tr>
+    </tbody>
+  </table>
+  </figure>
+
+  <p>Figure 2 plots hybrid nDCG@10 against α from 0 to 1 in steps of 0.05. The peak is 0.633 at <math><mi>α</mi><mo>=</mo><mn>0.35</mn></math>. Values: 0 0.578, 0.1 0.604, 0.2 0.621, 0.3 0.631, 0.35 0.633, 0.4 0.632, 0.5 0.624, 0.7 0.601, 1.0 0.561.</p>
+  <figure id="figure-2">
+  <table>
+    <caption><b>Figure 2.</b> Hybrid nDCG@10 against α from 0 to 1, given as a table. <mark>The peak is 0.633 at α = 0.35.</mark></caption>
+    <thead><tr><th scope="col">α</th><th scope="col">Hybrid nDCG@10</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">0</th><td title="α 0: 0.578">0.578</td></tr>
+      <tr><th scope="row">0.1</th><td title="α 0.1: 0.604">0.604</td></tr>
+      <tr><th scope="row">0.2</th><td title="α 0.2: 0.621">0.621</td></tr>
+      <tr><th scope="row">0.3</th><td title="α 0.3: 0.631">0.631</td></tr>
+      <tr><th scope="row"><mark>0.35</mark></th><td id="f2-peak" title="α 0.35: 0.633, the peak"><mark><strong>0.633 (peak)</strong></mark></td></tr>
+      <tr><th scope="row">0.4</th><td title="α 0.4: 0.632">0.632</td></tr>
+      <tr><th scope="row">0.5</th><td title="α 0.5: 0.624">0.624</td></tr>
+      <tr><th scope="row">0.7</th><td title="α 0.7: 0.601">0.601</td></tr>
+      <tr><th scope="row">1.0</th><td title="α 1.0: 0.561">0.561</td></tr>
+    </tbody>
+  </table>
+  </figure>
+</section>
+
+<section id="s4" aria-labelledby="h-s4">
+  <h2 id="h-s4">4. Limits</h2>
+  <p>All queries are English. Relevance labels come from one annotator per query, with 12% double-labelled (<math><mi>κ</mi><mo>=</mo><mn>0.71</mn></math>).</p>
+</section>
+
+<section id="s5" aria-labelledby="h-s5">
+  <h2 id="h-s5">5. Conclusion</h2>
+  <p><strong>Keep BM25 in the loop.</strong> A hybrid at <math><mi>α</mi><mo>=</mo><mn>0.35</mn></math> is a safe default.</p>
+</section>
+
+<section id="references" aria-labelledby="h-refs">
+  <h2 id="h-refs">References</h2>
+  <ol>
+    <li id="ref-1">Thakur et al., <cite>BEIR</cite>, 2021. <a href="#cite-1" aria-label="Back to citation 1">↩</a></li>
+    <li id="ref-2">Robertson and Zaragoza, <cite>The Probabilistic Relevance Framework</cite>, 2009.</li>
+  </ol>
+</section>
+
+<aside id="notes" aria-labelledby="h-notes">
+  <h2 id="h-notes">Notes</h2>
+  <ol>
+    <li id="fn-1">All numbers are made up for this test. <a href="#fnref-1" aria-label="Back to note 1">↩</a></li>
+  </ol>
+</aside>
+</article>
+</main>
+<hr>
+<footer><p><small>R. Okafor and M. Lindqvist · Tern Lab · 30 November 2026 · <a href="#top">Back to top</a></small></p></footer>
+</body>
+</html>
