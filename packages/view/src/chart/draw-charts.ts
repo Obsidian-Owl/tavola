@@ -3,7 +3,7 @@
  * slot of the default chart size. Near the viewport, the view compiles it, checks the spec, and
  * asks one Scene frame for its scene, one chart at a time. A scheme change draws from the cache.
  */
-import { type DatasetTable, parseDatasetCsv } from "@tavola/core";
+import { type CsvDiagnostic, type DatasetTable, parseDatasetCsv } from "@tavola/core";
 import { type ChartBuild, type ChartThemes, DEFAULT_CHART_THEME, type Scene } from "@tavola/chart";
 import { compileChart } from "./compile-chart.ts";
 import { type MountedFrame, mountFrame } from "../frames/mount.ts";
@@ -51,12 +51,14 @@ export function parseBlockData(body: Record<string, unknown>, budget: CellBudget
     budget.left -= table.rows.length * table.columns.length;
     return budget.left < 0 ? { reason: "The file has more than 2,000,000 CSV cells." } : { table };
   }
-  const [first] = diagnostics;
-  // A limit names no column: its message is the reason.
-  if (first !== undefined && first.column === "") return { reason: first.message };
-  return {
-    reason: `The data has an error at row ${String(first?.row ?? 0)}, column ${first?.column ?? ""}.`,
-  };
+  return { reason: toDataReason(diagnostics[0]) };
+}
+
+/** The reason of the first CSV problem. A limit names no column, so its message is the reason. */
+function toDataReason(first: CsvDiagnostic | undefined): string {
+  if (first === undefined) return "The data has an error.";
+  if (first.column === "") return first.message;
+  return `The data has an error at row ${String(first.row)}, column ${first.column}.`;
 }
 
 /** The data of a chart body: a dataset of the file, or its inline mapping (FR-002). */
@@ -171,6 +173,11 @@ function findReason(reply: unknown): string {
   return typeof reason === "string" && reason.length <= 200
     ? reason
     : "The chart engine could not draw this chart.";
+}
+
+/** The failure display for each chart, when the page has no frame bundle to draw with. */
+export function showChartFailures(charts: ChartSlot[], lang: string): void {
+  for (const chart of charts) showFailure(chart, "The viewer has no chart engine.", lang);
 }
 
 /** What `startCharts` needs besides the slots. */

@@ -14,7 +14,9 @@ declare const TAVOLA_WORKER_SOURCE: string;
 // One name for each bundle, so the build writes its text once.
 const WORKER_BUNDLE: string = TAVOLA_WORKER_SOURCE;
 // The build puts the `chart.js` frame bundle in a data block after the viewer script.
-const CHART_BUNDLE: string = document.querySelector("#tavola-chart-js")?.textContent ?? "";
+/** The frame bundle of the data block, or none when the page lacks it. */
+const CHART_BUNDLE: string | undefined =
+  document.querySelector("#tavola-chart-js")?.textContent || undefined;
 
 /** The parse time limit of pins §10. */
 const PARSE_TIME_LIMIT = 2_000;
@@ -161,7 +163,11 @@ async function openFile(file: File): Promise<void> {
   const urls = makeImageUrls(reply);
   imageUrls = [...urls.values()];
   try {
-    shown = renderDocument(view, { tree: reply.tree, imageUrls: urls, chartBundle: CHART_BUNDLE });
+    shown = renderDocument(view, {
+      tree: reply.tree,
+      imageUrls: urls,
+      ...(CHART_BUNDLE === undefined ? {} : { chartBundle: CHART_BUNDLE }),
+    });
   } catch (error) {
     showFailure(error);
     return;

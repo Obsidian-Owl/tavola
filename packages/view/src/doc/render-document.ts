@@ -9,6 +9,7 @@ import {
   type CellBudget,
   type ChartData,
   parseBlockData,
+  showChartFailures,
   startCharts,
 } from "../chart/draw-charts.ts";
 import type { ChartThemes } from "@tavola/chart";
@@ -179,6 +180,7 @@ export function renderDocument(element: HTMLElement, input: RenderInput): Render
         ? ""
         : readPlainText(topHeading);
   const stopSections = watchCurrentSection(article, [panel, toggle]);
+  if (input.chartBundle === undefined) showChartFailures(context.charts, lang === "" ? "en" : lang);
   const stopCharts =
     context.charts.length === 0 || input.chartBundle === undefined
       ? () => undefined
