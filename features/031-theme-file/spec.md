@@ -31,8 +31,8 @@ S-001 to S-005 have layer 3 tests in `tools/factory/test/scenarios/`. A Validato
 
 | Id | Given | When | Then | Test |
 |---|---|---|---|---|
-| S-001 | The `val-theme-value-*` cases: a broken shape, a wrong type, a size out of range, a bad `hex`, an `srgb` mismatch, an `alpha` below 1, a bad font name, an alias loop and an alias to a missing token | The harness runs them | Every case passes, with `theme.value` at the theme asset entry and a pointer into the theme. An alias to an out-of-range size and a chain of 17 aliases also fail. | 3, from the plan |
-| S-002 | The `val-theme-required-*` cases: each required group with one token gone | The harness runs them | Every case passes, with one `theme.required-token` for each absent token | 3, from the plan |
+| S-001 | The `val-theme-value-*` cases: a broken shape, a wrong type, a size out of range, a bad `hex`, an `srgb` mismatch, an `alpha` below 1, a bad font name, an alias loop and an alias to a missing design token | The harness runs them | Every case passes, with `theme.value` at the theme asset entry and a pointer into the theme. An alias to an out-of-range size and a chain of 17 aliases also fail. | 3, from the plan |
+| S-002 | The `val-theme-required-*` cases: each required group with one design token gone | The harness runs them | Every case passes, with one `theme.required-token` for each absent design token | 3, from the plan |
 | S-003 | The `val-theme-contrast-*` cases: one pair below its minimum for each row of FR-003, in light and in dark | The harness runs them | Every case passes, with `theme.contrast` naming the pair, the context and both ratios | 3, from the plan |
 | S-004 | The `val-theme-unknown-*` cases: `x-` names with and without an asset, a `prefix.name` and the two built-in names | The harness runs them | A name that FR-006 does not find gives the `theme.unknown` note. A built-in name or a found asset gives none. | 3, from the plan |
 | S-005 | The built-in themes `tavola` and `tavola-contrast`, and the example theme of the theme schema | A caller runs `validateTheme` and `compileTheme` | Both built-in themes give no diagnostic in light and dark. The example gives each output of the FR-005 table, with the values that themes and PDF §4 shows. | 3, from the plan |
@@ -40,7 +40,7 @@ S-001 to S-005 have layer 3 tests in `tools/factory/test/scenarios/`. A Validato
 | S-007 | A file whose theme fails contrast, and a file that names an unknown theme | The reader opens each | Each page has the `tavola` look. The status message names `theme.contrast` for the first and `theme.unknown` for the second. | 5 |
 | S-008 | Hostile themes: a font name with CSS text, and an `oklch` colour whose components differ from its `hex` | The reader opens each | No CSS rule or property outside FR-007 reaches the page. Each value in the theme sheet is a typed value of FR-005, and each colour is its checked `hex`. | 5 |
 | S-009 | A theme that names Fraunces for headings and Inter for the body | The reader opens it on a page with no installed brand fonts | With no explicit load, `document.fonts` holds both bundled faces as loaded, from `data:` URLs. The viewer file stays within its budget of [pins §8](../../docs/architecture/pins.md#8-bundle-chunk-budgets). | 5 |
-| S-010 | A theme with a title band, a gradient end, a display font unlike the heading font, status roles and a radius | The reader opens a file with each alert kind | The band holds the title, description and metadata, in its colours. The H1 uses the display font and weight. Alert edges use the status roles, and boxes the radius. | 5 |
+| S-010 | A theme with a title band, a gradient end, a display font unlike the heading font, status roles and a radius | The reader opens a file with each alert kind | The band holds the title, description and metadata, each in the band text colour. The H1 uses the display font and weight. Alert edges use the status roles, and boxes the radius. | 5 |
 | S-011 | A file that names `tavola-contrast` | The reader opens it in light and dark | Body text and links reach 7:1 on the background. A keyboard focus draws a solid ring in `color.focus`, at 4.5:1. | 5 |
 | S-012 | A file with a theme that has a dark context | The page uses print media while the reader has Dark picked | The printed page uses the light context of the theme | 5 |
 
@@ -52,7 +52,7 @@ S-001 to S-005 have layer 3 tests in `tools/factory/test/scenarios/`. A Validato
 | FR-002 | `validate` MUST run `validateTheme` on the theme asset that the `theme` key names, in the Schema stage. Each diagnostic sits on the asset entry, with a JSON pointer into the theme. |
 | FR-003 | The contrast gate MUST check each pair of the [contrast table](../../docs/architecture/themes-and-pdf.md#2-theme-file). It uses WCAG 2.2 relative luminance of each `hex` value. |
 | FR-004 | Five optional design token groups MUST join the format, each with its default: `font.display`, `size.display`, `size.radius`, `weight.heading` and `weight.display` (ranges in [pins §15](../../docs/architecture/pins.md#15-view-and-theme-sizes)), the `title-band`, `title-band-end` and `title-band-text` roles, and the `positive`, `negative` and `caution` roles. |
-| FR-005 | `@tavola/view` MUST export `compileTheme(tokens)`. One fixed table gives CSS custom properties, a Vega-Lite `config` and Mermaid `themeVariables` for each context, as themes and PDF §4 gives. Each colour is its checked `hex` value (O63). No output depends on a library default. |
+| FR-005 | `@tavola/view` MUST export `compileTheme(tokens)`. It gives CSS custom properties, a Vega-Lite `config` and Mermaid `themeVariables` for each context from fixed mappings, as themes and PDF §4 gives. Each colour is its checked `hex` value (O63). No output depends on a library default. |
 | FR-006 | The viewer MUST resolve the `theme` name: a built-in name, then an `x-` theme asset in the file, else `tavola`. A theme that `validateTheme` rejects also gives `tavola`. The status message names the rule. |
 | FR-007 | The viewer MUST set theme values only as custom properties of a constructed style sheet, through `CSSStyleDeclaration.setProperty`. It writes no CSS text from the file and no `style` attribute. |
 | FR-008 | Each colour role MUST become a `light-dark()` pair. A theme with no dark context uses `color-scheme: light`, and the viewer hides the Dark choice. The reader's choice of Light, Dark or System sets `data-tav-mode`. Print uses the light context. |
@@ -72,7 +72,7 @@ S-001 to S-005 have layer 3 tests in `tools/factory/test/scenarios/`. A Validato
 - A theme asset with status other than `ok` gives no theme check. The asset rules report it, and the viewer uses `tavola` and names that asset rule.
 - A `prefix.name` gives the `theme.unknown` note in the viewer and in `tavola check`, which has no installed themes yet.
 - A theme with a `dark` context that fails contrast in dark alone is rejected whole.
-- An alias may point at a token of the base set from a context, and the reverse. A chain longer than 16 gives `theme.value`.
+- An alias may point at a design token of the base set from a context, and the reverse. A chain longer than 16 gives `theme.value`.
 - A colour in a space other than `srgb` reaches the CSS as its `hex` value, which the contrast gate checks (O63).
 
 ## 6. Open questions

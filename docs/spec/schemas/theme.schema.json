@@ -770,8 +770,9 @@
     },
     "alias": {
       "type": "string",
-      "pattern": "^\\{[a-z][a-z0-9-]*(\\.[a-z0-9-]+)+\\}$",
-      "description": "A DTCG alias, such as {color.surface}. Tavola resolves aliases after it applies the `mode` context."
+      "maxLength": 256,
+      "pattern": "^\\{[a-z][a-z0-9-]*\\.[a-z0-9.-]*[a-z0-9-]\\}$",
+      "description": "A DTCG alias, such as {color.surface}, of at most 256 characters. The pattern has no repeated group, so its run time stays linear. Tavola resolves aliases after it applies the `mode` context."
     },
     "colorValue": {
       "type": "object",

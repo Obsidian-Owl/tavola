@@ -3,19 +3,19 @@
 > **Summary**
 > - **What:** a theme check in `@tavola/core`, a theme rule hook in the validator, a theme compiler and two built-in themes in `@tavola/view`, and viewer code that applies a checked theme.
 > - **Who:** the implementer, and the reviewers of the review panel.
-> - **Decision:** the check runs in core, so `tavola check` and the parse Worker give the same answer. The page gets only resolved, typed tokens, and sets them through the CSSOM.
+> - **Decision:** the check runs in core, so `tavola check` and the parse Worker give the same answer. The page gets only resolved, typed design tokens, and sets them through the CSSOM.
 
 **Status:** draft. **Read next:** [spec](spec.md#2-scenarios), [tasks](tasks.md), [themes and PDF §4](../../docs/architecture/themes-and-pdf.md#4-theme-compiler).
 
 ## 1. Approach
 
-`packages/core/src/theme/` holds the theme check. `validateTheme(bytes)` decodes UTF-8 and parses JSON, then runs `findSchemaMismatches("theme", value)`. It then checks rules 2, 6, 7 and 9, which the schema cannot state. It resolves each `mode` context: the base set, then the context, then aliases, with a chain limit of 16. After that it checks rule 11 and the FR-003 pairs. It returns `{ contexts, diagnostics }`. `contexts` holds `light` and maybe `dark`, each a flat map from token path to a typed value.
+`packages/core/src/theme/` holds the theme check. `validateTheme(bytes)` decodes UTF-8 and parses JSON, then runs `findSchemaMismatches("theme", value)`. It then checks rules 2, 6, 7 and 9, which the schema cannot state. It resolves each `mode` context: the base set, then the context, then aliases, with a chain limit of 16. After that it checks rule 11 and the FR-003 pairs. It returns `{ contexts, diagnostics }`. `contexts` holds `light` and maybe `dark`, each a flat map from design token path to a typed value.
 
 `packages/core/src/validate/theme-rules.ts` follows the theme name with `getThemeSource` from `packages/core/src/theme/`, which the viewer shares. It runs `validateTheme` on the asset bytes in the Schema stage, after `reportSchemas`. Each finding sits on the asset entry, with its JSON pointer. `reportThemeName` runs in the References stage, after `reportAssets`, and gives `theme.unknown`. The context gains the asset bytes from `parse`.
 
-`packages/view/src/theme/` holds the compiler and the built-in themes. `compileTheme(contexts)` walks one fixed table. Each row names a token, its default, a CSS custom property, Vega-Lite keys and Mermaid keys. Each colour gives its checked `hex` to CSS, Vega-Lite and Mermaid (O63). A font list gives a quoted family list with generic names left bare. `tavola.resolver.json` holds the values of the SL-21 style sheet. `tavola-contrast.resolver.json` meets 7:1 for text.
+`packages/view/src/theme/` holds the compiler and the built-in themes. `compileTheme(contexts)` maps the resolved design tokens through two fixed lists to CSS custom properties. Two builders map them to Vega-Lite `config` and Mermaid `themeVariables`. Core resolves the defaults. Each colour gives its checked `hex` to CSS, Vega-Lite and Mermaid (O63). A font list gives a quoted family list with generic names left bare. `tavola.resolver.json` holds the values of the SL-21 style sheet. `tavola-contrast.resolver.json` meets 7:1 for text.
 
-The parse Worker follows the name with `getThemeSource` from core, runs `validateTheme` on the asset, compiles the theme and posts it. `viewer.ts` fills one constructed `CSSStyleSheet` with a single `:root` rule. It sets each custom property with `setProperty` and adopts the sheet. A toolbar group of three radio buttons sets `data-tav-mode`. The style sheet moves to the `--tav-color-*` names, and reads every new token through `var()`.
+The parse Worker follows the name with `getThemeSource` from core, runs `validateTheme` on the asset, compiles the theme and posts it. `viewer.ts` fills one constructed `CSSStyleSheet` with a single `:root` rule. It sets each custom property with `setProperty` and adopts the sheet. A toolbar group of three radio buttons sets `data-tav-mode`. The style sheet moves to the `--tav-color-*` names, and reads every new design token through `var()`.
 
 `build-viewer.ts` reads four `woff2` files from `@fontsource-variable/*` dev dependencies. It writes one `@font-face` rule for each, with a `data:` URL, into the hashed inline style. The viewer head gains an HTML comment with the OFL-1.1 notice and source link of each font.
 
@@ -44,13 +44,13 @@ flowchart LR
 | Item | Value |
 |---|---|
 | CALM change | The `view` node gains the control `typed-theme` under VIE-14: a theme reaches the page only as typed custom properties through the CSSOM. Its home is themes and PDF §4. The `view` node gains decision U80. |
-| Decision records | U80: the five token additions, the four bundled fonts, OFL-1.1 for those fonts only (amends engineering §4 step 2), and the close of O32: the viewer ships the font files. |
+| Decision records | U80: the five design token additions, the four bundled fonts, OFL-1.1 for those fonts only (amends engineering §4 step 2), and the close of O32: the viewer ships the font files. |
 | Docs | Themes and PDF §2 and §4 rows, the theme schema, pins §15 ranges, open items O32, engineering §4 step 2, rules for `theme.contrast` pairs, the generated user docs, and the roadmap row. |
 | Impact | `packages/core/` and `packages/view/` (high risk), `docs/spec/schemas/`, `calm/`, `conformance/cases/val/`, `knip.json` and the lockfile |
 
 ## 3. Test strategy
 
-Cases are JSON files in `conformance/cases/val/`. A case input holds a front matter `theme` key and an asset section with the theme in base64. The plan's case script builds the hash lines once, and the cases hold its output.
+Cases are JSON files in `conformance/cases/val/`. A case input holds a front matter `theme` key and an asset section with the theme in base64. A one-off script wrote each case with its hash line. The harness checks each hash, so a hand edit to a theme fails its case.
 
 | Scenario | Layer | Test file |
 |---|---|---|
@@ -82,7 +82,7 @@ Unit tests in `packages/core/test/unit/` cover contrast ratios, alias loops and 
 | Gate | Result |
 |---|---|
 | Simplicity: no structure for a future need | Pass. No theme store, no forced theme, no font loader. |
-| Anti-abstraction: the framework directly, one model for each concept | Pass. One table drives all three outputs. |
+| Anti-abstraction: the framework directly, one model for each concept | Pass. Each output has one fixed mapping, and core resolves the defaults once. |
 | Appetite: forecast of code and config | Forecast about 1,410 of 1,410. Measured before review: 2,044. The brief sized the two built-in theme files at about 170 lines. They grew to 706, because each colour holds its components and `hex` in both contexts. The simplest cut was a light context only for `tavola-contrast`. It was not taken, because readers who need high contrast also use dark mode. |
 
 ## 7. Read next

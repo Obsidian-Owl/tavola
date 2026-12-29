@@ -12,7 +12,7 @@ Each task gives its id, its scenario ids and the files that it changes. `[P]` ma
 ## Phase 0: format docs and setup (implementer, no product code)
 
 - [x] T001 Write the FR-003 and FR-004 additions into the format: the token rows, contrast pairs and compiler rows, the schema groups, the pins §15 ranges and the `theme.contrast` trigger. Regenerate the user docs. Files: `docs/architecture/themes-and-pdf.md`, `docs/spec/schemas/theme.schema.json`, `docs/architecture/pins.md`, `docs/user/**`
-- [x] T002 Add the four `@fontsource-variable` dev dependencies, the theme fixtures and the case builder. Commit as `chore(view): add the theme fixtures and font packages`. Files: `packages/view/package.json`, `pnpm-lock.yaml`, `packages/view/test/browser/fixtures/*`, `tools/factory/test/scenarios/theme-cases.ts`
+- [x] T002 Add the four `@fontsource-variable` dev dependencies, and the theme fixtures. Commit as `chore(view): add the theme fixtures and font packages`. Files: `packages/view/package.json`, `pnpm-lock.yaml`, `packages/view/test/browser/fixtures/*`
 
 ## Phase 1: red tests (test author)
 

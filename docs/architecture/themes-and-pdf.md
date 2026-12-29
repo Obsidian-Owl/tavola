@@ -64,7 +64,7 @@ A theme is data. The renderer has one versioned style sheet, and the theme only 
 | `accent`, `focus`, `border` on `background` | 3:1 | 1.4.11 |
 | `chart.category-1` to `-8` on `background` and on `surface` | 3:1 | 1.4.11 |
 | `diagram.node-text` on `diagram.node-fill` | 4.5:1 | 1.4.3 |
-| `title-band-text` on `title-band` and on `title-band-end`, when the theme sets `title-band` | 4.5:1 | 1.4.3 |
+| `title-band-text` on `title-band`, on `title-band-end` and on each sRGB blend between them, when the theme sets `title-band` | 4.5:1 | 1.4.3 |
 | `positive`, `negative` and `caution` on `background` and on `surface` | 3:1 | 1.4.11 |
 
 The contrast gate uses the `hex` value of each colour. A pair below its minimum gives `theme.contrast`. A theme file that breaks its schema or rules 1 to 9 gives `theme.value`. An absent design token of rule 11 gives `theme.required-token`. Each is an error, and the viewer then uses the built-in `tavola` theme (VIE-14).
@@ -146,7 +146,7 @@ The theme compiler writes three outputs from one fixed table (VIE-11). No output
 Compiler rules:
 
 - CSS custom properties, Vega-Lite and Mermaid get the `hex` value of each colour, which the contrast gate checks. [O63](open-items.md) asks how a colour in another space can reach the CSS safely.
-- Alert edges take the status roles: note `accent`, tip `positive`, important `chart.category-4`, warning `caution` and caution `negative`.
+- Alert edges take the colour roles `positive`, `negative` and `caution`, and two others: note `accent`, tip `positive`, important `chart.category-4`, warning `caution` and caution `negative`.
 - A title band that only the `light` context sets keeps its light colours in dark. A band that `light` does not set is not drawn. Links and code in the band take `title-band-text`.
 - Each colour role becomes a `light-dark()` pair. The page follows `prefers-color-scheme`, and the reader can choose light or dark (VIE-12).
 - After a change of colour scheme, the renderer draws charts and diagrams again with the config of the new context.
