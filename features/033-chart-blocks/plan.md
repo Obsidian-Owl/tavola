@@ -41,9 +41,9 @@ flowchart LR
 | Item | Value |
 |---|---|
 | CALM change | `chart` gains decision CMP-04 and the control `locked-profile`, home engine config §2.1. `view` gains decision SEC-13 and the controls `scene-check` (home scene format §3) and `chart-time-limit` under SEC-17 (home pins §10). |
-| Decision records | U82 records the three slices and the roadmap budget. No other decision changes. |
+| Decision records | U82 records the three slices, the roadmap budget and the home of the chart compiler until SL-26. No other decision changes. |
 | Scene types | They sit in `@tavola/chart` for now, as the only producer. When the diagram converter of SL-24 needs them, they move to a package that both producers share. |
-| Docs | Pins §5: Vega and vega-interpreter move to the newest patch that clears the 7-day release age ([research](research.md#1-findings)). Pins §8: the measured size of `chart.js`. The chart theme takes no glossary row: the glossary is at its word budget, and the Names table maps `ChartThemeConfig` to Theme compiler. Roadmap: SL-23 Done at the end. |
+| Docs | Pins §5: Vega and vega-interpreter move to the newest patch that clears the 7-day release age ([research](research.md#1-findings)). Pins §8: the measured size of `chart.js`. `ChartThemeConfig` is the output of the Theme compiler, a glossary term, so it needs no new row. Roadmap: SL-23 Done at the end. |
 | Impact | `packages/chart/` (new), with the Vega modules `vega-dataflow`, `vega-encode`, `vega-parser`, `vega-scenegraph`, `vega-transforms`, `vega-util`, `vega-view` and `vega-view-transforms`, `packages/core/src/blocks/`, `packages/view/`, `conformance/browser/`, `calm/`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `tsconfig.json`, `knip.json`, `mise.toml` |
 
 ## 3. Test strategy
@@ -103,7 +103,7 @@ The verify report shows the seven chart fixtures of the six chart types in light
 |---|---|
 | Simplicity: no structure for a future need | Pass. No interaction code, no annotation keys and no extension host. The frame protocol carries one request shape. |
 | Anti-abstraction: the framework directly, one model for each concept | Pass. Vega and DOM calls, with no chart wrapper or UI framework. One table builder serves datasets and failed charts. |
-| Appetite: forecast of code and config | Warning. The forecast was about 1,500 of 1,500, and the build came to 3,892, 2.6 times the appetite ([size log](../../docs/architecture/size-log.md#1-rows)). The frame bundle, the path context and the scene check took three times their share, because Vega's scenegraph needs a full canvas stand-in. The cut weighed was to split the dataset table into its own slice, which saves about 300 lines. The project lead decides on a card; U82 records the answer. |
+| Appetite: forecast of code and config | Warning. The forecast was about 1,500 of 1,500, and the build came to 3,892, 2.6 times the appetite ([size log](../../docs/architecture/size-log.md#1-rows)). The frame bundle, the path context and the scene check took three times their share, because Vega's scenegraph needs a full canvas stand-in. The cut weighed was to split the dataset table into its own slice, which saves about 300 lines. The decision is pending on a card to the project lead. U82 will record the answer. |
 
 ## 7. Read next
 

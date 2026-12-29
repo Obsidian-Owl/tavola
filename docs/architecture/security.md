@@ -155,7 +155,7 @@ Only pinned extensions run. The pin and the extension policy decide whether code
 
 Trusted viewer code applies fixed limits, with a fallback for each limit (SEC-17). [Pins](pins.md#10-resource-limits) gives each value.
 
-- `@tavola/core` applies each limit before Mermaid, Vega or an extension sees data.
+- `@tavola/core` applies each limit before Mermaid, Vega or an extension sees data. Until SL-76, only the viewer counts the CSV cells of a file.
 - The schema of a block type MAY set a stricter limit, never a looser one (C23).
 - Size and count limits are conformance tests. Time limits are only a second check, because they depend on the device.
 - The body byte limit is the main parse limit. The parse time limit is a second check.

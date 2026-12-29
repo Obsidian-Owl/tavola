@@ -53,7 +53,7 @@ v1 ships the packages below. All of them share one version number ([engineering 
 |---|---|---|
 | `@tavola/core`, `@tavola/assets`, `@tavola/schemas` | Browser, Node | Parser, validator, fixes, canonical writer, asset section, JSON Schema checks, Tavola tree and diagnostic types, rule registry rows |
 | `@tavola/view` | Browser | The renderer, its bundle chunks, `tavola-viewer.html` and `tavola-csp.json` |
-| `@tavola/chart`, `@tavola/diagram`, `@tavola/exthost` | Browser | Chart compiler; Mermaid subset check, frame bundle and scene converter; extension host |
+| `@tavola/chart`, `@tavola/diagram`, `@tavola/exthost` | Browser | Chart compiler, Vega frame bundle and scene converter; Mermaid subset check, frame bundle and scene converter; extension host |
 | `@tavola/export-pdf`, `@tavola/cli`, `@tavola/lsp`, `@tavola/index` | Node | PDF export, CLI and binary input, language server, reference indexer and MCP server |
 | `@tavola/vscode` | VS Code | An LSP client with no logic of its own. Whether it ships in M2 is open item [O31](open-items.md). |
 | Go module `github.com/Obsidian-Owl/tavola/go` | Go | A wrapper over the binary, with no runtime dependencies |
