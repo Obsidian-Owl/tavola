@@ -6,7 +6,7 @@ import { VIEWER_PATH } from "./support/open-viewer.ts";
 
 /** A file of about 200 KiB made of layout blocks, with ids made unique for each copy. */
 function buildLayoutFile(): Buffer {
-  const parts = ['---\ntavola: "1.0"\ntitle: Layout load\n---\n\n# Layout load\n\n:::toc\n:::\n'];
+  const parts = ['---\ntavola: "1.0"\ntitle: Layout load\n---\n\n# Layout load\n'];
   const bodies = ["layout-kpi.tavola.md", "layout-grid.tavola.md", "layout-details.tavola.md"].map(
     (name) => {
       const text = readFixture(name).bytes.toString("utf8");
@@ -17,6 +17,8 @@ function buildLayoutFile(): Buffer {
     for (const body of bodies)
       parts.push(body.replaceAll(/^id: ([a-z0-9-]+)$/gm, `id: $1-${copy}`));
   }
+  // One contents list at the end lists every heading of the file.
+  parts.push(":::toc\n:::\n");
   return Buffer.from(parts.join("\n"));
 }
 
