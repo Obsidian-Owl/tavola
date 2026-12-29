@@ -353,8 +353,9 @@ export function renderDeck(host: HTMLElement, tree: Root, fields: Record<string,
     for (const slide of elements) {
       const wasHidden = slide.hidden;
       slide.hidden = false;
-      // The title slide's title starts one step above the slide title size (viewer default), capped at the 72 px top of pins §15.
-      const steps = slide.classList.contains("tav-layout-title") ? [Math.min(72, Math.round(theme.deckTitle * 1.25)), ...titleSteps] : titleSteps;
+      // AUDIT (EXP-23 FR-009): the title slide used to start at 1.25 × size.deck-title (70 px). pins §14 has one
+      // Title size, so every slide title now starts at size.deck-title.
+      const steps = titleSteps;
       for (const t of slide.querySelectorAll<HTMLElement>(".tav-region-title")) shrink(t, steps);
       for (const r of slide.querySelectorAll<HTMLElement>(".tav-cell-text")) shrink(r, bodySteps);
       slide.hidden = wasHidden;

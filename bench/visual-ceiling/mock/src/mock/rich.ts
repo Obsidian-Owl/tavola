@@ -212,7 +212,8 @@ export function buildKpi(params: Record<string, unknown>, id: string | undefined
 function sizeFor(figure: HTMLElement, ctx: RichContext, type: string): { width: number; height: number; label: number } {
   const width = Math.max(240, Math.floor(figure.clientWidth || 600));
   // pins §14: chart labels are 24 px in the deck; the doc view uses a fixed label size (viewer default).
-  if (ctx.view === "deck") return { width, height: Math.max(200, Math.floor(figure.clientHeight || 420)), label: 22 };
+  // AUDIT (EXP-23 FR-009): was 22 px, below the 24 px chart label minimum of pins §14.
+  if (ctx.view === "deck") return { width, height: Math.max(200, Math.floor(figure.clientHeight || 420)), label: 24 };
   const narrow = window.innerWidth < 600;
   const label = narrow ? 11 : 12.5;
   const height = type === "pie" || type === "donut" ? (narrow ? 240 : 300) : narrow ? 240 : width < 420 ? 220 : 320;

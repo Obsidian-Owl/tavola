@@ -10,6 +10,11 @@
 /* views-and-deck §8 Column: base size from size.doc-base (themes-and-pdf §2 token size.doc-base). */
 html { font-size: var(--tav-size-doc-base); -webkit-text-size-adjust: 100%; }
 
+/* AUDIT (EXP-23 FR-009): themes-and-pdf §4 table: --tav-layout-doc-measure is layout.doc-measure in ch (70ch). It is registered as a <length> (initial value 0px, since a registered initial value cannot use ch; theme.ts always sets it), so the ch computes at the root. The root takes token font.body, so the measure is in body ch for every text block (views-and-deck §8 Column). */
+@property --tav-layout-doc-measure { syntax: "<length>"; inherits: true; initial-value: 0px; }
+/* AUDIT: themes-and-pdf §2 token font.body on the root, so the ch of the measure is body ch. */
+html { font-family: var(--tav-font-body); }
+
 /* pins §15 Narrow base size: 16 px below 600 px of viewport width (views-and-deck §8 Column). */
 @media (width < 600px) { html { font-size: 16px; } }
 
@@ -119,7 +124,8 @@ body { margin: 0; background: var(--tav-color-background); color: var(--tav-colo
 .tav-doc li.tav-task input { margin: 0 0.5em 0 0; vertical-align: -0.1em; }
 
 /* views-and-deck §3: a block quote with no marker is a block quote; themes-and-pdf §2 role border (rule) and text. Size viewer default. */
-.tav-doc blockquote { margin-left: 0; margin-right: 0; padding: 0.1em 1.1em; border-left: 3px solid var(--tav-color-border); font-family: var(--tav-font-heading); font-size: 1.25rem; line-height: 1.45; }
+/* AUDIT (EXP-23 FR-009): the heading font, 1.25rem size and 1.45 line height were removed. No spec line allows a pull-quote style, main draws block quotes at body size, and B3's one quote was the only block quote that it changed. */
+.tav-doc blockquote { margin-left: 0; margin-right: 0; padding: 0.1em 1.1em; border-left: 3px solid var(--tav-color-border); }
 
 /* views-and-deck §4: [!slide] content shows in the doc view with an accent rule; themes-and-pdf §2 role accent. */
 .tav-slide-marker { padding: 0.1em 1.1em; border-left: 3px solid var(--tav-color-accent); margin-bottom: 1em; }
@@ -302,11 +308,7 @@ figure > figcaption, .tav-caption { display: grid; gap: 0.15em; }
 /* kpi.schema tone: "It sets a colour beside the change text". UNSURE: no theme token for tones; dot drawn in a viewer default colour pair. */
 .tav-kpi-change[data-tone]::before { content: ""; display: inline-block; width: 0.55em; height: 0.55em; margin-right: 0.4em; border-radius: 50%; vertical-align: 0.05em; background: var(--tav-color-text-muted); }
 
-/* kpi.schema tone good: a colour beside the change (viewer default colour pair, as main's tip colour). UNSURE. */
-.tav-kpi-change[data-tone="good"]::before { background: light-dark(#1d7a4a, #6fd19b); }
-
-/* kpi.schema tone bad: a colour beside the change (viewer default colour pair, as main's caution colour). UNSURE. */
-.tav-kpi-change[data-tone="bad"]::before { background: light-dark(#b3261e, #ff8a80); }
+/* AUDIT (EXP-23 FR-009): the good and bad dot colours (fixed light-dark() hex pairs) were removed. No theme token or role gives them, and they skip the contrast gate of themes-and-pdf §2. Every tone now uses the text-muted dot above. Spec gap: kpi.schema asks for a colour that the theme cannot supply. */
 
 /* ---- Grid and cards (layout-blocks §2) ---- */
 

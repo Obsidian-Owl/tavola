@@ -347,9 +347,10 @@ export function applyCss(theme: Theme, root: HTMLElement): void {
   style.setProperty("--tav-size-deck-title", `${theme.deckTitle}px`);
   style.setProperty("--tav-size-deck-body", `${theme.deckBody}px`);
   style.setProperty("--tav-size-deck-min", `${theme.deckMin}px`);
-  // §4 table: layout.doc-measure in ch. The mock writes rch (ch of the root font) so headings and
-  // text share one column edge; the measure is the same at body size (viewer default).
-  style.setProperty("--tav-layout-doc-measure", `${theme.measure}rch`);
+  // §4 table: layout.doc-measure in ch, as the compiler example writes it (70ch).
+  // AUDIT (EXP-23 FR-009): was `rch`, a unit the spec does not name, measured in the browser default
+  // font. view.css registers the property as a <length>, so the ch computes once at the root, in the body font.
+  style.setProperty("--tav-layout-doc-measure", `${theme.measure}ch`);
   // §2 last row: with no dark context, the theme uses the light colour scheme only.
   style.setProperty("color-scheme", theme.dark === undefined ? "light" : "light dark");
 }

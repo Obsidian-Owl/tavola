@@ -8,7 +8,7 @@ const path = require("node:path");
 const BENCH = path.join(__dirname, "..");
 const briefs = process.argv.slice(2).length > 0 ? process.argv.slice(2) : ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8"];
 const tiers = (process.env.TIERS ?? "T1,T2").split(",");
-const DECK_SLIDES = [1, 6, 8];
+const DECK_SLIDES = [1, 5, 7]; // EXP-23: fixed set with the diagram and chart slides (audit note)
 
 async function ready(page) {
   await page.waitForFunction(() => document.documentElement.dataset.ready === "true", null, { timeout: 60000 });
@@ -44,7 +44,7 @@ async function stack(browser, buffers, width, out, gap, background) {
         if (brief === "B4") {
           const shots = [];
           if (width === 1440) {
-            // Keyboard paging (views-and-deck §8; browser §7 keys): slide 1, then 6, then 8.
+            // Keyboard paging (views-and-deck §8; browser §7 keys): slide 1, then 5, then 7.
             let at = 1;
             for (const k of DECK_SLIDES) {
               while (at < k) { await page.keyboard.press("ArrowRight"); at++; }
