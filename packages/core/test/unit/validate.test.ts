@@ -39,6 +39,14 @@ describe("syntax.yaml-implicit-type", () => {
     ]);
   });
 
+  test("a hazard form of a block id over 64 characters also gives id.invalid", () => {
+    const text = FRONT_MATTER + DATASET.replace("id: sales", `id: 0x${"1".repeat(80)}`);
+    expect(validateText(text)).toEqual([
+      "id.invalid error 15:5",
+      "syntax.yaml-implicit-type warning 15:5",
+    ]);
+  });
+
   test("a hazard form that breaks an enum also gives schema.enum", () => {
     const text = FRONT_MATTER + DATASET.replace("title: Sales", "title: Sales\ndisplay: on");
     expect(validateText(text)).toEqual([

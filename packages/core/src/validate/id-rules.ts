@@ -11,6 +11,9 @@ import {
   placeIn,
 } from "./context.ts";
 
+/** The longest Tavola id, in characters (pins §10). */
+const ID_LENGTH = 64;
+
 /** The value of a `heading-id` comment: the text between `<!--` and `-->`. */
 const ID_COMMENT = /^([ \t]*id:[ \t]*)([^ \t]+)[ \t]*$/;
 
@@ -111,10 +114,12 @@ function reportBlock(context: Context, block: BlockText): IdPlace | undefined {
     });
     return undefined;
   }
-  if (context.implicit.has(entry.value)) return undefined;
   const id = node.params?.id;
   const [start, end] = placeIn(block, entry.value);
-  if (!isId(id)) {
+  // A hazard form stands for the id pattern, but not for the id length (pins §10).
+  const isHazard = context.implicit.has(entry.value);
+  if (isHazard && !(typeof id === "string" && Array.from(id).length > ID_LENGTH)) return undefined;
+  if (isHazard || !isId(id)) {
     const shown = entry.value.kind === "scalar" ? entry.value.source : "";
     context.findings.push({
       rule: "id.invalid",
