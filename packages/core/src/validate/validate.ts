@@ -43,6 +43,11 @@ export interface ValidateResult {
 const SEVERITIES: ReadonlyMap<string, Severity> = new Map(
   RULE_ROWS.map((row) => [row.id, row.severity]),
 );
+/** The conformance rules, which no configuration lowers (validator §3). */
+const CONFORMANCE: ReadonlySet<string> = new Set(
+  RULE_ROWS.filter((row) => row.isConformance).map((row) => row.id),
+);
+const RANK = { off: 0, note: 1, warning: 2, error: 3 } as const;
 /** The rules that a file of a newer minor version gives as notes (R-VAL-004). */
 const NEWER_MINOR_NOTES = new Set(["meta.unknown-key", "schema.unknown-property", "schema.enum"]);
 const SUPPORTED_MINOR = 0;
@@ -270,10 +275,7 @@ function finish(
 ): Diagnostic[] {
   const rated: (DiagnosticDraft & { severity: Severity })[] = [];
   for (const finding of findings) {
-    let severity: Severity | "off" = SEVERITIES.get(finding.rule) ?? "error";
-    if (isNewerMinor && NEWER_MINOR_NOTES.has(finding.rule)) severity = "note";
-    const configured = options.rules?.[finding.rule];
-    if (configured !== undefined) severity = configured;
+    const severity = rate(finding.rule, options, isNewerMinor);
     if (severity === "off") continue;
     const shown = { ...finding, severity, message: clip(finding.message) };
     if (finding.help !== undefined) shown.help = clip(finding.help);
@@ -282,6 +284,17 @@ function finish(
   // Array sort is stable, so equal places keep the stage order.
   rated.sort((left, right) => left.start - right.start || compareText(left.rule, right.rule));
   return locate(text, unitBytes, rated);
+}
+
+/** The severity of a rule, after newer minor versions and the configuration. */
+function rate(rule: string, options: ValidateOptions, isNewerMinor: boolean): Severity | "off" {
+  const severity: Severity =
+    isNewerMinor && NEWER_MINOR_NOTES.has(rule) ? "note" : (SEVERITIES.get(rule) ?? "error");
+  const { rules = {} } = options;
+  const configured = Object.hasOwn(rules, rule) ? rules[rule] : undefined;
+  if (configured === undefined) return severity;
+  // A setting may raise a conformance rule, but never lower it.
+  return CONFORMANCE.has(rule) && RANK[configured] < RANK[severity] ? severity : configured;
 }
 
 /** The text limit of `message` and `help` in the diagnostic schema, in code points (pins §10). */

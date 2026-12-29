@@ -63,6 +63,18 @@ describe("syntax.yaml-implicit-type", () => {
 });
 
 describe("versions and configuration", () => {
+  test("a setting never lowers or turns off a conformance rule, and an inherited key is no setting", () => {
+    const text = FRONT_MATTER + DATASET.replace("id: sales\n", "");
+    expect(validateText(text, { rules: { "id.missing": "off" } })).toEqual([
+      "id.missing error 14:1",
+    ]);
+    expect(validateText(text, { rules: { "id.missing": "note" } })).toEqual([
+      "id.missing error 14:1",
+    ]);
+    const inherited: Record<string, "off"> = Object.create({ "id.missing": "off" });
+    expect(validateText(text, { rules: inherited })).toEqual(["id.missing error 14:1"]);
+  });
+
   test("a newer major version gives only the parse diagnostics", () => {
     const text = `${FRONT_MATTER.replace('"1.0"', '"2.0"')}<div>x</div>\n`;
     expect(validateText(text)).toEqual(["meta.version-unsupported error 2:1"]);
