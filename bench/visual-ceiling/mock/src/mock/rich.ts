@@ -14,7 +14,7 @@ export interface RichContext {
   scheme: "light" | "dark";
   lang: string;
   view: "doc" | "deck";
-  tier: "T1" | "T2";
+  tier: "T1" | "T2" | "X1" | "X2";
   datasets: Map<string, Table>;
   jobs: (() => Promise<void>)[];
   notes: string[];

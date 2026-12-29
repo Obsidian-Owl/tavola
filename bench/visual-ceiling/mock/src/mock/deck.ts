@@ -8,6 +8,7 @@ import { appendAll } from "../doc/append-all.ts";
 import { BlockBuilder, readMarker } from "../doc/build-block.ts";
 import type { BuildContext } from "../doc/build-context.ts";
 import { makeElement, readChildren, readNumber, readPlainText, readText } from "../doc/read-node.ts";
+import { bandMeta, displaySteps, drawTitleBandSlide } from "./expressive.ts";
 
 type ItemKind = "text" | "visual";
 interface Item { node: Node; kind: ItemKind; heading?: Node }
@@ -238,7 +239,28 @@ export function renderDeck(host: HTMLElement, tree: Root, fields: Record<string,
     return { slide, canvas };
   };
   // Title slide (deck-model §1 `title` layout).
-  {
+  if (EXP_X) {
+    // EXP-23 exploratory items 3 and 6: the title slide is the title band (X2: the cover on its right half), with the band's metadata line.
+    const { slide, canvas } = makeSlide(1, titleSlide.title, "title", undefined);
+    const boxes = drawTitleBandSlide(slide, canvas, fields, context, region);
+    const t = region("tav-region-title", boxes[0]);
+    const h = makeElement("h1", "tav-slide-title", titleSlide.title);
+    h.tabIndex = -1;
+    t.append(h);
+    canvas.append(t);
+    if (titleSlide.subtitle !== undefined) {
+      const s = region("tav-region-subtitle", boxes[1]);
+      s.append(makeElement("p", undefined, titleSlide.subtitle));
+      canvas.append(s);
+    }
+    const meta = bandMeta(fields, context.rich.lang);
+    if (meta !== undefined) {
+      const m = region("tav-region-meta", boxes[2]);
+      m.append(makeElement("p", undefined, meta));
+      canvas.append(m);
+    }
+    elements.push(slide);
+  } else {
     const { slide, canvas } = makeSlide(1, titleSlide.title, "title", undefined);
     const t = region("tav-region-title", [96, 200, 1088, 160]);
     const h = makeElement("h1", "tav-slide-title", titleSlide.title);
@@ -357,6 +379,8 @@ export function renderDeck(host: HTMLElement, tree: Root, fields: Record<string,
       // Title size, so every slide title now starts at size.deck-title.
       const steps = titleSteps;
       for (const t of slide.querySelectorAll<HTMLElement>(".tav-region-title")) shrink(t, steps);
+      // EXP-23 exploratory item 2: the title slide title starts at size.display, then the same shrink steps.
+      if (EXP_X && slide === elements[0]) for (const t of slide.querySelectorAll<HTMLElement>(".tav-region-title")) shrink(t, displaySteps(theme));
       for (const r of slide.querySelectorAll<HTMLElement>(".tav-cell-text")) shrink(r, bodySteps);
       slide.hidden = wasHidden;
     }

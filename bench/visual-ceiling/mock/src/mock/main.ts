@@ -14,11 +14,12 @@ import { buildTable, type Table } from "./data.ts";
 import { renderDeck } from "./deck.ts";
 import type { RichContext } from "./rich.ts";
 import { applyCss, resolveTheme } from "./theme.ts";
+import { applyExpressiveCss } from "./expressive.ts";
 
 interface Embedded {
   source: string; // base64 of the file bytes
   view: "doc" | "deck";
-  tier: "T1" | "T2";
+  tier: "T1" | "T2" | "X1" | "X2";
   /** T2 only: dotted blocks that stand in for an author's extension block (FR-008, README). */
   inject: { op: "after" | "replace"; target: { kind: string; value: string }; name: string; params: Record<string, unknown> }[];
 }
@@ -76,6 +77,8 @@ for (const asset of tree.assets ?? []) {
 // themes-and-pdf §3: resolve the front matter theme; §4: write its tokens through the CSSOM.
 const theme = resolveTheme(fields.theme, assetBytes);
 applyCss(theme, document.documentElement);
+// EXP-23 exploratory items 1 to 5: the new tokens, written through the CSSOM like the others.
+if (EXP_X) applyExpressiveCss(theme, document.documentElement);
 const lang = typeof fields.lang === "string" ? fields.lang : "en";
 document.documentElement.lang = lang;
 
@@ -89,6 +92,8 @@ let mode: "doc" | "deck" = embedded.view;
 async function draw(): Promise<void> {
   destroy?.();
   document.documentElement.dataset.ready = "false";
+  // EXP-23 exploratory item 1: the shipped fonts load before layout, so deck text fits in its own font.
+  if (EXP_X) await Promise.all([...document.fonts].map((f) => f.load().catch(() => undefined)));
   // §4: the page follows prefers-color-scheme; charts and diagrams draw again after a change.
   const scheme = theme.dark !== undefined && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   const rich: RichContext = { theme, scheme, lang, view: mode, tier: embedded.tier, datasets, jobs: [], notes: [] };

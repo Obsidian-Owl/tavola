@@ -26,7 +26,8 @@ async function open(browser, rung, opts) {
     await page.locator("article.tav-doc").waitFor({ state: "visible", timeout: 15000 });
   } else {
     await page.goto(pathToFileURL(entry(rung)).href);
-    if (rung.startsWith("T")) await page.waitForFunction(() => document.documentElement.dataset.ready === "true", null, { timeout: 60000 }).catch(() => {});
+    // EXP-23 exploratory rungs X1 and X2 are mock pages too: they set data-ready.
+    if (rung.startsWith("T") || rung.startsWith("X")) await page.waitForFunction(() => document.documentElement.dataset.ready === "true", null, { timeout: 60000 }).catch(() => {});
   }
   await page.waitForTimeout(1500);
   return { ctx, page };

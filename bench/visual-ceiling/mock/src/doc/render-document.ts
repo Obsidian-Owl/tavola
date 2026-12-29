@@ -5,6 +5,7 @@ import type { BuildContext } from "./build-context.ts";
 import { buildContents, findContentsEntries, watchCurrentSection } from "./build-contents.ts";
 import { makeElement, readChildren, readPlainText, readText } from "./read-node.ts";
 import type { RichContext } from "../mock/rich.ts";
+import { buildTitleBand, coverUrl } from "../mock/expressive.ts";
 
 /** What `renderDocument` needs: the tree, and a `blob:` URL for each checked raster asset (FR-008). */
 export interface RenderInput {
@@ -126,6 +127,11 @@ export function renderDocument(element: HTMLElement, input: RenderInput): Render
   const layout = makeElement("div", "tav-layout");
   layout.append(panel, main);
   element.replaceChildren(layout);
+  // EXP-23 exploratory items 3 and 6: the title band (with the cover in X2) above the layout.
+  if (EXP_X) {
+    const cover = input.rich.tier === "X2" ? coverUrl(fields, input.imageUrls) : undefined;
+    buildTitleBand(layout, article, fields, input.rich.lang, cover, entries.length > 0);
+  }
   const topHeading = readChildren(input.tree).find((node) => isTopHeading(node));
   const title =
     typeof fields.title === "string"

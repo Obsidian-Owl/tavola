@@ -4,7 +4,8 @@ import sys, json, random, pathlib
 from PIL import Image, ImageDraw
 bench = pathlib.Path(__file__).resolve().parent.parent
 brief, exdir, outdir, seed = sys.argv[1], pathlib.Path(sys.argv[2]), pathlib.Path(sys.argv[3]), int(sys.argv[4])
-RUNGS = ["R1", "R2", "R3", "R4", "T0", "T1", "T2"]
+import os
+RUNGS = os.environ.get("RUNGS", "R1,R2,R3,R4,T0,T1,T2").split(",")
 W = 1600
 
 def fit(im, w, hmax):
@@ -37,7 +38,7 @@ order = RUNGS[:]
 random.Random(seed).shuffle(order)
 key = {}
 for i, rung in enumerate(order):
-    label = "ABCDEFG"[i]
+    label = "ABCDEFGHIJ"[i]
     media = bench / "judging" / "media" / brief / rung
     if not (media / "1440-light.png").exists():
         continue

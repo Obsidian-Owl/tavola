@@ -4,6 +4,8 @@
  * CSS custom properties, a Vega-Lite config and Mermaid themeVariables (§4, VIE-11).
  */
 
+import { type Expressive, checkExpressiveColours, readExpressive } from "./expressive.ts";
+
 export type Tokens = Record<string, string>; // design token path -> 6-digit hex (colours only)
 
 export interface Theme {
@@ -20,6 +22,8 @@ export interface Theme {
   deckBody: number;
   deckMin: number;
   measure: number;
+  /** EXP-23 exploratory items 2 and 5 (X tiers only). */
+  x?: Expressive;
 }
 
 /** themes-and-pdf §2 rule 11: the roles that MUST be present after the light context resolves. */
@@ -289,6 +293,11 @@ export function resolveTheme(name: unknown, assets: ReadonlyMap<string, Uint8Arr
   for (const role of ["font.heading", "font.body"]) if (!lightRaw.has(role)) errors.push(`theme.required-token: ${role}`);
   checkContrast(light, "light", errors);
   if (dark !== undefined) checkContrast(dark, "dark", errors);
+  // EXP-23 exploratory items 3 and 4: band and status roles, with their contrast pairs.
+  if (EXP_X) {
+    checkExpressiveColours(light, "light", errors);
+    if (dark !== undefined) checkExpressiveColours(dark, "dark", errors);
+  }
   const theme: Theme = {
     name,
     source: "asset",
@@ -307,6 +316,8 @@ export function resolveTheme(name: unknown, assets: ReadonlyMap<string, Uint8Arr
     deckMin: dimension(lightRaw, "size.deck-min", 24, [24, 72], errors),
     measure: typeof lightRaw.get("layout.doc-measure")?.value === "number" ? (lightRaw.get("layout.doc-measure")?.value as number) : 70,
   };
+  // EXP-23 exploratory items 2 and 5.
+  if (EXP_X) theme.x = readExpressive(lightRaw, theme.fonts.heading, errors);
   // §2: an error in any rule makes the viewer use the built-in theme (VIE-14).
   if (errors.length > 0) return { ...BUILT_IN, errors };
   return theme;

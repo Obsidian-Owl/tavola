@@ -1,3 +1,6 @@
 builds/*/T1/index.html
 builds/*/T2/index.html
 judging/media/
+builds/*/X1/index.html
+builds/*/X2/index.html
+mock/node_modules/

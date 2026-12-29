@@ -1,0 +1,118 @@
+/* EXP-23 exploratory rungs X1 and X2: the SL-22 theme additions (expressive-theme-options.md items 1 to 6).
+   This sheet is appended after view.css in X builds only. It reads only --tav-* properties that theme.ts and
+   expressive.ts write through the CSSOM. Each rule names the item that allows it. Values are viewer defaults
+   for every document; nothing here is written for one brief. The @font-face rules of item 1 come from build.mjs. */
+
+/* EXP-23 exploratory item 2: weight.heading on section headings (number token). */
+.tav-doc :is(h2, h3) { font-weight: var(--tav-weight-heading, 700); }
+
+/* EXP-23 exploratory item 2: weight.heading on slide titles and card and alert titles. */
+:is(.tav-slide-title, .tav-cell-heading, .tav-alert-title) { font-weight: var(--tav-weight-heading, 700); }
+
+/* EXP-23 exploratory item 3: the title band, a full-width masthead in role title-band, with the optional second stop title-band-end; text in role title-band-text (4.5:1 on both stops). */
+.tav-title-band { background: linear-gradient(135deg, var(--tav-color-title-band, var(--tav-color-surface)), var(--tav-color-title-band-end, var(--tav-color-title-band, var(--tav-color-surface)))); color: var(--tav-color-title-band-text, var(--tav-color-text)); }
+
+/* EXP-23 exploratory item 3: the band content lines up with the article column (960 px wide content, main padding). */
+.tav-title-band-row { box-sizing: border-box; max-width: calc(960px + var(--tav-space-unit) * 5); margin: 0 auto; padding: calc(var(--tav-space-unit) * 8) calc(var(--tav-space-unit) * 2.5) calc(var(--tav-space-unit) * 7); }
+
+/* EXP-23 exploratory item 3: beside the contents panel (views-and-deck §8, 280 px), the band content moves with the article. */
+@media (width >= 1200px) { .tav-title-band[data-panel] { padding-left: 280px; } }
+
+/* EXP-23 exploratory item 2 and 3: the title in font.display at size.display and weight.display; it scales down with the viewport (viewer default). */
+.tav-title-band h1 { margin: 0 0 0.4em; font-family: var(--tav-font-display, var(--tav-font-heading)); font-size: clamp(2.2rem, 7.4vw, var(--tav-size-display, 3rem)); font-weight: var(--tav-weight-display, 700); line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; color: inherit; }
+
+/* EXP-23 exploratory item 3: the description in the band (format §6 rule 6), in title-band-text. Size viewer default. */
+.tav-title-band .tav-description { max-width: 46em; margin: 0 0 1.4em; font-size: 1.18rem; line-height: 1.5; color: inherit; text-wrap: pretty; }
+
+/* EXP-23 exploratory item 3: the metadata line (authors and date from the front matter), in title-band-text. */
+.tav-title-band-meta { margin: 0; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* EXP-23 exploratory item 6: with a cover, the band sets the text beside the image on a wide screen. */
+@media (width >= 900px) { .tav-title-band[data-cover] .tav-title-band-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: calc(var(--tav-space-unit) * 5); align-items: center; } }
+
+/* EXP-23 exploratory item 6 and 2: beside a cover, the title takes a smaller share of size.display (viewer default). */
+@media (width >= 900px) { .tav-title-band[data-cover] h1 { font-size: clamp(2.2rem, 4.6vw, calc(var(--tav-size-display, 3rem) * 0.86)); } }
+
+/* EXP-23 exploratory item 6: below 900 px the cover sits above the text (viewer default). */
+@media (width < 900px) { .tav-title-band[data-cover] .tav-title-band-row { display: flex; flex-direction: column; } .tav-title-band-cover { order: -1; margin-bottom: calc(var(--tav-space-unit) * 3); } }
+
+/* EXP-23 exploratory item 6 and 5: the cover fills its box, with size.radius corners; decorative (alt ""). */
+.tav-title-band-cover img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--tav-size-radius, 8px); }
+
+/* EXP-23 exploratory item 6: a wide strip on a narrow screen (viewer default ratio). */
+@media (width < 900px) { .tav-title-band-cover img { aspect-ratio: 16 / 9; } }
+
+/* EXP-23 exploratory item 2: kpi values in font.display and weight.display, at a share of size.display (viewer default bounds). */
+.tav-kpi-value { font-family: var(--tav-font-display, var(--tav-font-heading)); font-weight: var(--tav-weight-display, 700); font-size: clamp(1.75rem, calc(var(--tav-size-display, 3rem) * 0.5), 2.6rem); letter-spacing: -0.02em; }
+
+/* EXP-23 exploratory item 4: kpi tone good uses role positive for the dot and the change text (4.5:1 on surface). */
+.tav-kpi-change[data-tone="good"] { color: var(--tav-color-positive); }
+
+/* EXP-23 exploratory item 4: kpi tone good, the dot. */
+.tav-kpi-change[data-tone="good"]::before { background: var(--tav-color-positive); }
+
+/* EXP-23 exploratory item 4: kpi tone bad uses role negative for the dot and the change text. */
+.tav-kpi-change[data-tone="bad"] { color: var(--tav-color-negative); }
+
+/* EXP-23 exploratory item 4: kpi tone bad, the dot. */
+.tav-kpi-change[data-tone="bad"]::before { background: var(--tav-color-negative); }
+
+/* EXP-23 exploratory item 4: a tile with a good tone gets a top rule in role positive (3:1 on background, 4.5:1 on surface). */
+.tav-kpi-tile:is([data-tone="good"], :has(> [data-tone="good"])) { box-shadow: inset 0 4px 0 var(--tav-color-positive); }
+
+/* EXP-23 exploratory item 4: a tile with a bad tone gets a top rule in role negative. */
+.tav-kpi-tile:is([data-tone="bad"], :has(> [data-tone="bad"])) { box-shadow: inset 0 4px 0 var(--tav-color-negative); }
+
+/* EXP-23 exploratory item 4: a TIP alert uses role positive for its rule and label. */
+.tav-alert-tip { border-left-color: var(--tav-color-positive); }
+
+/* EXP-23 exploratory item 4: a WARNING alert uses role caution for its rule and label. */
+.tav-alert-warning { border-left-color: var(--tav-color-caution); }
+
+/* EXP-23 exploratory item 4: a CAUTION alert uses role negative for its rule and label. */
+.tav-alert-caution { border-left-color: var(--tav-color-negative); }
+
+/* EXP-23 exploratory item 4: the alert kind label in its status role (4.5:1 on surface). */
+.tav-alert-tip > .tav-alert-label { color: var(--tav-color-positive); }
+
+/* EXP-23 exploratory item 4: WARNING label. */
+.tav-alert-warning > .tav-alert-label { color: var(--tav-color-caution); }
+
+/* EXP-23 exploratory item 4: CAUTION label. */
+.tav-alert-caution > .tav-alert-label { color: var(--tav-color-negative); }
+
+/* EXP-23 exploratory item 5: size.radius for callouts (the ruled edge stays square). */
+.tav-alert { border-radius: 0 var(--tav-size-radius, 8px) var(--tav-size-radius, 8px) 0; }
+
+/* EXP-23 exploratory item 5: size.radius for code blocks, cards, tiles, placeholders and the contents disclosure. */
+:is(.tav-doc pre, .tav-card, .tav-kpi-tile, .tav-rich-block, .tav-contents-toggle) { border-radius: var(--tav-size-radius, 8px); }
+
+/* EXP-23 exploratory item 5: inline code and keys at half of size.radius. */
+:is(.tav-doc :not(pre) > code, .tav-doc kbd) { border-radius: calc(var(--tav-size-radius, 8px) / 2); }
+
+/* EXP-23 exploratory item 5: slide cells and slide tiles at 1.5 × size.radius (the 1280 px canvas is drawn larger). */
+:is(:is(.tav-layout-columns, .tav-layout-grid) .tav-cell-text, .tav-region .tav-kpi-tile, .tav-cell-visual img) { border-radius: calc(var(--tav-size-radius, 8px) * 1.5); }
+
+/* EXP-23 exploratory item 3: the deck title slide is the title band (role title-band, optional end stop). */
+.tav-title-band-slide :is(.tav-slide-frame, .tav-canvas) { background: linear-gradient(135deg, var(--tav-color-title-band, var(--tav-color-surface)), var(--tav-color-title-band-end, var(--tav-color-title-band, var(--tav-color-surface)))); color: var(--tav-color-title-band-text, var(--tav-color-text)); }
+
+/* EXP-23 exploratory item 2: the title slide title in font.display at size.display (deck.ts shrinks it within steps). */
+.tav-title-band-slide .tav-region-title { font-family: var(--tav-font-display, var(--tav-font-heading)); font-size: var(--tav-size-display, 48px); }
+
+/* EXP-23 exploratory item 2: the title slide title in weight.display. */
+.tav-title-band-slide .tav-slide-title { padding-bottom: 0.08em; font-weight: var(--tav-weight-display, 700); line-height: 1.04; letter-spacing: -0.025em; text-wrap: balance; }
+
+/* EXP-23 exploratory item 3: the subtitle and metadata on the title slide use title-band-text. */
+.tav-title-band-slide :is(.tav-region-subtitle, .tav-region-meta) { color: var(--tav-color-title-band-text, var(--tav-color-text-muted)); }
+
+/* EXP-23 exploratory item 3: the title slide metadata as in the doc band (viewer default). */
+.tav-title-band-slide .tav-region-meta { font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* EXP-23 exploratory item 2: section slide titles in font.display and weight.display. */
+.tav-layout-section .tav-slide-title { font-family: var(--tav-font-display, var(--tav-font-heading)); font-weight: var(--tav-weight-display, 700); }
+
+/* EXP-23 exploratory item 6: the cover fills the right half of the title slide, edge to edge; decorative. */
+.tav-region-cover > .tav-title-band-cover, .tav-region-cover img { display: block; width: 100%; height: 100%; margin: 0; aspect-ratio: auto; object-fit: cover; border-radius: 0; }
+
+/* EXP-23 exploratory item 2: kpi values on a slide in font.display (size stays 2 × size.deck-title). */
+.tav-region .tav-kpi-value { font-family: var(--tav-font-display, var(--tav-font-heading)); }
