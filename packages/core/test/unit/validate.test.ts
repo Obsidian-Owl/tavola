@@ -39,6 +39,14 @@ describe("syntax.yaml-implicit-type", () => {
     ]);
   });
 
+  test("a hazard form that breaks an enum also gives schema.enum", () => {
+    const text = FRONT_MATTER + DATASET.replace("title: Sales", "title: Sales\ndisplay: on");
+    expect(validateText(text)).toEqual([
+      "schema.enum error 17:10",
+      "syntax.yaml-implicit-type warning 17:10",
+    ]);
+  });
+
   test("a value in a JSON body keeps its JSON type and gives no warning", () => {
     const body =
       '{"id": "sales", "title": "Sales", "fields": {"quarter": "string"}, "csv": "quarter\\nQ1\\n"}';
