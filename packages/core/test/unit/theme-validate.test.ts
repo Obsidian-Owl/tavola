@@ -65,6 +65,26 @@ describe("validateTheme", () => {
     expect(run(theme).diagnostics[0]?.rule).toBe("theme.value");
   });
 
+  test("an alias can name the default highlight when the theme has none", () => {
+    const theme = readExample();
+    for (const context of Object.values<Json>(theme.modifiers.mode.contexts))
+      delete context[0].color.highlight;
+    getBase(theme).diagram["group-fill"].$value = "{color.highlight}";
+    const result = run(theme);
+    expect(result.diagnostics).toEqual([]);
+    expect(result.contexts?.light["diagram.group-fill"]).toEqual(
+      result.contexts?.light["color.highlight"],
+    );
+  });
+
+  test("an alias to a value outside the range of its token is a theme.value fault", () => {
+    const theme = readExample();
+    getBase(theme).size["doc-base"].$value = "{size.deck-title}";
+    const [problem] = run(theme).diagnostics;
+    expect(problem?.rule).toBe("theme.value");
+    expect(problem?.pointer).toBe("/sets/base/sources/0/size/doc-base");
+  });
+
   test("a colour in another space keeps its components, and `none` stays", () => {
     const theme = readExample();
     theme.modifiers.mode.contexts.light[0].color.accent.$value = {

@@ -57,6 +57,24 @@ const DEFAULTS: readonly [string, ThemeValue["type"], unknown][] = [
   ["diagram.group-stroke", "color", "{color.border}"],
 ];
 
+/**
+ * The ranges of the theme schema for sizes, weights and the measure. The schema checks a literal
+ * value; this table checks the value an alias resolves to. A low bound of 0 for the measure is
+ * exclusive.
+ */
+const RANGES: readonly [string, number, number][] = [
+  ["size.doc-base", 14, 24],
+  ["size.deck-title", 36, 72],
+  ["size.deck-body", 24, 72],
+  ["size.deck-min", 24, 72],
+  ["size.space-unit", 4, 16],
+  ["size.display", 32, 96],
+  ["size.radius", 0, 16],
+  ["weight.heading", 100, 900],
+  ["weight.display", 100, 900],
+  ["layout.doc-measure", 0, Number.POSITIVE_INFINITY],
+];
+
 /** The defaults that apply only when the theme sets a title band. */
 const BAND_DEFAULTS: readonly [string, unknown][] = [
   ["color.title-band-end", "{color.title-band}"],
@@ -165,7 +183,7 @@ export function resolveTokens(tokens: Map<string, RawToken>): ThemeTokens {
     const known = resolved[path];
     if (known !== undefined) return known;
     const token = all.get(path);
-    if (token === undefined) return undefined;
+    if (token === undefined) return path === "color.highlight" ? findHighlight(chain) : undefined;
     const target = typeof token.raw === "string" ? ALIAS.exec(token.raw)?.[1] : undefined;
     if (target === undefined) {
       const value = toValue(token.type, token.raw);
@@ -200,15 +218,32 @@ export function resolveTokens(tokens: Map<string, RawToken>): ThemeTokens {
     resolved[path] = value;
     return value;
   };
+  // The `color.highlight` default, when the theme has none: 25% accent on the background.
+  const findHighlight = (chain: string[]): ThemeValue | undefined => {
+    const accent = resolve("color.accent", chain);
+    const background = resolve("color.background", chain);
+    if (accent?.type !== "color" || background?.type !== "color") return undefined;
+    const value = mixHighlight(accent, background);
+    resolved["color.highlight"] = value;
+    return value;
+  };
   for (const path of all.keys()) resolve(path, []);
-  const accent = resolved["color.accent"];
-  const background = resolved["color.background"];
-  if (
-    resolved["color.highlight"] === undefined &&
-    accent?.type === "color" &&
-    background?.type === "color"
-  ) {
-    resolved["color.highlight"] = mixHighlight(accent, background);
-  }
+  if (resolved["color.highlight"] === undefined) findHighlight([]);
+  findRangeFault(resolved, all);
   return resolved;
+}
+
+/** Throw for a resolved size, weight or measure outside its range, such as an alias to a deck size. */
+function findRangeFault(resolved: ThemeTokens, tokens: ReadonlyMap<string, RawToken>): void {
+  for (const [path, low, high] of RANGES) {
+    const value = resolved[path];
+    if (value === undefined || !("value" in value)) continue;
+    const isLow = path === "layout.doc-measure" ? value.value <= low : value.value < low;
+    if (!isLow && value.value <= high) continue;
+    throw new ThemeFault(
+      `The value ${value.value} of \`${path}\` is outside its range in the theme schema.`,
+      `Give \`${path}\` a value in its range, or point its alias at one.`,
+      tokens.get(path)?.pointer ?? "",
+    );
+  }
 }
