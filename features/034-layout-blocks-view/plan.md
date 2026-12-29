@@ -55,7 +55,7 @@ flowchart LR
 | S-010 | 5 | `packages/view/test/browser/layout-speed.spec.ts`, in the `view-speed` project |
 | S-011 | 6 | `packages/view/test/browser/layout-axe.spec.ts` |
 
-Fixtures are `*.tavola.md.txt` files in `packages/view/test/browser/fixtures/layout/`. A unit test covers the trend scaling, flat lines included.
+Fixtures are `layout-*.tavola.md.txt` files in `packages/view/test/browser/fixtures/`. A unit test covers the trend scaling, flat lines included.
 
 ## 4. Complexity ledger
 

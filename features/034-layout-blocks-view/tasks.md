@@ -13,13 +13,13 @@ Each task gives its id, its scenario ids and the files that it changes. `[P]` ma
 
 - [ ] T001 [S-001, S-002] Write R-LAY-207 and R-LAY-505 with their examples, the `trend` schema field, the viewer rules and U83. The glossary is at its word budget, so it gains only the U83 range. Files: `docs/spec/layout-blocks.md`, `docs/spec/schemas/kpi.schema.json`, `docs/architecture/decision-register.md`, `docs/glossary.md`
 - [ ] T002 Run `mise run spec:extract`, and commit the new `lay` cases. Files: `conformance/cases/lay/*`
-- [ ] T003 Add `@axe-core/playwright` and the layout fixtures. Files: `package.json`, `pnpm-lock.yaml`, `packages/view/test/browser/fixtures/layout/*`
+- [ ] T003 Add `@axe-core/playwright` and the layout fixtures. Files: `package.json`, `pnpm-lock.yaml`, `packages/view/test/browser/fixtures/layout-*`, `playwright.config.ts`
 
 ## Phase 1: red tests (test author)
 
 - [ ] T004 [S-001, S-002] Write the format scenario test. Files: `tools/factory/test/scenarios/layout-view-format.test.ts`
 - [ ] T005 [P] [S-003 to S-009] Write the viewer layout tests. Files: `packages/view/test/browser/layout-blocks.spec.ts`
-- [ ] T006 [P] [S-010] Write the timing test. Files: `packages/view/test/browser/layout-speed.spec.ts`, `playwright.config.ts`
+- [ ] T006 [P] [S-010] Write the timing test. Files: `packages/view/test/browser/layout-speed.spec.ts`
 - [ ] T007 [P] [S-011] Write the axe-core test. Files: `packages/view/test/browser/layout-axe.spec.ts`
 - [ ] T008 Write `test-map.json`. Set the spec status to `current`. Confirm that each test fails for want of the code. Commit with the trailer `Factory-Step: red`.
 
