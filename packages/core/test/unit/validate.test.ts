@@ -363,7 +363,8 @@ describe("rules of this slice", () => {
       "sha256:1094a194b36def7e124d0f34e34049d33c9870eba09e19230dd5007af9d1b717\n" +
       "eyJuYW1lIjogIngtYnJhbmQifQo=\n-->\n";
     const theme = FRONT_MATTER.replace("date: 2026-12-29\n", "date: 2026-12-29\ntheme: x-brand\n");
-    expect(validateText(`${theme}Text.\n\n${section}`)).toEqual([]);
+    // The asset is no full theme, so the theme rules report it, but it is not unused.
+    expect(validateText(`${theme}Text.\n\n${section}`)).toEqual(["theme.value error 18:1"]);
     expect(validateText(`${FRONT_MATTER}Text.\n\n${section}`)).toEqual(["asset.unused error 17:1"]);
   });
 

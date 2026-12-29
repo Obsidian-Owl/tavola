@@ -9,8 +9,10 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
+import { validateTheme } from "@tavola/core";
 import { build, type Metafile, transform } from "esbuild";
 import { BOOT_SCRIPT } from "../src/frames/boot.ts";
+import { compileTheme } from "../src/theme/compile-theme.ts";
 
 const PACKAGE = fileURLToPath(new URL("..", import.meta.url));
 const OUTPUT = join(PACKAGE, "dist/tavola-viewer.html");
@@ -90,6 +92,43 @@ function assertFramePackages(metafile: Metafile): void {
     );
 }
 
+/** The built-in `tavola` theme, compiled, for the page before a file opens (feature 031 FR-006). */
+function compileDefaultTheme(): string {
+  const result = validateTheme(readFileSync(join(PACKAGE, "src/theme/tavola.resolver.json")));
+  if (result.contexts === undefined) throw new Error("The built-in tavola theme fails its checks");
+  return JSON.stringify(compileTheme(result.contexts));
+}
+
+/**
+ * The four bundled fonts (U80): Latin faces of the variable weight axis, as data URLs. Each family
+ * name matches the name a theme gives in `font.*`. OFL-1.1 covers them, for the viewer only.
+ */
+const FONTS: readonly { family: string; folder: string; weights: string }[] = [
+  { family: "Inter", folder: "inter", weights: "100 900" },
+  { family: "Source Serif 4", folder: "source-serif-4", weights: "200 900" },
+  { family: "Fraunces", folder: "fraunces", weights: "100 900" },
+  { family: "JetBrains Mono", folder: "jetbrains-mono", weights: "100 800" },
+];
+const LATIN_RANGE =
+  "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD";
+
+function buildFontFaces(): string {
+  return FONTS.map(({ family, folder, weights }) => {
+    const file = join(
+      PACKAGE,
+      `node_modules/@fontsource-variable/${folder}/files/${folder}-latin-wght-normal.woff2`,
+    );
+    const base64 = readFileSync(file).toString("base64");
+    return `@font-face{font-family:"${family}";font-style:normal;font-display:swap;font-weight:${weights};src:url("data:font/woff2;base64,${base64}") format("woff2");unicode-range:${LATIN_RANGE}}`;
+  }).join("\n");
+}
+
+const FONT_NOTICE = [
+  "<!-- Fonts: Inter (github.com/rsms/inter), Source Serif 4 (github.com/adobe-fonts/source-serif),",
+  "Fraunces (github.com/undercasetype/Fraunces) and JetBrains Mono (github.com/JetBrains/JetBrainsMono).",
+  "Each is under the SIL Open Font License 1.1 (openfontlicense.org). -->",
+].join(" ");
+
 const workerSource = await bundle("src/viewer/parse-worker.ts");
 // The full `vega` package is a dev dependency only: Vega-Lite gets its helpers from the shim.
 const chartSource = await bundle("../chart/src/frame/run-vega.ts", {
@@ -104,14 +143,20 @@ function escapeCloseTags(code: string): string {
 }
 const script = escapeCloseTags(
   await bundle("src/viewer/viewer.ts", {
-    define: { TAVOLA_WORKER_SOURCE: JSON.stringify(workerSource) },
+    define: {
+      TAVOLA_WORKER_SOURCE: JSON.stringify(workerSource),
+      TAVOLA_DEFAULT_THEME: compileDefaultTheme(),
+    },
   }),
 );
 // The frame bundle sits in a data block, which the page never runs: the view posts its text to the frame.
 const chartBlock = escapeCloseTags(chartSource);
-const css = ["src/doc/doc-view.css", "src/viewer/viewer.css"]
-  .map((file) => readFileSync(join(PACKAGE, file), "utf8"))
-  .join("\n");
+const css = [
+  buildFontFaces(),
+  ...["src/doc/doc-view.css", "src/viewer/viewer.css"].map((file) =>
+    readFileSync(join(PACKAGE, file), "utf8"),
+  ),
+].join("\n");
 const style = (
   await transform(css, { loader: "css", minify: true, target: "chrome120", charset: "utf8" })
 ).code.trimEnd();
@@ -140,6 +185,7 @@ const html = [
   '<meta name="referrer" content="no-referrer">',
   '<meta name="viewport" content="width=device-width, initial-scale=1">',
   "<title>Tavola viewer</title>",
+  FONT_NOTICE,
   `<style>${style}</style>`,
   `</head><body><script type="module">${script}</script>`,
   `<script type="text/plain" id="tavola-chart-js">${chartBlock}</script></body></html>\n`,

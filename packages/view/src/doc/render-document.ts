@@ -20,8 +20,10 @@ export interface RenderInput {
   imageUrls: ReadonlyMap<string, string>;
   /** The frame bundle of `chart.js`. Without it, charts show the failure display. */
   chartBundle?: string;
-  /** The chart theme objects of the file. Default: the doc view tokens (feature 033 FR-010). */
+  /** The chart theme objects of the file. Default: the colours of the built-in `tavola` theme (feature 033 FR-010). */
   chartThemes?: ChartThemes;
+  /** Draw the title band of feature 031 FR-010: the theme sets `color.title-band`. */
+  titleBand?: boolean;
 }
 
 /** A shown document. `destroy` removes its listeners. */
@@ -125,25 +127,45 @@ function isTopHeading(node: Node): boolean {
   return node.type === "heading" && Reflect.get(node, "depth") === 1;
 }
 
-/** The article: each block, the description under the H1 (format §6 rule 6) and the notes. */
+/** The title header: the H1, the description and the date (format §6 rule 6, feature 031 FR-010). */
+function buildTitle(
+  heading: readonly globalThis.Node[],
+  fields: Record<string, unknown>,
+  hasBand: boolean,
+): HTMLElement {
+  const header = makeElement("header", hasBand ? "tav-title tav-title-band" : "tav-title");
+  appendAll(header, heading);
+  if (typeof fields.description === "string")
+    header.append(makeElement("p", "tav-description", fields.description));
+  if (typeof fields.date === "string") {
+    const date = makeElement("time", undefined, fields.date);
+    date.dateTime = fields.date;
+    header.append(date);
+  }
+  return header;
+}
+
+/** The article: each block, the title header at the first H1 and the notes. */
 function buildArticle(
   tree: Root,
   fields: Record<string, unknown>,
   context: BuildContext,
+  hasBand: boolean,
 ): HTMLElement {
   const builder = new BlockBuilder(context);
   const article = makeElement("article", "tav-doc");
   if (typeof fields.lang === "string") article.lang = fields.lang;
-  const description =
-    typeof fields.description === "string"
-      ? makeElement("p", "tav-description", fields.description)
-      : undefined;
+  let hasTitle = false;
   for (const node of readChildren(tree)) {
-    appendAll(article, builder.buildBlock(node));
-    if (description !== undefined && description.parentNode === null && isTopHeading(node))
-      article.append(description);
+    if (!hasTitle && isTopHeading(node)) {
+      hasTitle = true;
+      article.append(buildTitle(builder.buildBlock(node), fields, hasBand));
+    } else {
+      appendAll(article, builder.buildBlock(node));
+    }
   }
-  if (description !== undefined && description.parentNode === null) article.prepend(description);
+  if (!hasTitle && typeof fields.description === "string")
+    article.prepend(makeElement("p", "tav-description", fields.description));
   const notes = buildFootnotes(builder, context);
   if (notes !== undefined) article.append(notes);
   return article;
@@ -170,7 +192,7 @@ export function renderDocument(element: HTMLElement, input: RenderInput): Render
   const fields = findFields(input.tree);
   const lang = toLocale(fields.lang);
   const context = buildContext(input.tree, input.imageUrls, lang);
-  const article = buildArticle(input.tree, fields, context);
+  const article = buildArticle(input.tree, fields, context, input.titleBand === true);
   const entries = findContentsEntries(input.tree);
   const panel = buildContents(entries, "tav-contents-panel");
   const toggle = makeElement("details", "tav-contents-toggle");

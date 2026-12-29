@@ -1,0 +1,26 @@
+{
+  "id": "val-theme-value-014",
+  "requirement": "R-VAL-003",
+  "classes": ["validator"],
+  "since": "1.0",
+  "input": {
+    "text": "---\ntavola: \"1.0\"\ntitle: Note\ndescription: A short note for the case.\ndate: 2026-12-29\ntopics:\n  - cases\naudience:\n  - testers\ntheme: x-case\n---\n\n# Note\n\nText.\n\n<!-- tavola-assets\nasset assets/x-case.resolver.json application/json 1959 sha256:95799f24b1d8b3da613acf7e043516426ae345b2b7f243aa6d9e344f2a658e90\neyJuYW1lIjoieC1jYXNlIiwidmVyc2lvbiI6IjIwMjUuMTAiLCJzZXRzIjp7ImJh\nc2UiOnsiJGV4dGVuc2lvbnMiOnsib3JnLnRhdm9sYS50aGVtZSI6eyJ0aGVtZS12\nZXJzaW9uIjoiMS4wLjAifX0sInNvdXJjZXMiOlt7ImZvbnQiOnsiJHR5cGUiOiJm\nb250RmFtaWx5IiwiaGVhZGluZyI6eyIkdmFsdWUiOiJ7Y29sb3IudGV4dH0ifSwi\nYm9keSI6eyIkdmFsdWUiOlsiSW50ZXIiLCJBcmlhbCIsInNhbnMtc2VyaWYiXX19\nfV19fSwibW9kaWZpZXJzIjp7Im1vZGUiOnsiZGVmYXVsdCI6ImxpZ2h0IiwiY29u\ndGV4dHMiOnsibGlnaHQiOlt7ImNvbG9yIjp7IiR0eXBlIjoiY29sb3IiLCJ0ZXh0\nIjp7IiR2YWx1ZSI6eyJjb2xvclNwYWNlIjoic3JnYiIsImNvbXBvbmVudHMiOlsw\nLjEwNTksMC4xMjE2LDAuMTQxMl0sImhleCI6IiMxYjFmMjQifX0sInRleHQtbXV0\nZWQiOnsiJHZhbHVlIjp7ImNvbG9yU3BhY2UiOiJzcmdiIiwiY29tcG9uZW50cyI6\nWzAuMjkwMiwwLjMyMTYsMC4zNzY1XSwiaGV4IjoiIzRhNTI2MCJ9fSwiYmFja2dy\nb3VuZCI6eyIkdmFsdWUiOnsiY29sb3JTcGFjZSI6InNyZ2IiLCJjb21wb25lbnRz\nIjpbMS4wLDEuMCwxLjBdLCJoZXgiOiIjZmZmZmZmIn19LCJzdXJmYWNlIjp7IiR2\nYWx1ZSI6eyJjb2xvclNwYWNlIjoic3JnYiIsImNvbXBvbmVudHMiOlswLjk2NDcs\nMC45Njg2LDAuOTc2NV0sImhleCI6IiNmNmY3ZjkifX0sImJvcmRlciI6eyIkdmFs\ndWUiOnsiY29sb3JTcGFjZSI6InNyZ2IiLCJjb21wb25lbnRzIjpbMC41NDEyLDAu\nNTcyNSwwLjYxMThdLCJoZXgiOiIjOGE5MjljIn19LCJhY2NlbnQiOnsiJHZhbHVl\nIjp7ImNvbG9yU3BhY2UiOiJzcmdiIiwiY29tcG9uZW50cyI6WzAuMTQxMiwwLjM0\nMTIsMC43NzI1XSwiaGV4IjoiIzI0NTdjNSJ9fSwibGluayI6eyIkdmFsdWUiOnsi\nY29sb3JTcGFjZSI6InNyZ2IiLCJjb21wb25lbnRzIjpbMC4xNDEyLDAuMzQxMiww\nLjc3MjVdLCJoZXgiOiIjMjQ1N2M1In19LCJmb2N1cyI6eyIkdmFsdWUiOnsiY29s\nb3JTcGFjZSI6InNyZ2IiLCJjb21wb25lbnRzIjpbMC4xNDEyLDAuMzQxMiwwLjc3\nMjVdLCJoZXgiOiIjMjQ1N2M1In19fSwiY2hhcnQiOnsiJHR5cGUiOiJjb2xvciIs\nImNhdGVnb3J5LTEiOnsiJHZhbHVlIjp7ImNvbG9yU3BhY2UiOiJzcmdiIiwiY29t\ncG9uZW50cyI6WzAuMTQxMiwwLjM0MTIsMC43NzI1XSwiaGV4IjoiIzI0NTdjNSJ9\nfSwiY2F0ZWdvcnktMiI6eyIkdmFsdWUiOnsiY29sb3JTcGFjZSI6InNyZ2IiLCJj\nb21wb25lbnRzIjpbMC43NjA4LDAuMjU0OSwwLjA0NzFdLCJoZXgiOiIjYzI0MTBj\nIn19LCJjYXRlZ29yeS0zIjp7IiR2YWx1ZSI6eyJjb2xvclNwYWNlIjoic3JnYiIs\nImNvbXBvbmVudHMiOlswLjExMzcsMC40Nzg0LDAuMjkwMl0sImhleCI6IiMxZDdh\nNGEifX0sImNhdGVnb3J5LTQiOnsiJHZhbHVlIjp7ImNvbG9yU3BhY2UiOiJzcmdi\nIiwiY29tcG9uZW50cyI6WzAuNDc4NCwwLjIzNTMsMC43NzI1XSwiaGV4IjoiIzdh\nM2NjNSJ9fSwiY2F0ZWdvcnktNSI6eyIkdmFsdWUiOnsiY29sb3JTcGFjZSI6InNy\nZ2IiLCJjb21wb25lbnRzIjpbMC43MDIsMC4xNDksMC4xMTc2XSwiaGV4IjoiI2Iz\nMjYxZSJ9fSwiY2F0ZWdvcnktNiI6eyIkdmFsdWUiOnsiY29sb3JTcGFjZSI6InNy\nZ2IiLCJjb21wb25lbnRzIjpbMC4zNTY5LDAuNDE5NiwwLjQ5OF0sImhleCI6IiM1\nYjZiN2YifX0sImNhdGVnb3J5LTciOnsiJHZhbHVlIjp7ImNvbG9yU3BhY2UiOiJz\ncmdiIiwiY29tcG9uZW50cyI6WzAuMDU0OSwwLjQ4NjMsMC41MjU1XSwiaGV4Ijoi\nIzBlN2M4NiJ9fSwiY2F0ZWdvcnktOCI6eyIkdmFsdWUiOnsiY29sb3JTcGFjZSI6\nInNyZ2IiLCJjb21wb25lbnRzIjpbMC41NDEyLDAuMzgwNCwwLjBdLCJoZXgiOiIj\nOGE2MTAwIn19fX1dfX19LCJyZXNvbHV0aW9uT3JkZXIiOlt7IiRyZWYiOiIjL3Nl\ndHMvYmFzZSJ9LHsiJHJlZiI6IiMvbW9kaWZpZXJzL21vZGUifV19\n-->\n",
+    "fileName": "case.tavola.md"
+  },
+  "expect": {
+    "treeMatch": "subset",
+    "tree": {
+      "type": "root"
+    },
+    "diagnostics": [
+      {
+        "rule": "theme.value",
+        "severity": "error",
+        "location": {
+          "startLine": 18,
+          "startColumn": 1
+        }
+      }
+    ]
+  }
+}

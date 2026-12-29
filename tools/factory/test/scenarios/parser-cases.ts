@@ -21,10 +21,10 @@ interface CaseResult {
 }
 
 /**
- * Assert that each repository case whose id starts with one of the prefixes passes in the parser
- * class. At least one case must match each prefix. `area` is the case folder, `syn` by default.
+ * Assert that each repository case whose id starts with one of the prefixes passes in a class,
+ * `parser` by default. At least one case must match each prefix. `area` is the case folder.
  */
-export function assertCasesPass(prefixes: string[], area = "syn"): void {
+export function assertCasesPass(prefixes: string[], area = "syn", caseClass = "parser"): void {
   const suite = mkdtempSync(join(tmpdir(), "tavola-sl55-"));
   mkdirSync(join(suite, "cases"), { recursive: true });
   const ids: string[] = [];
@@ -38,7 +38,7 @@ export function assertCasesPass(prefixes: string[], area = "syn"): void {
   }
   const run = spawnSync(
     process.execPath,
-    [HARNESS, "run", "--suite", suite, "--adapter", `node ${NODE_ADAPTER}`, "--classes", "parser"],
+    [HARNESS, "run", "--suite", suite, "--adapter", `node ${NODE_ADAPTER}`, "--classes", caseClass],
     { cwd: REPO_ROOT, encoding: "utf8", env: childEnvironment(), timeout: 120_000 },
   );
   const folder = join(suite, "results", "tavola-core");

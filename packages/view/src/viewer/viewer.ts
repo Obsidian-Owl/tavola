@@ -7,6 +7,8 @@ import { isRasterAsset } from "../doc/build-link.ts";
 import { makeElement } from "../doc/read-node.ts";
 import { type RenderedDocument, renderDocument } from "../doc/render-document.ts";
 import { startWorker } from "../frames/trusted-types.ts";
+import type { CompiledTheme } from "../theme/compile-theme.ts";
+import { applyTheme, schemeSwitch } from "./apply-theme.ts";
 
 /** The parse Worker bundle. The viewer build defines it. */
 declare const TAVOLA_WORKER_SOURCE: string;
@@ -17,6 +19,8 @@ const WORKER_BUNDLE: string = TAVOLA_WORKER_SOURCE;
 /** The frame bundle of the data block, or none when the page lacks it. */
 const CHART_BUNDLE: string | undefined =
   document.querySelector("#tavola-chart-js")?.textContent || undefined;
+/** The compiled built-in `tavola` theme, for the page before a file opens. The build defines it. */
+declare const TAVOLA_DEFAULT_THEME: CompiledTheme;
 
 /** The parse time limit of pins §10. */
 const PARSE_TIME_LIMIT = 2_000;
@@ -27,6 +31,11 @@ interface ParseReply {
   diagnostics: Diagnostic[];
   /** The bytes of each image that passed the checks of the parse Worker, by its path. */
   assets: [string, Uint8Array][];
+  /** The theme that the parse Worker picked and compiled (feature 031 FR-006). */
+  theme: {
+    compiled: CompiledTheme;
+    fallback?: { rule: string; message: string };
+  };
 }
 
 const toolbar = makeElement("header", "tav-toolbar");
@@ -36,7 +45,8 @@ const input = makeElement("input");
 input.type = "file";
 input.accept = ".md,text/markdown";
 opener.append(input);
-toolbar.append(makeElement("span", "tav-brand", "Tavola"), fileName, opener);
+toolbar.append(makeElement("span", "tav-brand", "Tavola"), fileName, schemeSwitch, opener);
+applyTheme(TAVOLA_DEFAULT_THEME);
 const status = makeElement("p", "tav-status");
 status.role = "status";
 const view = makeElement("main", "tav-view");
@@ -134,6 +144,17 @@ function showFailure(error: unknown): void {
   status.textContent = error instanceof Error ? error.message : String(error);
 }
 
+/** The status line for a shown file: a limit that cut it, and a theme that was not used. */
+function describeReply(reply: ParseReply): string {
+  const limit = reply.diagnostics.find((diagnostic) => diagnostic.rule === "limit.exceeded");
+  const { fallback } = reply.theme;
+  const themeNote =
+    fallback === undefined
+      ? undefined
+      : `The page uses the built-in \`tavola\` theme because of \`${fallback.rule}\`. ${fallback.message}`;
+  return [limit?.message, themeNote].filter((part) => part !== undefined).join(" ");
+}
+
 /** The number of the latest file the reader opened. An older read that ends later is dropped. */
 let latestOpen = 0;
 
@@ -160,6 +181,7 @@ async function openFile(file: File): Promise<void> {
     return;
   }
   clearDocument();
+  applyTheme(reply.theme.compiled);
   const urls = makeImageUrls(reply);
   imageUrls = [...urls.values()];
   try {
@@ -167,14 +189,15 @@ async function openFile(file: File): Promise<void> {
       tree: reply.tree,
       imageUrls: urls,
       ...(CHART_BUNDLE === undefined ? {} : { chartBundle: CHART_BUNDLE }),
+      chartThemes: reply.theme.compiled.vegaLite,
+      titleBand: "--tav-color-title-band" in reply.theme.compiled.properties,
     });
   } catch (error) {
     showFailure(error);
     return;
   }
   document.title = shown.title === "" ? `${file.name} · Tavola` : `${shown.title} · Tavola`;
-  const limit = reply.diagnostics.find((diagnostic) => diagnostic.rule === "limit.exceeded");
-  status.textContent = limit === undefined ? "" : limit.message;
+  status.textContent = describeReply(reply);
   window.scrollTo(0, 0);
 }
 

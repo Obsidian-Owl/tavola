@@ -167,7 +167,7 @@ The renderer does not depend on the host page CSP for its own rules (§3). The p
 
 "None" means that the policy omits the directive, so `default-src 'none'` applies. A `srcdoc` frame inherits the host page policy as well as its own. Thus a strict host page MUST allow the frame script hashes as well, and `'wasm-unsafe-eval'` for extension blocks. That value also lets the host page's own scripts compile WebAssembly, but it does not let them run a string as JavaScript.
 
-Open item [O32](open-items.md) decides which theme fonts the `font-src` values serve.
+The `font-src` values serve the four fonts that the viewer ships ([U80](decision-register.md#owner-decisions-u)).
 
 A managed viewer build (v1.1) is the one standalone policy with a `connect-src` directive. It lists exactly the web origins that the organisation's locked policy approves, set at build time ([data policy §6.3](data-policy.md#63-where-the-policy-comes-from)).
 
@@ -232,14 +232,14 @@ The release folder holds `view.js` and its bundle chunks (BRW-04). [Pins](pins.m
 | Bundle chunk | Contents | Load rule |
 |---|---|---|
 | `view.js` | `@tavola/core`, Tavola tree, validator stages 1 to 6, doc and deck views, tables, scene-to-SVG code, themes | First render |
-| `chart.js` | Vega-Lite, Vega, vega-interpreter and Vega-to-scene code as a frame bundle; the compiler from SL-26 | First chart within one viewport height |
+| `chart.js` | Vega-Lite, Vega, vega-interpreter, Vega-to-scene code as a frame bundle; the compiler from SL-26 | First chart within one viewport height |
 | `diagram.js` | Mermaid flowchart and sequence subset, ELK layout, scene converter, as a frame bundle | First diagram within one viewport height |
 | `exthost.js` | Extension host | First extension block |
 | `tavola-viewer.html` | All of the above, inline | Standalone viewer |
 
 - The renderer imports bundle chunks relative to `import.meta.url`. A file can never name a bundle chunk.
 - `chart.js` and `diagram.js` are JavaScript modules that export their frame bundle as a string. `view.js` builds each frame page and posts the frame bundle to it, so the host page needs no `connect-src` for either (U45). `tavola-release.json` lists the SRI hash of each frame bundle and of `view.js` ([engineering §8](engineering.md#8-releases)).
-- Until SL-26, `view.js` holds the compiler (C72).
+- `view.js` holds the compiler until SL-26 (C72).
 - A text-only document loads only `view.js`.
 - The validator stages in `view.js` give the fallback decisions, such as the theme fallback of [themes and PDF §2](themes-and-pdf.md#2-theme-file). [Validator §1](validator.md#1-stages) gives when a viewer runs stages 7 and 8.
 - Each rich block first shows its title, description and control at a fixed size ([components §6](components.md#6-render-paths-in-the-browser)).

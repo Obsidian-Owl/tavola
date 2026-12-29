@@ -184,6 +184,13 @@ export function showChartFailures(charts: ChartSlot[], lang: string): void {
   for (const chart of charts) showFailure(chart, "The viewer has no chart engine.", lang);
 }
 
+/** Whether the page shows dark colours: the reader's choice, else the system (feature 031 FR-008). */
+function isDarkPage(system: MediaQueryList): boolean {
+  const { tavMode, tavDark } = document.documentElement.dataset;
+  if (tavDark === "none") return false;
+  return tavMode === undefined ? system.matches : tavMode === "dark";
+}
+
 /** What `startCharts` needs besides the slots. */
 export interface ChartRunOptions {
   /** The frame bundle of `chart.js`. */
@@ -202,7 +209,7 @@ export function startCharts(charts: ChartSlot[], options: ChartRunOptions): () =
   const themes = options.themes ?? DEFAULT_CHART_THEME;
   const dark = matchMedia("(prefers-color-scheme: dark)");
   const pickTheme = (): ChartThemes["light"] =>
-    dark.matches ? (themes.dark ?? themes.light) : themes.light;
+    isDarkPage(dark) ? (themes.dark ?? themes.light) : themes.light;
   let frame: Promise<MountedFrame> | undefined;
   let queue: Promise<void> = Promise.resolve();
   let stopped = false;
@@ -288,7 +295,13 @@ export function startCharts(charts: ChartSlot[], options: ChartRunOptions): () =
     for (const chart of charts) draw(chart);
   };
   dark.addEventListener("change", onScheme);
+  // The scheme switch of the viewer sets these attributes on the root (feature 031 FR-008).
+  const modeObserver = new MutationObserver(onScheme);
+  modeObserver.observe(document.documentElement, {
+    attributeFilter: ["data-tav-mode", "data-tav-dark"],
+  });
   return () => {
+    modeObserver.disconnect();
     stopped = true;
     cancelIdleCallback(idle);
     observer.disconnect();
